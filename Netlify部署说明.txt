@@ -1,0 +1,20 @@
+====================================================
+《万史杀 · 千将纪》Netlify 公网 HTTPS 部署指南
+（彻底解决手机端直接打开本地 HTML 看不到 portraits/*.webp 立绘问题）
+====================================================
+
+【方式一：Netlify Drop 10 秒零命令行拖拽部署（最推荐）】
+1. 将本压缩包解压得到一个文件夹（确保文件夹根目录直接包含 `index.html`、`netlify.toml`、`_headers`、`app.ico` 与 `portraits/` 文件夹）。
+2. 浏览器打开 https://app.netlify.com/drop （登录或免费注册 Netlify 账号）。
+3. 将解压后的整个文件夹直接拖进网页虚线框！（注意：请拖入包含 index.html 的文件夹本身，而非外层套娃目录。）
+4. 等待上传完成后，Netlify 会自动生成永久免费的 `https://xxx.netlify.app` 公网链接！
+5. 发到手机微信 / Safari / Chrome 即可流畅加载全部 2,176 名武将、1,367 张高清无模糊 WebP 原画与 4 张 16:9 梦核四季动态全景背景，且已启用 `max-age=31536000, immutable` 强缓存，二次打开秒开零流量！
+
+【方式二：命令行一键部署（如本机安装了 Node.js）】
+在解压目录（含 index.html）打开终端执行：
+  npx netlify-cli login
+  npx netlify-cli deploy --prod --dir=.
+
+提示：
+- 电脑桌面快捷方式继续指向本机目录的 `index.html`，原有本地存档（localStorage）100% 保留。
+- 线上 Netlify HTTPS 域名与本地文件各自独立保存浏览器存档，互不干扰。
