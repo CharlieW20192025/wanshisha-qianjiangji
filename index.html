@@ -20714,18 +20714,24 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     b.restThighAng = Math.atan2(b.kneeX - b.hipX, b.kneeY - b.hipY);
     b.restShinAng  = Math.atan2(b.footX - b.kneeX, b.footY - b.kneeY);
     b.thighLen = Math.hypot(b.kneeX - b.hipX, b.kneeY - b.hipY);
+    b.shinLen  = Math.hypot(b.footX - b.kneeX, b.footY - b.kneeY);
   }
   [JINX_RIG.back, JINX_RIG.front, CAIT_RIG.back, CAIT_RIG.front].forEach(precomputeBone);
 
-  // ---- REAL MOCAP-MODELED ASYMMETRIC HUMAN SPRINT CURVE (4-Keyframe Smooth Periodic Spline!) ----
-  // phase in [0, 1):
-  //   0.00 = Foot Strike (front thigh +40deg, knee soft 20deg absorbing impact)
-  //   0.25 = Mid-Stance Drive (thigh sweeps back -10deg under hip, knee 26deg supporting weight)
-  //   0.50 = Full Push-Off Extension (thigh -46deg behind, knee straight 10deg propelling forward!)
-  //   0.75 = High-Knee Recovery Whip (thigh driving forward +30deg, heel folded tightly 118deg!)
-  const MOCAP_THIGH = [0.70, -0.18, -0.80, 0.52]; // radians
-  const MOCAP_KNEE  = [0.34,  0.46,  0.18, 2.04]; // knee bend radians (always bends backward!)
-  const MOCAP_HIP_Y = [-4,    6,    -10,  -16];   // vertical hip weight drop & flight lift!
+  // ---- V38: DISTINCT 8-KEYFRAME BIOMECHANICAL GAITS FOR JINX & CAITLYN ----
+  // 8 phases: [0:Strike, 1:Load, 2:MidStance, 3:PushOff, 4:ToeOff, 5:HighRecovery, 6:ForwardWhip, 7:PreStrike]
+  // Jinx: playful, bouncy, high-knee chaotic Zaun skip-sprint!
+  const JINX_GAIT = {
+    thigh: [ 0.74,  0.32, -0.22, -0.78, -0.84, -0.18,  0.62,  0.86],
+    knee:  [ 0.28,  0.54,  0.42,  0.16,  0.96,  2.14,  1.45,  0.42],
+    hipY:  [-2,     7,     2,    -8,    -16,   -11,   -4,     2  ]
+  };
+  // Caitlyn: disciplined, athletic, low-bob Piltover Sheriff tactical pursuit (keeps rifle steady!)
+  const CAIT_GAIT = {
+    thigh: [ 0.64,  0.26, -0.18, -0.68, -0.74, -0.14,  0.52,  0.72],
+    knee:  [ 0.24,  0.44,  0.34,  0.14,  0.78,  1.86,  1.22,  0.36],
+    hipY:  [-1,     4,     1,    -5,    -9,    -6,    -2,     1  ]
+  };
 
   function catmullRomPeriodic(arr, u) {
     const n = arr.length;
@@ -20740,42 +20746,52 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     return 0.5 * ((2 * p1) + (-p0 + p2) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f2 + (-p0 + 3 * p1 - 3 * p2 + p3) * f3);
   }
 
-  function drawMocapLeg(atlas, rig, slotThigh, slotShin, bone, uPhase, inAir, tuck, strideMul, dimBack) {
-    if (!atlas.complete || !atlas.naturalWidth) return { strike: false };
+  // Forward kinematics solver: returns exact rotated knee & boot-sole coordinates for ground-locking!
+  function solveLegPose(bone, gait, uPhase, inAir, tuck, strideMul) {
     const u = ((uPhase % 1) + 1) % 1;
-    let tgtThigh = catmullRomPeriodic(MOCAP_THIGH, u) * strideMul;
-    let kneeBend = catmullRomPeriodic(MOCAP_KNEE, u);
+    let tgtThigh = catmullRomPeriodic(gait.thigh, u) * strideMul;
+    let kneeBend = Math.max(0.10, catmullRomPeriodic(gait.knee, u));
     if (inAir > 0.01) {
-      const airT = tuck ? 0.92 : -0.68;
-      const airK = tuck ? 1.85 : 0.72;
-      tgtThigh = tgtThigh + (airT - tgtThigh) * inAir;
-      kneeBend = kneeBend + (airK - kneeBend) * inAir;
+      // Acrobatic mid-air vault pose: front knee tucked high, back leg kicked gracefully behind!
+      const airT = tuck ? 1.02 : -0.76;
+      const airK = tuck ? 1.98 : 0.88;
+      const airEase = inAir * inAir * (3 - 2 * inAir);
+      tgtThigh = tgtThigh + (airT - tgtThigh) * airEase;
+      kneeBend = kneeBend + (airK - kneeBend) * airEase;
     }
     const tgtShin = tgtThigh - kneeBend;
-    const dThigh = -(tgtThigh - bone.restThighAng);
-    const dShin  = -(tgtShin  - bone.restShinAng);
+    const liveKneeX = bone.hipX + Math.sin(tgtThigh) * bone.thighLen;
+    const liveKneeY = bone.hipY + Math.cos(tgtThigh) * bone.thighLen;
+    const liveFootX = liveKneeX + Math.sin(tgtShin) * bone.shinLen;
+    const liveFootY = liveKneeY + Math.cos(tgtShin) * bone.shinLen;
+    return {
+      dThigh: -(tgtThigh - bone.restThighAng),
+      dShin: -(tgtShin - bone.restShinAng),
+      liveKneeX, liveKneeY, liveFootX, liveFootY,
+      strike: inAir < 0.05 && (u < 0.05 || (u > 0.44 && u < 0.50))
+    };
+  }
 
+  function drawSolvedLeg(atlas, rig, slotThigh, slotShin, bone, pose, dimBack) {
+    if (!atlas.complete || !atlas.naturalWidth) return;
     ctx.save();
-    if (dimBack) ctx.globalAlpha = 0.92;
+    if (dimBack) ctx.globalAlpha = 0.90;
 
     // 1. Thigh around Hip
     ctx.save();
     ctx.translate(bone.hipX, bone.hipY);
-    ctx.rotate(dThigh);
+    ctx.rotate(pose.dThigh);
     ctx.drawImage(atlas, slotThigh * rig.sw, 0, rig.sw, rig.sh, -bone.hipX, -bone.hipY, rig.sw, rig.sh);
     ctx.restore();
 
-    // 2. Shin + Boot around rotated Knee
-    const liveKneeX = bone.hipX + Math.sin(tgtThigh) * bone.thighLen;
-    const liveKneeY = bone.hipY + Math.cos(tgtThigh) * bone.thighLen;
+    // 2. Shin + Boot around exact rotated Knee
     ctx.save();
-    ctx.translate(liveKneeX, liveKneeY);
-    ctx.rotate(dShin);
+    ctx.translate(pose.liveKneeX, pose.liveKneeY);
+    ctx.rotate(pose.dShin);
     ctx.drawImage(atlas, slotShin * rig.sw, 0, rig.sw, rig.sh, -bone.kneeX, -bone.kneeY, rig.sw, rig.sh);
     ctx.restore();
 
     ctx.restore();
-    return { strike: !inAir && (u < 0.06 || (u > 0.48 && u < 0.54)) };
   }
 
   // ---- V35 Enhanced VFX Pools (Afterimages, Zap Bolts, Bouncing Shells, Volumetric Beams, Shockwaves) ----
@@ -20857,16 +20873,22 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     }
   }
 
-  // ---- Draw Mocap-Realistic JINX (Real Hand-Drawn Waving Twin Braids + Smooth Squash & Stretch) ----
+  // ---- Draw Mocap-Realistic JINX (FK Foot-Locked Ground Contact + Real Waving Braids + Chaotic Swagger) ----
   function drawRealisticJinx(x, groundY, dir, scale, st) {
     const { uPhase, leap, leapVel, landSquash, tauntMix, t } = st;
     const s = 0.56 * scale;
     const groundBlend = Math.max(0, 1 - leap * 3.5);
-    const hipBounce = catmullRomPeriodic(MOCAP_HIP_Y, uPhase * 2) * 0.95 * groundBlend;
+    const hipBounce = catmullRomPeriodic(JINX_GAIT.hipY, uPhase * 2) * 0.95 * groundBlend;
+
+    // Pre-solve both legs via FK so the lowest boot sole locks cleanly onto the runway (zero floating/sinking!)
+    const backPose  = solveLegPose(JINX_RIG.back,  JINX_GAIT, uPhase + 0.5, leap, false, 1.02);
+    const frontPose = solveLegPose(JINX_RIG.front, JINX_GAIT, uPhase,       leap, true,  1.02);
+    const lowestFootY = Math.max(backPose.liveFootY, frontPose.liveFootY);
+    const footAnchorY = (lowestFootY + 14) * groundBlend + 324 * (1 - groundBlend);
     const hopY = leap * -74 * scale + hipBounce * scale;
 
-    const stretchY = 1 + leap * 0.04 - landSquash * 0.10;
-    const stretchX = 1 - leap * 0.025 + landSquash * 0.08;
+    const stretchY = 1 + leap * 0.045 - landSquash * 0.11;
+    const stretchX = 1 - leap * 0.025 + landSquash * 0.09;
 
     // Fast zero-gradient Ground Shadow + Neon Reflection
     ctx.save();
@@ -20881,12 +20903,11 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     ctx.save();
     ctx.translate(x, groundY + hopY);
     ctx.scale(dir * s * stretchX, s * stretchY);
-    ctx.translate(-JINX_RIG.hipX, -324);
+    ctx.translate(-JINX_RIG.hipX, -footAnchorY);
 
-    // Layer 1: Far Back Leg (darkened slightly for true 2.5D depth!)
-    const bRes = drawMocapLeg(jinxAtlas, JINX_RIG, 1, 2, JINX_RIG.back, uPhase + 0.5, leap, false, 1.0, true);
-    // Layer 2: Near Front Leg
-    const fRes = drawMocapLeg(jinxAtlas, JINX_RIG, 3, 4, JINX_RIG.front, uPhase, leap, true, 1.0, false);
+    // Layer 1 & 2: FK-Solved Back & Front Legs
+    drawSolvedLeg(jinxAtlas, JINX_RIG, 1, 2, JINX_RIG.back,  backPose,  true);
+    drawSolvedLeg(jinxAtlas, JINX_RIG, 3, 4, JINX_RIG.front, frontPose, false);
 
     // Layer 3: Upper Body + REAL Hand-Drawn Waving Twin Braids (seamless Live2D strip deformation!)
     if (jinxAtlas.complete && jinxAtlas.naturalWidth) {
@@ -20894,19 +20915,21 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       const smoothTaunt = tauntMix * tauntMix * (3 - 2 * tauntMix);
       ctx.save();
       ctx.translate(JINX_RIG.hipX, JINX_RIG.hipY);
-      const stridePitch = Math.sin(uPhase * Math.PI * 4) * 0.03 * groundBlend;
-      const torsoRot = stridePitch - smoothTaunt * (0.045 + Math.sin(t * 8) * 0.02) + leap * 0.12;
+      // Playful chaotic Jinx swagger: forward sprint lean, cheeky backward tilt when mocking Caitlyn, athletic tuck in air!
+      const stridePitch = Math.sin(uPhase * Math.PI * 4) * 0.036 * groundBlend;
+      const torsoRot = 0.04 + stridePitch - smoothTaunt * (0.08 + Math.sin(t * 9.5) * 0.03) + leap * 0.14;
       ctx.rotate(torsoRot);
       ctx.translate(-JINX_RIG.hipX, -JINX_RIG.hipY);
+      const braidAmp = 16 + smoothTaunt * 6 + leap * 5;
       if (!hasSlot5 || smoothTaunt <= 0.02) {
-        drawWavingSpriteSlot(jinxAtlas, 0, JINX_RIG.sw, JINX_RIG.sh, 202, uPhase, hipBounce, leap, leapVel, 18, 0);
+        drawWavingSpriteSlot(jinxAtlas, 0, JINX_RIG.sw, JINX_RIG.sh, 202, uPhase, hipBounce, leap, leapVel, braidAmp, 0);
       } else if (smoothTaunt >= 0.98) {
-        drawWavingSpriteSlot(jinxAtlas, 5, JINX_RIG.sw, JINX_RIG.sh, 208, uPhase, hipBounce, leap, leapVel, 18, -6);
+        drawWavingSpriteSlot(jinxAtlas, 5, JINX_RIG.sw, JINX_RIG.sh, 208, uPhase, hipBounce, leap, leapVel, braidAmp, -6);
       } else {
         ctx.globalAlpha = 1 - smoothTaunt;
-        drawWavingSpriteSlot(jinxAtlas, 0, JINX_RIG.sw, JINX_RIG.sh, 202, uPhase, hipBounce, leap, leapVel, 18, 0);
+        drawWavingSpriteSlot(jinxAtlas, 0, JINX_RIG.sw, JINX_RIG.sh, 202, uPhase, hipBounce, leap, leapVel, braidAmp, 0);
         ctx.globalAlpha = smoothTaunt;
-        drawWavingSpriteSlot(jinxAtlas, 5, JINX_RIG.sw, JINX_RIG.sh, 208, uPhase, hipBounce, leap, leapVel, 18, -6);
+        drawWavingSpriteSlot(jinxAtlas, 5, JINX_RIG.sw, JINX_RIG.sh, 208, uPhase, hipBounce, leap, leapVel, braidAmp, -6);
         ctx.globalAlpha = 1;
       }
       ctx.restore();
@@ -20914,8 +20937,14 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 
     ctx.restore();
 
-    if ((bRes.strike || fRes.strike) && leap < 0.05 && Math.random() < 0.4) {
-      spawnDust(x - dir * 8 * scale, groundY, dir, Math.random() < 0.5 ? '#f472b6' : '#38bdf8');
+    // Exact FK boot-sole dust puffs right where Jinx's boot strikes the bridge!
+    if (backPose.strike && Math.random() < 0.55) {
+      const fx = x + dir * (backPose.liveFootX - JINX_RIG.hipX) * s;
+      spawnDust(fx, groundY, dir, '#f472b6');
+    }
+    if (frontPose.strike && Math.random() < 0.55) {
+      const fx = x + dir * (frontPose.liveFootX - JINX_RIG.hipX) * s;
+      spawnDust(fx, groundY, dir, '#38bdf8');
     }
     if (leap > 0.15 && Math.random() < 0.4) {
       spawnSpark(x - dir * 18 * scale, groundY + hopY - 64 * scale, -dir * (2.6 + Math.random() * 2.2), (Math.random() - 0.5) * 1.2, Math.random() < 0.5 ? '#ec4899' : '#38bdf8', 2.4 + Math.random() * 2.2, 14, 0.03);
@@ -20923,12 +20952,19 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     return { headX: x + dir * 22 * scale, headY: groundY + hopY - 182 * scale, torsoY: groundY + hopY - 106 * scale };
   }
 
-  // ---- Draw Mocap-Realistic CAITLYN ----
+  // ---- Draw Mocap-Realistic CAITLYN (FK Foot-Locked Tactical Stride + Stabilized Aim + Crisp Recoil) ----
   function drawRealisticCaitlyn(x, groundY, dir, scale, st) {
     const { uPhase, angryMix, aim, recoil, t } = st;
     const s = 0.58 * scale;
-    const hipBounce = catmullRomPeriodic(MOCAP_HIP_Y, uPhase * 2) * 0.88;
+    // Stabilize vertical bob slightly while aiming her Hextech sniper rifle!
+    const aimStab = 1 - aim * 0.35;
+    const hipBounce = catmullRomPeriodic(CAIT_GAIT.hipY, uPhase * 2) * 0.85 * aimStab;
     const bobY = hipBounce * scale;
+
+    const strideMul = angryMix > 0.3 ? 1.06 : 0.96;
+    const backPose  = solveLegPose(CAIT_RIG.back,  CAIT_GAIT, uPhase + 0.5, 0, false, strideMul);
+    const frontPose = solveLegPose(CAIT_RIG.front, CAIT_GAIT, uPhase,       0, false, strideMul);
+    const footAnchorY = Math.max(backPose.liveFootY, frontPose.liveFootY) + 12;
 
     ctx.save();
     ctx.translate(x, groundY + 3);
@@ -20949,11 +20985,10 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       ctx.beginPath(); ctx.arc(0, -165, 76, 0, Math.PI * 2); ctx.fill();
     }
 
-    ctx.translate(-CAIT_RIG.hipX - recoil * 14, -324);
+    ctx.translate(-CAIT_RIG.hipX - recoil * 16, -footAnchorY);
 
-    const strideMul = angryMix > 0.3 ? 1.05 : 0.96;
-    const bRes = drawMocapLeg(caitAtlas, CAIT_RIG, 1, 2, CAIT_RIG.back, uPhase + 0.5, 0, false, strideMul, true);
-    const fRes = drawMocapLeg(caitAtlas, CAIT_RIG, 3, 4, CAIT_RIG.front, uPhase, 0, false, strideMul, false);
+    drawSolvedLeg(caitAtlas, CAIT_RIG, 1, 2, CAIT_RIG.back,  backPose,  true);
+    drawSolvedLeg(caitAtlas, CAIT_RIG, 3, 4, CAIT_RIG.front, frontPose, false);
 
     // Smooth crossfade Normal Run (Slot 0) <-> Real Gemini Angry Shouting Caitlyn (Slot 5) + Waving Hair & Coat-tails!
     if (caitAtlas.complete && caitAtlas.naturalWidth) {
@@ -20961,18 +20996,20 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       const smoothAngry = angryMix * angryMix * (3 - 2 * angryMix);
       ctx.save();
       ctx.translate(CAIT_RIG.hipX, CAIT_RIG.hipY);
-      const torsoRot = Math.sin(uPhase * Math.PI * 4) * 0.026 + smoothAngry * 0.04 - aim * 0.03 - recoil * 0.08;
+      // Disciplined forward lean -> steady aim flatten -> crisp rifle kickback on recoil!
+      const torsoRot = 0.03 + Math.sin(uPhase * Math.PI * 4) * 0.022 * aimStab + smoothAngry * 0.045 - aim * 0.045 - recoil * 0.11;
       ctx.rotate(torsoRot);
       ctx.translate(-CAIT_RIG.hipX, -CAIT_RIG.hipY);
+      const coatAmp = 10 + smoothAngry * 4;
       if (!hasSlot5 || smoothAngry <= 0.02) {
-        drawWavingSpriteSlot(caitAtlas, 0, CAIT_RIG.sw, CAIT_RIG.sh, 124, uPhase, hipBounce, 0, 0, 11, 0);
+        drawWavingSpriteSlot(caitAtlas, 0, CAIT_RIG.sw, CAIT_RIG.sh, 124, uPhase, hipBounce, 0, 0, coatAmp, 0);
       } else if (smoothAngry >= 0.98) {
-        drawWavingSpriteSlot(caitAtlas, 5, CAIT_RIG.sw, CAIT_RIG.sh, 124, uPhase, hipBounce, 0, 0, 11, -6);
+        drawWavingSpriteSlot(caitAtlas, 5, CAIT_RIG.sw, CAIT_RIG.sh, 124, uPhase, hipBounce, 0, 0, coatAmp, -6);
       } else {
         ctx.globalAlpha = 1 - smoothAngry;
-        drawWavingSpriteSlot(caitAtlas, 0, CAIT_RIG.sw, CAIT_RIG.sh, 124, uPhase, hipBounce, 0, 0, 11, 0);
+        drawWavingSpriteSlot(caitAtlas, 0, CAIT_RIG.sw, CAIT_RIG.sh, 124, uPhase, hipBounce, 0, 0, coatAmp, 0);
         ctx.globalAlpha = smoothAngry;
-        drawWavingSpriteSlot(caitAtlas, 5, CAIT_RIG.sw, CAIT_RIG.sh, 124, uPhase, hipBounce, 0, 0, 11, -6);
+        drawWavingSpriteSlot(caitAtlas, 5, CAIT_RIG.sw, CAIT_RIG.sh, 124, uPhase, hipBounce, 0, 0, coatAmp, -6);
         ctx.globalAlpha = 1;
       }
       ctx.restore();
@@ -20995,25 +21032,54 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     }
     ctx.restore();
 
-    if ((bRes.strike || fRes.strike) && Math.random() < 0.45) {
-      spawnDust(x - dir * 10 * scale, groundY, dir, angryMix > 0.3 ? '#fb7185' : '#38bdf8');
+    if (backPose.strike && Math.random() < 0.5) {
+      const fx = x + dir * (backPose.liveFootX - CAIT_RIG.hipX) * s;
+      spawnDust(fx, groundY, dir, angryMix > 0.3 ? '#fb7185' : '#38bdf8');
     }
-    if (angryMix > 0.35 && Math.random() < 0.32) {
+    if (frontPose.strike && Math.random() < 0.5) {
+      const fx = x + dir * (frontPose.liveFootX - CAIT_RIG.hipX) * s;
+      spawnDust(fx, groundY, dir, angryMix > 0.3 ? '#fb7185' : '#38bdf8');
+    }
+    if (angryMix > 0.35 && Math.random() < 0.28) {
       spawnSteam(x + dir * 22 * scale, groundY + bobY - 188 * scale);
     }
 
-    const muzzleX = x + dir * ((406 - CAIT_RIG.hipX) * s);
-    const muzzleY = groundY + bobY - ((324 - 146) * s);
+    const muzzleX = x + dir * ((406 - CAIT_RIG.hipX - recoil * 14) * s);
+    const muzzleY = groundY + bobY - ((footAnchorY - 146) * s);
     return { muzzleX, muzzleY, headX: x + dir * 30 * scale, headY: groundY + bobY - 188 * scale };
   }
 
-  // ---- Distance-Locked Choreography & Smooth Blending State Machine ----
+  // ---- V38: 4 CHOREOGRAPHED IN-CHARACTER STORY EPISODES (JINX & CAITLYN BANTER SYNCED TO ACTIONS!) ----
   let t = 0, lastTs = performance.now(), lastShotCycle = -1, lastZapCycle = -1, manualTriggerTimer = 0;
   let caitRecoil = 0, camShake = 0, tauntMix = 0, angryMix = 0, prevLeapAmt = 0, landSquash = 0;
   let jPhaseAcc = 0, cPhaseAcc = 0;
 
-  const JINX_TAUNTS = ['略略略~ 抓不到我哟! 😜', '皮城警官腿太短啦~ 哈哈!', '哎呀打偏咯！吃我鱼骨头! 🚀', '追不上~ 追不上~ 😝'];
-  const CAIT_RAGES = ['金克丝——站住！！💢', '可恶的疯丫头！别做鬼脸！！💢', '海克斯狙击已锁定！受死吧！🎯', '休想逃出皮尔特沃夫！！💢'];
+  const STORY_EPISODES = [
+    {
+      jinxTaunt: '喂大高帽！海克斯宝石我借走玩两天啦~ 😜',
+      caitRage:  '金克丝！那是议会禁物——立刻停下！💢',
+      jinxDodge: '略略略~ 打偏咯！鱼骨头说你该换镜片啦！🚀',
+      caitAim:   '海克斯瞄准已锁定——别想溜回底城！🎯'
+    },
+    {
+      jinxTaunt: '规则就是用来打破的——就像大楼，或者规矩！✨',
+      caitRage:  '皮尔特沃夫的秩序，绝不允许你肆意践踏！💢',
+      jinxDodge: '哈哈哈哈！警长大人跑快点呀~ 😝',
+      caitAim:   '深呼吸……精准射击，封锁逃跑路线！🎯'
+    },
+    {
+      jinxTaunt: '嘿小蛋糕！追了三条街怎么还差半步呀？😜',
+      caitRage:  '不准叫我『小蛋糕』！！定把你拷回警局！💢',
+      jinxDodge: '抓到我再说嘛——吃我一记电磁炮！⚡',
+      caitAim:   '可恶的疯丫头！站住别动！！💢'
+    },
+    {
+      jinxTaunt: '听说《万史杀》开局啦？本小姐先去炸个场子！🎆',
+      caitRage:  '休想在凌霄殿捣乱！所有人让开，执行逮捕！⚡',
+      jinxDodge: '好戏才刚开始呢，快点『开始游戏』吧！🚀',
+      caitAim:   '先抓捕嫌犯，再共弈千秋牌局！🎯'
+    }
+  ];
 
   function fireShot(mx, my, jx, jy, dir, groundY) {
     caitRecoil = 1;
@@ -21267,11 +21333,16 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       if (tx.life <= 0) popTexts.splice(i, 1);
     }
 
-    if (jInfo && tauntMix > 0.4) {
-      drawSpeechBubble(jInfo.headX, jInfo.headY - 8, JINX_TAUNTS[cycleIdx % JINX_TAUNTS.length], '#f472b6', '#fbcfe8', isMobile);
-    }
-    if (cInfo && angryMix > 0.4) {
-      drawSpeechBubble(cInfo.headX, cInfo.headY - 4, CAIT_RAGES[cycleIdx % CAIT_RAGES.length], '#f43f5e', '#ffe4e6', isMobile);
+    // Synchronized Story-Beat Dialogue (alternating cleanly so bubbles never collide or clutter!)
+    const ep = STORY_EPISODES[cycleIdx % STORY_EPISODES.length];
+    if (jInfo && p >= 0.16 && p < 0.36) {
+      drawSpeechBubble(jInfo.headX, jInfo.headY - 8, ep.jinxTaunt, '#f472b6', '#fbcfe8', isMobile);
+    } else if (cInfo && p >= 0.30 && p < 0.48) {
+      drawSpeechBubble(cInfo.headX, cInfo.headY - 6, ep.caitRage, '#f43f5e', '#ffe4e6', isMobile);
+    } else if (cInfo && p >= 0.48 && p < 0.58) {
+      drawSpeechBubble(cInfo.headX, cInfo.headY - 6, ep.caitAim, '#38bdf8', '#e0f2fe', isMobile);
+    } else if (jInfo && (p >= 0.56 && p < 0.80 || manualTriggerTimer > 0.2)) {
+      drawSpeechBubble(jInfo.headX, jInfo.headY - 8, ep.jinxDodge, '#ec4899', '#fdf2f8', isMobile);
     }
     ctx.restore();
   }
