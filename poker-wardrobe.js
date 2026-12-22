@@ -41,7 +41,7 @@ const PokerWardrobe = (() => {
     if(Array.isArray(saved?.owned)) {
       for(const id of saved.owned) if(Number.isInteger(id)&&collection[id])owned.add(id);
     }
-    return {owned,face:owned.has(saved?.face)?saved.face:0,back:owned.has(saved?.back)?saved.back:0};
+    return {owned,face:owned.has(saved?.face)?saved.face:0,back:owned.has(saved?.back)?saved.back:0,crossMode:saved?.crossMode!==false};
   }
   function data(stats, list) {
     const entries=list.map(game=>{
@@ -86,5 +86,8 @@ const PokerWardrobe = (() => {
   function mark(skin) {
     return '<span class="p78-medal" aria-hidden="true"></span><span class="p78-seal" aria-hidden="true">'+skin.seal+'</span>';
   }
-  return {families,collection,wardrobe,progress,result,data,css,mark};
+  function backHtml(skin) {
+    return skin?'<span class="p79-other-back '+skin.shape+'" style="'+css(skin)+'" aria-hidden="true">'+mark(skin)+'</span>':'';
+  }
+  return {families,collection,wardrobe,progress,result,data,css,mark,backHtml};
 })();

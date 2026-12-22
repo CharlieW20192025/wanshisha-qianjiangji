@@ -215,3 +215,23 @@ body #pavilion67.p78-wide {
 @media(max-height:510px) and (orientation:landscape) {
   #pavilion67.p78-wide .p78-hand>.p78-card {width:clamp(44px,calc((100% - (var(--p78-cards) - 1) * 6px) / var(--p78-cards)),54px)}
 }
+
+#battle-screen:has(>.p79-card-motion){position:relative}
+.p79-card-motion{position:absolute;z-index:32;pointer-events:none;inset:0;width:100%;height:100%}
+#pavilion67 .p79-card-motion{z-index:2}
+#pavilion67.p78-wide .p79-wardrobe-tools{margin:8px 0 0;gap:5px}
+#battle-deck-cover{display:inline-flex}
+#battle-deck-cover:empty{display:none}
+#battle-deck-cover .p79-other-back{width:14px}
+.p79-other-back{position:relative;isolation:isolate;display:inline-block;width:29px;aspect-ratio:5/7;vertical-align:middle;
+  overflow:hidden;margin-inline-end:4px;border:1px solid var(--p-foil);border-radius:4px;background:var(--p-ground)}
+.p79-other-back:before{content:"";position:absolute;inset:2px;border:1px solid var(--p-ink);border-radius:2px;
+  background:repeating-conic-gradient(var(--p-ink) 0 8deg,transparent 8deg 27deg);opacity:.5}
+.p79-other-back .p78-medal{position:absolute;inset:15% 8%;border-radius:50%;background-image:url(poker-art/crests.webp);
+  background-size:500% 200%;background-position:var(--p-x) var(--p-y);filter:hue-rotate(var(--p-hue))}
+.p79-other-back.facet .p78-medal{border-radius:0;clip-path:polygon(50% 0,100% 30%,100% 70%,50% 100%,0 70%,0 30%)}
+.p79-other-back.arch .p78-medal{border-radius:50% 50% 10% 10%}
+.p79-other-back.banner .p78-medal{border-radius:0;clip-path:polygon(0 0,100% 0,100% 80%,50% 100%,0 80%)}
+.p79-other-back.radiant .p78-medal{border-radius:0;clip-path:polygon(50% 0,65% 20%,100% 14%,86% 44%,100% 55%,76% 72%,81% 100%,52% 86%,25% 100%,21% 73%,0 60%,16% 43%,0 12%,35% 20%)}
+.p79-other-back .p78-seal{position:absolute;top:2px;left:0;right:0;text-align:center;font:8px/1 Georgia;color:var(--p-foil)}
+#battle-deck-cover .p78-seal{display:none}
