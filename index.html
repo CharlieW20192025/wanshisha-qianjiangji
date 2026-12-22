@@ -7443,6 +7443,101 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
 <script src="quick-card.js"></script>
 <script src="poker-wardrobe.js"></script>
 <script src="card-show.js"></script>
+<style id="bag-mobile-v80">
+#bag-category,#bag-tools,#bag-back{display:none}
+@media (max-width:1023px),(max-height:600px) and (pointer:coarse){
+ body:has(#wss-bag-modal:not(.hidden)){overflow:hidden!important}
+ body:has(#wss-bag-modal:not(.hidden)) #toast{z-index:9800;pointer-events:none;bottom:auto!important;top:12%;width:max-content;max-width:90vw}
+ body #wss-bag-modal{padding:max(4px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left))!important;height:100dvh;overscroll-behavior:contain}
+ #wss-bag-modal>.bag-shell{height:100%;max-height:100%!important;min-height:0;border-radius:14px}
+ #wss-bag-modal .bag-header{padding:7px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;flex:none}
+ .bag-header>div:first-child{min-width:0}
+ #wss-bag-modal h3{font-size:15px;white-space:nowrap}
+ #bag-total-count-pill{font-size:11px;padding:2px 6px;white-space:nowrap}
+ #bag-active-buffs{white-space:nowrap;overflow:auto;font-size:12px}
+ .bag-header>div:last-child{display:flex;gap:4px;min-width:0}
+ .bag-header button,#bag-pager button,#bag-back,#bag-tools{min-height:36px;white-space:nowrap;font-size:12px;padding:4px 7px!important}
+ .bag-header button{flex:auto}
+ #wss-bag-modal .bag-filter{padding:6px;position:relative;z-index:2}
+ #bag-cat-tabs{display:none}
+ #bag-cat-tabs+div{display:block;margin:0}
+ #bag-cat-tabs+div>div:first-child{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:5px}
+ #bag-category,#bag-tools{display:block}
+ #bag-category,#bag-tools,#bag-rarity-filter,#bag-back{border:1px solid #556783;background:#132238;border-radius:9px;color:#ffe2a1;font-size:13px;min-width:0;padding:4px 5px;min-height:36px;width:100%}
+ #wss-bag-modal #bag-search-input{grid-column:1/-1;width:100%!important;min-width:0;font-size:16px!important;min-height:36px}
+ #bag-cat-tabs+div>div:last-child{display:none;position:absolute;right:6px;top:47px;background:#101e32;box-shadow:0 6px 20px #020617;border:1px solid #7e6d43;border-radius:12px;padding:7px;max-height:50dvh;overflow:auto}
+ #wss-bag-modal.bag-more #bag-cat-tabs+div>div:last-child{display:grid;gap:6px}
+ #bag-cat-tabs+div>div:last-child button{min-height:40px;font-size:13px}
+ #wss-bag-modal .bag-body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:0}
+ .bag-body>div{grid-column:auto;grid-row:1;min-width:0;min-height:0}
+ #wss-bag-modal #bag-item-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(142px,100%),1fr))!important;grid-auto-rows:max-content;gap:7px;padding:8px;min-height:0;overscroll-behavior:contain}
+ #bag-item-grid .wss-item-slot{padding:8px 4px 6px;min-width:0;min-height:114px;justify-content:flex-start;transform:none;touch-action:manipulation}
+ #bag-item-grid .wss-item-art-wrap{height:48px;width:48px;flex:none}
+ #bag-item-grid .wss-item-qty{font-size:12px;z-index:1}
+ #bag-item-grid .truncate,#bag-detail-panel .truncate{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+ #bag-item-grid .truncate{font-size:13px}
+ #bag-item-grid .truncate+div{font-size:11px}
+ #bag-pager{flex:none;padding:5px 7px;gap:4px;background:#0c1626}
+ #bag-pager button:disabled{opacity:.45}
+ #bag-page-info{font-size:11px;line-height:1.3}
+ #wss-bag-modal #bag-detail-panel{padding:8px;display:none;gap:9px;overflow:auto;overscroll-behavior:contain}
+ #bag-detail-panel>div{flex:none}
+ #bag-detail-panel>div:first-child>div{padding:10px;margin-top:0}
+ #bag-detail-panel>div:first-child>div+div{margin-top:8px}
+ #bag-detail-panel>div:first-child>div:last-child>div{font-size:13px;line-height:1.6}
+ #bag-detail-panel>div:first-child>div:last-child>div:first-child{font-size:15px;color:#f1f5f9}
+ #bag-detail-panel>div:last-child{position:sticky;bottom:0;padding:7px 0 2px;background:#081121;box-shadow:0 10px 0 #081121}
+ #bag-detail-panel button{min-height:42px;font-size:13px;white-space:normal;padding:5px}
+}
+@media (max-width:1023px) and (orientation:portrait){
+ #wss-bag-modal.bag-reading :is(.bag-filter,.bag-body>div:first-child,.bag-header>div:first-child,#btn-bag-mode-owned,#btn-bag-mode-codex){display:none}
+ #wss-bag-modal.bag-reading #bag-back{display:block;flex:1;width:auto;text-align:left;padding-left:12px!important}
+ #wss-bag-modal.bag-reading #btn-close-bag{flex:none}
+ #wss-bag-modal.bag-reading #bag-detail-panel{display:flex}
+}
+@media (orientation:landscape) and (max-width:1023px),(orientation:landscape) and (max-height:600px) and (pointer:coarse){
+ #wss-bag-modal .bag-header{grid-template-columns:minmax(0,1fr) auto;padding:4px 7px}
+ #wss-bag-modal h3{font-size:14px}
+ #bag-active-buffs{font-size:11px;margin:0}
+ #bag-cat-tabs+div>div:first-child{grid-template-columns:minmax(105px,1fr) minmax(110px,1fr) minmax(0,2fr) auto}
+ #wss-bag-modal #bag-search-input{grid-column:3;grid-row:1}
+ #wss-bag-modal .bag-body{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+ #wss-bag-modal #bag-item-grid{grid-template-columns:repeat(auto-fill,minmax(min(118px,100%),1fr))!important}
+ #wss-bag-modal #bag-detail-panel{display:flex;border-left:1px solid #384762;padding:6px;gap:6px}
+ #bag-detail-panel>div:first-child>div{padding:6px}
+ #bag-detail-panel .wss-item-art-wrap{width:43px;height:43px}
+ #bag-detail-panel>div:last-child{position:static;padding-top:4px}
+ #bag-detail-panel button{font-size:12px;min-height:36px}
+ #bag-detail-panel>div:first-child>div:last-child>div:first-child{font-size:14px}
+ #bag-detail-panel .truncate{font-size:14px}
+ #bag-pager{padding:4px}
+}
+@media(max-width:620px) and (orientation:landscape){
+ #bag-total-count-pill{display:none}
+ #bag-pager button,.bag-header button{font-size:11px;padding:3px 5px!important}
+}
+@media(max-width:359px){
+ .bag-header button{padding:4px!important;font-size:11px}
+ #wss-bag-modal h3{font-size:13px}
+ #bag-total-count-pill{font-size:10px}
+ #wss-bag-modal #bag-item-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:400px){
+ #wss-bag-modal .bag-header h3{font-size:0}
+ #wss-bag-modal .bag-header h3:after{content:"🎒 我的行囊";font-size:15px}
+ #bag-total-count-pill{font-size:11px}
+}
+@media (orientation:landscape) and (max-width:1023px),(orientation:landscape) and (max-height:600px) and (pointer:coarse){
+ #wss-bag-modal #bag-detail-panel>div:first-child:not(:only-child){min-height:0;flex:1 1 auto;overflow:auto;overscroll-behavior:contain}
+ #bag-detail-panel>div:last-child>div+div{margin-top:4px}
+ #bag-detail-panel>div:first-child>div+div{margin-top:4px}
+ #bag-detail-panel>div:first-child>div:last-child>div+div{margin-top:4px}
+}
+@media(orientation:landscape) and (max-height:295px){
+ #wss-bag-modal #bag-detail-panel>div:first-child:not(:only-child){flex:none;overflow:visible}
+}
+
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -9350,6 +9445,7 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
         <ul>
           <li><strong>爆爆 · 微光蜕变</strong>　修复满足条件后无法觉醒的问题。现在需要集齐 4 层海克斯零件，并在本局成功引爆至少 1 次发条猴炸弹，先后不限。两项达标后自动蜕变为金克丝（中级），无需点击。低血量和场上阵亡不再单独触发。</li>
           <li><strong>觉醒判定</strong>　修正蓝晶稚心和微光蜕变的技能分类。技能栏分别显示零件和引爆进度，补全承伤、手牌、谋略等觉醒条件提示。</li>
+          <li><strong>手机行囊</strong>　竖屏点选道具查看完整说明，返回保留列表位置。横屏左选右看。分类、品阶和搜索可以组合使用，批量操作收在「更多」。</li>
           <li><strong>国战副将</strong>　爆爆作为副将时仅替换副将，保留主将和已有的更高体力上限。</li>
         </ul>
       </div>
@@ -26606,9 +26702,9 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 
 <!-- ==================== V29 STAGE 3: 10,000+ ITEMS & PLAYER BACKPACK MODAL ==================== -->
 <div id="wss-bag-modal" class="hidden fixed inset-0 z-[9720] bg-black/82 flex items-center justify-center p-2 sm:p-4">
-  <div class="w-full max-w-6xl max-h-[92dvh] flex flex-col overflow-hidden rounded-2xl bg-[#0d1323] border border-amber-400/55 shadow-2xl text-slate-100">
+  <div class="bag-shell w-full max-w-6xl max-h-[92dvh] flex flex-col overflow-hidden rounded-2xl bg-[#0d1323] border border-amber-400/55 shadow-2xl text-slate-100">
     <!-- Header -->
-    <div class="px-4 sm:px-5 py-3 border-b border-amber-400/25 bg-gradient-to-r from-amber-950/55 via-slate-900 to-indigo-950/50 flex flex-wrap items-center justify-between gap-2 shrink-0">
+    <div class="bag-header px-4 sm:px-5 py-3 border-b border-amber-400/25 bg-gradient-to-r from-amber-950/55 via-slate-900 to-indigo-950/50 flex flex-wrap items-center justify-between gap-2 shrink-0">
       <div>
         <div class="flex items-center gap-2">
           <h3 class="text-base sm:text-lg font-black text-amber-200">🎒 凌霄行囊 · 万象道具阁</h3>
@@ -26617,6 +26713,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
         <div id="bag-active-buffs" class="text-[11px] text-emerald-300/90 mt-0.5">当前增益：无</div>
       </div>
       <div class="flex items-center gap-2">
+        <button id="bag-back" type="button">‹ 返回列表</button>
         <button id="btn-bag-mode-owned" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 border border-amber-300">🎒 我的行囊</button>
         <button id="btn-bag-mode-codex" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-800 text-slate-200 border border-slate-600 hover:bg-slate-700">📖 10,240 道具图鉴</button>
         <button id="btn-close-bag" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-600">✕ 关闭</button>
@@ -26624,7 +26721,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     </div>
 
     <!-- Filter Bar -->
-    <div class="px-4 py-2.5 bg-slate-900/85 border-b border-slate-800 space-y-2 shrink-0">
+    <div class="bag-filter px-4 py-2.5 bg-slate-900/85 border-b border-slate-800 space-y-2 shrink-0">
       <div class="flex flex-wrap items-center gap-1.5" id="bag-cat-tabs">
         <button type="button" data-bag-cat="all" class="bag-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 border border-amber-400">全部类别</button>
         <button type="button" data-bag-cat="chest" class="bag-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">🎁 消耗宝箱</button>
@@ -26638,7 +26735,8 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5">
-          <select id="bag-rarity-filter" class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs text-amber-200 font-bold focus:outline-none focus:border-amber-400">
+          <select id="bag-category" aria-label="道具类别"></select>
+          <select aria-label="道具品阶" id="bag-rarity-filter" class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs text-amber-200 font-bold focus:outline-none focus:border-amber-400">
             <option value="all">全部 6 大品阶</option>
             <option value="prestige">💎 至臻</option>
             <option value="mythic">🔥 神话</option>
@@ -26647,7 +26745,8 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
             <option value="rare">💠 精良</option>
             <option value="fine">⚪ 凡品</option>
           </select>
-          <input id="bag-search-input" type="text" placeholder="搜索道具名称、朝代、用途或编号(#1~10240)..." class="px-3 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400 w-56 sm:w-64" />
+          <button type="button" id="bag-tools" aria-expanded="false">更多 ▾</button>
+          <input id="bag-search-input" aria-label="搜索道具" type="search" placeholder="搜名称、朝代、用途或编号" class="px-3 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400 w-56 sm:w-64" />
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
           <button id="btn-bag-open-all-chests" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/50 text-emerald-200 text-[11px] font-extrabold">🎁 一键开全宝箱</button>
@@ -26658,7 +26757,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     </div>
 
     <!-- Body: Left Grid + Right 5A Detail Inspector -->
-    <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+    <div class="bag-body flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
       <div class="lg:col-span-8 flex flex-col min-h-0 border-b lg:border-b-0 lg:border-r border-slate-800">
         <div id="bag-item-grid" class="flex-1 overflow-y-auto custom-scroll p-3 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2 content-start"></div>
         <div id="bag-pager" class="px-3 py-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400 shrink-0">
@@ -27029,7 +27128,21 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   const PAGE_SIZE = 40;
   let selectedItemId = null;
 
+  const category=modal.querySelector('#bag-category'), tools=modal.querySelector('#bag-tools');
+  const catButtons=[...modal.querySelectorAll('[data-bag-cat]')];
+  for(const b of catButtons)category.add(new Option(b.textContent.trim(),b.dataset.bagCat));
+  category.onchange=()=>catButtons.find(b=>b.dataset.bagCat===category.value)?.click();
+  function menu(open){
+    modal.classList.toggle('bag-more',open);
+    tools.setAttribute('aria-expanded',String(open));
+    tools.textContent=open?'收起 ▴':'更多 ▾';
+  }
+  tools.onclick=()=>menu(!modal.classList.contains('bag-more'));
+  modal.addEventListener('click',e=>{if(!tools.contains(e.target))menu(false)});
+  modal.querySelector('#bag-back').onclick=()=>modal.classList.remove('bag-reading');
+  let lastFilter='';
   function getFilteredList() {
+    page=Math.min(page,Math.ceil(TOTAL_ITEMS/PAGE_SIZE));
     const kw = (searchInp ? searchInp.value : '').trim().toLowerCase();
     const bag = ensureBag();
     const out = [];
@@ -27040,7 +27153,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
         if (!it) continue;
         if (filterCat !== 'all' && it.cat !== filterCat) continue;
         if (filterRarity !== 'all' && it.q !== filterRarity) continue;
-        if (kw && !it.name.toLowerCase().includes(kw) && !it.era.toLowerCase().includes(kw) && !it.catName.toLowerCase().includes(kw) && `#${it.id}` !== kw && String(it.id) !== kw) continue;
+        if (kw && !it.name.toLowerCase().includes(kw) && !it.era.toLowerCase().includes(kw) && !it.catName.toLowerCase().includes(kw) && !it.desc.toLowerCase().includes(kw) && `#${it.id}` !== kw && String(it.id) !== kw) continue;
         out.push({ item: it, qty: bag.items[k] });
       }
       const rRank = { prestige: 6, mythic: 5, legendary: 4, epic: 3, rare: 2, fine: 1 };
@@ -27059,7 +27172,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
         const it = getItem(id);
         if (filterCat !== 'all' && it.cat !== filterCat) continue;
         if (filterRarity !== 'all' && it.q !== filterRarity) continue;
-        if (kw && !it.name.toLowerCase().includes(kw) && !it.era.toLowerCase().includes(kw) && !it.catName.toLowerCase().includes(kw) && `#${it.id}` !== kw && String(it.id) !== kw) continue;
+        if (kw && !it.name.toLowerCase().includes(kw) && !it.era.toLowerCase().includes(kw) && !it.catName.toLowerCase().includes(kw) && !it.desc.toLowerCase().includes(kw) && `#${it.id}` !== kw && String(it.id) !== kw) continue;
         out.push({ item: it, qty: bag.items[String(id)] || 0 });
       }
     }
@@ -27120,7 +27233,9 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if (u1) u1.addEventListener('click', () => useItemAction(it.id, 1));
     if (ua) ua.addEventListener('click', () => useItemAction(it.id, Math.min(qty, 10)));
     if (s1) s1.addEventListener('click', () => sellItemAction(it.id, 1));
-    if (sa) sa.addEventListener('click', () => sellItemAction(it.id, qty));
+    if (sa) sa.addEventListener('click', () => {
+      if(confirm('出售全部 '+qty+' 件【'+it.name+'】，获得 '+(it.sell*qty).toLocaleString()+' 元宝？'))sellItemAction(it.id,qty);
+    });
   }
 
   function renderBagUI() {
@@ -27137,7 +27252,11 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     }
 
     const { slice, total } = getFilteredList();
+    const current=JSON.stringify([viewMode,page,filterCat,filterRarity,searchInp.value]);
+    if(current!==lastFilter){gridEl.scrollTop=0;detailEl.scrollTop=0;lastFilter=current;modal.classList.remove('bag-reading')}
+    if(!slice.some(x=>x.item.id===selectedItemId))modal.classList.remove('bag-reading');
     const maxP = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    prevBtn.disabled=page<=1;nextBtn.disabled=page>=maxP;
     if (pageInfo) pageInfo.textContent = `第 ${page} / ${maxP} 页（匹配 ${total.toLocaleString()} 项）`;
     if (!gridEl) return;
 
@@ -27164,6 +27283,8 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     gridEl.querySelectorAll('[data-item-id]').forEach(btn => {
       btn.addEventListener('click', () => {
         selectedItemId = Number(btn.dataset.itemId);
+        modal.classList.add('bag-reading');
+        detailEl.scrollTop=0;
         gridEl.querySelectorAll('.wss-item-slot').forEach(el => el.classList.toggle('selected', Number(el.dataset.itemId) === selectedItemId));
         renderDetail(selectedItemId);
       });
@@ -27176,6 +27297,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const dot = document.getElementById('stage-bag-dot');
     if (dot) dot.classList.add('hidden');
     renderBagUI();
+    modal.classList.remove('bag-reading');menu(false);
     modal.classList.remove('hidden');
   };
 
@@ -27188,7 +27310,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 
   document.querySelectorAll('.bag-cat-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      filterCat = btn.dataset.bagCat || 'all';
+      filterCat = btn.dataset.bagCat || 'all';category.value=filterCat;
       page = 1;
       document.querySelectorAll('.bag-cat-btn').forEach(b => {
         b.className = b === btn
