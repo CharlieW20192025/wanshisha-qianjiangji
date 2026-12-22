@@ -20834,62 +20834,30 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     ctx.restore();
   }
 
-  // ---- V36 Ultra-Smooth 60FPS Dynamic Twin-Braid Spring Physics for Jinx ----
-  function drawJinxTwinBraid(anchorX, anchorY, segLen, uPhase, hipBounce, leap, leapVel, phaseOffset, isFar) {
-    const nodes = 6;
-    const pts = [{ x: anchorX, y: anchorY }];
-    for (let i = 1; i <= nodes; i++) {
-      const k = i / nodes;
-      // Natural stride whip + delayed phase wave along the braid + upward float on jump / downward snap on landing!
-      const strideWave = Math.sin(uPhase * Math.PI * 4 - i * 0.85 + phaseOffset) * (6 + i * 5.2);
-      const secHarmonic = Math.cos(uPhase * Math.PI * 8 - i * 1.15 + phaseOffset) * (1.8 + i * 1.4);
-      const airLagY = (-leapVel * 24 + leap * 10 - hipBounce * 1.15) * k;
-      const gravityDroop = (i * i) * (isFar ? 1.55 : 1.85) * (1 - leap * 0.45);
-      const dx = -segLen * i * (0.94 + leap * 0.08);
-      const dy = strideWave + secHarmonic + airLagY + gravityDroop + (isFar ? -6 : 6) * k;
-      pts.push({ x: anchorX + dx, y: anchorY + dy });
-    }
+  // ---- V37 Live2D-Style Real-Pixel Strip-Wave Deformation (Zero Fake Vector Lines!) ----
+  // Animates the ACTUAL hand-drawn twin braids (Jinx x=0..204) and flowing hair/coat (Caitlyn x=0..124)
+  // seamlessly frame-by-frame with 0 seam gap at the attachment root (tDist=0 -> dy=0).
+  function drawWavingSpriteSlot(atlas, slotIdx, sw, sh, attachX, uPhase, hipBounce, leap, leapVel, waveAmp, yOff) {
+    const sx0 = slotIdx * sw;
+    // 1. Draw rigid head/torso/weapon section (from attachX to right edge) cleanly in 1 blit
+    const rigidW = sw - attachX;
+    ctx.drawImage(atlas, sx0 + attachX, 0, rigidW, sh, attachX, yOff, rigidW, sh);
 
-    ctx.save();
-    if (isFar) ctx.globalAlpha = 0.86;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-
-    // 1. Dark navy-cyan outer silhouette for crisp anime contrast
-    ctx.strokeStyle = isFar ? '#0c4a6e' : '#0369a1';
-    for (let i = 0; i < nodes; i++) {
-      const w = (16 - i * 1.9);
-      ctx.lineWidth = w + 3.5;
-      ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[i + 1].x, pts[i + 1].y); ctx.stroke();
+    // 2. Draw waving hair/braids/coat section (from 0 to attachX) as seamless overlapping vertical strips
+    const stripStep = 8;
+    for (let x = 0; x < attachX; x += stripStep) {
+      const w = Math.min(stripStep + 1, attachX - x); // +1px overlap guarantees zero hairline gaps
+      const tDist = (attachX - (x + w * 0.5)) / attachX; // 0 at head/shoulder root -> 1 at far tips
+      const ease = tDist * tDist; // quadratic bend: rock-solid at root, fluid whip at tips
+      const primaryWave = Math.sin(uPhase * Math.PI * 4 - tDist * 4.2) * waveAmp * ease;
+      const secondaryWave = Math.cos(uPhase * Math.PI * 2 - tDist * 2.4) * (waveAmp * 0.28) * ease;
+      const airInertia = (-leapVel * 9.5 + leap * 8.0 - hipBounce * 0.65) * ease;
+      const dy = primaryWave + secondaryWave + airInertia;
+      ctx.drawImage(atlas, sx0 + x, 0, w, sh, x, yOff + dy, w, sh);
     }
-    // 2. Iconic electric Jinx cyan-blue braided core
-    ctx.strokeStyle = isFar ? '#0ea5e9' : '#38bdf8';
-    for (let i = 0; i < nodes; i++) {
-      const w = (15 - i * 1.9);
-      ctx.lineWidth = w;
-      ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[i + 1].x, pts[i + 1].y); ctx.stroke();
-    }
-    // 3. Bright sky-cyan highlight + braided weave notches
-    ctx.strokeStyle = '#bae6fd';
-    ctx.lineWidth = 3.2;
-    ctx.beginPath();
-    pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y - 2) : ctx.lineTo(p.x, p.y - 2));
-    ctx.stroke();
-
-    // 4. Golden metallic hair cuffs along the braid + glowing neon tip
-    ctx.fillStyle = '#fbbf24';
-    for (let i = 2; i < nodes; i += 2) {
-      ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, 5.2 - i * 0.35, 0, Math.PI * 2); ctx.fill();
-    }
-    const tip = pts[nodes];
-    ctx.fillStyle = '#ec4899';
-    ctx.beginPath(); ctx.arc(tip.x - 3, tip.y, 4.8, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#7dd3fc';
-    ctx.beginPath(); ctx.arc(tip.x - 8, tip.y + 1, 3.2, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
   }
 
-  // ---- Draw Mocap-Realistic JINX (60FPS Zero-Allocation Shadow + Spring-Physics Twin Braids + Squash & Stretch) ----
+  // ---- Draw Mocap-Realistic JINX (Real Hand-Drawn Waving Twin Braids + Smooth Squash & Stretch) ----
   function drawRealisticJinx(x, groundY, dir, scale, st) {
     const { uPhase, leap, leapVel, landSquash, tauntMix, t } = st;
     const s = 0.56 * scale;
@@ -20897,8 +20865,8 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const hipBounce = catmullRomPeriodic(MOCAP_HIP_Y, uPhase * 2) * 0.95 * groundBlend;
     const hopY = leap * -74 * scale + hipBounce * scale;
 
-    const stretchY = 1 + leap * 0.045 - landSquash * 0.11;
-    const stretchX = 1 - leap * 0.03 + landSquash * 0.09;
+    const stretchY = 1 + leap * 0.04 - landSquash * 0.10;
+    const stretchX = 1 - leap * 0.025 + landSquash * 0.08;
 
     // Fast zero-gradient Ground Shadow + Neon Reflection
     ctx.save();
@@ -20906,66 +20874,51 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const shS = Math.max(0.32, 1 - leap * 0.58) * scale;
     ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
     ctx.beginPath(); ctx.ellipse(0, 0, 54 * shS, 9.5 * shS, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(236, 72, 153, 0.28)';
-    ctx.beginPath(); ctx.ellipse(0, 0, 38 * shS, 6 * shS, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
-    ctx.beginPath(); ctx.ellipse(0, 0, 22 * shS, 3.5 * shS, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(236, 72, 153, 0.26)';
+    ctx.beginPath(); ctx.ellipse(0, 0, 36 * shS, 5.5 * shS, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
-
-    // Lightweight neon speed-ghost (max 3 active, zero composite stall!)
-    if (leap > 0.22 && afterimages.length < 3 && Math.random() < 0.28) {
-      afterimages.push({
-        x, y: groundY + hopY, dir, s,
-        slot: tauntMix > 0.5 && jinxAtlas.naturalWidth >= JINX_RIG.sw * 6 ? 5 : 0,
-        life: 7, maxLife: 7
-      });
-    }
 
     ctx.save();
     ctx.translate(x, groundY + hopY);
     ctx.scale(dir * s * stretchX, s * stretchY);
     ctx.translate(-JINX_RIG.hipX, -324);
 
-    // Layer 0: Far Dynamic Twin Braid (whipping behind shoulders!)
-    drawJinxTwinBraid(JINX_RIG.hipX - 16, JINX_RIG.hipY - 108, 25, uPhase, hipBounce, leap, leapVel, 0.0, true);
-
     // Layer 1: Far Back Leg (darkened slightly for true 2.5D depth!)
     const bRes = drawMocapLeg(jinxAtlas, JINX_RIG, 1, 2, JINX_RIG.back, uPhase + 0.5, leap, false, 1.0, true);
     // Layer 2: Near Front Leg
     const fRes = drawMocapLeg(jinxAtlas, JINX_RIG, 3, 4, JINX_RIG.front, uPhase, leap, true, 1.0, false);
 
-    // Layer 3: Upper Body with smooth alpha crossfade between Normal Run (Slot 0) & Real Gemini Taunt (Slot 5)!
+    // Layer 3: Upper Body + REAL Hand-Drawn Waving Twin Braids (seamless Live2D strip deformation!)
     if (jinxAtlas.complete && jinxAtlas.naturalWidth) {
       const hasSlot5 = jinxAtlas.naturalWidth >= JINX_RIG.sw * 6;
+      const smoothTaunt = tauntMix * tauntMix * (3 - 2 * tauntMix);
       ctx.save();
       ctx.translate(JINX_RIG.hipX, JINX_RIG.hipY);
-      const stridePitch = Math.sin(uPhase * Math.PI * 4) * 0.032 * groundBlend;
-      const torsoRot = stridePitch - tauntMix * (0.05 + Math.sin(t * 9) * 0.025) + leap * 0.14;
+      const stridePitch = Math.sin(uPhase * Math.PI * 4) * 0.03 * groundBlend;
+      const torsoRot = stridePitch - smoothTaunt * (0.045 + Math.sin(t * 8) * 0.02) + leap * 0.12;
       ctx.rotate(torsoRot);
-      if (!hasSlot5 || tauntMix <= 0.01) {
-        ctx.drawImage(jinxAtlas, 0, 0, JINX_RIG.sw, JINX_RIG.sh, -JINX_RIG.hipX, -JINX_RIG.hipY, JINX_RIG.sw, JINX_RIG.sh);
-      } else if (tauntMix >= 0.99) {
-        ctx.drawImage(jinxAtlas, 5 * JINX_RIG.sw, 0, JINX_RIG.sw, JINX_RIG.sh, -JINX_RIG.hipX, -JINX_RIG.hipY, JINX_RIG.sw, JINX_RIG.sh);
+      ctx.translate(-JINX_RIG.hipX, -JINX_RIG.hipY);
+      if (!hasSlot5 || smoothTaunt <= 0.02) {
+        drawWavingSpriteSlot(jinxAtlas, 0, JINX_RIG.sw, JINX_RIG.sh, 202, uPhase, hipBounce, leap, leapVel, 18, 0);
+      } else if (smoothTaunt >= 0.98) {
+        drawWavingSpriteSlot(jinxAtlas, 5, JINX_RIG.sw, JINX_RIG.sh, 208, uPhase, hipBounce, leap, leapVel, 18, -6);
       } else {
-        ctx.globalAlpha = 1 - tauntMix;
-        ctx.drawImage(jinxAtlas, 0, 0, JINX_RIG.sw, JINX_RIG.sh, -JINX_RIG.hipX, -JINX_RIG.hipY, JINX_RIG.sw, JINX_RIG.sh);
-        ctx.globalAlpha = tauntMix;
-        ctx.drawImage(jinxAtlas, 5 * JINX_RIG.sw, 0, JINX_RIG.sw, JINX_RIG.sh, -JINX_RIG.hipX, -JINX_RIG.hipY, JINX_RIG.sw, JINX_RIG.sh);
+        ctx.globalAlpha = 1 - smoothTaunt;
+        drawWavingSpriteSlot(jinxAtlas, 0, JINX_RIG.sw, JINX_RIG.sh, 202, uPhase, hipBounce, leap, leapVel, 18, 0);
+        ctx.globalAlpha = smoothTaunt;
+        drawWavingSpriteSlot(jinxAtlas, 5, JINX_RIG.sw, JINX_RIG.sh, 208, uPhase, hipBounce, leap, leapVel, 18, -6);
         ctx.globalAlpha = 1;
       }
       ctx.restore();
     }
 
-    // Layer 4: Near Dynamic Twin Braid (bouncing & whipping naturally in foreground!)
-    drawJinxTwinBraid(JINX_RIG.hipX - 24, JINX_RIG.hipY - 102, 27, uPhase, hipBounce, leap, leapVel, 1.45, false);
-
     ctx.restore();
 
-    if ((bRes.strike || fRes.strike) && leap < 0.05 && Math.random() < 0.45) {
+    if ((bRes.strike || fRes.strike) && leap < 0.05 && Math.random() < 0.4) {
       spawnDust(x - dir * 8 * scale, groundY, dir, Math.random() < 0.5 ? '#f472b6' : '#38bdf8');
     }
-    if (leap > 0.15 && Math.random() < 0.45) {
-      spawnSpark(x - dir * 18 * scale, groundY + hopY - 64 * scale, -dir * (2.6 + Math.random() * 2.4), (Math.random() - 0.5) * 1.2, Math.random() < 0.5 ? '#ec4899' : '#38bdf8', 2.4 + Math.random() * 2.4, 15, 0.03);
+    if (leap > 0.15 && Math.random() < 0.4) {
+      spawnSpark(x - dir * 18 * scale, groundY + hopY - 64 * scale, -dir * (2.6 + Math.random() * 2.2), (Math.random() - 0.5) * 1.2, Math.random() < 0.5 ? '#ec4899' : '#38bdf8', 2.4 + Math.random() * 2.2, 14, 0.03);
     }
     return { headX: x + dir * 22 * scale, headY: groundY + hopY - 182 * scale, torsoY: groundY + hopY - 106 * scale };
   }
@@ -21002,22 +20955,24 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const bRes = drawMocapLeg(caitAtlas, CAIT_RIG, 1, 2, CAIT_RIG.back, uPhase + 0.5, 0, false, strideMul, true);
     const fRes = drawMocapLeg(caitAtlas, CAIT_RIG, 3, 4, CAIT_RIG.front, uPhase, 0, false, strideMul, false);
 
-    // Smooth crossfade Normal Run (Slot 0) <-> Real Gemini Angry Shouting Caitlyn (Slot 5)
+    // Smooth crossfade Normal Run (Slot 0) <-> Real Gemini Angry Shouting Caitlyn (Slot 5) + Waving Hair & Coat-tails!
     if (caitAtlas.complete && caitAtlas.naturalWidth) {
       const hasSlot5 = caitAtlas.naturalWidth >= CAIT_RIG.sw * 6;
+      const smoothAngry = angryMix * angryMix * (3 - 2 * angryMix);
       ctx.save();
       ctx.translate(CAIT_RIG.hipX, CAIT_RIG.hipY);
-      const torsoRot = Math.sin(uPhase * Math.PI * 4) * 0.028 + angryMix * 0.045 - aim * 0.035 - recoil * 0.09;
+      const torsoRot = Math.sin(uPhase * Math.PI * 4) * 0.026 + smoothAngry * 0.04 - aim * 0.03 - recoil * 0.08;
       ctx.rotate(torsoRot);
-      if (!hasSlot5 || angryMix <= 0.01) {
-        ctx.drawImage(caitAtlas, 0, 0, CAIT_RIG.sw, CAIT_RIG.sh, -CAIT_RIG.hipX, -CAIT_RIG.hipY, CAIT_RIG.sw, CAIT_RIG.sh);
-      } else if (angryMix >= 0.99) {
-        ctx.drawImage(caitAtlas, 5 * CAIT_RIG.sw, 0, CAIT_RIG.sw, CAIT_RIG.sh, -CAIT_RIG.hipX, -CAIT_RIG.hipY, CAIT_RIG.sw, CAIT_RIG.sh);
+      ctx.translate(-CAIT_RIG.hipX, -CAIT_RIG.hipY);
+      if (!hasSlot5 || smoothAngry <= 0.02) {
+        drawWavingSpriteSlot(caitAtlas, 0, CAIT_RIG.sw, CAIT_RIG.sh, 124, uPhase, hipBounce, 0, 0, 11, 0);
+      } else if (smoothAngry >= 0.98) {
+        drawWavingSpriteSlot(caitAtlas, 5, CAIT_RIG.sw, CAIT_RIG.sh, 124, uPhase, hipBounce, 0, 0, 11, -6);
       } else {
-        ctx.globalAlpha = 1 - angryMix;
-        ctx.drawImage(caitAtlas, 0, 0, CAIT_RIG.sw, CAIT_RIG.sh, -CAIT_RIG.hipX, -CAIT_RIG.hipY, CAIT_RIG.sw, CAIT_RIG.sh);
-        ctx.globalAlpha = angryMix;
-        ctx.drawImage(caitAtlas, 5 * CAIT_RIG.sw, 0, CAIT_RIG.sw, CAIT_RIG.sh, -CAIT_RIG.hipX, -CAIT_RIG.hipY, CAIT_RIG.sw, CAIT_RIG.sh);
+        ctx.globalAlpha = 1 - smoothAngry;
+        drawWavingSpriteSlot(caitAtlas, 0, CAIT_RIG.sw, CAIT_RIG.sh, 124, uPhase, hipBounce, 0, 0, 11, 0);
+        ctx.globalAlpha = smoothAngry;
+        drawWavingSpriteSlot(caitAtlas, 5, CAIT_RIG.sw, CAIT_RIG.sh, 124, uPhase, hipBounce, 0, 0, 11, -6);
         ctx.globalAlpha = 1;
       }
       ctx.restore();
@@ -21084,7 +21039,8 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       lastTs = now;
       return;
     }
-    ensureCanvasSize();
+    // NEVER call ensureCanvasSize() every frame (avoids 60Hz forced synchronous layout reflow!)
+    if (!W || !H) ensureCanvasSize();
     const rawDt = Math.min(0.04, Math.max(0.004, (now - lastTs) / 1000));
     lastTs = now;
     // Exponential dt smoothing eliminates micro-jitter for silky locked-60fps feel
