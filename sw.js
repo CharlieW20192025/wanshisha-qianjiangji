@@ -1,5 +1,5 @@
 // 万史杀 · 千将纪 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v76-cache';
+const CACHE_NAME = 'wanshisha-v77-cache';
 // These portraits changed at the same file path between V75 and V76.
 const PORTRAIT_REVISION = '76';
 const UPDATED_PORTRAITS = new Set([
@@ -45,7 +45,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
   await self.skipWaiting();
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
-  await Promise.all((await caches.keys()).filter(k=>/^wanshisha-v\d+(?:-duel)?(?:-ink)?-cache$/.test(k)&&k!==CACHE_NAME).map(k=>caches.delete(k)));
+  await Promise.all((await caches.keys()).filter(k=>/^wanshisha-v\d+(?:-duel)?(?:-ink)?(?:-prison)?-cache$/.test(k)&&k!==CACHE_NAME).map(k=>caches.delete(k)));
   await self.clients.claim();
 })()));
 async function portrait(path, refresh=false){
