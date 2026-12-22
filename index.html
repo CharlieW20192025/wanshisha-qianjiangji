@@ -6658,14 +6658,15 @@ body.wss-modal-open #ambient-fx-canvas {
           <div class="text-sm font-extrabold text-rose-300">🐉 传说锦囊【巨龙降临】（全牌堆仅 2 张 · 全场唯一）</div>
           <ul class="text-xs text-slate-200 space-y-1.5 list-disc pl-4 leading-relaxed">
             <li><strong>召唤即刻收益</strong>：打出者立即<strong>回复 1 点体力 + 获得 1 点护甲 + 摸 3 张牌</strong>；随机召唤 10 种太古巨龙之一入场（<strong>20 体力 + 10 护甲</strong>，全场最多同时存在 1 条巨龙，若已有巨龙则触发龙脉共鸣为其补甲摸牌）。</li>
-            <li><strong>混沌乱序回合</strong>：召唤后先由<strong>巨龙立即行动 1 回合 → 召唤者额外执行 1 回合</strong>；此后只要巨龙存活，<strong>每轮全员（含巨龙）按不重样随机顺位轮流行动</strong>（同一轮内每人必被轮到且仅 1 次），直至巨龙被终结后恢复正常顺位。</li>
+            <li><strong>登场大爆发优势</strong>：巨龙入场即手握 <strong>6 张牌</strong>，立刻释放<strong>「太古龙威震慑」</strong>（对全员造成 1 点非致命龙息伤并震落手牌），且登场首回合获得<strong>出【杀】上限 +2、首击伤害 +1</strong>的狂暴爆发！</li>
+            <li><strong>混沌乱序回合</strong>：召唤后先由<strong>巨龙立即爆发行动 1 回合 → 召唤者额外执行 1 回合</strong>；此后只要巨龙存活，<strong>每轮全员（含巨龙）按不重样随机顺位轮流行动</strong>（同一轮内每人必被轮到且仅 1 次），直至巨龙被终结后恢复正常顺位。</li>
             <li><strong>龙威留命机制</strong>：巨龙与全员敌对且技能强悍，但<strong>绝不会击杀任何角色</strong>——当巨龙造成的伤害使目标濒死时，目标体力强制稳固为 <strong>1 点</strong>！全员可自由选择继续互搏或伺机集火抢龙；巨龙残血时 AI 会进入爆发抢龙模式！</li>
           </ul>
         </div>
         <div class="imperial-panel rounded-2xl p-4 space-y-2 border border-cyan-400/45">
           <div class="text-sm font-extrabold text-cyan-300">⚛️ 时空量子坍塌 &amp; 🏆 屠龙勇士终极赏赐</div>
           <ul class="text-xs text-slate-200 space-y-1.5 list-disc pl-4 leading-relaxed">
-            <li><strong>量子坍塌机制</strong>：巨龙行动满 2 个回合后，第 3 回合起触发<strong>全屏量子坍塌横幅播报</strong>！此后巨龙每回合开始自动<strong>体力 -1、体力上限 -1、护甲与护甲上限 -1</strong>（手牌上限随动削减），越到后期越容易被高爆发抢杀！</li>
+            <li><strong>量子坍塌（全员回合计数）</strong>：按<strong>全场所有人回合计数</strong>，巨龙降临满 <strong>2 个回合</strong>（巨龙爆发回合 + 召唤者额外回合）后，第 3 个任意角色回合起触发<strong>全屏量子坍塌横幅播报</strong>！此后<strong>每名角色回合开始</strong>，巨龙自动<strong>体力 -1、体力上限 -1、护甲与护甲上限 -1</strong>（手牌上限随动削减），战局节奏紧凑刺激！</li>
             <li><strong>率先屠龙奖励</strong>：对巨龙完成最后一击者加冕<strong>【屠龙勇士】</strong>：立即<strong>摸 4 张牌、回 2 血、获 2 护甲</strong>，并获得本局永久光环（<strong>体力上限 +1、摸牌阶段 +1 牌、出【杀】上限 +1 且【杀】伤害 +1</strong>）；真人玩家额外获赠 <strong>+300 元宝、+80 声望与 1 个传说/神话宝箱直入行囊</strong>！</li>
           </ul>
         </div>
@@ -11087,6 +11088,33 @@ async function runTurnStart() {
 
   addLog(`—— 第${G.round}轮 · 【${getHeroDisplayName(p)}】(${p.role}) 的回合 ——`, 'text-amber-300 font-bold');
 
+  // V45: Global-Turn Quantum Spacetime Collapse (counts EVERY player's turn while Dragon is alive!)
+  const liveDragon = G.players.find(x => x.isDragon && x.alive);
+  if (liveDragon && !G.over) {
+    liveDragon.dragonGlobalTurns = (liveDragon.dragonGlobalTurns || 0) + 1;
+    if (liveDragon.dragonGlobalTurns === 3 && !liveDragon.quantumCollapsing) {
+      liveDragon.quantumCollapsing = true;
+      if (typeof showQuantumCollapseBanner === 'function') showQuantumCollapseBanner(liveDragon);
+      addLog(`⚛️ 【时空量子坍塌启动】全场已历经 2 个回合，太古巨龙【${liveDragon.hero.n}】位面失稳！此后任意角色每回合开始时，巨龙生命、体力上限、护甲与护甲上限各衰减 1 点！`, 'text-fuchsia-300 font-extrabold');
+      await sleep(750);
+    }
+    if (liveDragon.quantumCollapsing && liveDragon.alive && !G.over) {
+      liveDragon.maxHp = Math.max(1, liveDragon.maxHp - 1);
+      liveDragon.hp = Math.max(0, Math.min(liveDragon.maxHp, liveDragon.hp - 1));
+      liveDragon.maxShield = Math.max(0, (liveDragon.maxShield != null ? liveDragon.maxShield : 10) - 1);
+      liveDragon.shield = Math.min(liveDragon.maxShield, Math.max(0, liveDragon.shield - 1));
+      while (liveDragon.hand.length > liveDragon.maxHp) G.discard.push(liveDragon.hand.pop());
+      spawnFloat(liveDragon.idx, '⚛️量子坍塌 -1血/-1上限/-1甲', 'text-fuchsia-300');
+      addLog(`⚛️ 【量子坍塌衰减】${liveDragon.hero.n} 体力 ${liveDragon.hp}/${liveDragon.maxHp} · 护甲 ${liveDragon.shield}/${liveDragon.maxShield}！`, 'text-cyan-300');
+      renderAllBattle();
+      if (liveDragon.hp <= 0) {
+        await handleDying(liveDragon, liveDragon.lastDamager || null);
+        if (G.over) return;
+        if (p === liveDragon || !p.alive) { advanceTurn(); return; }
+      }
+    }
+  }
+
   if (hasSkill(p, 'start_shield')) {
     if (p.shield === 0) { p.shield += 1; drawCards(p, 1); spawnFloat(p.idx, '固阵+1甲+1牌', 'text-sky-300'); addLog(`🛡️ 【${getHeroDisplayName(p)}】发动变阵·固阵，获1点护甲并摸1张牌！`, 'text-sky-300'); }
     else { p.shield -= 1; p.stratBoostNext = true; spawnFloat(p.idx, '破阵·伤+1破甲', 'text-orange-300'); addLog(`⚔️ 【${getHeroDisplayName(p)}】消耗1点护甲化守为攻，本回合下次伤害+1且无视护甲！`, 'text-orange-300'); }
@@ -11207,28 +11235,9 @@ async function runTurnStart() {
       addLog(`🐉 【${p.hero.n}】太古龙威免疫一切延迟锦囊！`, 'text-amber-300');
     }
     p.dragonHolyReduced = false;
-    // V44: Quantum Spacetime Collapse after 2 Dragon turns (Turn 3+): -1 HP, -1 MaxHP, -1 Shield & -1 MaxShield per turn!
-    p.dragonTurns = (p.dragonTurns || 0) + 1;
-    if (p.dragonTurns === 3 && !p.quantumCollapsing) {
-      p.quantumCollapsing = true;
-      if (typeof showQuantumCollapseBanner === 'function') showQuantumCollapseBanner(p);
-      addLog(`⚛️ 【时空量子坍塌启动】太古巨龙【${p.hero.n}】位面失稳！从本回合起每回合生命、体力上限、护甲与护甲上限各衰减 1 点！`, 'text-fuchsia-300 font-extrabold');
-      await sleep(750);
-    }
-    if (p.quantumCollapsing && p.alive && !G.over) {
-      p.maxHp = Math.max(1, p.maxHp - 1);
-      p.hp = Math.max(0, Math.min(p.maxHp, p.hp - 1));
-      p.maxShield = Math.max(0, (p.maxShield != null ? p.maxShield : 10) - 1);
-      p.shield = Math.min(p.maxShield, Math.max(0, p.shield - 1));
-      while (p.hand.length > p.maxHp) G.discard.push(p.hand.pop());
-      spawnFloat(p.idx, '⚛️量子坍塌 -1血/-1上限/-1甲', 'text-fuchsia-300');
-      addLog(`⚛️ 【量子坍塌衰减】${p.hero.n} 体力 ${p.hp}/${p.maxHp} · 护甲 ${p.shield}/${p.maxShield}！`, 'text-cyan-300');
-      renderAllBattle();
-      if (p.hp <= 0) {
-        await handleDying(p, p.lastDamager || null);
-        if (G && !G.over) advanceTurn();
-        return;
-      }
+    if (p.dragonEntryBurst) {
+      p.stratBoostNext = true;
+      spawnFloat(p.idx, '🔥龙威爆发 杀+2/伤+1!', 'text-rose-300');
     }
   }
   if (!skipDraw) {
@@ -11290,6 +11299,7 @@ function getMaxSlashes(p) {
   if (hasSkill(p, 'azir_arise') && p.azirSoldiers > 0) m += Math.min(2, p.azirSoldiers);
   if (hasSkill(p, 'jinx_mid_powpow')) m += 1;
   if (p.isLandlord || p.isBoss || p.isDragon) m += 1;
+  if (p.isDragon && p.dragonEntryBurst) m += 2;
   if (p.dragonSlayer) m += p.dragonSlayer;
   if (getEquipEff(p, 'weapon') === 'serpent_spear') m += 1;
   return m;
@@ -11324,6 +11334,7 @@ async function runEndPhase() {
   if (!G || G.over) return;
   const p = G.players[G.turnIdx];
   G.phase = 'end';
+  if (p.isDragon && p.dragonEntryBurst) p.dragonEntryBurst = false;
   if (p.alive) {
     if (hasSkill(p, 'turn_end_draw')) {
       if (p.slashesUsed === 0) { drawCards(p, 2); p.shield += 1; spawnFloat(p.idx, '养锋+2牌+1甲', 'text-emerald-300'); addLog(`🌿 【${getHeroDisplayName(p)}】本回合未出【杀】，蓄养锋芒摸2牌并获1护甲！`, 'text-emerald-300'); }
@@ -12433,18 +12444,34 @@ async function executePlayCard(actor, card, target = null) {
       const dragonP = makePlayerObj(newIdx, false, dragonHeroObj, '巨龙', true, null, chosen.hp);
       dragonP.isDragon = true;
       dragonP.dragonSpec = chosen;
-      dragonP.maxShield = chosen.shield; // 10 Armor Cap (decays -1/turn on Quantum Collapse!)
+      dragonP.maxShield = chosen.shield; // 10 Armor Cap (decays -1/global turn on Quantum Collapse!)
       dragonP.shield = chosen.shield;
-      dragonP.dragonTurns = 0;
+      dragonP.dragonGlobalTurns = 0;
       dragonP.quantumCollapsing = false;
-      drawCards(dragonP, 4);
+      dragonP.dragonEntryBurst = true; // V45: Entry Burst Advantage (+2 Slash limit, +1 dmg on first turn)
+      dragonP.stratBoostNext = true;
+      drawCards(dragonP, 6);
       G.players.push(dragonP);
       activeDragon = dragonP;
 
       playSfx('era');
-      setCenterCard(card, getHeroDisplayName(actor), `召唤 20血/10甲 太古巨龙【${chosen.n}】降临！`);
-      addLog(`🐉 【巨龙降临】${getHeroDisplayName(actor)} 召唤了太古巨龙【${chosen.n}】（20血/10甲 · 龙技【${chosen.skName}】），自身立即回1血1甲摸3牌！此后战局进入龙威乱序回合！`, 'text-rose-400 font-extrabold');
-      showSkillCutIn(dragonP, `🐉 巨龙降临 · ${chosen.n}`, `20血/10甲 · 【${chosen.skName}】${chosen.skDesc}`, 'crimson', '🐉 太古龙威');
+      setCenterCard(card, getHeroDisplayName(actor), `召唤 20血/10甲 太古巨龙【${chosen.n}】降临 · 龙威大爆发！`);
+      addLog(`🐉 【巨龙降临 · 登场大爆发】${getHeroDisplayName(actor)} 召唤太古巨龙【${chosen.n}】（20血/10甲 · 6张起始手牌 · 龙技【${chosen.skName}】），自身立即回1血1甲摸3牌！`, 'text-rose-400 font-extrabold');
+      showSkillCutIn(dragonP, `🐉 巨龙降临 · ${chosen.n}`, `登场大爆发！全员龙息震慑 + 震落手牌 + 首回合【杀】上限+2！`, 'crimson', '🐉 太古龙威爆发');
+      renderAllBattle();
+      await sleep(480);
+      // V45 Entry Burst Shockwave: 1 non-lethal Dragon Breath dmg + knock away 1 card from players with >=2 cards
+      const burstTargets = G.players.filter(x => x.alive && x.idx !== dragonP.idx);
+      for (const bt of burstTargets) {
+        if (!G || G.over || !bt.alive) break;
+        await dealDamage(dragonP, bt, 1, 'trick');
+        if (bt.alive && bt.hand.length >= 2) {
+          const dropIdx = Math.floor(Math.random() * bt.hand.length);
+          G.discard.push(bt.hand.splice(dropIdx, 1)[0]);
+          spawnFloat(bt.idx, '🐉龙威震落1牌!', 'text-rose-300');
+        }
+      }
+      addLog(`🔥 【太古龙威震慑】${chosen.n} 登场释放龙息冲击，震伤全员并震落手牌！`, 'text-orange-300 font-bold');
     }
 
     // 3. Turn Queue: Dragon takes 1 immediate turn -> Summoner takes 1 EXTRA turn -> Chaos Random Round Bag!
@@ -22331,7 +22358,7 @@ window.showQuantumCollapseBanner = function(dragon) {
   const sub = document.getElementById('wss-qb-sub');
   if (img && dragon.hero && dragon.hero.customPortraitUrl) img.src = dragon.hero.customPortraitUrl;
   if (ttl) ttl.textContent = `⚛️ 时空量子坍塌 · 【${dragon.hero ? dragon.hero.n : '太古巨龙'}】`;
-  if (sub) sub.textContent = '位面失稳！此后每回合生命 -1 · 体力上限 -1 · 护甲与护甲上限 -1，速速集火抢龙！';
+  if (sub) sub.textContent = '全场 2 回合已至！此后每名角色回合开始，巨龙生命 -1 · 体力上限 -1 · 护甲与护甲上限 -1，速速集火抢龙！';
   el.classList.remove('hidden');
   el.style.animation = 'none';
   void el.offsetWidth;
