@@ -6692,6 +6692,7 @@ body.wss-in-battle #wss-season-stage .wss-sp {
             <li><strong>✍️ 消除重复词条与机械标签</strong>：清除全部 <strong>2,005 处</strong>「<code>V48·xxx变体</code>」拼接文案与 <code>·谋略/·磐甲</code> 后缀，重新精拟数千个按「时代/阵营 × 原型 × 主动/被动/印记」匹配的典雅技能名，单名重复大幅压低至 ≤5 次（名将/专属技能原名保留）。</li>
             <li><strong>👑 乐芙兰升档【无双神将 `mythic`】+ 全新「殿堂传奇」皮肤</strong>：4 大专属技（镜花水月 / 恶意魔印 / 魔影迷踪 / 故技重施），保留 <code>id=1070</code> 老存档平滑升级！</li>
             <li><strong>🛡️ 弱将增强 &amp; 30 名将专属技</strong>：全部 65 名单技能武将补齐双技能；8 大 <code>neg_*</code> 负面技重做为高收益双刃剑；新增曹操/刘备/孙权/周瑜/关羽/司马懿/吕布/亚索/劫/阿狸/伊泽瑞尔/锤石/卡特琳娜/薇恩/亚托克斯等专属机制。</li>
+            <li><strong>🛡️ V52 全面加固与优化</strong>：修复 <code>renderCardCodex</code> 重复绑定监听器漏洞、修复新手引导毕业礼未入账 <code>PROFILE</code> 漏洞、全局钳制 93 处护甲溢出、补全全部主动技反伤后 <code>actor.alive</code> 防复活判定、防抖钱庄 <code>resize</code> 重绘并暂停对局后台角标定时器！</li>
             <li><strong>⚙️ V50 引擎全闭环</strong>：正式注册 <code>std_lord</code> 主公技；补全全部 <strong>11 个</strong>此前未实装的 <code>uXX</code> 技能类型钩子（人和/琴音/因果/共鸣/薪火/合纵/连横/御风/点睛/悬壶/霜寒），AI 主动技覆盖率达 <strong>100%</strong>，并加入伤害递归深度保护与乐芙兰大招重入锁！</li>
           </ul>
         </div>
@@ -10825,8 +10826,10 @@ function startMatch(heroId, mode, extraOpts = {}) {
   G = {
     mode, players, deck: createDeck(mode), deckInitSize: MODE_DECK_SIZES[mode] || 220, discard: [], turnIdx: startIdx, round: 1, streak: 0, isTutorial: !!extraOpts.tutorial, tutStep: 0, isOnlineMatch: !!extraOpts.isOnlineMatch,
     phase: 'prepare', eraEvent: null, selectedCardUid: null, selectedDiscardUids: new Set(),
-    pendingSkill: null, logs: [], logSeq: 0, over: false, extraOpts
+    pendingSkill: null, logs: [], logSeq: 0, over: false, _dmgDepth: 0, extraOpts
   };
+  document.body.classList.remove('wss-dying-active');
+  if (typeof hideTutorialSpotlight === 'function') hideTutorialSpotlight();
   for (const p of players) drawCards(p, p.isBoss ? 6 : 4);
 
   switchTab('play');
@@ -11363,15 +11366,15 @@ function hideTutorialSpotlight() {
 }
 
 function claimTutorialGradReward() {
+  // V52_COMPREHENSIVE_HARDENING: Use real PROFILE + addYuanbao/addReputation/grantExp APIs!
   try {
-    if (typeof profile !== 'undefined' && profile && !profile.tutorialClearedV51) {
-      profile.tutorialClearedV51 = true;
-      profile.gold = (profile.gold || 0) + 300;
-      profile.rep = (profile.rep || 0) + 20;
-      if (typeof addPlayerExp === 'function') addPlayerExp(100, '新手实战引导通关');
+    if (typeof PROFILE !== 'undefined' && PROFILE && !PROFILE.tutorialClearedV51) {
+      PROFILE.tutorialClearedV51 = true;
+      if (typeof addYuanbao === 'function') addYuanbao(300, true);
+      if (typeof addReputation === 'function') addReputation(20);
+      if (typeof grantExp === 'function') grantExp(100, '新手实战引导通关');
       if (typeof saveProfile === 'function') saveProfile();
-      if (typeof updateHeaderStats === 'function') updateHeaderStats();
-      showToast('🎉 恭喜通关 V51 引导教程！获得 +300 元宝 · +20 声望 · +100 EXP！');
+      showToast('🎉 恭喜通关 8 步引导教程！获得 +300 元宝 · +20 声望 · +100 EXP！');
       addLog('🎓 【教程出师大礼】首次完成 8 步聚光灯引导教程，获得 +300 元宝、+20 声望、+100 EXP！', 'text-emerald-300 font-extrabold');
     } else {
       showToast('🎓 教学复习完成！随时可继续击败对手或返回大厅开局！');
@@ -12412,6 +12415,8 @@ function checkWinCondition() {
 
 function finishMatch(humanWon, title) {
   G.over = true;
+  document.body.classList.remove('wss-dying-active');
+  if (typeof hideTutorialSpotlight === 'function') hideTutorialSpotlight();
   if (humanWon) playSfx('win');
   for (const p of G.players) p.roleRevealed = true;
   renderAllBattle();
@@ -13982,13 +13987,15 @@ async function executeActiveSkill(actor, sk, target = null) {
     markLimitUsed();
     showSkillCutIn(actor, '故技重施', '幻影千面，再演巅峰杀招！', 'crimson', '👑 无双神将 · 乐芙兰');
     const en = G.players.filter(x => x.alive && x.idx !== actor.idx).sort((a, b) => b.hp - a.hp)[0];
-    if (actor._lbLastSkill && actor._lbLastSkill.eff && actor._lbLastSkill.eff !== 'leblanc_mimic') {
-      const mEff = actor._lbLastSkill.eff;
-      const mTarget = (actor._lbLastSkill.target && actor._lbLastSkill.target.alive) ? actor._lbLastSkill.target : en;
-      const fakeSk = { n: `故技·${actor._lbLastSkill.n}`, e: mEff, st: 'std_normal', c: 0 };
+    const _lbCanCopy = actor._lbLastSkill && actor._lbLastSkill.eff && actor._lbLastSkill.eff !== 'leblanc_mimic';
+    const _lbFakeSk = _lbCanCopy ? { n: `故技·${actor._lbLastSkill.n}`, e: actor._lbLastSkill.eff, st: 'std_normal', c: 0 } : null;
+    const _lbTarget = _lbCanCopy ? ((actor._lbLastSkill.target && actor._lbLastSkill.target.alive) ? actor._lbLastSkill.target : en) : null;
+    if (_lbCanCopy && (!doesSkillNeedTarget(_lbFakeSk, actor) || _lbTarget)) {
+      const mEff = _lbFakeSk.e;
+      const mTarget = _lbTarget;
       delete actor.skillUsed[mEff]; delete actor.skillUsed[getBaseEff(mEff)];
       addLog(`🪞 【故技重施】${getHeroDisplayName(actor)} 镜像复制了本回合技能【${actor._lbLastSkill.n}】！`, 'text-amber-300 font-extrabold');
-      await executeActiveSkill(actor, fakeSk, mTarget || null);
+      await executeActiveSkill(actor, _lbFakeSk, mTarget || null);
     } else if (actor._lbLastTrick && en) {
       drawCards(actor, 2); addCustomMark(en, 'lb_sigil', 1);
       addLog(`🪞 【故技重施】${getHeroDisplayName(actor)} 镜像复刻锦囊【${actor._lbLastTrick.name}】，对【${getHeroDisplayName(en)}】施加魔印造成2点穿甲伤并摸2牌！`, 'text-amber-300 font-extrabold');
@@ -14021,7 +14028,7 @@ async function executeActiveSkill(actor, sk, target = null) {
     if (target.alive) {
       applyMark(target, 'burn');
       if (target.hand.length >= 2) G.discard.push(target.hand.splice(Math.floor(Math.random() * target.hand.length), 1)[0]);
-      else if (target.shield > 0) { target.shield--; actor.shield++; }
+      else if (target.shield > 0) { target.shield--; if (actor.alive) actor.shield++; }
     }
     spawnFloat(target.idx, '🔥反间火攻!', 'text-orange-400');
   } else if (eff === 'guanyu_wusheng' && target) {
@@ -14029,7 +14036,8 @@ async function executeActiveSkill(actor, sk, target = null) {
     const hadSh = target.shield > 0;
     addCustomMark(actor, 'war_spirit', 1);
     await dealDamage(actor, target, 1, 'pierce');
-    if (hadSh && target.alive) { target.shield = Math.max(0, target.shield - 1); drawCards(actor, 1); }
+    if (hadSh && target.alive) target.shield = Math.max(0, target.shield - 1);
+    if (hadSh && actor.alive) drawCards(actor, 1);
     spawnFloat(target.idx, '武圣青龙!', 'text-emerald-300');
   } else if (eff === 'simayi_guicai' && target) {
     actor.skillUsed[rawEff] = true;
@@ -14042,7 +14050,7 @@ async function executeActiveSkill(actor, sk, target = null) {
     if (target.shield > 0) target.shield = Math.max(0, target.shield - 2);
     showSkillCutIn(actor, '无双鬼神', '方天画戟横扫千军！', 'crimson', '👑 无双终极技');
     await dealDamage(actor, target, 2, 'pierce');
-    if ((hadSh && target.shield === 0) || target.hp <= 3) { drawCards(actor, 2); if (actor.hp < actor.maxHp) actor.hp++; }
+    if (actor.alive && ((hadSh && target.shield === 0) || target.hp <= 3)) { drawCards(actor, 2); if (actor.hp < actor.maxHp) actor.hp++; }
   } else if (eff === 'liubang_haoling') {
     actor.skillUsed[rawEff] = true;
     drawCards(actor, 2); actor.shield += 1; addStrat(actor, 2); actor.stratBoostNext = true;
@@ -14051,7 +14059,7 @@ async function executeActiveSkill(actor, sk, target = null) {
     actor.skillUsed[rawEff] = true;
     const bonus = actor.hand.length <= target.hand.length;
     await dealDamage(actor, target, bonus ? 2 : 1, 'pierce');
-    if (bonus) { drawCards(actor, 1); spawnFloat(actor.idx, '兵仙暗度·连破!', 'text-amber-300'); }
+    if (bonus && actor.alive) { drawCards(actor, 1); spawnFloat(actor.idx, '兵仙暗度·连破!', 'text-amber-300'); }
   } else if (eff === 'lishimin_zhenguan') {
     actor.skillUsed[rawEff] = true;
     clearDispellableMarks(actor); drawCards(actor, 2); actor.shield += 1; addStrat(actor, 1);
@@ -14062,14 +14070,13 @@ async function executeActiveSkill(actor, sk, target = null) {
     actor.skillUsed[rawEff] = true;
     await dealDamage(actor, target, 1, 'pierce');
     if (target.alive) applyMark(target, 'shock');
-    if (actor.hp < actor.maxHp) actor.hp++; else actor.shield += 2;
-    addStrat(actor, 1);
+    if (actor.alive) { if (actor.hp < actor.maxHp) actor.hp++; else actor.shield += 2; addStrat(actor, 1); }
     spawnFloat(actor.idx, '日月凌空!', 'text-fuchsia-300');
   } else if (eff === 'yuefei_jingzhong' && target) {
     actor.skillUsed[rawEff] = true;
     actor.shield += 2;
     await dealDamage(actor, target, 1, 'pierce');
-    if (actor.hp <= Math.ceil(actor.maxHp * 0.5)) { actor.hp = Math.min(actor.maxHp, actor.hp + 1); drawCards(actor, 1); }
+    if (actor.alive && actor.hp <= Math.ceil(actor.maxHp * 0.5)) { actor.hp = Math.min(actor.maxHp, actor.hp + 1); drawCards(actor, 1); }
     spawnFloat(actor.idx, '精忠破敌+2甲', 'text-sky-300');
   } else if (eff === 'baiqi_shashen' && target) {
     actor.skillUsed[rawEff] = true;
@@ -14109,7 +14116,7 @@ async function executeActiveSkill(actor, sk, target = null) {
       if (!en.alive || G.over) continue;
       await dealDamage(actor, en, en === highest ? 2 : 1, 'thunder');
     }
-    drawCards(actor, 1);
+    if (actor.alive) drawCards(actor, 1);
   } else if (eff === 'thresh_lantern' && target) {
     actor.skillUsed[rawEff] = true;
     if (target.hand.length > 0) actor.hand.push(target.hand.splice(Math.floor(Math.random() * target.hand.length), 1)[0]);
@@ -14126,12 +14133,12 @@ async function executeActiveSkill(actor, sk, target = null) {
       if (en.alive) applyMark(en, 'burn');
       if (sh0 > 0 && en.shield === 0) broke = true;
     }
-    if (broke) { drawCards(actor, 2); addStrat(actor, 1); }
+    if (broke && actor.alive) { drawCards(actor, 2); addStrat(actor, 1); }
   } else if (eff === 'vayne_silverbolts' && target) {
     actor.skillUsed[rawEff] = true;
     const higher = target.hp >= actor.hp;
     await dealDamage(actor, target, higher ? 2 : 1, 'pierce');
-    if (higher) drawCards(actor, 1);
+    if (higher && actor.alive) drawCards(actor, 1);
     spawnFloat(target.idx, '圣银弩箭·真伤!', 'text-sky-200');
   } else if (eff === 'aatrox_worldender' && target) {
     markLimitUsed();
@@ -14267,8 +14274,6 @@ async function runAiPlayPhase(ai) {
       await executeActiveSkill(ai, sk, t); await sleep(300);
     } else if (sk.e === 'viktor_ray' && t && ai.hand.some(c => c.color === 'red')) {
       await executeActiveSkill(ai, sk, t); await sleep(300);
-    } else if (false) {
-      await executeActiveSkill(ai, sk); await sleep(280);
     } else if (sk.e === 'limit_nirvana' && ai.hp <= Math.ceil(ai.maxHp * 0.5)) {
       await executeActiveSkill(ai, sk); await sleep(280);
     } else if (sk.e === 'limit_cataclysm' && G.round >= 2) {
@@ -15198,7 +15203,12 @@ window.addEventListener('DOMContentLoaded', () => {
   clearInterval(dividendTimer);
   dividendTimer = setInterval(tickDividends, 1000);
 
-  window.addEventListener('resize', () => { if (currentTab === 'finance') renderFinanceView(); });
+  let _finResizeT = null;
+  window.addEventListener('resize', () => {
+    if (currentTab !== 'finance') return;
+    clearTimeout(_finResizeT);
+    _finResizeT = setTimeout(() => { if (currentTab === 'finance') renderFinanceView(); }, 180);
+  }, { passive: true });
   const toggleLogBtn = document.getElementById('btn-toggle-log');
   if (toggleLogBtn) toggleLogBtn.addEventListener('click', () => toggleBattleLogDrawer());
   const closeLogBtn = document.getElementById('btn-close-log-drawer');
@@ -19033,7 +19043,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       return r;
     };
   }
-  setInterval(() => { if (!document.hidden && !window.__WSS_TITLE_ACTIVE) refreshGlobalClaimDot(); }, 45000);
+  setInterval(() => { if (!document.hidden && !window.__WSS_TITLE_ACTIVE && !document.body.classList.contains('in-battle-mode')) refreshGlobalClaimDot(); }, 45000);
   setTimeout(refreshGlobalClaimDot, 1200);
 })();
 </script>
