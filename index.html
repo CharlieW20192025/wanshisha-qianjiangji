@@ -5163,6 +5163,59 @@ body:has(#title-splash-screen:not(.title-hidden)) #wss-dream-dock,body:has(#batt
 
 </style>
 
+<style id="classic-cover-v65">
+/* 双入口共享账号、设置与开始按钮。关闭预告片后使用原有互动封面。 */
+#title-splash-screen.classic-open{background:radial-gradient(ellipse 90% 80% at 50% 45%,#111932 0%,#070a15 62%,#03050b 100%)!important}
+#title-splash-screen.classic-open:before,#title-splash-screen.classic-open:after,
+.classic-open #pv-film,.classic-open .pv-bottom,.classic-open .pv-logo,
+#title-splash-screen:not(.classic-open) .wss-cover-ambient,
+#title-splash-screen:not(.classic-open) .wss-cover-frame{display:none!important}
+#title-splash-screen .pv-top{z-index:10}
+.pv-top .pv-left{display:flex;gap:clamp(14px,2.3vw,36px);align-items:center}
+.pv-top #pv-mode{border-radius:30px;padding:10px 17px;background:#0c1628d9;color:#ffdfa5;border:1px solid #ffdb9399;font-weight:700;white-space:nowrap;letter-spacing:.08em}
+#pv-mode::before{content:'×';font:19px/14px Arial}
+.classic-open #pv-mode::before{content:'▶';font-size:12px}
+.pv-top #pv-mode:hover{background:#593c29f2}
+.classic-open .pv-top{left:max(calc(50% - 618px),5vw);right:max(calc(50% - 618px),5vw);top:max(calc(50% - 358px),6.7vh);align-items:center}
+.classic-open .wss-cover-ui{padding-top:clamp(52px,8vh,90px);pointer-events:none}
+.classic-open #btn-start-game-hero{pointer-events:auto;letter-spacing:normal;width:auto}
+.classic-open .classic-center{display:flex;flex-direction:column;align-items:center;text-align:center;margin:auto 0;padding-bottom:clamp(53px,11vh,100px)}
+.classic-open .wss-cover-sub{margin-bottom:clamp(14px,3vh,32px)}
+.classic-open .classic-end{display:flex;justify-content:space-between;width:100%;font-size:11px;color:#ffe6b9c9;letter-spacing:.13em}
+#pv-notice{position:absolute;top:16%;left:50%;transform:translateX(-50%);z-index:7;border-radius:14px;background:#091125db;padding:9px 18px;font-size:13px;white-space:nowrap}
+#pv-notice:empty{display:none}
+@media(max-width:720px){
+ .pv-top #pv-mode{padding:8px 10px;font-size:12px;gap:4px}
+ .pv-top .pv-left{gap:8px}
+ .pv-top .pv-logo{font-size:26px}
+ .classic-open .classic-end span:last-child{display:none}
+ .classic-open .wss-cover-title{font-size:clamp(28px,8.65vw,52px);letter-spacing:.02em;white-space:nowrap}
+ .classic-open .wss-cover-sub{font-size:12px;letter-spacing:.1em}
+ .classic-open #btn-start-game-hero{min-width:194px;height:54px}
+}
+@media(max-width:470px){
+ #title-splash-screen:not(.classic-open) .pv-logo{display:none}
+ .pv-top #title-acct-label{max-width:78px}
+}
+@media(max-height:530px){
+ .classic-open .pv-top{top:6vh}
+ .classic-open .wss-cover-ui{padding-top:40px;padding-bottom:7px}
+ .classic-open .wss-cover-title{font-size:clamp(24px,7.4vh,37px);margin:0}
+ .classic-open .classic-center{padding-bottom:clamp(62px,21vh,112px)}
+ .classic-open .wss-cover-kicker,.classic-open .wss-cover-sub,.classic-open .classic-end{display:none}
+ .classic-open #btn-start-game-hero{min-width:150px;height:40px;margin-top:8px;padding:0 20px}
+ .classic-open #btn-start-game-hero .wss-btn-text{font-size:18px}
+ .classic-open .wss-btn-seal{display:none}
+}
+
+@media(max-width:900px),(max-height:530px){
+ .classic-open .wss-cover-title{color:#fff2c4;background:none;text-shadow:0 2px 6px #241735,0 0 15px #271c37!important}
+}
+@media(max-height:360px) and (orientation:landscape){
+ .classic-open .classic-center{flex-direction:row;gap:24px;padding-bottom:40px}
+ .classic-open #btn-start-game-hero{margin-top:0}
+}
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -5195,13 +5248,56 @@ body:has(#title-splash-screen:not(.title-hidden)) #wss-dream-dock,body:has(#batt
 
 <!-- ==================== V19 5A DREAMCORE ROUNDED COVER + JINX & CAITLYN CHASE ==================== -->
 <div id="wss-entry-portal" aria-hidden="true"></div>
-<section id="title-splash-screen" aria-label="万史杀千将纪开始界面">
+<section class="classic-open" id="title-splash-screen" aria-label="万史杀千将纪开始界面">
   <canvas id="title-bg-canvas" style="display:none"></canvas>
   <div class="title-vignette" style="display:none"></div>
   <canvas id="title-fx-canvas" style="display:none"></canvas>
-  <video id="pv-film" src="heyin-v64.mp4" poster="portraits/bg_lol_piltover.webp" autoplay muted playsinline webkit-playsinline preload="auto" loop aria-hidden="true"></video>
+  <div class="wss-cover-ambient" aria-hidden="true"></div>
+
+  <div class="wss-cover-frame">
+    <div class="wss-cover-art" aria-hidden="true"></div>
+    <div class="wss-cover-scrim" aria-hidden="true"></div>
+
+    <!-- Dreamcore Floating Stardust Motes -->
+    <div class="wss-cover-motes" aria-hidden="true">
+      <span class="wss-cm" style="--x:8%;--s:5px;--d:11s;--dl:-2s;--dx:24px;--c:#fde68a"></span>
+      <span class="wss-cm" style="--x:16%;--s:7px;--d:14s;--dl:-5s;--dx:-18px;--c:#a5f3fc"></span>
+      <span class="wss-cm" style="--x:25%;--s:4px;--d:9s;--dl:-1s;--dx:32px;--c:#f9a8d4"></span>
+      <span class="wss-cm" style="--x:34%;--s:6px;--d:12s;--dl:-7s;--dx:-22px;--c:#fde68a"></span>
+      <span class="wss-cm" style="--x:43%;--s:5px;--d:10s;--dl:-3s;--dx:26px;--c:#c4b5fd"></span>
+      <span class="wss-cm" style="--x:54%;--s:7px;--d:13s;--dl:-6s;--dx:-20px;--c:#a5f3fc"></span>
+      <span class="wss-cm" style="--x:63%;--s:5px;--d:11s;--dl:-8s;--dx:28px;--c:#fde68a"></span>
+      <span class="wss-cm" style="--x:72%;--s:6px;--d:14s;--dl:-4s;--dx:-24px;--c:#f9a8d4"></span>
+      <span class="wss-cm" style="--x:82%;--s:5px;--d:10s;--dl:-9s;--dx:20px;--c:#a5f3fc"></span>
+      <span class="wss-cm" style="--x:91%;--s:7px;--d:12s;--dl:-2.5s;--dx:-16px;--c:#fde68a"></span>
+    </div>
+
+    <!-- V31 2.5D Articulated Living Skeletal Piltover/Zaun Caitlyn vs Jinx Chase Scene -->
+    <div id="wss-chase-25d" class="wss-chase-stage" aria-hidden="true">
+      <div id="wss-chase-camera" class="wss-chase-camera">
+        <div class="wss-chase-skyline"></div>
+        <div class="wss-chase-runway"><div class="wss-chase-runway-grid"></div></div>
+        <canvas id="wss-chase-vfx-canvas"></canvas>
+      </div>
+    </div>
+
+    <div class="wss-cover-ui">
+      <div class="classic-center">
+        <div class="wss-cover-kicker"><span>✦</span><span>5A 梦核典藏 · 千秋对弈</span><span>✦</span></div>
+        <h1 class="wss-cover-title">万史杀 · 千将纪</h1>
+        <p class="wss-cover-sub">金戈铁马入画卷 · 谈笑风生定乾坤</p>
+        <button type="button" id="btn-start-game-hero" class="wss-start-btn-5a" aria-label="开始游戏"><span class="wss-btn-text">开始游戏</span></button>
+      </div>
+      <div class="classic-end"><span>2,176 历史名将 · 符文之地</span><span>春 · 夏 · 秋 · 冬 梦核动态画卷</span></div>
+    </div>
+  </div>
+  <div id="pv-notice" role="status"></div>
+  <video id="pv-film" data-src="heyin-v64.mp4" poster="portraits/bg_lol_piltover.webp" muted playsinline webkit-playsinline preload="none" aria-hidden="true"></video>
   <div class="pv-top">
-    <div class="pv-logo"><h1>万史杀</h1><span>千将纪</span></div>
+    <div class="pv-left">
+      <div class="pv-logo"><h1>万史杀</h1><span>千将纪</span></div>
+      <button id="pv-mode" type="button" aria-controls="pv-film" aria-expanded="false">播放 PV</button>
+    </div>
     <nav>
       <button id="btn-title-account"><i id="title-acct-dot"></i><span id="title-acct-label">立契留名 / 登录</span></button>
       <button id="btn-title-music-toggle" aria-label="切换音乐"><span id="title-music-ico">♫</span><span id="title-music-label">奏响战歌</span></button>
@@ -5217,7 +5313,7 @@ body:has(#title-splash-screen:not(.title-hidden)) #wss-dream-dock,body:has(#batt
         <div class="pv-scrub"><div><span id="pv-chapter">序章　皮城追缉</span><small id="pv-time">00 / 54</small></div>
         <input aria-label="预告片进度" id="pv-progress" type="range" min="0" max="54" value="0" step="any"></div>
       </div>
-      <button type="button" id="btn-start-game-hero" aria-label="跳过预告片，进入游戏">进入游戏 <b>❯</b></button>
+
     </div>
   </div>
 
@@ -5676,7 +5772,7 @@ body:has(#title-splash-screen:not(.title-hidden)) #wss-dream-dock,body:has(#batt
       <div class="wss-stage-bottombar">
         <div class="flex items-center gap-2 min-w-0">
           <span class="guofeng-title text-base font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-amber-300 to-rose-300 shrink-0">万史杀 · 千将纪</span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V64 鹤引三境</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V65 鹤引三境</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万史历与 1,000+ 周期活动就绪 · 点击左侧「万史历」查看今日节气活动</span>
         </div>
@@ -6736,9 +6832,9 @@ body:has(#title-splash-screen:not(.title-hidden)) #wss-dream-dock,body:has(#batt
           <input id="rules-skill-search" type="text" placeholder="搜索技能形式（如：觉醒技、转换技、诗韵技...）" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white w-64" />
         </div>
         <div class="p-3.5 rounded-xl bg-gradient-to-r from-fuchsia-950/60 via-slate-900/90 to-amber-950/50 border border-fuchsia-400/40 space-y-1.5 text-xs text-slate-200">
-          <div class="font-extrabold text-amber-300">V64　鹤引三境 · 皮城追缉</div>
+          <div class="font-extrabold text-amber-300">V65　互动追逐与可选 PV</div>
           <ul class="list-disc pl-4 space-y-1 leading-relaxed">
-            <li>桥上追逐按两人各自的步幅重做，新增压低身位、前脚掌蹬地与腾空收腿。开场每秒 48 帧，暂停后点 ‹ 或 › 逐帧查看。</li>
+            <li>默认显示原版互动追逐。点击金克丝、凯特琳或跑道可触发互动。左上角可播放或关闭《鹤引三境》PV，本机记住选择。PV 暂停后可逐帧查看。</li>
             <li>大厅点击「鹤引三境」，扮演孙宏祥迎战凯特琳、金克丝和乐芙兰。每次过关选择一份开局奖励，效果累积到本次旅程结束。末关起手必有巨龙降临。返回大厅结束旅程，战果按单挑结算。</li>
             <li>新增 2,127 套史传技配置，包含 120 套逐人设计和 2,007 套组合。每技每回合一次，无视距离，先选一名对手。发动前判定追加条件，基础效果结算后再给奖励。长按查看可触发的对手。</li>
             <li>赵云「七进七出」在出杀后返还一次杀并得甲。艾希「万箭霜发」先挂霜，再击中冰霜目标可穿甲。图灵「停机之问」用两张牌后再发动可追加感电。</li>
@@ -22188,21 +22284,57 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     $('toggle').setAttribute('aria-label',film.paused?'播放预告片':'暂停预告片');
   }
   function sync(){
-    if(!visible()||stopped) film.pause();
+    if(splash.classList.contains('classic-open')||!visible()||stopped) film.pause();
     else film.play().catch(updateButton);
     updateButton();
   }
   film.muted=true;film.autoplay=false;
   film.addEventListener('play',updateButton);film.addEventListener('pause',updateButton);
   film.addEventListener('timeupdate',caption);film.addEventListener('seeked',caption);
-  function fallback(){
-    film.hidden=true;document.querySelector('.pv-controls').style.visibility='hidden';
-    $('line').textContent='鹤引三境 · 从皮城出发，穿过云海，迎战巨龙。';
+  const mode=$('mode'),start=document.getElementById('btn-start-game-hero');
+  const home=splash.querySelector('.classic-center'),row=splash.querySelector('.pv-row');
+  const pref='wanshisha_title_mode_v1';
+  let noticeTimer;
+  function selectMode(useMovie,remember){
+    if(!useMovie)film.pause();
+    splash.classList.toggle('classic-open',!useMovie);
+    mode.textContent=useMovie?'关闭 PV':'播放 PV';
+    mode.setAttribute('aria-expanded',String(useMovie));
+    start.classList.toggle('wss-start-btn-5a',!useMovie);
+    start.setAttribute('aria-label',useMovie?'跳过预告片，进入游戏':'开始游戏');
+    if(useMovie){
+      row.append(start);
+      start.innerHTML='进入游戏 <b>❯</b>';
+      if(!film.hasAttribute('src')||film.error)film.src=film.dataset.src;
+    }else{
+      home.append(start);
+      start.innerHTML='<span class="wss-btn-sheen" aria-hidden="true"></span><span class="wss-btn-text">开始游戏</span><span class="wss-btn-seal" aria-hidden="true">启</span>';
+    }
+    if(remember){
+      try{localStorage.setItem(pref,useMovie?'film':'classic')}catch{}
+      stopped=false;
+      if(useMovie){film.currentTime=0;$('notice').textContent=''}
+    }
+    sync();
   }
+  function fallback(){
+    if(splash.classList.contains('classic-open'))return;
+    selectMode(false,true);
+    $('notice').textContent='PV 暂时无法播放，已恢复互动追逐';
+    clearTimeout(noticeTimer);
+    noticeTimer=setTimeout(()=>$('notice').textContent='',3600);
+  }
+  mode.onclick=()=>selectMode(splash.classList.contains('classic-open'),true);
+  document.addEventListener('keydown',ev=>{
+    if(ev.key==='Escape'&&visible()&&!splash.classList.contains('classic-open')){
+      selectMode(false,true);mode.focus()
+    }
+  });
+
   film.addEventListener('error',fallback);
   $('toggle').onclick=()=>{stopped=!film.paused;sync()};
   function stepShot(delta){
-    if(!film.paused || film.hidden || !visible())return;
+    if(!film.paused||splash.classList.contains('classic-open')||!visible())return;
     stopped=true;
     const dest=Math.max(0,Math.min(filmFrames-1,frameAt(film.currentTime)+delta));
     if(dest===frameAt(film.currentTime))return;
@@ -22220,7 +22352,9 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   const watcher=new MutationObserver(sync);
   for(const panel of [splash,...layers])watcher.observe(panel,{attributes:true,attributeFilter:['class']});
   document.addEventListener('visibilitychange',sync);
-  caption();if(film.error)fallback();else sync();
+  let preferMovie=false;
+  try{preferMovie=localStorage.getItem(pref)==='film'}catch{}
+  selectMode(preferMovie,false);
   if(location.protocol!=='file:'&&'serviceWorker' in navigator){
     const pack=$('pack');
     navigator.serviceWorker.ready.then(reg=>{
@@ -22242,6 +22376,879 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   }
 })();
 
+</script>
+<script>
+(function initV39ArcaneChaseEngine() {
+  const stage = document.getElementById('wss-chase-25d');
+  const canvas = document.getElementById('wss-chase-vfx-canvas');
+  const splash = document.getElementById('title-splash-screen');
+  if (!stage || !canvas) return;
+
+  const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true }) || canvas.getContext('2d');
+  if (!ctx) return;
+
+  let W = 0, H = 0, lastDpr = 0;
+  function ensureCanvasSize() {
+    const cw = Math.max(280, Math.round(canvas.clientWidth || stage.clientWidth || window.innerWidth));
+    const ch = Math.max(220, Math.round(canvas.clientHeight || stage.clientHeight || 340));
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    if (cw !== W || ch !== H || dpr !== lastDpr) {
+      W = cw; H = ch; lastDpr = dpr;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  }
+  ensureCanvasSize();
+  window.addEventListener('resize', ensureCanvasSize);
+  window.addEventListener('orientationchange', () => setTimeout(ensureCanvasSize, 120));
+
+  function traceRoundRect(x, y, w, h, r) {
+    const rr = Math.min(r, w * 0.5, h * 0.5);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.lineTo(x + w - rr, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+    ctx.lineTo(x + w, y + h - rr);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    ctx.lineTo(x + rr, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+    ctx.lineTo(x, y + rr);
+    ctx.quadraticCurveTo(x, y, x + rr, y);
+    ctx.closePath();
+  }
+
+  // Load Cleaned 6-Slot Spine2D Atlases
+  const jinxAtlas = new Image();
+  jinxAtlas.src = 'portraits/rig_jinx_atlas.webp';
+  const caitAtlas = new Image();
+  caitAtlas.src = 'portraits/rig_cait_atlas.webp';
+
+  const JINX_RIG = {
+    sw: 420, sh: 340,
+    hipX: 230, hipY: 198,
+    back:  { hipX: 222, hipY: 202, kneeX: 188, kneeY: 248, footX: 106, footY: 224 },
+    front: { hipX: 242, hipY: 196, kneeX: 306, kneeY: 232, footX: 368, footY: 308 }
+  };
+  const CAIT_RIG = {
+    sw: 412, sh: 340,
+    hipX: 158, hipY: 182,
+    back:  { hipX: 146, hipY: 188, kneeX: 94,  kneeY: 248, footX: 28,  footY: 312 },
+    front: { hipX: 168, hipY: 176, kneeX: 224, kneeY: 218, footX: 134, footY: 286 }
+  };
+  function precomputeBone(b) {
+    b.restThighAng = Math.atan2(b.kneeX - b.hipX, b.kneeY - b.hipY);
+    b.restShinAng  = Math.atan2(b.footX - b.kneeX, b.footY - b.kneeY);
+    b.thighLen = Math.hypot(b.kneeX - b.hipX, b.kneeY - b.hipY);
+    b.shinLen  = Math.hypot(b.footX - b.kneeX, b.footY - b.kneeY);
+  }
+  [JINX_RIG.back, JINX_RIG.front, CAIT_RIG.back, CAIT_RIG.front].forEach(precomputeBone);
+
+  function catmullRomPeriodic(arr, u) {
+    const n = arr.length;
+    const x = (((u % 1) + 1) % 1) * n;
+    const i1 = Math.floor(x) % n;
+    const f = x - Math.floor(x);
+    const p0 = arr[(i1 - 1 + n) % n];
+    const p1 = arr[i1];
+    const p2 = arr[(i1 + 1) % n];
+    const p3 = arr[(i1 + 2) % n];
+    const f2 = f * f, f3 = f2 * f;
+    return 0.5 * ((2 * p1) + (-p0 + p2) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f2 + (-p0 + 3 * p1 - 3 * p2 + p3) * f3);
+  }
+
+  // ---- PRE-BAKED 120-FRAME TRUE FULL-SPEED ANIME SPRINT TABLES (REAL AIRBORNE FLIGHT PHASE, ZERO RACE-WALKING!) ----
+  // Every stride has: explosive push-off -> 38% true airborne flight -> aggressive high-knee drive -> sharp foot impact!
+  const TABLE_N = 120;
+  function bakeSprintTable(thighKeys, kneeKeys, flightKeys, pitchKeys) {
+    const out = new Array(TABLE_N);
+    for (let i = 0; i < TABLE_N; i++) {
+      const u = i / TABLE_N;
+      out[i] = {
+        thigh:  catmullRomPeriodic(thighKeys, u),
+        knee:   Math.max(0.08, catmullRomPeriodic(kneeKeys, u)),
+        flight: catmullRomPeriodic(flightKeys, (u * 2) % 1), // 2 flight peaks per full left+right cycle!
+        pitch:  catmullRomPeriodic(pitchKeys, (u * 2) % 1)
+      };
+    }
+    return out;
+  }
+
+  // Jinx: Wild, high-flight, wide-extension full sprint (leaning forward into the wind!)
+  const JINX_SPRINT_120 = bakeSprintTable(
+    [ 0.94,  0.42, -0.28, -0.96, -1.04, -0.22,  0.76,  1.06], // aggressive high-knee + full rear kick!
+    [ 0.22,  0.62,  0.48,  0.12,  1.25,  2.26,  1.58,  0.34], // crisp folded heel recovery!
+    [  7,   -6,   -24,   -26,   -10,    6,     9,    -2   ], // TRUE 26px airborne flight phase!
+    [ 0.24,  0.29,  0.22,  0.18,  0.21,  0.27,  0.26,  0.22] // aggressive 14deg forward sprint drive!
+  );
+
+  // Caitlyn: Powerful, athletic, long-legged Piltover Sheriff full sprint (fast, driven, purposeful!)
+  const CAIT_SPRINT_120 = bakeSprintTable(
+    [ 0.86,  0.36, -0.24, -0.88, -0.94, -0.18,  0.68,  0.94],
+    [ 0.18,  0.54,  0.42,  0.10,  1.08,  2.08,  1.38,  0.28],
+    [  5,   -5,   -18,   -19,    -7,    4,     6,    -1   ], // athletic 19px flight phase!
+    [ 0.18,  0.22,  0.17,  0.14,  0.16,  0.20,  0.19,  0.17] // steady forward pursuit lean!
+  );
+
+  function sampleTable(tbl, u) {
+    const pos = (((u % 1) + 1) % 1) * TABLE_N;
+    const i0 = Math.floor(pos) % TABLE_N;
+    const i1 = (i0 + 1) % TABLE_N;
+    const f = pos - Math.floor(pos);
+    const a = tbl[i0], b = tbl[i1];
+    return {
+      thigh:  a.thigh  + (b.thigh  - a.thigh)  * f,
+      knee:   a.knee   + (b.knee   - a.knee)   * f,
+      flight: a.flight + (b.flight - a.flight) * f,
+      pitch:  a.pitch  + (b.pitch  - a.pitch)  * f
+    };
+  }
+
+  // Solve leg pose across Sprint, Vault/Flip, Low Slide-Dodge, and Skid-Brake!
+  function solveActionLeg(bone, tbl, uPhase, isFront, act) {
+    const s = sampleTable(tbl, uPhase);
+    let tgtThigh = s.thigh * (act.strideMul || 1);
+    let kneeBend = s.knee;
+
+    // 1. Mid-air Hurdle / Vault / Flip pose
+    if (act.air > 0.01) {
+      const k = act.air * act.air * (3 - 2 * act.air);
+      const airT = isFront ? 1.12 : -0.92;
+      const airK = isFront ? 1.92 : 0.78;
+      tgtThigh += (airT - tgtThigh) * k;
+      kneeBend += (airK - kneeBend) * k;
+    }
+    // 2. Low Baseball Slide-Dodge pose (front leg shoots forward, back knee tucks under!)
+    if (act.slide > 0.01) {
+      const k = act.slide * act.slide * (3 - 2 * act.slide);
+      const slT = isFront ? 1.24 : 0.48;
+      const slK = isFront ? 0.18 : 2.15;
+      tgtThigh += (slT - tgtThigh) * k;
+      kneeBend += (slK - kneeBend) * k;
+    }
+    // 3. Screeching Skid-Brake pose (both legs brace forward against momentum!)
+    if (act.skid > 0.01) {
+      const k = act.skid * act.skid * (3 - 2 * act.skid);
+      const skT = isFront ? 0.88 : 0.42;
+      const skK = isFront ? 0.32 : 0.72;
+      tgtThigh += (skT - tgtThigh) * k;
+      kneeBend += (skK - kneeBend) * k;
+    }
+
+    const tgtShin = tgtThigh - kneeBend;
+    const liveKneeX = bone.hipX + Math.sin(tgtThigh) * bone.thighLen;
+    const liveKneeY = bone.hipY + Math.cos(tgtThigh) * bone.thighLen;
+    const liveFootX = liveKneeX + Math.sin(tgtShin) * bone.shinLen;
+    const liveFootY = liveKneeY + Math.cos(tgtShin) * bone.shinLen;
+    const u = ((uPhase % 1) + 1) % 1;
+    return {
+      dThigh: -(tgtThigh - bone.restThighAng),
+      dShin:  -(tgtShin  - bone.restShinAng),
+      liveKneeX, liveKneeY, liveFootX, liveFootY,
+      flight: s.flight, pitch: s.pitch,
+      strike: act.air < 0.05 && act.slide < 0.1 && (u < 0.05)
+    };
+  }
+
+  function drawSolvedLeg(atlas, rig, slotThigh, slotShin, bone, pose, dimBack) {
+    if (!atlas.complete || !atlas.naturalWidth) return;
+    ctx.save();
+    if (dimBack) ctx.globalAlpha = 0.88;
+    ctx.save();
+    ctx.translate(bone.hipX, bone.hipY);
+    ctx.rotate(pose.dThigh);
+    ctx.drawImage(atlas, slotThigh * rig.sw, 0, rig.sw, rig.sh, -bone.hipX, -bone.hipY, rig.sw, rig.sh);
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(pose.liveKneeX, pose.liveKneeY);
+    ctx.rotate(pose.dShin);
+    ctx.drawImage(atlas, slotShin * rig.sw, 0, rig.sw, rig.sh, -bone.kneeX, -bone.kneeY, rig.sw, rig.sh);
+    ctx.restore();
+    ctx.restore();
+  }
+
+  // ---- ULTRA-FINE 4PX LIVE2D STRIP-WAVE DEFORMATION (REAL CLEANED BRAIDS & COAT STREAMING IN HIGH-SPEED WIND!) ----
+  function drawFluidSpriteSlot(atlas, slotIdx, sw, sh, attachX, uPhase, airVel, slideAmt, windAmp, yOff) {
+    const sx0 = slotIdx * sw;
+    const rigidW = sw - attachX;
+    ctx.drawImage(atlas, sx0 + attachX, 0, rigidW, sh, attachX, yOff, rigidW, sh);
+
+    const step = 4; // 4px ultra-fine strips -> silky 120fps fluid silk!
+    for (let x = 0; x < attachX; x += step) {
+      const w = Math.min(step + 1, attachX - x);
+      const tDist = (attachX - (x + w * 0.5)) / attachX;
+      const ease = tDist * tDist;
+      const w1 = Math.sin(uPhase * Math.PI * 4 - tDist * 5.2) * windAmp * ease;
+      const w2 = Math.cos(uPhase * Math.PI * 8 - tDist * 3.6) * (windAmp * 0.22) * ease;
+      const inertia = (-airVel * 11 - slideAmt * 28) * ease;
+      ctx.drawImage(atlas, sx0 + x, 0, w, sh, x, yOff + w1 + w2 + inertia, w, sh);
+    }
+  }
+
+  // ---- CLEAN ARCANE-GRADE VFX POOLS (ZERO UGLY STICKERS, ZERO COMIC TEXT CLUTTER!) ----
+  const dustWisps = [], sparks = [], shockRings = [], beams = [], props = [], barriers = [];
+  const kissHearts = [], screenShots = [];
+
+  function drawGlowingHeart(cx, cy, size, rot, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    const s = size;
+    // Soft outer pink glow
+    ctx.fillStyle = 'rgba(244, 114, 182, 0.32)';
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.35);
+    ctx.bezierCurveTo(-s * 1.15, -s * 0.45, -s * 0.72, -s * 1.25, 0, -s * 0.42);
+    ctx.bezierCurveTo(s * 0.72, -s * 1.25, s * 1.15, -s * 0.45, 0, s * 0.35);
+    ctx.fill();
+    // Crisp luminous core heart
+    ctx.scale(0.74, 0.74);
+    ctx.fillStyle = '#f472b6';
+    ctx.strokeStyle = '#fdf2f8';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.35);
+    ctx.bezierCurveTo(-s * 1.15, -s * 0.45, -s * 0.72, -s * 1.25, 0, -s * 0.42);
+    ctx.bezierCurveTo(s * 0.72, -s * 1.25, s * 1.15, -s * 0.45, 0, s * 0.35);
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  function spawnWisp(x, y, vx, vy, r, color, life) {
+    if (dustWisps.length > 70) return;
+    dustWisps.push({ x, y, vx, vy, r, color, life, maxLife: life });
+  }
+  function spawnSpark(x, y, vx, vy, color, size, life, grav = 0.14) {
+    if (sparks.length > 140) return;
+    sparks.push({ x, y, vx, vy, color, size, life, maxLife: life, grav });
+  }
+  function spawnRing(x, y, r0, r1, color, life, flatY = 1) {
+    shockRings.push({ x, y, r0, r1, color, life, maxLife: life, flatY });
+  }
+  function spawnFootDust(x, y, dir, tint) {
+    for (let i = 0; i < 3; i++) {
+      spawnWisp(x + (Math.random() - 0.5) * 8, y - 2, -dir * (2.2 + Math.random() * 2.5), -0.6 - Math.random() * 1.1, 4 + Math.random() * 4, tint, 18 + Math.random() * 10);
+    }
+  }
+
+  // Clean subtle Arcane glass subtitle pill (never blocks faces!)
+  function drawSubtitle(x, y, text, accentCol, alpha, isMobile) {
+    if (alpha <= 0.02 || !text) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.font = isMobile ? '700 10.5px system-ui, -apple-system, sans-serif' : '700 12px system-ui, -apple-system, sans-serif';
+    const tw = ctx.measureText(text).width;
+    const padX = isMobile ? 9 : 12, bw = tw + padX * 2, bh = isMobile ? 22 : 25;
+    const bx = Math.max(10, Math.min(W - bw - 10, x - bw / 2));
+    const by = Math.max(10, y - bh);
+    ctx.fillStyle = 'rgba(7, 11, 22, 0.78)';
+    ctx.strokeStyle = accentCol;
+    ctx.lineWidth = 1.2;
+    traceRoundRect(bx, by, bw, bh, 12);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f8fafc';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, bx + bw / 2, by + bh / 2 + 0.5);
+    ctx.restore();
+  }
+
+  // ---- DRAW JINX (TRUE HIGH-SPEED SPRINT + SLIDE + VAULT + FLIP + ROCKET BOOST) ----
+  function drawJinx(x, groundY, dir, scale, st) {
+    const s = 0.56 * scale;
+    const backPose  = solveActionLeg(JINX_RIG.back,  JINX_SPRINT_120, st.uPhase + 0.5, false, st);
+    const frontPose = solveActionLeg(JINX_RIG.front, JINX_SPRINT_120, st.uPhase,       true,  st);
+
+    // True airborne flight height during sprint + big jump/vault height + low slide drop!
+    const sprintFlight = frontPose.flight * (1 - st.air) * (1 - st.slide) * (1 - st.skid);
+    const hopY = (sprintFlight - st.air * 92 + st.slide * 38) * scale;
+    const totalLift = Math.max(0, -hopY);
+
+    // Crisp Ground Contact Shadow (shrinks naturally during every sprint flight phase & vault!)
+    ctx.save();
+    ctx.translate(x, groundY + 3);
+    const shS = Math.max(0.28, 1 - totalLift / 160) * scale;
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.68)';
+    ctx.beginPath(); ctx.ellipse(0, 0, (52 + st.slide * 18) * shS, 8.5 * shS, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    const stretchY = 1 + st.air * 0.05 - st.landSquash * 0.12 - st.slide * 0.08;
+    const stretchX = 1 - st.air * 0.03 + st.landSquash * 0.10 + st.slide * 0.10;
+
+    ctx.save();
+    ctx.translate(x, groundY + hopY);
+    // Optional stylish mid-air flip rotation!
+    if (st.flipAngle) {
+      ctx.translate(0, -90 * scale);
+      ctx.rotate(dir * st.flipAngle);
+      ctx.translate(0, 90 * scale);
+    }
+    ctx.scale(dir * s * stretchX, s * stretchY);
+    ctx.translate(-JINX_RIG.hipX, -318);
+
+    drawSolvedLeg(jinxAtlas, JINX_RIG, 1, 2, JINX_RIG.back,  backPose,  true);
+    drawSolvedLeg(jinxAtlas, JINX_RIG, 3, 4, JINX_RIG.front, frontPose, false);
+
+    if (jinxAtlas.complete && jinxAtlas.naturalWidth) {
+      const hasSlot5 = jinxAtlas.naturalWidth >= JINX_RIG.sw * 6;
+      const smT = st.taunt * st.taunt * (3 - 2 * st.taunt);
+      ctx.save();
+      ctx.translate(JINX_RIG.hipX, JINX_RIG.hipY);
+      // Aggressive forward sprint lean -> dramatic lean-back on slide/skid -> mid-air tuck!
+      const bodyPitch = frontPose.pitch * (1 - st.slide - st.skid) - st.slide * 0.52 - st.skid * 0.36 - smT * 0.10 + st.air * 0.16;
+      ctx.rotate(bodyPitch);
+      ctx.translate(-JINX_RIG.hipX, -JINX_RIG.hipY);
+      const braidWind = 18 + st.boost * 14 + st.air * 8;
+      if (!hasSlot5 || smT <= 0.02) {
+        drawFluidSpriteSlot(jinxAtlas, 0, JINX_RIG.sw, JINX_RIG.sh, 202, st.uPhase, st.airVel, st.slide, braidWind, 0);
+      } else if (smT >= 0.98) {
+        drawFluidSpriteSlot(jinxAtlas, 5, JINX_RIG.sw, JINX_RIG.sh, 208, st.uPhase, st.airVel, st.slide, braidWind, -6);
+      } else {
+        ctx.globalAlpha = 1 - smT;
+        drawFluidSpriteSlot(jinxAtlas, 0, JINX_RIG.sw, JINX_RIG.sh, 202, st.uPhase, st.airVel, st.slide, braidWind, 0);
+        ctx.globalAlpha = smT;
+        drawFluidSpriteSlot(jinxAtlas, 5, JINX_RIG.sw, JINX_RIG.sh, 208, st.uPhase, st.airVel, st.slide, braidWind, -6);
+        ctx.globalAlpha = 1;
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+
+    if (backPose.strike && Math.random() < 0.45) spawnFootDust(x - dir * 10 * scale, groundY, dir, 'rgba(244,114,182,0.34)');
+    if (frontPose.strike && Math.random() < 0.45) spawnFootDust(x + dir * 10 * scale, groundY, dir, 'rgba(186,230,253,0.34)');
+    if (st.slide > 0.25 && Math.random() < 0.8) {
+      spawnSpark(x + dir * 24 * scale, groundY - 2, -dir * (3 + Math.random() * 4), -1.5 - Math.random() * 2.5, Math.random() < 0.5 ? '#fde047' : '#38bdf8', 2.2, 14, 0.16);
+      spawnWisp(x, groundY - 4, -dir * 3, -0.8, 6, 'rgba(226,232,240,0.28)', 18);
+    }
+    if (st.skid > 0.25 && Math.random() < 0.75) {
+      spawnWisp(x + dir * 16 * scale, groundY - 4, dir * 2.2, -1.2, 7, 'rgba(226,232,240,0.32)', 20);
+    }
+    return { x, headX: x + dir * 16 * scale, headY: groundY + hopY - 178 * scale, torsoY: groundY + hopY - 98 * scale };
+  }
+
+  // ---- DRAW CAITLYN (TRUE ATHLETIC PURSUIT SPRINT + HURDLE VAULT + TACTICAL AIM + SKID) ----
+  function drawCaitlyn(x, groundY, dir, scale, st) {
+    const s = 0.58 * scale;
+    const backPose  = solveActionLeg(CAIT_RIG.back,  CAIT_SPRINT_120, st.uPhase + 0.5, false, st);
+    const frontPose = solveActionLeg(CAIT_RIG.front, CAIT_SPRINT_120, st.uPhase,       true,  st);
+
+    const sprintFlight = frontPose.flight * (1 - st.air) * (1 - st.aim * 0.45) * (1 - st.skid);
+    const hopY = (sprintFlight - st.air * 88 + st.aim * 8) * scale;
+    const totalLift = Math.max(0, -hopY);
+
+    ctx.save();
+    ctx.translate(x, groundY + 3);
+    const shS = Math.max(0.32, 1 - totalLift / 160) * scale;
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.68)';
+    ctx.beginPath(); ctx.ellipse(0, 0, 54 * shS, 8.5 * shS, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    const stretchY = 1 + st.air * 0.04 - st.landSquash * 0.10;
+    const stretchX = 1 - st.air * 0.02 + st.landSquash * 0.08;
+
+    ctx.save();
+    ctx.translate(x, groundY + hopY);
+    ctx.scale(dir * s * stretchX, s * stretchY);
+    ctx.translate(-CAIT_RIG.hipX - st.recoil * 18, -318);
+
+    drawSolvedLeg(caitAtlas, CAIT_RIG, 1, 2, CAIT_RIG.back,  backPose,  true);
+    drawSolvedLeg(caitAtlas, CAIT_RIG, 3, 4, CAIT_RIG.front, frontPose, false);
+
+    if (caitAtlas.complete && caitAtlas.naturalWidth) {
+      const hasSlot5 = caitAtlas.naturalWidth >= CAIT_RIG.sw * 6;
+      const smA = st.angry * st.angry * (3 - 2 * st.angry);
+      ctx.save();
+      ctx.translate(CAIT_RIG.hipX, CAIT_RIG.hipY);
+      const bodyPitch = frontPose.pitch * (1 - st.aim * 0.55 - st.skid) - st.skid * 0.34 - st.recoil * 0.14 + st.air * 0.14 + st.brace * 0.18;
+      ctx.rotate(bodyPitch);
+      ctx.translate(-CAIT_RIG.hipX, -CAIT_RIG.hipY);
+      const coatWind = 13 + st.brace * 14 + st.air * 6;
+      if (!hasSlot5 || smA <= 0.02) {
+        drawFluidSpriteSlot(caitAtlas, 0, CAIT_RIG.sw, CAIT_RIG.sh, 124, st.uPhase, st.airVel, 0, coatWind, 0);
+      } else if (smA >= 0.98) {
+        drawFluidSpriteSlot(caitAtlas, 5, CAIT_RIG.sw, CAIT_RIG.sh, 124, st.uPhase, st.airVel, 0, coatWind, -6);
+      } else {
+        ctx.globalAlpha = 1 - smA;
+        drawFluidSpriteSlot(caitAtlas, 0, CAIT_RIG.sw, CAIT_RIG.sh, 124, st.uPhase, st.airVel, 0, coatWind, 0);
+        ctx.globalAlpha = smA;
+        drawFluidSpriteSlot(caitAtlas, 5, CAIT_RIG.sw, CAIT_RIG.sh, 124, st.uPhase, st.airVel, 0, coatWind, -6);
+        ctx.globalAlpha = 1;
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+
+    if (backPose.strike && Math.random() < 0.45) spawnFootDust(x - dir * 10 * scale, groundY, dir, 'rgba(125,211,252,0.32)');
+    if (frontPose.strike && Math.random() < 0.45) spawnFootDust(x + dir * 10 * scale, groundY, dir, 'rgba(186,230,253,0.30)');
+    if (st.skid > 0.25 && Math.random() < 0.75) {
+      spawnWisp(x + dir * 16 * scale, groundY - 4, dir * 2.2, -1.2, 7, 'rgba(226,232,240,0.32)', 20);
+    }
+    const muzzleX = x + dir * ((406 - CAIT_RIG.hipX - st.recoil * 16) * s);
+    const muzzleY = groundY + hopY - ((318 - 146) * s);
+    return { x, muzzleX, muzzleY, headX: x + dir * 24 * scale, headY: groundY + hopY - 184 * scale };
+  }
+
+  // ---- 5-SCENE CHOREOGRAPHY DIRECTOR + REAL PLAYER INTERACTION ----
+  const SCENES = [
+    { id: 'slide_dodge',  jLine: '海克斯宝石我借走玩两天~',       cLine: '金克丝，立刻站住！',             jLine2: '打偏咯，警长大人！' },
+    { id: 'chomper_trap', jLine: '接好礼物——咬咬手雷！',         cLine: '休想用小把戏拦住我！',           jLine2: '跳得不错嘛，小蛋糕！' },
+    { id: 'rocket_boost', jLine: '鱼骨头，全速推进！',           cLine: '别想靠爆炸甩掉我！',             jLine2: '拜拜咯，追得上再说！' },
+    { id: 'snap_vault',   jLine: '规则就是用来打破的！',         cLine: '捕兽夹部署——封锁前路！',         jLine2: '轻轻松松翻过去~' },
+    { id: 'skid_reverse', jLine: '哎呀，差点就被抓到了呢！',     cLine: '这次绝不让你溜回底城！',         jLine2: '回马枪——换边再追！' }
+  ];
+
+  let t = 0, lastTs = performance.now(), smoothDt = 1 / 60;
+  let jPhase = 0, cPhase = 0;
+  let tauntMix = 0, angryMix = 0, cRecoil = 0, camShake = 0;
+  let jPrevAir = 0, cPrevAir = 0, jLandSq = 0, cLandSq = 0;
+  let firedSceneKey = -1, propSceneKey = -1;
+  let userJinxKissTimer = 0, userCaitSnipeState = null;
+  let lastJInfo = null, lastCInfo = null;
+
+  const JINX_KISS_LINES = ['赏你个飞吻——小心炸了哟！', '拿去！比鱼骨头温柔点吧？哈哈！', '接稳咯！下一个飞过来的可是火箭弹！', '别看呆了，这可不算停火！'];
+  const CAIT_SNIPE_LINES = ['别乱点，海克斯步枪已锁定。', '警告射击——离我远点。', '正中靶心，别妨碍公务。'];
+  let kissLineIdx = 0, snipeLineIdx = 0;
+
+  // Interactive Click / Tap while BOTH keep running smoothly!
+  if (splash) {
+    splash.addEventListener('click', (e) => {
+      if (!chaseActive() || e.target.closest('button, a, input, #btn-start-game-hero')) return;
+      const r = canvas.getBoundingClientRect();
+      const cx = e.clientX - r.left, cy = e.clientY - r.top;
+      const hitJ = lastJInfo && Math.hypot(cx - lastJInfo.x, cy - (lastJInfo.torsoY || H - 90)) < 88;
+      const hitC = lastCInfo && Math.hypot(cx - lastCInfo.x, cy - (H - 100)) < 88;
+      if (hitJ) {
+        // Click Jinx -> while sprinting, she blows a glowing kiss straight at the screen/you!
+        userJinxKissTimer = 1.65;
+        kissLineIdx++;
+        const sx = lastJInfo.headX, sy = lastJInfo.headY + 18;
+        const tx = Math.max(80, Math.min(W - 80, cx));
+        const ty = Math.max(60, Math.min(H - 60, cy - 28));
+        kissHearts.push({
+          sx, sy, tx, ty, age: 0, dur: 1.15,
+          wobble: (Math.random() - 0.5) * 34, burst: false
+        });
+        spawnRing(sx, sy, 4, 34, '#f472b6', 14, 1);
+      } else if (hitC) {
+        // Click Caitlyn -> while sprinting, she aims at YOU on screen & fires a Hextech bullet!
+        snipeLineIdx++;
+        userCaitSnipeState = {
+          tx: Math.max(40, Math.min(W - 40, cx)),
+          ty: Math.max(40, Math.min(H - 40, cy)),
+          age: 0, lockDur: 0.30, fired: false, totalDur: 1.55
+        };
+      } else if (cy > H - 150) {
+        // Drop an interactive Hextech Energy Barrier on the runway
+        if (barriers.length < 3) {
+          barriers.push({ x: cx, life: 240, maxLife: 240 });
+          spawnRing(cx, H - 18, 6, 40, '#38bdf8', 14, 0.35);
+        }
+      }
+    });
+  }
+
+  // PV、弹窗、大厅与后台均停止追逐，回到封面后沿用原场景时间。
+  const panels=['account-modal','settings-modal'].map(id=>document.getElementById(id)).filter(Boolean);
+  function chaseActive(){
+    return splash.classList.contains('classic-open')&&!document.hidden&&
+      !splash.classList.contains('title-hidden')&&!splash.classList.contains('title-exiting')&&
+      panels.every(p=>p.classList.contains('hidden'));
+  }
+  let ticket=0;
+  function syncChase(){
+    if(!chaseActive()){
+      cancelAnimationFrame(ticket);ticket=0;
+    }else if(!ticket){
+      ensureCanvasSize();lastTs=performance.now();
+      ticket=requestAnimationFrame(frame);
+    }
+  }
+  function frame(now) {
+    ticket=0;
+    if(!chaseActive())return;
+    ticket=requestAnimationFrame(frame);
+    const rawDt = Math.min(0.04, Math.max(0.004, (now - lastTs) / 1000));
+    lastTs = now;
+    smoothDt = smoothDt * 0.72 + rawDt * 0.28;
+    const dt = smoothDt;
+    const step = dt * 60;
+    t += dt;
+
+    if (cRecoil > 0) cRecoil = Math.max(0, cRecoil - dt * 5.8);
+    if (camShake > 0) camShake = Math.max(0, camShake - dt * 8.0);
+    if (userJinxKissTimer > 0) userJinxKissTimer = Math.max(0, userJinxKissTimer - dt);
+    if (userCaitSnipeState) {
+      userCaitSnipeState.age += dt;
+      if (userCaitSnipeState.age >= userCaitSnipeState.totalDur) userCaitSnipeState = null;
+    }
+
+    const isMobile = W < 680;
+    const sceneDur = isMobile ? 11.0 : 13.5;
+    const sceneIdx = Math.floor(t / sceneDur);
+    const scene = SCENES[sceneIdx % SCENES.length];
+    const p = (t % sceneDur) / sceneDur;
+    const baseDir = (sceneIdx % 2 === 1) ? -1 : 1;
+
+    // Scene 4 (skid_reverse) reverses direction dramatically mid-run!
+    const isReversing = scene.id === 'skid_reverse' && p > 0.56;
+    const dir = isReversing ? -baseDir : baseDir;
+
+    const mobileFit = isMobile ? Math.max(0.56, Math.min(0.75, W / 560)) : Math.min(1.02, Math.max(0.78, W / 1180));
+    const depthWave = Math.sin(p * Math.PI) * 0.08;
+    const jScale = mobileFit * (0.94 + depthWave);
+    const cScale = mobileFit * (0.94 + depthWave * 0.92);
+    const groundY = H - (isMobile ? 16 : 20);
+
+    // Base high-speed chase positions (with dynamic surges for Rocket Boost & Close-Call Skid!)
+    let jProg = -0.14 + p * 1.32;
+    let cProg = (isMobile ? -0.44 : -0.35) + p * 1.32;
+    let jBoost = 0;
+    let cBrace = 0;
+
+    if (scene.id === 'rocket_boost' && p > 0.40) {
+      const bp = Math.min(1, (p - 0.40) / 0.25);
+      jProg += Math.sin(bp * Math.PI * 0.5) * 0.16;
+      jBoost = Math.max(jBoost, p < 0.62 ? Math.sin(((p - 0.40) / 0.22) * Math.PI) : 0);
+      cBrace = (p > 0.44 && p < 0.62) ? Math.sin(((p - 0.44) / 0.18) * Math.PI) : 0;
+    } else if (scene.id === 'skid_reverse') {
+      // Caitlyn closes in -> Jinx skids & reverses past her!
+      if (p <= 0.56) {
+        const u = p / 0.56;
+        jProg = -0.12 + u * 0.78;
+        cProg = -0.38 + u * 0.92;
+      } else {
+        const u = (p - 0.56) / 0.44;
+        jProg = 0.66 - u * 0.86;
+        cProg = 0.54 - u * 0.78;
+      }
+    }
+
+    const jX = baseDir === 1 ? jProg * W : (1 - jProg) * W;
+    const cX = baseDir === 1 ? cProg * W : (1 - cProg) * W;
+
+    // CINEMATIC POWERFUL CHASE CADENCE (0.92 / 0.86 Hz — weighty, readable, zero eye-strain!)
+    const jSkid = (scene.id === 'skid_reverse' && p > 0.48 && p < 0.62) ? Math.sin(((p - 0.48) / 0.14) * Math.PI) : 0;
+    const cSkid = (scene.id === 'skid_reverse' && p > 0.52 && p < 0.68) ? Math.sin(((p - 0.52) / 0.16) * Math.PI) : 0;
+    jPhase += dt * (0.92 + jBoost * 0.18) * (1 - jSkid * 0.85);
+    cPhase += dt * (0.86 + angryMix * 0.10) * (1 - cSkid * 0.85);
+
+    // Scene-driven interactive actions (Slide, Hurdle Vault, Flip-Vault, Aim, Taunt, Angry)
+    let jAir = 0, jFlip = 0, jSlide = 0, cAir = 0, cAim = 0;
+
+    if (scene.id === 'slide_dodge') {
+      cAim = (p > 0.32 && p < 0.54) ? 1 : 0;
+      if (p > 0.44 && p < 0.64) jSlide = Math.sin(((p - 0.44) / 0.20) * Math.PI);
+    } else if (scene.id === 'chomper_trap') {
+      if (p > 0.34 && p < 0.37 && propSceneKey !== sceneIdx) {
+        propSceneKey = sceneIdx;
+        props.push({ type: 'chomper', x: jX - dir * 24, y: groundY - 40, vx: -dir * 1.5, vy: -3.2, life: 95, maxLife: 95, exploded: false });
+      }
+      if (p > 0.50 && p < 0.72) {
+        const u = (p - 0.50) / 0.22;
+        cAir = 4 * u * (1 - u);
+      }
+    } else if (scene.id === 'rocket_boost') {
+      if (p > 0.40 && p < 0.43 && firedSceneKey !== sceneIdx) {
+        firedSceneKey = sceneIdx;
+        camShake = 0.85;
+        spawnRing(jX - dir * 32, groundY - 82 * jScale, 8, 76, '#38bdf8', 18, 1);
+        spawnRing(jX - dir * 32, groundY - 82 * jScale, 4, 48, '#fde047', 14, 1);
+        for (let k = 0; k < 14; k++) {
+          spawnSpark(jX - dir * 28, groundY - 82 * jScale, -dir * (4 + Math.random() * 6), (Math.random() - 0.5) * 4, k % 2 ? '#38bdf8' : '#fde047', 2.8, 20, 0.04);
+        }
+      }
+      if (p > 0.40 && p < 0.58) {
+        const u = (p - 0.40) / 0.18;
+        jAir = 4 * u * (1 - u) * 0.65;
+      }
+    } else if (scene.id === 'snap_vault') {
+      if (p > 0.30 && p < 0.33 && propSceneKey !== sceneIdx) {
+        propSceneKey = sceneIdx;
+        props.push({ type: 'trap', x: jX + dir * (isMobile ? 110 : 185), y: groundY - 4, vx: 0, vy: 0, life: 130, maxLife: 130 });
+      }
+      if (p > 0.44 && p < 0.68) {
+        const u = (p - 0.44) / 0.24;
+        jAir = 4 * u * (1 - u);
+        // Graceful heroic vault arc tilt instead of dizzying 360 spin
+        jFlip = Math.sin(u * Math.PI) * 0.24;
+      }
+    }
+
+    // Dynamic reaction to player-placed Hextech Barriers on the runway!
+    for (let i = barriers.length - 1; i >= 0; i--) {
+      const b = barriers[i];
+      b.life -= step;
+      const dj = Math.abs(jX - b.x);
+      const dc = Math.abs(cX - b.x);
+      if (dj < 68) jAir = Math.max(jAir, Math.cos((dj / 68) * Math.PI * 0.5));
+      if (dc < 68) cAir = Math.max(cAir, Math.cos((dc / 68) * Math.PI * 0.5));
+      if (b.life <= 0) barriers.splice(i, 1);
+    }
+
+    if (userCaitSnipeState && userCaitSnipeState.age < 0.55) {
+      cAim = 1;
+    }
+
+    const jAirVel = (jAir - jPrevAir) / Math.max(0.008, dt);
+    const cAirVel = (cAir - cPrevAir) / Math.max(0.008, dt);
+    if (jPrevAir > 0.05 && jAir <= 0.05) {
+      jLandSq = 1;
+      spawnRing(jX, groundY + 2, 8, 44 * jScale, 'rgba(236,72,153,0.75)', 14, 0.26);
+      spawnFootDust(jX, groundY, dir, 'rgba(244,114,182,0.42)');
+    }
+    if (cPrevAir > 0.05 && cAir <= 0.05) {
+      cLandSq = 1;
+      spawnRing(cX, groundY + 2, 8, 44 * cScale, 'rgba(56,189,248,0.75)', 14, 0.26);
+      spawnFootDust(cX, groundY, dir, 'rgba(125,211,252,0.42)');
+    }
+    jPrevAir = jAir; cPrevAir = cAir;
+    if (jLandSq > 0) jLandSq = Math.max(0, jLandSq - dt * 7.5);
+    if (cLandSq > 0) cLandSq = Math.max(0, cLandSq - dt * 7.5);
+
+    const wantTaunt = userJinxKissTimer > 0.2 || (p > 0.18 && p < 0.40) || (scene.id === 'chomper_trap' && p > 0.28 && p < 0.45);
+    const wantAngry = (userCaitSnipeState && userCaitSnipeState.age < 1.1) || (p > 0.28 && p < 0.64) || scene.id === 'skid_reverse';
+    tauntMix += ((wantTaunt ? 1 : 0) - tauntMix) * Math.min(1, dt * 7);
+    angryMix += ((wantAngry ? 1 : 0) - angryMix) * Math.min(1, dt * 7);
+
+    // ---- RENDER FRAME ----
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    if (camShake > 0.02) {
+      ctx.translate((Math.random() - 0.5) * 7 * camShake, (Math.random() - 0.5) * 4.5 * camShake);
+    }
+
+    // 1. Draw Interactive Player-Placed Hextech Barriers & Scene Props (Chompers / Snap Traps)
+    for (const b of barriers) {
+      const a = Math.min(1, b.life / 30);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.26)';
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 2;
+      traceRoundRect(b.x - 10, groundY - 46, 20, 46, 6);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    for (let i = props.length - 1; i >= 0; i--) {
+      const pr = props[i];
+      pr.life -= step;
+      if (pr.type === 'chomper') {
+        pr.x += pr.vx * step; pr.y += pr.vy * step; pr.vy += 0.28 * step;
+        if (pr.y >= groundY - 8) { pr.y = groundY - 8; pr.vy = -Math.abs(pr.vy) * 0.4; pr.vx *= 0.65; }
+        if (pr.life < 32 && !pr.exploded) {
+          pr.exploded = true;
+          camShake = 0.6;
+          spawnRing(pr.x, pr.y, 6, 58, '#ec4899', 16, 1);
+          spawnRing(pr.x, pr.y, 4, 38, '#38bdf8', 13, 1);
+          for (let k = 0; k < 12; k++) {
+            const a = (k / 12) * Math.PI * 2;
+            spawnSpark(pr.x, pr.y, Math.cos(a) * 4.2, Math.sin(a) * 4.2 - 1.5, k % 2 ? '#ec4899' : '#fde047', 2.6, 18, 0.12);
+          }
+        }
+        if (!pr.exploded) {
+          ctx.save();
+          ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#ec4899'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(pr.x, pr.y, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath(); ctx.arc(pr.x, pr.y - 2, 2.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      } else if (pr.type === 'trap') {
+        const pulse = 0.7 + Math.sin(t * 14) * 0.3;
+        ctx.save();
+        ctx.strokeStyle = `rgba(56, 189, 248, ${pulse.toFixed(2)})`; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.ellipse(pr.x, pr.y, 24, 6, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.22)'; ctx.fill();
+        ctx.restore();
+      }
+      if (pr.life <= 0) props.splice(i, 1);
+    }
+
+    // 2. Draw Characters
+    const jVis = jProg > -0.18 && jProg < 1.18;
+    const cVis = cProg > -0.18 && cProg < 1.18;
+
+    const cInfo = cVis ? drawCaitlyn(cX, groundY, dir, cScale, {
+      uPhase: cPhase, air: cAir, airVel: cAirVel, slide: 0, skid: cSkid, landSquash: cLandSq,
+      angry: angryMix, aim: cAim, recoil: cRecoil, brace: cBrace, strideMul: 1.05
+    }) : null;
+
+    const jInfo = jVis ? drawJinx(jX, groundY, dir, jScale, {
+      uPhase: jPhase, air: jAir, airVel: jAirVel, flipAngle: jFlip, slide: jSlide, skid: jSkid,
+      landSquash: jLandSq, taunt: tauntMix, boost: jBoost, strideMul: 1.08
+    }) : null;
+    lastJInfo = jInfo; lastCInfo = cInfo;
+
+    // 3. Fire Clean Supersonic Hextech Sniper Shot in Scene 0
+    if (cInfo && jInfo && scene.id === 'slide_dodge' && p > 0.45 && p < 0.48 && firedSceneKey !== sceneIdx) {
+      firedSceneKey = sceneIdx;
+      cRecoil = 1; camShake = 0.7;
+      const targetY = jInfo.torsoY - (jSlide > 0.2 ? 32 : 8);
+      beams.push({ x1: cInfo.muzzleX, y1: cInfo.muzzleY, x2: jX + dir * 90, y2: targetY, life: 14, maxLife: 14 });
+      spawnRing(cInfo.muzzleX, cInfo.muzzleY, 4, 28, '#7dd3fc', 10, 1);
+      for (let k = 0; k < 8; k++) {
+        spawnSpark(cInfo.muzzleX, cInfo.muzzleY, dir * (4 + Math.random() * 5), (Math.random() - 0.5) * 3.5, k % 2 ? '#e0f2fe' : '#fde047', 2.2, 12, 0.04);
+      }
+    }
+
+    // 3.5 INTERACTIVE: Caitlyn Aims Directly at Player & Fires Hextech Bullet at Screen (while still running!)
+    if (cInfo && userCaitSnipeState) {
+      const us = userCaitSnipeState;
+      if (!us.fired) {
+        // Sleek cyan-gold sniper lock-on converging onto player's click point
+        const lk = Math.min(1, us.age / us.lockDur);
+        const rRad = 36 - lk * 20;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(cInfo.muzzleX, cInfo.muzzleY); ctx.lineTo(us.tx, us.ty); ctx.stroke();
+        ctx.translate(us.tx, us.ty); ctx.rotate(t * 5);
+        ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(0, 0, rRad, 0, Math.PI * 1.5); ctx.stroke();
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-rRad - 7, 0); ctx.lineTo(-rRad + 5, 0); ctx.moveTo(rRad - 5, 0); ctx.lineTo(rRad + 7, 0);
+        ctx.moveTo(0, -rRad - 7); ctx.lineTo(0, -rRad + 5); ctx.moveTo(0, rRad - 5); ctx.lineTo(0, rRad + 7);
+        ctx.stroke();
+        ctx.restore();
+        if (us.age >= us.lockDur) {
+          us.fired = true;
+          cRecoil = 1; camShake = 0.9;
+          beams.push({ x1: cInfo.muzzleX, y1: cInfo.muzzleY, x2: us.tx, y2: us.ty, life: 16, maxLife: 16 });
+          screenShots.push({ x: us.tx, y: us.ty, age: 0, dur: 1.25 });
+          spawnRing(us.tx, us.ty, 6, 68, '#7dd3fc', 18, 1);
+          spawnRing(us.tx, us.ty, 3, 40, '#fde047', 14, 1);
+          for (let k = 0; k < 14; k++) {
+            const a = (k / 14) * Math.PI * 2;
+            spawnSpark(us.tx, us.ty, Math.cos(a) * (3 + Math.random() * 4.5), Math.sin(a) * (3 + Math.random() * 4.5), k % 2 ? '#e0f2fe' : '#fde047', 2.4, 18, 0.06);
+          }
+        }
+      }
+    }
+
+    // 4. Sleek Razor-Thin Hextech Aim Sightline (for Scene 0)
+    if (cInfo && jInfo && cAim > 0.2 && !(userCaitSnipeState && !userCaitSnipeState.fired)) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.42)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(cInfo.muzzleX, cInfo.muzzleY); ctx.lineTo(jX + dir * 40, jInfo.torsoY - 10); ctx.stroke();
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.9)';
+      ctx.beginPath(); ctx.arc(cInfo.muzzleX, cInfo.muzzleY, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // 4.5 INTERACTIVE: Jinx Blowing Kisses Flying Toward the Screen!
+    for (let i = kissHearts.length - 1; i >= 0; i--) {
+      const kh = kissHearts[i];
+      kh.age += dt;
+      const k = Math.min(1, kh.age / kh.dur);
+      const ease = 1 - Math.pow(1 - k, 3); // silky cubic ease-out flying toward viewer!
+      const hx = kh.sx + (kh.tx - kh.sx) * ease + Math.sin(k * Math.PI * 2.2) * kh.wobble * (1 - k);
+      const hy = kh.sy + (kh.ty - kh.sy) * ease - Math.sin(k * Math.PI) * 34;
+      const hSize = 10 + ease * 28; // grows in 3D perspective as it flies toward your screen!
+      const alpha = k < 0.78 ? 1 : Math.max(0, 1 - (k - 0.78) / 0.22);
+      drawGlowingHeart(hx, hy, hSize, Math.sin(k * 9) * 0.22, alpha);
+      if (Math.random() < 0.65 && k < 0.85) {
+        spawnSpark(hx + (Math.random() - 0.5) * 14, hy + (Math.random() - 0.5) * 14, (Math.random() - 0.5) * 1.4, -0.6 - Math.random() * 1.2, Math.random() < 0.6 ? '#f472b6' : '#fde047', 2.2, 16, 0.02);
+      }
+      if (k >= 0.82 && !kh.burst) {
+        kh.burst = true;
+        spawnRing(hx, hy, 8, 56, '#f472b6', 16, 1);
+        for (let m = 0; m < 10; m++) {
+          const a = (m / 10) * Math.PI * 2;
+          spawnSpark(hx, hy, Math.cos(a) * 3.2, Math.sin(a) * 3.2, m % 2 ? '#f472b6' : '#fdf2f8', 2.6, 18, 0.04);
+        }
+      }
+      if (kh.age >= kh.dur) kissHearts.splice(i, 1);
+    }
+
+    // 4.6 INTERACTIVE: Caitlyn Screen-Glass Hextech Bullet Impact Crack!
+    for (let i = screenShots.length - 1; i >= 0; i--) {
+      const sh = screenShots[i];
+      sh.age += dt;
+      const a = Math.max(0, 1 - sh.age / sh.dur);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.translate(sh.x, sh.y);
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.lineWidth = 1.6;
+      for (let k = 0; k < 7; k++) {
+        const ang = (k / 7) * Math.PI * 2 + 0.3;
+        const len = 16 + (k % 3) * 12;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(ang) * len, Math.sin(ang) * len); ctx.stroke();
+      }
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      if (sh.age >= sh.dur) screenShots.splice(i, 1);
+    }
+
+    // 5. Render Clean Beams, Shock Rings, Dust Wisps & Sparks
+    for (let i = beams.length - 1; i >= 0; i--) {
+      const bm = beams[i]; bm.life -= step;
+      const a = Math.max(0, bm.life / bm.maxLife);
+      ctx.save();
+      ctx.strokeStyle = `rgba(56,189,248,${(a * 0.45).toFixed(2)})`; ctx.lineWidth = 7 * a;
+      ctx.beginPath(); ctx.moveTo(bm.x1, bm.y1); ctx.lineTo(bm.x2, bm.y2); ctx.stroke();
+      ctx.strokeStyle = `rgba(255,255,255,${a.toFixed(2)})`; ctx.lineWidth = 2.2 * a;
+      ctx.beginPath(); ctx.moveTo(bm.x1, bm.y1); ctx.lineTo(bm.x2, bm.y2); ctx.stroke();
+      ctx.restore();
+      if (bm.life <= 0) beams.splice(i, 1);
+    }
+    for (let i = shockRings.length - 1; i >= 0; i--) {
+      const rg = shockRings[i]; rg.life -= step;
+      const k = Math.min(1, 1 - rg.life / rg.maxLife);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - k);
+      ctx.strokeStyle = rg.color;
+      ctx.lineWidth = 2.4 * (1 - k);
+      const r = rg.r0 + (rg.r1 - rg.r0) * k;
+      ctx.beginPath(); ctx.ellipse(rg.x, rg.y, r, r * rg.flatY, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      if (rg.life <= 0) shockRings.splice(i, 1);
+    }
+    for (let i = dustWisps.length - 1; i >= 0; i--) {
+      const d = dustWisps[i]; d.x += d.vx * step; d.y += d.vy * step; d.r += 0.22 * step; d.life -= step;
+      ctx.globalAlpha = Math.max(0, d.life / d.maxLife);
+      ctx.fillStyle = d.color;
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
+      if (d.life <= 0) dustWisps.splice(i, 1);
+    }
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const sp = sparks[i]; sp.x += sp.vx * step; sp.y += sp.vy * step; sp.vy += sp.grav * step; sp.life -= step;
+      ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
+      ctx.fillStyle = sp.color;
+      ctx.beginPath(); ctx.arc(sp.x, sp.y, Math.max(0.6, sp.size * (sp.life / sp.maxLife)), 0, Math.PI * 2); ctx.fill();
+      if (sp.life <= 0) sparks.splice(i, 1);
+    }
+    ctx.globalAlpha = 1;
+
+    // 6. Clean Minimalist Character Subtitles (interactive kiss/snipe takes priority!)
+    if (jInfo && userJinxKissTimer > 0.05) {
+      drawSubtitle(jInfo.headX, jInfo.headY - 12, JINX_KISS_LINES[kissLineIdx % JINX_KISS_LINES.length], 'rgba(244,114,182,0.9)', Math.min(1, userJinxKissTimer * 2.5), isMobile);
+    } else if (cInfo && userCaitSnipeState) {
+      drawSubtitle(cInfo.headX, cInfo.headY - 10, CAIT_SNIPE_LINES[snipeLineIdx % CAIT_SNIPE_LINES.length], 'rgba(56,189,248,0.92)', Math.min(1, (userCaitSnipeState.totalDur - userCaitSnipeState.age) * 2.5), isMobile);
+    } else if (jInfo && p > 0.14 && p < 0.34) {
+      const a = Math.sin(((p - 0.14) / 0.20) * Math.PI);
+      drawSubtitle(jInfo.headX, jInfo.headY - 12, scene.jLine, 'rgba(244,114,182,0.75)', Math.min(1, a * 1.8), isMobile);
+    } else if (cInfo && p > 0.34 && p < 0.54) {
+      const a = Math.sin(((p - 0.34) / 0.20) * Math.PI);
+      drawSubtitle(cInfo.headX, cInfo.headY - 10, scene.cLine, 'rgba(56,189,248,0.8)', Math.min(1, a * 1.8), isMobile);
+    } else if (jInfo && p > 0.62 && p < 0.84) {
+      const a = Math.sin(((p - 0.62) / 0.22) * Math.PI);
+      drawSubtitle(jInfo.headX, jInfo.headY - 12, scene.jLine2, 'rgba(244,114,182,0.75)', Math.min(1, a * 1.8), isMobile);
+    }
+
+    ctx.restore();
+  }
+  const chaseObserver=new MutationObserver(syncChase);
+  for(const panel of [splash,...panels])chaseObserver.observe(panel,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('visibilitychange',syncChase);
+  syncChase();
+})();
 </script>
 
 <script>
