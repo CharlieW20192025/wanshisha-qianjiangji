@@ -5031,6 +5031,39 @@ body.wss-in-battle #wss-season-stage .wss-sp {
   opacity: 0.12 !important;
 }
 
+
+/* === V51_SPOTLIGHT_TUTORIAL === */
+#wss-tut-overlay {
+  position: fixed; inset: 0; z-index: 9950; pointer-events: none;
+}
+#wss-tut-overlay.hidden { display: none !important; }
+#wss-tut-ring {
+  position: fixed; border-radius: 14px; pointer-events: none;
+  border: 2.5px solid #34d399;
+  box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.62), 0 0 26px rgba(52, 211, 153, 0.75), inset 0 0 18px rgba(52, 211, 153, 0.28);
+  transition: top .28s cubic-bezier(.22,.8,.36,1), left .28s cubic-bezier(.22,.8,.36,1), width .28s cubic-bezier(.22,.8,.36,1), height .28s cubic-bezier(.22,.8,.36,1);
+  animation: wssTutPulse 1.8s ease-in-out infinite;
+}
+@keyframes wssTutPulse {
+  0%, 100% { border-color: #34d399; box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.62), 0 0 18px rgba(52, 211, 153, 0.65), inset 0 0 12px rgba(52, 211, 153, 0.2); }
+  50% { border-color: #fbbf24; box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.62), 0 0 34px rgba(251, 191, 36, 0.9), inset 0 0 22px rgba(251, 191, 36, 0.35); }
+}
+#wss-tut-coach {
+  position: fixed; z-index: 9955; pointer-events: auto;
+  width: min(94vw, 430px);
+  background: linear-gradient(145deg, rgba(6, 24, 24, 0.97), rgba(15, 23, 42, 0.98));
+  border: 1.5px solid rgba(52, 211, 153, 0.8);
+  border-radius: 16px;
+  padding: 12px 14px;
+  box-shadow: 0 16px 46px rgba(0, 0, 0, 0.68), 0 0 28px rgba(16, 185, 129, 0.28);
+  transition: top .28s cubic-bezier(.22,.8,.36,1), left .28s cubic-bezier(.22,.8,.36,1);
+}
+#wss-tut-coach .tut-step-dot {
+  width: 8px; height: 8px; border-radius: 9999px; background: rgba(148,163,184,0.35); cursor: pointer; transition: all .2s;
+}
+#wss-tut-coach .tut-step-dot.done { background: #10b981; }
+#wss-tut-coach .tut-step-dot.active { width: 20px; background: #fbbf24; box-shadow: 0 0 8px rgba(251,191,36,.8); }
+/* === END V51_SPOTLIGHT_TUTORIAL === */
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Zhi+Mang+Xing&display=swap" rel="stylesheet" />
 </head>
@@ -10834,6 +10867,12 @@ function getPlayerSkillTypes(p) {
 function hasSkillType(p, stId) {
   return getPlayerSkillTypes(p).includes(stId);
 }
+function clampShield(p) {
+  if (!p) return;
+  const cap = (p.isDragon && p.maxShield != null) ? p.maxShield : Math.max(1, p.maxHp || 1);
+  if (p.shield > cap) p.shield = cap;
+  if (p.shield < 0) p.shield = 0;
+}
 function addStrat(p, delta) {
   p.strat = Math.max(0, Math.min(p.maxStrat, p.strat + delta));
 }
@@ -11151,7 +11190,7 @@ function triggerUniqueOnCardPlay(actor, def, target) {
   }
   if (sts.includes('u45') && actor.cardsPlayedThisTurn === 3) { actor.shield += 1; addStrat(actor, 1); spawnFloat(actor.idx, '风雅回响!', 'text-pink-300'); }
   if (sts.includes('u50') && def.cat === 'era') { drawCards(actor, 2); addStrat(actor, 2); spawnFloat(actor.idx, '万史共鸣!', 'text-amber-300'); }
-  if (G.isTutorial && actor.idx === 0 && G.tutStep < 2) updateTutorialCoach(2);
+  if (G.isTutorial && actor.idx === 0 && G.tutStep <= 1) updateTutorialCoach(2);
 }
 
 async function executeTacticalCommand(actor, cmd, target = null) {
@@ -11197,7 +11236,7 @@ async function executeTacticalCommand(actor, cmd, target = null) {
       if (t.alive) applyMark(t, 'shock', getHeroDisplayName(actor));
     }
   }
-  if (G.isTutorial && actor.idx === 0) updateTutorialCoach(3);
+  if (G.isTutorial && actor.idx === 0 && G.tutStep <= 4) updateTutorialCoach(5);
   renderAllBattle();
   return true;
 }
@@ -11220,42 +11259,172 @@ function recastSelectedCard(actor) {
   spawnFloat(actor.idx, `重铸+${drawN}牌+1💠`, 'text-cyan-300');
   addLog(`🔄 【${getHeroDisplayName(actor)}】重铸【${CARD_MAP[c.id].name}】，摸 ${drawN} 张牌并获得 1💠 谋略！`, 'text-cyan-300');
   checkAwakeningAndMissions(actor, 'recast');
-  if (G.isTutorial && actor.idx === 0) updateTutorialCoach(4);
+  if (G.isTutorial && actor.idx === 0 && G.tutStep <= 5) updateTutorialCoach(6);
   renderAllBattle();
+}
+
+const WSS_TUT_STEPS = [
+  {
+    title: '战场布局 · 血甲与立绘放大',
+    desc: '上方是敌方武将区：显示体力❤️、护甲🛡️（上限=体力上限）、手牌数与当前距离；点击任意武将立绘或 🔍 按钮可无裁切放大高清原画！',
+    tip: '💡 试试点击敌方立绘放大看看，或直接点「下一步」开始出牌演练。',
+    sel: '#opponents-row'
+  },
+  {
+    title: '出牌进攻 · 选牌再点目标',
+    desc: '已为你发好教学神手牌【杀 / 火杀 / 闪 / 桃 / 无懈 / 无中生有】！先点击下方任意进攻牌（如【杀】或【火杀】），敌方头像亮起红框后点击即可攻击。',
+    tip: '🎯 实操目标：打出 1 张手牌，教练会自动带你进入下一步！',
+    sel: '#player-hand'
+  },
+  {
+    title: '主动技 · 被动词条 · 双轨大招',
+    desc: 'V50 已实现「1 主动 + 1 被动」清爽结构与 63 种全实装技能形式！点击亮起的 ⚡ 主动技即可发动；长按/悬停任意技能可查看完整效果与 uXX 规则。',
+    tip: '⚡ 实操目标：点击技能栏中亮起的主动技，或点「下一步」继续体验觉醒。',
+    sel: '#player-skills-bar'
+  },
+  {
+    title: '新版觉醒技 → 动态衍生技',
+    desc: '教学局已为你挂载演示觉醒技！满足条件或点击右侧金色按钮即可爆发觉醒演出，并永久在技能栏解锁【🌟 破天斩·衍生技】！',
+    tip: '🔥 实操目标：点击「🔥 立即体验觉醒」观赏全屏演出！',
+    sel: '#player-skills-bar',
+    showAwake: true
+  },
+  {
+    title: '谋略值💠 · 通用战术指令',
+    desc: '每回合准备阶段自动恢复 +2 💠谋略值（上限 6）。即使没抽到好牌，也能点击「🔥 蓄势破阵(2💠)」下次伤害+1破甲，或「🛡️ 固若金汤(4💠)」补2点护甲！',
+    tip: '💠 实操目标：点击战术栏任意一条绿色可用指令！',
+    sel: '#tactics-command-bar'
+  },
+  {
+    title: '重铸换牌 · 告别卡手',
+    desc: '手里有暂时用不上的闲置牌（如多余的【闪】或装备）？选中它后点击「🔄 重铸(+1💠)」，免费换成新牌并额外赚取 1 点谋略值！',
+    tip: '🔄 实操目标：选中 1 张手牌并点击「重铸(+1💠)」，或点「下一步」。',
+    sel: '#player-controls'
+  },
+  {
+    title: '进阶课：濒死求救 & 巨龙降临',
+    desc: '① 濒死求救：非巨龙血量≤0 时按顺时针全场依次响应出【桃/仙桃/酒】救援！② 巨龙降临：全牌堆仅 2 张，召唤 20血/10甲太古巨龙；全员 2 回合后开启【量子坍塌】衰减，率先屠龙享永久神级光环与宝箱！',
+    tip: '📘 随时可在顶部「规则百科 → ⑧ 巨龙降临·濒死求救」查阅完整细节。',
+    sel: '#era-event-banner'
+  },
+  {
+    title: '结束回合 · 毕业领新手大礼！',
+    desc: '恭喜掌握全部核心技巧！点击「结束出牌」完成本回合，或点击下方「🎓 领取奖励出师」立即收获教学毕业礼（首次 +300 元宝 · +20 声望 · +100 EXP）！',
+    tip: '🏆 提示：实战中每场胜利还会掉落大量元宝、声望、经验与图鉴成就！',
+    sel: '#btn-end-phase',
+    isFinal: true
+  }
+];
+
+function positionTutSpotlight() {
+  if (!G || !G.isTutorial) return;
+  const ov = document.getElementById('wss-tut-overlay');
+  const ring = document.getElementById('wss-tut-ring');
+  const coach = document.getElementById('wss-tut-coach');
+  if (!ov || !ring || !coach || ov.classList.contains('hidden')) return;
+  const st = WSS_TUT_STEPS[G.tutStep] || WSS_TUT_STEPS[0];
+  let el = st.sel ? document.querySelector(st.sel) : null;
+  if (el && (el.offsetWidth === 0 && el.offsetHeight === 0)) el = null;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  if (el) {
+    el.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+    const r = el.getBoundingClientRect();
+    const pad = 6;
+    const rx = Math.max(4, r.left - pad);
+    const ry = Math.max(4, r.top - pad);
+    const rw = Math.min(vw - 8, Math.max(40, r.width + pad * 2));
+    const rh = Math.min(vh - 8, Math.max(36, r.height + pad * 2));
+    ring.style.display = 'block';
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    ring.style.width = rw + 'px';
+    ring.style.height = rh + 'px';
+    // Smart position coach card so it NEVER covers the highlighted element!
+    const ch = coach.offsetHeight || 168;
+    const cw = Math.min(vw - 16, coach.offsetWidth || 400);
+    let topPos = (ry + rh + 14 + ch <= vh - 12) ? (ry + rh + 14) : (ry - ch - 14);
+    if (topPos < 10) topPos = Math.max(10, vh - ch - 12);
+    let leftPos = Math.max(8, Math.min(vw - cw - 8, rx + rw / 2 - cw / 2));
+    coach.style.top = topPos + 'px';
+    coach.style.left = leftPos + 'px';
+  } else {
+    ring.style.display = 'none';
+    coach.style.top = Math.max(20, vh * 0.25) + 'px';
+    coach.style.left = Math.max(8, (vw - Math.min(vw - 16, 420)) / 2) + 'px';
+  }
+}
+
+function hideTutorialSpotlight() {
+  document.querySelectorAll('.tut-spotlight').forEach(n => n.classList.remove('tut-spotlight'));
+  const ov = document.getElementById('wss-tut-overlay');
+  if (ov) ov.classList.add('hidden');
+  const bar = document.getElementById('tutorial-coach-bar');
+  if (bar) bar.classList.add('hidden');
+}
+
+function claimTutorialGradReward() {
+  try {
+    if (typeof profile !== 'undefined' && profile && !profile.tutorialClearedV51) {
+      profile.tutorialClearedV51 = true;
+      profile.gold = (profile.gold || 0) + 300;
+      profile.rep = (profile.rep || 0) + 20;
+      if (typeof addPlayerExp === 'function') addPlayerExp(100, '新手实战引导通关');
+      if (typeof saveProfile === 'function') saveProfile();
+      if (typeof updateHeaderStats === 'function') updateHeaderStats();
+      showToast('🎉 恭喜通关 V51 引导教程！获得 +300 元宝 · +20 声望 · +100 EXP！');
+      addLog('🎓 【教程出师大礼】首次完成 8 步聚光灯引导教程，获得 +300 元宝、+20 声望、+100 EXP！', 'text-emerald-300 font-extrabold');
+    } else {
+      showToast('🎓 教学复习完成！随时可继续击败对手或返回大厅开局！');
+    }
+  } catch (e) {
+    showToast('🎓 教学引导已完成，祝你武运昌隆！');
+  }
+  hideTutorialSpotlight();
 }
 
 function updateTutorialCoach(step) {
   if (!G || !G.isTutorial) return;
-  G.tutStep = Math.max(0, Math.min(5, step));
-  const msgs = [
-    '【保姆教学 1/6】出牌与选目标：点击下方高亮手牌（如【杀】或【无中生有】），若需选目标则点击上方红框敌将头像即可攻击！（顺便试试点击武将立绘放大看480×640高清原画🔍）',
-    '【保姆教学 2/6】响应与自保：受敌方【杀】或锦囊攻击时可用【闪】/【无懈可击】抵消，受伤可用【桃】或主动技能【⚡ 百祥】回血加盾！',
-    '【保姆教学 3/6】新版觉醒技与衍生技实战：本教学局为你挂载了演示觉醒技！累计造成伤害或点击右侧「🔥 立即体验觉醒爆发」，触发觉醒后技能栏将动态挂载【🌟 破天斩·衍生技】并可直接点击发动！',
-    '【保姆教学 4/6】谋略战术指令：点击绿色高亮的「🔥 蓄势破阵(2💠)」或「🛡️ 固若金汤(4💠)」，消耗每回合自动恢复的💠谋略值打破卡手僵局！',
-    '【保姆教学 5/6】手牌重铸与弃牌：选中1张闲置手牌（如被动【闪】），点「🔄 重铸(+1💠)」免费换牌赚谋略；结束阶段若超手牌上限则选牌弃置。',
-    '【保姆教学 6/6】实战出师！点击「结束出牌」进入下回合，击败对手赢取元宝、声望与升级经验(EXP)吧！'
-  ];
+  const maxStep = WSS_TUT_STEPS.length - 1;
+  G.tutStep = Math.max(0, Math.min(maxStep, step));
+  const st = WSS_TUT_STEPS[G.tutStep];
+  const ov = document.getElementById('wss-tut-overlay');
+  if (ov) ov.classList.remove('hidden');
+  const bar = document.getElementById('tutorial-coach-bar');
+  if (bar) bar.classList.remove('hidden');
   const el = document.getElementById('tutorial-coach-text');
-  if (el) el.textContent = msgs[G.tutStep] || msgs[msgs.length - 1];
-  const awkBtn = document.getElementById('btn-tut-trigger-awake');
-  if (awkBtn) awkBtn.classList.toggle('hidden', G.tutStep !== 2);
+  if (el) el.textContent = `【${G.tutStep + 1}/${WSS_TUT_STEPS.length} ${st.title}】${st.desc}`;
+  const awkOld = document.getElementById('btn-tut-trigger-awake');
+  if (awkOld) awkOld.classList.toggle('hidden', !st.showAwake);
 
-  // Clear previous spotlight rings & apply spotlight to current target element
+  const bEl = document.getElementById('wss-tut-badge');
+  const tEl = document.getElementById('wss-tut-title');
+  const dEl = document.getElementById('wss-tut-desc');
+  const tipEl = document.getElementById('wss-tut-tip');
+  const awkBtn = document.getElementById('wss-tut-awake');
+  const prevBtn = document.getElementById('wss-tut-prev');
+  const nextBtn = document.getElementById('wss-tut-next');
+  const dotsEl = document.getElementById('wss-tut-dots');
+  if (bEl) bEl.textContent = `${G.tutStep + 1} / ${WSS_TUT_STEPS.length}`;
+  if (tEl) tEl.textContent = st.title;
+  if (dEl) dEl.textContent = st.desc;
+  if (tipEl) tipEl.textContent = st.tip;
+  if (awkBtn) awkBtn.classList.toggle('hidden', !st.showAwake);
+  if (prevBtn) prevBtn.disabled = G.tutStep === 0;
+  if (nextBtn) nextBtn.textContent = st.isFinal ? '🎓 领取奖励出师' : '下一步 →';
+  if (dotsEl) {
+    dotsEl.innerHTML = WSS_TUT_STEPS.map((_, i) => `<span class="tut-step-dot ${i < G.tutStep ? 'done' : (i === G.tutStep ? 'active' : '')}" data-tut-go="${i}" title="第 ${i + 1} 步"></span>`).join('');
+    dotsEl.querySelectorAll('[data-tut-go]').forEach(dot => dot.addEventListener('click', () => updateTutorialCoach(parseInt(dot.dataset.tutGo, 10) || 0)));
+  }
+
   document.querySelectorAll('.tut-spotlight').forEach(n => n.classList.remove('tut-spotlight'));
-  const targetMap = [
-    '#player-hand',
-    '#player-skills-bar',
-    '#player-skills-bar',
-    '#tactics-command-bar',
-    '#player-controls',
-    '#btn-end-phase'
-  ];
-  const sel = targetMap[G.tutStep];
-  if (sel) {
-    const node = document.querySelector(sel);
+  if (st.sel) {
+    const node = document.querySelector(st.sel);
     if (node) node.classList.add('tut-spotlight');
   }
+  requestAnimationFrame(positionTutSpotlight);
+  setTimeout(positionTutSpotlight, 180);
 }
+window.addEventListener('resize', () => { if (G && G.isTutorial) positionTutSpotlight(); }, { passive: true });
 
 function getEquipEff(p, slot) { return p.equips[slot] ? CARD_MAP[p.equips[slot].id].eff : null; }
 
@@ -11580,7 +11749,7 @@ async function runEndPhase() {
     }
     checkAwakeningAndMissions(p, 'end');
   }
-  if (p) p.dmgDealtThisTurn = 0;
+  if (p) { clampShield(p); p.dmgDealtThisTurn = 0; }
   renderAllBattle();
   await sleep(240);
   advanceTurn();
@@ -14003,6 +14172,7 @@ async function executeActiveSkill(actor, sk, target = null) {
   }
   if (rawEff !== eff && actor.skillUsed[eff]) actor.skillUsed[rawEff] = true;
   if (primObj.v48Bonus && (actor.skillUsed[rawEff] || actor.skillUsed[eff])) triggerV48Bonus(actor, sk, target);
+  if (G.isTutorial && actor.idx === 0 && G.tutStep === 2) updateTutorialCoach(3);
   checkAwakeningAndMissions(actor, 'skill');
   actor._castingUltEff = null;
   renderAllBattle();
@@ -14155,7 +14325,9 @@ async function runAiPlayPhase(ai) {
 
 function renderAllBattle() {
   if (!G) return;
+  if (G.players) for (const _cp of G.players) clampShield(_cp);
   document.body.classList.toggle('wss-in-battle', !G.over && currentTab === 'play');
+  if (G.over || currentTab !== 'play') hideTutorialSpotlight();
   document.getElementById('match-round-badge').textContent = `第 ${G.round} 轮`;
   document.getElementById('deck-count-badge').textContent = `牌堆: ${G.deck.length}/${G.deckInitSize || G.deck.length}`;
   document.getElementById('discard-count-badge').textContent = `弃牌: ${G.discard.length}`;
@@ -14812,74 +14984,7 @@ function renderCardCodex() {
   const filtersEl = document.getElementById('card-cat-filters');
   const cats = [{id:'all', name:`全部 (${CARD_DEFS.length})`}, ...CARD_CATEGORIES.map(c => ({id:c.id, name:`${c.name} (${CARD_DEFS.filter(d=>d.cat===c.id).length})`}))];
   filtersEl.innerHTML = cats.map(c => `<button data-ccat="${c.id}" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${cardFilterCat===c.id?'bg-amber-500 text-slate-950':'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${c.name}</button>`).join('');
-  filtersEl.querySelectorAll('[data-ccat]').forEach(btn => btn.addEventListener('click', () => { cardFilterCat = btn.dataset.ccat; renderCardCodex();
-
-  // V4: Populate 58 Skill Types filter in Compendium & Render Rules 50-Skill Encyclopedia
-  const stSel = document.getElementById('hero-stype-filter');
-  if (stSel) {
-    SKILL_TYPES.forEach(st => {
-      const opt = document.createElement('option');
-      opt.value = st.id;
-      opt.textContent = `[${st.tier}] ${st.name} (${st.cat})`;
-      stSel.appendChild(opt);
-    });
-    stSel.addEventListener('change', () => { compPage = 1; renderCompendium(); });
-  }
-
-  window.renderRulesSkillGrid = function(query = '') {
-    const grid = document.getElementById('rules-skill-grid');
-    if (!grid) return;
-    const q = (query || (document.getElementById('rules-skill-search') ? document.getElementById('rules-skill-search').value : '')).trim().toLowerCase();
-    const list = SKILL_TYPES.filter(st => !q || st.name.toLowerCase().includes(q) || st.cat.toLowerCase().includes(q) || st.rule.toLowerCase().includes(q));
-    grid.innerHTML = list.map(st => `
-      <div class="rounded-xl bg-slate-900/85 border border-slate-700/80 p-3 space-y-1.5">
-        <div class="flex items-center justify-between gap-2">
-          <span class="px-2 py-0.5 rounded text-xs font-extrabold text-white" style="background:${st.color}">${st.name}</span>
-          <span class="text-[10px] text-slate-400">${st.tier} · ${st.cat}</span>
-        </div>
-        <p class="text-[11px] text-slate-300 leading-relaxed">${st.rule}</p>
-      </div>
-    `).join('');
-  };
-
-  document.querySelectorAll('.rchap-btn').forEach(btn => btn.addEventListener('click', () => {
-    const ch = btn.dataset.rchap;
-    document.querySelectorAll('.rchap-panel').forEach(p => p.classList.add('hidden'));
-    const targetP = document.getElementById('rchap-' + ch);
-    if (targetP) targetP.classList.remove('hidden');
-    document.querySelectorAll('.rchap-btn').forEach(b => {
-      b.className = b.dataset.rchap === ch
-        ? 'rchap-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950'
-        : 'rchap-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700';
-    });
-    if (ch === 'skills50') renderRulesSkillGrid();
-  }));
-  const rsInput = document.getElementById('rules-skill-search');
-  if (rsInput) rsInput.addEventListener('input', e => renderRulesSkillGrid(e.target.value));
-
-  // Mobile bottom nav clicks
-  document.querySelectorAll('.mnav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
-
-  // Tactical commands & Recast bindings
-  document.querySelectorAll('.tactic-cmd-btn').forEach(btn => btn.addEventListener('click', async () => {
-    if (!G || G.over) return;
-    const human = G.players[getHumanViewIdx()];
-    if (!human || G.turnIdx !== human.idx || G.phase !== 'play') return;
-    const cmd = btn.dataset.tactic;
-    if (cmd === 'snipe') {
-      if (human.strat < 4) { showToast('谋略值不足！奇袭破敌需要 4 💠'); return; }
-      G.selectedCardUid = null; G.pendingSkill = null; G.pendingTactic = 'snipe';
-      renderAllBattle(); showToast('请点击上方红色高亮敌方头像发动【奇袭破敌】！');
-    } else {
-      await executeTacticalCommand(human, cmd);
-    }
-  }));
-  const recastBtnEl = document.getElementById('btn-recast-selected');
-  if (recastBtnEl) recastBtnEl.addEventListener('click', () => {
-    if (!G || G.over) return;
-    recastSelectedCard(G.players[getHumanViewIdx()]);
-  });
-  }));
+  filtersEl.querySelectorAll('[data-ccat]').forEach(btn => btn.addEventListener('click', () => { cardFilterCat = btn.dataset.ccat; renderCardCodex(); }));
 
   const list = CARD_DEFS.filter(d => (cardFilterCat === 'all' || d.cat === cardFilterCat) && (!q || d.name.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q)));
   document.getElementById('card-codex-grid').innerHTML = list.map(d => {
@@ -15894,7 +15999,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // V4: Populate 58 Skill Types filter in Compendium & Render Rules 50-Skill Encyclopedia
   const stSel = document.getElementById('hero-stype-filter');
-  if (stSel) {
+  if (stSel && stSel.options.length <= 1) {
     SKILL_TYPES.forEach(st => {
       const opt = document.createElement('option');
       opt.value = st.id;
@@ -15977,29 +16082,39 @@ window.addEventListener('DOMContentLoaded', () => {
         const s = suits[i % 4];
         return { uid: 990000 + i, id: def.id, suit: s, rank: String(i + 5), color: (s==='♥'||s==='♦') ? 'red' : 'black' };
       });
-      me.strat = 4;
+      me.strat = 6;
       renderAllBattle();
-      updateTutorialCoach(0);
+      setTimeout(() => updateTutorialCoach(0), 220);
     }
   }
   const tutBtn1 = document.getElementById('btn-start-tutorial');
   if (tutBtn1) tutBtn1.addEventListener('click', launchTutorialMatch);
   const tutBtn2 = document.getElementById('btn-rules-launch-tut');
   if (tutBtn2) tutBtn2.addEventListener('click', launchTutorialMatch);
-  const tutNext = document.getElementById('btn-tut-next-step');
-  if (tutNext) tutNext.addEventListener('click', () => { if (G && G.isTutorial) updateTutorialCoach((G.tutStep + 1) % 6); });
-  const tutAwk = document.getElementById('btn-tut-trigger-awake');
-  if (tutAwk) tutAwk.addEventListener('click', () => {
+  const doTutAwake = () => {
     if (!G || !G.isTutorial) return;
-    const me = G.players[0];
-    triggerAwakeningSkill(me, { n: '文心觉醒(教学)', e: 'awake_damage', c: 45, st: 'std_awake' }, true);
-    updateTutorialCoach(3);
-  });
+    triggerAwakeningSkill(G.players[0], { n: '文心觉醒(教学)', e: 'awake_damage', c: 45, st: 'std_awake' }, true);
+    updateTutorialCoach(4);
+  };
+  const doTutNext = () => {
+    if (!G || !G.isTutorial) return;
+    if (G.tutStep >= WSS_TUT_STEPS.length - 1) claimTutorialGradReward();
+    else updateTutorialCoach(G.tutStep + 1);
+  };
+  const tutNext = document.getElementById('btn-tut-next-step');
+  if (tutNext) tutNext.addEventListener('click', doTutNext);
+  const tutAwk = document.getElementById('btn-tut-trigger-awake');
+  if (tutAwk) tutAwk.addEventListener('click', doTutAwake);
   const hideTut = document.getElementById('btn-hide-tutorial');
-  if (hideTut) hideTut.addEventListener('click', () => {
-    document.querySelectorAll('.tut-spotlight').forEach(n => n.classList.remove('tut-spotlight'));
-    document.getElementById('tutorial-coach-bar').classList.add('hidden');
-  });
+  if (hideTut) hideTut.addEventListener('click', hideTutorialSpotlight);
+  const wNext = document.getElementById('wss-tut-next');
+  if (wNext) wNext.addEventListener('click', doTutNext);
+  const wPrev = document.getElementById('wss-tut-prev');
+  if (wPrev) wPrev.addEventListener('click', () => { if (G && G.isTutorial) updateTutorialCoach(G.tutStep - 1); });
+  const wAwk = document.getElementById('wss-tut-awake');
+  if (wAwk) wAwk.addEventListener('click', doTutAwake);
+  const wClose = document.getElementById('wss-tut-close');
+  if (wClose) wClose.addEventListener('click', hideTutorialSpotlight);
 
 
   // Mobile Safari/Chrome WebAudio gesture unlock
@@ -22923,5 +23038,29 @@ window.playDragonEntryShockwave = function() {
 <div id="wss-dragon-shockwave" class="hidden" aria-hidden="true"></div>
 <div id="wss-dying-vignette" aria-hidden="true"></div>
 
+
+<!-- V51 AAA INTERACTIVE SPOTLIGHT TUTORIAL OVERLAY -->
+<div id="wss-tut-overlay" class="hidden" aria-live="polite">
+  <div id="wss-tut-ring"></div>
+  <div id="wss-tut-coach">
+    <div class="flex items-center justify-between gap-2 mb-1.5">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span id="wss-tut-badge" class="px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black shrink-0">1 / 8</span>
+        <span id="wss-tut-title" class="text-xs sm:text-sm font-extrabold text-amber-300 truncate">认识战场与立绘放大</span>
+      </div>
+      <button id="wss-tut-close" type="button" class="text-[11px] px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold shrink-0">退出引导</button>
+    </div>
+    <p id="wss-tut-desc" class="text-[11.5px] sm:text-xs text-slate-100 leading-relaxed mb-2"></p>
+    <div id="wss-tut-tip" class="text-[10.5px] text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 rounded-lg px-2.5 py-1.5 mb-2.5 font-semibold"></div>
+    <div class="flex items-center justify-between gap-2 flex-wrap">
+      <div id="wss-tut-dots" class="flex items-center gap-1"></div>
+      <div class="flex items-center gap-1.5">
+        <button id="wss-tut-awake" type="button" class="hidden px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px]">🔥 立即体验觉醒</button>
+        <button id="wss-tut-prev" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-[11px]">← 上一步</button>
+        <button id="wss-tut-next" type="button" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px]">下一步 →</button>
+      </div>
+    </div>
+  </div>
+</div>
 </body>
 </html>
