@@ -4904,6 +4904,44 @@ body.wss-modal-open #ambient-fx-canvas {
   }
 }
 
+/* ==================== V44: QUANTUM COLLAPSE LANDSCAPE BROADCAST & DRAGON AURA ==================== */
+#wss-quantum-banner {
+  position: fixed;
+  inset: 0;
+  z-index: 9880;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, rgba(88, 28, 135, 0.35), rgba(2, 6, 23, 0.68));
+  animation: wssQBannerFade 3.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+#wss-quantum-banner.hidden { display: none !important; }
+.wss-quantum-strip {
+  width: 100%;
+  padding: 18px 24px;
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.05) 0%, rgba(46, 16, 101, 0.94) 18%, rgba(8, 47, 73, 0.96) 50%, rgba(131, 24, 67, 0.94) 82%, rgba(15, 23, 42, 0.05) 100%);
+  border-top: 2px solid rgba(34, 211, 238, 0.85);
+  border-bottom: 2px solid rgba(232, 121, 249, 0.85);
+  box-shadow: 0 0 48px rgba(34, 211, 238, 0.45), inset 0 0 28px rgba(217, 70, 239, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  transform: skewX(-6deg);
+  animation: wssQStripSlide 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes wssQStripSlide {
+  from { opacity: 0; transform: skewX(-6deg) scaleY(0.2) translateX(-8%); }
+  to   { opacity: 1; transform: skewX(-6deg) scaleY(1) translateX(0); }
+}
+@keyframes wssQBannerFade {
+  0%   { opacity: 0; }
+  10%  { opacity: 1; }
+  82%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Zhi+Mang+Xing&display=swap" rel="stylesheet" />
 </head>
@@ -6430,6 +6468,7 @@ body.wss-modal-open #ambient-fx-canvas {
         <button data-rchap="deck" class="rchap-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">⑤ 8人身份局与8大模式</button>
         <button data-rchap="economy" class="rchap-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">⑥ 金融·128保底·声望·1000成就</button>
         <button data-rchap="ult_guide" class="rchap-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-amber-200 hover:bg-slate-700 border border-amber-400/40">⑦ ⚡ 大招充能与新老玩家全攻略</button>
+        <button data-rchap="dragon_dying" class="rchap-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-fuchsia-200 hover:bg-slate-700 border border-fuchsia-400/45">⑧ 🐉 巨龙降临 · 濒死求救 · 高级进阶</button>
       </div>
     </div>
 
@@ -6607,6 +6646,45 @@ body.wss-modal-open #ambient-fx-canvas {
             <li><strong>行囊合成循环</strong>：多余低阶材料可 <strong>3合1 精炼高阶宝箱</strong>；集齐 10 枚同品阶武将碎片可直接合成未解锁名将！</li>
             <li><strong>活动积分变现</strong>：万史历每期 8 场自动轮换活动均含「答题论史/秘境远征/试炼」，积分可在兑换商店直换至臻宝箱与钱庄契券。</li>
             <li><strong>九州钱庄复利</strong>：牛市分批建仓、暴跌危机切换「融券做空」或避险国债，配合「一键领奖」收益滚雪球。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHAPTER 8: V44 ADVANCED DRAGON DESCENT, QUANTUM COLLAPSE & SANGUOSHA DYING PHASE GUIDE -->
+    <div id="rchap-dragon_dying" class="rchap-panel hidden space-y-3">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="imperial-panel rounded-2xl p-4 space-y-2 border border-rose-400/45">
+          <div class="text-sm font-extrabold text-rose-300">🐉 传说锦囊【巨龙降临】（全牌堆仅 2 张 · 全场唯一）</div>
+          <ul class="text-xs text-slate-200 space-y-1.5 list-disc pl-4 leading-relaxed">
+            <li><strong>召唤即刻收益</strong>：打出者立即<strong>回复 1 点体力 + 获得 1 点护甲 + 摸 3 张牌</strong>；随机召唤 10 种太古巨龙之一入场（<strong>20 体力 + 10 护甲</strong>，全场最多同时存在 1 条巨龙，若已有巨龙则触发龙脉共鸣为其补甲摸牌）。</li>
+            <li><strong>混沌乱序回合</strong>：召唤后先由<strong>巨龙立即行动 1 回合 → 召唤者额外执行 1 回合</strong>；此后只要巨龙存活，<strong>每轮全员（含巨龙）按不重样随机顺位轮流行动</strong>（同一轮内每人必被轮到且仅 1 次），直至巨龙被终结后恢复正常顺位。</li>
+            <li><strong>龙威留命机制</strong>：巨龙与全员敌对且技能强悍，但<strong>绝不会击杀任何角色</strong>——当巨龙造成的伤害使目标濒死时，目标体力强制稳固为 <strong>1 点</strong>！全员可自由选择继续互搏或伺机集火抢龙；巨龙残血时 AI 会进入爆发抢龙模式！</li>
+          </ul>
+        </div>
+        <div class="imperial-panel rounded-2xl p-4 space-y-2 border border-cyan-400/45">
+          <div class="text-sm font-extrabold text-cyan-300">⚛️ 时空量子坍塌 &amp; 🏆 屠龙勇士终极赏赐</div>
+          <ul class="text-xs text-slate-200 space-y-1.5 list-disc pl-4 leading-relaxed">
+            <li><strong>量子坍塌机制</strong>：巨龙行动满 2 个回合后，第 3 回合起触发<strong>全屏量子坍塌横幅播报</strong>！此后巨龙每回合开始自动<strong>体力 -1、体力上限 -1、护甲与护甲上限 -1</strong>（手牌上限随动削减），越到后期越容易被高爆发抢杀！</li>
+            <li><strong>率先屠龙奖励</strong>：对巨龙完成最后一击者加冕<strong>【屠龙勇士】</strong>：立即<strong>摸 4 张牌、回 2 血、获 2 护甲</strong>，并获得本局永久光环（<strong>体力上限 +1、摸牌阶段 +1 牌、出【杀】上限 +1 且【杀】伤害 +1</strong>）；真人玩家额外获赠 <strong>+300 元宝、+80 声望与 1 个传说/神话宝箱直入行囊</strong>！</li>
+          </ul>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="imperial-panel rounded-2xl p-4 space-y-2 border border-emerald-400/40">
+          <div class="text-sm font-extrabold text-emerald-300">🆘 三国杀标准【濒死求救阶段】规则详解</div>
+          <ol class="text-xs text-slate-200 space-y-1.5 list-decimal pl-4 leading-relaxed">
+            <li>当任意非巨龙角色体力值降至 <strong>0 或负数</strong> 时，立刻进入濒死阶段，从当前回合行动者开始<strong>按顺时针全场依次询问是否救援</strong>。</li>
+            <li><strong>可用救援牌</strong>：濒死角色自救可使用<strong>【桃】【仙桃】【甘露/回春】与【酒】</strong>；其他角色救援可使用所有回复体力牌（【桃】+1、【仙桃】+2、【甘露】+1血+1甲）。</li>
+            <li><strong>负血连续救援</strong>：若体力跌至 -1 或更低，需连续回复至 <strong>≥ 1 点体力</strong> 方可脱离濒死；AI 盟友（主忠/同国/农民/联军）会智能倾力相救，敌对角色则袖手旁观。</li>
+          </ol>
+        </div>
+        <div class="imperial-panel rounded-2xl p-4 space-y-2 border border-amber-400/40">
+          <div class="text-sm font-extrabold text-amber-300">🎯 高阶对局思路与节奏控场心法</div>
+          <ul class="text-xs text-slate-200 space-y-1.5 list-disc pl-4 leading-relaxed">
+            <li><strong>巨龙留牌时机</strong>：手里有【巨龙降临】时，可先打光关键输出再召唤，利用「回1血+1甲+摸3牌+额外回合」瞬间完成残血反杀与爆发清场。</li>
+            <li><strong>控血抢龙策略</strong>：巨龙 20血/10甲 前两回合极难硬啃，建议先借助巨龙消耗敌人血线与【闪】，待<strong>量子坍塌开启、血量跌入 8 点以下</strong>再交大招与强化【杀】一举抢下屠龙大礼！</li>
+            <li><strong>濒死留桃意识</strong>：身份局与 8 人局中至少保留 1 张【桃/仙桃】，关键时刻保住主公或核心输出即可逆转全局。</li>
           </ul>
         </div>
       </div>
@@ -7019,22 +7097,22 @@ if (!CARD_DEFS.some(c => c.id === 'dragon_descent')) {
     eff: 'dragon_descent',
     copies: 0, // Exactly 2 copies injected into every deck in createDeck()
     icon: '🐉',
-    desc: '【传说锦囊·全牌堆仅2张】打出后立即回复1点体力、获得1点护甲并摸3张牌，随机召唤1条与全员敌对的太古巨龙（10种独特巨龙）入场！巨龙立刻执行1个回合，随后你额外执行1个回合。率先屠龙者摸3牌、回1血1甲并获永久【屠龙勇士】增益（体力上限+1、摸牌+1、出杀+1且杀伤+1）！'
+    desc: '【传说锦囊·全牌堆仅2张·全场唯一】打出后立即回复1点体力、获得1点护甲并摸3张牌，召唤1条20血/10甲的太古巨龙（10种随机）！巨龙先行动1回合，随后你额外行动1回合，此后每轮全员不重样随机乱序行动。巨龙2回合后开启时空量子坍塌（每回合血/上限/护甲上限-1），伤人但不绝杀。率先屠龙者摸4牌、回2血2甲并获永久【屠龙勇士】光环！'
   });
 }
 const CARD_MAP = Object.fromEntries(CARD_DEFS.map(c => [c.id, c]));
 
 const WSS_DRAGON_ROSTER = [
-  { id: 'dragon_1',  n: '赤焰古龙·焚天', t: '烈焰龙尊', hp: 9,  shield: 2, portrait: 'portraits/dragon_1.webp',  skName: '龙息焚世', skDesc: '回合开始向所有其他角色喷吐龙息，各造成1点火焰伤害（目标有【闪】则自动弃【闪】抵消）。', eff: 'dragon_flame' },
-  { id: 'dragon_2',  n: '苍穹青龙·应龙', t: '御风青帝', hp: 9,  shield: 1, portrait: 'portraits/dragon_2.webp',  skName: '呼风唤雨', skDesc: '摸牌阶段多摸2张牌；每回合首次对敌造成伤害后，回复1点体力。', eff: 'dragon_azure' },
-  { id: 'dragon_3',  n: '霜狱冰龙·永冻', t: '极寒霜皇', hp: 10, shield: 2, portrait: 'portraits/dragon_3.webp',  skName: '绝对零度', skDesc: '回合开始冰封1名随机敌对角色，弃置其至多2张手牌并造成1点冰霜伤害。', eff: 'dragon_frost' },
-  { id: 'dragon_4',  n: '紫霄雷龙·劫雷', t: '天劫雷尊', hp: 8,  shield: 1, portrait: 'portraits/dragon_4.webp',  skName: '天雷降世', skDesc: '回合开始降下不可闪避的天劫雷霆，对至多2名随机敌对角色各造成1点雷电伤害。', eff: 'dragon_thunder' },
-  { id: 'dragon_5',  n: '虚空暗龙·噬星', t: '星渊噬主', hp: 9,  shield: 2, portrait: 'portraits/dragon_5.webp',  skName: '虚空吞噬', skDesc: '回合开始掠夺至多2名敌对角色各1张手牌；场上每有角色阵亡时，回复2点体力。', eff: 'dragon_void' },
-  { id: 'dragon_6',  n: '圣光金龙·曦皇', t: '璀璨圣龙', hp: 10, shield: 2, portrait: 'portraits/dragon_6.webp',  skName: '煌日庇佑', skDesc: '每回合结束获得1点护甲并摸1张牌；每回合首次受到伤害时伤害-1。', eff: 'dragon_holy' },
-  { id: 'dragon_7',  n: '幽冥骨龙·冥狱', t: '骸骨冥王', hp: 8,  shield: 1, portrait: 'portraits/dragon_7.webp',  skName: '亡魂哀嚎', skDesc: '回合开始令所有手牌数大于3的角色弃置1张牌并流失1点体力。', eff: 'dragon_bone' },
-  { id: 'dragon_8',  n: '翠影毒龙·蚀渊', t: '剧毒妖龙', hp: 9,  shield: 1, portrait: 'portraits/dragon_8.webp',  skName: '剧毒瘴气', skDesc: '回合开始对全场体力最高的敌对角色造成1点穿甲伤害并弃置其1张手牌。', eff: 'dragon_venom' },
-  { id: 'dragon_9',  n: '星穹幻龙·织梦', t: '星海织梦', hp: 8,  shield: 2, portrait: 'portraits/dragon_9.webp',  skName: '星轨紊乱', skDesc: '回合开始重洗1名随机敌对角色的手牌、对其造成1点伤害，且自身摸2张牌。', eff: 'dragon_star' },
-  { id: 'dragon_10', n: '洪荒祖龙·烛阴', t: '太古祖龙', hp: 10, shield: 2, portrait: 'portraits/dragon_10.webp', skName: '睁目为昼', skDesc: '回合开始摸2张牌并对至多2名随机敌对角色各造成1点伤害，且免疫延迟锦囊。', eff: 'dragon_primordial' }
+  { id: 'dragon_1',  n: '赤焰古龙·焚天', t: '烈焰龙尊', hp: 20, shield: 10, portrait: 'portraits/dragon_1.webp',  skName: '龙息焚世', skDesc: '回合开始向所有其他角色喷吐龙息，各造成1点火焰伤害（目标有【闪】则自动弃【闪】抵消）。', eff: 'dragon_flame' },
+  { id: 'dragon_2',  n: '苍穹青龙·应龙', t: '御风青帝', hp: 20, shield: 10, portrait: 'portraits/dragon_2.webp',  skName: '呼风唤雨', skDesc: '摸牌阶段多摸2张牌；每回合首次对敌造成伤害后，回复1点体力。', eff: 'dragon_azure' },
+  { id: 'dragon_3',  n: '霜狱冰龙·永冻', t: '极寒霜皇', hp: 20, shield: 10, portrait: 'portraits/dragon_3.webp',  skName: '绝对零度', skDesc: '回合开始冰封1名随机敌对角色，弃置其至多2张手牌并造成1点冰霜伤害。', eff: 'dragon_frost' },
+  { id: 'dragon_4',  n: '紫霄雷龙·劫雷', t: '天劫雷尊', hp: 20, shield: 10, portrait: 'portraits/dragon_4.webp',  skName: '天雷降世', skDesc: '回合开始降下不可闪避的天劫雷霆，对至多2名随机敌对角色各造成1点雷电伤害。', eff: 'dragon_thunder' },
+  { id: 'dragon_5',  n: '虚空暗龙·噬星', t: '星渊噬主', hp: 20, shield: 10, portrait: 'portraits/dragon_5.webp',  skName: '虚空吞噬', skDesc: '回合开始掠夺至多2名敌对角色各1张手牌；场上每有角色阵亡时，回复2点体力。', eff: 'dragon_void' },
+  { id: 'dragon_6',  n: '圣光金龙·曦皇', t: '璀璨圣龙', hp: 20, shield: 10, portrait: 'portraits/dragon_6.webp',  skName: '煌日庇佑', skDesc: '每回合结束获得1点护甲并摸1张牌；每回合首次受到伤害时伤害-1。', eff: 'dragon_holy' },
+  { id: 'dragon_7',  n: '幽冥骨龙·冥狱', t: '骸骨冥王', hp: 20, shield: 10, portrait: 'portraits/dragon_7.webp',  skName: '亡魂哀嚎', skDesc: '回合开始令所有手牌数大于3的角色弃置1张牌并流失1点体力。', eff: 'dragon_bone' },
+  { id: 'dragon_8',  n: '翠影毒龙·蚀渊', t: '剧毒妖龙', hp: 20, shield: 10, portrait: 'portraits/dragon_8.webp',  skName: '剧毒瘴气', skDesc: '回合开始对全场体力最高的敌对角色造成1点穿甲伤害并弃置其1张手牌。', eff: 'dragon_venom' },
+  { id: 'dragon_9',  n: '星穹幻龙·织梦', t: '星海织梦', hp: 20, shield: 10, portrait: 'portraits/dragon_9.webp',  skName: '星轨紊乱', skDesc: '回合开始重洗1名随机敌对角色的手牌、对其造成1点伤害，且自身摸2张牌。', eff: 'dragon_star' },
+  { id: 'dragon_10', n: '洪荒祖龙·烛阴', t: '太古祖龙', hp: 20, shield: 10, portrait: 'portraits/dragon_10.webp', skName: '睁目为昼', skDesc: '回合开始摸2张牌并对至多2名随机敌对角色各造成1点伤害，且免疫延迟锦囊。', eff: 'dragon_primordial' }
 ];
 
 
@@ -10418,7 +10496,7 @@ function makePlayerObj(idx, isHuman, hero, role, roleRevealed, subHero, maxHp) {
     idx, isHuman, hero, subHero, role, roleRevealed,
     hp: maxHp, maxHp, _shield: 0,
     get shield() { return this._shield; },
-    set shield(v) { const cap = Math.max(0, this.maxHp || 0); this._shield = Math.max(0, Math.min(cap, Math.round(v || 0))); },
+    set shield(v) { const cap = (this.maxShield != null) ? Math.max(0, this.maxShield) : Math.max(0, this.maxHp || 0); this._shield = Math.max(0, Math.min(cap, Math.round(v || 0))); },
     alive: true, hand: [],
     equips: { weapon: null, armor: null, mount: null, treasure: null },
     delayed: [], slashesUsed: 0, wineActive: false, wineUsed: false,
@@ -11129,6 +11207,29 @@ async function runTurnStart() {
       addLog(`🐉 【${p.hero.n}】太古龙威免疫一切延迟锦囊！`, 'text-amber-300');
     }
     p.dragonHolyReduced = false;
+    // V44: Quantum Spacetime Collapse after 2 Dragon turns (Turn 3+): -1 HP, -1 MaxHP, -1 Shield & -1 MaxShield per turn!
+    p.dragonTurns = (p.dragonTurns || 0) + 1;
+    if (p.dragonTurns === 3 && !p.quantumCollapsing) {
+      p.quantumCollapsing = true;
+      if (typeof showQuantumCollapseBanner === 'function') showQuantumCollapseBanner(p);
+      addLog(`⚛️ 【时空量子坍塌启动】太古巨龙【${p.hero.n}】位面失稳！从本回合起每回合生命、体力上限、护甲与护甲上限各衰减 1 点！`, 'text-fuchsia-300 font-extrabold');
+      await sleep(750);
+    }
+    if (p.quantumCollapsing && p.alive && !G.over) {
+      p.maxHp = Math.max(1, p.maxHp - 1);
+      p.hp = Math.max(0, Math.min(p.maxHp, p.hp - 1));
+      p.maxShield = Math.max(0, (p.maxShield != null ? p.maxShield : 10) - 1);
+      p.shield = Math.min(p.maxShield, Math.max(0, p.shield - 1));
+      while (p.hand.length > p.maxHp) G.discard.push(p.hand.pop());
+      spawnFloat(p.idx, '⚛️量子坍塌 -1血/-1上限/-1甲', 'text-fuchsia-300');
+      addLog(`⚛️ 【量子坍塌衰减】${p.hero.n} 体力 ${p.hp}/${p.maxHp} · 护甲 ${p.shield}/${p.maxShield}！`, 'text-cyan-300');
+      renderAllBattle();
+      if (p.hp <= 0) {
+        await handleDying(p, p.lastDamager || null);
+        if (G && !G.over) advanceTurn();
+        return;
+      }
+    }
   }
   if (!skipDraw) {
     let n = 2;
@@ -11256,7 +11357,7 @@ function getNextAlive(fromIdx) {
 
 function advanceTurn() {
   if (!G || G.over) return;
-  // V43: Process Dragon Summon Extra-Turn Queue (Dragon Turn -> Summoner Extra Turn -> Resume Normal Order)
+  // 1. Process Dragon Summon Extra-Turn Queue (Dragon Turn -> Summoner Extra Turn)
   if (Array.isArray(G.extraTurnQueue) && G.extraTurnQueue.length > 0) {
     while (G.extraTurnQueue.length > 0) {
       const nextIdx = G.extraTurnQueue.shift();
@@ -11269,6 +11370,28 @@ function advanceTurn() {
       }
     }
   }
+  // 2. V44 Chaos Random Round Bag while Dragon is alive (every alive player acts ONCE per round in random order!)
+  const aliveDragon = G.players.find(p => p.isDragon && p.alive);
+  if (aliveDragon) {
+    if (!Array.isArray(G.dragonRoundBag)) G.dragonRoundBag = [];
+    // Purge dead indices from current round bag
+    G.dragonRoundBag = G.dragonRoundBag.filter(idx => G.players[idx] && G.players[idx].alive);
+    if (G.dragonRoundBag.length === 0) {
+      G.round++;
+      if (G.eraEvent && --G.eraEvent.turnsLeft <= 0) { G.eraEvent = null; }
+      G.dragonRoundBag = shuffle(G.players.filter(p => p.alive).map(p => p.idx));
+    }
+    const nextIdx = G.dragonRoundBag.shift();
+    if (typeof nextIdx === 'number' && G.players[nextIdx] && G.players[nextIdx].alive) {
+      G.turnIdx = nextIdx;
+      addLog(`🌀 【龙威乱序】第${G.round}轮随机顺位 → 【${getHeroDisplayName(G.players[nextIdx])}】行动（本轮余 ${G.dragonRoundBag.length} 人）`, 'text-cyan-300');
+      runTurnStart();
+      return;
+    }
+  } else {
+    G.dragonRoundBag = [];
+  }
+  // 3. Standard clockwise turn order when no Dragon is alive
   const prevIdx = (typeof G.resumeAfterExtraIdx === 'number') ? G.resumeAfterExtraIdx : G.turnIdx;
   G.resumeAfterExtraIdx = null;
   const nextP = getNextAlive(prevIdx);
@@ -11489,6 +11612,13 @@ async function dealDamage(src, target, amount, dmgType = 'normal') {
   const wasFullHpBefore = target.hp >= target.maxHp;
   const hadPowderBombBefore = !!target.powderBomb;
   target.hp -= dmg;
+  if (target.isDragon && src && src.alive && !src.isDragon) target.lastDamager = src;
+  // V44: Dragon Non-Lethal Interference Rule — Dragon can wound anyone, NEVER kill anyone (restores dying target to 1 HP)!
+  let dragonSpared = false;
+  if (src && src.isDragon && !target.isDragon && target.hp <= 0) {
+    target.hp = 1;
+    dragonSpared = true;
+  }
   target.dmgTakenTotal = (target.dmgTakenTotal || 0) + dmg;
   target.minHpReached = Math.min(target.minHpReached ?? target.maxHp, target.hp);
   if (src) {
@@ -11508,8 +11638,12 @@ async function dealDamage(src, target, amount, dmgType = 'normal') {
     }
   }
   if (dmg >= 2) triggerBattleShake(dmg >= 3);
-  playSfx('hit'); spawnFloat(target.idx, `-${dmg} HP`, 'text-red-400');
-  addLog(`💥 【${getHeroDisplayName(target)}】受到 ${dmg} 点伤害（剩余 ${Math.max(0, target.hp)}/${target.maxHp}）！`, 'text-red-400');
+  playSfx('hit'); spawnFloat(target.idx, dragonSpared ? '🐉龙威留命 · 1血' : `-${dmg} HP`, dragonSpared ? 'text-amber-300' : 'text-red-400');
+  if (dragonSpared) {
+    addLog(`🐉 【龙威留命】巨龙【${getHeroDisplayName(src)}】只搅乱战局而不绝杀，【${getHeroDisplayName(target)}】体力强制稳固至 1 点！`, 'text-amber-300 font-bold');
+  } else {
+    addLog(`💥 【${getHeroDisplayName(target)}】受到 ${dmg} 点伤害（剩余 ${Math.max(0, target.hp)}/${target.maxHp}）！`, 'text-red-400');
+  }
   renderAllBattle();
 
   if (target.hp <= 0) await handleDying(target, src);
@@ -11642,18 +11776,63 @@ async function dealDamage(src, target, amount, dmgType = 'normal') {
   renderAllBattle();
 }
 
+function isDyingAlly(rescuer, target) {
+  if (!rescuer || !target || rescuer.isDragon || target.isDragon) return false;
+  if (rescuer.idx === target.idx) return true;
+  if (G.mode === 'boss') return !rescuer.isBoss && !target.isBoss;
+  if (G.mode === 'doudizhu') return rescuer.role === '农民' && target.role === '农民';
+  if (G.mode === 'guozhan') return rescuer.hero && target.hero && rescuer.hero.f === target.hero.f;
+  if (G.mode === '5p' || G.mode === '8p') {
+    if ((rescuer.role === '主公' && target.role === '忠臣') || (rescuer.role === '忠臣' && target.role === '主公')) return true;
+    if (rescuer.role === '反贼' && target.role === '反贼') return true;
+  }
+  return false;
+}
+
 async function handleDying(target, killer) {
-  while (target.hp <= 0 && !G.over) {
-    const rescues = target.hand.filter(c => ['peach','big_peach','wine'].includes(CARD_MAP[c.id].eff));
-    if (rescues.length > 0) {
-      const chosen = target.isHuman ? await askHumanResponse('🩸 濒死自救！', `当前体力 ${target.hp}，请打出回血牌自救！`, rescues) : rescues[0];
-      if (chosen) {
-        removeCardFromHand(target, chosen.uid); G.discard.push(chosen);
-        target.hp += 1; playSfx('heal'); spawnFloat(target.idx, '+1 自救!', 'text-emerald-400');
-        renderAllBattle(); continue;
+  // V44: Full Sanguosha Table-Wide Dying Rescue Phase (non-dragon players only; clockwise from G.turnIdx!)
+  if (!target.isDragon && target.hp <= 0 && !G.over) {
+    addLog(`🆘 【濒死求救】${getHeroDisplayName(target)} 体力降至 ${target.hp}，全场依次响应救援！`, 'text-rose-300 font-extrabold');
+    const totalP = G.players.length;
+    const startIdx = (typeof G.turnIdx === 'number' && G.turnIdx >= 0) ? G.turnIdx : target.idx;
+    for (let step = 0; step < totalP && target.hp <= 0 && !G.over; step++) {
+      const rescuer = G.players[(startIdx + step) % totalP];
+      if (!rescuer || !rescuer.alive || rescuer.isDragon) continue;
+      const isSelf = rescuer.idx === target.idx;
+      const validEffs = isSelf ? ['peach', 'big_peach', 'heal_shield', 'wine'] : ['peach', 'big_peach', 'heal_shield'];
+      while (target.hp <= 0 && !G.over) {
+        const rescues = rescuer.hand.filter(c => CARD_MAP[c.id] && validEffs.includes(CARD_MAP[c.id].eff));
+        if (!rescues.length) break;
+        let chosen = null;
+        if (rescuer.isHuman) {
+          const needHp = 1 - target.hp;
+          const title = isSelf ? '🆘 濒死自救！' : `🆘 救援濒死角色【${getHeroDisplayName(target)}】？`;
+          const desc = isSelf
+            ? `你当前体力为 ${target.hp}（需回复 ${needHp} 点），是否打出回血牌/【酒】自救？`
+            : `【${getHeroDisplayName(target)}】(${target.role}) 濒死（体力 ${target.hp}，需回 ${needHp} 点），是否出牌相救？`;
+          chosen = await askHumanResponse(title, desc, rescues);
+        } else if (isDyingAlly(rescuer, target)) {
+          chosen = rescues[0];
+        }
+        if (!chosen) break;
+        removeCardFromHand(rescuer, chosen.uid);
+        G.discard.push(chosen);
+        const eff = CARD_MAP[chosen.id].eff;
+        const healAmt = eff === 'big_peach' ? 2 : 1;
+        target.hp += healAmt;
+        if (eff === 'heal_shield') target.shield += 1;
+        playSfx('heal');
+        flyCardToTable(rescuer, chosen, target, isSelf ? '自救' : '救援');
+        spawnFloat(target.idx, `+${healAmt} ${isSelf ? '自救!' : '获救!'}`, 'text-emerald-400');
+        addLog(`💚 【${isSelf ? '濒死自救' : '仗义相救'}】${getHeroDisplayName(rescuer)} 对【${getHeroDisplayName(target)}】打出【${CARD_MAP[chosen.id].name}】，回复 ${healAmt} 点体力（当前 ${target.hp}）！`, 'text-emerald-300 font-bold');
+        renderAllBattle();
+        await sleep(240);
       }
     }
-    break;
+    if (target.hp > 0) {
+      addLog(`✨ 【起死回生】${getHeroDisplayName(target)} 成功脱离濒死状态！`, 'text-emerald-400 font-extrabold');
+      return;
+    }
   }
   if (target.hp <= 0) {
     target.alive = false; target.roleRevealed = true;
@@ -11688,24 +11867,31 @@ async function handleDying(target, killer) {
       }
     }
 
-    // V43: Dragon Slayer Reward!
+    // V44: Upgraded Dragon Slayer Reward & Quantum Dissolution cleanup!
     if (target.isDragon) {
+      G.dragonRoundBag = []; // Immediately restore standard turn order
       if (killer && killer.alive) {
         killer.dragonSlayer = (killer.dragonSlayer || 0) + 1;
         killer.maxHp += 1;
-        killer.hp = Math.min(killer.maxHp, killer.hp + 1);
-        killer.shield += 1;
-        drawCards(killer, 3);
+        killer.hp = Math.min(killer.maxHp, killer.hp + 2);
+        killer.shield += 2;
+        drawCards(killer, 4);
         playSfx('win');
-        spawnFloat(killer.idx, '🐉屠龙勇士！+3牌+1血上限+1甲', 'text-amber-300');
-        addLog(`🏆 【屠龙勇士】${getHeroDisplayName(killer)} 率先斩杀太古巨龙【${target.hero.n}】！立即摸3张牌、回1血1甲，并获得永久【屠龙之力】（体力上限+1、每回合多摸1牌、出杀+1且伤害+1）！`, 'text-amber-300 font-extrabold');
-        showSkillCutIn(killer, '🐉 屠龙勇士 · 龙魂加冕', `斩杀【${target.hero.n}】！摸3牌 + 永久体力上限/摸牌/出杀/伤害+1！`, 'gold', '🏆 DRAGON SLAYER');
+        spawnFloat(killer.idx, '🐉屠龙勇士！+4牌+2血+2甲+永久光环', 'text-amber-300');
+        addLog(`🏆 【屠龙勇士】${getHeroDisplayName(killer)} 终结了太古巨龙【${target.hero.n}】！立即摸4牌、回2血2甲，并获永久【屠龙之力】（体力上限+1、摸牌+1、出杀+1、杀伤+1），回合顺位恢复正常！`, 'text-amber-300 font-extrabold');
+        showSkillCutIn(killer, '🐉 屠龙勇士 · 龙魂加冕', `斩杀【${target.hero.n}】！摸4牌回2血2甲 + 永久全维强化！`, 'gold', '🏆 DRAGON SLAYER');
         if (killer.isHuman && typeof PROFILE !== 'undefined' && PROFILE) {
-          PROFILE.yuanbao = Math.round((PROFILE.yuanbao || 0) + 180);
-          if (typeof addReputation === 'function') addReputation(40);
+          PROFILE.yuanbao = Math.round((PROFILE.yuanbao || 0) + 300);
+          if (typeof addReputation === 'function') addReputation(80);
+          if (window.WSS_ITEMS) {
+            const chestId = window.WSS_ITEMS.pickRandomId(Math.random() < 0.35 ? 'mythic' : 'legendary', 'chest');
+            window.WSS_ITEMS.grant(chestId, 1, true);
+          }
           if (typeof saveProfile === 'function') saveProfile();
-          if (typeof showToast === 'function') showToast('🐉 屠龙嘉奖：额外获赠 +180 元宝、+40 声望！');
+          if (typeof showToast === 'function') showToast('🐉 屠龙嘉奖：+300 元宝、+80 声望、另赠传说/神话宝箱×1已入行囊！');
         }
+      } else {
+        addLog(`⚛️ 【量子湮灭】太古巨龙【${target.hero.n}】因时空量子坍塌彻底消散，战场顺位恢复正常！`, 'text-cyan-300 font-extrabold');
       }
       renderAllBattle();
       checkWinCondition();
@@ -12227,39 +12413,45 @@ async function executePlayCard(actor, card, target = null) {
     drawCards(actor, 3);
     spawnFloat(actor.idx, '🐉降临+1血+1甲+3牌', 'text-amber-300');
 
-    // 2. Pick 1 of 10 unique Dragon Bosses (preferring one not already on field)
-    const activeIds = new Set(G.players.filter(p => p.isDragon && p.alive).map(p => p.hero.id));
-    const pool = WSS_DRAGON_ROSTER.filter(d => !activeIds.has(d.id));
-    const chosen = (pool.length ? pool : WSS_DRAGON_ROSTER)[Math.floor(Math.random() * (pool.length ? pool.length : WSS_DRAGON_ROSTER.length))];
+    // 2. V44 Strict Single-Dragon Cap: At most 1 Dragon alive on battlefield at any time!
+    let activeDragon = G.players.find(p => p.isDragon && p.alive);
+    if (activeDragon) {
+      activeDragon.shield += 2;
+      drawCards(activeDragon, 2);
+      playSfx('era');
+      setCenterCard(card, getHeroDisplayName(actor), `场上已有巨龙【${activeDragon.hero.n}】，触发龙脉共鸣！`);
+      addLog(`🐉 【龙脉共鸣】场上已存在太古巨龙【${activeDragon.hero.n}】（全场最多1条），为其补甲+2并摸2牌！${getHeroDisplayName(actor)} 获回1血1甲摸3牌！`, 'text-amber-300 font-extrabold');
+      showSkillCutIn(activeDragon, `🐉 龙脉共鸣 · ${activeDragon.hero.n}`, '全场仅存唯一巨龙：补甲+2 摸2牌，龙威再临！', 'crimson', '🐉 龙脉共鸣');
+    } else {
+      const chosen = WSS_DRAGON_ROSTER[Math.floor(Math.random() * WSS_DRAGON_ROSTER.length)];
+      const dragonHeroObj = {
+        id: chosen.id, n: chosen.n, t: chosen.t, f: 'special', hp: chosen.hp, q: 'mythic', a: 'titan',
+        customPortraitUrl: chosen.portrait,
+        sk: [{ n: chosen.skName, d: chosen.skDesc, e: chosen.eff, st: 'std_lock' }]
+      };
+      const newIdx = G.players.length;
+      const dragonP = makePlayerObj(newIdx, false, dragonHeroObj, '巨龙', true, null, chosen.hp);
+      dragonP.isDragon = true;
+      dragonP.dragonSpec = chosen;
+      dragonP.maxShield = chosen.shield; // 10 Armor Cap (decays -1/turn on Quantum Collapse!)
+      dragonP.shield = chosen.shield;
+      dragonP.dragonTurns = 0;
+      dragonP.quantumCollapsing = false;
+      drawCards(dragonP, 4);
+      G.players.push(dragonP);
+      activeDragon = dragonP;
 
-    const dragonHeroObj = {
-      id: chosen.id,
-      n: chosen.n,
-      t: chosen.t,
-      f: 'special',
-      hp: chosen.hp,
-      q: 'mythic',
-      a: 'titan',
-      customPortraitUrl: chosen.portrait,
-      sk: [{ n: chosen.skName, d: chosen.skDesc, e: chosen.eff, st: 'std_lock' }]
-    };
-    const newIdx = G.players.length;
-    const dragonP = makePlayerObj(newIdx, false, dragonHeroObj, '巨龙', true, null, chosen.hp);
-    dragonP.isDragon = true;
-    dragonP.dragonSpec = chosen;
-    dragonP.shield = chosen.shield;
-    drawCards(dragonP, 4);
-    G.players.push(dragonP);
+      playSfx('era');
+      setCenterCard(card, getHeroDisplayName(actor), `召唤 20血/10甲 太古巨龙【${chosen.n}】降临！`);
+      addLog(`🐉 【巨龙降临】${getHeroDisplayName(actor)} 召唤了太古巨龙【${chosen.n}】（20血/10甲 · 龙技【${chosen.skName}】），自身立即回1血1甲摸3牌！此后战局进入龙威乱序回合！`, 'text-rose-400 font-extrabold');
+      showSkillCutIn(dragonP, `🐉 巨龙降临 · ${chosen.n}`, `20血/10甲 · 【${chosen.skName}】${chosen.skDesc}`, 'crimson', '🐉 太古龙威');
+    }
 
-    playSfx('era');
-    setCenterCard(card, getHeroDisplayName(actor), `召唤太古巨龙【${chosen.n}】降临战场！`);
-    addLog(`🐉 【巨龙降临】${getHeroDisplayName(actor)} 召唤了与全员敌对的太古巨龙【${chosen.n}】（${chosen.hp}血/${chosen.shield}甲 · 龙技【${chosen.skName}】），并立即回复1血、获1甲、摸3牌！`, 'text-rose-400 font-extrabold');
-    showSkillCutIn(dragonP, `🐉 巨龙降临 · ${chosen.n}`, `【${chosen.skName}】${chosen.skDesc}`, 'crimson', '🐉 太古龙威');
-
-    // 3. Turn Queue: Dragon takes 1 immediate turn -> Summoner takes 1 EXTRA turn -> Resume normal order!
+    // 3. Turn Queue: Dragon takes 1 immediate turn -> Summoner takes 1 EXTRA turn -> Chaos Random Round Bag!
     if (!Array.isArray(G.extraTurnQueue)) G.extraTurnQueue = [];
     if (typeof G.resumeAfterExtraIdx !== 'number') G.resumeAfterExtraIdx = G.turnIdx;
-    G.extraTurnQueue.unshift(dragonP.idx, actor.idx);
+    G.dragonRoundBag = []; // Fresh random round bag starts right after summoner's extra turn
+    G.extraTurnQueue.unshift(activeDragon.idx, actor.idx);
     G.interruptedForDragon = true;
     renderAllBattle();
     await sleep(650);
@@ -13296,10 +13488,15 @@ function pickAiTarget(ai, opts = {}) {
     const pool = nonDragons.length ? nonDragons : others;
     return pool[Math.floor(Math.random() * pool.length)];
   }
-  // Non-dragon AI contests living Dragons (especially when Dragon is weakened!)
+  // V44: AI keeps fighting normal enemies while Dragon is healthy, then bursts aggressively to steal low-HP Dragon!
   const dragons = others.filter(p => p.isDragon);
-  if (dragons.length && (dragons[0].hp <= 4 || Math.random() < 0.38)) {
-    return dragons[0];
+  if (dragons.length) {
+    const dg = dragons[0];
+    const effHp = dg.hp + (dg.shield || 0);
+    const stealChance = effHp <= 10 ? 0.85 : (dg.quantumCollapsing ? 0.45 : 0.14);
+    if (Math.random() < stealChance) return dg;
+    const nonDragons = others.filter(p => !p.isDragon);
+    if (nonDragons.length) others = nonDragons;
   }
   const nonHumans = others.filter(p => !p.isHuman);
   const human = others.find(p => p.isHuman);
@@ -22111,6 +22308,38 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     }, 180);
   });
 })();
+</script>
+
+<!-- V44 QUANTUM SPACETIME COLLAPSE FULL-SCREEN LANDSCAPE BROADCAST -->
+<div id="wss-quantum-banner" class="hidden" aria-live="polite">
+  <div class="wss-quantum-strip">
+    <img id="wss-qb-img" class="w-16 h-20 rounded-xl object-cover object-top border-2 border-cyan-300 shadow-lg" src="portraits/dragon_1.webp" alt="巨龙" />
+    <div class="text-left">
+      <div class="text-[11px] font-black tracking-[0.28em] text-cyan-300 uppercase">⚛️ QUANTUM SPACETIME COLLAPSE</div>
+      <div id="wss-qb-title" class="text-xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-200 via-fuchsia-200 to-amber-200 leading-tight">时空量子坍塌启动！</div>
+      <div id="wss-qb-sub" class="text-xs sm:text-sm font-bold text-slate-100 mt-0.5">每回合生命、体力上限、护甲与护甲上限各衰减 1 点！</div>
+    </div>
+  </div>
+</div>
+
+<script>
+window.showQuantumCollapseBanner = function(dragon) {
+  const el = document.getElementById('wss-quantum-banner');
+  if (!el || !dragon) return;
+  const img = document.getElementById('wss-qb-img');
+  const ttl = document.getElementById('wss-qb-title');
+  const sub = document.getElementById('wss-qb-sub');
+  if (img && dragon.hero && dragon.hero.customPortraitUrl) img.src = dragon.hero.customPortraitUrl;
+  if (ttl) ttl.textContent = `⚛️ 时空量子坍塌 · 【${dragon.hero ? dragon.hero.n : '太古巨龙'}】`;
+  if (sub) sub.textContent = '位面失稳！此后每回合生命 -1 · 体力上限 -1 · 护甲与护甲上限 -1，速速集火抢龙！';
+  el.classList.remove('hidden');
+  el.style.animation = 'none';
+  void el.offsetWidth;
+  el.style.animation = '';
+  if (typeof playSfx === 'function') playSfx('era');
+  clearTimeout(window.__wssQbTimer);
+  window.__wssQbTimer = setTimeout(() => el.classList.add('hidden'), 3400);
+};
 </script>
 
 </body>
