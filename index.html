@@ -5018,6 +5018,19 @@ body.wss-dying-active #wss-dying-vignette {
   45%      { opacity: 1; }
 }
 
+/* ==================== V47: 60FPS FLUIDITY & GPU COMPOSITING OPTIMIZATIONS ==================== */
+.opp-plate, #player-hand .wss-card, #battle-log {
+  contain: layout style;
+}
+.wss-fly-card, .float-fx, .wss-ink-ring, .wss-shock-ring, .wss-quantum-strip {
+  will-change: transform, opacity;
+  transform: translateZ(0);
+}
+body.wss-in-battle #wss-season-stage .wss-sp {
+  animation-play-state: paused !important;
+  opacity: 0.12 !important;
+}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Zhi+Mang+Xing&display=swap" rel="stylesheet" />
 </head>
@@ -8411,7 +8424,8 @@ function settleOfflineFinance(isInitialLoad = false) {
 }
 
 function tickDividends() {
-  if (document.hidden) return;
+  if (document.hidden || window.__WSS_TITLE_ACTIVE) return;
+  if (typeof G !== 'undefined' && G && !G.over && currentTab === 'play') return;
   settleOfflineFinance(false);
   if (currentTab === 'finance' && PROFILE.finance && PROFILE.finance.fixedDeposits && PROFILE.finance.fixedDeposits.length > 0) {
     renderFixedDepositsList();
@@ -10020,7 +10034,13 @@ function addLog(html, cls = 'text-slate-300') {
   const cntEl = document.getElementById('log-count');
   if (cntEl) cntEl.textContent = `${G.logs.length}`;
   const logEl = document.getElementById('battle-log');
-  if (logEl) logEl.innerHTML = G.logs.map(l => `<div class="${l.cls} leading-relaxed border-b border-white/5 pb-1 last:border-0">${l.html}</div>`).join('');
+  if (logEl) {
+    const row = document.createElement('div');
+    row.className = `${cls} leading-relaxed border-b border-white/5 pb-1 last:border-0`;
+    row.innerHTML = html;
+    logEl.prepend(row);
+    while (logEl.children.length > 80) logEl.lastElementChild.remove();
+  }
   const card = document.getElementById('battle-log-card');
   const dot = document.getElementById('log-unread-dot');
   if (card && dot && card.classList.contains('drawer-closed')) dot.classList.remove('hidden');
@@ -10099,11 +10119,11 @@ function flyCardToTable(actor, card, target = null, badgeText = '') {
     const ty = tRect.top + tRect.height * 0.5 - 52;
     fly.style.left = `${sx}px`;
     fly.style.top = `${sy}px`;
-    fly.style.transform = 'scale(0.82)';
+    fly.style.transform = 'translate3d(0,0,0) scale(0.82)';
     fly.style.opacity = '0.96';
     document.body.appendChild(fly);
     requestAnimationFrame(() => {
-      fly.style.transform = `translate(${tx - sx}px, ${ty - sy}px) scale(1.06) rotate(${(Math.random() - 0.5) * 8}deg)`;
+      fly.style.transform = `translate3d(${tx - sx}px, ${ty - sy}px, 0) scale(1.06) rotate(${(Math.random() - 0.5) * 8}deg)`;
       fly.style.opacity = '0.18';
     });
     setTimeout(() => fly.remove(), 390);
@@ -10538,16 +10558,18 @@ function spawnFloat(playerIdx, text, colorClass) {
     ? document.getElementById('player-dashboard')
     : document.querySelector(`[data-seat-idx="${playerIdx}"]`);
   if (!targetEl) return;
+  const existingFloats = targetEl.querySelectorAll('.float-fx');
+  if (existingFloats.length >= 4) existingFloats[0].remove();
   const ring = document.createElement('div');
   const isDmg = /red|rose|orange/.test(colorClass || '') || /-[0-9]|伤|杀/.test(text || '');
   ring.className = isDmg ? 'wss-ink-ring wss-ink-ring-dmg' : 'wss-ink-ring wss-ink-ring-gold';
   targetEl.appendChild(ring);
-  setTimeout(() => ring.remove(), 680);
+  setTimeout(() => ring.remove(), 620);
   const div = document.createElement('div');
   div.className = `float-fx ${colorClass}`;
   div.textContent = text;
   targetEl.appendChild(div);
-  setTimeout(() => div.remove(), 1250);
+  setTimeout(() => div.remove(), 1150);
 }
 function setCenterCard(card, actorName, note) {
   const box = document.getElementById('table-center-card');
@@ -13724,6 +13746,7 @@ async function runAiPlayPhase(ai) {
 
 function renderAllBattle() {
   if (!G) return;
+  document.body.classList.toggle('wss-in-battle', !G.over && currentTab === 'play');
   document.getElementById('match-round-badge').textContent = `第 ${G.round} 轮`;
   document.getElementById('deck-count-badge').textContent = `牌堆: ${G.deck.length}/${G.deckInitSize || G.deck.length}`;
   document.getElementById('discard-count-badge').textContent = `弃牌: ${G.discard.length}`;
@@ -13794,7 +13817,7 @@ function renderAllBattle() {
         <div class="opp-plate-ribbon" style="${ribbonStyle}"></div>
         <div class="flex items-center gap-2">
           <div class="wss-opp-avatar portrait-frame ${getHeroQualityFrameClass(p.hero)} ${getMultiDmgOverdriveClass(p)}" data-zoom-hero="${p.hero.id}" title="点击放大原画">
-            <img class="wss-portrait-img" decoding="async" loading="lazy" data-wss-hero-id="${p.hero.id}" src="${getHeroPortrait(p.hero)}" alt="${p.hero.n}" />
+            <img class="wss-portrait-img" decoding="async" loading="eager" data-wss-hero-id="${p.hero.id}" src="${getHeroPortrait(p.hero)}" alt="${p.hero.n}" />
             ${renderHeroCollectorOverlay(p.hero)}
             ${renderOverdriveFxOverlay(p)}
             <button type="button" data-zoom-hero="${p.hero.id}" class="wss-zoom-pill" title="点击放大高清原画">🔍</button>
@@ -14645,6 +14668,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const _isMobDev = window.matchMedia && window.matchMedia('(max-width: 900px), (pointer: coarse)').matches;
   marketTimer = setInterval(() => {
     if (document.hidden || window.__WSS_TITLE_ACTIVE) return;
+    if (typeof G !== 'undefined' && G && !G.over && currentTab === 'play') return;
     if (currentTab !== 'finance') {
       _mktBgSkip++;
       if (_mktBgSkip < 6) return; // 后台仅每 ~15~24 秒轻跳一次，绝不卡对局/大厅
@@ -19301,7 +19325,11 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       syncStageBadges();
     }, 120);
   });
-  setInterval(() => { if (!document.hidden) syncStageBadges(); }, 4000);
+  setInterval(() => {
+    if (document.hidden || window.__WSS_TITLE_ACTIVE) return;
+    if (typeof G !== 'undefined' && G && !G.over && currentTab === 'play') return;
+    syncStageBadges();
+  }, 4000);
 })();
 </script>
 
