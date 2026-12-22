@@ -3490,24 +3490,24 @@ body.wss-zen-bg .wss-cover-scrim {
   transition: opacity 0.45s ease;
 }
 
-/* Floating Minimalist Dreamcore Control Dock (Bottom-Right) */
+/* Floating controls for the background-only view. */
 #wss-dream-dock {
   position: fixed;
   right: 14px;
   bottom: 14px;
   z-index: 9550;
-  display: flex;
+  display: none;
   align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  max-width: calc(100% - 28px);
   gap: 8px;
-  pointer-events: auto;
 }
+body.wss-zen-bg #wss-dream-dock { display: flex; }
 @media (max-width: 768px) {
-  #wss-dream-dock {
-    bottom: 66px;
-    right: 10px;
-  }
   body.wss-zen-bg #wss-dream-dock {
-    bottom: 16px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    right: max(10px, env(safe-area-inset-right));
   }
 }
 .wss-dock-pill {
@@ -4338,7 +4338,7 @@ button, [role="button"], .wss-card, .card-item, .nav-btn, .portrait-frame {
   transform: translateY(-2px);
   border-color: rgba(251, 191, 36, 0.75);
 }
-/* Bottom Slim Utility Strip */
+/* The lobby owns its utility buttons. Only the background-only view uses a floating dock. */
 .wss-stage-bottombar {
   max-width: 1480px;
   width: 100%;
@@ -4346,12 +4346,24 @@ button, [role="button"], .wss-card, .card-item, .nav-btn, .portrait-frame {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+  gap: 6px 10px;
   padding: 6px 12px;
   border-radius: 14px;
   background: rgba(9, 13, 24, 0.74);
   border: 1px solid rgba(251, 191, 36, 0.24);
   z-index: 6;
+}
+.wss-stage-summary { display:flex; align-items:center; flex:1 1 185px; min-width:0; gap:8px; }
+.wss-stage-tools { display:flex; flex:0 1 auto; flex-wrap:wrap; gap:5px; min-width:0; }
+.wss-stage-tools .wss-stage-chip { white-space:nowrap; }
+.wss-stage-tools [data-season-cycle] { max-width:140px; overflow:hidden; text-overflow:ellipsis; display:block; }
+@media (min-width:1024px) {
+  #btn-stage-zen { display:none; }
+}
+@media (orientation:landscape) and (max-height:600px) and (max-width:1200px) and (any-pointer:coarse) {
+  #btn-stage-zen { display:inline-flex; }
 }
 /* Battle Setup Floating Drawer */
 #wss-battle-drawer {
@@ -6803,7 +6815,6 @@ dialog.c70::backdrop{background:#020919c4;backdrop-filter:blur(6px)}
 </style>
 <style>
 #view-online .bg-emerald-500\/20{white-space:nowrap}
-@media(max-width:800px){body:has(#view-online:not(.hidden)) #wss-dream-dock{display:none!important}}
 </style>
 <style id="ink-style">
 /* 千将纪 · 炫墨。立绘、品质框和玩家自定义图片保持原设置。 */
@@ -7899,6 +7910,7 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
   <div class="wss-pop-grid">
     <button id="btn-open-history" type="button" class="wss-pop-item"><svg class="wss-ico text-sky-300"><use href="#ico-scroll"/></svg><span>历史战绩</span></button>
     <button id="btn-open-bg-gallery-pop" type="button" class="wss-pop-item" onclick="if(window.openWssBgGallery)window.openWssBgGallery()"><svg class="wss-ico text-emerald-300"><use href="#ico-gallery"/></svg><span>锦绣画廊</span></button>
+    <button type="button" class="wss-pop-item" data-season-cycle>四季背景</button>
     <button id="btn-open-bag-pop" type="button" class="wss-pop-item" onclick="if(window.openWssBag)window.openWssBag()"><svg class="wss-ico text-amber-300"><use href="#ico-bag"/></svg><span>行囊背包</span></button>
     <button id="btn-open-cal-pop" type="button" class="wss-pop-item" onclick="if(window.openWssCalendar)window.openWssCalendar()"><svg class="wss-ico text-rose-300"><use href="#ico-calendar"/></svg><span>万史历活动</span></button>
     <button id="btn-open-studio" type="button" class="wss-pop-item"><svg class="wss-ico text-fuchsia-300"><use href="#ico-brush"/></svg><span>丹青画坊</span></button>
@@ -8064,19 +8076,21 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
 
       <!-- BOTTOM SLIM QUICK BAR (DESKTOP ZERO-SCROLL) -->
       <div class="wss-stage-bottombar">
-        <div class="flex items-center gap-2 min-w-0">
+        <div class="wss-stage-summary">
           <span class="guofeng-title text-base font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-amber-300 to-rose-300 shrink-0">万史杀 · 千将纪</span>
           <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V79 百彩牌阵</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万史历与 1,000+ 周期活动就绪 · 点击左侧「万史历」查看今日节气活动</span>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
+        <nav class="wss-stage-tools" aria-label="大厅快捷功能">
           <button type="button" class="wss-stage-chip" onclick="document.getElementById('btn-stage-gallery').click()">🖼️ 锦绣画廊</button>
           <button type="button" class="wss-stage-chip" onclick="document.getElementById('btn-open-studio').click()">🎨 丹青画坊</button>
           <button type="button" class="wss-stage-chip" onclick="document.getElementById('btn-open-history').click()">📜 战绩</button>
           <button type="button" class="wss-stage-chip" onclick="switchTab('reputation')">👑 声望</button>
           <button type="button" class="wss-stage-chip" onclick="switchTab('cards')">🃏 牌谱</button>
-        </div>
+          <button id="btn-stage-season" type="button" class="wss-stage-chip" data-season-cycle>🌸 春 · 桃源星阙</button>
+          <button id="btn-stage-zen-footer" type="button" class="wss-stage-chip" onclick="document.getElementById('btn-zen-bg-toggle').click()">👁️ 纯享背景</button>
+        </nav>
       </div>
 
       <!-- V29 FLOATING BATTLE MODE & HERO DRAFT DRAWER (PRESERVES ALL V1-V28 DOM IDS) -->
@@ -9317,6 +9331,7 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
     <button data-tab="online" class="mnav-btn wss-pop-item"><svg class="wss-ico text-cyan-300"><use href="#ico-globe"/></svg><span>联机大厅</span></button>
     <button type="button" data-open-announcements class="wss-pop-item"><svg class="wss-ico text-amber-200"><use href="#ico-scroll"/></svg><span>公告</span></button>
     <button data-tab="rules" class="mnav-btn wss-pop-item"><svg class="wss-ico text-amber-200"><use href="#ico-book"/></svg><span>玩法教程</span></button>
+    <button type="button" class="wss-pop-item" data-season-cycle>四季背景</button>
     <button id="btn-mnav-acct" type="button" class="wss-pop-item col-span-2 justify-center"><span>👤</span><span>账号与跨设备云同步</span></button>
   </div>
 </div>
@@ -9337,6 +9352,7 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
           <li><strong>卡背跨模式</strong>　已获得并装备的卡背默认用于普通牌局和好友对战的牌堆与暗牌。可在「牌面与卡背」关闭「其他牌局卡背」。</li>
           <li><strong>双击出牌</strong>　普通牌局、好友对战和扑克馆默认开启。连续点按同一张手牌可提交可直接打出的牌。需要选目标、花色或接龙列时，由玩家继续选择。可在设置中关闭。</li>
           <li><strong>移动端</strong>　批量移牌会合并演出。「减少动态效果」也会关闭卡背特效。</li>
+          <li><strong>大厅快捷栏</strong>　四季背景和纯享背景已移入大厅快捷栏。进入纯享背景后，右下角可切季或恢复界面。</li>
         </ul>
       </div>
     </details>
@@ -24537,7 +24553,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 </div>
 
 <div id="wss-dream-dock" aria-label="背景与画面快捷控制">
-  <button id="btn-dock-season" type="button" class="wss-dock-pill" title="点击切换梦核四季背景">🌸 春 · 桃源星阙</button>
+  <button id="btn-dock-season" type="button" class="wss-dock-pill" data-season-cycle>🌸 春 · 桃源星阙</button>
   <button id="btn-zen-bg-toggle" type="button" class="wss-dock-pill" title="收起/恢复全部功能框欣赏梦核全景 (快捷键 H)">👁️ 纯享背景</button>
 </div>
 
@@ -24817,41 +24833,35 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 
   /* ---------------- 2. DREAMCORE ZEN BACKGROUND TOGGLE & SEASON DOCK ---------------- */
   const SEASON_LABELS = ['🌸 春 · 桃源星阙', '🪷 夏 · 沧溟荷月', '🍁 秋 · 丹枫金殿', '❄️ 冬 · 素雪琼楼'];
-  const dockSeasonBtn = document.getElementById('btn-dock-season');
+  const seasonIds = ['spring','summer','autumn','winter'];
+  const seasonButtons = Array.from(document.querySelectorAll('[data-season-cycle]'));
   const zenBtn = document.getElementById('btn-zen-bg-toggle');
-
-  function syncSeasonDockLabel() {
-    if (!dockSeasonBtn) return;
+  const currentSeason = () => {
+    const gallery = PROFILE?.bgPref?.activeId;
+    if (seasonIds.includes(gallery)) return seasonIds.indexOf(gallery);
     const stage = document.getElementById('wss-season-stage');
-    const map = { spring: 0, summer: 1, autumn: 2, winter: 3 };
-    const idx = stage ? (map[stage.dataset.season] ?? 0) : 0;
-    dockSeasonBtn.textContent = SEASON_LABELS[idx] || SEASON_LABELS[0];
+    return Math.max(0,seasonIds.indexOf(stage?.dataset.season));
+  };
+  function updateSeasonButtons(label = SEASON_LABELS[currentSeason()]) {
+    for(const button of seasonButtons){
+      button.textContent = label;
+      button.title = '当前 '+label+'，点击切换到下一季';
+      button.setAttribute('aria-label',button.title);
+    }
   }
-  syncSeasonDockLabel();
-
-  if (dockSeasonBtn) {
-    dockSeasonBtn.addEventListener('click', () => {
-      if (typeof window.cycleDreamcoreSeason === 'function') window.cycleDreamcoreSeason();
-      else if (typeof window.applyDreamcoreSeason === 'function') {
-        const stage = document.getElementById('wss-season-stage');
-        const map = { spring: 0, summer: 1, autumn: 2, winter: 3 };
-        const next = ((map[stage && stage.dataset.season] ?? 0) + 1) % 4;
-        window.applyDreamcoreSeason(next);
-      }
-      setTimeout(syncSeasonDockLabel, 40);
+  window.updateWssSeasonButtons = updateSeasonButtons;
+  updateSeasonButtons();
+  for(const button of seasonButtons){
+    button.addEventListener('click', () => {
+      const index = (currentSeason()+1)%seasonIds.length;
+      applyDreamcoreSeason(index);
+      if(typeof window.applyWssThemeBackground==='function') window.applyWssThemeBackground(seasonIds[index]);
+      else updateSeasonButtons(SEASON_LABELS[index]);
     });
-  }
-  // Keep dock label synced whenever tab switching cycles the season
-  const _origApplySeason = window.applyDreamcoreSeason;
-  if (typeof _origApplySeason === 'function') {
-    window.applyDreamcoreSeason = function(idx) {
-      const r = _origApplySeason.apply(this, arguments);
-      syncSeasonDockLabel();
-      return r;
-    };
   }
 
   function setZenBgMode(on) {
+    if(on&&document.querySelector('#title-splash-screen:not(.title-hidden), #battle-screen:not(.hidden), dialog[open], #settings-modal:not(.hidden), #account-modal:not(.hidden), #wss-history-modal:not(.hidden), #wss-bg-gallery-modal:not(.hidden), #wss-studio-modal:not(.hidden)')) return;
     document.body.classList.toggle('wss-zen-bg', !!on);
     if (zenBtn) zenBtn.textContent = on ? '✨ 恢复界面' : '👁️ 纯享背景';
     if (on) hideArtTip();
@@ -24860,8 +24870,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     zenBtn.addEventListener('click', () => setZenBgMode(!document.body.classList.contains('wss-zen-bg')));
   }
   document.addEventListener('keydown', (e) => {
-    const tag = (e.target && e.target.tagName) || '';
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if(e.defaultPrevented||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))return;
     if (e.key === 'h' || e.key === 'H') setZenBgMode(!document.body.classList.contains('wss-zen-bg'));
     else if (e.key === 'Escape' && document.body.classList.contains('wss-zen-bg')) setZenBgMode(false);
   });
@@ -26374,8 +26383,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if (curLabel) curLabel.textContent = bg.name;
     const stageLbl = document.getElementById('stage-bg-label');
     if (stageLbl) stageLbl.textContent = bg.name.split('·')[0].trim();
-    const dockBtn = document.getElementById('btn-dock-season');
-    if (dockBtn) dockBtn.textContent = `🖼️ ${bg.name}`;
+    window.updateWssSeasonButtons?.('🖼️ '+bg.name);
     renderGalleryGrid();
   }
   window.applyWssThemeBackground = applyThemeBg;
