@@ -5830,6 +5830,161 @@ const WssMotion=(()=>{
 })();
 
 </script>
+<style id="journey-style">
+#journey-open{background:linear-gradient(145deg,#155354e6,#0a1f28f5);border-color:#d9b477a8}
+#journey-open .wss-ico{color:#ffe3a2}
+#journey-open .wss-rail-dot[hidden],#journey-modal.hidden,#journey-modal [hidden]{display:none!important}
+#journey-result{display:block;margin:8px 0 0;width:100%;padding:8px;border:1px solid #bd9964aa;background:linear-gradient(100deg,#123838,#152036);border-radius:9px;font-size:12px;color:#fce1a6;font-weight:bold}
+#journey-modal{--gold:#ffe3a4;--muted:#a2b8b9;position:fixed;z-index:9950;inset:0;display:grid;place-items:center;background:#02070fd9;backdrop-filter:blur(9px);color:#ecf3e9;font:14px/1.45 "Microsoft YaHei",sans-serif;letter-spacing:.02em}
+#journey-modal button{cursor:pointer;transition:filter .18s,background-color .18s,transform .18s;touch-action:manipulation}
+#journey-modal button:focus-visible{outline:2px solid #ffdf90;outline-offset:2px}
+#journey-modal button:not(:disabled):hover{filter:brightness(1.22)}
+#journey-modal button:not(:disabled):active{transform:scale(.96)}
+#journey-modal button:disabled{cursor:default}
+#journey-shell{isolation:isolate;position:relative;overflow:hidden;display:flex;flex-direction:column;width:min(1040px,96vw);height:min(816px,94vh);height:min(816px,94dvh);border-radius:20px;border:1px solid #b69860;background:radial-gradient(ellipse at left top,#153f44,transparent 55%),#09161f;box-shadow:0 26px 94px #000c,inset 0 0 0 4px #0c1922,inset 0 0 0 5px #d7b37c2e}
+.j-hero{display:flex;position:relative;flex:none;align-items:center;gap:20px;min-height:145px;padding:15px 30px;border-bottom:1px solid #c1a263a3;background:linear-gradient(90deg,#071821f5 1%,#0c2630db 32%,#06151b12 68%,#09182366),linear-gradient(0deg,#0b1b26,transparent 53%),url('portraits/bg_ev_expedition.webp') 48% 45%/cover}
+.career-open .j-hero{background-image:linear-gradient(90deg,#061723f7 1%,#142335d6 32%,#1312290a 68%,#09182377),linear-gradient(0deg,#0b1b26,transparent 53%),url('portraits/bg_ev_trial.webp')}
+.j-corner-buttons{position:absolute;right:18px;top:13px;display:flex;gap:9px;z-index:2}
+.j-corner-buttons button{width:32px;height:32px;border:1px solid #ecd29b99;background:#05131dd9;border-radius:50%;font:700 17px Georgia;color:var(--gold)}
+#journey-close{font:22px Arial}
+.j-emblem{width:108px;position:relative;flex:none;filter:drop-shadow(0 4px 10px #0009)}
+.j-emblem svg{width:100%}
+.j-emblem div{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1.12}
+.j-emblem small{font-size:11px;letter-spacing:.25em;color:#ecd7ab}
+#journey-lv{font:700 32px/1.15 Georgia;color:var(--gold);max-width:95%;overflow-wrap:anywhere;text-align:center}
+.j-profile{width:40%;flex-shrink:1;min-width:0;text-shadow:0 2px 8px #000}
+.j-profile>div:first-child{display:flex;align-items:center;gap:15px}
+#journey-title{font:700 36px/1.2 'STXingkai','KaiTi',serif;letter-spacing:.1em;color:#fff1c7}
+#journey-rank{border-block:1px solid #efd19c84;color:var(--gold);padding:3px 7px;letter-spacing:.16em;font:700 14px 'KaiTi',serif}
+.j-exp,.j-progress span,.j-spine{background:#020e18b3;overflow:hidden;border-radius:20px}
+.j-exp{margin:15px 0 7px;height:7px;box-shadow:0 0 0 1px #b4ceca59}
+.j-exp i,.j-progress i,.j-spine i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#1ca89b,#8cead8,#f6df90);transition:width .5s}
+.j-xp{display:flex;justify-content:space-between;gap:8px;color:#ddf5ed;font-size:11px;overflow-wrap:anywhere}
+#journey-levelgift{display:flex;align-items:center;gap:9px;margin:auto 0 0 auto;padding:7px 12px;background:#03121ed9;border:1px solid #fde2a971;border-radius:9px;color:var(--gold)}
+#journey-levelgift .wss-ico{width:26px;height:26px}
+#journey-levelgift small{font-size:11px;color:#dde1cf;display:block}
+#journey-levelgift strong{display:block;overflow-wrap:anywhere}
+.j-gold,.j-card.is-ready .j-do{background:linear-gradient(112deg,#d7a359,#ffebaf 48%,#e0ad62);border:1px solid #ffe1a5;color:#311f11;box-shadow:0 3px 15px #e5a94627,inset 0 0 0 2px #70451a46;font-weight:800}
+.j-gold{padding:6px 13px;border-radius:6px;white-space:nowrap}
+.j-nav,.j-footer{display:flex;align-items:center;flex:none;border-bottom:1px solid #ddc18f35;padding:0 26px;gap:28px;background:#06121d66}
+.j-nav button{display:flex;align-items:center;gap:6px;padding:13px 6px;color:var(--muted);font-weight:700;font-size:16px;border-bottom:2px solid transparent}
+.j-nav button[aria-pressed=true]{color:var(--gold);background:linear-gradient(transparent,#c2904425);border-color:#efc574}
+.j-nav em{background:#b84638;color:#fff5d2;border-radius:9px;font:700 11px/17px Arial;padding:0 5px}
+.j-nav small{margin-left:auto;color:#a9c8c6;font-variant-numeric:tabular-nums}
+#journey-scroll{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-color:#507576 transparent;scrollbar-width:thin;padding:0 25px 16px}
+#journey-guide{padding:14px 17px;font-size:13px;color:#d4e3dd;line-height:1.9;background:#06141e;border:1px solid #d7ab637d;border-radius:10px;margin:12px auto}
+#journey-guide b{color:var(--gold)}
+#journey-track{display:flex;align-items:center;min-height:106px;gap:20px}
+.j-score,.j-summary>div{text-align:center;display:grid;justify-items:center;color:#bbcfca;font-size:12px}
+.j-score{min-width:102px;border-right:1px solid #b69f6e61;padding-right:16px}
+.j-score b,.j-summary b{font:bold 32px/1.2 Georgia;color:var(--gold)}
+.j-road{flex:1;position:relative;display:flex;justify-content:space-around}
+.j-spine{position:absolute;top:38%;height:4px;left:0;right:0;background:#32424bf2}
+.j-spine i{background:linear-gradient(90deg,#b78c4b,#ffdc87)}
+.j-box{position:relative;display:grid;justify-items:center;font-size:12px;color:#c0cfd3;min-width:72px}
+.j-box img{width:65px;height:65px;object-fit:contain;mask-image:radial-gradient(ellipse,#000 52%,transparent 73%);filter:saturate(.38) brightness(.82)}
+.j-box:nth-child(3) img{filter:hue-rotate(163deg) saturate(.72)}
+.j-box:nth-child(4) img{filter:hue-rotate(231deg)}
+.j-box:nth-child(5) img{filter:hue-rotate(295deg) saturate(1.18)}
+.j-box.is-ready{color:#ffe1a1;font-weight:800}
+.j-box.is-ready img{filter:brightness(1.24);animation:j-chest 2s ease-in-out infinite}
+.j-box.is-paid img{filter:grayscale(1) brightness(.65)}
+@keyframes j-chest{50%{transform:translateY(-3px);filter:brightness(1.47)}}
+.j-summary{display:grid;grid-template-columns:repeat(4,1fr);width:100%;gap:4px}
+.j-summary>div+div{border-left:1px solid #e7c5943d}
+.j-summary b{font-size:26px}
+#journey-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.j-card{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:7px 13px;border:1px solid #78909744;border-radius:12px;padding:14px 17px 11px;background:linear-gradient(108deg,#1b3844b0,#10212d 77%);box-shadow:inset 0 1px #e4f7ff0b}
+.j-card.is-ready{border-color:#d7ae6a;background:linear-gradient(115deg,#493b28,#242c2e 56%,#333128);box-shadow:inset 0 0 25px #ffac2712}
+.j-card.is-paid{opacity:.7}
+.j-icon{width:42px;height:46px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%);background:linear-gradient(125deg,#46777f,#1e464c 55%,#2c6968);color:#abefdf}
+.j-icon .wss-ico{width:24px;height:24px}
+.is-ready .j-icon{background:linear-gradient(110deg,#b68242,#714c1e);color:#ffedb4}
+.j-name,.j-progress,.j-pay{display:flex;align-items:center;gap:9px}
+.j-name{font-weight:750;font-size:15px;color:#f2f4ee}
+.j-name small{font-weight:500;font-size:11px;color:#f8d994}
+.j-info p{font-size:12px;color:#bdcfd1;margin:4px 0}
+.j-swap{color:#a4d5dc;display:grid;place-items:center;width:28px;height:26px;margin:-4px 0}
+.j-swap .wss-ico{width:18px;height:18px}
+.j-progress span{height:4px;flex:1}
+.j-progress b{font:11px/15px Arial;color:#bed4d6}
+.j-pay{grid-column:2/4;gap:14px;font-size:11px;color:#f2cc88}
+.j-pay span:first-child{color:#8ee1d2}
+.j-pay span:nth-child(3){color:#d1b3ea}
+.j-do{min-width:68px;font-size:13px;padding:7px 12px;border:1px solid #71b9b37a;color:#afede4;background:#16373d;border-radius:6px}
+.j-do:disabled{background:none;border-color:transparent;color:#aec8bf}
+.j-footer{padding-block:13px;justify-content:space-between;gap:6px;border-top:1px solid #ddc18f35;border-bottom:0;color:#a9c7c6;font-size:12px}
+#journey-all{font-size:15px;min-width:172px;padding:10px 17px}
+#journey-all:disabled{background:#22343c;color:#9bb2b5;border-color:#71888850;box-shadow:none}
+#journey-notice{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);padding:13px 22px;color:#ffeaaf;text-align:center;max-width:92%;width:max-content;border-radius:10px;border:1px solid #e7c589ab;background:#0e202af7;box-shadow:0 6px 32px #0009;pointer-events:none;z-index:3}
+@media(min-width:901px) and (max-height:820px){.wss-left-rail{gap:6px}.wss-rail-btn{padding-block:7px}.j-hero{min-height:114px;padding-block:10px}.j-emblem{width:90px}#journey-track{min-height:94px}.j-card{padding-block:10px 8px}#journey-list{gap:8px}.j-footer{padding-block:9px}}
+@media(max-width:900px){
+ #journey-shell{border-radius:12px}
+ .j-hero{gap:12px;padding:13px 15px;min-height:116px;flex-wrap:wrap}
+ .j-emblem{width:78px}.j-profile{width:calc(100% - 180px)}
+ #journey-levelgift{width:100%;margin:0;padding:5px 9px}
+ #journey-levelgift section{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+ #journey-levelgift button{margin-left:auto;padding:5px 11px}
+ #journey-levelgift .wss-ico{width:18px;height:18px}
+ .j-xp span+span{display:none}
+ #journey-title{font-size:28px}.j-nav,.j-footer{padding-inline:15px;gap:12px}
+ #journey-list{grid-template-columns:1fr;gap:8px}#journey-scroll{padding-inline:14px}
+ .j-card{padding:10px 12px;gap:6px 10px}
+ .j-footer{gap:5px}.j-nav button{font-size:14px}.j-score{min-width:68px;padding-right:12px}
+ #journey-track{min-height:95px;gap:6px}
+}
+@media(max-width:600px){
+ #journey-shell{width:100%;height:100dvh;border:0;border-radius:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+ .j-hero{gap:8px;padding:12px}.j-corner-buttons{top:calc(env(safe-area-inset-top) + 12px);right:10px;gap:4px}
+ .j-profile{width:calc(100% - 90px);padding-right:4px}.j-emblem{width:66px}
+ #journey-title{font-size:23px}#journey-rank{font-size:12px;padding:2px;letter-spacing:0}.j-profile>div:first-child{gap:7px}
+ #journey-lv{font-size:24px}.j-emblem small{font-size:9px}.j-exp{margin:10px 0 4px}
+ .j-nav,.j-footer{padding-inline:10px;gap:5px}.j-nav button{font-size:13px;padding:11px 4px;gap:3px}.j-nav small{font-size:10px}
+ #journey-scroll{padding-inline:10px}
+ .j-box{font-size:10px;min-width:0}.j-box img{width:51px;height:51px}.j-score{font-size:10px;min-width:52px;padding-right:7px}
+ .j-score b{font-size:23px}#journey-track{min-height:82px}
+ .j-info p{font-size:11px}.j-name{font-size:14px;gap:5px}.j-name small{font-size:10px}.j-icon{width:32px;height:38px}.j-icon .wss-ico{width:19px;height:19px}
+ .j-do{min-width:54px;font-size:12px;padding:7px 8px}.j-card{grid-template-columns:32px minmax(0,1fr) auto;gap:4px 8px}
+ .j-pay{gap:10px;font-size:10px}.j-footer{font-size:11px}#journey-all{min-width:120px;font-size:13px;padding-inline:10px}
+ .j-summary>div{font-size:10px}.j-summary b{font-size:21px}
+ .wss-left-rail{gap:4px}.wss-rail-btn{min-width:0;padding-inline:2px}
+}
+@media(max-width:365px){#journey-rank,#journey-infinite{display:none}.j-nav small{letter-spacing:0;font-size:9px}.j-name{flex-wrap:wrap}.j-card{padding-inline:7px}}
+@media(max-height:530px) and (orientation:landscape){
+ #journey-shell{height:100dvh;width:100vw;border-radius:0}.j-hero{min-height:0;padding:5px 12px;gap:7px;flex-wrap:nowrap}
+ .j-emblem{width:52px}#journey-lv{font-size:16px}#journey-title{font-size:20px}.j-exp{margin:4px 0}.j-profile{width:35%}
+ #journey-levelgift{width:auto;margin:0 87px 0 auto;font-size:11px}#journey-levelgift section{display:block}
+ .j-nav button{padding-block:7px}.j-footer{padding-block:6px}#journey-all{padding-block:6px}
+}
+@media(prefers-reduced-motion:reduce){.j-box.is-ready img{animation:none}}
+
+/* 领奖回执与跨级晋升 */
+.j-pay{flex-wrap:wrap;row-gap:3px}
+#journey-notice{background:radial-gradient(ellipse at 50% -15%,#5a4429,#12242dfc 75%);border-color:#eac781b0}
+#journey-notice b{font-size:18px;letter-spacing:.07em;display:block;margin-bottom:6px;color:#ffe7ac}
+#journey-notice b::before,#journey-notice b::after{content:"◆";font-size:10px;vertical-align:3px;color:#c2975d;margin:0 12px}
+#journey-notice span{display:inline-block;line-height:1.9;color:#fff1d2;margin:0 7px;font-variant-numeric:tabular-nums}
+#journey-notice span:first-of-type{color:#8ee1d2}
+#journey-levelgift{min-width:0;overflow-wrap:anywhere}
+@media(min-width:901px) and (min-height:821px){
+ .j-info p,.j-do{font-size:14px}.j-card{padding-block:17px 14px}.j-name{font-size:17px}
+ .j-pay,.j-progress b,.j-name small,.j-xp,.j-footer,#journey-levelgift small,.j-nav small{font-size:13px}
+ .j-do{padding:9px 14px}.j-swap{background:#2a4955;border-radius:50%}
+}
+@media(max-width:600px){
+ .j-pay,.j-progress b{font-size:11px}.j-info p{font-size:12px}.j-do{padding-block:9px}.j-swap{width:32px;height:32px}
+ #journey-notice{padding:9px;font-size:12px}#journey-notice b{font-size:16px}
+ #journey-levelgift section{gap:0 9px}#journey-levelgift button{flex-shrink:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ #journey-modal:not(.hidden) #journey-shell{animation:j-arrive .26s ease-out}
+ #journey-notice:not([hidden]){animation:j-receipt .32s ease-out}
+ @keyframes j-arrive{from{opacity:0;transform:translate3d(0,10px,0) scale(.988)}}
+ @keyframes j-receipt{from{opacity:0;transform:translate3d(-50%,15px,0) scale(.94)}}
+}
+
+.w66-quiet #journey-modal *{animation:none!important;transition:none!important}
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -5862,6 +6017,47 @@ const WssMotion=(()=>{
 
 <!-- ==================== V19 5A DREAMCORE ROUNDED COVER + JINX & CAITLYN CHASE ==================== -->
 <div id="wss-entry-portal" aria-hidden="true"></div>
+<div id="journey-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="journey-title">
+  <section id="journey-shell">
+    <div class="j-corner-buttons">
+      <button id="journey-help" aria-label="任务规则" aria-expanded="false" title="任务规则">?</button>
+      <button id="journey-close" aria-label="关闭任务">×</button>
+    </div>
+    <div class="j-hero">
+      <div class="j-emblem">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><defs>
+          <linearGradient id="jGold" x2=".8" y2="1"><stop stop-color="#ad7345"/><stop offset=".42" stop-color="#fff3b6"/><stop offset="1" stop-color="#c08a49"/></linearGradient>
+          <path id="jWing" d="M60 6L68 17 61 15 60 34 59 15 52 17Z" fill="url(#jGold)"/>
+        </defs>
+        <path d="M60 1L103 17 119 60 103 103 60 119 17 103 1 60 17 17Z" fill="#061d26e6" stroke="url(#jGold)" stroke-width="1.4"/>
+        <g fill="none" stroke="url(#jGold)"><circle cx="60" cy="60" r="48" stroke-dasharray="1 3" stroke-width="4"/><circle cx="60" cy="60" r="43"/><path d="M60 10L110 60 60 110 10 60Z" opacity=".42"/></g>
+        <use href="#jWing"/><use href="#jWing" transform="rotate(90 60 60)"/><use href="#jWing" transform="rotate(180 60 60)"/><use href="#jWing" transform="rotate(270 60 60)"/></svg>
+        <div><small>等级</small><strong id="journey-lv"></strong></div>
+      </div>
+      <div class="j-profile">
+        <div><h2 id="journey-title">征程录</h2><strong id="journey-rank"></strong></div>
+        <div class="j-exp"><i id="journey-bar"></i></div>
+        <div class="j-xp"><span id="journey-xp"></span><span id="journey-remain"></span></div>
+      </div>
+      <div id="journey-levelgift"></div>
+    </div>
+    <div class="j-nav"><button id="journey-day"></button><button id="journey-career"></button>
+      <small id="journey-clock"></small><small id="journey-infinite" hidden>等级无上限 · 每 5 级领礼</small>
+    </div>
+    <div id="journey-scroll">
+      <div id="journey-guide" hidden>
+        <b>每日任务</b>　按设备本地时间零点刷新。完成即加活跃，未领取的每日奖励随刷新过期。点宝箱预览或领取。每天可更换 1 项未完成的轮换任务，保留当天已有进度。<br>
+        <b>成长任务</b>　累计目标按 1、3、6、10、15… 倍递增，过去的战绩也计入。出牌、重铸、谋略和响应即时记录，场次与胜负按结算统计，主动投降不计完成场次。亲手屠龙、三境胜场与百点活跃自本版起记录。<br>
+        <b>晋阶</b>　首级需 120 经验，升级后保留余量。升到第 2、21、81 级起，下一级需求分别按每级增加 32、48、80 经验。升级自动发放元宝和声望，每 5 级另有晋阶礼。<br>
+        <b>一键领取</b>　领取两个分页和晋阶礼的全部可领奖励，宝箱送入行囊。
+      </div>
+      <div id="journey-track"></div>
+      <div id="journey-list"></div>
+    </div>
+    <div class="j-footer"><span id="journey-hint"></span><button class="j-gold" id="journey-all" data-get="all"></button></div>
+    <div role="status" aria-live="polite" id="journey-notice" hidden></div>
+  </section>
+</div>
 <section class="classic-open" id="title-splash-screen" aria-label="万史杀千将纪开始界面">
   <canvas id="title-bg-canvas" style="display:none"></canvas>
   <div class="title-vignette" style="display:none"></div>
@@ -6252,6 +6448,12 @@ const WssMotion=(()=>{
       <div class="wss-v29-grid">
         <!-- LEFT VERTICAL GILDED FEATURE RAIL -->
         <aside class="wss-left-rail" aria-label="主殿功能侧栏">
+          <button id="journey-open" type="button" class="wss-rail-btn" aria-label="任务 · 征程录">
+            <svg class="wss-ico"><use href="#ico-scroll"/></svg>
+            <span>任务</span>
+            <span class="wss-rail-sub" id="journey-brief">每日成长</span>
+            <span id="journey-dot" class="wss-rail-dot" hidden></span>
+          </button>
           <button id="btn-stage-calendar" type="button" class="wss-rail-btn" title="四季风华·万史历与限时活动">
             <svg class="wss-ico"><use href="#ico-calendar"/></svg>
             <span>万史历</span>
@@ -6387,7 +6589,7 @@ const WssMotion=(()=>{
       <div class="wss-stage-bottombar">
         <div class="flex items-center gap-2 min-w-0">
           <span class="guofeng-title text-base font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-amber-300 to-rose-300 shrink-0">万史杀 · 千将纪</span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V66 鹤引三境</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V67 征程录</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万史历与 1,000+ 周期活动就绪 · 点击左侧「万史历」查看今日节气活动</span>
         </div>
@@ -7448,8 +7650,11 @@ const WssMotion=(()=>{
           <input id="rules-skill-search" type="text" placeholder="搜索技能形式（如：觉醒技、转换技、诗韵技...）" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white w-64" />
         </div>
         <div class="p-3.5 rounded-xl bg-gradient-to-r from-fuchsia-950/60 via-slate-900/90 to-amber-950/50 border border-fuchsia-400/40 space-y-1.5 text-xs text-slate-200">
-          <div class="font-extrabold text-amber-300">V66　战斗与界面动效</div>
+          <div class="font-extrabold text-amber-300">V67　征程录与无上限等级</div>
           <ul class="list-disc pl-4 space-y-1 leading-relaxed">
+            <li>从主殿「任务」或对局结算打开征程录。每天 4 项固定任务与 2 项轮换任务，轮换任务可换一次。完成即计活跃，达到 20、50、80、100 点分别可领宝箱。本地零点刷新，请及时领取。</li>
+            <li>12 条成长任务累计进度，目标按基数的 1、3、6、10… 倍递增。既有战绩可以补领，屠龙、三境胜场和百点活跃从本版起记录。主动投降不计任务完成场次。</li>
+            <li>玩家等级无上限。1 级起需 120 经验，升到 2～20 级、21～80 级、81 级起，每级需求依次增加 32、48、80 经验。多余经验结转，升级赠元宝和声望，每 5 级另领晋阶礼。</li>
         <li>出牌、格挡、破甲与元素印记分别演出，伤害数字跟随受击者。技能特写可以点击或按 Esc 跳过。切将、招募和结算加入分段动画。设置里可以减少动态效果。</li>
             <li>默认显示原版互动追逐。点击金克丝、凯特琳或跑道可触发互动。左上角可播放或关闭《鹤引三境》PV，本机记住选择。PV 暂停后可逐帧查看。</li>
             <li>大厅点击「鹤引三境」，扮演孙宏祥迎战凯特琳、金克丝和乐芙兰。每次过关选择一份开局奖励，效果累积到本次旅程结束。末关起手必有巨龙降临。返回大厅结束旅程，战果按单挑结算。</li>
@@ -7672,7 +7877,7 @@ const WssMotion=(()=>{
           <div class="p-3 rounded-xl bg-slate-900/85 border border-sky-500/30 space-y-2">
             <div class="font-extrabold text-sky-300">🎖️ 玩家等级自定义</div>
             <div class="flex gap-1.5">
-              <input id="adm-lv-val" type="number" min="1" max="999" value="20" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sky-200 font-bold" />
+              <input id="adm-lv-val" type="text" inputmode="numeric" pattern="[0-9]+" value="20" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sky-200 font-bold" />
               <button id="btn-adm-lv-add" type="button" class="px-2.5 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold">+级</button>
               <button id="btn-adm-lv-set" type="button" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold">设为</button>
             </div>
@@ -7875,6 +8080,7 @@ const WssMotion=(()=>{
     <h3 id="gameover-title" class="text-2xl font-extrabold text-amber-300"></h3>
     <p id="gameover-desc" class="text-sm text-slate-300"></p>
     <div id="gameover-reward-box" class="p-3 rounded-xl bg-amber-500/15 border border-amber-400/45 text-amber-200 text-sm font-extrabold"></div>
+    <button type="button" id="journey-result">查看任务</button>
     <div id="gameover-roster" class="text-left bg-slate-900/80 rounded-xl p-3 space-y-1.5 text-xs"></div>
     <div id="crane-choice"></div>
     <div class="flex items-center justify-center gap-3 pt-2">
@@ -8638,7 +8844,7 @@ function _defaultStats() {
   };
 }
 
-let PROFILE = {
+function freshProfile67(){return {
   yuanbao: 500,
   unlockedIds: [...STARTER_IDS],
   adminMode: false,
@@ -8660,14 +8866,15 @@ let PROFILE = {
   estates: {},
   finance: { fixedDeposits: [], funds: {}, shorts: {}, totalRealizedPnl: 0 },
   lastFinanceSettleTs: Date.now()
-};
+}}
+let PROFILE=freshProfile67();
 
 function loadProfile() {
   try {
     const raw = localStorage.getItem('wanshisha_profile_v3');
     if (raw) {
       const parsed = JSON.parse(raw);
-      PROFILE = Object.assign(PROFILE, parsed);
+      PROFILE = Object.assign(freshProfile67(), parsed);
       if (!Array.isArray(PROFILE.unlockedIds)) PROFILE.unlockedIds = [...STARTER_IDS];
       for (const sid of STARTER_IDS) if (!PROFILE.unlockedIds.includes(sid)) PROFILE.unlockedIds.push(sid);
       PROFILE.stats = Object.assign(_defaultStats(), parsed.stats || {});
@@ -8681,8 +8888,8 @@ function loadProfile() {
       if (!Array.isArray(PROFILE.finance.fixedDeposits)) PROFILE.finance.fixedDeposits = [];
       if (!PROFILE.finance.funds) PROFILE.finance.funds = {};
       if (!PROFILE.finance.shorts) PROFILE.finance.shorts = {};
-      if (!Number.isFinite(PROFILE.level) || PROFILE.level < 1) PROFILE.level = 1;
-      if (!Number.isFinite(PROFILE.exp) || PROFILE.exp < 0) PROFILE.exp = 0;
+
+
       if (!Number.isFinite(PROFILE.gachaPity) || PROFILE.gachaPity < 0) PROFILE.gachaPity = 0;
       if (!Number.isFinite(PROFILE.gachaTotal) || PROFILE.gachaTotal < 0) PROFILE.gachaTotal = 0;
       if (!Number.isFinite(PROFILE.gachaHeroHits) || PROFILE.gachaHeroHits < 0) PROFILE.gachaHeroHits = 0;
@@ -8690,7 +8897,10 @@ function loadProfile() {
       if (!Number.isFinite(PROFILE.reputationTotalEarned)) PROFILE.reputationTotalEarned = PROFILE.reputation;
     }
   } catch (e) {}
+  wssMigrateLevel(PROFILE);
+  wssApplyExp(0);
   checkDailyReset();
+  WssJourney.state();
   if (!PROFILE._gachaReset_20261220) {
     PROFILE.gachaUsedToday = 0;
     PROFILE._gachaReset_20261220 = true;
@@ -8698,11 +8908,76 @@ function loadProfile() {
   }
 }
 
-function getNextLevelExp(lv = PROFILE.level) {
-  return Math.round(120 * Math.pow(1.20, Math.max(0, (lv || 1) - 1)));
+// V67 经验按当前等级内的余量保存。超出安全整数时使用十进制字符串，存档仍是 JSON。
+function wssNatural(v){
+  if(typeof v==='bigint')return v>0n?v:0n;
+  if(typeof v==='string'&&/^\d+$/.test(v))return BigInt(v);
+  return Number.isFinite(v)&&v>0?BigInt(Math.floor(v)):0n;
+}
+function wssPack(v){return v<=9007199254740991n?Number(v):String(v)}
+function wssNum(v){return wssNatural(v).toLocaleString('zh-CN')}
+function wssPct(n,d){const m=wssNatural(d);return m?Math.min(100,Number(wssNatural(n)*10000n/m)/100):0}
+function wssLevelCost(level){
+  const n=level-1n;
+  return 120n+32n*n+(n>19n?16n*(n-19n):0n)+(n>79n?32n*(n-79n):0n);
+}
+function getNextLevelExp(lv=PROFILE.level){return wssPack(wssLevelCost(wssNatural(lv)||1n))}
+function wssExpToLevel(level){
+  const n=level-1n;
+  const sum=x=>x>0n?x*(x-1n)/2n:0n;
+  return 120n*n+32n*sum(n)+16n*sum(n-19n)+32n*sum(n-79n);
+}
+function wssMigrateLevel(p){
+  const level=wssNatural(p.level)||1n,need=wssLevelCost(level);
+  let xp=wssNatural(p.exp);
+  if(!p.levelCurve&&xp>=need){
+    // 旧曲线在高等级指数膨胀。超出新门槛时按旧进度兑换，防止登录时意外跃升成千上万级。
+    const legacy=Math.round(120*Math.pow(1.2,Number(level-1n)));
+    if(Number.isFinite(legacy)&&legacy>Number(need)&&xp<BigInt(legacy))xp=xp*need/BigInt(legacy);
+  }
+  p.levelCurve=67;p.level=wssPack(level);p.exp=wssPack(xp);
+}
+function wssApplyExp(amount){
+  const gain=wssNatural(typeof amount==='number'?Math.round(amount):amount);
+  const old=wssNatural(PROFILE.level)||1n,exp=wssNatural(PROFILE.exp)+gain;
+  let level=old,left=exp;
+  if(exp>=wssLevelCost(old)){
+    const total=wssExpToLevel(old)+exp;
+    let hi=old+1n;
+    while(wssExpToLevel(hi)<=total)hi*=2n;
+    while(hi-level>1n){
+      const mid=(level+hi)/2n;
+      if(wssExpToLevel(mid)<=total)level=mid;else hi=mid;
+    }
+    left=total-wssExpToLevel(level);
+  }
+  PROFILE.level=wssPack(level);PROFILE.exp=wssPack(left);PROFILE.levelCurve=67;
+  const weights=(old+1n+level)*(level-old)/2n;
+  const bonusGold=Number(weights*150n),bonusRep=Number(weights*25n);
+  if(weights){
+    PROFILE.yuanbao=Math.min(Number.MAX_VALUE,Number(PROFILE.yuanbao||0)+bonusGold);
+    PROFILE.reputation=Math.min(Number.MAX_VALUE,Number(PROFILE.reputation||0)+bonusRep);
+    PROFILE.reputationTotalEarned=Math.min(Number.MAX_VALUE,Number(PROFILE.reputationTotalEarned||0)+bonusRep);
+  }
+  return {leveledUp:wssPack(level-old),bonusGold:Math.min(Number.MAX_VALUE,bonusGold),bonusRep:Math.min(Number.MAX_VALUE,bonusRep)};
+}
+function grantExp(amount,reason=''){
+  if(!wssNatural(typeof amount==='number'?Math.round(amount):amount))return {leveledUp:0,bonusGold:0,bonusRep:0};
+  const res=wssApplyExp(amount);
+  saveProfile();
+  if(res.leveledUp){
+    playSfx('win');
+    showToast(`🎊 升至 Lv.${PROFILE.level}【${getLevelTitle()}】！获赠 +${res.bonusGold.toLocaleString()} 元宝、+${res.bonusRep.toLocaleString()} 声望！`);
+  }
+  return res;
 }
 
 function getLevelTitle(lv = PROFILE.level) {
+  if (lv >= 10000) return '万史执笔人';
+  if (lv >= 1000) return '千纪天尊';
+  if (lv >= 500) return '星河共主';
+  if (lv >= 200) return '九州帝君';
+  if (lv >= 100) return '万世宗师';
   if (lv >= 80) return '千秋圣主';
   if (lv >= 60) return '万史帝师';
   if (lv >= 45) return '柱国元勋';
@@ -8714,29 +8989,287 @@ function getLevelTitle(lv = PROFILE.level) {
   return '布衣策士';
 }
 
-function grantExp(amount, reason = '') {
-  const add = Math.max(0, Math.round(amount || 0));
-  if (add <= 0) return { leveledUp: 0, bonusGold: 0, bonusRep: 0 };
-  PROFILE.exp = (PROFILE.exp || 0) + add;
-  let leveledUp = 0, bonusGold = 0, bonusRep = 0;
-  while (PROFILE.exp >= getNextLevelExp(PROFILE.level) && PROFILE.level < 999) {
-    PROFILE.exp -= getNextLevelExp(PROFILE.level);
-    PROFILE.level += 1;
-    leveledUp++;
-    const g = 150 * PROFILE.level;
-    const r = 25 * PROFILE.level;
-    bonusGold += g;
-    bonusRep += r;
+// 任务属于现有玩家档案，随账号槽、云存档和引渡码一起迁移。
+const WssJourney=(()=>{
+  const $=id=>document.getElementById('journey-'+id);
+  const daily={
+    arrive:['晨钟初响','今日进入主殿',1,'crown',20,40,80],
+    matches:['旌旗初展','完成 1 场对局',1,'swords',25,100,180],
+    cardsPlayed:['妙手连珠','主动打出 5 张牌',5,'cards',20,65,120],
+    wins:['旗开得胜','赢得 1 场胜利',1,'trophy',30,140,260],
+    totalDamage:['破阵摧锋','累计造成 6 点伤害',6,'swords',25,95,180],
+    heroes:['各显神通','使用 2 名不同主将完成对局',2,'generals',25,105,200],
+    recastsUsed:['淬火新生','重铸 1 次手牌',1,'swap',25,85,150],
+    tacticsUsed:['运筹帷幄','使用 1 次谋略指令',1,'scroll',25,85,150],
+    dodgesPlayed:['翩若惊鸿','响应打出 1 张闪',1,'sparkle',25,80,160],
+    kills:['斩将夺旗','累计击败 1 名敌人',1,'crown',25,110,180],
+    rounds:['持久鏖战','结算时累计达到 6 轮',6,'shuffle',25,85,160],
+    modes:['纵横四海','完成 2 种模式的对局',2,'globe',25,120,210]
+  };
+  const fixed=['arrive','matches','cardsPlayed','wins'],pool=Object.keys(daily).slice(4);
+  const tracks=[
+    ['matches','征途万里','累计完成对局','场',1,'swords',120,200],
+    ['wins','常胜之师','累计获胜','场',1,'trophy',180,330],
+    ['cardsPlayed','袖里乾坤','累计主动出牌','张',10,'cards',110,210],
+    ['totalDamage','长驱直入','累计造成伤害','点',10,'swords',120,230],
+    ['kills','百战封侯','累计击败敌人','名',2,'crown',170,300],
+    ['recastsUsed','百炼成钢','累计重铸手牌','次',3,'swap',110,220],
+    ['tacticsUsed','经略天下','累计使用谋略','次',3,'scroll',110,220],
+    ['dragons','龙鳞为证','亲手击败巨龙','次',1,'sparkle',360,800],
+    ['crane','鹤引三境','累计赢得三境关卡','场',1,'globe',160,300],
+    ['fullDays','日积月累','累计达到百点活跃','天',1,'calendar',220,430],
+    ['heroes','群贤毕至','使用不同主将完成对局','名',1,'generals',130,250],
+    ['dodgesPlayed','踏雪无痕','累计响应打出闪','张',5,'shuffle',110,210]
+  ];
+  const boxes=[[20,40,100,'fine','凡品'],[50,70,160,'rare','精良'],[80,110,240,'rare','精良'],[100,160,400,'epic','史诗']];
+  const statKeys=['cardsPlayed','recastsUsed','tacticsUsed','dodgesPlayed'];
+  let tab='day',timer=0,focusBack=null,toastTimer=0,open=false,owner=null,dayShown='',help=false;
+  const fmt=wssNum;
+  const clean=v=>Math.max(0,Math.trunc(Number(v)||0));
+  const icon=k=>'<svg class="wss-ico" aria-hidden="true"><use href="#ico-'+k+'"/></svg>';
+  const tri=(n,unit)=>unit*n*(n+1)/2;
+  function rotation(day){
+    const n=Math.floor(Date.parse(day+'T00:00:00Z')/86400000);
+    return [pool[n%pool.length],pool[(n+3+(Math.floor(n/8)%3))%pool.length]];
   }
-  if (bonusGold > 0) PROFILE.yuanbao = Math.max(0, Math.round(PROFILE.yuanbao + bonusGold));
-  if (bonusRep > 0) { PROFILE.reputation += bonusRep; PROFILE.reputationTotalEarned += bonusRep; }
-  saveProfile();
-  if (leveledUp > 0) {
-    playSfx('win');
-    showToast(`🎊 升级啦！升至 Lv.${PROFILE.level}【${getLevelTitle(PROFILE.level)}】！获赠 +${bonusGold.toLocaleString()} 元宝、+${bonusRep.toLocaleString()} 声望！`);
+  function state(){
+    const p=PROFILE,day=getTodayKey();
+    const q=p.journey67||(p.journey67={stages:{},fullDays:0,dragons:0,crane:0,surrenders:0});
+    if(!q.stages)q.stages={};
+    if(!q.day||q.day.date<day){
+      const first=!q.day;
+      q.day={date:day,slots:rotation(day),used:false,counts:{arrive:1,matches:first&&p.gachaDate===day?clean(p.matchesPlayedToday):0},heroes:[],modes:[],paid:{},boxes:{},full:false};
+    }
+    return q
   }
-  return { leveledUp, bonusGold, bonusRep };
-}
+  function dayRows(q){
+    const d=q.day;
+    return fixed.concat(d.slots).map(k=>{
+      const [name,text,target,ic,points,xp,gold]=daily[k];
+      const cur=k==='heroes'?d.heroes.length:k==='modes'?d.modes.length:clean(d.counts[k]);
+      return {id:'d-'+k,k,name,text,target,ic,points,xp,gold,cur,paid:!!d.paid[k],ready:cur>=target&&!d.paid[k]}
+    })
+  }
+  function dailyScore(rows){return Math.min(100,rows.reduce((s,r)=>s+(r.cur>=r.target?r.points:0),0))}
+  function accountFull(q){
+    if(!q.day.full&&dailyScore(dayRows(q))>=100){q.day.full=true;q.fullDays=clean(q.fullDays)+1}
+  }
+  function growthRows(q){
+    const stats=PROFILE.stats||{};
+    return tracks.map(([k,name,action,suffix,unit,ic,xp,gold])=>{
+      const cur=k==='heroes'?Object.keys(stats.heroesPlayed||{}).filter(id=>stats.heroesPlayed[id]>(q.forfeitHeroes?.[id]||0)).length:k==='matches'?Math.max(0,clean(stats.matches)-clean(q.surrenders)):clean(q[k]??stats[k]);
+      const got=clean(q.stages[k]),done=Math.floor((Math.sqrt(1+8*cur/unit)-1)/2);
+      const due=Math.max(0,done-got),stage=due?done:got+1,target=tri(stage,unit);
+      return {id:'g-'+k,k,name,text:action+' '+fmt(target)+' '+suffix,cur,target,ic,stage,done,due,ready:due>0,xp:xp*Math.max(1,due),gold:gold*Math.max(1,due),rep:15*Math.max(1,due)}
+    })
+  }
+  function model(){
+    const q=state(),d=q.day,rows=dayRows(q),score=dailyScore(rows),growth=growthRows(q);
+    const chests=boxes.map(([n,xp,gold,key,quality])=>({id:'b-'+n,n,xp,gold,key,quality,paid:!!d.boxes[n],ready:score>=n&&!d.boxes[n]}));
+    const tier=wssNatural(PROFILE.level)/5n,got=wssNatural(q.levelPaid);
+    const due=tier>got?tier-got:0n;
+    const rank={id:'rank',ready:due>0n,tier,goal:(tier+1n)*5n,due,rep:Math.min(Number.MAX_VALUE,Number(due||1n)*50),gold:Math.min(Number.MAX_VALUE,Number(due||1n)*500),xp:0};
+    const dailyReady=rows.concat(chests).filter(r=>r.ready).length,careerReady=growth.filter(r=>r.ready).length+Number(rank.ready);
+    return {q,d,rows,score,growth,chests,rank,dailyReady,careerReady,count:dailyReady+careerReady}
+  }
+  function record(k,delta){
+    if(!statKeys.includes(k)||delta<=0)return;
+    const q=state(),c=q.day.counts;
+    c[k]=clean(c[k])+delta;accountFull(q)
+  }
+  function settled(p,win,dmg,kills){
+    const q=state(),d=q.day,c=d.counts;
+    if(G.journeySurrender){
+      q.surrenders=clean(q.surrenders)+1;
+      if(p?.hero?.id!=null){const f=q.forfeitHeroes||(q.forfeitHeroes={});f[p.hero.id]=clean(f[p.hero.id])+1}
+      return
+    }
+    for(const [k,v] of Object.entries({matches:1,wins:Number(!!win),totalDamage:dmg,kills,rounds:G.round||1}))c[k]=clean(c[k])+clean(v);
+    if(p?.hero?.id!=null&&!d.heroes.includes(p.hero.id))d.heroes.push(p.hero.id);
+    if(!d.modes.includes(G.mode))d.modes.push(G.mode);
+    if(win&&G.extraOpts?.crane!=null)q.crane=clean(q.crane)+1;
+    accountFull(q);
+  }
+  function dragon(){const q=state();q.dragons=clean(q.dragons)+1}
+  function chestFor(quality){
+    const items=window.WSS_ITEMS;
+    const span=items.CATEGORIES.length*40,eras=items.TOTAL/span;
+    const start=Math.floor(Math.random()*eras),offset=Math.floor(Math.random()*40);
+    for(let i=0;i<eras;i++)for(let j=0;j<40;j++){
+      const it=items.get(((start+i)%eras)*span+((j+offset)%40)+1);
+      if(it&&it.q===quality&&it.cat==='chest')return it
+    }
+    throw Error('宝箱目录暂不可用')
+  }
+  function persist(){
+    localStorage.setItem('wanshisha_profile_v3',JSON.stringify(PROFILE));
+    window.__wssJourneySlot?.();
+    saveProfile()
+  }
+  function collect(id='all',quiet=false){
+    const m=model(),{q,d}=m;
+    if(open&&(dayShown!==d.date||owner!==PROFILE)){paint();return 0}
+    const pending=m.rows.concat(m.chests,m.growth).filter(r=>r.ready&&(id==='all'||r.id===id));
+    if(!pending.length&&!(m.rank.ready&&(id==='rank'||id==='all')))return 0;
+    const copy=JSON.stringify(PROFILE);
+    let xp=0,gold=0,rep=0,count=0,loot=[],lv;
+    try{
+      for(const r of pending){
+        if(r.id.startsWith('g-'))q.stages[r.k]=r.done;
+        else if(r.id.startsWith('d-'))d.paid[r.k]=true;
+        else{
+          const item=chestFor(r.key);
+          if(!window.WSS_ITEMS.grant(item.id,1,true))throw Error('行囊不可用');
+          loot.push(r.quality);d.boxes[r.n]=true
+        }
+        xp+=r.xp;gold+=r.gold;rep+=r.rep||0;count++;
+      }
+      lv=wssApplyExp(xp);
+      const rank=model().rank;
+      if(rank.ready&&(id==='rank'||id==='all')){
+        q.levelPaid=wssPack(rank.tier);gold+=rank.gold;rep+=rank.rep;count++;
+      }
+      PROFILE.yuanbao=Math.min(Number.MAX_VALUE,(PROFILE.yuanbao||0)+gold);
+      PROFILE.reputation=Math.min(Number.MAX_VALUE,(PROFILE.reputation||0)+rep);
+      PROFILE.reputationTotalEarned=Math.min(Number.MAX_VALUE,(PROFILE.reputationTotalEarned||0)+rep);
+      persist()
+    }catch(err){
+      PROFILE=JSON.parse(copy);owner=PROFILE;paint();notify('未能保存，奖励仍可领取。请检查本地存储。');return 0
+    }
+    refresh();paint();
+    if(!quiet){
+      playSfx(lv.leveledUp?'win':'click');
+      notify([lv.leveledUp?'升至 Lv.'+fmt(PROFILE.level)+' · '+getLevelTitle():'领取成功',xp?'经验 +'+fmt(xp):'', '元宝 +'+fmt(gold+lv.bonusGold),rep+lv.bonusRep?'声望 +'+fmt(rep+lv.bonusRep):'',loot.length?'宝箱 ×'+loot.length+' 已入行囊':''].filter(Boolean))
+    }
+    return count
+  }
+  function swap(k){
+    const q=state(),d=q.day,i=d.slots.indexOf(k),r=dayRows(q).find(x=>x.k===k);
+    if(dayShown!==d.date||owner!==PROFILE||d.used||i<0||!r||r.cur>=r.target){paint();return}
+    const before=d.slots[i],choices=pool.filter(x=>!d.slots.includes(x));
+    d.slots[i]=choices[Math.floor(Math.random()*choices.length)];d.used=true;
+    accountFull(q);saveProfile();refresh();paint();notify('已将「'+daily[before][0]+'」换为「'+daily[d.slots[i]][0]+'」')
+  }
+
+  function notify(msg){
+    if(!open){showToast(Array.isArray(msg)?msg.join('　'):msg);return}
+    const el=$('notice');clearTimeout(toastTimer);
+    el.replaceChildren();
+    if(Array.isArray(msg))msg.forEach((part,i)=>{const t=document.createElement(i?'span':'b');t.textContent=part;el.append(t)});
+    else el.textContent=msg;
+    el.hidden=false;toastTimer=setTimeout(()=>el.hidden=true,3400)
+  }
+  function badge(n){return n?'<em>'+n+'</em>':''}
+  function updateClock(){
+    if(!open)return;
+    if(dayShown<getTodayKey()||owner!==PROFILE){paint();refresh();return}
+    const now=new Date(),next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+    const s=Math.ceil((next-now)/1000);
+    $('clock').textContent=[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')+' 后刷新'
+  }
+  function rowsHtml(rows){
+    return rows.map(r=>{
+      const isDay=!!r.points,canSwap=isDay&&!state().day.used&&pool.includes(r.k)&&!r.ready&&!r.paid;
+      const goal=r.ready?'领取':r.paid?'已领取':isEnd()?'进行中':r.k==='fullDays'?'看每日':'前往';
+      const pct=wssPct(r.cur,r.target);
+      return '<article class="j-card '+(r.ready?'is-ready':r.paid?'is-paid':'')+'">'+
+        '<div class="j-icon">'+icon(r.ic)+'</div><div class="j-info"><div class="j-name">'+r.name+
+        '<small>'+(isDay?'+'+r.points+' 活跃':r.due>1?'可领 '+r.due+' 阶':'第 '+fmt(r.stage)+' 阶')+'</small>'+
+        (canSwap?'<button class="j-swap" data-swap="'+r.k+'" aria-label="换掉'+r.name+'" title="换一项，每日一次">'+icon('swap')+'</button>':'')+
+        '</div><p>'+r.text+'</p><div class="j-progress"><span><i style="width:'+pct+'%"></i></span><b>'+fmt(isDay?Math.min(r.cur,r.target):r.cur)+' / '+fmt(r.target)+'</b></div></div>'+
+        '<button class="j-do" '+(r.ready?'data-get="'+r.id+'"':r.paid||isEnd()?'disabled':'data-go="'+r.k+'"')+'>'+goal+'</button>'+
+        '<div class="j-pay"><span>经验 +'+fmt(r.xp)+'</span><span>元宝 +'+fmt(r.gold)+'</span>'+(r.rep?'<span>声望 +'+fmt(r.rep)+'</span>':'')+'</div></article>'
+    }).join('')
+  }
+  function isEnd(){return !document.getElementById('gameover-modal').classList.contains('hidden')}
+  function paint(){
+    if(!open)return;
+    const m=model(),{q,d,rank}=m;dayShown=d.date;owner=PROFILE;
+    const need=getNextLevelExp(),level=fmt(PROFILE.level),title=getLevelTitle();
+    const percent=wssPct(PROFILE.exp,need);
+    $('lv').textContent=level;$('lv').style.fontSize=level.length>10?'12px':level.length>5?'18px':'';
+    $('rank').textContent=title;
+    $('xp').textContent=fmt(PROFILE.exp)+' / '+fmt(need)+' 经验';
+    $('bar').style.width=percent+'%';
+    $('remain').textContent='距下一级还需 '+fmt(wssNatural(need)-wssNatural(PROFILE.exp))+' 经验';
+    $('levelgift').innerHTML='<div>'+icon('gift')+'</div><section><strong>'+(rank.ready?'晋阶礼 × '+fmt(rank.due):'Lv.'+fmt(rank.goal)+' 晋阶礼')+'</strong><small>元宝 +'+fmt(rank.gold)+'　声望 +'+fmt(rank.rep)+'</small></section>'+(rank.ready?'<button class="j-gold" data-get="rank">领取</button>':'');
+    $('day').innerHTML='每日任务'+badge(m.dailyReady);$('career').innerHTML='成长任务'+badge(m.careerReady);
+    for(const key of ['day','career'])$(key).setAttribute('aria-pressed',String(tab===key));
+    $('clock').hidden=tab!=='day';$('infinite').hidden=tab==='day';
+    const top=$('track');
+    if(tab==='day'){
+      // 宝箱等距排版，活跃进度按相邻两档线性插值。
+      const s=m.score,progress=s>=100?100:s>=80?62.5+(s-80)*1.25:s>=20?12.5+(s-20)*25/30:s*.625;
+      top.innerHTML='<div class="j-score"><b>'+m.score+'</b><span>今日活跃</span></div><div class="j-road"><div class="j-spine"><i style="width:'+progress+'%"></i></div>'+
+       m.chests.map(r=>'<button class="j-box '+(r.ready?'is-ready':r.paid?'is-paid':'')+'" data-'+(r.ready?'get':'peek')+'="'+r.id+'" aria-label="'+r.n+'活跃，'+r.quality+'宝箱'+(r.ready?'可领取':r.paid?'已领取':'未解锁')+'"><img src="portraits/ico_chest.webp" alt=""><span>'+r.n+' · '+(r.paid?'已领':r.ready?'领取':r.quality)+'</span></button>').join('')+'</div>';
+      $('list').innerHTML=rowsHtml(m.rows);
+      $('hint').textContent='已完成 '+m.rows.filter(r=>r.cur>=r.target).length+' / 6　·　'+(d.used?'今日已换令':'轮换任务可换 1 次')
+    }else{
+      top.innerHTML='<div class="j-summary">'+[['累计征战',Math.max(0,clean(PROFILE.stats.matches)-clean(q.surrenders))],['胜场',PROFILE.stats.wins],['百点活跃天数',q.fullDays],['已领阶数',Object.values(q.stages).reduce((s,v)=>s+clean(v),0)]].map(([a,n])=>'<div><b>'+fmt(n)+'</b><span>'+a+'</span></div>').join('')+'</div>';
+      $('list').innerHTML=rowsHtml(m.growth);
+      $('hint').textContent='终身累计　·　可一次领取已达成的各阶奖励'
+    }
+    $('all').disabled=!m.count;$('all').textContent=m.count?'一键领取（'+m.count+'）':'暂无可领取';
+    $('guide').hidden=!help;
+    $('shell').classList.toggle('career-open',tab==='career');updateClock()
+  }
+  function refresh(){
+    const btn=$('open');if(!btn||(!open&&G&&!G.over&&document.body.classList.contains('in-battle-mode')))return;
+    const m=model();$('dot').textContent=String(m.count);$('dot').hidden=!m.count;
+    $('brief').textContent='活跃 '+m.score+' / 100';
+    btn.title='每日任务与成长任务，'+m.count+' 项可领';
+    if(isEnd()&&$('result'))$('result').textContent='征程录　·　今日活跃 '+m.score+' / 100　·　'+(m.count?m.count+' 项可领':'查看任务')+'　›';
+    if(open&&(owner!==PROFILE||dayShown!==m.d.date))paint()
+  }
+  function show(page='day'){
+    if(open)return;
+    open=true;tab=page;help=false;$('help').setAttribute('aria-expanded','false');focusBack=document.activeElement;
+    $('modal').classList.remove('hidden');$('notice').hidden=true;
+    paint();$('scroll').scrollTop=0;
+    timer=setInterval(updateClock,1000);$('close').focus({preventScroll:true});
+  }
+  function hide(){
+    if(!open)return;
+    clearInterval(timer);clearTimeout(toastTimer);open=false;$('modal').classList.add('hidden');
+    if(focusBack?.isConnected)focusBack.focus({preventScroll:true})
+  }
+  function bind(){
+    $('open').onclick=()=>show();$('result').onclick=()=>show();$('close').onclick=hide;
+    $('modal').addEventListener('click',e=>{
+      if(e.target===$('modal')){hide();return}
+      const b=e.target.closest('button');if(!b||b.disabled)return;
+      const {get,peek,swap:change,go}=b.dataset;
+      if(get)collect(get);
+      else if(peek){
+        const r=model().chests.find(x=>x.id===peek);if(!r)return;
+        notify((r.paid?'已领取　':'活跃达到 '+r.n+'　')+r.quality+'宝箱 ×1　经验 +'+r.xp+'　元宝 +'+r.gold)
+      }else if(change)swap(change);
+      else if(go){
+        if(isEnd())return;
+        if(go==='fullDays'){$('day').click();return}
+        hide();switchTab('play');
+        if(go==='crane')document.getElementById('open-crane').click();
+        else window.openWssBattleDrawer?.()
+      }
+    });
+    $('help').onclick=()=>{help=!help;$('guide').hidden=!help;$('scroll').scrollTop=0;$('help').setAttribute('aria-expanded',String(help))};
+    for(const k of ['day','career'])$(k).onclick=()=>{tab=k;help=false;$('help').setAttribute('aria-expanded','false');paint();$('scroll').scrollTop=0};
+    document.addEventListener('keydown',e=>{
+      if(!open)return;
+      if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();hide()}
+      if(e.key==='Tab'){
+        const a=[...$('modal').querySelectorAll('button:not(:disabled)')].filter(x=>x.offsetWidth);
+        if(!a.includes(document.activeElement)||document.activeElement===(e.shiftKey?a[0]:a.at(-1))){
+          e.preventDefault();(e.shiftKey?a.at(-1):a[0]).focus()
+        }
+      }
+    },true);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();if(open)paint()}});
+    refresh()
+  }
+  window.addEventListener('DOMContentLoaded',bind);
+  return {state,model,record,settled,dragon,refresh,show,collect}
+})();
 
 function addReputation(delta) {
   const d = Math.round(delta || 0);
@@ -8746,6 +9279,7 @@ function addReputation(delta) {
 }
 
 function recordPlayerStat(key, delta = 1, isMax = false) {
+  WssJourney.record(key,delta);
   if (!PROFILE.stats) PROFILE.stats = _defaultStats();
   if (isMax) {
     PROFILE.stats[key] = Math.max(PROFILE.stats[key] || 0, delta);
@@ -8785,6 +9319,7 @@ function addYuanbao(delta, silent = false) {
 }
 
 function updateTopHud() {
+  WssJourney.refresh();
   const ybEl = document.getElementById('yuanbao-display');
   if (ybEl) ybEl.textContent = PROFILE.yuanbao.toLocaleString();
   const lvEl = document.getElementById('header-level-text');
@@ -8795,7 +9330,7 @@ function updateTopHud() {
   if (ttEl) ttEl.textContent = getLevelTitle(PROFILE.level || 1);
   if (ebEl) {
     const need = getNextLevelExp(PROFILE.level || 1);
-    ebEl.style.width = `${Math.min(100, Math.round(((PROFILE.exp || 0) / Math.max(1, need)) * 100))}%`;
+    ebEl.style.width = `${wssPct(PROFILE.exp,need)}%`;
   }
   if (rpEl) rpEl.textContent = (PROFILE.reputation || 0).toLocaleString();
 
@@ -13290,6 +13825,7 @@ async function handleDying(target, killer) {
         addLog(`🏆 【屠龙勇士】${getHeroDisplayName(killer)} 终结了太古巨龙【${target.hero.n}】！立即摸4牌、回2血2甲，并获永久【屠龙之力】（体力上限+1、摸牌+1、出杀+1、杀伤+1），回合顺位恢复正常！`, 'text-amber-300 font-extrabold');
         showSkillCutIn(killer, '🐉 屠龙勇士 · 龙魂加冕', `斩杀【${target.hero.n}】！摸4牌回2血2甲 + 永久全维强化！`, 'gold', '🏆 DRAGON SLAYER');
         if (killer.isHuman && typeof PROFILE !== 'undefined' && PROFILE) {
+          WssJourney.dragon();
           PROFILE.yuanbao = Math.round((PROFILE.yuanbao || 0) + 300);
           if (typeof addReputation === 'function') addReputation(80);
           if (window.WSS_ITEMS) {
@@ -13351,6 +13887,7 @@ function checkWinCondition() {
 }
 
 function finishMatch(humanWon, title) {
+  if(!G||G.over)return;
   G.over = true;
   renderCraneChoice(humanWon);
   document.body.classList.remove('wss-dying-active');
@@ -13367,6 +13904,7 @@ function finishMatch(humanWon, title) {
   const [winAmt, loseAmt] = rewardTable[G.mode] || [200, 80];
   const reward = G.mode === 'endless' ? (80 + G.streak * 120) : (humanWon ? winAmt : loseAmt);
   checkDailyReset();
+  WssJourney.state();
   PROFILE.matchesPlayedToday++;
   const humanP = G.players[0];
   const hDmg = humanP ? (humanP.dmgDealt || 0) : 0;
@@ -13396,11 +13934,12 @@ function finishMatch(humanWon, title) {
   if (G.mode === 'endless') PROFILE.stats.endlessBest = Math.max(PROFILE.stats.endlessBest || 0, G.streak || 0);
   if (humanP && humanP.hero) PROFILE.stats.heroesPlayed[humanP.hero.id] = (PROFILE.stats.heroesPlayed[humanP.hero.id] || 0) + 1;
 
+  WssJourney.settled(humanP,!!humanWon,hDmg,hKills);
   addYuanbao(reward, true);
   addReputation(repGain);
   const expRes = grantExp(expGain, '对局结算');
   const nextNeed = getNextLevelExp(PROFILE.level);
-  const expPct = Math.min(100, Math.round(((PROFILE.exp || 0) / Math.max(1, nextNeed)) * 100));
+  const expPct = wssPct(PROFILE.exp,nextNeed);
 
   document.getElementById('gameover-icon').textContent = humanWon ? '🏆' : '💀';
   document.getElementById('gameover-title').textContent = humanWon ? '胜利！' : '惜败';
@@ -13442,6 +13981,7 @@ function finishMatch(humanWon, title) {
     });
   }
   document.getElementById('gameover-modal').classList.remove('hidden');
+  WssJourney.refresh();
   WssMotion.result(humanWon);
 }
 
@@ -16308,15 +16848,15 @@ window.addEventListener('DOMContentLoaded', () => {
     showToast(`⭐ 已发放 +${v.toLocaleString()} EXP（当前 Lv.${PROFILE.level}）`);
   });
   document.getElementById('btn-adm-exp-set').addEventListener('click', () => {
-    const v = Math.max(0, _admNum('adm-exp-val')); PROFILE.exp = v; saveProfile();
+    const v = Math.max(0, _admNum('adm-exp-val')); PROFILE.exp = 0; wssApplyExp(v); saveProfile();
     showToast(`⭐ 当前经验已设为 ${v.toLocaleString()}`);
   });
   document.getElementById('btn-adm-lv-add').addEventListener('click', () => {
-    const v = _admNum('adm-lv-val'); PROFILE.level = Math.max(1, Math.min(999, (PROFILE.level || 1) + v)); saveProfile();
+    const v=wssNatural(document.getElementById('adm-lv-val').value); PROFILE.level=wssPack(wssNatural(PROFILE.level)+v); saveProfile();
     showToast(`🎖️ 玩家等级调整至 Lv.${PROFILE.level}（${getLevelTitle(PROFILE.level)}）`);
   });
   document.getElementById('btn-adm-lv-set').addEventListener('click', () => {
-    const v = Math.max(1, Math.min(999, _admNum('adm-lv-val'))); PROFILE.level = v; PROFILE.exp = 0; saveProfile();
+    const v=wssNatural(document.getElementById('adm-lv-val').value)||1n; PROFILE.level=wssPack(v); PROFILE.exp = 0; saveProfile();
     showToast(`🎖️ 玩家等级已设为 Lv.${PROFILE.level}（${getLevelTitle(PROFILE.level)}）`);
   });
   document.getElementById('btn-adm-rep-add').addEventListener('click', () => {
@@ -16945,6 +17485,7 @@ window.addEventListener('DOMContentLoaded', () => {
       hideResponseBanner();
       const respModal = document.getElementById('response-modal');
       if (respModal) respModal.classList.add('hidden');
+      G.journeySurrender=true;
       finishMatch(false, `${name} 主动投降认输`);
     });
   }
@@ -18368,6 +18909,18 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     return false;
   }
 
+  window.__wssJourneySlot=()=>{if(currentUser)saveUserLocalSlot(currentUser,captureActiveBundle())};
+  function initialAccountBundle67(username){
+    const existing=loadUserLocalSlot(username);
+    if(existing?.profile)return existing;
+    const b=captureActiveBundle();
+    // 仅在已有其他账号且新注册时使用独立的新手档。首次注册保留设备原档。
+    if(acctMode!=='login'&&Object.keys(loadAccounts()).some(n=>n!==username)){
+      b.profile=freshProfile67();b.matches=[];b.plays=[];
+    }
+    return b;
+  }
+
   window.__wssScheduleAccountSync = function() {
     if (!currentUser) return;
     clearTimeout(_syncDebounceTimer);
@@ -18578,7 +19131,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       let cloudSyncedMsg = '';
       if (cfg.ready) {
         showAcctStatus('☁️ 正在连接云端数据库校验 ID 与密令…');
-        const bundleToPush = loadUserLocalSlot(u) || captureActiveBundle();
+        const bundleToPush = initialAccountBundle67(u);
         const rpcRes = await callCloudRpc(acctMode === 'login' ? 'login' : 'register', u, cloudHash, bundleToPush);
         if (rpcRes && rpcRes.ok) {
           accts[u] = { hash: legacyDigest, cloudHash, updatedAt: Date.now() };
@@ -18587,6 +19140,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
             applyBundleToGame(rpcRes.payload);
             saveUserLocalSlot(u, rpcRes.payload);
           } else {
+            applyBundleToGame(bundleToPush);
             saveUserLocalSlot(u, bundleToPush);
           }
           lastSyncTs = Date.now();
@@ -18608,6 +19162,8 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
             accts[u] = { hash: legacyDigest, cloudHash, updatedAt: Date.now() };
             saveAccounts(accts);
           }
+          applyBundleToGame(bundleToPush);
+          saveUserLocalSlot(u,bundleToPush);
           cloudSyncedMsg = ' · 💾 离线本地模式';
         }
       } else {
@@ -18623,7 +19179,9 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
         } else {
           accts[u] = { hash: legacyDigest, cloudHash, updatedAt: Date.now() };
           saveAccounts(accts);
-          saveUserLocalSlot(u, captureActiveBundle());
+          const first=initialAccountBundle67(u);
+          applyBundleToGame(first);
+          saveUserLocalSlot(u,first);
         }
       }
 
@@ -19946,7 +20504,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 
   // 4. Global One-Click Claim All (Achievements + Matured CDs + Eligible Free Heroes)
   function countGlobalClaimables() {
-    let total = 0;
+    let total = WssJourney.model().count;
     if (typeof ACHIEVEMENTS_CATALOG !== 'undefined' && typeof isAchievementDone === 'function') {
       for (const a of ACHIEVEMENTS_CATALOG) {
         if (!isAchievementClaimed(a.id) && isAchievementDone(a)) total++;
@@ -19968,6 +20526,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   }
 
   function refreshGlobalClaimDot() {
+    WssJourney.refresh();
     const dot = document.getElementById('global-claim-dot');
     if (!dot) return;
     const n = countGlobalClaimables();
@@ -19996,11 +20555,13 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     }
     const cdRes = window.claimAllMaturedFixedDeposits(true);
     const heroCnt = window.claimAllEligibleFreeHeroes(true);
-    if (achCnt === 0 && cdRes.cnt === 0 && heroCnt === 0) {
+    const questCnt=WssJourney.collect('all',true);
+    if (achCnt === 0 && cdRes.cnt === 0 && heroCnt === 0 && !questCnt) {
       showToast('当前暂无可一键领取的成就、到期存单或免费名将');
     } else {
       playSfx('win');
       const parts = [];
+      if(questCnt)parts.push('征程奖励×'+questCnt);
       if (achCnt > 0) parts.push(`成就×${achCnt} (+${achGold.toLocaleString()}元宝/+${achExp.toLocaleString()}EXP/+${achRep.toLocaleString()}声望)`);
       if (cdRes.cnt > 0) parts.push(`到期存单×${cdRes.cnt} (+${cdRes.totalPayout.toLocaleString()}元宝)`);
       if (heroCnt > 0) parts.push(`免费名将×${heroCnt}`);
@@ -23857,6 +24418,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       _saveDiskTimer = null;
       try { if (typeof PROFILE !== 'undefined') localStorage.setItem('wanshisha_profile_v3', JSON.stringify(PROFILE)); } catch (_) {}
       if (typeof window.__wssScheduleAccountSync === 'function') window.__wssScheduleAccountSync();
+      if(!G || G.over)window.__wssJourneySlot?.();
       if (typeof window.scheduleGlobalClaimDotRefresh === 'function') window.scheduleGlobalClaimDotRefresh();
     };
     window.saveProfile = function() {
@@ -23876,7 +24438,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   }
 
   // Pause heavy background ambient canvas & season particles when any large modal is open
-  const MODAL_IDS = ['wss-battle-drawer','wss-bg-gallery-modal','wss-bag-modal','wss-calendar-modal','wss-studio-modal','wss-showcase-picker-modal','settings-modal','account-modal','admin-modal'];
+  const MODAL_IDS = ['journey-modal','wss-battle-drawer','wss-bg-gallery-modal','wss-bag-modal','wss-calendar-modal','wss-studio-modal','wss-showcase-picker-modal','settings-modal','account-modal','admin-modal'];
   function syncModalPerfClass() {
     const anyOpen = MODAL_IDS.some(id => {
       const el = document.getElementById(id);
