@@ -4660,13 +4660,13 @@ button, [role="button"], .wss-card, .card-item, .nav-btn, .portrait-frame {
   position: absolute;
   inset: 0;
   background-image:
-    repeating-linear-gradient(90deg, rgba(56, 189, 248, 0.42) 0 3px, transparent 3px 68px),
-    repeating-linear-gradient(90deg, transparent 0 32px, rgba(244, 114, 182, 0.35) 32px 35px, transparent 35px 68px);
-  animation: wssRunwayScroll 1.15s linear infinite;
+    repeating-linear-gradient(90deg, rgba(56, 189, 248, 0.22) 0 3px, transparent 3px 84px),
+    repeating-linear-gradient(90deg, transparent 0 40px, rgba(244, 114, 182, 0.18) 40px 43px, transparent 43px 84px);
+  animation: wssRunwayScroll 3.2s linear infinite;
 }
 @keyframes wssRunwayScroll {
   from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-68px, 0, 0); }
+  to { transform: translate3d(-84px, 0, 0); }
 }
 /* Far Parallax Neon Skyline (GPU translate3d only — zero CPU repaint!) */
 .wss-chase-skyline {
@@ -21144,7 +21144,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     }
 
     const isMobile = W < 680;
-    const sceneDur = isMobile ? 7.2 : 8.4;
+    const sceneDur = isMobile ? 11.0 : 13.5;
     const sceneIdx = Math.floor(t / sceneDur);
     const scene = SCENES[sceneIdx % SCENES.length];
     const p = (t % sceneDur) / sceneDur;
@@ -21187,11 +21187,11 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const jX = baseDir === 1 ? jProg * W : (1 - jProg) * W;
     const cX = baseDir === 1 ? cProg * W : (1 - cProg) * W;
 
-    // SMOOTH READABLE ATHLETIC SPRINT CADENCE (1.38 / 1.28 Hz — clear, powerful, zero franticness!)
+    // CINEMATIC POWERFUL CHASE CADENCE (0.92 / 0.86 Hz — weighty, readable, zero eye-strain!)
     const jSkid = (scene.id === 'skid_reverse' && p > 0.48 && p < 0.62) ? Math.sin(((p - 0.48) / 0.14) * Math.PI) : 0;
     const cSkid = (scene.id === 'skid_reverse' && p > 0.52 && p < 0.68) ? Math.sin(((p - 0.52) / 0.16) * Math.PI) : 0;
-    jPhase += dt * (1.38 + jBoost * 0.32) * (1 - jSkid * 0.85);
-    cPhase += dt * (1.28 + angryMix * 0.16) * (1 - cSkid * 0.85);
+    jPhase += dt * (0.92 + jBoost * 0.18) * (1 - jSkid * 0.85);
+    cPhase += dt * (0.86 + angryMix * 0.10) * (1 - cSkid * 0.85);
 
     // Scene-driven interactive actions (Slide, Hurdle Vault, Flip-Vault, Aim, Taunt, Angry)
     let jAir = 0, jFlip = 0, jSlide = 0, cAir = 0, cAim = 0;
@@ -21230,7 +21230,8 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       if (p > 0.44 && p < 0.68) {
         const u = (p - 0.44) / 0.24;
         jAir = 4 * u * (1 - u);
-        jFlip = u * Math.PI * 2; // sleek full 360 acrobatic flip over Caitlyn's trap!
+        // Graceful heroic vault arc tilt instead of dizzying 360 spin
+        jFlip = Math.sin(u * Math.PI) * 0.24;
       }
     }
 
