@@ -20649,8 +20649,8 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 </script>
 
 <script>
-// ==================== V34: MOBILE-SAFE + MOCAP-REALISTIC 60FPS SPINE2D CAITLYN VS JINX ENGINE ====================
-(function initV34RealisticChase() {
+// ==================== V39: STUDIO-GRADE 120-FRAME SPRINT KINEMATICS & 5-SCENE INTERACTIVE CHASE ENGINE ====================
+(function initV39ArcaneChaseEngine() {
   const stage = document.getElementById('wss-chase-25d');
   const canvas = document.getElementById('wss-chase-vfx-canvas');
   const splash = document.getElementById('title-splash-screen');
@@ -20662,8 +20662,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   let W = 0, H = 0, lastDpr = 0;
   function ensureCanvasSize() {
     const cw = Math.max(280, Math.round(canvas.clientWidth || stage.clientWidth || window.innerWidth));
-    const ch = Math.max(170, Math.round(canvas.clientHeight || stage.clientHeight || 310));
-    // Cap DPR at 1.5 for locked 60fps with razor-sharp rendering (cuts pixel fill cost by ~44%)
+    const ch = Math.max(220, Math.round(canvas.clientHeight || stage.clientHeight || 340));
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     if (cw !== W || ch !== H || dpr !== lastDpr) {
       W = cw; H = ch; lastDpr = dpr;
@@ -20676,7 +20675,6 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   window.addEventListener('resize', ensureCanvasSize);
   window.addEventListener('orientationchange', () => setTimeout(ensureCanvasSize, 120));
 
-  // Universal rounded-rect helper (100% compatible with older iOS Safari / Android / WeChat WebView — never uses ctx.roundRect!)
   function traceRoundRect(x, y, w, h, r) {
     const rr = Math.min(r, w * 0.5, h * 0.5);
     ctx.beginPath();
@@ -20692,7 +20690,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     ctx.closePath();
   }
 
-  // Load 6-slot Spine2D Atlases (0:RunTorso, 1:BackThigh, 2:BackShin, 3:FrontThigh, 4:FrontShin, 5:Taunt/AngryTorso)
+  // Load Cleaned 6-Slot Spine2D Atlases
   const jinxAtlas = new Image();
   jinxAtlas.src = 'portraits/rig_jinx_atlas.webp';
   const caitAtlas = new Image();
@@ -20718,21 +20716,6 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   }
   [JINX_RIG.back, JINX_RIG.front, CAIT_RIG.back, CAIT_RIG.front].forEach(precomputeBone);
 
-  // ---- V38: DISTINCT 8-KEYFRAME BIOMECHANICAL GAITS FOR JINX & CAITLYN ----
-  // 8 phases: [0:Strike, 1:Load, 2:MidStance, 3:PushOff, 4:ToeOff, 5:HighRecovery, 6:ForwardWhip, 7:PreStrike]
-  // Jinx: playful, bouncy, high-knee chaotic Zaun skip-sprint!
-  const JINX_GAIT = {
-    thigh: [ 0.74,  0.32, -0.22, -0.78, -0.84, -0.18,  0.62,  0.86],
-    knee:  [ 0.28,  0.54,  0.42,  0.16,  0.96,  2.14,  1.45,  0.42],
-    hipY:  [-2,     7,     2,    -8,    -16,   -11,   -4,     2  ]
-  };
-  // Caitlyn: disciplined, athletic, low-bob Piltover Sheriff tactical pursuit (keeps rifle steady!)
-  const CAIT_GAIT = {
-    thigh: [ 0.64,  0.26, -0.18, -0.68, -0.74, -0.14,  0.52,  0.72],
-    knee:  [ 0.24,  0.44,  0.34,  0.14,  0.78,  1.86,  1.22,  0.36],
-    hipY:  [-1,     4,     1,    -5,    -9,    -6,    -2,     1  ]
-  };
-
   function catmullRomPeriodic(arr, u) {
     const n = arr.length;
     const x = (((u % 1) + 1) % 1) * n;
@@ -20746,604 +20729,651 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     return 0.5 * ((2 * p1) + (-p0 + p2) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f2 + (-p0 + 3 * p1 - 3 * p2 + p3) * f3);
   }
 
-  // Forward kinematics solver: returns exact rotated knee & boot-sole coordinates for ground-locking!
-  function solveLegPose(bone, gait, uPhase, inAir, tuck, strideMul) {
-    const u = ((uPhase % 1) + 1) % 1;
-    let tgtThigh = catmullRomPeriodic(gait.thigh, u) * strideMul;
-    let kneeBend = Math.max(0.10, catmullRomPeriodic(gait.knee, u));
-    if (inAir > 0.01) {
-      // Acrobatic mid-air vault pose: front knee tucked high, back leg kicked gracefully behind!
-      const airT = tuck ? 1.02 : -0.76;
-      const airK = tuck ? 1.98 : 0.88;
-      const airEase = inAir * inAir * (3 - 2 * inAir);
-      tgtThigh = tgtThigh + (airT - tgtThigh) * airEase;
-      kneeBend = kneeBend + (airK - kneeBend) * airEase;
+  // ---- PRE-BAKED 120-FRAME TRUE FULL-SPEED ANIME SPRINT TABLES (REAL AIRBORNE FLIGHT PHASE, ZERO RACE-WALKING!) ----
+  // Every stride has: explosive push-off -> 38% true airborne flight -> aggressive high-knee drive -> sharp foot impact!
+  const TABLE_N = 120;
+  function bakeSprintTable(thighKeys, kneeKeys, flightKeys, pitchKeys) {
+    const out = new Array(TABLE_N);
+    for (let i = 0; i < TABLE_N; i++) {
+      const u = i / TABLE_N;
+      out[i] = {
+        thigh:  catmullRomPeriodic(thighKeys, u),
+        knee:   Math.max(0.08, catmullRomPeriodic(kneeKeys, u)),
+        flight: catmullRomPeriodic(flightKeys, (u * 2) % 1), // 2 flight peaks per full left+right cycle!
+        pitch:  catmullRomPeriodic(pitchKeys, (u * 2) % 1)
+      };
     }
+    return out;
+  }
+
+  // Jinx: Wild, high-flight, wide-extension full sprint (leaning forward into the wind!)
+  const JINX_SPRINT_120 = bakeSprintTable(
+    [ 0.94,  0.42, -0.28, -0.96, -1.04, -0.22,  0.76,  1.06], // aggressive high-knee + full rear kick!
+    [ 0.22,  0.62,  0.48,  0.12,  1.25,  2.26,  1.58,  0.34], // crisp folded heel recovery!
+    [  7,   -6,   -24,   -26,   -10,    6,     9,    -2   ], // TRUE 26px airborne flight phase!
+    [ 0.24,  0.29,  0.22,  0.18,  0.21,  0.27,  0.26,  0.22] // aggressive 14deg forward sprint drive!
+  );
+
+  // Caitlyn: Powerful, athletic, long-legged Piltover Sheriff full sprint (fast, driven, purposeful!)
+  const CAIT_SPRINT_120 = bakeSprintTable(
+    [ 0.86,  0.36, -0.24, -0.88, -0.94, -0.18,  0.68,  0.94],
+    [ 0.18,  0.54,  0.42,  0.10,  1.08,  2.08,  1.38,  0.28],
+    [  5,   -5,   -18,   -19,    -7,    4,     6,    -1   ], // athletic 19px flight phase!
+    [ 0.18,  0.22,  0.17,  0.14,  0.16,  0.20,  0.19,  0.17] // steady forward pursuit lean!
+  );
+
+  function sampleTable(tbl, u) {
+    const pos = (((u % 1) + 1) % 1) * TABLE_N;
+    const i0 = Math.floor(pos) % TABLE_N;
+    const i1 = (i0 + 1) % TABLE_N;
+    const f = pos - Math.floor(pos);
+    const a = tbl[i0], b = tbl[i1];
+    return {
+      thigh:  a.thigh  + (b.thigh  - a.thigh)  * f,
+      knee:   a.knee   + (b.knee   - a.knee)   * f,
+      flight: a.flight + (b.flight - a.flight) * f,
+      pitch:  a.pitch  + (b.pitch  - a.pitch)  * f
+    };
+  }
+
+  // Solve leg pose across Sprint, Vault/Flip, Low Slide-Dodge, and Skid-Brake!
+  function solveActionLeg(bone, tbl, uPhase, isFront, act) {
+    const s = sampleTable(tbl, uPhase);
+    let tgtThigh = s.thigh * (act.strideMul || 1);
+    let kneeBend = s.knee;
+
+    // 1. Mid-air Hurdle / Vault / Flip pose
+    if (act.air > 0.01) {
+      const k = act.air * act.air * (3 - 2 * act.air);
+      const airT = isFront ? 1.12 : -0.92;
+      const airK = isFront ? 1.92 : 0.78;
+      tgtThigh += (airT - tgtThigh) * k;
+      kneeBend += (airK - kneeBend) * k;
+    }
+    // 2. Low Baseball Slide-Dodge pose (front leg shoots forward, back knee tucks under!)
+    if (act.slide > 0.01) {
+      const k = act.slide * act.slide * (3 - 2 * act.slide);
+      const slT = isFront ? 1.24 : 0.48;
+      const slK = isFront ? 0.18 : 2.15;
+      tgtThigh += (slT - tgtThigh) * k;
+      kneeBend += (slK - kneeBend) * k;
+    }
+    // 3. Screeching Skid-Brake pose (both legs brace forward against momentum!)
+    if (act.skid > 0.01) {
+      const k = act.skid * act.skid * (3 - 2 * act.skid);
+      const skT = isFront ? 0.88 : 0.42;
+      const skK = isFront ? 0.32 : 0.72;
+      tgtThigh += (skT - tgtThigh) * k;
+      kneeBend += (skK - kneeBend) * k;
+    }
+
     const tgtShin = tgtThigh - kneeBend;
     const liveKneeX = bone.hipX + Math.sin(tgtThigh) * bone.thighLen;
     const liveKneeY = bone.hipY + Math.cos(tgtThigh) * bone.thighLen;
     const liveFootX = liveKneeX + Math.sin(tgtShin) * bone.shinLen;
     const liveFootY = liveKneeY + Math.cos(tgtShin) * bone.shinLen;
+    const u = ((uPhase % 1) + 1) % 1;
     return {
       dThigh: -(tgtThigh - bone.restThighAng),
-      dShin: -(tgtShin - bone.restShinAng),
+      dShin:  -(tgtShin  - bone.restShinAng),
       liveKneeX, liveKneeY, liveFootX, liveFootY,
-      strike: inAir < 0.05 && (u < 0.05 || (u > 0.44 && u < 0.50))
+      flight: s.flight, pitch: s.pitch,
+      strike: act.air < 0.05 && act.slide < 0.1 && (u < 0.05)
     };
   }
 
   function drawSolvedLeg(atlas, rig, slotThigh, slotShin, bone, pose, dimBack) {
     if (!atlas.complete || !atlas.naturalWidth) return;
     ctx.save();
-    if (dimBack) ctx.globalAlpha = 0.90;
-
-    // 1. Thigh around Hip
+    if (dimBack) ctx.globalAlpha = 0.88;
     ctx.save();
     ctx.translate(bone.hipX, bone.hipY);
     ctx.rotate(pose.dThigh);
     ctx.drawImage(atlas, slotThigh * rig.sw, 0, rig.sw, rig.sh, -bone.hipX, -bone.hipY, rig.sw, rig.sh);
     ctx.restore();
 
-    // 2. Shin + Boot around exact rotated Knee
     ctx.save();
     ctx.translate(pose.liveKneeX, pose.liveKneeY);
     ctx.rotate(pose.dShin);
     ctx.drawImage(atlas, slotShin * rig.sw, 0, rig.sw, rig.sh, -bone.kneeX, -bone.kneeY, rig.sw, rig.sh);
     ctx.restore();
-
     ctx.restore();
   }
 
-  // ---- V35 Enhanced VFX Pools (Afterimages, Zap Bolts, Bouncing Shells, Volumetric Beams, Shockwaves) ----
-  const particles = [], tracers = [], shells = [], popTexts = [], steamPuffs = [], rings = [];
-  const afterimages = [], zapBolts = [], impactScorches = [];
+  // ---- ULTRA-FINE 4PX LIVE2D STRIP-WAVE DEFORMATION (REAL CLEANED BRAIDS & COAT STREAMING IN HIGH-SPEED WIND!) ----
+  function drawFluidSpriteSlot(atlas, slotIdx, sw, sh, attachX, uPhase, airVel, slideAmt, windAmp, yOff) {
+    const sx0 = slotIdx * sw;
+    const rigidW = sw - attachX;
+    ctx.drawImage(atlas, sx0 + attachX, 0, rigidW, sh, attachX, yOff, rigidW, sh);
 
-  function spawnSpark(x, y, vx, vy, color, size, life, grav = 0.08) {
-    if (particles.length > 260) return;
-    particles.push({ x, y, vx, vy, color, size, life, maxLife: life, grav });
-  }
-  function spawnDust(x, y, dir, color) {
-    for (let i = 0; i < 5; i++) {
-      spawnSpark(x + (Math.random() - 0.5) * 12, y, -dir * (1.3 + Math.random() * 2.6), -0.6 - Math.random() * 1.8, color, 2.2 + Math.random() * 3.2, 16 + Math.random() * 12, 0.03);
+    const step = 4; // 4px ultra-fine strips -> silky 120fps fluid silk!
+    for (let x = 0; x < attachX; x += step) {
+      const w = Math.min(step + 1, attachX - x);
+      const tDist = (attachX - (x + w * 0.5)) / attachX;
+      const ease = tDist * tDist;
+      const w1 = Math.sin(uPhase * Math.PI * 4 - tDist * 5.2) * windAmp * ease;
+      const w2 = Math.cos(uPhase * Math.PI * 8 - tDist * 3.6) * (windAmp * 0.22) * ease;
+      const inertia = (-airVel * 11 - slideAmt * 28) * ease;
+      ctx.drawImage(atlas, sx0 + x, 0, w, sh, x, yOff + w1 + w2 + inertia, w, sh);
     }
   }
-  function spawnBurst(x, y, colors, count, word) {
-    for (let i = 0; i < count; i++) {
-      const a = Math.random() * Math.PI * 2, sp = 1.8 + Math.random() * 6.8;
-      spawnSpark(x, y, Math.cos(a) * sp, Math.sin(a) * sp - 1.5, colors[i % colors.length], 2.4 + Math.random() * 4.2, 20 + Math.random() * 22, 0.1);
+
+  // ---- CLEAN ARCANE-GRADE VFX POOLS (ZERO UGLY STICKERS, ZERO COMIC TEXT CLUTTER!) ----
+  const dustWisps = [], sparks = [], shockRings = [], beams = [], props = [], barriers = [];
+
+  function spawnWisp(x, y, vx, vy, r, color, life) {
+    if (dustWisps.length > 70) return;
+    dustWisps.push({ x, y, vx, vy, r, color, life, maxLife: life });
+  }
+  function spawnSpark(x, y, vx, vy, color, size, life, grav = 0.14) {
+    if (sparks.length > 140) return;
+    sparks.push({ x, y, vx, vy, color, size, life, maxLife: life, grav });
+  }
+  function spawnRing(x, y, r0, r1, color, life, flatY = 1) {
+    shockRings.push({ x, y, r0, r1, color, life, maxLife: life, flatY });
+  }
+  function spawnFootDust(x, y, dir, tint) {
+    for (let i = 0; i < 3; i++) {
+      spawnWisp(x + (Math.random() - 0.5) * 8, y - 2, -dir * (2.2 + Math.random() * 2.5), -0.6 - Math.random() * 1.1, 4 + Math.random() * 4, tint, 18 + Math.random() * 10);
     }
-    rings.push({ x, y, r: 6, maxR: 54, color: colors[0], life: 18, maxLife: 18 });
-    rings.push({ x, y, r: 3, maxR: 34, color: colors[1] || '#ffffff', life: 14, maxLife: 14 });
-    if (word && popTexts.length < 6) popTexts.push({ x, y: y - 16, text: word, color: colors[0], life: 42, maxLife: 42 });
   }
-  function spawnZapBolt(x1, y1, x2, y2) {
-    const segs = [];
-    const steps = 8;
-    for (let i = 0; i <= steps; i++) {
-      const k = i / steps;
-      const jitter = (i === 0 || i === steps) ? 0 : (Math.random() - 0.5) * 26;
-      segs.push({ x: x1 + (x2 - x1) * k, y: y1 + (y2 - y1) * k + jitter });
-    }
-    zapBolts.push({ segs, life: 14, maxLife: 14 });
-    spawnBurst(x1, y1, ['#ec4899', '#38bdf8', '#fde047'], 10, 'ZAP!');
-  }
-  function spawnSteam(x, y) {
-    if (steamPuffs.length > 36) return;
-    steamPuffs.push({ x: x + (Math.random() - 0.5) * 14, y, vx: (Math.random() - 0.5) * 0.9, vy: -1.5 - Math.random() * 1.4, r: 4 + Math.random() * 4, life: 26, maxLife: 26 });
-  }
-  function drawSpeechBubble(x, y, text, borderCol, textCol, isMobile) {
+
+  // Clean subtle Arcane glass subtitle pill (never blocks faces!)
+  function drawSubtitle(x, y, text, accentCol, alpha, isMobile) {
+    if (alpha <= 0.02 || !text) return;
     ctx.save();
-    ctx.font = isMobile ? '900 10.5px system-ui, -apple-system, sans-serif' : '900 12px system-ui, -apple-system, sans-serif';
-    const tw = ctx.measureText(text).width, padX = isMobile ? 8 : 11, bw = tw + padX * 2, bh = isMobile ? 21 : 25;
-    const bx = Math.max(8, Math.min(W - bw - 8, x - bw / 2));
-    const by = Math.max(8, y - bh);
-    ctx.fillStyle = 'rgba(8, 12, 24, 0.92)';
-    ctx.strokeStyle = borderCol;
-    ctx.lineWidth = 1.6;
-    traceRoundRect(bx, by, bw, bh, 11);
+    ctx.globalAlpha = alpha;
+    ctx.font = isMobile ? '700 10.5px system-ui, -apple-system, sans-serif' : '700 12px system-ui, -apple-system, sans-serif';
+    const tw = ctx.measureText(text).width;
+    const padX = isMobile ? 9 : 12, bw = tw + padX * 2, bh = isMobile ? 22 : 25;
+    const bx = Math.max(10, Math.min(W - bw - 10, x - bw / 2));
+    const by = Math.max(10, y - bh);
+    ctx.fillStyle = 'rgba(7, 11, 22, 0.78)';
+    ctx.strokeStyle = accentCol;
+    ctx.lineWidth = 1.2;
+    traceRoundRect(bx, by, bw, bh, 12);
     ctx.fill(); ctx.stroke();
-    const tx = Math.max(bx + 12, Math.min(bx + bw - 12, x));
-    ctx.beginPath(); ctx.moveTo(tx - 4, by + bh); ctx.lineTo(tx, by + bh + 5); ctx.lineTo(tx + 4, by + bh);
-    ctx.fillStyle = 'rgba(8, 12, 24, 0.92)'; ctx.fill(); ctx.stroke();
-    ctx.fillStyle = textCol; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#f8fafc';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     ctx.fillText(text, bx + bw / 2, by + bh / 2 + 0.5);
     ctx.restore();
   }
 
-  // ---- V37 Live2D-Style Real-Pixel Strip-Wave Deformation (Zero Fake Vector Lines!) ----
-  // Animates the ACTUAL hand-drawn twin braids (Jinx x=0..204) and flowing hair/coat (Caitlyn x=0..124)
-  // seamlessly frame-by-frame with 0 seam gap at the attachment root (tDist=0 -> dy=0).
-  function drawWavingSpriteSlot(atlas, slotIdx, sw, sh, attachX, uPhase, hipBounce, leap, leapVel, waveAmp, yOff) {
-    const sx0 = slotIdx * sw;
-    // 1. Draw rigid head/torso/weapon section (from attachX to right edge) cleanly in 1 blit
-    const rigidW = sw - attachX;
-    ctx.drawImage(atlas, sx0 + attachX, 0, rigidW, sh, attachX, yOff, rigidW, sh);
-
-    // 2. Draw waving hair/braids/coat section (from 0 to attachX) as seamless overlapping vertical strips
-    const stripStep = 8;
-    for (let x = 0; x < attachX; x += stripStep) {
-      const w = Math.min(stripStep + 1, attachX - x); // +1px overlap guarantees zero hairline gaps
-      const tDist = (attachX - (x + w * 0.5)) / attachX; // 0 at head/shoulder root -> 1 at far tips
-      const ease = tDist * tDist; // quadratic bend: rock-solid at root, fluid whip at tips
-      const primaryWave = Math.sin(uPhase * Math.PI * 4 - tDist * 4.2) * waveAmp * ease;
-      const secondaryWave = Math.cos(uPhase * Math.PI * 2 - tDist * 2.4) * (waveAmp * 0.28) * ease;
-      const airInertia = (-leapVel * 9.5 + leap * 8.0 - hipBounce * 0.65) * ease;
-      const dy = primaryWave + secondaryWave + airInertia;
-      ctx.drawImage(atlas, sx0 + x, 0, w, sh, x, yOff + dy, w, sh);
-    }
-  }
-
-  // ---- Draw Mocap-Realistic JINX (FK Foot-Locked Ground Contact + Real Waving Braids + Chaotic Swagger) ----
-  function drawRealisticJinx(x, groundY, dir, scale, st) {
-    const { uPhase, leap, leapVel, landSquash, tauntMix, t } = st;
+  // ---- DRAW JINX (TRUE HIGH-SPEED SPRINT + SLIDE + VAULT + FLIP + ROCKET BOOST) ----
+  function drawJinx(x, groundY, dir, scale, st) {
     const s = 0.56 * scale;
-    const groundBlend = Math.max(0, 1 - leap * 3.5);
-    const hipBounce = catmullRomPeriodic(JINX_GAIT.hipY, uPhase * 2) * 0.95 * groundBlend;
+    const backPose  = solveActionLeg(JINX_RIG.back,  JINX_SPRINT_120, st.uPhase + 0.5, false, st);
+    const frontPose = solveActionLeg(JINX_RIG.front, JINX_SPRINT_120, st.uPhase,       true,  st);
 
-    // Pre-solve both legs via FK so the lowest boot sole locks cleanly onto the runway (zero floating/sinking!)
-    const backPose  = solveLegPose(JINX_RIG.back,  JINX_GAIT, uPhase + 0.5, leap, false, 1.02);
-    const frontPose = solveLegPose(JINX_RIG.front, JINX_GAIT, uPhase,       leap, true,  1.02);
-    const lowestFootY = Math.max(backPose.liveFootY, frontPose.liveFootY);
-    const footAnchorY = (lowestFootY + 14) * groundBlend + 324 * (1 - groundBlend);
-    const hopY = leap * -74 * scale + hipBounce * scale;
+    // True airborne flight height during sprint + big jump/vault height + low slide drop!
+    const sprintFlight = frontPose.flight * (1 - st.air) * (1 - st.slide) * (1 - st.skid);
+    const hopY = (sprintFlight - st.air * 92 + st.slide * 38) * scale;
+    const totalLift = Math.max(0, -hopY);
 
-    const stretchY = 1 + leap * 0.045 - landSquash * 0.11;
-    const stretchX = 1 - leap * 0.025 + landSquash * 0.09;
-
-    // Fast zero-gradient Ground Shadow + Neon Reflection
+    // Crisp Ground Contact Shadow (shrinks naturally during every sprint flight phase & vault!)
     ctx.save();
     ctx.translate(x, groundY + 3);
-    const shS = Math.max(0.32, 1 - leap * 0.58) * scale;
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
-    ctx.beginPath(); ctx.ellipse(0, 0, 54 * shS, 9.5 * shS, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(236, 72, 153, 0.26)';
-    ctx.beginPath(); ctx.ellipse(0, 0, 36 * shS, 5.5 * shS, 0, 0, Math.PI * 2); ctx.fill();
+    const shS = Math.max(0.28, 1 - totalLift / 160) * scale;
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.68)';
+    ctx.beginPath(); ctx.ellipse(0, 0, (52 + st.slide * 18) * shS, 8.5 * shS, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
+
+    const stretchY = 1 + st.air * 0.05 - st.landSquash * 0.12 - st.slide * 0.08;
+    const stretchX = 1 - st.air * 0.03 + st.landSquash * 0.10 + st.slide * 0.10;
+
+    ctx.save();
+    ctx.translate(x, groundY + hopY);
+    // Optional stylish mid-air flip rotation!
+    if (st.flipAngle) {
+      ctx.translate(0, -90 * scale);
+      ctx.rotate(dir * st.flipAngle);
+      ctx.translate(0, 90 * scale);
+    }
+    ctx.scale(dir * s * stretchX, s * stretchY);
+    ctx.translate(-JINX_RIG.hipX, -318);
+
+    drawSolvedLeg(jinxAtlas, JINX_RIG, 1, 2, JINX_RIG.back,  backPose,  true);
+    drawSolvedLeg(jinxAtlas, JINX_RIG, 3, 4, JINX_RIG.front, frontPose, false);
+
+    if (jinxAtlas.complete && jinxAtlas.naturalWidth) {
+      const hasSlot5 = jinxAtlas.naturalWidth >= JINX_RIG.sw * 6;
+      const smT = st.taunt * st.taunt * (3 - 2 * st.taunt);
+      ctx.save();
+      ctx.translate(JINX_RIG.hipX, JINX_RIG.hipY);
+      // Aggressive forward sprint lean -> dramatic lean-back on slide/skid -> mid-air tuck!
+      const bodyPitch = frontPose.pitch * (1 - st.slide - st.skid) - st.slide * 0.52 - st.skid * 0.36 - smT * 0.10 + st.air * 0.16;
+      ctx.rotate(bodyPitch);
+      ctx.translate(-JINX_RIG.hipX, -JINX_RIG.hipY);
+      const braidWind = 18 + st.boost * 14 + st.air * 8;
+      if (!hasSlot5 || smT <= 0.02) {
+        drawFluidSpriteSlot(jinxAtlas, 0, JINX_RIG.sw, JINX_RIG.sh, 202, st.uPhase, st.airVel, st.slide, braidWind, 0);
+      } else if (smT >= 0.98) {
+        drawFluidSpriteSlot(jinxAtlas, 5, JINX_RIG.sw, JINX_RIG.sh, 208, st.uPhase, st.airVel, st.slide, braidWind, -6);
+      } else {
+        ctx.globalAlpha = 1 - smT;
+        drawFluidSpriteSlot(jinxAtlas, 0, JINX_RIG.sw, JINX_RIG.sh, 202, st.uPhase, st.airVel, st.slide, braidWind, 0);
+        ctx.globalAlpha = smT;
+        drawFluidSpriteSlot(jinxAtlas, 5, JINX_RIG.sw, JINX_RIG.sh, 208, st.uPhase, st.airVel, st.slide, braidWind, -6);
+        ctx.globalAlpha = 1;
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+
+    if (backPose.strike && Math.random() < 0.45) spawnFootDust(x - dir * 10 * scale, groundY, dir, 'rgba(244,114,182,0.34)');
+    if (frontPose.strike && Math.random() < 0.45) spawnFootDust(x + dir * 10 * scale, groundY, dir, 'rgba(186,230,253,0.34)');
+    if (st.slide > 0.25 && Math.random() < 0.8) {
+      spawnSpark(x + dir * 24 * scale, groundY - 2, -dir * (3 + Math.random() * 4), -1.5 - Math.random() * 2.5, Math.random() < 0.5 ? '#fde047' : '#38bdf8', 2.2, 14, 0.16);
+      spawnWisp(x, groundY - 4, -dir * 3, -0.8, 6, 'rgba(226,232,240,0.28)', 18);
+    }
+    if (st.skid > 0.25 && Math.random() < 0.75) {
+      spawnWisp(x + dir * 16 * scale, groundY - 4, dir * 2.2, -1.2, 7, 'rgba(226,232,240,0.32)', 20);
+    }
+    return { x, headX: x + dir * 16 * scale, headY: groundY + hopY - 178 * scale, torsoY: groundY + hopY - 98 * scale };
+  }
+
+  // ---- DRAW CAITLYN (TRUE ATHLETIC PURSUIT SPRINT + HURDLE VAULT + TACTICAL AIM + SKID) ----
+  function drawCaitlyn(x, groundY, dir, scale, st) {
+    const s = 0.58 * scale;
+    const backPose  = solveActionLeg(CAIT_RIG.back,  CAIT_SPRINT_120, st.uPhase + 0.5, false, st);
+    const frontPose = solveActionLeg(CAIT_RIG.front, CAIT_SPRINT_120, st.uPhase,       true,  st);
+
+    const sprintFlight = frontPose.flight * (1 - st.air) * (1 - st.aim * 0.45) * (1 - st.skid);
+    const hopY = (sprintFlight - st.air * 88 + st.aim * 8) * scale;
+    const totalLift = Math.max(0, -hopY);
+
+    ctx.save();
+    ctx.translate(x, groundY + 3);
+    const shS = Math.max(0.32, 1 - totalLift / 160) * scale;
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.68)';
+    ctx.beginPath(); ctx.ellipse(0, 0, 54 * shS, 8.5 * shS, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    const stretchY = 1 + st.air * 0.04 - st.landSquash * 0.10;
+    const stretchX = 1 - st.air * 0.02 + st.landSquash * 0.08;
 
     ctx.save();
     ctx.translate(x, groundY + hopY);
     ctx.scale(dir * s * stretchX, s * stretchY);
-    ctx.translate(-JINX_RIG.hipX, -footAnchorY);
-
-    // Layer 1 & 2: FK-Solved Back & Front Legs
-    drawSolvedLeg(jinxAtlas, JINX_RIG, 1, 2, JINX_RIG.back,  backPose,  true);
-    drawSolvedLeg(jinxAtlas, JINX_RIG, 3, 4, JINX_RIG.front, frontPose, false);
-
-    // Layer 3: Upper Body + REAL Hand-Drawn Waving Twin Braids (seamless Live2D strip deformation!)
-    if (jinxAtlas.complete && jinxAtlas.naturalWidth) {
-      const hasSlot5 = jinxAtlas.naturalWidth >= JINX_RIG.sw * 6;
-      const smoothTaunt = tauntMix * tauntMix * (3 - 2 * tauntMix);
-      ctx.save();
-      ctx.translate(JINX_RIG.hipX, JINX_RIG.hipY);
-      // Playful chaotic Jinx swagger: forward sprint lean, cheeky backward tilt when mocking Caitlyn, athletic tuck in air!
-      const stridePitch = Math.sin(uPhase * Math.PI * 4) * 0.036 * groundBlend;
-      const torsoRot = 0.04 + stridePitch - smoothTaunt * (0.08 + Math.sin(t * 9.5) * 0.03) + leap * 0.14;
-      ctx.rotate(torsoRot);
-      ctx.translate(-JINX_RIG.hipX, -JINX_RIG.hipY);
-      const braidAmp = 16 + smoothTaunt * 6 + leap * 5;
-      if (!hasSlot5 || smoothTaunt <= 0.02) {
-        drawWavingSpriteSlot(jinxAtlas, 0, JINX_RIG.sw, JINX_RIG.sh, 202, uPhase, hipBounce, leap, leapVel, braidAmp, 0);
-      } else if (smoothTaunt >= 0.98) {
-        drawWavingSpriteSlot(jinxAtlas, 5, JINX_RIG.sw, JINX_RIG.sh, 208, uPhase, hipBounce, leap, leapVel, braidAmp, -6);
-      } else {
-        ctx.globalAlpha = 1 - smoothTaunt;
-        drawWavingSpriteSlot(jinxAtlas, 0, JINX_RIG.sw, JINX_RIG.sh, 202, uPhase, hipBounce, leap, leapVel, braidAmp, 0);
-        ctx.globalAlpha = smoothTaunt;
-        drawWavingSpriteSlot(jinxAtlas, 5, JINX_RIG.sw, JINX_RIG.sh, 208, uPhase, hipBounce, leap, leapVel, braidAmp, -6);
-        ctx.globalAlpha = 1;
-      }
-      ctx.restore();
-    }
-
-    ctx.restore();
-
-    // Exact FK boot-sole dust puffs right where Jinx's boot strikes the bridge!
-    if (backPose.strike && Math.random() < 0.55) {
-      const fx = x + dir * (backPose.liveFootX - JINX_RIG.hipX) * s;
-      spawnDust(fx, groundY, dir, '#f472b6');
-    }
-    if (frontPose.strike && Math.random() < 0.55) {
-      const fx = x + dir * (frontPose.liveFootX - JINX_RIG.hipX) * s;
-      spawnDust(fx, groundY, dir, '#38bdf8');
-    }
-    if (leap > 0.15 && Math.random() < 0.4) {
-      spawnSpark(x - dir * 18 * scale, groundY + hopY - 64 * scale, -dir * (2.6 + Math.random() * 2.2), (Math.random() - 0.5) * 1.2, Math.random() < 0.5 ? '#ec4899' : '#38bdf8', 2.4 + Math.random() * 2.2, 14, 0.03);
-    }
-    return { headX: x + dir * 22 * scale, headY: groundY + hopY - 182 * scale, torsoY: groundY + hopY - 106 * scale };
-  }
-
-  // ---- Draw Mocap-Realistic CAITLYN (FK Foot-Locked Tactical Stride + Stabilized Aim + Crisp Recoil) ----
-  function drawRealisticCaitlyn(x, groundY, dir, scale, st) {
-    const { uPhase, angryMix, aim, recoil, t } = st;
-    const s = 0.58 * scale;
-    // Stabilize vertical bob slightly while aiming her Hextech sniper rifle!
-    const aimStab = 1 - aim * 0.35;
-    const hipBounce = catmullRomPeriodic(CAIT_GAIT.hipY, uPhase * 2) * 0.85 * aimStab;
-    const bobY = hipBounce * scale;
-
-    const strideMul = angryMix > 0.3 ? 1.06 : 0.96;
-    const backPose  = solveLegPose(CAIT_RIG.back,  CAIT_GAIT, uPhase + 0.5, 0, false, strideMul);
-    const frontPose = solveLegPose(CAIT_RIG.front, CAIT_GAIT, uPhase,       0, false, strideMul);
-    const footAnchorY = Math.max(backPose.liveFootY, frontPose.liveFootY) + 12;
-
-    ctx.save();
-    ctx.translate(x, groundY + 3);
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.7)';
-    ctx.beginPath(); ctx.ellipse(0, 0, 54 * scale, 9 * scale, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = angryMix > 0.3 ? 'rgba(244, 63, 94, 0.34)' : 'rgba(56, 189, 248, 0.26)';
-    ctx.beginPath(); ctx.ellipse(0, 0, 34 * scale, 5 * scale, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-
-    ctx.save();
-    ctx.translate(x, groundY + bobY);
-    ctx.scale(dir * s, s);
-
-    if (angryMix > 0.25) {
-      ctx.fillStyle = `rgba(244, 63, 94, ${(angryMix * 0.22).toFixed(2)})`;
-      ctx.beginPath(); ctx.arc(0, -165, 118, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = `rgba(251, 191, 36, ${(angryMix * 0.12).toFixed(2)})`;
-      ctx.beginPath(); ctx.arc(0, -165, 76, 0, Math.PI * 2); ctx.fill();
-    }
-
-    ctx.translate(-CAIT_RIG.hipX - recoil * 16, -footAnchorY);
+    ctx.translate(-CAIT_RIG.hipX - st.recoil * 18, -318);
 
     drawSolvedLeg(caitAtlas, CAIT_RIG, 1, 2, CAIT_RIG.back,  backPose,  true);
     drawSolvedLeg(caitAtlas, CAIT_RIG, 3, 4, CAIT_RIG.front, frontPose, false);
 
-    // Smooth crossfade Normal Run (Slot 0) <-> Real Gemini Angry Shouting Caitlyn (Slot 5) + Waving Hair & Coat-tails!
     if (caitAtlas.complete && caitAtlas.naturalWidth) {
       const hasSlot5 = caitAtlas.naturalWidth >= CAIT_RIG.sw * 6;
-      const smoothAngry = angryMix * angryMix * (3 - 2 * angryMix);
+      const smA = st.angry * st.angry * (3 - 2 * st.angry);
       ctx.save();
       ctx.translate(CAIT_RIG.hipX, CAIT_RIG.hipY);
-      // Disciplined forward lean -> steady aim flatten -> crisp rifle kickback on recoil!
-      const torsoRot = 0.03 + Math.sin(uPhase * Math.PI * 4) * 0.022 * aimStab + smoothAngry * 0.045 - aim * 0.045 - recoil * 0.11;
-      ctx.rotate(torsoRot);
+      const bodyPitch = frontPose.pitch * (1 - st.aim * 0.55 - st.skid) - st.skid * 0.34 - st.recoil * 0.14 + st.air * 0.14 + st.brace * 0.18;
+      ctx.rotate(bodyPitch);
       ctx.translate(-CAIT_RIG.hipX, -CAIT_RIG.hipY);
-      const coatAmp = 10 + smoothAngry * 4;
-      if (!hasSlot5 || smoothAngry <= 0.02) {
-        drawWavingSpriteSlot(caitAtlas, 0, CAIT_RIG.sw, CAIT_RIG.sh, 124, uPhase, hipBounce, 0, 0, coatAmp, 0);
-      } else if (smoothAngry >= 0.98) {
-        drawWavingSpriteSlot(caitAtlas, 5, CAIT_RIG.sw, CAIT_RIG.sh, 124, uPhase, hipBounce, 0, 0, coatAmp, -6);
+      const coatWind = 13 + st.brace * 14 + st.air * 6;
+      if (!hasSlot5 || smA <= 0.02) {
+        drawFluidSpriteSlot(caitAtlas, 0, CAIT_RIG.sw, CAIT_RIG.sh, 124, st.uPhase, st.airVel, 0, coatWind, 0);
+      } else if (smA >= 0.98) {
+        drawFluidSpriteSlot(caitAtlas, 5, CAIT_RIG.sw, CAIT_RIG.sh, 124, st.uPhase, st.airVel, 0, coatWind, -6);
       } else {
-        ctx.globalAlpha = 1 - smoothAngry;
-        drawWavingSpriteSlot(caitAtlas, 0, CAIT_RIG.sw, CAIT_RIG.sh, 124, uPhase, hipBounce, 0, 0, coatAmp, 0);
-        ctx.globalAlpha = smoothAngry;
-        drawWavingSpriteSlot(caitAtlas, 5, CAIT_RIG.sw, CAIT_RIG.sh, 124, uPhase, hipBounce, 0, 0, coatAmp, -6);
+        ctx.globalAlpha = 1 - smA;
+        drawFluidSpriteSlot(caitAtlas, 0, CAIT_RIG.sw, CAIT_RIG.sh, 124, st.uPhase, st.airVel, 0, coatWind, 0);
+        ctx.globalAlpha = smA;
+        drawFluidSpriteSlot(caitAtlas, 5, CAIT_RIG.sw, CAIT_RIG.sh, 124, st.uPhase, st.airVel, 0, coatWind, -6);
         ctx.globalAlpha = 1;
-      }
-      ctx.restore();
-    }
-
-    // Pulsing Crimson Anger Cross-Vein (💢)
-    if (angryMix > 0.35) {
-      const vp = 1 + Math.sin(t * 18) * 0.16;
-      ctx.save();
-      ctx.translate(226, 36);
-      ctx.scale(vp, vp);
-      ctx.strokeStyle = '#f43f5e';
-      ctx.lineWidth = 4.2;
-      ctx.lineCap = 'round';
-      for (let k = 0; k < 4; k++) {
-        ctx.rotate(Math.PI / 2);
-        ctx.beginPath(); ctx.moveTo(4, 4); ctx.quadraticCurveTo(6, 10, 13, 10); ctx.stroke();
       }
       ctx.restore();
     }
     ctx.restore();
 
-    if (backPose.strike && Math.random() < 0.5) {
-      const fx = x + dir * (backPose.liveFootX - CAIT_RIG.hipX) * s;
-      spawnDust(fx, groundY, dir, angryMix > 0.3 ? '#fb7185' : '#38bdf8');
+    if (backPose.strike && Math.random() < 0.45) spawnFootDust(x - dir * 10 * scale, groundY, dir, 'rgba(125,211,252,0.32)');
+    if (frontPose.strike && Math.random() < 0.45) spawnFootDust(x + dir * 10 * scale, groundY, dir, 'rgba(186,230,253,0.30)');
+    if (st.skid > 0.25 && Math.random() < 0.75) {
+      spawnWisp(x + dir * 16 * scale, groundY - 4, dir * 2.2, -1.2, 7, 'rgba(226,232,240,0.32)', 20);
     }
-    if (frontPose.strike && Math.random() < 0.5) {
-      const fx = x + dir * (frontPose.liveFootX - CAIT_RIG.hipX) * s;
-      spawnDust(fx, groundY, dir, angryMix > 0.3 ? '#fb7185' : '#38bdf8');
-    }
-    if (angryMix > 0.35 && Math.random() < 0.28) {
-      spawnSteam(x + dir * 22 * scale, groundY + bobY - 188 * scale);
-    }
-
-    const muzzleX = x + dir * ((406 - CAIT_RIG.hipX - recoil * 14) * s);
-    const muzzleY = groundY + bobY - ((footAnchorY - 146) * s);
-    return { muzzleX, muzzleY, headX: x + dir * 30 * scale, headY: groundY + bobY - 188 * scale };
+    const muzzleX = x + dir * ((406 - CAIT_RIG.hipX - st.recoil * 16) * s);
+    const muzzleY = groundY + hopY - ((318 - 146) * s);
+    return { x, muzzleX, muzzleY, headX: x + dir * 24 * scale, headY: groundY + hopY - 184 * scale };
   }
 
-  // ---- V38: 4 CHOREOGRAPHED IN-CHARACTER STORY EPISODES (JINX & CAITLYN BANTER SYNCED TO ACTIONS!) ----
-  let t = 0, lastTs = performance.now(), lastShotCycle = -1, lastZapCycle = -1, manualTriggerTimer = 0;
-  let caitRecoil = 0, camShake = 0, tauntMix = 0, angryMix = 0, prevLeapAmt = 0, landSquash = 0;
-  let jPhaseAcc = 0, cPhaseAcc = 0;
-
-  const STORY_EPISODES = [
-    {
-      jinxTaunt: '喂大高帽！海克斯宝石我借走玩两天啦~ 😜',
-      caitRage:  '金克丝！那是议会禁物——立刻停下！💢',
-      jinxDodge: '略略略~ 打偏咯！鱼骨头说你该换镜片啦！🚀',
-      caitAim:   '海克斯瞄准已锁定——别想溜回底城！🎯'
-    },
-    {
-      jinxTaunt: '规则就是用来打破的——就像大楼，或者规矩！✨',
-      caitRage:  '皮尔特沃夫的秩序，绝不允许你肆意践踏！💢',
-      jinxDodge: '哈哈哈哈！警长大人跑快点呀~ 😝',
-      caitAim:   '深呼吸……精准射击，封锁逃跑路线！🎯'
-    },
-    {
-      jinxTaunt: '嘿小蛋糕！追了三条街怎么还差半步呀？😜',
-      caitRage:  '不准叫我『小蛋糕』！！定把你拷回警局！💢',
-      jinxDodge: '抓到我再说嘛——吃我一记电磁炮！⚡',
-      caitAim:   '可恶的疯丫头！站住别动！！💢'
-    },
-    {
-      jinxTaunt: '听说《万史杀》开局啦？本小姐先去炸个场子！🎆',
-      caitRage:  '休想在凌霄殿捣乱！所有人让开，执行逮捕！⚡',
-      jinxDodge: '好戏才刚开始呢，快点『开始游戏』吧！🚀',
-      caitAim:   '先抓捕嫌犯，再共弈千秋牌局！🎯'
-    }
+  // ---- 5-SCENE CHOREOGRAPHY DIRECTOR + REAL PLAYER INTERACTION ----
+  const SCENES = [
+    { id: 'slide_dodge',  jLine: '海克斯宝石我借走玩两天~',       cLine: '金克丝，立刻站住！',             jLine2: '打偏咯，警长大人！' },
+    { id: 'chomper_trap', jLine: '接好礼物——咬咬手雷！',         cLine: '休想用小把戏拦住我！',           jLine2: '跳得不错嘛，小蛋糕！' },
+    { id: 'rocket_boost', jLine: '鱼骨头，全速推进！',           cLine: '别想靠爆炸甩掉我！',             jLine2: '拜拜咯，追得上再说！' },
+    { id: 'snap_vault',   jLine: '规则就是用来打破的！',         cLine: '捕兽夹部署——封锁前路！',         jLine2: '轻轻松松翻过去~' },
+    { id: 'skid_reverse', jLine: '哎呀，差点就被抓到了呢！',     cLine: '这次绝不让你溜回底城！',         jLine2: '回马枪——换边再追！' }
   ];
 
-  function fireShot(mx, my, jx, jy, dir, groundY) {
-    caitRecoil = 1;
-    camShake = 1;
-    tracers.push({ x1: mx, y1: my, x2: jx, y2: jy, life: 18, maxLife: 18 });
-    spawnBurst(mx, my, ['#38bdf8', '#fde047', '#ffffff'], 16, null);
-    spawnBurst(jx, jy, ['#ec4899', '#38bdf8', '#fde047'], 22, ['POW!', 'ZAP!', 'DODGE!', 'WHOOSH!'][Math.floor(Math.random() * 4)]);
-    impactScorches.push({ x: jx, y: groundY + 2, r: 34, life: 42, maxLife: 42 });
-    shells.push({ x: mx - dir * 28, y: my - 4, vx: -dir * (2.2 + Math.random() * 2.2), vy: -4.8 - Math.random() * 2, rot: 0, vrot: 0.38, life: 54, bounced: false });
-  }
+  let t = 0, lastTs = performance.now(), smoothDt = 1 / 60;
+  let jPhase = 0, cPhase = 0;
+  let tauntMix = 0, angryMix = 0, cRecoil = 0, camShake = 0;
+  let jPrevAir = 0, cPrevAir = 0, jLandSq = 0, cLandSq = 0;
+  let firedSceneKey = -1, propSceneKey = -1;
+  let userJinxBoost = 0, userCaitSnipe = 0;
+  let lastJInfo = null, lastCInfo = null;
 
+  // Interactive Click / Tap on Jinx, Caitlyn, or the Bridge Runway!
   if (splash) {
     splash.addEventListener('click', (e) => {
       if (e.target.closest('button, a, input, #btn-start-game-hero')) return;
-      manualTriggerTimer = 2.6;
+      const r = canvas.getBoundingClientRect();
+      const cx = e.clientX - r.left, cy = e.clientY - r.top;
+      if (lastJInfo && Math.hypot(cx - lastJInfo.x, cy - (lastJInfo.torsoY || H - 90)) < 75) {
+        userJinxBoost = 1.0;
+        spawnRing(lastJInfo.x, lastJInfo.torsoY, 8, 62, '#ec4899', 16, 1);
+      } else if (lastCInfo && Math.hypot(cx - lastCInfo.x, cy - (H - 95)) < 75) {
+        userCaitSnipe = 1.0;
+      } else if (cy > H - 150) {
+        // Drop an interactive Hextech Energy Barrier right where the player clicked!
+        if (barriers.length < 3) {
+          barriers.push({ x: cx, life: 240, maxLife: 240 });
+          spawnRing(cx, H - 18, 6, 40, '#38bdf8', 14, 0.35);
+        }
+      } else {
+        userCaitSnipe = 1.0;
+      }
     });
   }
 
-  let smoothDt = 1 / 60;
   function frame(now) {
     requestAnimationFrame(frame);
     if (document.hidden || (splash && splash.classList.contains('title-hidden'))) {
       lastTs = now;
       return;
     }
-    // NEVER call ensureCanvasSize() every frame (avoids 60Hz forced synchronous layout reflow!)
     if (!W || !H) ensureCanvasSize();
     const rawDt = Math.min(0.04, Math.max(0.004, (now - lastTs) / 1000));
     lastTs = now;
-    // Exponential dt smoothing eliminates micro-jitter for silky locked-60fps feel
     smoothDt = smoothDt * 0.72 + rawDt * 0.28;
     const dt = smoothDt;
     const step = dt * 60;
     t += dt;
-    if (manualTriggerTimer > 0) manualTriggerTimer = Math.max(0, manualTriggerTimer - dt);
-    if (caitRecoil > 0) caitRecoil = Math.max(0, caitRecoil - dt * 5.2);
-    if (camShake > 0) camShake = Math.max(0, camShake - dt * 7.5);
+
+    if (cRecoil > 0) cRecoil = Math.max(0, cRecoil - dt * 5.8);
+    if (camShake > 0) camShake = Math.max(0, camShake - dt * 8.0);
+    if (userJinxBoost > 0) userJinxBoost = Math.max(0, userJinxBoost - dt * 1.4);
+    if (userCaitSnipe > 0) userCaitSnipe = Math.max(0, userCaitSnipe - dt * 1.6);
 
     const isMobile = W < 680;
-    const cycleDur = isMobile ? 6.4 : 8.2;
-    const cycleIdx = Math.floor(t / cycleDur);
-    const isAct2 = (cycleIdx % 2) === 1;
-    const p = (t % cycleDur) / cycleDur;
-    const dir = isAct2 ? -1 : 1;
+    const sceneDur = isMobile ? 5.6 : 6.8;
+    const sceneIdx = Math.floor(t / sceneDur);
+    const scene = SCENES[sceneIdx % SCENES.length];
+    const p = (t % sceneDur) / sceneDur;
+    const baseDir = (sceneIdx % 2 === 1) ? -1 : 1;
 
-    // Responsive scale so both Jinx & Caitlyn look crisp and full-body on phones AND desktops!
-    const mobileFit = isMobile ? Math.max(0.56, Math.min(0.76, W / 560)) : Math.min(1.04, Math.max(0.78, W / 1180));
-    const depthWave = Math.sin(p * Math.PI) * 0.10;
-    const actScale = isAct2 ? 0.88 : 1.0;
-    const jScale = mobileFit * (actScale + depthWave);
-    const cScale = mobileFit * (actScale + depthWave * 0.92);
+    // Scene 4 (skid_reverse) reverses direction dramatically mid-run!
+    const isReversing = scene.id === 'skid_reverse' && p > 0.56;
+    const dir = isReversing ? -baseDir : baseDir;
 
-    // Distance-coupled sprint phase (zero foot-sliding / moonwalking!)
-    const jProg = -0.14 + p * 1.32;
-    const cProg = (isMobile ? -0.44 : -0.36) + p * 1.32;
-    const jX = dir === 1 ? jProg * W : (1 - jProg) * W;
-    const cX = dir === 1 ? cProg * W : (1 - cProg) * W;
+    const mobileFit = isMobile ? Math.max(0.56, Math.min(0.75, W / 560)) : Math.min(1.02, Math.max(0.78, W / 1180));
+    const depthWave = Math.sin(p * Math.PI) * 0.08;
+    const jScale = mobileFit * (0.94 + depthWave);
+    const cScale = mobileFit * (0.94 + depthWave * 0.92);
+    const groundY = H - (isMobile ? 16 : 20);
 
-    // Smoothly advance stride phase proportional to real ground speed / stride length!
-    const pxSpeed = (1.32 * W) / cycleDur;
-    const stridePx = Math.max(135, 225 * jScale);
-    const baseCycleHz = Math.max(1.15, Math.min(1.65, pxSpeed / stridePx));
-    jPhaseAcc += dt * baseCycleHz;
-    cPhaseAcc += dt * baseCycleHz * (angryMix > 0.35 ? 1.12 : 0.98);
+    // Base high-speed chase positions (with dynamic surges for Rocket Boost & Close-Call Skid!)
+    let jProg = -0.14 + p * 1.32;
+    let cProg = (isMobile ? -0.44 : -0.35) + p * 1.32;
+    let jBoost = userJinxBoost;
+    let cBrace = 0;
 
-    const groundY = isAct2 ? H - (isMobile ? 24 : 36) : H - (isMobile ? 14 : 18);
-
-    const inTaunt = (p > 0.20 && p < 0.46) || manualTriggerTimer > 1.1;
-    const inAngry = (p > 0.25 && p < 0.66) || manualTriggerTimer > 0.3;
-    // Smooth 0.18s crossfade for Taunt & Angry poses!
-    tauntMix += ((inTaunt ? 1 : 0) - tauntMix) * Math.min(1, dt * 8);
-    angryMix += ((inAngry ? 1 : 0) - angryMix) * Math.min(1, dt * 8);
-
-    const aimAmt = (p > 0.39 && p < 0.58) ? 1 : 0;
-    const rawLeapU = (p > 0.47 && p < 0.67) ? ((p - 0.47) / 0.20) : -1;
-    // True parabolic gravity arc: 4*u*(1-u) (smooth velocity=0 at apex, crisp gravity acceleration!)
-    const leapAmt = rawLeapU >= 0
-      ? (4 * rawLeapU * (1 - rawLeapU))
-      : (manualTriggerTimer > 0 && manualTriggerTimer < 0.85 ? (4 * (manualTriggerTimer / 0.85) * (1 - manualTriggerTimer / 0.85)) : 0);
-
-    const leapVel = (leapAmt - prevLeapAmt) / Math.max(0.008, dt);
-    // Detect landing moment -> trigger elastic squash + neon shockwave dust!
-    if (prevLeapAmt > 0.04 && leapAmt <= 0.04) {
-      landSquash = 1;
-      rings.push({ x: jX, y: groundY + 2, r: 10, maxR: 52 * jScale, color: '#ec4899', life: 16, maxLife: 16 });
-      spawnDust(jX, groundY, dir, '#38bdf8');
-      spawnDust(jX, groundY, -dir, '#ec4899');
+    if (scene.id === 'rocket_boost' && p > 0.40) {
+      const bp = Math.min(1, (p - 0.40) / 0.25);
+      jProg += Math.sin(bp * Math.PI * 0.5) * 0.16;
+      jBoost = Math.max(jBoost, p < 0.62 ? Math.sin(((p - 0.40) / 0.22) * Math.PI) : 0);
+      cBrace = (p > 0.44 && p < 0.62) ? Math.sin(((p - 0.44) / 0.18) * Math.PI) : 0;
+    } else if (scene.id === 'skid_reverse') {
+      // Caitlyn closes in -> Jinx skids & reverses past her!
+      if (p <= 0.56) {
+        const u = p / 0.56;
+        jProg = -0.12 + u * 0.78;
+        cProg = -0.38 + u * 0.92;
+      } else {
+        const u = (p - 0.56) / 0.44;
+        jProg = 0.66 - u * 0.86;
+        cProg = 0.54 - u * 0.78;
+      }
     }
-    prevLeapAmt = leapAmt;
-    if (landSquash > 0) landSquash = Math.max(0, landSquash - dt * 6.5);
 
+    const jX = baseDir === 1 ? jProg * W : (1 - jProg) * W;
+    const cX = baseDir === 1 ? cProg * W : (1 - cProg) * W;
+
+    // REAL HIGH-SPEED SPRINT CADENCE (2.5 - 3.2 Hz, NOT 1.2 Hz race-walking!)
+    const jSkid = (scene.id === 'skid_reverse' && p > 0.48 && p < 0.62) ? Math.sin(((p - 0.48) / 0.14) * Math.PI) : 0;
+    const cSkid = (scene.id === 'skid_reverse' && p > 0.52 && p < 0.68) ? Math.sin(((p - 0.52) / 0.16) * Math.PI) : 0;
+    jPhase += dt * (2.85 + jBoost * 0.85) * (1 - jSkid * 0.85);
+    cPhase += dt * (2.65 + angryMix * 0.35) * (1 - cSkid * 0.85);
+
+    // Scene-driven interactive actions (Slide, Hurdle Vault, Flip-Vault, Aim, Taunt, Angry)
+    let jAir = 0, jFlip = 0, jSlide = 0, cAir = 0, cAim = 0;
+
+    if (scene.id === 'slide_dodge') {
+      cAim = (p > 0.32 && p < 0.54) ? 1 : 0;
+      if (p > 0.44 && p < 0.64) jSlide = Math.sin(((p - 0.44) / 0.20) * Math.PI);
+    } else if (scene.id === 'chomper_trap') {
+      if (p > 0.34 && p < 0.37 && propSceneKey !== sceneIdx) {
+        propSceneKey = sceneIdx;
+        props.push({ type: 'chomper', x: jX - dir * 24, y: groundY - 40, vx: -dir * 1.5, vy: -3.2, life: 95, maxLife: 95, exploded: false });
+      }
+      if (p > 0.50 && p < 0.72) {
+        const u = (p - 0.50) / 0.22;
+        cAir = 4 * u * (1 - u);
+      }
+    } else if (scene.id === 'rocket_boost') {
+      if (p > 0.40 && p < 0.43 && firedSceneKey !== sceneIdx) {
+        firedSceneKey = sceneIdx;
+        camShake = 0.85;
+        spawnRing(jX - dir * 32, groundY - 82 * jScale, 8, 76, '#38bdf8', 18, 1);
+        spawnRing(jX - dir * 32, groundY - 82 * jScale, 4, 48, '#fde047', 14, 1);
+        for (let k = 0; k < 14; k++) {
+          spawnSpark(jX - dir * 28, groundY - 82 * jScale, -dir * (4 + Math.random() * 6), (Math.random() - 0.5) * 4, k % 2 ? '#38bdf8' : '#fde047', 2.8, 20, 0.04);
+        }
+      }
+      if (p > 0.40 && p < 0.58) {
+        const u = (p - 0.40) / 0.18;
+        jAir = 4 * u * (1 - u) * 0.65;
+      }
+    } else if (scene.id === 'snap_vault') {
+      if (p > 0.30 && p < 0.33 && propSceneKey !== sceneIdx) {
+        propSceneKey = sceneIdx;
+        props.push({ type: 'trap', x: jX + dir * (isMobile ? 110 : 185), y: groundY - 4, vx: 0, vy: 0, life: 130, maxLife: 130 });
+      }
+      if (p > 0.44 && p < 0.68) {
+        const u = (p - 0.44) / 0.24;
+        jAir = 4 * u * (1 - u);
+        jFlip = u * Math.PI * 2; // sleek full 360 acrobatic flip over Caitlyn's trap!
+      }
+    }
+
+    // Dynamic reaction to player-placed Hextech Barriers on the runway!
+    for (let i = barriers.length - 1; i >= 0; i--) {
+      const b = barriers[i];
+      b.life -= step;
+      const dj = Math.abs(jX - b.x);
+      const dc = Math.abs(cX - b.x);
+      if (dj < 68) jAir = Math.max(jAir, Math.cos((dj / 68) * Math.PI * 0.5));
+      if (dc < 68) cAir = Math.max(cAir, Math.cos((dc / 68) * Math.PI * 0.5));
+      if (b.life <= 0) barriers.splice(i, 1);
+    }
+
+    if (userJinxBoost > 0.1) {
+      jAir = Math.max(jAir, Math.sin(userJinxBoost * Math.PI) * 0.85);
+      jFlip = jFlip || (1 - userJinxBoost) * Math.PI * 2;
+    }
+    if (userCaitSnipe > 0.5) {
+      cAim = 1;
+      jSlide = Math.max(jSlide, Math.sin(((userCaitSnipe - 0.5) / 0.5) * Math.PI));
+    }
+
+    const jAirVel = (jAir - jPrevAir) / Math.max(0.008, dt);
+    const cAirVel = (cAir - cPrevAir) / Math.max(0.008, dt);
+    if (jPrevAir > 0.05 && jAir <= 0.05) {
+      jLandSq = 1;
+      spawnRing(jX, groundY + 2, 8, 44 * jScale, 'rgba(236,72,153,0.75)', 14, 0.26);
+      spawnFootDust(jX, groundY, dir, 'rgba(244,114,182,0.42)');
+    }
+    if (cPrevAir > 0.05 && cAir <= 0.05) {
+      cLandSq = 1;
+      spawnRing(cX, groundY + 2, 8, 44 * cScale, 'rgba(56,189,248,0.75)', 14, 0.26);
+      spawnFootDust(cX, groundY, dir, 'rgba(125,211,252,0.42)');
+    }
+    jPrevAir = jAir; cPrevAir = cAir;
+    if (jLandSq > 0) jLandSq = Math.max(0, jLandSq - dt * 7.5);
+    if (cLandSq > 0) cLandSq = Math.max(0, cLandSq - dt * 7.5);
+
+    const wantTaunt = (p > 0.18 && p < 0.40) || scene.id === 'chomper_trap' && p > 0.28 && p < 0.45;
+    const wantAngry = (p > 0.28 && p < 0.64) || scene.id === 'skid_reverse';
+    tauntMix += ((wantTaunt ? 1 : 0) - tauntMix) * Math.min(1, dt * 7);
+    angryMix += ((wantAngry ? 1 : 0) - angryMix) * Math.min(1, dt * 7);
+
+    // ---- RENDER FRAME ----
     ctx.clearRect(0, 0, W, H);
     ctx.save();
     if (camShake > 0.02) {
-      ctx.translate((Math.random() - 0.5) * 9 * camShake, (Math.random() - 0.5) * 6.5 * camShake);
+      ctx.translate((Math.random() - 0.5) * 7 * camShake, (Math.random() - 0.5) * 4.5 * camShake);
     }
 
-    // 0. Fast zero-gradient Ground Impact Scorch Marks
-    for (let i = impactScorches.length - 1; i >= 0; i--) {
-      const sc = impactScorches[i]; sc.life -= step;
-      const a = Math.max(0, (sc.life / sc.maxLife) * 0.55);
-      ctx.fillStyle = `rgba(56, 189, 248, ${(a * 0.6).toFixed(2)})`;
-      ctx.beginPath(); ctx.ellipse(sc.x, sc.y, sc.r, sc.r * 0.24, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = `rgba(253, 224, 71, ${a.toFixed(2)})`;
-      ctx.beginPath(); ctx.ellipse(sc.x, sc.y, sc.r * 0.5, sc.r * 0.12, 0, 0, Math.PI * 2); ctx.fill();
-      if (sc.life <= 0) impactScorches.splice(i, 1);
+    // 1. Draw Interactive Player-Placed Hextech Barriers & Scene Props (Chompers / Snap Traps)
+    for (const b of barriers) {
+      const a = Math.min(1, b.life / 30);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.26)';
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 2;
+      traceRoundRect(b.x - 10, groundY - 46, 20, 46, 6);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
     }
-
-    // 0.5 Lightweight Neon Motion Afterimages (max 3, zero composite stall!)
-    for (let i = afterimages.length - 1; i >= 0; i--) {
-      const af = afterimages[i]; af.life -= step;
-      if (af.life > 0 && jinxAtlas.complete && jinxAtlas.naturalWidth) {
+    for (let i = props.length - 1; i >= 0; i--) {
+      const pr = props[i];
+      pr.life -= step;
+      if (pr.type === 'chomper') {
+        pr.x += pr.vx * step; pr.y += pr.vy * step; pr.vy += 0.28 * step;
+        if (pr.y >= groundY - 8) { pr.y = groundY - 8; pr.vy = -Math.abs(pr.vy) * 0.4; pr.vx *= 0.65; }
+        if (pr.life < 32 && !pr.exploded) {
+          pr.exploded = true;
+          camShake = 0.6;
+          spawnRing(pr.x, pr.y, 6, 58, '#ec4899', 16, 1);
+          spawnRing(pr.x, pr.y, 4, 38, '#38bdf8', 13, 1);
+          for (let k = 0; k < 12; k++) {
+            const a = (k / 12) * Math.PI * 2;
+            spawnSpark(pr.x, pr.y, Math.cos(a) * 4.2, Math.sin(a) * 4.2 - 1.5, k % 2 ? '#ec4899' : '#fde047', 2.6, 18, 0.12);
+          }
+        }
+        if (!pr.exploded) {
+          ctx.save();
+          ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#ec4899'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(pr.x, pr.y, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath(); ctx.arc(pr.x, pr.y - 2, 2.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      } else if (pr.type === 'trap') {
+        const pulse = 0.7 + Math.sin(t * 14) * 0.3;
         ctx.save();
-        ctx.globalAlpha = (af.life / af.maxLife) * 0.24;
-        ctx.translate(af.x, af.y);
-        ctx.scale(af.dir * af.s, af.s);
-        ctx.translate(-JINX_RIG.hipX, -324);
-        ctx.drawImage(jinxAtlas, af.slot * JINX_RIG.sw, 0, JINX_RIG.sw, JINX_RIG.sh, 0, 0, JINX_RIG.sw, JINX_RIG.sh);
+        ctx.strokeStyle = `rgba(56, 189, 248, ${pulse.toFixed(2)})`; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.ellipse(pr.x, pr.y, 24, 6, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.22)'; ctx.fill();
         ctx.restore();
       }
-      if (af.life <= 0) afterimages.splice(i, 1);
+      if (pr.life <= 0) props.splice(i, 1);
     }
 
-    // 1. Speed lines (full sky + foreground)
-    ctx.save();
-    ctx.strokeStyle = 'rgba(186, 230, 253, 0.16)';
-    ctx.lineWidth = 1.5;
-    for (let i = 0; i < 6; i++) {
-      const sy = Math.max(40, H - 220) + ((i * 34 + t * 14) % 180);
-      const sx = ((W - ((t * (420 + i * 55) + i * 190) % (W + 220))) + W) % (W + 220) - 110;
-      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + 75 + i * 12, sy); ctx.stroke();
-    }
-    ctx.restore();
+    // 2. Draw Characters
+    const jVis = jProg > -0.18 && jProg < 1.18;
+    const cVis = cProg > -0.18 && cProg < 1.18;
 
-    const jVisible = jProg > -0.18 && jProg < 1.18;
-    const cVisible = cProg > -0.18 && cProg < 1.18;
-
-    const cInfo = cVisible ? drawRealisticCaitlyn(cX, groundY, dir, cScale, {
-      uPhase: cPhaseAcc, angryMix, aim: aimAmt, recoil: caitRecoil, t
+    const cInfo = cVis ? drawCaitlyn(cX, groundY, dir, cScale, {
+      uPhase: cPhase, air: cAir, airVel: cAirVel, slide: 0, skid: cSkid, landSquash: cLandSq,
+      angry: angryMix, aim: cAim, recoil: cRecoil, brace: cBrace, strideMul: 1.05
     }) : null;
 
-    const jInfo = jVisible ? drawRealisticJinx(jX, groundY, dir, jScale, {
-      uPhase: jPhaseAcc, leap: leapAmt, leapVel, landSquash, tauntMix, t
+    const jInfo = jVis ? drawJinx(jX, groundY, dir, jScale, {
+      uPhase: jPhase, air: jAir, airVel: jAirVel, flipAngle: jFlip, slide: jSlide, skid: jSkid,
+      landSquash: jLandSq, taunt: tauntMix, boost: jBoost, strideMul: 1.08
     }) : null;
+    lastJInfo = jInfo; lastCInfo = cInfo;
 
-    if (cInfo && jInfo && p > 0.47 && p < 0.51 && lastShotCycle !== cycleIdx) {
-      lastShotCycle = cycleIdx;
-      fireShot(cInfo.muzzleX, cInfo.muzzleY, jX, jInfo.torsoY + 14, dir, groundY);
-    }
-    // Jinx fires back a cheeky Neon Zap! electric arc at apex of taunt/leap!
-    if (cInfo && jInfo && p > 0.56 && p < 0.60 && lastZapCycle !== cycleIdx) {
-      lastZapCycle = cycleIdx;
-      spawnZapBolt(jX - dir * 18 * jScale, jInfo.torsoY, cX + dir * 24 * cScale, groundY - 82 * cScale);
-    }
-
-    // 2. Volumetric Hextech Sniper Laser Sight & Dual Counter-Rotating Reticle
-    if (cInfo && jInfo && aimAmt > 0.2) {
-      const lx1 = cInfo.muzzleX, ly1 = cInfo.muzzleY, lx2 = jX, ly2 = jInfo.torsoY;
-      const grad = ctx.createLinearGradient(lx1, ly1, lx2, ly2);
-      grad.addColorStop(0, 'rgba(56, 189, 248, 0.95)');
-      grad.addColorStop(0.55, 'rgba(250, 204, 21, 0.65)');
-      grad.addColorStop(1, 'rgba(244, 63, 94, 0.95)');
-      ctx.save();
-      // Outer volumetric glow
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.26)'; ctx.lineWidth = 6.5;
-      ctx.beginPath(); ctx.moveTo(lx1, ly1); ctx.lineTo(lx2, ly2); ctx.stroke();
-      // Inner core beam
-      ctx.strokeStyle = grad; ctx.lineWidth = 1.8; ctx.setLineDash([8, 5]);
-      ctx.beginPath(); ctx.moveTo(lx1, ly1); ctx.lineTo(lx2, ly2); ctx.stroke();
-      ctx.setLineDash([]);
-      // Dual counter-rotating holographic targeting rings
-      ctx.translate(lx2, ly2);
-      const rr = isMobile ? 15 : 22;
-      ctx.save(); ctx.rotate(t * 4.2);
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.9)'; ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.arc(0, 0, rr + Math.sin(t * 10) * 2.5, 0, Math.PI * 1.45); ctx.stroke();
-      ctx.restore();
-      ctx.save(); ctx.rotate(-t * 3.1);
-      ctx.strokeStyle = 'rgba(244, 63, 94, 0.8)'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.arc(0, 0, rr * 0.62, 0.4, Math.PI * 1.65); ctx.stroke();
-      ctx.restore();
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.95)'; ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(-rr - 6, 0); ctx.lineTo(-rr + 6, 0); ctx.moveTo(rr - 6, 0); ctx.lineTo(rr + 6, 0);
-      ctx.moveTo(0, -rr - 6); ctx.lineTo(0, -rr + 6); ctx.moveTo(0, rr - 6); ctx.lineTo(0, rr + 6);
-      ctx.stroke(); ctx.restore();
-    }
-
-    // 2.5 Jinx Neon Zap! Lightning Bolts (dt-normalized)
-    for (let i = zapBolts.length - 1; i >= 0; i--) {
-      const zb = zapBolts[i]; zb.life -= step;
-      const a = Math.max(0, zb.life / zb.maxLife);
-      ctx.save();
-      ctx.strokeStyle = `rgba(236, 72, 153, ${(a * 0.72).toFixed(2)})`; ctx.lineWidth = 5.5 * a;
-      ctx.beginPath(); zb.segs.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)); ctx.stroke();
-      ctx.strokeStyle = `rgba(224, 242, 254, ${a.toFixed(2)})`; ctx.lineWidth = 2.2 * a;
-      ctx.beginPath(); zb.segs.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)); ctx.stroke();
-      ctx.restore();
-      if (zb.life <= 0) zapBolts.splice(i, 1);
-    }
-
-    // 3. Shockwave Rings, Volumetric Tracers, Bouncing Shells, Steam, Particles, Pop Texts (dt-normalized 60fps!)
-    for (let i = rings.length - 1; i >= 0; i--) {
-      const rg = rings[i]; rg.life -= step;
-      const k = Math.min(1, 1 - rg.life / rg.maxLife);
-      ctx.save(); ctx.globalAlpha = Math.max(0, 1 - k); ctx.strokeStyle = rg.color; ctx.lineWidth = 3.2 * (1 - k);
-      ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r + (rg.maxR - rg.r) * k, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-      if (rg.life <= 0) rings.splice(i, 1);
-    }
-    for (let i = tracers.length - 1; i >= 0; i--) {
-      const tr = tracers[i]; tr.life -= step;
-      const a = Math.max(0, tr.life / tr.maxLife);
-      ctx.save();
-      ctx.strokeStyle = `rgba(56,189,248,${(a * 0.55).toFixed(2)})`; ctx.lineWidth = 8.5 * a;
-      ctx.beginPath(); ctx.moveTo(tr.x1, tr.y1); ctx.lineTo(tr.x2, tr.y2); ctx.stroke();
-      ctx.strokeStyle = `rgba(255,255,255,${a.toFixed(2)})`; ctx.lineWidth = 3 * a;
-      ctx.beginPath(); ctx.moveTo(tr.x1, tr.y1); ctx.lineTo(tr.x2, tr.y2); ctx.stroke();
-      ctx.restore();
-      if (tr.life <= 0) tracers.splice(i, 1);
-    }
-    for (let i = shells.length - 1; i >= 0; i--) {
-      const s = shells[i]; s.x += s.vx * step; s.y += s.vy * step; s.vy += 0.32 * step; s.rot += s.vrot * step; s.life -= step;
-      if (s.y >= groundY && !s.bounced) {
-        s.y = groundY; s.vy = -Math.abs(s.vy) * 0.48; s.vx *= 0.72; s.bounced = true;
-        spawnSpark(s.x, groundY, (Math.random() - 0.5) * 2, -1.8, '#fde047', 2.2, 10, 0.08);
+    // 3. Fire Clean Supersonic Hextech Sniper Shot in Scene 0 (or User Click!)
+    const triggerShot = (scene.id === 'slide_dodge' && p > 0.45 && p < 0.48 && firedSceneKey !== sceneIdx) ||
+                        (userCaitSnipe > 0.88 && userCaitSnipe < 0.96);
+    if (cInfo && jInfo && triggerShot) {
+      if (scene.id === 'slide_dodge') firedSceneKey = sceneIdx;
+      userCaitSnipe = Math.min(userCaitSnipe, 0.85);
+      cRecoil = 1; camShake = 0.7;
+      // Bullet grazes cleanly right over Jinx's low sliding body!
+      const targetY = jInfo.torsoY - (jSlide > 0.2 ? 32 : 8);
+      beams.push({ x1: cInfo.muzzleX, y1: cInfo.muzzleY, x2: jX + dir * 90, y2: targetY, life: 14, maxLife: 14 });
+      spawnRing(cInfo.muzzleX, cInfo.muzzleY, 4, 28, '#7dd3fc', 10, 1);
+      for (let k = 0; k < 8; k++) {
+        spawnSpark(cInfo.muzzleX, cInfo.muzzleY, dir * (4 + Math.random() * 5), (Math.random() - 0.5) * 3.5, k % 2 ? '#e0f2fe' : '#fde047', 2.2, 12, 0.04);
       }
-      ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.rot); ctx.fillStyle = '#fde047'; ctx.fillRect(-3.8, -1.6, 7.6, 3.2); ctx.restore();
-      if (s.life <= 0) shells.splice(i, 1);
     }
-    for (let i = steamPuffs.length - 1; i >= 0; i--) {
-      const stp = steamPuffs[i]; stp.x += stp.vx * step; stp.y += stp.vy * step; stp.r += 0.24 * step; stp.life -= step;
-      const a = Math.max(0, (stp.life / stp.maxLife) * 0.65);
-      ctx.fillStyle = `rgba(255,228,230,${a.toFixed(2)})`;
-      ctx.beginPath(); ctx.arc(stp.x, stp.y, stp.r, 0, Math.PI * 2); ctx.fill();
-      if (stp.life <= 0) steamPuffs.splice(i, 1);
+
+    // 4. Sleek Razor-Thin Hextech Aim Sightline (NO ugly dashed cartoon lines!)
+    if (cInfo && jInfo && cAim > 0.2) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.42)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(cInfo.muzzleX, cInfo.muzzleY); ctx.lineTo(jX + dir * 40, jInfo.torsoY - 10); ctx.stroke();
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.9)';
+      ctx.beginPath(); ctx.arc(cInfo.muzzleX, cInfo.muzzleY, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     }
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const pt = particles[i]; pt.x += pt.vx * step; pt.y += pt.vy * step; pt.vy += pt.grav * step; pt.life -= step;
-      const a = Math.max(0, pt.life / pt.maxLife);
-      ctx.globalAlpha = a; ctx.fillStyle = pt.color;
-      ctx.beginPath(); ctx.arc(pt.x, pt.y, Math.max(0.5, pt.size * a), 0, Math.PI * 2); ctx.fill();
-      if (pt.life <= 0) particles.splice(i, 1);
+
+    // 5. Render Clean Beams, Shock Rings, Dust Wisps & Sparks
+    for (let i = beams.length - 1; i >= 0; i--) {
+      const bm = beams[i]; bm.life -= step;
+      const a = Math.max(0, bm.life / bm.maxLife);
+      ctx.save();
+      ctx.strokeStyle = `rgba(56,189,248,${(a * 0.45).toFixed(2)})`; ctx.lineWidth = 7 * a;
+      ctx.beginPath(); ctx.moveTo(bm.x1, bm.y1); ctx.lineTo(bm.x2, bm.y2); ctx.stroke();
+      ctx.strokeStyle = `rgba(255,255,255,${a.toFixed(2)})`; ctx.lineWidth = 2.2 * a;
+      ctx.beginPath(); ctx.moveTo(bm.x1, bm.y1); ctx.lineTo(bm.x2, bm.y2); ctx.stroke();
+      ctx.restore();
+      if (bm.life <= 0) beams.splice(i, 1);
+    }
+    for (let i = shockRings.length - 1; i >= 0; i--) {
+      const rg = shockRings[i]; rg.life -= step;
+      const k = Math.min(1, 1 - rg.life / rg.maxLife);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - k);
+      ctx.strokeStyle = rg.color;
+      ctx.lineWidth = 2.4 * (1 - k);
+      const r = rg.r0 + (rg.r1 - rg.r0) * k;
+      ctx.beginPath(); ctx.ellipse(rg.x, rg.y, r, r * rg.flatY, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      if (rg.life <= 0) shockRings.splice(i, 1);
+    }
+    for (let i = dustWisps.length - 1; i >= 0; i--) {
+      const d = dustWisps[i]; d.x += d.vx * step; d.y += d.vy * step; d.r += 0.22 * step; d.life -= step;
+      ctx.globalAlpha = Math.max(0, d.life / d.maxLife);
+      ctx.fillStyle = d.color;
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
+      if (d.life <= 0) dustWisps.splice(i, 1);
+    }
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const sp = sparks[i]; sp.x += sp.vx * step; sp.y += sp.vy * step; sp.vy += sp.grav * step; sp.life -= step;
+      ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
+      ctx.fillStyle = sp.color;
+      ctx.beginPath(); ctx.arc(sp.x, sp.y, Math.max(0.6, sp.size * (sp.life / sp.maxLife)), 0, Math.PI * 2); ctx.fill();
+      if (sp.life <= 0) sparks.splice(i, 1);
     }
     ctx.globalAlpha = 1;
-    for (let i = popTexts.length - 1; i >= 0; i--) {
-      const tx = popTexts[i]; tx.y -= 0.85 * step; tx.life -= step;
-      const a = Math.max(0, Math.min(1, tx.life / 12));
-      ctx.save(); ctx.globalAlpha = a; ctx.font = isMobile ? '900 14px system-ui, sans-serif' : '900 18px system-ui, sans-serif';
-      ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3.5;
-      ctx.strokeText(tx.text, tx.x - 20, tx.y); ctx.fillText(tx.text, tx.x - 20, tx.y); ctx.restore();
-      if (tx.life <= 0) popTexts.splice(i, 1);
+
+    // 6. Clean Minimalist Character Subtitles (smooth fade, never overlapping!)
+    if (jInfo && p > 0.14 && p < 0.34) {
+      const a = Math.sin(((p - 0.14) / 0.20) * Math.PI);
+      drawSubtitle(jInfo.headX, jInfo.headY - 12, scene.jLine, 'rgba(244,114,182,0.75)', Math.min(1, a * 1.8), isMobile);
+    } else if (cInfo && p > 0.34 && p < 0.54) {
+      const a = Math.sin(((p - 0.34) / 0.20) * Math.PI);
+      drawSubtitle(cInfo.headX, cInfo.headY - 10, scene.cLine, 'rgba(56,189,248,0.8)', Math.min(1, a * 1.8), isMobile);
+    } else if (jInfo && p > 0.62 && p < 0.84) {
+      const a = Math.sin(((p - 0.62) / 0.22) * Math.PI);
+      drawSubtitle(jInfo.headX, jInfo.headY - 12, scene.jLine2, 'rgba(244,114,182,0.75)', Math.min(1, a * 1.8), isMobile);
     }
 
-    // Synchronized Story-Beat Dialogue (alternating cleanly so bubbles never collide or clutter!)
-    const ep = STORY_EPISODES[cycleIdx % STORY_EPISODES.length];
-    if (jInfo && p >= 0.16 && p < 0.36) {
-      drawSpeechBubble(jInfo.headX, jInfo.headY - 8, ep.jinxTaunt, '#f472b6', '#fbcfe8', isMobile);
-    } else if (cInfo && p >= 0.30 && p < 0.48) {
-      drawSpeechBubble(cInfo.headX, cInfo.headY - 6, ep.caitRage, '#f43f5e', '#ffe4e6', isMobile);
-    } else if (cInfo && p >= 0.48 && p < 0.58) {
-      drawSpeechBubble(cInfo.headX, cInfo.headY - 6, ep.caitAim, '#38bdf8', '#e0f2fe', isMobile);
-    } else if (jInfo && (p >= 0.56 && p < 0.80 || manualTriggerTimer > 0.2)) {
-      drawSpeechBubble(jInfo.headX, jInfo.headY - 8, ep.jinxDodge, '#ec4899', '#fdf2f8', isMobile);
-    }
     ctx.restore();
   }
   requestAnimationFrame(frame);
