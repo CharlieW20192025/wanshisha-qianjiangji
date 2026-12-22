@@ -6994,6 +6994,11 @@ body :is(#btn-acct-submit,#btn-start-match,#btn-gacha-draw,#btn-stage-quick-matc
   #game-announcements .release-note { padding: 0 .35rem .85rem 1.15rem; color: #dde6f1; font-size: .9rem; line-height: 1.65; }
   #game-announcements .release-note :is(p, ul) + :is(p, ul) { margin-top: .45rem; }
   #game-announcements .release-note ul { list-style: disc; margin-inline-start: 1.15rem; }
+  #btn-title-announcements { white-space: nowrap; color: #ffd886; }
+  @media(max-width:360px) {
+    #title-splash-screen .pv-top nav button { padding-inline: 5px; }
+    #title-splash-screen .pv-top #title-acct-label { max-width: 48px; }
+  }
   #game-announcements :focus-visible { outline: 2px solid #ffda8d; outline-offset: 2px; }
 </style>
 <style id="prison-style">
@@ -7563,6 +7568,7 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
     <nav>
       <button id="btn-title-account"><i id="title-acct-dot"></i><span id="title-acct-label">立契留名 / 登录</span></button>
       <button id="btn-title-music-toggle" aria-label="切换音乐"><span id="title-music-ico">♫</span><span id="title-music-label">奏响战歌</span></button>
+      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">公告</button>
       <button id="btn-title-settings">设置</button>
     </nav>
   </div>
@@ -9325,7 +9331,14 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
     <p class="release-help">按版号从新到旧排列。点开版号查看更新内容。</p>
     <details data-release="V79" open>
       <summary><strong>V79</strong> 百彩牌阵</summary>
-      <div class="release-note"><p>特殊卡背加入发牌、出牌、摸牌、弃牌、翻牌和结算特效，装扮中可预览。基础卡背无新增移动特效。卡背可应用于其他牌局的牌堆与暗牌。</p><p>设置新增默认开启的双击出牌。连续点按同一张手牌可确认出牌。需要目标、花色或其他选择时，按对应规则完成操作。</p></div>
+      <div class="release-note">
+        <ul>
+          <li><strong>卡牌移动特效</strong>　49 款特殊卡背有各自的发牌路线、出牌轨迹和落点效果。摸牌、弃牌、翻牌、转移、回收与结算也有对应演出。默认卡背无特效。进入扑克馆「牌面与卡背」，可点「试播发牌与出牌」。</li>
+          <li><strong>卡背跨模式</strong>　已获得并装备的卡背默认用于普通牌局和好友对战的牌堆与暗牌。可在「牌面与卡背」关闭「其他牌局卡背」。</li>
+          <li><strong>双击出牌</strong>　普通牌局、好友对战和扑克馆默认开启。连续点按同一张手牌可提交可直接打出的牌。需要选目标、花色或接龙列时，由玩家继续选择。可在设置中关闭。</li>
+          <li><strong>移动端</strong>　批量移牌会合并演出。「减少动态效果」也会关闭卡背特效。</li>
+        </ul>
+      </div>
     </details>
     <details data-release="V78">
       <summary><strong>V78</strong> 群英上桌</summary>
@@ -9628,7 +9641,10 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
   const announcements = document.getElementById('game-announcements');
   document.querySelectorAll('[data-open-announcements]').forEach(button => {
     button.addEventListener('click', () => {
-      if (!announcements.open) announcements.showModal();
+      if (announcements.open) return;
+      announcements.querySelector('details').open=true;
+      announcements.showModal();
+      announcements.querySelector('.release-list').scrollTop=0;
     });
   });
 })();
@@ -28587,7 +28603,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     $('progress').value=t;
   }
   const layers=['account-modal','settings-modal'].map(id=>document.getElementById(id)).filter(Boolean);
-  const visible=()=>!document.hidden&&!splash.classList.contains('title-hidden')&&!splash.classList.contains('title-exiting')&&layers.every(m=>m.classList.contains('hidden'));
+  const visible=()=>!document.hidden&&!splash.classList.contains('title-hidden')&&!splash.classList.contains('title-exiting')&&!document.getElementById('game-announcements').open&&layers.every(m=>m.classList.contains('hidden'));
   function updateButton(){
     film.loop=!film.paused;
     $('prev').hidden=$('next').hidden=!film.paused;
@@ -28675,6 +28691,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   }
   const watcher=new MutationObserver(syncFilmMemory);
   for(const panel of [splash,...layers])watcher.observe(panel,{attributes:true,attributeFilter:['class']});
+  watcher.observe(document.getElementById('game-announcements'),{attributes:true,attributeFilter:['open']});
   document.addEventListener('visibilitychange',syncFilmMemory);
   let preferMovie=false;
   try{preferMovie=localStorage.getItem(pref)==='film'}catch{}
@@ -29283,7 +29300,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   function chaseActive(){
     return splash.classList.contains('classic-open')&&!document.hidden&&
       !splash.classList.contains('title-hidden')&&!splash.classList.contains('title-exiting')&&
-      panels.every(p=>p.classList.contains('hidden'));
+      !document.getElementById('game-announcements').open&&panels.every(p=>p.classList.contains('hidden'));
   }
   let ticket=0;
   function syncChase(){
@@ -29714,6 +29731,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   }
   const chaseObserver=new MutationObserver(syncChase);
   for(const panel of [splash,...panels])chaseObserver.observe(panel,{attributes:true,attributeFilter:['class']});
+  chaseObserver.observe(document.getElementById('game-announcements'),{attributes:true,attributeFilter:['open']});
   document.addEventListener('visibilitychange',syncChase);
   syncChase();
 })();
