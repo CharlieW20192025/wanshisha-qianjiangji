@@ -4358,7 +4358,7 @@ button, [role="button"], .wss-card, .card-item, .nav-btn, .portrait-frame {
 .wss-stage-summary { display:flex; align-items:center; flex:1 1 185px; min-width:0; gap:8px; }
 .wss-stage-tools { display:flex; flex:0 1 auto; flex-wrap:wrap; gap:5px; min-width:0; }
 .wss-stage-tools .wss-stage-chip { white-space:nowrap; }
-.wss-stage-tools [data-season-cycle] { max-width:140px; overflow:hidden; text-overflow:ellipsis; display:block; }
+[data-perf-toggle][aria-pressed="true"] { color:#a9f5cf; border-color:#6bd3a6; }
 @media (min-width:1024px) {
   #btn-stage-zen { display:none; }
 }
@@ -7910,7 +7910,7 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
   <div class="wss-pop-grid">
     <button id="btn-open-history" type="button" class="wss-pop-item"><svg class="wss-ico text-sky-300"><use href="#ico-scroll"/></svg><span>历史战绩</span></button>
     <button id="btn-open-bg-gallery-pop" type="button" class="wss-pop-item" onclick="if(window.openWssBgGallery)window.openWssBgGallery()"><svg class="wss-ico text-emerald-300"><use href="#ico-gallery"/></svg><span>锦绣画廊</span></button>
-    <button type="button" class="wss-pop-item" data-season-cycle>四季背景</button>
+    <button id="btn-toolbox-perf" type="button" class="wss-pop-item" data-perf-toggle aria-label="省电模式" aria-pressed="false">省电模式 · 关</button>
     <button id="btn-open-bag-pop" type="button" class="wss-pop-item" onclick="if(window.openWssBag)window.openWssBag()"><svg class="wss-ico text-amber-300"><use href="#ico-bag"/></svg><span>行囊背包</span></button>
     <button id="btn-open-cal-pop" type="button" class="wss-pop-item" onclick="if(window.openWssCalendar)window.openWssCalendar()"><svg class="wss-ico text-rose-300"><use href="#ico-calendar"/></svg><span>万史历活动</span></button>
     <button id="btn-open-studio" type="button" class="wss-pop-item"><svg class="wss-ico text-fuchsia-300"><use href="#ico-brush"/></svg><span>丹青画坊</span></button>
@@ -8088,7 +8088,7 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
           <button type="button" class="wss-stage-chip" onclick="document.getElementById('btn-open-history').click()">📜 战绩</button>
           <button type="button" class="wss-stage-chip" onclick="switchTab('reputation')">👑 声望</button>
           <button type="button" class="wss-stage-chip" onclick="switchTab('cards')">🃏 牌谱</button>
-          <button id="btn-stage-season" type="button" class="wss-stage-chip" data-season-cycle>🌸 春 · 桃源星阙</button>
+          <button id="btn-stage-perf" type="button" class="wss-stage-chip" data-perf-toggle aria-label="省电模式" aria-pressed="false" title="切换省电模式，减少部分动画和粒子效果">省电模式 · 关</button>
           <button id="btn-stage-zen-footer" type="button" class="wss-stage-chip" onclick="document.getElementById('btn-zen-bg-toggle').click()">👁️ 纯享背景</button>
         </nav>
       </div>
@@ -9331,7 +9331,7 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
     <button data-tab="online" class="mnav-btn wss-pop-item"><svg class="wss-ico text-cyan-300"><use href="#ico-globe"/></svg><span>联机大厅</span></button>
     <button type="button" data-open-announcements class="wss-pop-item"><svg class="wss-ico text-amber-200"><use href="#ico-scroll"/></svg><span>公告</span></button>
     <button data-tab="rules" class="mnav-btn wss-pop-item"><svg class="wss-ico text-amber-200"><use href="#ico-book"/></svg><span>玩法教程</span></button>
-    <button type="button" class="wss-pop-item" data-season-cycle>四季背景</button>
+    <button id="btn-mobile-perf" type="button" class="wss-pop-item" data-perf-toggle aria-label="省电模式" aria-pressed="false">省电模式 · 关</button>
     <button id="btn-mnav-acct" type="button" class="wss-pop-item col-span-2 justify-center"><span>👤</span><span>账号与跨设备云同步</span></button>
   </div>
 </div>
@@ -9352,7 +9352,7 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
           <li><strong>卡背跨模式</strong>　已获得并装备的卡背默认用于普通牌局和好友对战的牌堆与暗牌。可在「牌面与卡背」关闭「其他牌局卡背」。</li>
           <li><strong>双击出牌</strong>　普通牌局、好友对战和扑克馆默认开启。连续点按同一张手牌可提交可直接打出的牌。需要选目标、花色或接龙列时，由玩家继续选择。可在设置中关闭。</li>
           <li><strong>移动端</strong>　批量移牌会合并演出。「减少动态效果」也会关闭卡背特效。</li>
-          <li><strong>大厅快捷栏</strong>　四季背景和纯享背景已移入大厅快捷栏。进入纯享背景后，右下角可切季或恢复界面。</li>
+          <li><strong>大厅快捷栏</strong>　可以一键切换省电模式，状态与设置同步。桌面大厅、手机「更多」和纯享背景界面都能操作。要换背景，可打开锦绣画廊。</li>
         </ul>
       </div>
     </details>
@@ -23067,27 +23067,37 @@ const tutBtn1 = document.getElementById('btn-start-tutorial');
     });
   });
 
-  // Performance controls
+  // Settings and the launcher shortcuts share a single saved performance mode.
+  const ultraBtn = document.getElementById('btn-perf-ultra');
+  const ecoBtn = document.getElementById('btn-perf-eco');
+  const basePerfClass='px-3 py-2 rounded-xl text-xs font-bold border ';
+  const inactivePerfClass=basePerfClass+'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700';
   function syncPerfUI() {
-    const uBtn = document.getElementById('btn-perf-ultra');
-    const eBtn = document.getElementById('btn-perf-eco');
-    if (uBtn && eBtn) {
-      uBtn.className = cfg.perfMode === 'ultra'
-        ? 'px-3 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 border border-amber-400'
-        : 'px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700';
-      eBtn.className = cfg.perfMode === 'eco'
-        ? 'px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 border border-emerald-400'
-        : 'px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700';
+    const eco=cfg.perfMode==='eco';
+    ultraBtn.className=eco?inactivePerfClass:basePerfClass+'bg-amber-500 text-slate-950 border-amber-400';
+    ecoBtn.className=eco?basePerfClass+'bg-emerald-500 text-slate-950 border-emerald-400':inactivePerfClass;
+    ultraBtn.setAttribute('aria-pressed',String(!eco));
+    ecoBtn.setAttribute('aria-pressed',String(eco));
+    window.__WSS_PERF_ECO=eco;
+    document.body.classList.toggle('perf-eco',eco);
+    for(const shortcut of document.querySelectorAll('[data-perf-toggle]')){
+      shortcut.textContent=eco?'省电模式 · 开':'省电模式 · 关';
+      shortcut.setAttribute('aria-pressed',String(eco));
     }
-    window.__WSS_PERF_ECO = cfg.perfMode === 'eco';
-    document.body.classList.toggle('perf-eco', cfg.perfMode === 'eco');
     WssMotion.prefs();
   }
-  const uBtn = document.getElementById('btn-perf-ultra');
-  const eBtn = document.getElementById('btn-perf-eco');
-  if (uBtn) uBtn.addEventListener('click', function() { cfg.perfMode = 'ultra'; saveCfg(); syncPerfUI(); });
-  if (eBtn) eBtn.addEventListener('click', function() { cfg.perfMode = 'eco'; saveCfg(); syncPerfUI(); });
+  function setPerfMode(mode) {
+    if(cfg.perfMode!==mode){cfg.perfMode=mode;saveCfg()}
+    syncPerfUI();
+  }
+  ultraBtn.addEventListener('click',()=>setPerfMode('ultra'));
+  ecoBtn.addEventListener('click',()=>setPerfMode('eco'));
+  document.addEventListener('click',event=>{
+    if(event.target.closest?.('[data-perf-toggle]'))setPerfMode(cfg.perfMode==='eco'?'ultra':'eco');
+  });
   syncPerfUI();
+  // The background-only dock is declared after this settings script.
+  document.addEventListener('DOMContentLoaded',syncPerfUI,{once:true});
 
   const chkP = document.getElementById('chk-particles');
   const chkQuickCard=document.getElementById('chk-quick-card');
@@ -24553,7 +24563,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 </div>
 
 <div id="wss-dream-dock" aria-label="背景与画面快捷控制">
-  <button id="btn-dock-season" type="button" class="wss-dock-pill" data-season-cycle>🌸 春 · 桃源星阙</button>
+  <button id="btn-zen-perf" type="button" class="wss-dock-pill" data-perf-toggle aria-label="省电模式" aria-pressed="false">省电模式 · 关</button>
   <button id="btn-zen-bg-toggle" type="button" class="wss-dock-pill" title="收起/恢复全部功能框欣赏梦核全景 (快捷键 H)">👁️ 纯享背景</button>
 </div>
 
@@ -24831,34 +24841,8 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if (!touchTipPinned) hideArtTip();
   }, { passive: true, capture: true });
 
-  /* ---------------- 2. DREAMCORE ZEN BACKGROUND TOGGLE & SEASON DOCK ---------------- */
-  const SEASON_LABELS = ['🌸 春 · 桃源星阙', '🪷 夏 · 沧溟荷月', '🍁 秋 · 丹枫金殿', '❄️ 冬 · 素雪琼楼'];
-  const seasonIds = ['spring','summer','autumn','winter'];
-  const seasonButtons = Array.from(document.querySelectorAll('[data-season-cycle]'));
+  /* ---------------- 2. Background-only view ---------------- */
   const zenBtn = document.getElementById('btn-zen-bg-toggle');
-  const currentSeason = () => {
-    const gallery = PROFILE?.bgPref?.activeId;
-    if (seasonIds.includes(gallery)) return seasonIds.indexOf(gallery);
-    const stage = document.getElementById('wss-season-stage');
-    return Math.max(0,seasonIds.indexOf(stage?.dataset.season));
-  };
-  function updateSeasonButtons(label = SEASON_LABELS[currentSeason()]) {
-    for(const button of seasonButtons){
-      button.textContent = label;
-      button.title = '当前 '+label+'，点击切换到下一季';
-      button.setAttribute('aria-label',button.title);
-    }
-  }
-  window.updateWssSeasonButtons = updateSeasonButtons;
-  updateSeasonButtons();
-  for(const button of seasonButtons){
-    button.addEventListener('click', () => {
-      const index = (currentSeason()+1)%seasonIds.length;
-      applyDreamcoreSeason(index);
-      if(typeof window.applyWssThemeBackground==='function') window.applyWssThemeBackground(seasonIds[index]);
-      else updateSeasonButtons(SEASON_LABELS[index]);
-    });
-  }
 
   function setZenBgMode(on) {
     if(on&&document.querySelector('#title-splash-screen:not(.title-hidden), #battle-screen:not(.hidden), dialog[open], #settings-modal:not(.hidden), #account-modal:not(.hidden), #wss-history-modal:not(.hidden), #wss-bg-gallery-modal:not(.hidden), #wss-studio-modal:not(.hidden)')) return;
@@ -26383,7 +26367,6 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if (curLabel) curLabel.textContent = bg.name;
     const stageLbl = document.getElementById('stage-bg-label');
     if (stageLbl) stageLbl.textContent = bg.name.split('·')[0].trim();
-    window.updateWssSeasonButtons?.('🖼️ '+bg.name);
     renderGalleryGrid();
   }
   window.applyWssThemeBackground = applyThemeBg;
