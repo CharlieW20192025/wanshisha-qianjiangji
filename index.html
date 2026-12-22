@@ -7009,7 +7009,33 @@ const SKILL_TYPE_MAP = Object.fromEntries(SKILL_TYPES.map(s => [s.id, s]));
 const PRIMITIVES = RAW_DATA.primitives;
 const ALL_HEROES = RAW_DATA.heroes;
 const CARD_DEFS = RAW_DATA.cards;
+// V43: Register legendary card 【巨龙降临】 (exactly 2 copies in deck, 10 unique Dragon Bosses)
+if (!CARD_DEFS.some(c => c.id === 'dragon_descent')) {
+  CARD_DEFS.push({
+    id: 'dragon_descent',
+    name: '巨龙降临',
+    cat: 'trick',
+    target: 'none',
+    eff: 'dragon_descent',
+    copies: 0, // Exactly 2 copies injected into every deck in createDeck()
+    icon: '🐉',
+    desc: '【传说锦囊·全牌堆仅2张】打出后立即回复1点体力、获得1点护甲并摸3张牌，随机召唤1条与全员敌对的太古巨龙（10种独特巨龙）入场！巨龙立刻执行1个回合，随后你额外执行1个回合。率先屠龙者摸3牌、回1血1甲并获永久【屠龙勇士】增益（体力上限+1、摸牌+1、出杀+1且杀伤+1）！'
+  });
+}
 const CARD_MAP = Object.fromEntries(CARD_DEFS.map(c => [c.id, c]));
+
+const WSS_DRAGON_ROSTER = [
+  { id: 'dragon_1',  n: '赤焰古龙·焚天', t: '烈焰龙尊', hp: 9,  shield: 2, portrait: 'portraits/dragon_1.webp',  skName: '龙息焚世', skDesc: '回合开始向所有其他角色喷吐龙息，各造成1点火焰伤害（目标有【闪】则自动弃【闪】抵消）。', eff: 'dragon_flame' },
+  { id: 'dragon_2',  n: '苍穹青龙·应龙', t: '御风青帝', hp: 9,  shield: 1, portrait: 'portraits/dragon_2.webp',  skName: '呼风唤雨', skDesc: '摸牌阶段多摸2张牌；每回合首次对敌造成伤害后，回复1点体力。', eff: 'dragon_azure' },
+  { id: 'dragon_3',  n: '霜狱冰龙·永冻', t: '极寒霜皇', hp: 10, shield: 2, portrait: 'portraits/dragon_3.webp',  skName: '绝对零度', skDesc: '回合开始冰封1名随机敌对角色，弃置其至多2张手牌并造成1点冰霜伤害。', eff: 'dragon_frost' },
+  { id: 'dragon_4',  n: '紫霄雷龙·劫雷', t: '天劫雷尊', hp: 8,  shield: 1, portrait: 'portraits/dragon_4.webp',  skName: '天雷降世', skDesc: '回合开始降下不可闪避的天劫雷霆，对至多2名随机敌对角色各造成1点雷电伤害。', eff: 'dragon_thunder' },
+  { id: 'dragon_5',  n: '虚空暗龙·噬星', t: '星渊噬主', hp: 9,  shield: 2, portrait: 'portraits/dragon_5.webp',  skName: '虚空吞噬', skDesc: '回合开始掠夺至多2名敌对角色各1张手牌；场上每有角色阵亡时，回复2点体力。', eff: 'dragon_void' },
+  { id: 'dragon_6',  n: '圣光金龙·曦皇', t: '璀璨圣龙', hp: 10, shield: 2, portrait: 'portraits/dragon_6.webp',  skName: '煌日庇佑', skDesc: '每回合结束获得1点护甲并摸1张牌；每回合首次受到伤害时伤害-1。', eff: 'dragon_holy' },
+  { id: 'dragon_7',  n: '幽冥骨龙·冥狱', t: '骸骨冥王', hp: 8,  shield: 1, portrait: 'portraits/dragon_7.webp',  skName: '亡魂哀嚎', skDesc: '回合开始令所有手牌数大于3的角色弃置1张牌并流失1点体力。', eff: 'dragon_bone' },
+  { id: 'dragon_8',  n: '翠影毒龙·蚀渊', t: '剧毒妖龙', hp: 9,  shield: 1, portrait: 'portraits/dragon_8.webp',  skName: '剧毒瘴气', skDesc: '回合开始对全场体力最高的敌对角色造成1点穿甲伤害并弃置其1张手牌。', eff: 'dragon_venom' },
+  { id: 'dragon_9',  n: '星穹幻龙·织梦', t: '星海织梦', hp: 8,  shield: 2, portrait: 'portraits/dragon_9.webp',  skName: '星轨紊乱', skDesc: '回合开始重洗1名随机敌对角色的手牌、对其造成1点伤害，且自身摸2张牌。', eff: 'dragon_star' },
+  { id: 'dragon_10', n: '洪荒祖龙·烛阴', t: '太古祖龙', hp: 10, shield: 2, portrait: 'portraits/dragon_10.webp', skName: '睁目为昼', skDesc: '回合开始摸2张牌并对至多2名随机敌对角色各造成1点伤害，且免疫延迟锦囊。', eff: 'dragon_primordial' }
+];
 
 
 const PRESTIGE_HEX16_ICON = "<svg class='prestige-hex16-svg' viewBox='0 0 32 32' fill='none' aria-hidden='true'><defs><linearGradient id='pgSpecRim' x1='0' y1='0' x2='32' y2='32' gradientUnits='userSpaceOnUse'><stop offset='0%' stop-color='#ff4d6d'/><stop offset='17%' stop-color='#ff9f1c'/><stop offset='34%' stop-color='#ffe600'/><stop offset='50%' stop-color='#22ff99'/><stop offset='67%' stop-color='#00e5ff'/><stop offset='84%' stop-color='#6366f1'/><stop offset='100%' stop-color='#e879f9'/></linearGradient><radialGradient id='pgWhiteCore' cx='46%' cy='42%' r='56%'><stop offset='0%' stop-color='#ffffff'/><stop offset='58%' stop-color='#f8fafc'/><stop offset='85%' stop-color='#e0f2fe'/><stop offset='100%' stop-color='#ffffff'/></radialGradient></defs><polygon points='16.00,1.20 21.66,2.33 26.47,5.53 29.67,10.34 30.80,16.00 29.67,21.66 26.47,26.47 21.66,29.67 16.00,30.80 10.34,29.67 5.53,26.47 2.33,21.66 1.20,16.00 2.33,10.34 5.53,5.53 10.34,2.33' fill='url(#pgWhiteCore)' stroke='url(#pgSpecRim)' stroke-width='1.55'/><polygon points='16.0,1.2 21.7,2.3 18.1,5.6' fill='#ffffff' fill-opacity='0.95' stroke='#ffffff' stroke-width='0.45'/><polygon points='21.7,2.3 26.5,5.5 21.9,7.2' fill='#ff4d6d' fill-opacity='0.72' stroke='#ffffff' stroke-width='0.45'/><polygon points='26.5,5.5 29.7,10.3 24.8,10.1' fill='#ffffff' fill-opacity='0.95' stroke='#ffffff' stroke-width='0.45'/><polygon points='29.7,10.3 30.8,16.0 26.4,13.9' fill='#ff9e00' fill-opacity='0.72' stroke='#ffffff' stroke-width='0.45'/><polygon points='30.8,16.0 29.7,21.7 26.4,18.1' fill='#ffffff' fill-opacity='0.95' stroke='#ffffff' stroke-width='0.45'/><polygon points='29.7,21.7 26.5,26.5 24.8,21.9' fill='#ffe600' fill-opacity='0.72' stroke='#ffffff' stroke-width='0.45'/><polygon points='26.5,26.5 21.7,29.7 21.9,24.8' fill='#ffffff' fill-opacity='0.95' stroke='#ffffff' stroke-width='0.45'/><polygon points='21.7,29.7 16.0,30.8 18.1,26.4' fill='#22ff99' fill-opacity='0.72' stroke='#ffffff' stroke-width='0.45'/><polygon points='16.0,30.8 10.3,29.7 13.9,26.4' fill='#ffffff' fill-opacity='0.95' stroke='#ffffff' stroke-width='0.45'/><polygon points='10.3,29.7 5.5,26.5 10.1,24.8' fill='#00e5ff' fill-opacity='0.72' stroke='#ffffff' stroke-width='0.45'/><polygon points='5.5,26.5 2.3,21.7 7.2,21.9' fill='#ffffff' fill-opacity='0.95' stroke='#ffffff' stroke-width='0.45'/><polygon points='2.3,21.7 1.2,16.0 5.6,18.1' fill='#3b82f6' fill-opacity='0.72' stroke='#ffffff' stroke-width='0.45'/><polygon points='1.2,16.0 2.3,10.3 5.6,13.9' fill='#ffffff' fill-opacity='0.95' stroke='#ffffff' stroke-width='0.45'/><polygon points='2.3,10.3 5.5,5.5 7.2,10.1' fill='#a855f7' fill-opacity='0.72' stroke='#ffffff' stroke-width='0.45'/><polygon points='5.5,5.5 10.3,2.3 10.1,7.2' fill='#ffffff' fill-opacity='0.95' stroke='#ffffff' stroke-width='0.45'/><polygon points='10.3,2.3 16.0,1.2 13.9,5.6' fill='#ff4dd2' fill-opacity='0.72' stroke='#ffffff' stroke-width='0.45'/><polygon points='18.07,5.60 21.89,7.19 24.81,10.11 26.40,13.93 26.40,18.07 24.81,21.89 21.89,24.81 18.07,26.40 13.93,26.40 10.11,24.81 7.19,21.89 5.60,18.07 5.60,13.93 7.19,10.11 10.11,7.19 13.93,5.60' fill='url(#pgWhiteCore)' fill-opacity='0.88' stroke='#ffffff' stroke-width='0.75'/><path d='M18.1 5.6 L16.0 9.8 M21.9 7.2 L18.4 10.3 M24.8 10.1 L20.4 11.6 M26.4 13.9 L21.7 13.6 M26.4 18.1 L22.2 16.0 M24.8 21.9 L21.7 18.4 M21.9 24.8 L20.4 20.4 M18.1 26.4 L18.4 21.7 M13.9 26.4 L16.0 22.2 M10.1 24.8 L13.6 21.7 M7.2 21.9 L11.6 20.4 M5.6 18.1 L10.3 18.4 M5.6 13.9 L9.8 16.0 M7.2 10.1 L10.3 13.6 M10.1 7.2 L11.6 11.6 M13.9 5.6 L13.6 10.3' stroke='url(#pgSpecRim)' stroke-width='0.55' stroke-opacity='0.78'/><polygon points='16.00,9.80 18.37,10.27 20.38,11.62 21.73,13.63 22.20,16.00 21.73,18.37 20.38,20.38 18.37,21.73 16.00,22.20 13.63,21.73 11.62,20.38 10.27,18.37 9.80,16.00 10.27,13.63 11.62,11.62 13.63,10.27' fill='#ffffff' stroke='url(#pgSpecRim)' stroke-width='0.65'/><path d='M16 7.5 L17.3 14.7 L24.5 16 L17.3 17.3 L16 24.5 L14.7 17.3 L7.5 16 L14.7 14.7 Z' fill='#ffffff' opacity='0.98'/></svg>";
@@ -7363,6 +7389,7 @@ function _schedulePortraitPreload(url) {
 
 const _WSS_PORTRAIT_BUST_KEYS = new Set(['h_1115','h_1129','h_1055','h_2175','h_2176','jinx','jinx_mid','powder']);
 function getHeroPortrait(h) {
+  if (h && h.customPortraitUrl) return h.customPortraitUrl;
   if (h && window.__WSS_CUSTOM_PORTRAITS && window.__WSS_CUSTOM_PORTRAITS[String(h.id)]) {
     return window.__WSS_CUSTOM_PORTRAITS[String(h.id)];
   }
@@ -9608,6 +9635,9 @@ function createDeck(mode = '5p') {
     if (bag.length === 0) bag = shuffle(fullPool.map(c => ({ ...c, uid: uid++ })));
     deck.push(bag.pop());
   }
+  // V43: Inject EXACTLY 2 copies of 【巨龙降临】 into the deck
+  deck.push({ uid: uid++, id: 'dragon_descent', suit: '♠', rank: 'A', color: 'black' });
+  deck.push({ uid: uid++, id: 'dragon_descent', suit: '♥', rank: 'K', color: 'red' });
   return shuffle(deck);
 }
 
@@ -11092,8 +11122,18 @@ async function runTurnStart() {
 
   // DRAW PHASE
   G.phase = 'draw';
+  if (p.isDragon && p.dragonSpec) {
+    // Primordial Dragon ignores delayed tricks
+    if (p.dragonSpec.eff === 'dragon_primordial' && p.delayed && p.delayed.length) {
+      G.discard.push(...p.delayed); p.delayed = [];
+      addLog(`🐉 【${p.hero.n}】太古龙威免疫一切延迟锦囊！`, 'text-amber-300');
+    }
+    p.dragonHolyReduced = false;
+  }
   if (!skipDraw) {
     let n = 2;
+    if (p.isDragon && p.dragonSpec && p.dragonSpec.eff === 'dragon_azure') n += 2;
+    if (p.dragonSlayer) n += p.dragonSlayer;
     if (hasSkill(p, 'turn_start_draw')) {
       if (p.hand.length <= p.hp) { n += 2; addStrat(p, 1); spawnFloat(p.idx, '手牌短缺+2牌+1谋', 'text-emerald-300'); }
       else { n += 1; p.stratBoostNext = true; spawnFloat(p.idx, '厚积+1牌·破甲', 'text-amber-300'); }
@@ -11115,9 +11155,16 @@ async function runTurnStart() {
   G.phase = 'play';
   renderAllBattle();
 
+  // V43: Trigger Dragon Boss unique turn skill at play phase start!
+  if (p.isDragon && p.dragonSpec && p.alive && !G.over) {
+    await triggerDragonTurnSkill(p);
+    if (!G || G.over || !p.alive) { if (G && !G.over) advanceTurn(); return; }
+  }
+
   if (!p.isHuman) {
+    G.interruptedForDragon = false;
     await runAiPlayPhase(p);
-    if (!G || G.over) return;
+    if (!G || G.over || G.interruptedForDragon) return;
     await runDiscardPhase();
   }
 }
@@ -11141,7 +11188,8 @@ function getMaxSlashes(p) {
   if (hasSkill(p, 'multi_slash')) m += 1;
   if (hasSkill(p, 'azir_arise') && p.azirSoldiers > 0) m += Math.min(2, p.azirSoldiers);
   if (hasSkill(p, 'jinx_mid_powpow')) m += 1;
-  if (p.isLandlord || p.isBoss) m += 1;
+  if (p.isLandlord || p.isBoss || p.isDragon) m += 1;
+  if (p.dragonSlayer) m += p.dragonSlayer;
   if (getEquipEff(p, 'weapon') === 'serpent_spear') m += 1;
   return m;
 }
@@ -11185,6 +11233,11 @@ async function runEndPhase() {
     if (p.alive && hasSkillType(p, 'u01') && p.slashesUsed === 0) { p.uState.charge = Math.min(2, p.uState.charge + 1); spawnFloat(p.idx, `蓄势+${p.uState.charge}`, "text-red-300"); }
     if (p.alive && hasSkillType(p, 'u20') && p.slashesUsed === 0) { p.uState.stealth = true; spawnFloat(p.idx, "潜渊隐匿", "text-sky-300"); }
     if (p.alive && hasSkillType(p, 'u22') && p.slashesUsed === 0) { p.shield += 2; spawnFloat(p.idx, "守拙+2甲", "text-lime-300"); }
+    if (p.isDragon && p.dragonSpec && p.dragonSpec.eff === 'dragon_holy') {
+      p.shield += 1; drawCards(p, 1);
+      spawnFloat(p.idx, '☀️煌日+1甲+1牌', 'text-amber-300');
+      addLog(`☀️ 【${p.hero.n}】触发【煌日庇佑】，获得1点护甲并摸1张牌！`, 'text-amber-300');
+    }
     checkAwakeningAndMissions(p, 'end');
   }
   if (p) p.dmgDealtThisTurn = 0;
@@ -11203,7 +11256,22 @@ function getNextAlive(fromIdx) {
 
 function advanceTurn() {
   if (!G || G.over) return;
-  const prevIdx = G.turnIdx, nextP = getNextAlive(prevIdx);
+  // V43: Process Dragon Summon Extra-Turn Queue (Dragon Turn -> Summoner Extra Turn -> Resume Normal Order)
+  if (Array.isArray(G.extraTurnQueue) && G.extraTurnQueue.length > 0) {
+    while (G.extraTurnQueue.length > 0) {
+      const nextIdx = G.extraTurnQueue.shift();
+      const candidate = G.players[nextIdx];
+      if (candidate && candidate.alive) {
+        G.turnIdx = nextIdx;
+        addLog(`⏳ 【额外回合】接下来由【${getHeroDisplayName(candidate)}】执行专属回合！`, 'text-amber-300 font-extrabold');
+        runTurnStart();
+        return;
+      }
+    }
+  }
+  const prevIdx = (typeof G.resumeAfterExtraIdx === 'number') ? G.resumeAfterExtraIdx : G.turnIdx;
+  G.resumeAfterExtraIdx = null;
+  const nextP = getNextAlive(prevIdx);
   if (nextP.idx <= prevIdx) {
     G.round++;
     if (G.eraEvent && --G.eraEvent.turnsLeft <= 0) { G.eraEvent = null; }
@@ -11212,9 +11280,85 @@ function advanceTurn() {
   runTurnStart();
 }
 
+async function triggerDragonTurnSkill(dragon) {
+  const sp = dragon.dragonSpec;
+  if (!sp || !dragon.alive || !G || G.over) return;
+  const enemies = G.players.filter(x => x.alive && x.idx !== dragon.idx);
+  if (!enemies.length) return;
+  addLog(`🐉 【${dragon.hero.n}】发动专属龙技【${sp.skName}】！`, 'text-rose-300 font-extrabold');
+  spawnFloat(dragon.idx, `🐉${sp.skName}`, 'text-rose-300');
+  if (sp.eff === 'dragon_flame') {
+    for (const en of enemies) {
+      if (!en.alive || G.over) continue;
+      const dodgeIdx = en.hand.findIndex(c => CARD_MAP[c.id] && CARD_MAP[c.id].eff === 'dodge');
+      if (dodgeIdx >= 0) {
+        G.discard.push(en.hand.splice(dodgeIdx, 1)[0]);
+        spawnFloat(en.idx, '弃闪避龙息', 'text-sky-300');
+      } else {
+        await dealDamage(dragon, en, 1, 'fire');
+      }
+    }
+  } else if (sp.eff === 'dragon_frost') {
+    const t = enemies[Math.floor(Math.random() * enemies.length)];
+    for (let i = 0; i < 2 && t.hand.length > 0; i++) G.discard.push(t.hand.splice(Math.floor(Math.random() * t.hand.length), 1)[0]);
+    spawnFloat(t.idx, '❄️绝对零度-2牌', 'text-sky-300');
+    await dealDamage(dragon, t, 1, 'ice');
+  } else if (sp.eff === 'dragon_thunder') {
+    const picks = shuffle(enemies.slice()).slice(0, 2);
+    for (const t of picks) if (t.alive && !G.over) await dealDamage(dragon, t, 1, 'thunder');
+  } else if (sp.eff === 'dragon_void') {
+    const picks = shuffle(enemies.slice()).slice(0, 2);
+    for (const t of picks) {
+      if (t.hand.length > 0) {
+        const c = t.hand.splice(Math.floor(Math.random() * t.hand.length), 1)[0];
+        dragon.hand.push(c);
+        spawnFloat(t.idx, '🌌被吞噬1牌', 'text-purple-300');
+      }
+    }
+  } else if (sp.eff === 'dragon_bone') {
+    for (const en of enemies) {
+      if (en.alive && en.hand.length > 3 && !G.over) {
+        G.discard.push(en.hand.splice(Math.floor(Math.random() * en.hand.length), 1)[0]);
+        await dealDamage(dragon, en, 1, 'pierce');
+      }
+    }
+  } else if (sp.eff === 'dragon_venom') {
+    const top = enemies.slice().sort((a, b) => b.hp - a.hp)[0];
+    if (top) {
+      if (top.hand.length > 0) G.discard.push(top.hand.splice(Math.floor(Math.random() * top.hand.length), 1)[0]);
+      await dealDamage(dragon, top, 1, 'pierce');
+    }
+  } else if (sp.eff === 'dragon_star') {
+    const t = enemies[Math.floor(Math.random() * enemies.length)];
+    const cnt = t.hand.length;
+    G.discard.push(...t.hand); t.hand = [];
+    drawCards(t, Math.max(1, cnt));
+    drawCards(dragon, 2);
+    await dealDamage(dragon, t, 1, 'trick');
+  } else if (sp.eff === 'dragon_primordial') {
+    drawCards(dragon, 2);
+    const picks = shuffle(enemies.slice()).slice(0, 2);
+    for (const t of picks) if (t.alive && !G.over) await dealDamage(dragon, t, 1, 'fire');
+  }
+  renderAllBattle();
+  await sleep(320);
+}
+
 async function dealDamage(src, target, amount, dmgType = 'normal') {
   if (!G || G.over || !target.alive) return;
   let dmg = amount;
+  // V43: Dragon Slayer permanent +1 Slash damage & Holy Dragon first-hit reduction
+  if (src && src.dragonSlayer && (dmgType === 'normal' || dmgType === 'slash' || dmgType === 'fire' || dmgType === 'thunder' || dmgType === 'ice')) {
+    dmg += src.dragonSlayer;
+  }
+  if (target.isDragon && target.dragonSpec && target.dragonSpec.eff === 'dragon_holy' && !target.dragonHolyReduced && dmg > 0) {
+    target.dragonHolyReduced = true;
+    dmg = Math.max(0, dmg - 1);
+    spawnFloat(target.idx, '☀️煌日减伤-1', 'text-amber-300');
+  }
+  if (src && src.isDragon && src.dragonSpec && src.dragonSpec.eff === 'dragon_azure' && !src.firstDmgDoneThisTurn && dmg > 0) {
+    if (src.hp < src.maxHp) { src.hp++; spawnFloat(src.idx, '🐉应龙回血+1', 'text-emerald-300'); }
+  }
   // 开局先手护佑：玩家首回合结束前不会被AI集火秒杀，单次受击上限1且保留安全血线
   if (target.isHuman && src && !src.isHuman && (G.round <= 1 || !target.turnsTaken)) {
     G.round1HumanHits = (G.round1HumanHits || 0) + 1;
@@ -11534,7 +11678,39 @@ async function handleDying(target, killer) {
         showSkillCutIn(killer, finTitle, `击破【${getHeroDisplayName(target)}】，大招充能飙升！`, killer.hero.q === 'prestige' ? 'prestige' : 'crimson', '☠️ 终结击杀 · FINISHER');
       }
     }
-    for (const ap of G.players) if (ap.alive) checkAwakeningAndMissions(ap, 'death');
+    for (const ap of G.players) {
+      if (ap.alive) {
+        checkAwakeningAndMissions(ap, 'death');
+        if (ap.isDragon && ap.dragonSpec && ap.dragonSpec.eff === 'dragon_void') {
+          ap.hp = Math.min(ap.maxHp, ap.hp + 2);
+          spawnFloat(ap.idx, '🌌虚空吞噬+2血', 'text-purple-300');
+        }
+      }
+    }
+
+    // V43: Dragon Slayer Reward!
+    if (target.isDragon) {
+      if (killer && killer.alive) {
+        killer.dragonSlayer = (killer.dragonSlayer || 0) + 1;
+        killer.maxHp += 1;
+        killer.hp = Math.min(killer.maxHp, killer.hp + 1);
+        killer.shield += 1;
+        drawCards(killer, 3);
+        playSfx('win');
+        spawnFloat(killer.idx, '🐉屠龙勇士！+3牌+1血上限+1甲', 'text-amber-300');
+        addLog(`🏆 【屠龙勇士】${getHeroDisplayName(killer)} 率先斩杀太古巨龙【${target.hero.n}】！立即摸3张牌、回1血1甲，并获得永久【屠龙之力】（体力上限+1、每回合多摸1牌、出杀+1且伤害+1）！`, 'text-amber-300 font-extrabold');
+        showSkillCutIn(killer, '🐉 屠龙勇士 · 龙魂加冕', `斩杀【${target.hero.n}】！摸3牌 + 永久体力上限/摸牌/出杀/伤害+1！`, 'gold', '🏆 DRAGON SLAYER');
+        if (killer.isHuman && typeof PROFILE !== 'undefined' && PROFILE) {
+          PROFILE.yuanbao = Math.round((PROFILE.yuanbao || 0) + 180);
+          if (typeof addReputation === 'function') addReputation(40);
+          if (typeof saveProfile === 'function') saveProfile();
+          if (typeof showToast === 'function') showToast('🐉 屠龙嘉奖：额外获赠 +180 元宝、+40 声望！');
+        }
+      }
+      renderAllBattle();
+      checkWinCondition();
+      return;
+    }
 
     if (G.mode === 'endless' && !target.isHuman) {
       G.streak++;
@@ -11554,7 +11730,8 @@ async function handleDying(target, killer) {
 
 function checkWinCondition() {
   if (!G || G.over) return;
-  const alive = G.players.filter(p => p.alive), human = G.players[0];
+  // Exclude hostile neutral Dragon Bosses from standard mode victory checks
+  const alive = G.players.filter(p => p.alive && !p.isDragon), human = G.players[0];
   if (G.mode === 'endless') { if (!human.alive) finishMatch(G.streak > 0, `血战止步！达成 ${G.streak} 连胜！`); return; }
   if (G.mode === 'boss') {
     if (!G.players[3].alive) finishMatch(true, '联军胜利！成功讨伐魔神 Boss！');
@@ -12042,6 +12219,52 @@ async function executePlayCard(actor, card, target = null) {
       if (picked) { G.discard.push(picked.card); flyCardToTable(target, picked.card, null, '弃置'); }
     }
     await dealDamage(actor, target, 1, 'pierce');
+  }
+  else if (eff === 'dragon_descent') {
+    // 1. Immediate Summoner Blessing: +1 HP, +1 Armor, Draw 3 Cards!
+    if (actor.hp < actor.maxHp) actor.hp++;
+    actor.shield += 1;
+    drawCards(actor, 3);
+    spawnFloat(actor.idx, '🐉降临+1血+1甲+3牌', 'text-amber-300');
+
+    // 2. Pick 1 of 10 unique Dragon Bosses (preferring one not already on field)
+    const activeIds = new Set(G.players.filter(p => p.isDragon && p.alive).map(p => p.hero.id));
+    const pool = WSS_DRAGON_ROSTER.filter(d => !activeIds.has(d.id));
+    const chosen = (pool.length ? pool : WSS_DRAGON_ROSTER)[Math.floor(Math.random() * (pool.length ? pool.length : WSS_DRAGON_ROSTER.length))];
+
+    const dragonHeroObj = {
+      id: chosen.id,
+      n: chosen.n,
+      t: chosen.t,
+      f: 'special',
+      hp: chosen.hp,
+      q: 'mythic',
+      a: 'titan',
+      customPortraitUrl: chosen.portrait,
+      sk: [{ n: chosen.skName, d: chosen.skDesc, e: chosen.eff, st: 'std_lock' }]
+    };
+    const newIdx = G.players.length;
+    const dragonP = makePlayerObj(newIdx, false, dragonHeroObj, '巨龙', true, null, chosen.hp);
+    dragonP.isDragon = true;
+    dragonP.dragonSpec = chosen;
+    dragonP.shield = chosen.shield;
+    drawCards(dragonP, 4);
+    G.players.push(dragonP);
+
+    playSfx('era');
+    setCenterCard(card, getHeroDisplayName(actor), `召唤太古巨龙【${chosen.n}】降临战场！`);
+    addLog(`🐉 【巨龙降临】${getHeroDisplayName(actor)} 召唤了与全员敌对的太古巨龙【${chosen.n}】（${chosen.hp}血/${chosen.shield}甲 · 龙技【${chosen.skName}】），并立即回复1血、获1甲、摸3牌！`, 'text-rose-400 font-extrabold');
+    showSkillCutIn(dragonP, `🐉 巨龙降临 · ${chosen.n}`, `【${chosen.skName}】${chosen.skDesc}`, 'crimson', '🐉 太古龙威');
+
+    // 3. Turn Queue: Dragon takes 1 immediate turn -> Summoner takes 1 EXTRA turn -> Resume normal order!
+    if (!Array.isArray(G.extraTurnQueue)) G.extraTurnQueue = [];
+    if (typeof G.resumeAfterExtraIdx !== 'number') G.resumeAfterExtraIdx = G.turnIdx;
+    G.extraTurnQueue.unshift(dragonP.idx, actor.idx);
+    G.interruptedForDragon = true;
+    renderAllBattle();
+    await sleep(650);
+    advanceTurn();
+    return;
   }
   else if (eff === 'aoe_top2') {
     const tops = G.players.filter(p => p.alive && p.idx !== actor.idx).sort((a,b) => b.hp - a.hp).slice(0, 2);
@@ -13067,6 +13290,17 @@ function pickAiTarget(ai, opts = {}) {
     if (!reachable.length) return null;
     others = reachable;
   }
+  // V43: Dragon is hostile to EVERYONE!
+  if (ai.isDragon) {
+    const nonDragons = others.filter(p => !p.isDragon);
+    const pool = nonDragons.length ? nonDragons : others;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  // Non-dragon AI contests living Dragons (especially when Dragon is weakened!)
+  const dragons = others.filter(p => p.isDragon);
+  if (dragons.length && (dragons[0].hp <= 4 || Math.random() < 0.38)) {
+    return dragons[0];
+  }
   const nonHumans = others.filter(p => !p.isHuman);
   const human = others.find(p => p.isHuman);
   const humanUnacted = !!(human && (!human.turnsTaken || G.round <= 1));
@@ -13164,7 +13398,7 @@ async function runAiPlayPhase(ai) {
     let chosen = null;
     if (ai.hp < ai.maxHp) chosen = ai.hand.find(c => ['peach','big_peach','heal_shield'].includes(CARD_MAP[c.id].eff));
     if (!chosen) chosen = ai.hand.find(c => CARD_MAP[c.id].cat === 'equip');
-    if (!chosen) chosen = ai.hand.find(c => ['draw2','draw3','draw2_shield','shield','big_shield','eight_arrays','harvest'].includes(CARD_MAP[c.id].eff));
+    if (!chosen) chosen = ai.hand.find(c => ['dragon_descent','draw2','draw3','draw2_shield','shield','big_shield','eight_arrays','harvest'].includes(CARD_MAP[c.id].eff));
     if (!chosen && !G.eraEvent) chosen = ai.hand.find(c => CARD_MAP[c.id].cat === 'era');
     if (!chosen) chosen = ai.hand.find(c => ['barbarians','archery','direct_dmg','break_armor','ten_ambush','fire_attack','discard2','snatch','dismantle','aoe_top2'].includes(CARD_MAP[c.id].eff));
     const slashTarget = pickAiTarget(ai, { checkRange: true });
@@ -13175,6 +13409,7 @@ async function runAiPlayPhase(ai) {
     if (chosen && CARD_MAP[chosen.id].target === 'enemy' && !finalTarget) { chosen = null; }
     if (!chosen) break;
     await executePlayCard(ai, chosen, CARD_MAP[chosen.id].target === 'enemy' ? finalTarget : null);
+    if (G.interruptedForDragon) return;
     await sleep(400);
   }
 }
