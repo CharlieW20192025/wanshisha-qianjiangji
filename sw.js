@@ -1,6 +1,6 @@
 // 《万史杀 · 千将纪》 V30 Offline-First PWA Service Worker
 // Enables native mobile "Add to Home Screen / Download Shortcut" & preserves all localStorage/IndexedDB player saves
-const CACHE_NAME = 'wanshisha-v57-cache';
+const CACHE_NAME = 'wanshisha-v58-cache';
 const CORE_ASSETS = [
   './',
   './index.html',
