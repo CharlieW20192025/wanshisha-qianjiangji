@@ -21079,7 +21079,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   let userJinxKissTimer = 0, userCaitSnipeState = null;
   let lastJInfo = null, lastCInfo = null;
 
-  const JINX_KISS_LINES = ['mua~ 送你一个飞吻哟！', '本小姐的飞吻，接好咯~', '哼哼，迷上我啦？mua~'];
+  const JINX_KISS_LINES = ['赏你个飞吻——小心炸了哟！', '拿去！比鱼骨头温柔点吧？哈哈！', '接稳咯！下一个飞过来的可是火箭弹！', '别看呆了，这可不算停火！'];
   const CAIT_SNIPE_LINES = ['别乱点，海克斯步枪已锁定。', '警告射击——离我远点。', '正中靶心，别妨碍公务。'];
   let kissLineIdx = 0, snipeLineIdx = 0;
 
@@ -21144,7 +21144,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     }
 
     const isMobile = W < 680;
-    const sceneDur = isMobile ? 6.4 : 7.6;
+    const sceneDur = isMobile ? 7.2 : 8.4;
     const sceneIdx = Math.floor(t / sceneDur);
     const scene = SCENES[sceneIdx % SCENES.length];
     const p = (t % sceneDur) / sceneDur;
@@ -21187,11 +21187,11 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const jX = baseDir === 1 ? jProg * W : (1 - jProg) * W;
     const cX = baseDir === 1 ? cProg * W : (1 - cProg) * W;
 
-    // NATURAL ATHLETIC SPRINT CADENCE (1.85 / 1.72 Hz — crisp & energetic, never frantic or slow!)
+    // SMOOTH READABLE ATHLETIC SPRINT CADENCE (1.38 / 1.28 Hz — clear, powerful, zero franticness!)
     const jSkid = (scene.id === 'skid_reverse' && p > 0.48 && p < 0.62) ? Math.sin(((p - 0.48) / 0.14) * Math.PI) : 0;
     const cSkid = (scene.id === 'skid_reverse' && p > 0.52 && p < 0.68) ? Math.sin(((p - 0.52) / 0.16) * Math.PI) : 0;
-    jPhase += dt * (1.85 + jBoost * 0.48) * (1 - jSkid * 0.85);
-    cPhase += dt * (1.72 + angryMix * 0.22) * (1 - cSkid * 0.85);
+    jPhase += dt * (1.38 + jBoost * 0.32) * (1 - jSkid * 0.85);
+    cPhase += dt * (1.28 + angryMix * 0.16) * (1 - cSkid * 0.85);
 
     // Scene-driven interactive actions (Slide, Hurdle Vault, Flip-Vault, Aim, Taunt, Angry)
     let jAir = 0, jFlip = 0, jSlide = 0, cAir = 0, cAim = 0;
