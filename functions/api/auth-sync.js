@@ -4,7 +4,7 @@
 
 const CORS_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
-  'Access-Control-Allow-Origin': '*',
+  'Cache-Control': 'no-store',
   'Access-Control-Allow-Methods': 'POST, OPTIONS, GET',
   'Access-Control-Allow-Headers': 'Content-Type'
 };
@@ -19,7 +19,7 @@ export async function onRequestOptions() {
 
 export async function onRequestGet({ env }) {
   const hasDb = !!(env && env.DB);
-  return jsonResp({ ok: hasDb, service: 'wanshisha-cf-d1', dbBound: hasDb });
+  return jsonResp({ ok: hasDb, service: 'wanshisha-cf-d1', dbBound: hasDb, cas: true });
 }
 
 async function ensureTable(db) {
@@ -49,16 +49,16 @@ export async function onRequestPost({ request, env }) {
   const displayName = String(body.username || '').trim();
   const userKey = displayName.toLowerCase();
   const pwdHash = String(body.pwd_hash || '').trim();
-  const clientTs = Number(body.client_ts || Date.now());
+  const revision = Number(body.client_ts || 0);
   const payloadObj = body.payload && typeof body.payload === 'object' ? body.payload : null;
   const payloadStr = payloadObj ? JSON.stringify(payloadObj) : null;
   const now = Date.now();
 
-  if (userKey.length < 2 || userKey.length > 32 || pwdHash.length < 16) {
+  if (/[<>&"']/.test(userKey) || userKey in Object.prototype || userKey.length < 2 || userKey.length > 32 || pwdHash.length < 16) {
     return jsonResp({ ok: false, code: 'INVALID_INPUT', msg: 'ID 或密令格式不合法' }, 400);
   }
   // Guard against oversized payloads (> 4 MiB)
-  if (payloadStr && payloadStr.length > 4 * 1024 * 1024) {
+  if (payloadStr && new TextEncoder().encode(payloadStr).byteLength > 4 * 1024 * 1024) {
     return jsonResp({ ok: false, code: 'PAYLOAD_TOO_LARGE', msg: '存档体积超限' }, 413);
   }
 
@@ -71,73 +71,40 @@ export async function onRequestPost({ request, env }) {
       .bind(userKey)
       .first();
 
-    if (action === 'register') {
-      if (row) {
-        if (row.pwd_hash !== pwdHash) {
-          return jsonResp({ ok: false, code: 'WRONG_PASSWORD', msg: '该 ID 已存在且密令不匹配，请核对密码或更换 ID' });
-        }
-        if (payloadStr && clientTs > Number(row.updated_at || 0)) {
-          await db
-            .prepare('UPDATE wss_accounts SET display_name = ?, payload = ?, updated_at = ? WHERE username_key = ?')
-            .bind(displayName, payloadStr, clientTs, userKey)
-            .run();
-          return jsonResp({ ok: true, mode: 'pushed', updated_at: clientTs, payload: payloadObj, display_name: displayName });
-        }
-        let parsed = {};
-        try { parsed = JSON.parse(row.payload || '{}'); } catch (_) {}
-        return jsonResp({ ok: true, mode: 'pulled', updated_at: Number(row.updated_at || 0), payload: parsed, display_name: row.display_name });
-      } else {
-        const ts = Math.max(clientTs, now);
-        await db
-          .prepare('INSERT INTO wss_accounts (username_key, display_name, pwd_hash, payload, updated_at) VALUES (?, ?, ?, ?, ?)')
-          .bind(userKey, displayName, pwdHash, payloadStr || '{}', ts)
-          .run();
-        return jsonResp({ ok: true, mode: 'created', updated_at: ts, payload: payloadObj || {}, display_name: displayName });
+    const conflict = () => jsonResp({ok:false,code:'CONFLICT',msg:'云端版本已更新，请先比较存档'});
+    if (!row) {
+      if (action !== 'register' && action !== 'push') {
+        return jsonResp({ok:false,code:'NOT_FOUND',msg:'云端暂无此账号，请先上传或注册'});
       }
+      if (!payloadObj?.profile) return jsonResp({ok:false,code:'EMPTY_SAVE',msg:'存档不能为空'});
+      if (action === 'push' && revision !== 0) return conflict();
+      const created = await db.prepare(
+        'INSERT OR IGNORE INTO wss_accounts (username_key,display_name,pwd_hash,payload,updated_at) VALUES (?,?,?,?,?)'
+      ).bind(userKey,displayName,pwdHash,payloadStr,now).run();
+      if (created.meta.changes !== 1) return conflict();
+      return jsonResp({ok:true,cas:true,mode:'created',updated_at:now,payload:payloadObj,display_name:displayName});
     }
-
-    if (action === 'login') {
-      if (!row) {
-        return jsonResp({ ok: false, code: 'NOT_FOUND', msg: '云端未找到该 ID，请先切换至「注册 / 绑定账号」' });
-      }
-      if (row.pwd_hash !== pwdHash) {
-        return jsonResp({ ok: false, code: 'WRONG_PASSWORD', msg: '密令有误，与云端账号不匹配' });
-      }
-      let parsed = {};
-      try { parsed = JSON.parse(row.payload || '{}'); } catch (_) {}
-      return jsonResp({ ok: true, mode: 'pulled', updated_at: Number(row.updated_at || 0), payload: parsed, display_name: row.display_name });
+    if (row.pwd_hash !== pwdHash) {
+      return jsonResp({ok:false,code:'WRONG_PASSWORD',msg:'云端密码不匹配，未覆盖任何存档'});
     }
-
+    // Registration of an existing account must never overwrite its progress.
+    if (['register','pull','login'].includes(action)) {
+      return jsonResp({ok:true,cas:true,mode:'pulled',updated_at:Number(row.updated_at),
+        payload:JSON.parse(row.payload),display_name:row.display_name});
+    }
     if (action === 'push') {
-      const ts = Math.max(clientTs, now);
-      if (!row) {
-        await db
-          .prepare('INSERT INTO wss_accounts (username_key, display_name, pwd_hash, payload, updated_at) VALUES (?, ?, ?, ?, ?)')
-          .bind(userKey, displayName, pwdHash, payloadStr || '{}', ts)
-          .run();
-        return jsonResp({ ok: true, mode: 'created', updated_at: ts });
-      }
-      if (row.pwd_hash !== pwdHash) {
-        return jsonResp({ ok: false, code: 'WRONG_PASSWORD', msg: '密令校验失败，拒绝覆盖云端存档' });
-      }
-      await db
-        .prepare('UPDATE wss_accounts SET payload = ?, updated_at = ? WHERE username_key = ?')
-        .bind(payloadStr || row.payload, ts, userKey)
-        .run();
-      return jsonResp({ ok: true, mode: 'pushed', updated_at: ts });
-    }
-
-    if (action === 'pull') {
-      if (!row || row.pwd_hash !== pwdHash) {
-        return jsonResp({ ok: false, code: 'AUTH_FAILED', msg: '云端校验失败或无存档' });
-      }
-      let parsed = {};
-      try { parsed = JSON.parse(row.payload || '{}'); } catch (_) {}
-      return jsonResp({ ok: true, mode: 'pulled', updated_at: Number(row.updated_at || 0), payload: parsed, display_name: row.display_name });
+      if (!payloadObj?.profile) return jsonResp({ok:false,code:'EMPTY_SAVE',msg:'存档不能为空'});
+      if (revision !== Number(row.updated_at)) return conflict();
+      const next = Math.max(now,revision+1);
+      const update = await db.prepare(
+        'UPDATE wss_accounts SET payload=?, updated_at=? WHERE username_key=? AND updated_at=? AND pwd_hash=?'
+      ).bind(payloadStr,next,userKey,revision,pwdHash).run();
+      if (update.meta.changes !== 1) return conflict();
+      return jsonResp({ok:true,cas:true,mode:'pushed',updated_at:next});
     }
 
     return jsonResp({ ok: false, code: 'UNKNOWN_ACTION', msg: '未知操作类型' }, 400);
   } catch (err) {
-    return jsonResp({ ok: false, code: 'DB_ERROR', msg: '数据库读写异常：' + String(err && err.message || err) }, 500);
+    return jsonResp({ ok: false, code: 'DB_ERROR', msg: '云端读写失败，请稍后重试' }, 500);
   }
 }
