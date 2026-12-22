@@ -5148,6 +5148,11 @@ body:has(#title-splash-screen:not(.title-hidden)) #wss-dream-dock,body:has(#batt
 #lobby-screen.wss-v29-stage {background:linear-gradient(105deg,#050d18a1,transparent 38%,#0b132444 62%,#060c1b94)!important}
 #lobby-screen #open-crane{background:linear-gradient(120deg,#0d4847,#102635);padding:6px 15px;box-shadow:inset 0 0 0 2px #153d40,0 3px 8px #2a100d4d;border-color:#edd295;color:#fff1c5}
 #lobby-screen #open-crane:hover{filter:brightness(1.25)}
+.pv-controls #pv-prev[hidden],.pv-controls #pv-next[hidden]{display:none}
+.pv-controls #pv-prev,.pv-controls #pv-next{font-size:16px;color:#ffda98}
+.pv-controls .pv-scrub{min-width:0}
+@media(max-width:680px){.pv-controls{gap:5px}.pv-controls .pv-scrub{margin-left:2px;letter-spacing:0}.pv-controls #pv-prev,.pv-controls #pv-next{width:31px;height:31px}.pv-controls #pv-time{font-size:10px;letter-spacing:0}}
+@media(max-width:389px),(max-width:770px) and (orientation:landscape){.pv-controls:has(#pv-prev:not([hidden])) #pv-time{display:none}}
 #pv-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;pointer-events:none}
 @media(min-aspect-ratio:21/10){#pv-film{object-fit:contain;background:#040b16}}
 @media(max-aspect-ratio:6/5){
@@ -5194,7 +5199,7 @@ body:has(#title-splash-screen:not(.title-hidden)) #wss-dream-dock,body:has(#batt
   <canvas id="title-bg-canvas" style="display:none"></canvas>
   <div class="title-vignette" style="display:none"></div>
   <canvas id="title-fx-canvas" style="display:none"></canvas>
-  <video id="pv-film" src="heyin-v62.mp4" poster="portraits/bg_lol_piltover.webp" autoplay muted playsinline webkit-playsinline preload="auto" loop aria-hidden="true"></video>
+  <video id="pv-film" src="heyin-v63.mp4" poster="portraits/bg_lol_piltover.webp" autoplay muted playsinline webkit-playsinline preload="auto" loop aria-hidden="true"></video>
   <div class="pv-top">
     <div class="pv-logo"><h1>万史杀</h1><span>千将纪</span></div>
     <nav>
@@ -5208,6 +5213,7 @@ body:has(#title-splash-screen:not(.title-hidden)) #wss-dream-dock,body:has(#batt
     <div class="pv-row">
       <div class="pv-controls">
         <button id="pv-toggle" aria-label="暂停预告片">Ⅱ</button><button id="pv-reset" aria-label="重新播放">↺</button>
+        <button id="pv-prev" aria-label="上一帧" title="上一帧" hidden>‹</button><button id="pv-next" aria-label="下一帧" title="下一帧" hidden>›</button>
         <div class="pv-scrub"><div><span id="pv-chapter">序章　皮城追缉</span><small id="pv-time">00 / 54</small></div>
         <input aria-label="预告片进度" id="pv-progress" type="range" min="0" max="54" value="0" step=".1"></div>
       </div>
@@ -5670,7 +5676,7 @@ body:has(#title-splash-screen:not(.title-hidden)) #wss-dream-dock,body:has(#batt
       <div class="wss-stage-bottombar">
         <div class="flex items-center gap-2 min-w-0">
           <span class="guofeng-title text-base font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-amber-300 to-rose-300 shrink-0">万史杀 · 千将纪</span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V62 鹤引三境</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V63 鹤引三境</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万史历与 1,000+ 周期活动就绪 · 点击左侧「万史历」查看今日节气活动</span>
         </div>
@@ -6730,9 +6736,9 @@ body:has(#title-splash-screen:not(.title-hidden)) #wss-dream-dock,body:has(#batt
           <input id="rules-skill-search" type="text" placeholder="搜索技能形式（如：觉醒技、转换技、诗韵技...）" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white w-64" />
         </div>
         <div class="p-3.5 rounded-xl bg-gradient-to-r from-fuchsia-950/60 via-slate-900/90 to-amber-950/50 border border-fuchsia-400/40 space-y-1.5 text-xs text-slate-200">
-          <div class="font-extrabold text-amber-300">V62　鹤引三境 · 角色动画更新</div>
+          <div class="font-extrabold text-amber-300">V63　鹤引三境 · 二维动画</div>
           <ul class="list-disc pl-4 space-y-1 leading-relaxed">
-            <li>开场重制了追缉、回眸和乘鹤镜头。可拖动进度条重看，进入大厅自动停播。</li>
+            <li>开场改为二维动画，重做桥上追缉、乘鹤穿云、镜中幻象与合击碎甲。暂停后可逐帧查看，进入大厅自动停播。</li>
             <li>大厅点击「鹤引三境」，扮演孙宏祥迎战凯特琳、金克丝和乐芙兰。每次过关选择一份开局奖励，效果累积到本次旅程结束。末关起手必有巨龙降临。返回大厅结束旅程，战果按单挑结算。</li>
             <li>新增 2,127 套史传技配置，包含 120 套逐人设计和 2,007 套组合。每技每回合一次，无视距离，先选一名对手。发动前判定追加条件，基础效果结算后再给奖励。长按查看可触发的对手。</li>
             <li>赵云「七进七出」在出杀后返还一次杀并得甲。艾希「万箭霜发」先挂霜，再击中冰霜目标可穿甲。图灵「停机之问」用两张牌后再发动可追加感电。</li>
@@ -22167,12 +22173,14 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       $('face').src='portraits/'+cast[actor]+'.webp';
       $('chapter').textContent=String(i+1).padStart(2,'0')+'　'+title;
     }
-    $('time').textContent=String(Math.floor(t)).padStart(2,'0')+' / 54';
+    $('time').textContent=film.paused ? '第 '+(Math.min(1295,Math.floor(t*24+.0001))+1)+' 帧' : String(Math.floor(t)).padStart(2,'0')+' / 54';
     $('progress').value=t;
   }
   const layers=['account-modal','settings-modal'].map(id=>document.getElementById(id)).filter(Boolean);
   const visible=()=>!document.hidden&&!splash.classList.contains('title-hidden')&&!splash.classList.contains('title-exiting')&&layers.every(m=>m.classList.contains('hidden'));
   function updateButton(){
+    $('prev').hidden=$('next').hidden=!film.paused;
+    caption();
     $('toggle').textContent=film.paused?'▶':'Ⅱ';
     $('toggle').setAttribute('aria-label',film.paused?'播放预告片':'暂停预告片');
   }
@@ -22190,6 +22198,15 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   }
   film.addEventListener('error',fallback);
   $('toggle').onclick=()=>{stopped=!film.paused;sync()};
+  function stepShot(delta){
+    if(!film.paused || film.hidden || !visible())return;
+    stopped=true;
+    const dest=Math.max(0,Math.min(1295,Math.floor(film.currentTime*24+.0001)+delta));
+    film.currentTime=(dest+.5)/24;
+    caption();
+  }
+  $('prev').onclick=()=>stepShot(-1);
+  $('next').onclick=()=>stepShot(1);
   $('reset').onclick=()=>{film.currentTime=0;stopped=false;sync()};
   $('progress').oninput=e=>{film.currentTime=Math.min(53.96,+e.target.value);caption()};
   const watcher=new MutationObserver(sync);
