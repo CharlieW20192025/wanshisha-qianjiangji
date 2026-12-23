@@ -30,17 +30,18 @@ const CardShow = (() => {
     return {x:clamp(box.left+box.width/2-area.left,16,area.width-16),y:clamp(box.top+box.height/2-area.top,16,area.height-16)};
   };
   function profile(skin){
+    if(skin.id===0)return {brand:{...family[0],arc:21,spin:-12,trail:1},motion:{...form[0],seconds:295},skin};
     return {brand:family[skin.family],motion:form[skin.form],skin};
   }
   function description(skin){
-    return skin.id===0?'基础卡背 · 无移动特效':skin.series+' · '+titles[skin.form];
+    return skin.id===0?'鹤羽金笺 · 轻金羽光':skin.series+' · '+titles[skin.form];
   }
   function chosen(){
     const state=PokerWardrobe.wardrobe(PROFILE?.pavilion67||{});
     return state.crossMode?PokerWardrobe.collection[state.back]:null;
   }
   function disabled(skin){
-    return !skin?.id||document.hidden||WssMotion.reduced()||window.__WSS_PARTICLES===false;
+    return !skin||document.hidden||WssMotion.reduced()||window.__WSS_PARTICLES===false;
   }
   let atlas;
   function texture(){
@@ -51,15 +52,15 @@ const CardShow = (() => {
     const {from,to,route,brand,unit,seed}=job;
     const dx=to.x-from.x,dy=to.y-from.y,length=Math.hypot(dx,dy)||1;
     const dir=seed%2?1:-1;
-    const arc=brand.arc*unit, peak=Math.sin(Math.PI*t);
+    const arc=Math.min(length*.38,brand.arc*unit), peak=Math.sin(Math.PI*t);
     let progress=t, side=0,lift=0,twist=0;
     if(route==='arc'){progress=1-(1-t)**1.45; lift=-arc*peak;side=dir*arc*.32*peak}
     if(route==='slash'){progress=t**.65;side=dir*arc*(t<.32?t/.32:(1-t)/.68)*.75;lift=-arc*peak*.28}
-    if(route==='roll'){side=dir*arc*.62*peak*Math.cos(t*tau);lift=-arc*peak*.72;twist=tau*t*.55}
+    if(route==='roll'){side=dir*arc*.62*peak*Math.cos(t*tau);lift=-arc*peak*.72;twist=tau*t*t*(3-2*t)}
     if(route==='ribbon'){side=dir*arc*.75*peak*Math.sin(t*brand.beats*Math.PI);lift=-arc*.35*peak;twist=peak*.45}
     if(route==='bounce'){progress=1-(1-t)**1.55;lift=-arc*1.3*Math.sin(Math.PI*Math.min(t/.77,1));if(t>.77)lift=-arc*.18*Math.sin((t-.77)/.23*Math.PI)}
     if(route==='cut'){progress=t**1.65;side=dir*arc*.28*peak;lift=-arc*.28*(1-t)*Math.sin(t*Math.PI)}
-    if(route==='hook'){side=dir*arc*peak*(.95-t);lift=arc*peak*(t<.56?-.4:.24)}
+    if(route==='hook'){side=dir*arc*peak*(.95-t);lift=arc*peak*(-.08+.32*Math.tanh((t-.56)*9))}
     if(route==='skim'){progress=t**.86;side=dir*arc*.21*peak;lift=-arc*peak*.15}
     return {x:mix(from.x,to.x,progress)-dy/length*side,y:mix(from.y,to.y,progress)+dx/length*side+lift,
       angle:brand.spin/180*Math.PI*peak*dir+twist};
@@ -94,6 +95,40 @@ const CardShow = (() => {
     ctx.translate(to.x,to.y);ctx.rotate(seed*.39+age*.48);
     ctx.lineWidth=Math.max(1,2*unit*(1-age));
     ctx.strokeStyle=brand.color;ctx.fillStyle=skin.ink;ctx.globalAlpha=(1-age)*.86;
+    if(mode!=='eco'&&job.foil){
+      ctx.save();ctx.lineWidth=1.4;
+      ctx.strokeStyle=ctx.fillStyle=['','#75ffe4','#ff758e','#d9aaff'][job.foil];
+      if(job.foil===1){
+        for(let j=0;j<7;j++){
+          ctx.beginPath();ctx.arc(Math.sin(j*91)*radius*1.14,Math.cos(j*91)*radius-12*age,1.2+j%3,0,tau);ctx.fill();
+        }
+      }else if(job.foil===2){
+        ctx.rotate(-age*.48-seed*.39-.2);const r=(12+19*(1-(1-age)**4))*unit;
+        ctx.strokeRect(-r,-r,2*r,2*r);ctx.strokeRect(-r+3,-r+3,2*r-6,2*r-6);
+        ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+r*1.3+'px serif';ctx.fillText('印',0,1)
+      }else{
+        for(let j=0;j<2;j++){
+          ctx.rotate(1.45);ctx.strokeStyle=ctx.fillStyle=j?'#ffd884':'#c9a2ff';
+          ctx.beginPath();ctx.ellipse(0,0,radius*1.38,radius*.48,0,0,tau);ctx.stroke();
+          ctx.save();ctx.translate(Math.cos(age*tau)*radius*1.38,Math.sin(age*tau)*radius*.48);
+          poly(ctx,4,6*unit,.32);ctx.fill();ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+    if(!skin.id){
+      ctx.globalAlpha*=.78;ctx.beginPath();ctx.arc(0,0,radius*.68,-1.4,2.1);ctx.stroke();
+      ctx.translate(-radius*.47,radius*.49);motif(ctx,'feather',5*unit);ctx.restore();return;
+    }
+    if(mode!=='eco'){
+      ctx.save();ctx.rotate(-age*1.8);
+      for(let j=0;j<3+skin.form;j++){
+        ctx.rotate(tau/(3+skin.form));ctx.lineWidth=(j%2?1:2)*unit;
+        ctx.strokeStyle=j%2?skin.foil:skin.ink;
+        ctx.beginPath();ctx.arc(0,0,radius*.85,.1,3.3/(3+skin.form));ctx.stroke();
+      }
+      ctx.restore()
+    }
     if(motion.burst==='ring'||motion.burst==='weave'){
       for(let i=0;i<(motion.burst==='weave'?2:1);i++){
         ctx.beginPath();ctx.ellipse(0,0,radius,radius*(.43+i*.34),i*1.2,0,tau);ctx.stroke();
@@ -129,6 +164,12 @@ const CardShow = (() => {
     ctx.fillStyle=showFace?'#fff0cc':skin.ground;ctx.strokeStyle=motion.color;ctx.lineWidth=1.5;
     ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-width/2,-h/2,width,h,4);else ctx.rect(-width/2,-h/2,width,h);
     ctx.fill();ctx.stroke();
+    if(!showFace){
+      ctx.save();ctx.clip();ctx.strokeStyle=skin.foil;ctx.lineWidth=.85;
+      ctx.strokeRect(-width*.41,-h*.44,width*.82,h*.88);
+      ctx.translate(width*(t*2.2-.93),0);ctx.rotate(.36);
+      ctx.fillStyle=skin.id?'#fff9d556':'#fff4bf33';ctx.fillRect(-width*.16,-h,width*.32,h*2);ctx.restore()
+    }
     if(showFace){
       ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=job.face.red?'#a41643':'#13243d';
       ctx.font='bold '+Math.max(11,15*unit)+'px Georgia,serif';ctx.fillText(job.face.value,0,-h*.17,width-4);
@@ -143,8 +184,23 @@ const CardShow = (() => {
     ctx.restore();
   }
   function tail(ctx,job,t,mode){
+    if(!job.skin.id){
+      const p=position(job,Math.max(0,t-.125)),end=position(job,t);
+      ctx.save();ctx.globalAlpha=.5;ctx.lineWidth=1.4*job.unit;ctx.strokeStyle='#ffdf9d';ctx.beginPath();
+      ctx.moveTo(p.x,p.y);ctx.lineTo(end.x,end.y);ctx.stroke();ctx.restore();return;
+    }
     const count=mode==='eco'?1:job.brand.trail+job.skin.form;
     if(mode!=='eco'&&t>.06){
+      const end=position(job,t),start=position(job,Math.max(0,t-.25));
+      ctx.save();ctx.translate(start.x,start.y);ctx.rotate(Math.atan2(end.y-start.y,end.x-start.x));
+      const len=Math.hypot(end.x-start.x,end.y-start.y);
+      ctx.fillStyle=job.skin.foil;ctx.globalAlpha=.55;
+      for(let i=0;i<2+job.skin.form;i++){
+        const side=i%2?1:-1,offset=side*(5+2*i)*job.unit;
+        ctx.beginPath();ctx.moveTo(len,0);ctx.quadraticCurveTo(len*.5,offset*1.5,len*i*.085,offset);
+        ctx.quadraticCurveTo(len*.55,offset*1.1,len,0);ctx.fill()
+      }
+      ctx.restore();
       const samples=[];
       for(let i=0;i<=count;i++)samples.push(position(job,Math.max(0,t-i*.035)));
       for(let i=samples.length-1;i>0;i--){
@@ -185,19 +241,20 @@ const CardShow = (() => {
     const ctx=canvas.getContext('2d');
     if(!ctx)return;
     const {brand,motion}=profile(skin),unit=mode==='large'?1:.79;
-    const max=mode==='large'?12:mode==='mobile'?7:4;
+    const max=mode==='large'?12:mode==='mobile'?8:4;
+    if(root.id==='battle-screen')moves.sort((a,b)=>Number(b.kind==='play')-Number(a.kind==='play'));
     const visible=moves.length>max&&moves.at(-1).celebrate?
       moves.slice(0,max-1).concat(moves.at(-1)):moves.slice(0,max);
     const jobs=visible.map((move,i)=>{
       const duration=move.celebrate?110:(motion.seconds+skin.family*4)*(mode==='eco'?.72:1);
       const accent=move.kind==='return'?'drop':move.kind;
-      return {...move,brand,motion,skin,unit,seed:skin.id+i,route:motion[accent]||motion.play,
+      return {...move,foil:move.foil??window.W81?.foil()??0,brand,motion,skin,unit,seed:skin.id+i,route:motion[accent]||motion.play,
         delay:(mode==='large'?49:42)*i,duration};
     });
     const img=texture(),started=performance.now();
     const total=Math.max(...jobs.map(j=>j.delay+j.duration+(mode==='eco'?175:315)));
     const state={canvas,frame:0};active.set(root,state);root.append(canvas);
-    const budget=mode==='large'?15:31;
+    const budget=mode==='eco'?31:15;
     let last=-100;
     function paint(now){
       if(!canvas.isConnected||disabled(skin)||now-started>total+35){
@@ -316,9 +373,9 @@ const CardShow = (() => {
   // Ordinary matches share the equipped cover. Compare zones only, never read a private face for a visual.
   let lastBattle=null,battleBatch=null,battleFrame=0;
   function battleLandscape(root){
-    const cursor=center(root.querySelector('#table-played-cards'),root)||
+    const cursor=center(root.querySelector('#table-played-cards .tp-latest'),root)||center(root.querySelector('#table-played-cards'),root)||
       center(root.querySelector('#battle-table-zone'),root)||{x:root.clientWidth/2,y:root.clientHeight*.42};
-    const deck=center(root.querySelector('#battle-deck-cover'),root)||cursor;
+    const deck=center(root.querySelector('#battle-deck-cover'),root)||center(root.querySelector('#phone-menu'),root)||{x:26,y:cursor.y};
     const discard=center(root.querySelector('#discard-count-badge'),root)||cursor;
     const hand=center(root.querySelector('#player-hand'),root)||cursor;
     const me=getHumanViewIdx();
@@ -360,12 +417,13 @@ const CardShow = (() => {
       const kind=to==='discard'?'drop':to==='deck'?'return':!from||from==='deck'?addition?'draw':'deal':to.includes(':')?'play':'draw';
       if(changed.filter(m=>m.from===from&&m.to===to&&m.kind===kind).length>=2)continue;
       changed.push({from:from||(addition?'table':'deck'),to,kind});
-      if(changed.length>=11)break;
+      if(changed.length>=18)break;
     }
     if(game.onlineGuest&&prior&&lastBattle.discard>prior.discard){
       const missing=[...previous].find(([uid,tag])=>!current.has(uid)&&tag===String(getHumanViewIdx()));
       changed.push({from:missing?.[1]||'table',to:'discard',kind:'drop'});
     }
+    if(!addition){const seen=new Set(),first=[],rest=[];for(const m of changed){(seen.has(m.to)?rest:first).push(m);seen.add(m.to)}changed.splice(0,changed.length,...first,...rest)}
     queueBattle(game,root,skin,changed);
   }
   function battlePlay(game,actor,card){
@@ -377,7 +435,10 @@ const CardShow = (() => {
   function queueBattle(game,root,skin,changed){
     if(!changed.length)return;
     if(battleBatch?.game!==game||battleBatch.skin.id!==skin.id)battleBatch={game,root,skin,changed:[]};
-    battleBatch.changed.push(...changed.slice(0,Math.max(0,11-battleBatch.changed.length)));
+    for(const m of changed){
+      if(m.kind==='play')battleBatch.changed.unshift(m);
+      else if(battleBatch.changed.length<11)battleBatch.changed.push(m);
+    }
     if(battleFrame)return;
     battleFrame=requestAnimationFrame(()=>{
       battleFrame=0;const batch=battleBatch;battleBatch=null;
