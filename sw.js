@@ -1,5 +1,5 @@
 // 万史杀 · 千将纪 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v81.2-cache';
+const CACHE_NAME = 'wanshisha-v81.3-cache';
 // These portraits changed at the same file path between V75 and V76.
 const PORTRAIT_REVISION = '76';
 const UPDATED_PORTRAITS = new Set([
