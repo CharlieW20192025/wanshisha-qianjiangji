@@ -99,7 +99,7 @@ function raster(c,img,rig,M,res){
 }
 
 function draw(c,i,x,y,height,s,dir=0,glint=false){
- const img=load(i);if(!img.naturalWidth)return;
+ const img=load(i);if(!img.naturalWidth){window.WSSLand88?.ghost(c,x,y,height*.245,tones[i],true,s.t);return}
  const {cx,hip,neck,floor,parts,facing}=bones[i],col=glint?'#ffdb87':tones[i];
  const t=s.t,step=s.walk||0,run=s.moving?1:0;
  const swing=sin(step)*run,hop=Math.abs(cos(step))*run;

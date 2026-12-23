@@ -388,7 +388,7 @@ body:has(#twins83[open]){overflow:hidden!important}
 
 
 #twins83 .boss84[data-boss]{display:flex;align-items:center;gap:7px;position:relative;min-height:33px;padding:1px 12px 3px 5px;background:linear-gradient(100deg,#580f22f5,#261328ed);border:1px solid #ff946875;overflow:hidden}
-#twins83 .boss84[data-boss] i{width:30px;height:30px;background-image:url("ink/boss83.png");background-size:600% 500%;filter:drop-shadow(0 0 4px #fc9a4e80)}
+#twins83 .boss84[data-boss] i{width:30px;height:30px;background-image:url("ink/boss88.webp");background-size:600% 500%;filter:drop-shadow(0 0 4px #fc9a4e80)}
 #twins83 .boss84[data-boss]:after{content:"";position:absolute;bottom:0;left:0;width:var(--life87);height:3px;background:linear-gradient(90deg,#ff5756,#ffda87);box-shadow:0 0 6px #ffae75}
 #twins83 .hud .track87.soon span:before{content:"◆ ";color:#ffe4aa}
 @media(max-width:690px) and (orientation:portrait){
@@ -542,3 +542,98 @@ body:has(#twins83[open]){overflow:hidden!important}
  #twins83.tide #go83 .desc84{margin:1px 0;line-height:1.2;font-size:11px;padding-bottom:2px}
  #twins83.tide #go83>.gold{min-height:38px;padding-block:5px}
 }
+
+/* V88 · 山海卷 */
+#twins83 .spell94{
+  display:inline-block;flex:none;width:42px;height:42px;vertical-align:middle;border-radius:10px;
+  background:#14203e url(ink/skills88.webp) var(--sig) / 500% 500%;
+  border:1px solid #ffdfa378;box-shadow:0 2px 8px #0007,inset 0 0 7px #08183375
+}
+#twins83 .modes94 button{display:flex;align-items:center;justify-content:center;padding:3px 6px;gap:8px;min-width:0}
+#twins83 .modes94 .spell94{width:29px;height:29px;border-radius:50%}
+#twins83 .heroes.cast .spell94{inset:0;position:absolute;border:0;width:100%;height:100%;padding:0;filter:saturate(.72) brightness(.7)}
+#twins83 .picks .spell94{width:54px;height:54px}
+#twins83 .picks [data-do^="upgrade"]{padding:12px;background:linear-gradient(106deg,#314956a3,#101627d9);box-shadow:inset 0 1px #bcdfff26,0 3px 9px #0003}
+#twins83 .picks [data-do^="upgrade"] small:last-child{color:#92ebe4;font-variant-numeric:tabular-nums}
+#twins83 .picks .rank4{background:linear-gradient(105deg,#67214f,#28192f)!important}
+#twins83 .picks .rank3{background:linear-gradient(105deg,#6a4627,#251c30)!important}
+#twins83 .arm94{display:inline-flex;align-items:center;gap:4px;margin:2px 6px 2px 0;color:#ffeab8;font-size:13px}
+#twins83 .arm94 .spell94{width:25px;height:25px;border-radius:6px}
+#twins83 .exits94{position:sticky;bottom:-3px;isolation:isolate;z-index:3;padding-top:8px;gap:5px;background:linear-gradient(transparent,#0c1c2bf7 24%)}
+#twins83 .exits94 button{flex:1;min-width:0;padding-inline:5px;white-space:normal}
+#twins83 .lead{overflow:hidden;position:relative;isolation:isolate;border-color:#dfb87482;box-shadow:inset 0 0 0 3px #17203680,0 5px 14px #04051044}
+#twins83 .lead h1,#twins83 .bar h2,#twins83 .panel h2,#twins83 .heroInfo h2{color:#fff0c5;text-shadow:0 1px #966039,0 2px 9px #090c21}
+#twins83 .lead p{color:#f6f8ff;font-weight:600;text-shadow:0 2px 3px #000}
+#twins83.tide .lead.land94-1{background:linear-gradient(90deg,#10132b 0%,#16112299 35%,transparent),url(ink/bg_ev_war.webp) center 45%/cover}
+#twins83.tide .lead.land94-2{background:linear-gradient(90deg,#13122b 0%,#181237a6 35%,transparent),url(ink/bg_prestige_neon.webp) center 45%/cover}
+#twins83 .bar{background:linear-gradient(100deg,#132f42,#141d33e8 70%,#2b2338);border-bottom:1px solid #ffcf894f}
+#twins83 .side,#twins83 .panel{border-color:#dec08d69;box-shadow:inset 0 0 0 3px #0a132650,0 8px 24px #02071570}
+#twins83 .actor84{background:radial-gradient(circle at 50% 35%,#ffeed83d,#18163166 53%,#0a142da8 74%),url(ink/bg_spring.webp) 70% 50%/cover}
+#twins83 .actor84 small{background:#0c182add;border-top:1px solid #e3c08147;color:#ffecbb}
+#twins83.tide .techInfo88 div{padding-block:5px;border-radius:0 6px 6px 0}
+#twins83 .missions button,#twins83 .maps button,#twins83 .land{box-shadow:inset 0 1px #ffdba126,0 3px 7px #0209154f;background-color:#1f3850}
+#twins83 .maps button small,#twins83 .missions button small{color:#f8fbff;text-shadow:0 1px 3px #050918,0 0 7px #050918}
+#twins83 .heroes .on{outline:2px solid #ffdc88;outline-offset:1px;box-shadow:0 0 11px #ffbf5377}
+#twins83 .heroes .on:after{background:linear-gradient(140deg,#fff3b5,#e89949);color:#46282a}
+#twins83.ink .desk{background:linear-gradient(#101b26a6,#08212ae6),url(ink/bg_ev_war.webp) center/cover}
+#twins83.ink .seats button{box-shadow:0 4px 12px #050a18aa,inset 0 0 9px #edd7972b}
+#twins83.ink .hand button{box-shadow:inset 0 0 0 3px #6b452435,0 5px 8px #0713248c}
+#twins83.ink .hand button:not(:disabled){border-color:#ffdf9d}
+#twins83.ink .mine{border-color:#e1ba786b}
+#twins83 .loading94{padding:28px 16px 18px;border:1px solid #e6bf8088;border-radius:12px;background:linear-gradient(100deg,#081227df,#04132755),var(--land) center/cover;margin-bottom:14px;text-shadow:0 2px 5px #000}
+#twins83 .loading94 progress{width:100%;height:8px;accent-color:#edd298}
+#twins83 .field:after{background:radial-gradient(ellipse,transparent 48%,#050b254d 98%);z-index:0}
+#twins83 .field.wounded94:after{box-shadow:inset 0 0 42px #ff304f95}
+#twins83 .field .hud .row{border-color:#e7c49177;background:linear-gradient(100deg,#101b31f5,#071526dc);box-shadow:0 3px 9px #0004}
+#twins83 .hud .meter i{background:linear-gradient(90deg,#31beb8,#90ffc5);box-shadow:0 0 8px #35f1bf66}
+#twins83 .hud .xp i{background:linear-gradient(90deg,#ffffb9,#ffbd46);box-shadow:0 0 6px #eea85566}
+#twins83 .wounded94 .hud .meter:not(.xp) i{background:linear-gradient(90deg,#eb535d,#ffaf6b)}
+#twins83 .field :is(.tech88,.ult,.dash){isolation:isolate;text-shadow:0 1px 2px #061128,0 0 4px #000,0 1px 6px #000;font-weight:900;letter-spacing:0}
+#twins83 .field :is(.tech88,.ult,.dash):before{
+ content:"";z-index:-1;position:absolute;inset:4px;border:1px solid #fff3d75e;border-radius:50%;
+ background:linear-gradient(#04091b10 5%,#08132693 48%,#061022fa 100%),url(ink/skills88.webp) var(--sig) / 500% 500%;
+ box-shadow:inset 0 0 9px #060c23aa
+}
+#twins83 .field :is(.tech88,.ult,.dash):disabled:before{filter:grayscale(.65) brightness(.69)}
+#twins83 .field :is(.tech88,.ult) small{color:white;line-height:1.3}
+#twins83 .graze94{position:absolute;top:calc(50% + 9vmin);left:50%;transform:translateX(-50%);padding:3px 9px;border-radius:12px;color:#bafff4;font:bold 11px/1.35 system-ui;background:#081a35d9;pointer-events:none;border:1px solid #7bfcff6b}
+@media(min-width:961px) and (max-height:830px){
+ #twins83 .lead{min-height:88px;padding-block:9px;margin-bottom:12px}
+ #twins83 .lead h1{font-size:34px;margin:1px 0}
+ #twins83.tide .heroes.cast button{aspect-ratio:auto;height:clamp(55px,calc(25dvh - 88px),108px)}
+ #twins83.tide .side{padding:13px}
+ #twins83.tide .heroInfo{margin-bottom:8px}
+ #twins83 .heroInfo .actor84{max-width:120px}
+ #twins83.tide #go83>p{margin:6px 0}
+ #twins83.ink .heroes button{aspect-ratio:1}
+}
+@media(max-width:690px),(max-height:550px){
+ #twins83 .modes94 button{gap:5px;padding:2px;font-size:13px}
+ #twins83 .modes94 .spell94{width:23px;height:23px}
+ #twins83.tide .techInfo88 div{padding-block:2px}
+ #twins83 .picks .spell94{width:43px;height:43px}
+ #twins83 .picks [data-do^="upgrade"]{padding:8px}
+ #twins83 .exits94 button{font-size:12px}
+ #twins83 .field .hud .row{font-variant-numeric:tabular-nums}
+ #twins83 .field .hud b{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+ #twins83 .heroes img{transition:transform .24s ease-out}
+ #twins83 .heroes button:hover img{transform:scale(1.075)}
+ #twins83 :is(.maps,.missions) button:hover{border-color:#ffeda2}
+}
+
+
+@media(min-width:961px) and (max-height:830px){#twins83.tide .wrap{padding-block:10px 11px}#twins83.tide #go83 .vows{margin-block:6px}}
+#gate-ink{--door94:url(ink/bg_ev_war.webp)}
+#gate-tide{--door94:url(ink/bg_prestige_neon.webp)}
+#open-poker67{--door94:url(ink/poker821.webp)}
+#open-trial67{--door94:url(ink/bg_lol_demacia.webp)}
+#open-crane{--door94:url(ink/pavilion85.webp)}
+#lobby-screen #btn-open-battle-drawer>div:last-child>button:is(#gate-ink,#gate-tide,#open-poker67,#open-trial67,#open-crane){
+ background:linear-gradient(100deg,#091529df,#09344d87),var(--door94) center 45%/cover!important;
+ text-shadow:0 1px 3px #040b18,0 0 6px #000;color:#fff3ce!important;border:1px solid #d6b67799!important;
+ box-shadow:inset 0 1px 1px #ffedbb42,0 2px 5px #02091665!important;font-weight:800
+}
+#lobby-screen #btn-open-battle-drawer button:focus-visible,#view-gacha .pull813 button:focus-visible,#twins83 button:focus-visible{outline:2px solid #9efaff;outline-offset:-3px}
+@media(hover:hover){#lobby-screen #btn-open-battle-drawer button:hover,#view-gacha .pull813 button:enabled:hover{filter:brightness(1.22)}}

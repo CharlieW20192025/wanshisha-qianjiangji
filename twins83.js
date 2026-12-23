@@ -19,7 +19,7 @@ const hero=id=>ALL_HEROES.find(h=>h.id===id);
 const portrait=h=>`<img alt="" src="${esc(getHeroPortrait(h))}">`;
 const allowed=h=>!HeroPrison.banned(h.id);
 const account=()=>String(window.__WSS_CURRENT_USER||'local'),data=()=>PROFILE.twins83||{};
-let owner,book,table,run,timer,frame,sheet;
+let owner,book,table,run,timer,frame,sheet,launchTicket94=0;
 function reward(win,kills=0){
  if(owner!==account())return '账号已切换，本局未入账';
  const d=PROFILE.twins83??={},stat=d[book]??={games:0,wins:0};
@@ -54,7 +54,7 @@ function modal(content,cls=''){
  sheet.innerHTML=`<div class="panel">${content}</div>`;root.append(sheet);hints87(sheet);
 }
 function clearSheet(){sheet?.remove();sheet=null}
-function stop(){cancelAnimationFrame(previewFrame);clearTimeout(timer);cancelAnimationFrame(frame);clearSheet();run=table=null;keys.clear();root.classList.remove('live')}
+function stop(){launchTicket94++;cancelAnimationFrame(previewFrame);clearTimeout(timer);cancelAnimationFrame(frame);clearSheet();run=table=null;keys.clear();root.classList.remove('live')}
 function home(){
  stop();root.scrollTop=0;root.className=book;
  if(book==='ink')inkHome();else tideHome();
@@ -77,8 +77,8 @@ root.onclick=e=>{
  const b=e.target.closest('button[data-do]');if(!b||b.disabled||sheet&&!sheet.contains(b))return;
  const [a,v]=b.dataset.do.split(':');const n=Number(v);
  if(a==='back')return back();
- if(a==='home'){if(run&&!run.done)forget89();return home()}
- if(a==='dismiss'){const re=!!$('.motion84');clearSheet();if(re)preview();return}
+ if(a==='home'){if(run&&!run.done&&mode===0&&saved89())return modal(`<h2>放弃本局？</h2><p>放弃会清除本次委托的续战存档。选择稍后续战可保留最近的进度。</p><div class="row exits94">${button('abandon94','清除并退出')}${button('suspend89','稍后续战')}${button('resume','继续战斗','gold')}</div>`);if(run&&!run.done)forget89();return home()}
+ if(a==='dismiss'){launchTicket94++;const re=!!$('.motion84');clearSheet();if(re)preview();return}
  if(a==='rules')return modal(`<h2>${book==='ink'?'四人身份局':'绘卷行军录'}</h2>${book==='ink'?inkRules:tideRules}<p>获胜结算元宝与声望，成就奖励请在成就殿堂领取。独立试用，遵守封将设置，不消耗或解锁常规英雄。</p>${button('dismiss','知道了','gold wide')}`);
  if(book==='ink')inkClick(a,v,n);else tideClick(a,n);
 };
@@ -133,10 +133,13 @@ function prep(){
  <p>${role==='反贼'?'和另一名反贼一起击倒主公。':role==='随机'?'主忠守城，双反攻城。主公先手。':'保护主公，击败两名反贼。'}</p>${button('deal','入 局　›','wide gold')}`:'请先在主游戏解除封将';
 }
 function deal(){
+ if(!selected||!allowed(selected)||litePool.filter(allowed).length<4){
+  modal('<h2>可选武将不足</h2><p>四人身份局需要至少四名未封禁的武将。</p>'+button('dismiss','返回'));return
+ }
  stop();root.scrollTop=0;
  const roles=shuffle(['主公','忠臣','反贼','反贼']);
  if(role!=='随机')roles.unshift(...roles.splice(roles.indexOf(role),1));
- const people=[selected,...shuffle(litePool.filter(h=>h!==selected)).slice(0,3)].map((h,i)=>{
+ const people=[selected,...shuffle(litePool.filter(h=>h!==selected&&allowed(h))).slice(0,3)].map((h,i)=>{
    const max=roles[i]==='主公'?4:3,k=passive(h);
    return {h,i,k,max,hp:max,role:roles[i],red:roles[i]==='反贼',name:i?esc(h.n):'你',shield:k==='iron'?2:0,hand:[],threat:0,wounds:0,hits:0,downs:0,types:{},evades:0,heals:0,breaks:0,draws:0,friendly:0};
  });
@@ -176,7 +179,9 @@ function endInk(red){
 }
 const usable=(p,c)=>c===0?p.slash>0:c===1?false:c===2?p.hp<p.max:c===3?p.shield<2:c!==5||table.people.some(t=>t!==p&&t.hp&&t.hand.length);
 function play(i,t){
- const s=table,p=s.turn,c=p.hand.splice(i,1)[0];s.pick=-1;
+ const s=table,p=s.turn,c=p.hand[i];
+ if(s.done||c==null||!usable(p,c)||((c===0||c===5)&&(!t?.hp||t===p||c===5&&!t.hand.length)))return;
+ p.hand.splice(i,1);s.pick=-1;
  let msg=p.name+' → '+(t?t.name+' · ':'')+cards[c][0];
  p.types[c]=true;if(c===2)p.heals++;if(c===4)p.draws++;
  if(c===5&&p.red!==t.red)p.breaks++;
@@ -204,7 +209,8 @@ function play(i,t){
  paintInk();
 }
 function bot(){
- const s=table,p=s.turn;
+ const s=table;if(!s||s.done||!s.turn?.i)return;
+ const p=s.turn;
  if(sheet||document.hidden){timer=setTimeout(bot,400);return}
  for(const c of [2,4,3,5,0]){
   if(!p.hand.includes(c)||!usable(p,c))continue;
@@ -246,7 +252,7 @@ function inkClick(a,v,n){
  if(a==='tier'){tier=v;page=0;inkHome();if(results.length&&!results.includes(selected)){selected=results[0];list();prep()}}
  if(a==='page'){page+=n;list()}
  if(a==='pick'){selected=hero(n);list();prep()}
- if(a==='lucky'){selected=choose(results);page=Math.floor(results.indexOf(selected)/10);list();prep()}
+ if(a==='lucky'&&results.length){selected=choose(results);page=Math.floor(results.indexOf(selected)/10);list();prep()}
  if(a==='role'){role=v;prep()}
  if(a==='deal')return deal();
  const s=table;if(!s||s.done)return;
@@ -264,7 +270,7 @@ function inkClick(a,v,n){
  }
  if(a==='pass')pass();
  if(a==='card'){
-  const c=s.me.hand[n];
+  const c=s.me.hand[n];if(c==null||!usable(s.me,c))return;
   if(c===0||c===5){s.pick=s.pick===n?-1:n;paintInk()}
   else play(n);
  }
@@ -711,7 +717,7 @@ function setBoon(n){
  const r=run;
  if(n===0)r.power+=.15;
  if(n===1){r.max+=40;r.hp=r.max}
- if(n===2){r.speed=Math.min(445,r.speed*1.12);r.dashRate*=.9}
+ if(n===2){r.speed=Math.max(r.speed,Math.min(445,r.speed*1.12));r.dashRate*=.9}
  if(n===3)r.rate=Math.min(3.2,r.rate*1.16);
  if(n===4)r.armor=Math.max(.32,r.armor*.88);
  if(n===5)r.extraCharge=Math.min(14,r.extraCharge+2.5);
@@ -768,16 +774,16 @@ function nova(){
 }
 function equip(w){
  if(mode===1&&vow===2){run.power*=1.25;return}
- const r=run;
+ const r=run;let old;
  if(r.arms.length===5){
-   const old=r.arms.splice(r.slot,1)[0];
+   old=r.arms.splice(r.slot,1)[0];
    if(old.k===3)r.range-=30;
-   if(old.k===4){r.max-=24;r.hp=Math.min(r.hp,r.max)}
+   if(old.k===4&&w.k!==4){r.max-=24;r.hp=Math.min(r.hp,r.max)}
    r.slot=1;
  }
  r.arms.push({...w,wait:0,count:0,color:roster[w.i].color});
  if(w.k===3)r.range+=30;
- if(w.k===4){r.max+=24;r.hp+=24}
+ if(w.k===4&&old?.k!==4){r.max+=24;r.hp+=24}
 }
 function evolve(id){
  const r=run,m=r.arms[0];r.evo.push(id);
@@ -806,9 +812,9 @@ function tideHome(){
  if(mode===0)scene=currentQ().land;
  if(Array.isArray(d.look)){decor=styles[d.look[0]]?d.look[0]:0;outfit=outfits[d.look[1]]?d.look[1]:0;route=paths[d.look[2]]?d.look[2]:0}
  root.innerHTML=head('鹤影潮生',button('styleMenu','行装')+button('atlas','图鉴'))+`<div class="wrap">
- <div class="lead"><div><small>贰　/　水墨生存</small><h1>鹤影潮生</h1><p>任务 ${Object.keys(d.records84||{}).length}/540　·　闯关 ${d.stage||0}/30　·　无尽 ${time(d.longest||0)}</p></div></div>
- <div class="split"><div><div class="row tabs">${modes.map((m,i)=>button('mode:'+i,m,mode===i?'on':'')).join('')}</div>
- <div class="row label"><b>选择英雄</b><small>20 人　/　自由试用<span class="pc87">　← → 换将</span></small></div><div class="heroes cast">${roster.map(({h,i})=>button('fighter:'+i,`${portrait(h)}<b>${esc(h.n.replace('(符文)',''))}</b>`,i===fighter?'on':'',!allowed(h))).join('')}</div></div>
+ <div class="lead land94-${mode}"><div><small>贰　/　水墨生存</small><h1>鹤影潮生</h1><p>任务 ${Object.keys(d.records84||{}).length}/540　·　闯关 ${d.stage||0}/30　·　无尽 ${time(d.longest||0)}</p></div></div>
+ <div class="split"><div><div class="row tabs modes94">${modes.map((m,i)=>button('mode:'+i,WSSLand88.icon([21,24,23][i])+m,mode===i?'on':'')).join('')}</div>
+ <div class="row label"><b>选择英雄</b><small>20 人　/　自由试用<span class="pc87">　← → 换将</span></small></div><div class="heroes cast">${roster.map(({h,i})=>button('fighter:'+i,`${WSSLand88.icon(i)}${portrait(h)}<b>${esc(h.n.replace('(符文)',''))}</b>`,i===fighter?'on':'',!allowed(h))).join('')}</div></div>
  <div class="side" id="go83"></div></div></div>`;
  preview();
 }
@@ -854,7 +860,7 @@ function preview(){
  (mode===1?`<div class="row tabs vows">${vows.map((s,i)=>button('vow:'+i,s+((d.seals84?.[scene]||0)&(1<<i)?'✓':''),i===vow?'on':'')).join('')}</div>`:'')+
  `<p>${objective()}</p><small class="desc84">${!mode?hints89[q.key]+' · '+hints89[q.aux]+' 胜 +'+[8,13,18][q.rank]+' 元宝':mode===1?vow?'挑战通关 +18 元宝':'通关 +12 元宝，解锁下一境':`每位首领 +4 元宝 · 最高击败 ${d.waves84||0} 位`}　·　${paths[route][0]}</small>${savedButton89()}${button('start','出 战　›','gold wide',!f)}`;
  $('.land').style.setProperty('--land',bg(scene));
- if(f)animate84($('.actor84 canvas'),-1);
+ if(f){preload94(fighter,scene);animate84($('.actor84 canvas'),-1)}
  hints87(root);
 }
 function maps(){
@@ -880,14 +886,15 @@ function atlas(k=0,p=0){
  <div class="records">${Array.from({length:10},(_,j)=>{
  const id=a+j,w=item(id),m=enemy(id);
  const no=k===2?id:m.i,cols=k===2?6:5;
- return `<div class="row">${k?`<i style="background-image:url(ink/${k===2?'boss':'mobs'}83.png);background-size:${cols*100}% 500%;background-position:${no%cols/(cols-1)*100}% ${Math.floor(no/cols)*25}%"></i>`:portrait(roster[w.i].h)}<div><b>${id+1}　${k===2?bossInfo(id):k?m.name:w.name}</b><small>${k===2?scenes[id]:k?`基础生命 ${m.hp} · 移速 ${m.speed} · 伤害 ${m.hit}`:`${w.dmg} 伤害 / ${w.cd.toFixed(2)} 秒　${w.info}`}</small></div></div>`;
+ return `<div class="row">${k?`<i style="background-image:url(ink/${k===2?'boss':'mobs'}88.webp);background-size:${cols*100}% 500%;background-position:${no%cols/(cols-1)*100}% ${Math.floor(no/cols)*25}%"></i>`:WSSLand88.icon(w.i)}<div><b>${id+1}　${k===2?bossInfo(id):k?m.name:w.name}</b><small>${k===2?scenes[id]:k?`基础生命 ${m.hp} · 移速 ${m.speed} · 伤害 ${m.hit}`:`${Math.round(w.dmg*(w.form?.94:1)*100)/100} 基础伤害 / ${w.cd.toFixed(2)} 秒　${w.info}`}</small></div></div>`;
  }).join('')}</div><div class="row pager">${button('atlas:'+k,'首页')}${button('pages:'+(10000*k+p-1),'‹','',!p)}<small>${p+1} / ${count/10}</small>${button('pages:'+(10000*k+p+1),'›','',a+10>=count)}${button('pages:'+(10000*k+Math.floor(Math.random()*count/10)),'随机')}</div>`,'big');
 }
 function tideClick(a,n){
  switch(a){
  case 'ascend89':apply89(n);break;
- case 'continue89':continue89();break;
+ case 'continue89':{const cp=saved89();if(cp)launch94(cp.fighter,continue89);break}
  case 'suspend89':home();break;
+ case 'abandon94':forget89();home();break;
  case 'styleMenu':stylePanel();break;
  case 'style':case 'outfit':case 'path':
  if(a==='style')decor=n;else if(a==='path')route=n;else outfit=n;
@@ -900,7 +907,7 @@ function tideClick(a,n){
  case 'rank':rankFilter=n;qPage=0;board();break;
  case 'qPage':qPage+=n;board();break;
  case 'take':chooseQ(quests[n]);break;
- case 'roll84':chooseQ(choose(filtered()));break;
+ case 'roll84':{const list=filtered();if(list.length)chooseQ(choose(list));break}
  case 'boon':setBoon(n);break;
  case 'single':{
    if(n===0)run.power+=.4;
@@ -919,11 +926,11 @@ function tideClick(a,n){
  case 'start':{
   const cp=saved89();
   if(cp)modal(`<h2>已有远征存档</h2><p>已抵御 ${cp.state.cleared89} 波。重新出战将移除这份进度。</p><div class="row">${button('dismiss','返回')}${button('restart89','重新出战')}${button('continue89','继续远征','gold',!allowed(roster[cp.fighter].h))}</div>`);
-  else start();
+  else launch94(fighter,()=>start());
   break;
  }
- case 'restart89':forget89();start();break;
- case 'next':scene++;start();break;
+ case 'restart89':launch94(fighter,()=>{forget89();start()});break;
+ case 'next':if(scene<29)launch94(fighter,()=>{scene++;start()},scene+1);break;
  case 'pause':pause();break;
  case 'resume':resume();break;
  case 'quit':finish(false,true);break;
@@ -944,8 +951,8 @@ const load=src=>{const img=new Image();img.src=src;return img};
 let mobsArt,bossArt,canvas,ctx,W,H,last;
 let late91=0,light91=false;
 function fit(keepStick=false){
- if(!run)return;
- const w=canvas.clientWidth,h=canvas.clientHeight;
+ if(!run||!canvas?.isConnected)return;
+ const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
  const scale=Math.min(1.8,Math.max(.58,Math.min(w,h)/570)),dpr=Math.min(devicePixelRatio,light91||document.body.classList.contains('perf-eco')?1:1.65,Math.sqrt(1950000/Math.max(1,w*h)));
  W=w/scale;H=h/scale;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(scale*dpr,0,0,scale*dpr,0,0);
  if(keepStick!==true){run.stick=null;render()}
@@ -1030,7 +1037,11 @@ function saved89(){
  if(mode!==0||owner!==account())return null;
  try{
   const v=JSON.parse(localStorage.getItem(slot89()));
-  if(v&&v.mission===mission&&roster[v.fighter]&&v.state?.cleared89>0&&v.state.cleared89<currentQ().waves&&v.state.cleared89%20===0)return v;
+  const s=v?.state;
+  if(!s||![s.x,s.y,s.level,s.hp,s.t,s.max,s.round87].every(Number.isFinite)||s.hp<=0||
+   !['history88','drops89','orbs','enemies','bullets','zones','arms','gifts','evo','asc89'].every(k=>Array.isArray(s[k]))||
+   !s.arms.length||!s.arms.every(w=>roster[w?.i])||!s.enemies.every(e=>e&&Number.isFinite(e.x+e.y+e.hp)))return null;
+  if(v.mission===mission&&roster[v.fighter]&&v.state.cleared89>0&&v.state.cleared89<currentQ().waves&&v.state.cleared89%20===0)return v;
  }catch{}
  return null;
 }
@@ -1039,7 +1050,7 @@ function checkpoint89(r){
  if(owner!==account())return;
  const state={};
  for(const [k,v] of Object.entries(r))if(typeof v==='boolean'||Number.isFinite(v))state[k]=v;
- for(const k of ['gifts','evo','asc89','history88','mark','drops89','orbs','enemies','bullets','zones'])state[k]=r[k];
+ for(const k of ['gifts','evo','asc89','history88','mark','drops89','orbs','enemies','bullets','zones','field88'])state[k]=r[k];
  state.arms=r.arms.map(({h,...w})=>w);
  try{
   localStorage.setItem(slot89(),JSON.stringify({state,mission,fighter,route,decor,outfit}));
@@ -1054,11 +1065,34 @@ function savedButton89(){
  const v=saved89();if(!v)return '';
  return button('continue89','续战 · '+esc(roster[v.fighter].h.n)+' · 第 '+(v.state.cleared89+1)+' 波','wide keep89',!allowed(roster[v.fighter].h))
 }
+function preload94(i,s){
+ const hero=WSSMotion84.load(i);
+ hero.fetchPriority='high';
+ mobsArt??=load('ink/mobs88.webp');bossArt??=load('ink/boss88.webp');
+ return [hero,mobsArt,WSSLand88.layer(s)]
+}
+function launch94(i,begin,s=scene){
+ if(!roster[i]||!allowed(roster[i].h)||owner!==account())return;
+ const assets=preload94(i,s),ticket=++launchTicket94;
+ terrain92.prepare(s);
+ if(assets.every(im=>im.naturalWidth)){begin();return}
+ const wasDone=run?.done;
+ modal(`<div class="loading94" style="--land:${bg(s)}"><small>${terrain92.layouts[s][3]}</small><h2>${scenes[s]}</h2><p>正在准备战场 · 暂未计时</p><progress value="0" max="${assets.length}"></progress></div>${button(wasDone?'home':'dismiss','返回选将','wide')}`,'arrival94');
+ const waiting=sheet,bar=$('.loading94 progress');
+ const ready=assets.map(im=>im.decode().catch(()=>{}).then(()=>bar.value++));
+ let timer94;
+ Promise.race([Promise.all(ready),new Promise(resolve=>{timer94=setTimeout(resolve,5500)})]).then(()=>{
+  clearTimeout(timer94);
+  if(ticket!==launchTicket94||waiting!==sheet||!root.open||owner!==account())return;
+  if(document.hidden){home();return}
+  begin()
+ })
+}
 function start(saved=null){
  terrain92.prepare(scene);
  stop();root.classList.add('live');root.scrollTop=0;
  const f=roster[fighter],z=zone(scene);
- WSSMotion84.load(fighter);mobsArt??=load('ink/mobs83.png');bossArt??=load('ink/boss83.png');
+ preload94(fighter,scene);
  run={hits:0,dashes:0,rolls:2,slot:1,charge:25,gifts:[],evo:[],eventAt:16,cycle:1,beat:0,t:0,x:0,y:0,hp:f.hp,max:f.hp,speed:f.speed*(z===0?1.1:1),power:z===3?1.12:1,rate:1,range:z===1?145:96,
   f,level:1,xp:0,need:xpNeed87(1),round87:0,eco90:document.body.classList.contains('perf-eco'),next90:3,roster90:0,heading90:rand()*TAU,waveStart89:-99,kills:0,gems:0,dir:0,inv:1,dash:0,cool:0,wave:0,
   arms:[{...f,k:-1,e:-1,r:0,wait:0,count:0}],enemies:[],shots:[],orbs:[],fx:[],zones:[],bullets:[],bossAt:mode===1?40:mode===2?45:scene%5===3?30:35,bosses:0,ui:0};
@@ -1074,11 +1108,14 @@ function start(saved=null){
  if(route===4){run.range*=2;run.power*=.85}
  if(route===5)equip(item(4000+Math.floor(rand()*1000)+5000*Math.floor(rand()*10)));
  run.hp=run.max=Math.round(run.max);run.history88[0].hp=run.hp;
- if(saved)Object.assign(run,saved,{f,need:xpNeed87(saved.level),paused:false,done:false,stick:null,ui:0,inv:Math.max(.7,saved.inv)});
+ if(saved)Object.assign(run,saved,{f,eco90:document.body.classList.contains('perf-eco'),need:xpNeed87(saved.level),paused:false,done:false,stick:null,ui:0,inv:Math.max(.7,saved.inv)});
  root.innerHTML=`<div class="field s${decor}" style="--land:${bg(scene)};--tint:${scene>=16?'#35153565':'#091b3338'}">
  <canvas aria-label="拖动移动，自动战斗"></canvas><div class="hud"><div class="row">${portrait(f.h)}<div class="space"><b id="countdown"></b><div class="meter"><i></i></div><div class="meter xp"><i></i></div></div>${button('pause','Ⅱ','pause')}</div><div class="track87"><span></span><em></em></div><div class="goal"></div><div class="boss84" hidden></div><div class="combo"></div></div>
- <div class="scroll87" role="status" hidden></div><div class="tip">${mode===0?'躲赤金弹 · 借墙挡弹 · 蓝紫是己方':'躲赤金弹 · 借墙挡弹　·　<span class="pc87">WASD 或方向键移动</span><span class="touch87">按住拖动移动</span>'}</div>${button('tech',kit88()[2],'tech88')}${button('ult',kit88()[5],'ult')}${button('dash','闪身','dash')}</div>`;
+ <div class="graze94" aria-label="擦身进度" hidden></div><div class="scroll87" role="status" hidden></div><div class="tip">${mode===0?'躲赤金弹 · 借墙挡弹 · 蓝紫是己方':'躲赤金弹 · 借墙挡弹　·　<span class="pc87">WASD 或方向键移动</span><span class="touch87">按住拖动移动</span>'}</div>${button('tech',kit88()[2],'tech88')}${button('ult',kit88()[5],'ult')}${button('dash','闪身','dash')}</div>`;
  hints87($('.field'));
+ for(const [sel,id] of [['.tech88',fighter],['.ult',23],['.dash',20]]){
+  $(sel).style.setProperty('--sig',id%5*25+'% '+Math.floor(id/5)*25+'%')
+ }
  $('.tech88').onpointerdown=e=>{e.preventDefault();tactical88()};
  $('.tech88').title=kit88()[4]+' · '+kit88()[3]+' 秒';
  $('.ult').title=kit88()[6];
@@ -1104,8 +1141,8 @@ function freeze(){run.paused=true;run.stick=null;keys.clear();cancelAnimationFra
 function pause(){
  const r=run;if(!r||r.paused)return;
  freeze();modal(`<small>${modes[mode]}　/　${scenes[scene]}　·　${time(r.t)}</small><h2>第 ${r.round87||1} ${mode===0?'波':'轮'} · ${r.round87?waveAt87(r.round87)[0]:'集结中'}</h2><p>等级 ${r.level}　经验 ${Math.floor(r.xp)} / ${r.need}　进阶 ${r.asc89.length} 次<br>下个门槛 · ${5*(1+Math.floor(r.level/5))} 级${Math.floor(r.level/5)%2?'大幅提升并进阶':'中幅提升'}</p><p>${objective()}　·　${zoneRules[zone(scene)]}</p>${mode===0?`<small>${taskText(currentQ(),true)} · 已夺 ${r.flags89} 旗 · 已破 ${r.bosses} 位首领<br>${hints89[currentQ().key]} · ${hints89[currentQ().aux]}<br>每 20 波自动存档。稍后续战从最近存档恢复，放弃或阵亡清除存档。</small>`:''}${legend92}${skillsInfo88(true)}<small>${paths[route][0]} · ${styles[decor]}　${r.gifts.map(i=>gifts[i][0]).join(' / ')}</small>
- <p>${r.arms.map(w=>w.name).join('　/　')}</p><small>闪身冷却 ${dashCooldown89(r).toFixed(1)} 秒　${r.asc89.map(i=>paths89[i][0]).join(' · ')}</small><p>伤害 ×${r.power.toFixed(2)}　攻速 ×${r.rate.toFixed(2)}　拾取 ${r.range}</p>
- <div class="row">${saved89()?button('suspend89','稍后续战 · 第 '+(saved89().state.cleared89+1)+' 波'):''}${button(mode===2?'quit':'home',mode===2?'撤离结算':'放弃本局')}${button('resume','继续战斗','gold')}</div>`);
+ <p>${r.arms.map(w=>`<span class="arm94">${WSSLand88.icon(w.i)}${w.name}</span>`).join('')}</p><small>闪身冷却 ${dashCooldown89(r).toFixed(1)} 秒　${r.asc89.map(i=>paths89[i][0]).join(' · ')}</small><p>伤害 ×${r.power.toFixed(2)}　攻速 ×${r.rate.toFixed(2)}　拾取 ${r.range}</p>
+ <div class="row exits94">${saved89()?button('suspend89','稍后续战 · 第 '+(saved89().state.cleared89+1)+' 波'):''}${button(mode===2?'quit':'home',mode===2?'撤离结算':'放弃本局')}${button('resume','继续战斗','gold')}</div>`);
 }
 function finish(win,exit=false){
  const r=run;if(r.done)return;
@@ -1126,15 +1163,17 @@ function rise(){
 }
 function rollLoot85(){
  const r=run;
+ const available=roster.map((_,i)=>i);
  r.picks=[];while(r.picks.length<3){
   const n=rand(),q=n<.06?4:n<.2?3:n<.42?2:n<.73?1:0;
-  const w=item(Math.floor(rand()*1000)+q*1000+5000*Math.floor(rand()*10));if(!r.picks.some(x=>x.i===w.i))r.picks.push(w);
+  const arm=available.splice(Math.floor(rand()*available.length),1)[0];
+  r.picks.push(item(arm+20*Math.floor(rand()*50)+q*1000+5000*Math.floor(rand()*10)));
  }
  showChoices85()
 }
 function showChoices85(){
  const r=run;
- modal(`<div class="row label"><h2>神兵入卷 · ${r.level} 级</h2>${button('rollLoot85','刷新 ×'+r.rolls,'',!r.rolls)}</div>${r.arms.length===5?'<div class="slots85">'+r.arms.slice(1).map((w,i)=>button('swap85:'+(i+1),w.name,r.slot===i+1?'on':'')).join('')+'</div>':''}<p>${r.arms.length===5?'替换 '+r.arms[r.slot].name:'副武器 '+(r.arms.length-1)+' / 4'}　·　本次恢复 ${grades89[r.rank].heal} 生命</p><div class="picks">${r.picks.map((w,i)=>button('upgrade:'+i,`${portrait(roster[w.i].h)}<div><b>${w.name}</b><small>${w.info}</small><small>${w.dmg} 伤害　/　${w.cd.toFixed(2)} 秒</small></div>`,'rank'+w.r)).join('')}</div>`);
+ modal(`<div class="row label"><h2>神兵入卷 · ${r.level} 级</h2>${button('rollLoot85','刷新 ×'+r.rolls,'',!r.rolls)}</div>${r.arms.length===5?'<div class="slots85">'+r.arms.slice(1).map((w,i)=>button('swap85:'+(i+1),w.name,r.slot===i+1?'on':'')).join('')+'</div>':''}<p>${r.arms.length===5?'替换 '+r.arms[r.slot].name:'副武器 '+(r.arms.length-1)+' / 4'}　·　本次恢复 ${grades89[r.rank].heal} 生命</p><div class="picks">${r.picks.map((w,i)=>button('upgrade:'+i,`${WSSLand88.icon(w.i)}<div><b>${w.name}</b><small>${w.info}</small><small>${Math.round(w.dmg*(w.form?.94:1)*100)/100} 基础伤害　/　${w.cd.toFixed(2)} 秒</small></div>`,'rank'+w.r)).join('')}</div>`);
 }
 function upgrade(n){
  const r=run;equip(r.picks[n]);
@@ -1821,6 +1860,10 @@ function meter(){
  const wave=mode===0?r.round87+'/'+currentQ().waves+' 波':r.round87+' 轮';
  $('.track87 span').textContent=soon||!r.round87?`第 ${r.round87+1} ${mode===0?'波':'轮'} +${surgeSize90(r,r.round87+1)} · ${Math.ceil(left)} 秒`:`${wave} · 在场 ${r.enemies.length}`;
  $('.track87 em').textContent=`${(r.level+1)%10===0?'进阶':(r.level+1)%5===0?'突破':'经验'} ${Math.floor(r.xp)} / ${r.need}`;
+ const graze=$('.graze94');
+ graze.hidden=!(r.grazes92%4&&r.grazeAt92>r.t-2);
+ if(!graze.hidden)graze.textContent='擦身 '+(r.grazes92%4)+' / 4';
+ $('.field').classList.toggle('wounded94',r.hp/r.max<.28);
  $('.combo').textContent=r.chainEnd>r.t&&r.chain>3?r.chain+' 连斩':'';
 
  const q=currentQ(),eta=Math.max(0,Math.ceil(r.bossAt-r.t));
@@ -1904,9 +1947,9 @@ function sprite(b){
  if(img.naturalWidth){
   const w=img.naturalWidth/cols,h=img.naturalHeight/5;
   ctx.drawImage(img,b.i%cols*w+3,Math.floor(b.i/cols)*h+3,w-6,h-6,-d/2,-d/2+bob,d,d);
- }else circle(0,0,b.rad,c);
+ }else WSSLand88.ghost(ctx,0,bob,b.rad,c,false,run.t);
  ctx.globalAlpha=1;
- if(!b.boss&&!b.tiny)ctx.drawImage(badge91(b,c),-32,-32,64,64);
+ if(!b.boss&&!b.tiny&&(b.m!==0||b.k!==0||b.standard89))ctx.drawImage(badge91(b,c),-32,-32,64,64);
  if(b.mark88>run.t||b.seal88>run.t||b.bleedEnd88>run.t||b.sig88>run.t){
   circle(0,0,b.rad+4,b.bleedEnd88>run.t?'#ff6257':run.f.color,2);
   path([-6,-b.rad-18,0,-b.rad-14,6,-b.rad-18,0,-b.rad-7],'#ffdb82')
@@ -1920,10 +1963,15 @@ function sprite(b){
 function player(r){
  const col=r.f.color;
  ctx.save();ctx.translate(r.x,r.y);ctx.rotate(r.t*.9);
- circle(0,0,33,col,1.5);
+ circle(0,0,33,'#97ffff',1.5);
  for(let j=0;j<4;j++){ctx.rotate(Math.PI/2);path([30,0,37,-4,45,0,37,4],col)}
  ctx.restore();ctx.save();ctx.translate(r.x,r.y);
  if(r.inv>0)circle(0,0,37,'#fff8cb',3);
+ if(!light91&&r.moving){
+  ctx.save();ctx.rotate(r.dir);
+  for(const s of [-1,1])path([-15,19*s,-33,16*s,-58-10*Math.cos(r.walk),23*s,-32,20*s],'#9cffffa8');
+  ctx.restore()
+ }
  const heroDir=Math.cos(r.moving?r.dir:r.aim??r.dir)<0?-1:1;
  WSSMotion84.draw(ctx,fighter,0,-6,104,{lite:light91||r.eco90,t:r.t,moving:r.moving,walk:r.walk,attack:r.t-r.attackAt,cast:r.t-r.castAt,hit:r.t-r.hitAt,dash:r.t-r.dashAt},heroDir,outfit===1);
  for(let j=1;j<r.arms.length;j++){const a=r.t*2+TAU*j/(r.arms.length-1);circle(Math.cos(a)*43,Math.sin(a)*43,4,r.arms[j].color)}
@@ -1990,6 +2038,7 @@ function render(){
  if(r.ui<=0)meter();
  ctx.clearRect(0,0,W,H);ctx.save();const left=r.x-W/2,top=r.y-H/2;
  ctx.translate(-left,-top);
+ WSSLand88.ground(ctx,left,top,W,H,scene,decor);
  // World-anchored dust and ink rings keep movement legible beneath the fixed panorama.
  if(!light91&&!document.body.classList.contains('perf-eco')&&!(r.landAt91>r.t)){
    r.landAt91=r.t+.06;
@@ -2000,7 +2049,7 @@ function render(){
  const z=zone(scene),col=['#ffc2d4','#f6ffac','#d2faff','#ff9851','#ffdf98'][z];
  if(!light91&&!r.eco90)for(let j=Math.floor(left/122);j<=Math.ceil((left+W)/122);j++)for(let k=Math.floor(top/122);k<=Math.ceil((top+H)/122);k++){
   const x=j*122+37*Math.cos(k+j*11),y=k*122+35*Math.sin(j*7+k);
-  if((j+k)%5===0){circle(x,y,43,'#fef8dd30',1);circle(x,y,39,'#fef8dd24',2)}
+  if((j+k)%3!==0)continue;
   ctx.save();ctx.translate(x,y+Math.sin(r.t+j*k)*7);ctx.rotate(j+k+r.t*.7);
   path([-6,0,0,-3,6,0,0,2],col+'aa');ctx.restore();
  }
@@ -2017,7 +2066,7 @@ function render(){
    ctx.save();ctx.translate(r.x,r.y);ctx.rotate(angle(r,b));ctx.translate(Math.min(W,H)*.33,0);path([0,-10,20,0,0,10],'#ffab63');ctx.restore();
   }
  }
- for(const s of r.shots)projectile(s);
+ for(const s of r.shots)if(Math.abs(s.x-r.x)<W/2+120&&Math.abs(s.y-r.y)<H/2+120)projectile(s);
  player(r);for(const f of r.fx)if(Math.abs(f.x-r.x)<W/2+f.size*2+80&&Math.abs(f.y-r.y)<H/2+f.size*2+80)effect(f);
  WSSVolley.enemies(ctx,r,W,H,light91||r.eco90);
  ctx.restore();

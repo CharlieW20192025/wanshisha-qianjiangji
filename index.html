@@ -8079,7 +8079,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
 @media(prefers-reduced-motion:no-preference){body:not(.perf-eco) #shop82[open] .holo82 .gpu82{--fan82:fanTurn82}}
 
 </style>
-<link rel="stylesheet" href="twins83.css?v=88e">
+<link rel="stylesheet" href="twins83.css?v=88g">
 <style>
 /* 背景随场景换色，只移动已经绘好的光层。 */
 @media(prefers-reduced-motion:no-preference){
@@ -10132,6 +10132,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <summary><strong>V88</strong> 鹤影潮生 · 二十式与远征委托</summary>
       <div class="release-note"><p>二十位英雄各有主武器、战技与绝技。金克丝连射后切换爆炸弹，女警后撤撒网接爆头，亚索用风墙拦截飞弹，德莱厄斯用外圈斧刃叠流血。</p>
       <ul><li>电脑按 Q 发动战技，E 释放绝技，空格闪身。手机右下角三个按钮可直接点按。选将与暂停界面可查看当前英雄的招式。</li>
+      <li>山海绘卷　30 境换上八套俯视地面，新增 25 枚招式图标。战场准备时暂停计时，修复续战丢失技能区域、换装额外回血和简化身份局电脑选中封禁武将的问题。本次并入 V88，沿用「V88 山海补偿」。</li>
       <li>鹤影潮生 · 山海地志　30 境各有阵型，200 件原景和 300 种组合地形加入战场。借墙挡弹，穿过花园甩开追兵，在「图鉴 → 地形」查看效果。</li>
       <li>弹幕交锋　赤金黑边为敌弹，蓝紫光带为己方。小心追踪、分裂、回旋和蓄力冲刺。移动擦身避弹 4 次恢复 5 点生命。20 位英雄的主武器特效更新，新增条件战法，升级池扩展至 50,000 种组合。</li>
       <li>天机阁　新增 128 连抽，消耗 128 张 RTX 5090，按 12 组十连与 8 次单抽结算随礼。每日合计最多抽 1,280 次，原保底进度不变。手机可分页查看结果和筛选出将。</li>
@@ -15426,7 +15427,7 @@ const W81=window.W81=(()=>{
   const comp88e={id:'comp88e',title:'V88 山海补偿',date:'2026-12-23',from:'万史杀制作组',season:'winter',comp:true,items:{[Club82.id]:200},
     text:'主公，山海地志开卷！随信送上 200 张 RTX 5090，领取后可在天机阁招募。每份存档限领一次，长期有效，不占购买额度。此前领取过怪潮补偿仍可领取。'};
   const update88e={id:'update88e',title:'V88 山海地志与百将入卷',date:'2026-12-23',from:'万史杀制作组',season:'spring',
-    text:'主公，鹤影潮生的 30 境加入 500 种地形。赤金敌弹会转弯、追踪和分裂，借助墙体与树木挡弹，注意避开红色预警区。蓝紫光带来自己方，移动擦身避弹 4 次可恢复 5 点生命。\n\n升级池扩充至 5 万种组合，按距离、血量、走位和目标选择战法。手机选将和战斗界面同步调整。\n\n天机阁开放 128 连抽，每日上限 1,280 抽，保底接续，随礼按 12 组十连与 8 次单抽结算。200 张 RTX 5090 已随「V88 山海补偿」送达。'};
+    text:'主公，V88「山海绘卷」已并入本次更新。30 境换上八套俯视地面，招式可凭新图标辨认。战场准备时暂不计时，续战保留尚未结束的技能区域。换装回血、移速和简化身份局封将判定已修正。\n\n鹤影潮生的 30 境加入 500 种地形。赤金敌弹会转弯、追踪和分裂，借助墙体与树木挡弹，注意避开红色预警区。蓝紫光带来自己方，移动擦身避弹 4 次可恢复 5 点生命。\n\n升级池扩充至 5 万种组合，按距离、血量、走位和目标选择战法。手机选将和战斗界面同步调整。\n\n天机阁开放 128 连抽，每日上限 1,280 抽，保底接续，随礼按 12 组十连与 8 次单抽结算。200 张 RTX 5090 已随「V88 山海补偿」送达。'};
   const update88d={id:'update88d',title:'V88 周四好礼与全景动效',date:'2026-12-23',from:'万史杀制作组',season:'spring',
     text:'主公，每周四的优惠改为随机减 10% 至 66%，优惠越大越稀有。同一天全渠道同一折扣，刷新不会改变。点将卡、换将卡、互动道具、活动商店与 RTX 5090 共享 100 件优惠额度，赠礼与库存不占额度。\n\n3 钻可换 66 张 RTX 5090，周四剩余至少 66 件时整组打折。取整后未省钻则保留额度。永久卡背光效现价 2、3、4 钻。\n\n主菜单、弹窗和各玩法新增主题动效。战斗中优先显示招式和危险提示，持续掉帧时自动减轻绘制负担。之前的「V88 怪潮补偿」仍可领取一次。'};
   const update88c={id:'update88c',title:'V88 怪潮公告',date:'2026-12-23',from:'万史杀制作组',season:'spring',
@@ -25249,6 +25250,8 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   async function probeCloudflareApi() {
     if (cfApiChecked) return cfApiReady;
     cfApiChecked = true;
+    // Pages 仅提供静态资源，继续使用已配置的云端或本地存档。
+    if (location.hostname.endsWith('.github.io')) return false;
     try {
       if (location.protocol !== 'http:' && location.protocol !== 'https:') return false;
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
@@ -33603,10 +33606,11 @@ const HandTools = (() => {
 </script>
 <script>if(location.protocol==='file:')document.write('<script src="offline84.js"><\/script>')</script>
 <script src="bones84.js"></script>
-<script src="motion84.js?v=88d"></script>
-<script src="terrain88.js?v=88f"></script>
-<script src="barrage88.js?v=88e"></script>
-<script src="twins83.js?v=88f"></script>
+<script src="motion84.js?v=88g"></script>
+<script src="land88.js?v=88g"></script>
+<script src="terrain88.js?v=88g"></script>
+<script src="barrage88.js?v=88g"></script>
+<script src="twins83.js?v=88g"></script>
 <dialog id="crane85"><form method="dialog"><button>返回</button></form><h2>鹤引三境 · 试炼</h2><p>选择贯穿本次旅程的挑战。每境胜利 +18 元宝，失败不扣款。</p><select aria-label="试炼条件" id="seal85"></select><button id="craneGo85">启程　›</button></dialog>
 <link rel="stylesheet" href="honor85.css">
 <script src="honor85.js?v=88c"></script>
