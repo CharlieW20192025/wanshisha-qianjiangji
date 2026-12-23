@@ -862,7 +862,6 @@ function maps(){
  [...$('.maps').children].forEach((b,i)=>b.style.setProperty('--land',bg(i)));
 }
 function atlasLand92(p){
- terrain92.prepare(scene);
  const t=terrain92;
  modal(`<div class="row label"><h2>山海地志</h2>${button('dismiss','关闭')}</div>
  <div class="row tabs">${['武器 5 万','妖灵 500','首领 30','地形 500'].map((x,i)=>button('atlas:'+i,x,i===3?'on':'')).join('')}</div>
@@ -871,7 +870,7 @@ function atlasLand92(p){
  <div class="row pager">${button('atlas:3','首页')}${button('pages:'+(29999+p),'‹','',!p)}<small>${p+1} / 50</small>${button('pages:'+(30001+p),'›','',p===49)}${button('pages:30010','霓虹')}</div>
  <small>${t.tips.map((v,i)=>t.effects[i]+' · '+v).join('　')}</small>`,'big');
  const draw=()=>{for(const cv of root.querySelectorAll('[data-tile]')){const c=cv.getContext('2d');c.setTransform(1,0,0,1,78,78);c.clearRect(-78,-78,156,156);t.stamp(c,t.parts[+cv.dataset.tile])}};
- draw();t.ready().then(draw)
+ draw();t.ready(t.parts.slice(p*10,p*10+10)).then(draw)
 }
 function atlas(k=0,p=0){
  if(k===3)return atlasLand92(p);

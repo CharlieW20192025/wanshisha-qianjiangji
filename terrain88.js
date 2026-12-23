@@ -88,9 +88,14 @@ const parts=Array.from({length:500},(_,id)=>{
 });
 const imgs=[],cache=new Map();
 let layout,grid,cell,sid;
+function texture(j){
+ if(imgs[j])return imgs[j];
+ const im=new Image();im.src='ink/atlas88-'+j+'.webp';imgs[j]=im;return im
+}
+function warm(o){texture(Math.floor(o.base/25));if(o.g)texture(Math.floor(o.other/25))}
 function prepare(s){
+ if(grid&&sid===s)return;
  sid=s;layout=layouts[s];cell=layout[4];grid=[];
- for(let j=0;j<8;j++)if(!imgs[j]){const im=new Image();im.src='ink/atlas88-'+j+'.webp';imgs.push(im)}
  const mask=layout[5].replace(/ /g,'');
  for(let y=0;y<25;y++)for(let x=0;x<25;x++){
   const m=mask[(y%5)*5+x%5];
@@ -98,6 +103,7 @@ function prepare(s){
   const f=layout[(hash%10<5?0:hash%10<8?1:2)];
   const g=Math.floor(hash/101)%(f<20?3:2);
   const p=parts[f*5+Number(m)+g*200];
+  if(p)warm(p);
   grid.push(p?{...p,dx:hash%21-10,dy:Math.floor(hash/31)%21-10}:null);
  }
 }
@@ -120,7 +126,7 @@ function probe(p,rad,resolve=false,steer=false){
  return -1
 }
 function icon(c,id,x,y,size){
- const im=imgs[Math.floor(id/25)];if(!im?.naturalWidth)return false;
+ const im=texture(Math.floor(id/25));if(!im?.naturalWidth)return false;
  const w=im.naturalWidth/5,h=im.naturalHeight/5;
  c.drawImage(im,Math.round(id%5*w),Math.round(Math.floor(id%25/5)*h),Math.floor(w),Math.floor(h),x-size/2,y-size/2,size,size);return true
 }
@@ -148,6 +154,9 @@ function stamp(c,o){
   const a=im.getContext('2d');a.translate(128,128);a.scale(1.65,1.65);
   if(compose(a,o)){if(cache.size>=76)cache.delete(cache.keys().next().value);cache.set(o.id,im)}
  }
+ if(!cache.has(o.id)){
+  c.save();c.fillStyle='#14243c';c.strokeStyle=colors[o.effect];c.lineWidth=2;c.beginPath();c.roundRect(-28,-17,56,32,8);c.fill();c.stroke();c.fillStyle=colors[o.effect];c.textAlign='center';c.font='bold 13px sans-serif';c.fillText(names[o.base],0,3);c.restore();return
+ }
  c.drawImage(im,-78,-78,156,156)
 }
 function draw(c,r,w,h){
@@ -171,5 +180,5 @@ function draw(c,r,w,h){
   c.restore()
  }
 }
-return {ready:()=>Promise.allSettled(imgs.map(i=>i.decode())),prepare,parts,layouts,draw,probe,stamp,colors,effects,tips,block:(p,d)=>probe(p,d)<0,get grid(){return grid}};
+return {ready:(list)=>Promise.allSettled((list?[...new Set(list.flatMap(o=>o.g?[o.base,o.other]:[o.base]).map(x=>Math.floor(x/25)))].map(texture):imgs.filter(Boolean)).map(i=>i.decode())),prepare,parts,layouts,draw,probe,stamp,colors,effects,tips,block:(p,d)=>probe(p,d)<0,get grid(){return grid}};
 })();
