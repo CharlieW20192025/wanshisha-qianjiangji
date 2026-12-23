@@ -10116,7 +10116,8 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <details data-release="V86" open>
       <summary><strong>V86</strong> 虎符鹤令 · 疯狂星期四</summary>
       <div class="release-note"><p>在「点将出征」里选择「指定武将」，可按姓名、称号、技能或阵营查找可出战主将。确认开战用 1 张点将卡。刷新候选或更换国战副将用 1 张换将卡。随机候选直接开战免费，重新打开不会重抽。</p>
-      <ul><li>行囊新增「军令」。每份存档初始有点将卡 3 张、换将卡 6 张，邮箱还可再领一份。签到、征程、功勋、开箱、活动和对局均可获得。天机十连额外赠送两种卡各 1 张。</li>
+      <ul><li>邮箱已补发「V86 更新补偿」，含 8,888 元宝、30 张天机显卡、3 张点将卡、6 张换将卡和六种互动道具各 3 件。可与战前礼包分别领取，每份存档限领一次，长期有效。</li>
+      <li>行囊新增「军令」。每份存档初始有点将卡 3 张、换将卡 6 张，邮箱还可再领一份。签到、征程、功勋、开箱、活动和对局均可获得。天机十连额外赠送两种卡各 1 张。</li>
       <li>军令、互动道具、显卡和活动商店商品每周四直购减 33%。按本地日期，每份存档共用 20 件优惠额度，免费获赠与使用库存均不占额度。超额恢复原价，下一周四重置。钻石兑换显卡按 10 张一组，额度不足一组时按原价兑换并保留剩余额度。</li>
       <li>点将卡原价 8,800 元宝，换将卡 3,800 元宝。显卡每张 3,800 元宝，10 张 36,000 元宝或 3 钻。优先从游戏奖励收集道具。历史公告中的直购价格以本版为准。</li></ul></div>
     </details>
@@ -15378,6 +15379,11 @@ const W81=window.W81=(()=>{
   const receipt=l=>PROFILE.mail81?.[l.id]||{};
   const hasGift=l=>!!(l.red||l.gold||l.items||l.legacy);
   const pending=l=>hasGift(l)?!receipt(l).claimed:!receipt(l).read;
+  const update86={id:'update86',title:'V86 更新公告',date:'2026-12-23',from:'万史杀制作组',season:'spring',
+    text:'主公，V86「虎符鹤令」已上线！\n\n进入「点将出征」，用点将卡指定已拥有且未封禁的主将。换将卡可以保留身份重抽候选，也能更换国战副将。直接从随机候选里选将依然免费。\n\n每周四，军令、天机显卡、互动道具和活动商店商品直购减 33%，每份存档共享 20 件优惠额度。使用库存和领取赠礼不占额度。\n\n请在邮箱另领「V86 更新补偿」和「虎符鹤令 · 战前礼包」。两封信的奖励可以同时领取。'};
+  const comp86={id:'comp86',title:'V86 更新补偿',date:'2026-12-23',from:'万史杀制作组',season:'winter',comp:true,gold:8888,
+    items:{[Club82.id]:30,...Object.fromEntries(Loot822.keys.map((_,i)=>[Club82.id+i+1,3])),...Seals86.pack(3,6)},
+    text:'主公，V86 上线时，更新公告和补偿邮件未能及时送达，抱歉让你久等了。\n\n随信补发 8,888 元宝、30 张天机显卡、3 张点将卡、6 张换将卡和六种互动道具各 3 件。已领过战前礼包的主公也可领取。\n\n祝你点得心仪良将，旗开得胜！'};
   const update822={id:'update822',title:'V82.2 更新公告',from:'万史杀制作组',
     text:'主公，万象入卷，开卷见珍！\n\n邮箱新增一键已读和一键领取。更新补偿已随另一封信送达。掌印面板新增天机、会籍与行囊管理。\n\n天机阁每张牌都会亮出主奖与随礼。10,240 种活动道具现已入池，十连集齐八类，还会收到两件不同的互动道具。\n\n点开牌面看用途，或到行囊的「互动」分类清点库存。下次交锋，记得为妙手献一束花，为绝杀放一场烟火。'};
   const update821={id:'update821',title:'V82.1 更新公告',from:'万史杀制作组',
@@ -15394,8 +15400,8 @@ const W81=window.W81=(()=>{
     }
     const retro=Gifts813.retro();
     const welcome={id:'orders86',title:'虎符鹤令 · 战前礼包',from:'点将台',items:Seals86.pack(3,6),text:'主公，随信送上点将卡 3 张、换将卡 6 张。点将出征时可指定心仪武将，也能保留身份重抽候选。两种军令长期有效，可在行囊中查看。'};
-    return [welcome,...Gifts813.due(),...stamps].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).concat(retro?[retro]:[],update822,update821,letters,update813).map(m=>{
-      if(m===welcome||!hasGift(m)||receipt(m).claimed&&!receipt(m).bonus86)return m;
+    return [comp86,update86,welcome,...[...Gifts813.due(),...stamps].sort((a,b)=>b.date.localeCompare(a.date))].concat(retro?[retro]:[],update822,update821,letters,update813).map(m=>{
+      if(m===welcome||m===comp86||!hasGift(m)||receipt(m).claimed&&!receipt(m).bonus86)return m;
       return {...m,bonus86:Seals86.pack(1,2)}
     });
   }
@@ -15424,7 +15430,7 @@ const W81=window.W81=(()=>{
     $('gift81').innerHTML=l.red&&!old.claimed?'<b>钻石 × 1–2</b><b>元宝 × 1,888–8,888</b><b>随机道具 × 1–5</b>':(gold?'<b>元宝 × '+gold.toLocaleString()+'</b>':'')+(l.rep?'<b>声望 × '+l.rep+'</b>':'')+(gems?'<b>钻石 × '+gems+'</b>':'')+(loot?Gifts813.caption(loot):l.legacy?'<b>随机随礼 × '+Gifts813.previous().total+' 份</b>':'');
     if(l.bonus86)$('gift81').innerHTML+=Gifts813.caption(l.bonus86);
     const btn=$('claim81');btn.disabled=!!old.claimed;
-    btn.textContent=gift?(old.claimed?'已领取 · '+old.claimed:l.red?'拆开新春红包':l.legacy?'领取补发随礼':l.festival?'领取节礼':l.month?'领取签到礼':l.comp?'领取更新补偿':'领取上线大礼'):l.id==='deck81'?'打开万象牌谱':'查看更新公告';
+    btn.textContent=gift?(old.claimed?'已领取 · '+old.claimed:l.red?'拆开新春红包':l.legacy?'领取补发随礼':l.festival?'领取节礼':l.month?'领取签到礼':l.comp?'领取更新补偿':l.id==='orders86'?'领取战前礼包':'领取上线大礼'):l.id==='deck81'?'打开万象牌谱':'查看更新公告';
     $('status81').textContent=gift?'每份存档限领一次 · 长期有效':'';
     badge();if(!box.open)box.showModal();
     const active=$('letters81').querySelector('[aria-pressed=true]');
@@ -15478,7 +15484,8 @@ const W81=window.W81=(()=>{
     if(qty)$('stage-bag-dot')?.classList.remove('hidden');
     if(loot[Club82.id])renderGachaView();
     mail(selected);
-    const summary=[gold&&gold.toLocaleString()+' 元宝',rep&&rep+' 声望',gems&&gems+' 钻石',loot[Seals86.id(0)]&&'点将卡 ×'+loot[Seals86.id(0)],loot[Seals86.id(1)]&&'换将卡 ×'+loot[Seals86.id(1)],loot[Club82.id]&&loot[Club82.id]+' 显卡',qty>(loot[Club82.id]||0)&&(qty-(loot[Club82.id]||0))+' 件道具'];
+    const others=qty-(loot[Club82.id]||0)-(loot[Seals86.id(0)]||0)-(loot[Seals86.id(1)]||0);
+    const summary=[gold&&gold.toLocaleString()+' 元宝',rep&&rep+' 声望',gems&&gems+' 钻石',loot[Seals86.id(0)]&&'点将卡 ×'+loot[Seals86.id(0)],loot[Seals86.id(1)]&&'换将卡 ×'+loot[Seals86.id(1)],loot[Club82.id]&&loot[Club82.id]+' 显卡',others&&'其他道具 ×'+others];
     $('notice822').textContent='已领取 '+count+' 封 · '+summary.filter(Boolean).join(' · ');
     $('status81').textContent='全部奖励已到账';
     WssMotion.enter($('gift81'));
