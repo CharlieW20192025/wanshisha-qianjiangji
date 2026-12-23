@@ -58,7 +58,7 @@ const Court821=(()=>{
     return a?.date===getTodayKey()?a:{date:getTodayKey(),n:0,win:false};
   }
   // 和战绩一起写入。关闭、认输或重复渲染不给奖励。
-  function score(data,result,complete){
+  function score(data,result,complete,round85){
     const patch={pavilion67:{...PROFILE.pavilion67,...data}};
     let gold=0,rep=0,boxes=[];
     if(complete)for(const p of poker){
@@ -73,9 +73,10 @@ const Court821=(()=>{
       patch.reputation=(PROFILE.reputation||0)+rep;
       patch.reputationTotalEarned=(PROFILE.reputationTotalEarned||0)+rep;
     }
+    if(round85){patch.honor85=round85.db;patch.yuanbao=Math.max(0,(PROFILE.yuanbao||0)+gold+round85.amount)}
     if(!W81.persist(patch))return '存储空间不足，本局战绩和奖励未保存';
     if(boxes.length)document.getElementById('stage-bag-dot')?.classList.remove('hidden');
-    return [gold?'元宝 +'+gold+' · 声望 +'+rep:'',boxes.length?'首胜 '+boxes.join('、'):''].filter(Boolean).join('　');
+    return [round85?.line,gold?'会籍元宝 +'+gold+' · 声望 +'+rep:'',boxes.length?'首胜 '+boxes.join('、'):''].filter(Boolean).join('　');
   }
   function deckOptions(){
     if(!pokerRank())return '';
