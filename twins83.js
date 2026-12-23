@@ -50,7 +50,7 @@ function head(title,extra=''){
 }
 function modal(content,cls=''){
  clearSheet();sheet=document.createElement('div');sheet.className='veil '+cls;
- sheet.innerHTML=`<div class="panel">${content}</div>`;root.append(sheet);
+ sheet.innerHTML=`<div class="panel">${content}</div>`;root.append(sheet);hints87(sheet);
 }
 function clearSheet(){sheet?.remove();sheet=null}
 function stop(){cancelAnimationFrame(previewFrame);clearTimeout(timer);cancelAnimationFrame(frame);clearSheet();run=table=null;keys.clear();root.classList.remove('live')}
@@ -389,7 +389,7 @@ function board(){
  const select=(id,name,opts,v)=>`<select id="${id}" aria-label="${name}">${opts.map((s,i)=>`<option value="${i}" ${v===i?'selected':''}>${s}</option>`).join('')}</select>`;
  modal(`<div class="label row"><h2>委托榜　<small>${Object.keys(data().records84||{}).length} / 540 完成</small></h2>${button('dismiss','返回')}</div>
  <div class="tabs row ranks">${grades84.map((g,i)=>button('rank:'+i,g+' · '+quests.filter(q=>q.rank===i&&doneQ(q)).length+'/180',rankFilter===i?'on':'')).join('')}</div>
- <p>${['单项目标，敌人按常规强度出现','双项目标，敌人生命 +35%，移速 +12%','双项目标，敌人生命 +110%，移速 +25%，伤害 +45%，首领额外强化'][rankFilter]}</p>
+ <p>${['单项目标，敌人按常规强度出现','双项目标，敌人生命 +35%，移速 +12%，伤害 +17%','双项目标，敌人生命 +110%，移速 +25%，伤害 +45%，首领额外强化'][rankFilter]}</p>
  <div class="filters">${select('land84','战场',['全部战场',...scenes],landFilter+1)}${select('job84','类别',['全部类别',...jobs],kindFilter+1)}${select('done84','进度',['全部进度','未完成','已完成'],statusFilter)}</div>
  <div class="missions">${arr.slice(qPage*9,qPage*9+9).map(q=>button('take:'+q.id,`<small>№ ${String(q.id+1).padStart(3,'0')}　${doneQ(q)?'✓ '+data().records84[q.id]+' 秒':q.cap+' 秒'}</small><b>${q.title}</b><small>${taskText(q)}</small>`,mission===q.id?'on':'')).join('')||'<p>没有符合条件的委托。</p>'}</div>
  <div class="row pager">${button('qPage:-1','‹','',!qPage)}<small>${qPage+1} / ${pages}　共 ${arr.length}</small>${button('qPage:1','›','',qPage+1>=pages)}${button('roll84','随机选','',!arr.length)}</div>`,'big questBoard');
@@ -438,14 +438,14 @@ function beacon(r){
   ctx.save();ctx.translate(r.x,r.y);ctx.rotate(a);ctx.translate(Math.max(58,Math.min(dist(r,p)-45,92)),0);path([-5,-10,16,0,-5,10,0,0],gold);ctx.restore();
  }
 }
-const boons=[['赤刃','伤害 +15%'],['灵甲','生命上限 +40，恢复全部生命'],['踏风','移速 +12%，闪身冷却缩短'],['星芒','攻击速度 +16%'],['神佑','受到伤害 −12%'],['无涯','绝技充能额外加快']];
+const boons=[['赤刃','伤害倍率 +0.15'],['灵甲','生命上限 +40，恢复全部生命'],['踏风','移速 +12%，闪身冷却缩短'],['星芒','攻击速度 +16%'],['神佑','受到伤害 −12%'],['无涯','绝技充能额外加快']];
 function endlessChoice(){
  const r=run;r.boon=false;freeze();
- modal(`<small>无尽　/　第 ${r.bosses} 波凯旋</small><h2>选择一项强化</h2><p>强化持续到本局结束。下一位首领为${bosses[(scene+r.bosses)%30]}。</p><div class="picks">${shuffle(boons.map((_,i)=>i).filter(i=>!(i===2&&r.speed>=445&&r.dashRate<=.35||i===3&&r.rate>=3.2||i===4&&r.armor<=.32||i===5&&r.extraCharge>=14))).slice(0,3).map(i=>button('boon:'+i,`<img alt="" src="ink/dragon_${i+1}.webp"><div><b>${boons[i][0]}</b><small>${boons[i][1]}</small></div>`)).join('')}</div>`);
+ modal(`<small>无尽　/　击破第 ${r.bosses} 位首领</small><h2>选择一项强化</h2><p>强化持续到本局结束。下一位首领为${bosses[(scene+r.bosses)%30]}。</p><div class="picks">${shuffle(boons.map((_,i)=>i).filter(i=>!(i===2&&r.speed>=445&&r.dashRate<=.35||i===3&&r.rate>=3.2||i===4&&r.armor<=.32||i===5&&r.extraCharge>=14))).slice(0,3).map(i=>button('boon:'+i,`<img alt="" src="ink/dragon_${i+1}.webp"><div><b>${boons[i][0]}</b><small>${boons[i][1]}</small></div>`)).join('')}</div>`);
 }
 function setBoon(n){
  const r=run;
- if(n===0)r.power*=1.15;
+ if(n===0)r.power+=.15;
  if(n===1){r.max+=40;r.hp=r.max}
  if(n===2){r.speed=Math.min(445,r.speed*1.12);r.dashRate*=.9}
  if(n===3)r.rate=Math.min(3.2,r.rate*1.16);
@@ -453,7 +453,7 @@ function setBoon(n){
  if(n===5)r.extraCharge=Math.min(14,r.extraCharge+2.5);
  r.inv=Math.max(r.inv,1.5);resume();
 }
-const tideRules=`<p>按住屏幕任意位置拖动，或用方向键 / WASD 移动。自动瞄准，点「闪身」或空格冲刺。近战要靠近敌人。击败敌人为绝技充能，充满后点闪身旁的绝技或按 E。每 25 连斩吸取全场光玉。Esc 暂停。</p><p>靠近经验玉升级，三选一。每局最多四把副武器，每局两次刷新机会。汲能与守护只在装备期间生效。红圈是危险区，首领半血后追加第二招。</p><p>行装可切换 5 种画风、2 种战斗形象与 6 种流派。等级 3、6、9 可进化主武器。16 秒起触发奇遇。画面上方显示首领血量，场外箭头指向首领。</p><p>委托榜有 540 项任务。守阵要站进金圈，巡游要沿金色箭头点亮灯笼。中、难需要同时完成两项目标。任务获胜按易中难获得 8、13、18 元宝。闯关常规胜利 +12，额外挑战胜利 +18。无尽每击败一位首领取一次强化，阵亡或撤离每位首领 +4 元宝，上限 24。满槽时可指定替换，旧装备的属性会一起移除。</p>`;
+const tideRules=`<p>前两轮的小怪按英雄招式调整阵形或强度，第三轮起统一规则。每 12 秒进入新一轮，敌军阵形轮换，生命逐轮提高。提前 3 秒预警，首领另行计时。升级需要 12、19、28、39… 点经验，50 级起每升一级，下一次所需经验固定多 105 点。</p><p>电脑按 1 / 2 / 3 选模式，左右键换英雄，回车出战。战斗中按 P 或 Esc 暂停与继续。奖励按顺序用数字键选择，R 刷新，Z / X / C / V 指定替换栏位。</p><p>按住屏幕任意位置拖动，或用方向键 / WASD 移动。自动瞄准，点「闪身」或空格冲刺。近战要靠近敌人。击败敌人为绝技充能，充满后点闪身旁的绝技或按 E。每 25 连斩吸取全场光玉。Esc 暂停。</p><p>靠近经验玉升级，三选一。每局最多四把副武器，每局两次刷新机会。汲能与守护只在装备期间生效。红圈是危险区，首领半血后追加第二招。</p><p>行装可切换 5 种画风、2 种战斗形象与 6 种流派。等级 3、6、9 可进化主武器。16 秒起触发奇遇。画面上方显示首领血量，场外箭头指向首领。</p><p>委托榜有 540 项任务。守阵要站进金圈，巡游要沿金色箭头点亮灯笼。中、难需要同时完成两项目标。任务获胜按易中难获得 8、13、18 元宝。闯关常规胜利 +12，额外挑战胜利 +18。无尽每击败一位首领取一次强化，阵亡或撤离每位首领 +4 元宝，上限 24。满槽时可指定替换，旧装备的属性会一起移除。</p>`;
 
 const styles=['青绿丹彩','朱砂泼墨','幻彩霓虹','鎏金夜','素纸淡墨'];
 const outfits=['灵动战装','鎏金战装'];
@@ -543,7 +543,7 @@ function tideHome(){
  root.innerHTML=head('鹤影潮生',button('styleMenu','行装')+button('atlas','图鉴'))+`<div class="wrap">
  <div class="lead"><div><small>贰　/　水墨生存</small><h1>鹤影潮生</h1><p>任务 ${Object.keys(d.records84||{}).length}/540　·　闯关 ${d.stage||0}/30　·　无尽 ${time(d.longest||0)}</p></div></div>
  <div class="split"><div><div class="row tabs">${modes.map((m,i)=>button('mode:'+i,m,mode===i?'on':'')).join('')}</div>
- <div class="row label"><b>选择英雄</b><small>20 人　/　自由试用</small></div><div class="heroes cast">${roster.map(({h,i})=>button('fighter:'+i,`${portrait(h)}<b>${esc(h.n.replace('(符文)',''))}</b>`,i===fighter?'on':'',!allowed(h))).join('')}</div></div>
+ <div class="row label"><b>选择英雄</b><small>20 人　/　自由试用<span class="pc87">　← → 换将</span></small></div><div class="heroes cast">${roster.map(({h,i})=>button('fighter:'+i,`${portrait(h)}<b>${esc(h.n.replace('(符文)',''))}</b>`,i===fighter?'on':'',!allowed(h))).join('')}</div></div>
  <div class="side" id="go83"></div></div></div>`;
  preview();
 }
@@ -583,16 +583,17 @@ function previewPose(n){
 }
 function preview(){
  const f=roster[fighter],e=zone(scene),q=currentQ(),d=data();
- $('#go83').innerHTML=(!f?'<p>请先解除封将</p>':`<div class="heroInfo">${button('motions','<canvas width="300" height="284"></canvas><small>动作预览</small>','actor84')}<div><h2>${esc(f.h.n)}</h2><small>生命 ${f.hp}　移速 ${f.speed}　攻击 ${f.dmg}</small><p>${f.name} · ${f.desc}</p><small>绝技 ${arts[fighter]} · ${artText[artKind[fighter]]}</small></div></div>`)+
+ $('#go83').innerHTML=(!f?'<p>请先解除封将</p>':`<div class="heroInfo">${button('motions','<canvas width="300" height="284"></canvas><small>动作预览</small>','actor84')}<div><h2>${esc(f.h.n)}</h2><small>生命 ${f.hp}　移速 ${f.speed}　攻击 ${f.dmg}</small><p>${f.name} · ${f.desc}</p><small>迎战 · ${openings87[f.i][0]}　前两轮随英雄变化</small><small>绝技 ${arts[fighter]} · ${artText[artKind[fighter]]}</small></div></div>`)+
  (mode===0?`<div class="brief84">${button('board',`<small>委托榜　${grades84[q.rank]} · № ${String(q.id+1).padStart(3,'0')}　${doneQ(q)?'✓ 已完成':''}</small><h2>${q.title}</h2><b>选任务 ›</b>`,'land wide')}</div>`:
  button('map',`<small>战场 ${pad(scene+1)} / 30　·　切换 ›</small><h2>${scenes[scene]}</h2><small>${weather[e]} · ${zoneRules[e]}</small>`,'land wide'))+
  (mode===1?`<div class="row tabs vows">${vows.map((s,i)=>button('vow:'+i,s+((d.seals84?.[scene]||0)&(1<<i)?'✓':''),i===vow?'on':'')).join('')}</div>`:'')+
  `<p>${objective()}</p><small class="desc84">${!mode?details84[q.j]+' 胜 +'+[8,13,18][q.rank]+' 元宝':mode===1?vow?'挑战通关 +18 元宝':'通关 +12 元宝，解锁下一境':`每位首领 +4 元宝 · 最高击败 ${d.waves84||0} 位`}　·　${paths[route][0]}</small>${button('start','出 战　›','gold wide',!f)}`;
  $('.land').style.setProperty('--land',bg(scene));
  if(f)animate84($('.actor84 canvas'),-1);
+ hints87(root);
 }
 function maps(){
- modal(`<div class="row label"><h2>山河三十境</h2>${button('dismiss','返回')}</div><p>${mode===1?'打通上一关即可解锁，已通关可重玩。':'选择战场与当地首领。'}</p><div class="maps">${scenes.map((s,i)=>button('scene:'+i,`<b>${pad(i+1)} ${s} ${mode===0&&data().tasks?.includes(i)||mode===1&&data().stage>i?'✓':''}</b><small>${bosses[i]} · ${['玉阵','横雷','伏兵','星环','纵雷','引玉'][i%6]}</small>`,i===scene?'on':'',mode===1&&i>(data().stage||0))).join('')}</div>`,'big');
+ modal(`<div class="row label"><h2>山河三十境</h2>${button('dismiss','返回')}</div><p>${mode===1?'打通上一关即可解锁，已通关可重玩。':'选择战场与当地首领。'}</p><span class="pc87">← → 选境　Enter 确认</span><div class="maps">${scenes.map((s,i)=>button('scene:'+i,`<b>${pad(i+1)} ${s} ${mode===0&&data().tasks?.includes(i)||mode===1&&data().stage>i?'✓':''}</b><small>${bosses[i]} · ${['玉阵','横雷','伏兵','星环','纵雷','引玉'][i%6]}</small>`,i===scene?'on':'',mode===1&&i>(data().stage||0))).join('')}</div>`,'big');
  [...$('.maps').children].forEach((b,i)=>b.style.setProperty('--land',bg(i)));
 }
 function atlas(k=0,p=0){
@@ -622,8 +623,8 @@ function tideClick(a,n){
  case 'roll84':chooseQ(choose(filtered()));break;
  case 'boon':setBoon(n);break;
  case 'single':{
-   if(n===0)run.power*=1.22;
-   if(n===1)run.rate*=1.16;
+   if(n===0)run.power+=.4;
+   if(n===1)run.rate=Math.min(3.2,run.rate*1.16);
    if(n===2){run.max+=22;run.hp+=22}
    run.hp=Math.min(run.max,run.hp+12);run.inv=1;resume();break;
  }
@@ -661,12 +662,68 @@ function fit(){
  W=w/scale;H=h/scale;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(scale*dpr,0,0,scale*dpr,0,0);
  run.stick=null;render();
 }
+// 每级所需经验持续增长。升至 50 级后，固定增加 105 点。
+function xpNeed87(level){
+ const n=level-1,k=Math.min(49,n);
+ return 12+7*n+k*(k-1)+98*(n-k);
+}
+const waveTime87=12;
+// 题签、战术提示、主力行动、主力特性、墨色、题图
+const waves87=[
+ ['雾起长汀','游兵合围 · 拾玉蓄势',0,0,'#65edcf',0],
+ ['双翼渡江','两翼夹击 · 纵向突围',1,0,'#7acbff',4],
+ ['铁骑破阵','重甲冲锋 · 横移避锋',2,1,'#ffad7d',9],
+ ['星落千山','远射成阵 · 绕行近身',3,1,'#d9b2ff',12],
+ ['镜湖叠影','分身环绕 · 留出退路',4,2,'#92f1ee',3],
+ ['赤潮焚野','爆裂追兵 · 远离红圈',0,3,'#ff8976',7]
+];
+const waveAt87=n=>waves87[(n-1)%waves87.length];
+function nextWave87(r){
+ const n=++r.round87,w=waveAt87(n);
+ r.wave=0;r.volley87=0;r.ui=0;
+ const el=$('.scroll87');
+ el.style.setProperty('--ink87',w[4]);el.style.setProperty('--view87',bg(w[5]));
+ el.innerHTML=`<div class="chapter87"><span>第 ${pad(n)} 轮</span><strong>${w[0]}</strong><small>${n===1?openings87[r.f.i][0]+'来袭 · 拾玉蓄势':w[1]}</small></div>
+ <svg viewBox="0 0 430 90" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor"><path d="M5 45 32 12H139l8 -6h136l8 6h107l27 33-27 33H291l-8 6H147l-8-6H32Z"/><path d="M0 45 30 8H112m206 0h82l30 37-30 37H318m-206 0H30L0 45M17 45l16-18 16 18-16 18zM381 45l16-18 16 18-16 18z"/><path fill="currentColor" d="m33 33 5 12-5 12-5-12zm364 0 5 12-5 12-5-12zM52 45l10-2 32 2-32 2zm326 0-10-2-32 2 32 2z"/></g></svg>`;
+ el.hidden=false;
+ if(n>1)fx('wave',r,w[4],285,.62,0,{spread:Math.PI});
+}
+// 只改前两轮新生小怪，不改英雄属性、首领、掉落和计分。第二轮修正减半。
+const openings87=[
+ // 阵形、第一轮生命系数、行速系数。索引与 roster 一致。
+ ['簇拥',.92,.80],['纵列',.88,.69],['扇阵',1,.87],['扇阵',.74,.7],['围阵',1,.94],
+ ['散兵',.87,.75],['纵列',.87,.74],['扇阵',.87,.77],['围阵',1,.89],['纵列',.94,.68],
+ ['扇阵',.98,.83],['簇拥',.94,.72],['扇阵',.96,.82],['扇阵',.98,.88],['围阵',1,.93],
+ ['围阵',.98,.88],['纵列',1,.83],['簇拥',.84,.71],['簇拥',.85,.73],['纵列',.92,.76]
+];
+function openingAngle87(r,j,count,heading){
+ const form=openings87[r.f.i][0];
+ if(form==='纵列')return heading+(j%2)*Math.PI+(rand()-.5)*.075;
+ if(form==='簇拥')return heading+Math.floor(j/3)*Math.PI+(rand()-.5)*.29;
+ if(form==='扇阵')return heading+(j/(count-1)-.5)*1.65;
+ if(form==='围阵')return heading+j*TAU/count;
+ return heading+j*TAU/count+(rand()-.5)*.6;
+}
+function muster87(r){
+ const n=r.round87,i=(n-1)%waves87.length,w=waves87[i];
+ const siege=r.enemies.some(b=>b.boss&&b.hp>0);
+ const count=Math.max(2,Math.min(10,2+n+Math.min(n-1,Math.floor(scene/12)))-(siege?2:0));
+ const heading=[rand()*TAU,0,-Math.PI/2,r.volley87*.85,r.volley87*.35,rand()*TAU][i];
+ for(let j=0;j<count&&r.enemies.length<120;j++){
+  const a=[rand()*TAU,(j%2)*Math.PI+(rand()-.5)*.95,(j/(count-1)-.5)*1.35,(j%2)*Math.PI+j*.2,TAU*j/count,(rand()-.5)*2][i];
+  const main=j===0||rand()<.34;
+  const id=main?w[3]*125+w[2]*25+Math.floor(rand()*25):n===1?Math.floor(rand()*50):n===2?Math.floor(rand()*2)*125+Math.floor(rand()*50):Math.floor(rand()*500);
+  spawn(false,null,null,id,n===1?openingAngle87(r,j,count,heading):heading+a);
+ }
+ r.volley87++;
+ r.wave=(siege?1.24:1)*Math.max(.36,.88-(n-1)*.057-r.rank*.055-(mode===2?r.bosses*.025:0));
+}
 function start(){
  stop();root.classList.add('live');root.scrollTop=0;
  const f=roster[fighter],z=zone(scene);
  WSSMotion84.load(fighter);mobsArt??=load('ink/mobs83.png');bossArt??=load('ink/boss83.png');
  run={hits:0,dashes:0,rolls:2,slot:1,charge:25,gifts:[],evo:[],eventAt:16,cycle:1,beat:0,t:0,x:0,y:0,hp:f.hp,max:f.hp,speed:f.speed*(z===0?1.1:1),power:z===3?1.12:1,rate:1,range:z===1?145:96,
-  f,level:1,xp:0,need:6,kills:0,gems:0,dir:0,inv:1,dash:0,cool:0,wave:0,
+  f,level:1,xp:0,need:xpNeed87(1),round87:0,kills:0,gems:0,dir:0,inv:1,dash:0,cool:0,wave:0,
   arms:[{...f,k:-1,e:-1,r:0,wait:0,count:0}],enemies:[],shots:[],orbs:[],fx:[],zones:[],bullets:[],bossAt:mode===1?40:mode===2?45:scene%5===3?30:35,bosses:0,ui:0};
  Object.assign(run,{rank:mode===0?currentQ().rank:0,guard:0,marks:0,ult:0,time:0,high:0,dashRate:1,armor:1,extraCharge:0,walk:0,hitAt:-10,attackAt:-10,castAt:-10,dashAt:-10});
  if(mode===0){run.bossAt=currentQ().j===3?24:38;aimMark(run)}
@@ -678,11 +735,12 @@ function start(){
  if(route===5)equip(item(4000+Math.floor(rand()*1000)));
  run.hp=run.max=Math.round(run.max);
  root.innerHTML=`<div class="field s${decor}" style="--land:${bg(scene)};--tint:${scene>=16?'#35153565':'#091b3338'}">
- <canvas aria-label="拖动移动，自动战斗"></canvas><div class="hud"><div class="row">${portrait(f.h)}<div class="space"><b id="countdown"></b><div class="meter"><i></i></div><div class="meter xp"><i></i></div></div>${button('pause','Ⅱ','pause')}</div><div class="goal"></div><div class="boss84" hidden></div><div class="combo"></div></div>
- <div class="tip">${mode===0?details84[currentQ().j]:'拖动任意位置移动　·　靠近光玉升级'}</div>${button('ult',arts[fighter],'ult')}${button('dash','闪身','dash')}</div>`;
+ <canvas aria-label="拖动移动，自动战斗"></canvas><div class="hud"><div class="row">${portrait(f.h)}<div class="space"><b id="countdown"></b><div class="meter"><i></i></div><div class="meter xp"><i></i></div></div>${button('pause','Ⅱ','pause')}</div><div class="track87"><span></span><em></em></div><div class="goal"></div><div class="boss84" hidden></div><div class="combo"></div></div>
+ <div class="scroll87" role="status" hidden></div><div class="tip">${mode===0?details84[currentQ().j]:'靠近光玉升级　·　<span class="pc87">WASD 或方向键移动</span><span class="touch87">按住拖动移动</span>'}</div>${button('ult',arts[fighter],'ult')}${button('dash','闪身','dash')}</div>`;
+ hints87($('.field'));
  $('.ult').onpointerdown=e=>{e.preventDefault();unleash()};
  $('.dash').onpointerdown=e=>{e.preventDefault();dash()};
- canvas=$('canvas');ctx=canvas.getContext('2d');fit();
+ canvas=$('canvas');ctx=canvas.getContext('2d');nextWave87(run);fit();
  const coord=e=>{let b=canvas.getBoundingClientRect();return {x:(e.clientX-b.left)*W/b.width,y:(e.clientY-b.top)*H/b.height}};
  canvas.onpointerdown=e=>{
   if(!run||run.paused||run.stick)return;
@@ -693,7 +751,7 @@ function start(){
   const p=coord(e),d=Math.max(45,dist(p,s));s.dx=(p.x-s.x)/d;s.dy=(p.y-s.y)/d;
  };
  canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=e=>{if(run?.stick?.id===e.pointerId)run.stick=null};
- for(let j=0;j<7;j++)spawn(false,null,190+j*27,j);
+ for(let j=0;j<6;j++)spawn(false,null,218+j*24,(scene*13+j)%25,openingAngle87(run,j,6,scene));
  resume();
 }
 function resume(){
@@ -702,7 +760,7 @@ function resume(){
 function freeze(){run.paused=true;run.stick=null;keys.clear();cancelAnimationFrame(frame)}
 function pause(){
  const r=run;if(!r||r.paused)return;
- freeze();modal(`<small>${modes[mode]}　/　${scenes[scene]}　·　${time(r.t)}</small><h2>暂歇片刻</h2><p>${objective()}　·　${zoneRules[zone(scene)]}</p><small>${arts[fighter]} · ${artText[artKind[fighter]]}　/　${paths[route][0]} · ${styles[decor]}　${r.gifts.map(i=>gifts[i][0]).join(' / ')}</small>
+ freeze();modal(`<small>${modes[mode]}　/　${scenes[scene]}　·　${time(r.t)}</small><h2>第 ${r.round87} 轮 · ${waveAt87(r.round87)[0]}</h2><p>等级 ${r.level}　经验 ${Math.floor(r.xp)} / ${r.need}　下轮 · ${waveAt87(r.round87+1)[0]}</p><p>${objective()}　·　${zoneRules[zone(scene)]}</p><small>${arts[fighter]} · ${artText[artKind[fighter]]}　/　${paths[route][0]} · ${styles[decor]}　${r.gifts.map(i=>gifts[i][0]).join(' / ')}</small>
  <p>${r.arms.map(w=>w.name).join('　/　')}</p><p>伤害 ×${r.power.toFixed(2)}　攻速 ×${r.rate.toFixed(2)}　拾取 ${r.range}</p>
  <div class="row">${button(mode===2?'quit':'home',mode===2?'撤离结算':'放弃本局')}${button('resume','继续战斗','gold')}</div>`);
 }
@@ -710,16 +768,16 @@ function finish(win,exit=false){
  const r=run;if(r.done)return;
  r.done=true;freeze();
  const prize=reward(win,r.kills);
- modal(`<small>${modes[mode]}　/　${scenes[scene]}</small><h1>${win?'破阵凯旋':exit?'平安撤离':r.failed||'卷尽归来'}</h1><canvas class="final84" width="320" height="260"></canvas>${mode===0?'<small>'+grades84[r.rank]+' · '+taskText(currentQ(),true)+'</small>':''}<p>${time(r.t)}　·　击败 ${r.kills}　·　等级 ${r.level}　·　首领 ${r.bosses}　·　最高连斩 ${r.high||0}</p><b>${prize}</b><p>最高击败 ${data().best||0}　/　无尽纪录 ${time(data().longest||0)}</p><div class="row">${button('home','返回选将')}${button('start','再来一局')} ${mode===0?button('again84','换任务','gold'):win&&mode===1&&scene<29?button('next','下一关','gold'):''}</div>`);
+ modal(`<small>${modes[mode]}　/　${scenes[scene]}</small><h1>${win?'破阵凯旋':exit?'平安撤离':r.failed||'卷尽归来'}</h1><canvas class="final84" width="320" height="260"></canvas>${mode===0?'<small>'+grades84[r.rank]+' · '+taskText(currentQ(),true)+'</small>':''}<p>${time(r.t)}　·　击败 ${r.kills}　·　第 ${r.round87} 轮　·　等级 ${r.level}　·　首领 ${r.bosses}　·　最高连斩 ${r.high||0}</p><b>${prize}</b><p>最高击败 ${data().best||0}　/　无尽纪录 ${time(data().longest||0)}</p><div class="row">${button('home','返回选将')}${button('start','再来一局')} ${mode===0?button('again84','换任务','gold'):win&&mode===1&&scene<29?button('next','下一关','gold'):''}</div>`);
  animate84($('.final84'),win||exit?7:6);
 }
 function rise(){
- const r=run;freeze();r.xp-=r.need;r.level++;r.need=Math.min(60+20*r.rank,r.need+4+r.rank*2);playSfx('heal');
+ const r=run;freeze();r.xp-=r.need;r.level++;r.need=xpNeed87(r.level);r.ui=0;playSfx('heal');
  if(r.level%3===0&&r.evo.length<3){
    const opts=[['焚天','主武器伤害 +46%，命中爆炸'],['惊雷','主武器冷却 −30%，雷电连锁'],['生息','主武器扩域，伤害 +30%，命中回血']];
    modal(`<small>等级 ${r.level}　/　主武器进化</small><h2>${r.f.name}</h2><p>强化持续整局，最新元素覆盖原元素。</p><div class="picks">${opts.map(([s,t],i)=>r.evo.includes(i)?'':button('evolve:'+i,`<img alt="" src="ink/dragon_${i+6}.webp"><div><b>${s}</b><small>${t}</small></div>`,'rank4')).join('')}</div>`);return
  }
- if(mode===1&&vow===2){modal(`<small>等级 ${r.level} / 孤锋</small><h2>淬炼主武器</h2><p>强化一项属性并恢复 12 生命。</p><div class="picks">${['伤害 +22%','攻速 +16%','生命上限 +22'].map((s,i)=>button('single:'+i,s)).join('')}</div>`);return}
+ if(mode===1&&vow===2){modal(`<small>等级 ${r.level} / 孤锋</small><h2>淬炼主武器</h2><p>强化一项属性并恢复 12 生命。</p><div class="picks">${['伤害倍率 +0.4','攻速 +16%','生命上限 +22'].map((s,i)=>button('single:'+i,s,'',i===1&&r.rate>=3.2)).join('')}</div>`);return}
  rollLoot85()
 }
 function rollLoot85(){
@@ -736,22 +794,69 @@ function showChoices85(){
 }
 function upgrade(n){
  const r=run;equip(r.picks[n]);
- r.hp=Math.min(r.max,r.hp+12-r.rank*4);r.power+=.022;r.rate=Math.max(r.rate,Math.min(2.5,r.rate+.035));r.inv=Math.max(r.inv,.45);r.ui=0;resume();
+ r.hp=Math.min(r.max,r.hp+12-r.rank*4);r.power+=.016;r.rate=Math.max(r.rate,Math.min(2.5,r.rate+.035));r.inv=Math.max(r.inv,.45);r.ui=0;resume();
 }
 function dash(){
- const r=run;if(!r||r.paused||r.cool>0)return;r.dashes++;r.dashAt=r.t;r.cool=(route===1?1.3:2.6)*Math.max(.35,r.dashRate);r.inv=Math.max(r.inv,.46);r.dash=.17;
- if(route===0)warn(r,117,.12,28,r.arms[0]);
+ const r=run;if(!r||r.paused||r.cool>0)return;r.ui=0;r.dashes++;r.dashAt=r.t;r.cool=(route===1?1.3:2.6)*Math.max(.35,r.dashRate);r.inv=Math.max(r.inv,.39);r.dash=.17;
+ if(route===0)warn(r,117,.12,22,r.arms[0]);
  if(r.gifts.includes(2))nova();
 }
 window.addEventListener('resize',fit);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 window.addEventListener('blur',()=>{keys.clear();pause()});
+// 只绑定当前可见面板。按键与点击共用同一条指令，随机选项按屏幕顺序编号。
+function hints87(scope){
+ if(book!=='tide')return;
+ const named={back:'Escape',dismiss:'Escape',styleMenu:'B',atlas:'I',rules:'H',motions:'F',board:'Q',map:'M',
+   pause:'P',resume:'P',ult:'E',dash:'Space',rollLoot85:'R',roll84:'R',again84:'Q',
+   home:run?.done?'Escape':'Shift+Q',quit:'Shift+Q',start:run?.done?'R':'Enter',next:'Enter'};
+ const groups={mode:'123',vow:'ZXCV',pose:'12345678',rank:'123',take:'QWEASDZXC',style:'12345',outfit:'AS',path:'ZXCVBN',swap85:'ZXCV'};
+ const used={};
+ for(const b of scope.querySelectorAll('button[data-do]')){
+  const [cmd,arg]=b.dataset.do.split(':');
+  let key=named[cmd],group=groups[cmd];
+  if(b.closest('.picks'))key=String(1+[...b.parentElement.children].indexOf(b));
+  else if(group){used[cmd]=(used[cmd]||0)+1;key=group[used[cmd]-1]}
+  else if(cmd==='qPage')key=arg==='1'?'ArrowRight':'ArrowLeft';
+  else if(cmd==='atlas'&&arg!=null)key=b.closest('.pager')?'Home':String(+arg+1);
+  else if(cmd==='pages')key=b.textContent==='‹'?'ArrowLeft':b.textContent==='›'?'ArrowRight':'R';
+  if(!key)continue;
+  b.dataset.hot=key;b.dataset.cap=({Escape:'Esc',Space:'空格',ArrowLeft:'←',ArrowRight:'→'})[key]||key;
+  b.setAttribute('aria-keyshortcuts',key+(['pause','resume'].includes(cmd)?' Escape':''));
+ }
+}
+function navigate87(dir){
+ const map=!!sheet&&sheet.querySelector('.maps');
+ if(sheet&&!map)return false;
+ const list=[...(map||$('.cast'))?.querySelectorAll('button:not(:disabled)')||[]];
+ if(!list.length)return false;
+ let current=list.indexOf(document.activeElement);
+ if(current<0)current=list.findIndex(b=>b.classList.contains('on'));
+ const target=list[(Math.max(0,current)+dir+list.length)%list.length];
+ if(map)target.focus();else target.click();
+ target.scrollIntoView({block:'nearest',inline:'nearest'});return true;
+}
 window.addEventListener('keydown',e=>{
- if(!root.open||!run)return;
+ if(!root.open||book!=='tide'||e.altKey||e.metaKey||e.ctrlKey||e.isComposing)return;
  e.stopPropagation();
- if(e.code==='Escape'&&!e.repeat){e.preventDefault();if(!run.paused)pause();else if($('[data-do="resume"]'))resume();return}
- if(run.paused)return;
- if(/^(Key[WASD]|Arrow\w+|Space|KeyE)$/.test(e.code)){e.preventDefault();keys.add(e.code);if(e.code==='Space')dash();if(e.code==='KeyE')unleash()}
+ if(e.target.closest?.('input,select,textarea,[contenteditable=true]'))return;
+ const c=e.code;
+ if(run&&!run.paused&&/^(Key[WASD]|Arrow(Left|Right|Up|Down))$/.test(c)){
+  e.preventDefault();keys.add(c);return;
+ }
+ if(!run&&(c==='ArrowLeft'||c==='ArrowRight')&&navigate87(c==='ArrowLeft'?-1:1)){e.preventDefault();return}
+ let key=c.replace(/^(Key|Digit|Numpad)/,'');
+ if(key==='Escape'&&run&&!run.done)key='P';
+ if(e.shiftKey&&key==='Q')key='Shift+Q';
+ const scope=sheet||root;
+ const b=[...scope.querySelectorAll('[data-hot]')].find(b=>b.dataset.hot===key);
+ if(key==='Enter'&&scope.contains(document.activeElement)&&document.activeElement.matches('button:focus-visible')&&(!b||sheet?.querySelector('.maps'))){if(e.repeat)e.preventDefault();return}
+ if(!b&&!(run&&['Space','KeyE','Escape'].includes(c)))return;
+ e.preventDefault();
+ if(e.repeat||!b)return;
+ if(b.disabled&&b.dataset.do==='dash')dash();
+ else if(b.disabled&&b.dataset.do==='ult')unleash();
+ else if(!b.disabled)b.click();
 },true);
 window.addEventListener('keyup',e=>keys.delete(e.code));
 function loop(now){
@@ -760,19 +865,26 @@ function loop(now){
  while(dt>0&&!run.paused){let t=Math.min(dt,.025);tick(t);dt-=t}
  render();if(!run.paused)frame=requestAnimationFrame(loop);
 }
-function spawn(boss=false,at=null,d,forced){
- const r=run,id=boss?(scene+r.bosses)%30:forced!=null?(scene*13+forced)%125:Math.floor(rand()*500);
- const base=boss?{i:id,k:-1,m:-1,hp:800+scene*25+r.bosses*640,speed:55,hit:15}:enemy(id);
- const a=rand()*TAU,edge=Math.min(W/2/Math.abs(Math.cos(a)),H/2/Math.abs(Math.sin(a)));
- const hp=base.hp*[1,1.35,2.1][r.rank]*(mode===2?1+r.bosses*.18:1)*(route===5?1.42:1)*(boss?[1,1.18,1.55][r.rank]:1+scene*.018+r.t*.006);
- r.enemies.push({...base,speed:base.speed*[1,1.12,1.25][r.rank]*(mode===1&&vow===1?1.3:1),...(at||point(r,a,d||edge+30)),hp,max:hp,boss,rad:boss?43:16+base.i%4,phase:a,cd:boss?1.5:1+rand()*2,freeze:0,flash:0,charge:0,acid:0});
+function spawn(boss=false,at=null,d,forced,heading){
+ const r=run;
+ let id=boss?(scene+r.bosses)%30:forced??Math.floor(rand()*500);
+ // 霜羽阵开局每轮三刃，优先投放轻型追兵，避免后期战场一轮打不掉一只。
+ if(!boss&&r.round87===1&&r.f.i===3&&id%5>2)id-=3;
+ const base=boss?{i:id,k:-1,m:-1,hp:(mode===0?830+scene*21+r.bosses*520:1250+scene*34+r.bosses*780),speed:55,hit:12}:enemy(id);
+ const step=r.round87-1,a=heading??rand()*TAU,edge=Math.min(W/2/Math.abs(Math.cos(a)),H/2/Math.abs(Math.sin(a)));
+ // 集结期先降低逼近速度，给低攻速武器留出瞄准时间。战场与轮次分别加成。
+ const opening=boss?0:Math.max(0,1-step*.5);
+ const [,health,pace]=openings87[r.f.i];
+ const approach=1-(1-pace)*opening;
+ const hp=base.hp*(1-(1-health)*opening)*[1,1.35,2.1][r.rank]*(mode===2?1+r.bosses*.18:1)*(route===5?1.42:1)*(boss?[1,1.18,1.55][r.rank]:1+scene*.013+step*(r.rank===1 ? .129 : .096));
+ r.enemies.push({...base,hit:base.hit+Math.min(9,Math.floor(step/3)),speed:base.speed*approach*(1+Math.min(.52,step*(r.rank===1 ? .034 : .026)))*[1,1.12,1.25][r.rank]*(mode===1&&vow===1?1.3:1),...(at||point(r,a,d||Math.min(edge+30,535))),hp,max:hp,boss,rad:boss?43:16+base.i%4,phase:a,cd:boss?1.5:1+rand()*2,freeze:0,flash:0,charge:0,acid:0});
 }
 function fx(kind,p,color,size,duration=.28,a=0,extra={}){
  if(run.fx.length<170)run.fx.push({kind,x:p.x,y:p.y,color,size,life:duration,max:duration,a,...extra});
 }
 function hurt(n){
  const r=run;if(r.inv>0)return;
- r.hits++;r.hitAt=r.t;n=Math.max(1,Math.ceil(n*(route===2?.8:1)*r.armor*(r.rank===2?1.45:1)));r.hp=Math.max(0,r.hp-n);r.inv=.64;r.ui=0;playSfx('hit');fx('num',r,'#ff9988',20,.6,0,{text:'−'+n});
+ r.hits++;r.hitAt=r.t;n=Math.max(1,Math.ceil(n*(route===2?.8:1)*r.armor*[1,1.17,1.45][r.rank]));r.hp=Math.max(0,r.hp-n);r.inv=.64;r.ui=0;playSfx('hit');fx('num',r,'#ff9988',20,.6,0,{text:'−'+n});
 }
 function damage(t,n){
  if(t.hp<=0)return;
@@ -788,7 +900,7 @@ function damage(t,n){
  }
  if(t.k===3)warn(t,48,.8,10);
  fx('burst',t,t.boss?'#ffbe69':'#fff5bb',t.rad*1.6);
- r.orbs.push({x:t.x,y:t.y,value:t.boss?10:1,heal:t.boss||rand()<[.034,.021,.011][r.rank]});
+ r.orbs.push({x:t.x,y:t.y,value:t.boss?10:t.tiny ? .4 : 1,heal:t.boss||rand()<[.034,.016,.009][r.rank]});
  if(r.orbs.length>220)r.orbs.shift();
 }
 function strike(t,w,amount){
@@ -800,7 +912,7 @@ function strike(t,w,amount){
  if(w.e===7&&t.boss)n*=1.9;
  if(w.e===0||w.i===0||w.i===17&&w.count%4===0){
   const rad=power*(w.i===17?108:49);fx('burst',t,w.color,rad);
-  for(const b of r.enemies)if(t!==b&&dist(t,b)<rad)damage(b,n*.64);
+  for(const b of r.enemies)if(t!==b&&dist(t,b)<rad)damage(b,n*(b.boss ? .28 : .64));
  }
  if(w.e===2){
   const b=r.enemies.find(b=>b!==t&&b.hp>0&&dist(t,b)<165);
@@ -809,7 +921,7 @@ function strike(t,w,amount){
  if(w.e===1||w.i===7||w.e===9)t.freeze=Math.max(t.freeze,t.boss?.1:w.e===9?1.4:.78);
  if(w.e===3){t.acid=2;t.poison=n*.42}
  if(!t.boss&&(w.e===4||w.i===15))Object.assign(t,point(t,angle(r,t),58));
- if((w.e===5||w.i===5)&&r.t>=(r.leechAt||0)){r.hp=Math.min(r.max,r.hp+(w.i===5?1.6:.8));r.leechAt=r.t+.21}
+ if((w.e===5||w.i===5)&&r.t>=(r.leechAt||0)){r.hp=Math.min(r.max,r.hp+(w.i===5?1.6:.8));r.leechAt=r.t+(w.i===5 ? .21 : .32)}
  damage(t,n);
  if(t.boss||w===r.arms[0])fx('num',t,'#fff4cc',16,.42,0,{text:Math.ceil(n)});
 }
@@ -899,6 +1011,7 @@ function tick(dt){
  r.moving=mag>.07;if(r.moving)r.walk+=dt*mag*r.speed*.073;
  Object.assign(r,point(r,r.dir,(r.dash>0?695:mag*r.speed)*dt));
  if(r.dash>0)fx('burst',r,r.f.color,21,.16);
+ if(r.t>=waveTime87*r.round87)nextWave87(r);
  r.wave-=dt;
  // 地形机关根据战场变化，在预警区消失时结算。
  if(r.t>=(r.terrainAt||10)){
@@ -911,12 +1024,8 @@ function tick(dt){
   if(kind===4)for(let j=-2;j<=2;j++)warn({x:r.x,y:r.y+88*j},46,1.1,11);
   if(kind===5){r.orbs.forEach(o=>o.pull=true);fx('wave',r,'#ffe382',320,.7,0,{spread:Math.PI})}
  }
- if(r.wave<=0){
-  const count=Math.min(10,3+Math.floor(r.t/10)+Math.floor(scene/12));
-  for(let j=0;j<count&&r.enemies.length<120;j++)spawn();
-  r.wave=Math.max(.34,.82-r.t*.005-r.rank*.055-(mode===2?r.bosses*.025:0));
- }
- if(r.t>=r.bossAt){spawn(true,null,259);r.bossAt=Infinity;fx("crown85",r.enemies.at(-1),"#ff814f",135,.72);playSfx('era')}
+ if(r.t>=r.bossAt){r.ui=0;spawn(true,null,259);r.bossAt=Infinity;fx("crown85",r.enemies.at(-1),"#ff814f",135,.72);playSfx('era')}
+ if(r.wave<=0)muster87(r);
  for(const b of r.enemies){
   if(b.hp<=0)continue;
   if(b.acid>0){b.acid-=dt;damage(b,b.poison*dt);if(b.hp<=0)continue}
@@ -926,7 +1035,7 @@ function tick(dt){
   if(!b.boss&&d>Math.max(W,H)*.82+350){Object.assign(b,point(r,rand()*TAU,Math.min(W,H)*.56));continue}
   if(b.cd<=0&&b.freeze<=0)hostile(b,a);
   if(b.wind85>0&&b.freeze<=0){b.wind85-=dt;if(b.wind85<=0)b.charge=.42}
-  let v=b.speed*(zone(scene)===2?.9:1)*Math.min(2,1+r.t*.002),dir=a;
+  let v=b.speed*(zone(scene)===2?.9:1),dir=a;
   if(b.m===1)dir+=Math.sin(b.phase+r.t*4)*.95;
   if(b.m===3&&d<207)v*=d<142?-.45:0;
   if(b.m===4)dir+=d>180?.82:.48;
@@ -939,7 +1048,13 @@ function tick(dt){
  for(const w of r.arms){w.wait-=dt;if(w.wait<=0)fire(w)}
  for(const s of r.shots){
   const i=s.w.i;s.life-=dt;
-  if(i===3&&s.target?.hp>0)s.a=angle(s,s.target);
+  if(i===3){
+   if(!s.target||s.target.hp<=0){
+    let best=240;s.target=null;
+    for(const b of r.enemies)if(b.hp>0){const d=dist(s,b);if(d<best){best=d;s.target=b}}
+   }
+   if(s.target)s.a=angle(s,s.target);
+  }
   if(i===6&&s.life<s.max/2){if(!s.back){s.back=true;s.hit.clear()}s.a=angle(s,r);if(dist(r,s)<19)s.life=0}
   let dir=s.a;
   if(i===19)dir+=Math.sin((s.max-s.life)*13)*s.off*4;
@@ -968,7 +1083,7 @@ function tick(dt){
   const d=dist(r,o);
   if(d<r.range)o.pull=true;
   if(o.pull)Object.assign(o,point(o,angle(o,r),Math.min(d,dt*535)));
-  if(d<23){r.xp+=o.value*(route===4?1.35:1)*(zone(scene)===4?1.2:1);r.gems++;if(o.heal)r.hp=Math.min(r.max,r.hp+[10,8,6][r.rank]);o.gone=true}
+  if(d<23){r.xp=Math.round(1000*(r.xp+o.value*(route===4?1.35:1)*(zone(scene)===4?1.2:1)))/1000;r.gems++;if(o.heal)r.hp=Math.min(r.max,r.hp+[10,7,6][r.rank]);o.gone=true}
  }
  r.orbs=r.orbs.filter(x=>!x.gone);
  if(r.hp<=0)return finish(false);
@@ -977,17 +1092,34 @@ function tick(dt){
 }
 function progress(){return run[currentQ().key]}
 function meter(){
- const r=run;r.ui=.12;
+ const r=run;r.ui=.1;
  $('#countdown').textContent=`${time(r.t)}　击败 ${r.kills}　Lv.${r.level}　${Math.ceil(r.hp)}/${r.max}`;
  $('.meter i').style.width=100*r.hp/r.max+'%';$('.xp i').style.width=Math.min(100,100*r.xp/r.need)+'%';
  const b=r.enemies.find(e=>e.boss);
+ const left=waveTime87*r.round87-r.t,soon=left<=3;
+ $('.scroll87').hidden=left<waveTime87-2.5;
+ $('.scroll87').style.opacity=String(Math.min(1,Math.max(0,(left-waveTime87+2.5)*1.5)));
+ $('.track87').classList.toggle('soon',soon);
+ $('.track87 span').textContent=soon?`下轮 · ${waveAt87(r.round87+1)[0]}　${Math.ceil(left)} 秒`:`第 ${pad(r.round87)} 轮 · ${waveAt87(r.round87)[0]}`;
+ $('.track87 em').textContent=`经验 ${Math.floor(r.xp)} / ${r.need}`;
  $('.combo').textContent=r.chainEnd>r.t&&r.chain>3?r.chain+' 连斩':'';
 
  const q=currentQ(),eta=Math.max(0,Math.ceil(r.bossAt-r.t));
- $('.goal').textContent=mode===0?`${grades84[r.rank]} · ${Math.max(0,Math.ceil(q.cap-r.t))}秒　${taskText(q,true)}`:mode===1?`第 ${scene+1} 关 · ${vows[vow]}　${vow===1?'剩余 '+Math.max(0,Math.ceil(65-r.t))+' 秒':vow===3?'首领 '+r.bosses+'/2':scenes[scene]}`:`无尽 · 第 ${r.bosses+1} 波　${scenes[scene]}`;
+ $('.goal').textContent=mode===0?`${grades84[r.rank]} · ${Math.max(0,Math.ceil(q.cap-r.t))}秒　${taskText(q,true)}`:mode===1?`第 ${scene+1} 关 · ${vows[vow]}　${vow===1?'剩余 '+Math.max(0,Math.ceil(65-r.t))+' 秒':vow===3?'首领 '+r.bosses+'/2':scenes[scene]}`:`无尽 · 已破 ${r.bosses} 位首领　${scenes[scene]}`;
  const banner=$('.boss84');
- banner.hidden=!b&&mode===0&&q.j!==3;
- banner.textContent=b?`${bosses[b.i]}　${Math.ceil(b.hp/b.max*100)}% · ${patterns[b.i%6]}`:`首领 ${eta} 秒后登场`;
+ banner.hidden=!b&&mode===0&&q.j!==3&&eta>5;
+ if(b){
+  if(banner.dataset.boss!==String(b.i)){
+   banner.dataset.boss=b.i;
+   banner.innerHTML=`<i style="background-position:${(b.i%6)*20}% ${Math.floor(b.i/6)*25}%"></i><span></span>`;
+  }
+  const pct=Math.max(0,Math.ceil(b.hp/b.max*100));
+  banner.style.setProperty('--life87',pct+'%');
+  banner.querySelector('span').textContent=`${bosses[b.i]}　${pct}% · ${patterns[b.i%6]}`;
+ }else{
+  delete banner.dataset.boss;
+  banner.textContent=`首领 ${eta} 秒后登场`;
+ }
  const ult=$('.ult');ult.disabled=r.charge<100;
  ult.innerHTML=arts[fighter]+'<small>'+(r.charge<100?Math.floor(r.charge)+'%':'释放')+'</small>';
  ult.style.setProperty('--power',r.charge*3.6+'deg');

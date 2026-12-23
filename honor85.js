@@ -211,7 +211,7 @@ const tideGoals=[
  ])
 ];
 tideGoals.forEach((arr,m)=>{
- const add=book('tide'+m,'鹤影割草',['任务','闯关','无尽'][m],'✦');
+ const add=book('tide'+m,'鹤影潮生',['任务','闯关','无尽'][m],'✦');
  names.forEach((n,i)=>arr.forEach(([title,desc],j)=>add(i+'_'+j,n+' · '+title,'使用'+n+'，'+desc+(m===2?'，撤离或阵亡时结算。':'并通关。'),1,j>=9?3:2)))
 });
 function tide(x,m,i){

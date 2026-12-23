@@ -340,3 +340,80 @@ body:has(#twins83[open]){overflow:hidden!important}
   .boss84{font-size:11px;padding:2px 6px}
  }
 }
+
+/* 鹤影潮生 · 水墨阵笺 */
+#twins83 .track87{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 10px;background:linear-gradient(100deg,#102532f7,#0d192de0);border:1px solid #eac38355;border-radius:0 0 10px 10px;margin:0 5px;color:#f9dda7;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+#twins83 .track87 em{color:#96f2e6;font-style:normal}
+#twins83 .track87.soon{background:linear-gradient(105deg,#82362af5,#251b2ef0);border-color:#f8af70b0;color:#fff0c5}
+#twins83 .scroll87{position:absolute;z-index:2;pointer-events:none;top:max(18px,env(safe-area-inset-top));left:50%;width:min(435px,calc(100% - 14px));height:103px;transform:translateX(-50%);isolation:isolate;color:#ffe5ac;text-align:center;filter:drop-shadow(0 6px 10px #03061665)}
+#twins83 .scroll87[hidden]{display:none}
+#twins83 .chapter87{display:flex;flex-direction:column;align-items:center;justify-content:center;position:absolute;inset:0;background:radial-gradient(ellipse,#0a1428 10%,#0b192fbb 51%,#101c2a22 95%),linear-gradient(110deg,#06111abf,transparent,#04142175),var(--view87) center 43%/cover;clip-path:polygon(0 50%,7% 9%,31% 9%,34% 3%,66% 3%,69% 9%,93% 9%,100% 50%,93% 91%,69% 91%,66% 97%,34% 97%,31% 91%,7% 91%);text-shadow:0 2px 3px #020712;animation:reveal87 .4s ease-out both}
+#twins83 .chapter87:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 37%,var(--ink87) 49%,#fff5d2 50%,transparent 59%);opacity:.27;transform:translateX(100%);animation:glint87 1.15s ease-out both}
+#twins83 .chapter87 strong{font:900 31px/1.14 "STKaiti","KaiTi","Songti SC",serif;letter-spacing:.2em;text-indent:.2em;color:#fff2c6;text-shadow:0 1px #97644c,0 0 15px var(--ink87)}
+#twins83 .chapter87 span{font:bold 12px/1.35 serif;letter-spacing:.18em;color:#fff4d5;padding:0 8px;background:#a93827;border-inline:1px solid #f9ad80;transform:skew(-8deg)}
+#twins83 .chapter87 small{font-size:13px;line-height:1.5;color:var(--ink87);font-weight:700;letter-spacing:.12em}
+#twins83 .scroll87 svg{position:absolute;inset:0;width:100%;height:100%;color:#ffde9c;animation:reveal87 .55s ease-out both}
+@keyframes reveal87{from{opacity:0;transform:scaleX(.54) translateY(-9px)}to{opacity:1;transform:none}}
+@keyframes glint87{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+#twins83 .boss84{border-left:3px solid #ff8b6e;background:linear-gradient(90deg,#5d1a2cf5,#23172bea);color:#ffe3c5}
+#twins83 .pc87{display:none}
+@media(any-pointer:fine){
+ #twins83 .pc87{display:inline;color:#ffdda2}
+ #twins83 .touch87{display:none}
+ #twins83.tide button[data-cap]::after{content:attr(data-cap);display:inline-block;vertical-align:middle;background:#081424e0;border:1px solid #e4cc9e85;border-bottom-width:2px;border-radius:5px;color:#ffe6b6;font:600 11px/16px system-ui;padding:0 4px;min-width:18px;letter-spacing:0;text-align:center;margin-left:5px;text-shadow:none;pointer-events:none}
+ #twins83.tide .picks button[data-cap]:after{margin-left:auto;flex-shrink:0}
+ #twins83.tide .field button[data-cap]:after{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);margin:0;white-space:nowrap}
+ #twins83.tide .field .pause[data-cap]:after{bottom:-7px}
+ #twins83.tide :is(.pause,.land,.actor84,.missions button,.paths button){position:relative}
+ #twins83.tide :is(.land,.actor84,.missions button,.paths button)[data-cap]:after{position:absolute;right:5px;bottom:4px}
+ #twins83.tide button:focus-visible{outline:2px solid #ffe2a2;outline-offset:2px}
+}
+@media(max-width:1320px) and (min-width:851px){
+ #twins83 .scroll87{left:auto;right:18px;transform:none;width:min(400px,44vw)}
+}
+@media(max-width:850px) and (min-height:561px){
+ #twins83 .scroll87{top:calc(183px + env(safe-area-inset-top));height:87px;width:min(370px,95vw)}
+ #twins83 .chapter87 strong{font-size:25px}
+ #twins83 .chapter87 small{font-size:12px}
+ #twins83 .combo{position:absolute;right:0;top:98px;font-size:17px}
+}
+@media(max-width:574px) and (max-height:660px){
+ #twins83 .scroll87{top:calc(160px + env(safe-area-inset-top));height:69px}
+ #twins83 .chapter87 strong{font-size:18px}
+ #twins83 .chapter87 small,#twins83 .chapter87 span{font-size:11px}
+ #twins83 .tip{display:none}
+}
+@media(prefers-reduced-motion:reduce){#twins83 .scroll87 *,#twins83 .chapter87:before{animation:none}}
+.perf-eco #twins83 .scroll87 *,.perf-eco #twins83 .chapter87:before{animation:none}
+
+
+#twins83 .boss84[data-boss]{display:flex;align-items:center;gap:7px;position:relative;min-height:33px;padding:1px 12px 3px 5px;background:linear-gradient(100deg,#580f22f5,#261328ed);border:1px solid #ff946875;overflow:hidden}
+#twins83 .boss84[data-boss] i{width:30px;height:30px;background-image:url("ink/boss83.png");background-size:600% 500%;filter:drop-shadow(0 0 4px #fc9a4e80)}
+#twins83 .boss84[data-boss]:after{content:"";position:absolute;bottom:0;left:0;width:var(--life87);height:3px;background:linear-gradient(90deg,#ff5756,#ffda87);box-shadow:0 0 6px #ffae75}
+#twins83 .hud .track87.soon span:before{content:"◆ ";color:#ffe4aa}
+@media(max-width:690px) and (orientation:portrait){
+ #twins83.tide .heroes.cast button{aspect-ratio:auto;height:clamp(48px,7.2dvh,78px)}
+ #twins83.tide .heroes.cast img{object-position:50% 22%}
+ #twins83.tide .heroInfo>div>small{display:block}
+ #twins83.tide .heroInfo{margin-bottom:6px}
+ #twins83 .hud .goal{font-size:12px;line-height:1.35}
+ #twins83 .hud .combo{top:125px;right:4px}
+ #twins83 .tip{bottom:calc(120px + env(safe-area-inset-bottom));max-width:96%;text-align:center;white-space:normal}
+}
+@media(max-height:660px) and (min-width:575px){
+ #twins83 .scroll87{left:auto;right:max(7px,env(safe-area-inset-right));width:min(350px,calc(100% - 334px));transform:none;top:8px;height:76px}
+ #twins83 .hud{width:300px}
+ #twins83 .track87{font-size:11px;padding:2px 6px}
+ #twins83 .hud b{font-size:11px}
+ #twins83 .hud img{display:none}
+ #twins83 .chapter87 strong{font-size:21px}
+ #twins83 .chapter87 small,#twins83 .chapter87 span{font-size:11px;letter-spacing:.04em}
+ #twins83 .combo{margin-top:1px;font-size:16px}
+}
+@media(max-width:574px) and (max-height:660px){
+ #twins83 .scroll87{top:calc(173px + env(safe-area-inset-top))}
+ #twins83 .track87{padding-block:2px}
+ #twins83 .hud .goal{padding:3px 7px}
+ #twins83 .boss84[data-boss]{min-height:26px}
+ #twins83 .boss84[data-boss] i{width:23px;height:23px}
+}
