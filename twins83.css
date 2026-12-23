@@ -417,3 +417,33 @@ body:has(#twins83[open]){overflow:hidden!important}
  #twins83 .boss84[data-boss]{min-height:26px}
  #twins83 .boss84[data-boss] i{width:23px;height:23px}
 }
+
+/* 战技、绝技和闪身呈扇形排布，留出左手摇杆区域 */
+#twins83 .field .tech88,#twins83 .field .ult{--power:0deg;--core:#074956;--rim:#8dfde8;position:absolute;z-index:2;touch-action:none;right:calc(max(26px,env(safe-area-inset-right)) + 90px);bottom:calc(26px + env(safe-area-inset-bottom));width:68px;height:68px;padding:0;border:1px solid var(--rim);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;gap:1px;line-height:1.2;background:radial-gradient(circle closest-side,var(--core) 82%,#0c1d2f 84% 89%,transparent 91%),conic-gradient(var(--rim) var(--power),#302b3a var(--power));box-shadow:0 0 17px #6befcf77;color:#fff3d6}
+#twins83 .field .ult{--core:#691945;--rim:#ffdb8b;bottom:calc(118px + env(safe-area-inset-bottom));right:calc(max(26px,env(safe-area-inset-right)) + 20px);box-shadow:0 0 19px #ff819993}
+#twins83 .field :is(.tech88,.ult):disabled{opacity:.9;--core:#172638;box-shadow:none}
+#twins83 .field :is(.tech88,.ult) small{font:600 11px/1.15 system-ui;color:var(--rim)}
+#twins83 .techInfo88{margin:0 0 10px;display:grid;gap:4px;text-align:left}
+#twins83 .techInfo88 div{display:flex;align-items:center;gap:8px;background:linear-gradient(100deg,#12414b9c,#14233347);border-left:2px solid #76decf;padding:4px 8px;font-size:13px;color:#d4e6ee}
+#twins83 .techInfo88 div+div{border-color:#f4c182;background:linear-gradient(100deg,#652c4496,#14233347)}
+#twins83 .techInfo88 b{color:#8beadf;white-space:nowrap}
+#twins83 .techInfo88 div+div b{color:#ffdfa8}
+#twins83.tide .heroInfo{margin-bottom:9px}
+@media(max-width:690px) and (orientation:portrait){
+ #twins83.tide .heroes.cast button{height:clamp(46px,6.55dvh,74px)}
+ #twins83 .techInfo88 div{font-size:12px;padding:2px 6px}
+ #twins83 .techInfo88{margin-bottom:5px}
+ #twins83 .tip{max-width:61vw;left:36%;font-size:12px}
+}
+@media(max-height:540px){
+ #twins83 .field .tech88,#twins83 .field .ult{width:56px;height:56px;font-size:14px;bottom:calc(15px + env(safe-area-inset-bottom));right:calc(max(24px,env(safe-area-inset-right)) + 76px)}
+ #twins83 .field .ult{right:calc(max(24px,env(safe-area-inset-right)) + 10px);bottom:calc(89px + env(safe-area-inset-bottom))}
+ #twins83 .tip{max-width:42vw;white-space:normal}
+}
+@media(max-width:690px) and (orientation:portrait){
+ #twins83.tide .lead{min-height:0;padding-block:8px}
+ #twins83.tide .heroInfo{margin-bottom:4px}
+ #twins83.tide .heroInfo .actor84{width:84px}
+ #twins83.tide .heroes.cast button{height:clamp(46px,6.18dvh,74px)}
+ #twins83.tide #go83>p{margin-block:5px}
+}
