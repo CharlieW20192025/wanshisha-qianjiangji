@@ -1,4 +1,4 @@
-// 万象随礼。保留原目录编号，互动道具追加在显卡之后。
+// 万象随礼。保留原目录编号，互动道具追加在 RTX 5090 之后。
 const Loot822=(()=>{
   'use strict';
   const keys=['egg','flower','cappuccino','tomato','wine','firework'];
@@ -135,7 +135,7 @@ const Admin822=(()=>{
     preview();
     const flags=PROFILE.cheat822||{};
     for(const el of document.querySelectorAll('[data-flag822]'))el.checked=!!flags[el.dataset.flag822];
-    $('admCount822').textContent='钻石 '+(PROFILE.diamonds||0).toLocaleString()+'　显卡 '+Club82.count().toLocaleString()+'　今日已抽 '+(PROFILE.gachaUsedToday||0);
+    $('admCount822').textContent='钻石 '+(PROFILE.diamonds||0).toLocaleString()+'　RTX 5090 '+Club82.count().toLocaleString()+'　今日已抽 '+(PROFILE.gachaUsedToday||0);
     const key=$('admPlan822').value,a=PROFILE.club82?.[key];
     $('admEnd822').textContent=Court821.live(key)?'有效至 '+Club82.date(a.end):'未开通';
   }
@@ -162,7 +162,7 @@ const Admin822=(()=>{
           const end=Math.max(Club82.today()-1,PROFILE.club82?.[p.key]?.end||0)+days;
           if(!Number.isSafeInteger(days)||days<1||end>100000000)throw Error('请输入有效天数，须在日历可表示的日期内');
           const {cards}=Club82.benefits(patch,{p,days});
-          msg=p.name+' 已延长 '+days+' 天'+(cards?' · 显卡 +'+cards:'');
+          msg=p.name+' 已延长 '+days+' 天'+(cards?' · RTX 5090 +'+cards:'');
         }else{
           patch.club82={...PROFILE.club82};delete patch.club82[p.key];msg=p.name+' 已关闭';
         }
@@ -194,14 +194,14 @@ const Admin822=(()=>{
       panel.innerHTML=`<div id="admCount822"></div><output id="admMessage822" aria-live="polite"></output>
       <section><h4>天机阁 · 独立开关</h4>
         <label><input type="checkbox" data-flag822="unlimited"> 解除每日购买与抽取上限</label>
-        <label><input type="checkbox" data-flag822="free"> 抽奖不消耗显卡</label>
+        <label><input type="checkbox" data-flag822="free"> 抽奖不消耗 RTX 5090</label>
         <label><input type="checkbox" data-flag822="hero"> 每抽必出将</label>
         <button data-do822="reset">清零今日购买与抽取次数</button>
       </section>
       <section><h4>资源与行囊 · 共用数量</h4>
         <input type="number" inputmode="numeric" id="admQty822" aria-label="发放数量" value="100">
         <div><button data-do822="gemAdd">增加钻石</button><button data-do822="gemSet">设定钻石</button></div>
-        <div><button data-do822="gpuAdd">增加显卡</button><button data-do822="gpuSet">设定显卡</button></div>
+        <div><button data-do822="gpuAdd">增加 RTX 5090</button><button data-do822="gpuSet">设定 RTX 5090</button></div>
         <input id="admQuery822" type="search" aria-label="查找道具" placeholder="输入编号、名称、类型或品质">
         <select id="admItem822" aria-label="道具"></select><aside id="admPreview822"></aside>
         <div><button data-do822="itemAdd">增加所选</button><button data-do822="itemSet">设定所选</button></div>

@@ -148,7 +148,7 @@ const Scroll821=(()=>{
       (first.hard?'保底天赐':esc(getHeroQuality(first.hero).label))+'</small><b>'+esc(first.hero.n)+'</b><span>'+esc(first.hero.t)+'</span></div>':'';
     $('heading821').textContent=replay?(cards.length>1?'十连回看':'单抽回看'):cards.length===1?'单抽祈福':'十连天机';
     $('verse821').textContent=hero?'名将降世':'山河入卷';
-    $('result821').textContent=replay?'回看记录 · 不消耗显卡':'显卡 −'+cards.length+'　奖品已入账';
+    $('result821').textContent=replay?'回看记录 · 不消耗 RTX 5090':'RTX 5090 −'+cards.length+'　奖品已入账';
     $('motion821').textContent=play.manual?'手动翻牌':'自动翻牌';
     $('motion821').setAttribute('aria-pressed',String(!play.manual));
     $('flip821').textContent='跳过动画';

@@ -45,7 +45,7 @@ const Court821=(()=>{
         document.getElementById('stage-bag-dot')?.classList.remove('hidden');
       }
     }
-    return {pct:n*20,line:n?'<div class="battle821">'+tag(n)+' · 元宝、声望、经验 +'+n*20+'%'+(cards?'　首胜显卡 +'+cards:'')+'</div>':''};
+    return {pct:n*20,line:n?'<div class="battle821">'+tag(n)+' · 元宝、声望、经验 +'+n*20+'%'+(cards?'　首胜 RTX 5090 +'+cards:'')+'</div>':''};
   }
   function pokerRank(){return live('pokerS')?'SVIP':live('pokerV')?'VIP':''}
   function table(){
@@ -99,14 +99,14 @@ const Court821=(()=>{
     const t=p.extra,a=PROFILE.club82?.[p.key];
     const today=live(p.key)?'<div class="progress821">'+(a.paid>=day()?'赠卡已发':'赠卡待发')+'　'+(a.boxDay>=day()?'签到已领':'今日未签')+'　'+(PROFILE.victory821?.[p.key]===getTodayKey()?'首胜已领':'等待首胜')+'</div>':'';
     return '<b>'+(p.welcome?'30 天共 150 抽':'7 天 14 抽 · 30 天 60 抽')+'</b>'+
-      '<div class="perks821">'+(p.welcome?'<span>每次订阅即领 30 张，另每日 4 张</span>':'<span>每日 2 张显卡，漏登可补发</span>')+
-      '<span>每日签到另送'+p.box+'宝箱</span><span>标准首胜每日再领显卡 × '+t+'</span>'+
+      '<div class="perks821">'+(p.welcome?'<span>每次订阅即领 30 张，另每日 4 张</span>':'<span>每日 2 张 RTX 5090，漏登可补发</span>')+
+      '<span>每日签到另送'+p.box+'宝箱</span><span>标准首胜每日再领 RTX 5090 × '+t+'</span>'+
       '<span>对局元宝、声望、经验 +'+t*20+'%</span><span>功勋元宝和经验、兴建声望 +'+t*10+'%</span>'+
       '<span>活动闯关积分和元宝 +'+t*10+'%</span></div>'+today;
   }
   function terms(p){
     if(p.hands)return '每日前 '+p.hands+' 局完整牌局每局 '+p.coin+' 元宝、'+p.renown+' 声望，每日首胜另得'+p.box+'宝箱。独立牌馆会籍，离桌不计。';
-    return (p.welcome?'即时赠送 30 张。':'')+'每日 '+p.gpu+' 张显卡，签到另得 '+Club82.describe(p)+(p.box?'与'+p.box+'宝箱':'')+'。';
+    return (p.welcome?'即时赠送 30 张。':'')+'每日 '+p.gpu+' 张 RTX 5090，签到另得 '+Club82.describe(p)+(p.box?'与'+p.box+'宝箱':'')+'。';
   }
   function foot(tab){
     const intro=tab==='poker'?'牌馆 VIP 和 SVIP 各自结算，可叠加。公平、将魂、独玩正常完局都算，中途离桌不算。会籍不改变牌序、技能、战绩或藏品解锁条件。':
