@@ -14,14 +14,15 @@ const Loot822=(()=>{
     return a;
   }
   function prop(i){
-    const key=keys[i],p=SOCIAL_PROPS[key],r=WSS_ITEMS.RARITIES[p.cost>=50?3:p.cost>=25?2:1];
+    const key=keys[i],p=SOCIAL_PROPS[key],r=WSS_ITEMS.RARITIES[p.cost>=3800?3:p.cost>=2000?2:1];
     return {id:Club82.id+i+1,cat:'social',catName:'互动道具',name:names[i],era:'雅集',q:r.id,qName:r.name,qColor:r.color,
-      icon:p.emoji,source:'天机阁 · 互动赠礼',verb:p.name,sell:0,desc:'对局中选择目标，打开互动面板使用「'+p.name+'」。每次优先消耗 1 件，库存用完后可花 '+p.cost+' 元宝使用。'};
+      icon:p.emoji,source:'天机阁 · 互动赠礼',verb:p.name,sell:0,desc:'对局中选择目标，打开互动面板使用「'+p.name+'」。每次优先消耗 1 件，库存用完后直购原价 '+p.cost+' 元宝，周四减 33%。'};
   }
   function sprite(sheet,i){
     return '<span class="art822" aria-hidden="true" style="background-image:url(ink/atlas822-'+sheet+'.webp);background-position:'+i%4*100/3+'% '+Math.floor(i/4)*100/3+'%"></span>';
   }
   function art(it){
+    if(it.cat==='order')return '<span class="art822 badge86 '+(it.id===Seals86.id(0)?'pick':'swap')+'" role="img" aria-label="'+it.name+'"></span>';
     if(it.cat==='gpu')return Club82.gpu;
     if(it.cat==='social')return sprite('B',it.id-Club82.id-1);
     const k=it.id-Gifts813.base-1;
@@ -46,6 +47,7 @@ const Loot822=(()=>{
   function batch(count){
     const plan=count===10?shuffle([0,1,2,3,4,5,6,7,roll(8),-1]):[roll(10)?roll(8):-1];
     const slots=count===10?shuffle([0,1,2,3,4,5,6,7,8,9]).slice(0,2):roll(5)?[]:[0];
+    const orderSlots=count===10?shuffle([0,1,2,3,4,5,6,7,8,9].filter(i=>!slots.includes(i))).slice(0,2):!slots.length&&roll(4)===0?[0]:[];
     const extras=shuffle(keys.map((_,i)=>Club82.id+1+i));
     const seen=new Set();
     return (index,p,loot)=>{
@@ -64,6 +66,10 @@ const Loot822=(()=>{
         result.extra=extras.pop();
         loot[result.extra]=(loot[result.extra]||0)+1;
       }
+      if(orderSlots.includes(index)){
+        result.extra=Seals86.id(count===10?orderSlots.indexOf(index):roll(2));
+        loot[result.extra]=(loot[result.extra]||0)+1;
+      }
       return result;
     };
   }
@@ -71,7 +77,7 @@ const Loot822=(()=>{
     for(const el of document.querySelectorAll('#props-grid [data-prop]')){
       const key=el.dataset.prop,it=prop(keys.indexOf(key)),n=PROFILE.bag?.items?.[it.id]||0;
       el.firstElementChild.innerHTML=art(it);
-      el.lastElementChild.textContent=n?'优先使用 · 库存 ×'+n:SOCIAL_PROPS[key].cost+' 元宝';
+      el.lastElementChild.innerHTML=n?'优先使用 · 库存 ×'+n:Thursday86.show(SOCIAL_PROPS[key].cost,'元宝');
       el.lastElementChild.style.color=n?'#81f4de':'#ffda80';
     }
   }
@@ -82,8 +88,13 @@ const Loot822=(()=>{
     if(PROFILE.bag?.items?.[id]>0){
       patch.bag=Gifts813.bagWith({[id]:-1});
       if(!patch.bag.items[id])delete patch.bag.items[id];
-    }else if(PROFILE.yuanbao>=p.cost)patch.yuanbao=PROFILE.yuanbao-p.cost;
-    else{showToast('元宝不足！'+p.name+'需要 '+p.cost+' 元宝');return false}
+    }else{
+      const fee=Thursday86.price(p.cost);
+      if(PROFILE.yuanbao<fee){showToast('元宝不足！'+p.name+'需要 '+fee+' 元宝');return false}
+      if(!confirm(p.name+'库存不足，直购使用需 '+fee+' 元宝，剩余 '+(PROFILE.yuanbao-fee)+' 元宝。确认使用？'))return false;
+      if(fee!==Thursday86.price(p.cost)){updateProps();return false}
+      Object.assign(patch,Thursday86.charge());patch.yuanbao=PROFILE.yuanbao-fee
+    }
     if(!W81.persist(patch)){showToast('保存失败，未消耗道具或元宝');return false}
     return true;
   }
@@ -100,7 +111,7 @@ const Admin822=(()=>{
   function search(){
     const q=$('admQuery822').value.trim().toLowerCase(),list=$('admItem822');
     const ids=[];
-    if(!q)ids.push(Club82.id,...Loot822.keys.map((_,i)=>Club82.id+i+1),...Gifts813.items.map(t=>t.id));
+    if(!q)ids.push(Seals86.id(0),Seals86.id(1),Club82.id,...Loot822.keys.map((_,i)=>Club82.id+i+1),...Gifts813.items.map(t=>t.id));
     else if(/^\d+$/.test(q)){if(WSS_ITEMS.get(q))ids.push(Number(q))}
     else{
       if(!lookup){
@@ -163,7 +174,7 @@ const Admin822=(()=>{
           patch.source81='掌印调整';
         }else if(action==='social'||action==='all'){
           const social=action==='social';
-          for(let id=social?Club82.id+1:1;id<=(social?WSS_ITEMS.TOTAL:WSS_ITEMS.BASE);id++)give(id);
+          for(let id=social?Club82.id+1:1;id<=(social?Club82.id+Loot822.keys.length:WSS_ITEMS.BASE);id++)give(id);
           msg=(social?'六种互动道具':'全部活动道具')+' 各增加 '+n;
         }else{
           const id=action.startsWith('gpu')?Club82.id:Number($('admItem822').value);
@@ -211,4 +222,60 @@ const Admin822=(()=>{
     $('admQuery822').value='';search();refresh();note('独立开关仅对当前存档生效');
   }
   return {open};
+})();
+
+// 军令沿用行囊编号。批量结算可传入待写入的 patch，发奖与领取标记一起保存。
+const Seals86=(()=>{
+ const id=i=>Club82.id+Loot822.keys.length+1+i;
+ const pack=(pick=1,swap=1)=>({[id(0)]:pick,[id(1)]:swap});
+ const qty=i=>Math.max(0,Math.trunc(PROFILE.bag?.items?.[id(i)])||0);
+ function item(i){
+  const r=WSS_ITEMS.RARITIES[i?1:2];
+  return {id:id(i),cat:'order',catName:'通用军令',name:i?'换将卡':'点将卡',era:'点将台',q:r.id,qName:r.name,qColor:r.color,sell:0,icon:i?'↻':'令',source:'邮箱、抽奖、签到、任务、活动、功勋、胜局和开箱',verb:'前往点将台',desc:i?'保留身份，刷新战前候选或更换国战副将。换将成功消耗 1 张。':'在常规战局指定一名已拥有且未封禁的主将。确认出战消耗 1 张。'}
+ }
+ function give(pick,swap,patch=PROFILE){
+  const base=patch.bag||PROFILE.bag,items={...base?.items};
+  const labels=[];
+  for(const [i,n] of [pick,swap].entries())if(n){
+   items[id(i)]=(items[id(i)]||0)+n;
+   labels.push((i?'换将卡':'点将卡')+' ×'+n)
+  }
+  if(labels.length)patch.bag={...base,items};
+  return labels.join('、')
+ }
+ function roll(count=1,chance=1,patch=PROFILE){
+  let pick=0,swap=0;
+  for(let j=0;j<count;j++)if(Math.random()<chance){if(Math.random()<.35)pick++;else swap++}
+  return give(pick,swap,patch)
+ }
+ function starter(){
+  if(PROFILE.started86)return;
+  give(3,6);PROFILE.started86=true
+ }
+ return {id,pack,qty,item,give,roll,starter}
+})();
+
+
+// 基础消耗品按本地自然日计价。订阅、招募武将和外观不经过此处。
+const Thursday86=(()=>{
+ const cap=20,active=()=>new Date().getDay()===4;
+ const used=p=>p?.day===getTodayKey()?Math.min(cap,Math.max(0,Math.trunc(+p.used)||0)):0;
+ const left=()=>active()?cap-used(PROFILE.thurs86):0;
+ function units(n=1,whole=false){const room=left();return whole&&room<n?0:Math.min(room,n)}
+ const price=(raw,n=1,whole=false)=>Math.max(1,Math.round(raw*(100*n-33*units(n,whole))/(100*n)));
+ const fmt=n=>n.toLocaleString('zh-CN');
+ const show=(base,unit,n=1,whole=false)=>units(n,whole)?'<del>'+fmt(base)+'</del> '+fmt(price(base,n,whole))+' '+unit:fmt(base)+' '+unit;
+ const tag=()=>!active()?'疯狂星期四 · 减 33% · 限 20 件':left()?'疯狂星期四 · 减 33% · 余 '+left()+'/20 件':'周四优惠已用完 · 恢复原价';
+ function charge(n=1,whole=false){
+  const take=units(n,whole);
+  return take?{thurs86:{day:getTodayKey(),used:cap-left()+take}}:{}
+ }
+ function valid(patch){
+  if(!patch.thurs86)return true;
+  try{
+   const db=JSON.parse(localStorage.getItem('wanshisha_profile_v3')||'{}');
+   return active()&&used(db.thurs86)===used(PROFILE.thurs86)&&patch.thurs86.day===getTodayKey()&&patch.thurs86.used<=cap&&patch.thurs86.used>used(PROFILE.thurs86)
+  }catch{return false}
+ }
+ return {active,price,show,tag,units,charge,valid}
 })();

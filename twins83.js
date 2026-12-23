@@ -39,9 +39,10 @@ function reward(win,kills=0){
  const gold=!valid?0:!run?10:mode===0?[8,13,18][run.rank]:mode===1?vow?18:12:Math.min(24,4*run.bosses);
  const rep=gold?Math.ceil(gold/4):0;
  const feats=run?(win||mode===2?Honor85.tide({...run,route,scene,vow,job:currentQ().j,cap:currentQ().cap},mode,fighter):''):win?Honor85.ink(table):'';
+ const orders86=valid?Seals86.roll(1,.3):'';
  PROFILE.yuanbao+=gold;
  if(rep)addReputation(rep);else saveProfile();
- return (gold?'元宝 +'+gold+'　声望 +'+rep:'本局未获元宝，战绩已记录')+feats;
+ return (gold?'元宝 +'+gold+'　声望 +'+rep:'本局未获元宝，战绩已记录')+(orders86?'　'+orders86:'')+feats;
 }
 function head(title,extra=''){
  const s=data()[book]||{};

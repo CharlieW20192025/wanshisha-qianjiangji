@@ -74,9 +74,10 @@ const Court821=(()=>{
       patch.reputationTotalEarned=(PROFILE.reputationTotalEarned||0)+rep;
     }
     if(round85){patch.honor85=round85.db;patch.yuanbao=Math.max(0,(PROFILE.yuanbao||0)+gold+round85.amount)}
+    const order86=complete&&result>0?Seals86.roll(1,.25,patch):'';
     if(!W81.persist(patch))return '存储空间不足，本局战绩和奖励未保存';
     if(boxes.length)document.getElementById('stage-bag-dot')?.classList.remove('hidden');
-    return [round85?.line,gold?'会籍元宝 +'+gold+' · 声望 +'+rep:'',boxes.length?'首胜 '+boxes.join('、'):''].filter(Boolean).join('　');
+    return [round85?.line,order86,gold?'会籍元宝 +'+gold+' · 声望 +'+rep:'',boxes.length?'首胜 '+boxes.join('、'):''].filter(Boolean).join('　');
   }
   function deckOptions(){
     if(!pokerRank())return '';

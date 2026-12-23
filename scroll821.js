@@ -14,7 +14,7 @@ const Scroll821=(()=>{
   function valid(b){
     return b&&Number.isSafeInteger(b.end)&&typeof b.time==='string'&&Array.isArray(b.draws)&&
       [1,10].includes(b.draws.length)&&b.draws.every(a=>Array.isArray(a)&&[6,7].includes(a.length)&&a.every(Number.isSafeInteger)&&GACHA_PRIZES[a[0]]&&a[1]>0&&a[1]<Club82.id&&a[2]>0&&
-        (a.length===6||a[6]>Club82.id&&a[6]<=Club82.id+Loot822.keys.length));
+        (a.length===6||a[6]>Club82.id&&a[6]<=Seals86.id(1)));
   }
   function batches(){
     return Array.isArray(PROFILE.scroll821)?PROFILE.scroll821.slice(0,limit).filter(valid):[];
@@ -57,7 +57,7 @@ const Scroll821=(()=>{
     const word=$('find821').value.toLowerCase().trim(),filter=$('filter821').value;
     const match=records.filter(r=>{
       if(filter==='hero'&&!r.hero||filter==='hard'&&!r.hard||filter==='high'&&![1,2].includes(r.k)||filter==='convert'&&r.exp<1800)return false;
-      return !word||[r.b.time,r.title,r.tier,r.gift,r.item.catName,r.extra?'互动':'',r.serial,r.gold,r.hard?'保底':''].join(' ').toLowerCase().includes(word);
+      return !word||[r.b.time,r.title,r.tier,r.gift,r.item.catName,r.extra?.catName||'',r.serial,r.gold,r.hard?'保底':''].join(' ').toLowerCase().includes(word);
     });
     const total=Math.max(1,Math.ceil(match.length/pages));
     page=Math.min(total-1,Math.max(0,page));
