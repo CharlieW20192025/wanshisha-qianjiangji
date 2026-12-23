@@ -4,7 +4,7 @@ const Scroll821=(()=>{
   const $=id=>document.getElementById(id);
   const short=()=>WssMotion.reduced()||WssMotion.eco();
   const tones=['#ffda7b','#ff998e','#ebafff','#96caff','#82f2c5','#e2d7bd','#dce5e7'];
-  const pages=8,limit=1000;
+  const pages=8,limit=1280;
   const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const pad=n=>String(n).padStart(2,'0');
   let prepared,viewer,records=[],page=0,play,raf=0;
@@ -13,7 +13,7 @@ const Scroll821=(()=>{
   }
   function valid(b){
     return b&&Number.isSafeInteger(b.end)&&typeof b.time==='string'&&Array.isArray(b.draws)&&
-      [1,10].includes(b.draws.length)&&b.draws.every(a=>Array.isArray(a)&&[6,7].includes(a.length)&&a.every(Number.isSafeInteger)&&GACHA_PRIZES[a[0]]&&a[1]>0&&a[1]<Club82.id&&a[2]>0&&
+      [1,10,128].includes(b.draws.length)&&b.draws.every(a=>Array.isArray(a)&&[6,7].includes(a.length)&&a.every(Number.isSafeInteger)&&GACHA_PRIZES[a[0]]&&a[1]>0&&a[1]<Club82.id&&a[2]>0&&
         (a.length===6||a[6]>Club82.id&&a[6]<=Seals86.id(1)));
   }
   function batches(){
@@ -65,7 +65,7 @@ const Scroll821=(()=>{
     const rows=$('rows821');
     rows.innerHTML=match.slice(page*pages,page*pages+pages).map(r=>
       '<button class="row821" data-batch="'+r.b.end+'" style="--tone:'+r.color+'"><span>'+
-      (r.hero?portrait(r.hero):Loot822.art(r.item))+'</span><div><small>'+esc(r.b.time)+' · #'+r.serial+' · '+(r.b.draws.length===10?'十连 '+(r.i+1)+'/10':'单抽')+'</small><b>'+r.tier+'　'+esc(r.title)+(r.hard?' · 保底':'')+'</b><small>'+esc(r.gift)+'　经验 +'+r.exp+'　进度 '+r.pity+'/128</small></div><i>›</i></button>').join('')
+      (r.hero?portrait(r.hero):Loot822.art(r.item))+'</span><div><small>'+esc(r.b.time)+' · #'+r.serial+' · '+(r.b.draws.length>1?r.b.draws.length+' 连 · '+(r.i+1)+'/'+r.b.draws.length:'单抽')+'</small><b>'+r.tier+'　'+esc(r.title)+(r.hard?' · 保底':'')+'</b><small>'+esc(r.gift)+'　经验 +'+r.exp+'　进度 '+r.pity+'/128</small></div><i>›</i></button>').join('')
       ||'<p>'+(records.length?'没有符合条件的记录':'还没有抽奖记录，去天机阁试试吧。')+'</p>';
     rows.scrollTop=0;
     $('prev821').disabled=!page;$('next821').disabled=page>=total-1;
@@ -134,10 +134,31 @@ const Scroll821=(()=>{
     },ms);
     s.jobs.add(timer);
   }
+  function bulk92(cards,replay){
+    const d=document.createElement('dialog');d.id='bulk92';document.body.append(d);
+    const sum=k=>cards.reduce((v,r)=>v+r[k],0),heroes=cards.filter(r=>r.hero);
+    d.innerHTML=`<header><small>天机阁　/　${replay?'回看':'已入账'}　·　128 连抽</small><h2>百将入卷</h2>
+      <p>出将 ${heroes.length}　·　元宝 +${sum('gold').toLocaleString()}　·　经验 +${sum('exp').toLocaleString()}</p></header>
+      <section></section><footer><button>上一页</button><span></span><button>下一页</button><button>只看出将</button><button>${replay?'返回':'收下'}</button></footer>`;
+    const [prev,next,filter,end]=d.querySelectorAll('footer button');
+    let p=0,only=false;
+    function paint(){
+      const list=only?heroes:cards,n=Math.ceil(list.length/8);
+      prev.disabled=p===0;next.disabled=p>=n-1;filter.disabled=!heroes.length;filter.textContent=only?'看全部':'只看出将';
+      d.querySelector('footer span').textContent=(p+1)+' / '+n;
+      const box=d.querySelector('section');
+      box.innerHTML=list.slice(p*8,p*8+8).map(r=>`<button style="--tone:${r.color}" data-idx="${r.i}"><i>${r.hero?portrait(r.hero):Loot822.art(r.item)}</i><span><b>${r.i+1} · ${esc(r.title)} ${r.hard?'保底':''}</b><small>${esc(r.gift)}</small></span></button>`).join('');
+      box.scrollTop=0
+    }
+    d.querySelector('section').onclick=e=>{const x=e.target.closest('button');if(x)detail(cards[+x.dataset.idx])};
+    prev.onclick=()=>{p--;paint()};next.onclick=()=>{p++;paint()};filter.onclick=()=>{only=!only;p=0;paint()};
+    end.onclick=()=>d.close();d.onclose=()=>d.remove();paint();d.showModal()
+  }
   function show(b,replay=false){
     if(!valid(b)||$('summon821').open)return;
     prepare();
     const dialog=$('summon821'),cards=b.draws.map((_,i)=>read(b,i)),hero=cards.some(r=>r.hero);
+    if(cards.length===128)return bulk92(cards,replay);
     play={owner:PROFILE,b,cards,jobs:new Set(),replay,manual:!!PROFILE.manual821,turned:0,stage:'wash',lite:short()};
     dialog.dataset.phase='wash';
     dialog.classList.toggle('is-rare',hero);dialog.classList.toggle('lite821',play.lite);
@@ -234,11 +255,12 @@ const Scroll821=(()=>{
     $('wash821').width=1;$('browse821').hidden=false;
   }
   function reset(){
+    $('bulk92')?.remove();
     close();viewer=null;records=[];
     $('rows821').replaceChildren();$('find821').value='';
     if($('win813').open)$('win813').close();
   }
-  function busy(){return !!($('summon821')?.open||$('win813')?.open)}
+  function busy(){return !!($('bulk92')?.open||$('summon821')?.open||$('win813')?.open)}
   window.addEventListener('DOMContentLoaded',()=>{
     $('close821').onclick=close;
     $('summon821').oncancel=e=>{e.preventDefault();close()};
