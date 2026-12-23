@@ -447,3 +447,19 @@ body:has(#twins83[open]){overflow:hidden!important}
  #twins83.tide .heroes.cast button{height:clamp(46px,6.18dvh,74px)}
  #twins83.tide #go83>p{margin-block:5px}
 }
+
+/* V88 远征与进阶 */
+#twins83 .ascend89 .panel{border:1px solid #f2cf87;background:radial-gradient(ellipse at 90% 2%,#69352199,transparent 60%),linear-gradient(105deg,#101d30 16%,#101c32e3),url("ink/pavilion85.webp") center/cover;box-shadow:inset 0 0 0 4px #100f18,inset 0 0 0 5px #c99e6159,0 10px 52px #0008}
+#twins83 .ascend89 h2{font-family:KaiTi,serif;letter-spacing:.14em;color:#ffdf97;text-shadow:0 2px 4px #321618}
+#twins83 .ascend89 .picks button{border-color:#ddae62;background:linear-gradient(105deg,#4c2633ed,#102537eb);min-height:74px}
+#twins83 .ascend89 .picks b{color:#ffe2a0}
+#twins83.tide .keep89{background:linear-gradient(100deg,#0c3b49,#15565c);color:#a4fce6;border-color:#6bdec7;margin:0 0 7px}
+#twins83.tide .hud .goal{max-width:100%;font-variant-numeric:tabular-nums;line-height:1.45}
+#twins83.tide .hud .track87 span{font-variant-numeric:tabular-nums}
+@media(max-width:520px){
+ #twins83.tide .hud .goal{font-size:11.5px;padding:4px 7px}
+ #twins83.tide .hud .track87{font-size:11px}
+ #twins83.tide .hud .combo{top:146px;font-size:14px}
+ #twins83.tide #go83>.gold{min-height:42px;padding-block:8px}
+ #twins83.tide .field .tip{font-size:11px}
+}

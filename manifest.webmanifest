@@ -1,7 +1,7 @@
 {
   "name": "万史杀 · 千将纪",
   "short_name": "万史杀",
-  "description": "V88 鹤影潮生 · 二十式 · 2176 名将 · 实战学堂 · 好友对战",
+  "description": "V88 鹤影潮生 · 二十式与远征委托 · 2176 名将 · 实战学堂 · 好友对战",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
