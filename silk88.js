@@ -1,4 +1,4 @@
-// V88 · 云川流光。封面与四季大厅共用一层画布，切页或打开面板时停绘。
+// V88 · 云川流光。全站共用一层画布，只绘制当前场景。
 (()=>{
  const by=id=>document.getElementById(id),title=by('title-splash-screen'),stage=by('wss-season-stage'),hall=by('lobby-screen'),view=by('view-play');
  const cover=title.querySelector('.wss-cover-frame'),sky=title.querySelector('.dawn81');
@@ -126,7 +126,6 @@
   }
   g.restore();
   for(let j=0;j<(lite?1:3);j++)silk(j,t,colors[j]);
-  if(!coverOn&&!lite)wings(t,colors);
   const birds=(t*.086+.42)%1.55-.15;
   for(let j=0;j<(lite?2:5);j++){
    const size=Math.min(1.14,w/890+.17)*(1-j*.112),x=birds*w-j*size*79;
@@ -148,31 +147,253 @@
   }
   g.globalAlpha=1;g.globalCompositeOperation='source-over'
  }
+ // 各场景共用同一张画布。原生对话框进入顶层时跟随它，隔离装饰和游戏的画布选择器。
+ const panel=document.createElement('wss-lumina');
+ panel.setAttribute('aria-hidden','true');
+ const shadow=panel.attachShadow({mode:'open'});
+ panel.style.cssText='position:fixed!important;display:block!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;z-index:2147483000!important;overflow:hidden!important;contain:strict!important;padding:0!important;border:0!important;margin:0!important;background:none!important';
+ const palettes={
+  coin:['#ffb93c','#ff886b','#ffefa0'],jade:['#69fdea','#65c4ff','#efecaa'],star:['#ffd442','#ff82ad','#fff8c9'],
+  blossom:['#ffa4be','#ffcc72','#fff3ef'],feather:['#9efaf5','#a0bafc','#fff3b8'],
+  letter:['#ffce81','#71edec','#fff4c7'],card:['#80fbd0','#ff739e','#ffe6a4'],
+  gem:['#5eeafa','#d38aff','#fffaca'],fire:['#ff8856','#f24967','#ffe3a2'],snow:['#8cf0ff','#709cff','#e3ffff']
+ };
+ function themeOf(id){
+  if(/finance|bank|shop82|verify82/.test(id))return 'coin';
+  if(/gacha|vault|odds|summon|detail821|win813/.test(id))return 'gem';
+  if(/achievement|reputation|journey|gameover/.test(id))return 'star';
+  if(/pavilion|cards|studio|groups|picker/.test(id))return 'card';
+  if(/calendar|festival|gallery|bag|props/.test(id))return 'blossom';
+  if(/mail|announcement|history/.test(id))return 'letter';
+  if(/battle|trial|draft|orders|crane|curtain|c70|response|opp-detail/.test(id))return 'fire';
+  if(/online|account|prison|admin|setting/.test(id))return 'snow';
+  if(/hero|owned|ink|rules|portrait/.test(id))return 'feather';
+  return 'jade'
+ }
+ const emblems=new Map();
+ function emblem(key){
+  if(emblems.has(key))return emblems.get(key);
+  const el=document.createElement('canvas');el.width=el.height=80;
+  const c=el.getContext('2d'),[gold,red,white]=palettes[key],dark='#17223f';
+  c.translate(40,40);c.scale(2,2);c.lineJoin=c.lineCap='round';c.lineWidth=1.4;
+  function shape(d,fill,stroke=dark){
+   const p=new Path2D(d);if(fill){c.fillStyle=fill;c.fill(p)}
+   if(stroke){c.strokeStyle=stroke;c.stroke(p)}
+  }
+  if(key==='coin'){
+   shape('M0-14a14 14 0 1 0 .1 0Z',gold);shape('M0-11a11 11 0 1 0 .1 0Z','#c55722',white);
+   shape('M-5-5H5V5H-5Z',dark,gold);shape('M-8-9L-4-11M5 10L9 7',null,white)
+  }else if(key==='card'){
+   c.rotate(-.29);shape('M-10-12H8V14H-10Z',red);
+   c.rotate(.52);shape('M-8-14H10V12H-8Z',white);
+   shape('M1 7 Q-11-4-3-6 Q0-7 1-4 Q5-10 8-4 Q9-1 1 7','#e94163',null)
+  }else if(key==='letter'){
+   shape('M-15-10H15V10H-15Z',white);shape('M-15 10L0-2L15 10',gold);
+   shape('M-15-10L0 3L15-10',white);shape('M0-3a4 4 0 1 0 .1 0Z','#ed4358')
+  }else if(key==='feather'){
+   shape('M-12 14Q-10-8 15-16L11-4L5 0L10-1Q6 8-8 10Z',gold);
+   shape('M-15 17L9-10',null,white)
+  }else if(key==='fire'){
+   shape('M-11 6L9-14L16-16L14-9L-6 11Z',white);shape('M-14 0L0 14M-7 7L-15 15',null,gold);
+   shape('M-6 5L12-12',null,red)
+  }else if(key==='gem'||key==='jade'){
+   shape('M0-16L12-2L0 16L-12-2Z',gold);shape('M-12-2H12L0 16Z',red);
+   shape('M0-16L-4-2L0 16L4-2Z',white,null)
+  }else{
+   for(let j=0;j<5;j++){
+    if(key==='blossom')shape('M0 0Q-11-13-3-16L0-13L3-16Q11-13 0 0',gold,white);
+    else if(key==='snow')shape('M0 0V-16M-4-12L0-8L4-12',null,gold);
+    else shape('M-5-6L0-17L5-6L0 0Z',gold,white);
+    c.rotate(tau/5)
+   }
+   shape('M0-3a3 3 0 1 0 .1 0Z',white,red)
+  }
+  emblems.set(key,el);return el
+ }
+ let surface=null,theme='',overlay=false,intense=false,activeTab='',lastTap=null;
+ // 绸带只在边沿摆动，单位为屏幕像素。内容密集的横屏与牌桌使用较窄的轨迹。
+ function borderSilk(t,colour,reverse){
+  const breadth=Math.min(h*(reverse?.055:.089),w<680?35:62);
+  const phase=t*.96+reverse*1.8;
+  const arc=(x,k)=>breadth*(.28+.15*cos(x*6+phase)+.18*sin(x*10-t*.82)+k*(.13+.1*sin(phase*2+7*x)));
+  const q=(t*(reverse?.12:.155)+reverse*.47)%1.5-.25;
+  const flow=g.createLinearGradient(0,0,w,0);
+  for(let k=0;k<=8;k++){
+   const f=k/8;
+   flow.addColorStop(f,colour+Math.round(24+180*Math.exp(-((q-f)**2)*18)).toString(16).padStart(2,'0'))
+  }
+  g.globalAlpha=reverse?.13:.21;g.fillStyle=flow;g.beginPath();
+  for(let n=0;n<=36;n++)g.lineTo(w*n/36,arc(n/36,1));
+  for(let n=36;n>=0;n--)g.lineTo(w*n/36,arc(n/36,-1));
+  g.fill();
+  for(let k of [-1,1]){
+   g.globalAlpha=k>0?.35:.55;g.strokeStyle=flow;g.lineWidth=k>0?.7:1.35;g.beginPath();
+   for(let n=0;n<=36;n++)g.lineTo(w*n/36,arc(n/36,k));
+   g.stroke()
+  }
+  glint(q*w,arc(q,-1),5,colour,.77)
+ }
+ function illuminate(){
+  const t=time,colors=palettes[theme],mobile=w<680,size=Math.min(w,h),edge=Math.min(88,size*.145);
+  g.setTransform(scale,0,0,scale,0,0);g.clearRect(0,0,w,h);
+  g.globalCompositeOperation='source-over';
+  // 只沿四边绘制流光，不在阅读区和战区中心加滤镜。
+  for(let j=0;j<2;j++){
+   g.save();if(j){g.translate(w,h);g.rotate(PI)}
+   if(!intense&&!lite)borderSilk(t,colors[j],j);
+   const u=(t*(.15+j*.042)+j*.43)%1.28-.14,x=u*w,colour=colors[j];
+   const fade=intense?.42:1;
+   halo(x,0,w*.37,edge*1.34,colour,.38*fade);
+   halo(0,h*(.5+.4*sin(t*.84+j)),edge*1.8,h*.34,colour,.21*fade);
+   const y=mobile?3:5;
+   g.globalAlpha=fade;g.fillStyle=colour;
+   g.beginPath();g.moveTo(x-w*.23,y);g.quadraticCurveTo(x-w*.08,y-3,x+9,y);
+   g.quadraticCurveTo(x-w*.08,y+3,x-w*.23,y);g.fill();
+   glint(x,y+1,mobile?7:10,colour,fade);
+   const count=intense?1:lite?2:mobile?5:8;
+   for(let i=0;i<count;i++){
+    const p=(t*(.105+.021*(i%3))+.315*j+i*.382)%1;
+    const px=(mobile?7:10)+(.5+.5*sin(t*1.6+i*19))*(mobile?6:15),py=h*(1-p);
+    const a=Math.min(1,5*p,5-5*p)*fade;
+    if(i%3===0&&!intense){
+     const d=(mobile?16:24)*(1+.14*cos(t*2+i));
+     halo(px,py,d*1.9,d*1.9,colour,a*.52);
+     g.save();g.translate(px,py);g.rotate((j?PI:0)+sin(t*1.64+i)*.59);
+     g.globalAlpha=a*.72;g.drawImage(emblem(theme),-d/2,-d/2,d,d);g.restore()
+    }else if(window.__WSS_PARTICLES!==false)glint(px,py,2+Math.abs(sin(i+t*2))*4,colors[2],a*.8)
+   }
+   if(!lite&&!intense){
+    const y0=h*(.37+.23*sin(t*.93+j));
+    g.strokeStyle=colour;
+    for(let k=0;k<2;k++){
+     const width=edge*(.46+k*.06+.23*cos(t*.98+j));
+     g.globalAlpha=.25;g.lineWidth=k?1:2;
+     g.beginPath();g.moveTo(-4,y0-h*.32);
+     g.bezierCurveTo(width,y0-h*.08,width*.3,y0+h*.08,-7,y0+h*.28);g.stroke()
+    }
+   }
+   g.restore()
+  }
+  if(lastTap&&t-lastTap.t<.44){
+   const u=(t-lastTap.t)/.44;
+   for(let i=0;i<6;i++){
+    const a=i*tau/6+u*.46,d=13+26*u;
+    glint(lastTap.x+d*cos(a),lastTap.y+d*sin(a),5*(1-u),colors[i%3],1-u)
+   }
+  }
+  g.globalAlpha=1
+ }
+ document.addEventListener('pointerdown',e=>{
+  if(!overlay||!frame||intense||lite||window.__WSS_PARTICLES===false||!e.target.closest?.('button,[role=button],a'))return;
+  const b=canvas.getBoundingClientRect();
+  lastTap={x:e.clientX-b.left,y:e.clientY-b.top,t:time}
+ },{passive:true,capture:true});
+ const tabs=[...document.querySelectorAll('main>section[id^="view-"]')];
+ const special='[id$="-modal"]:not(button),#wss-battle-drawer,#festival-stage,#phone-sheet,#hotseat-curtain,#wss-tut-overlay';
+ const layers=[...document.querySelectorAll(special)];
+ const stack=[];
+ const visible=el=>el&&!el.hidden&&!el.classList.contains('hidden')&&!!el.getClientRects().length;
+ function current(){
+  const dlg=stack.slice().reverse().find(visible);
+  if(dlg)return dlg;
+  let top=null,z=-Infinity;
+  for(const el of [...layers,by('phone-sheet')]){
+   if(!visible(el))continue;
+   const next=parseInt(getComputedStyle(el).zIndex)||0;
+   if(next>=z){top=el;z=next}
+  }
+  return top
+ }
  function paint(ms){
   frame=requestAnimationFrame(paint);
-  if(last&&ms-last<(lite?63:32))return;
-  if(!lite&&last){slow=Math.max(0,slow+(ms-last>68?2:-1));if(slow>22){lite=true;ring.remove();resize()}}
-  time+=last?Math.min(.115,(ms-last)/1000):0;last=ms;draw()
+  const gap=ms-last;
+  if(last&&gap<(lite?61:intense?46:31))return;
+  if(!lite&&last){slow=Math.max(0,slow+(gap>72?2:-1));if(slow>20){lite=true;ring.remove();resize()}}
+  time+=last?Math.min(.115,gap/1000):0;last=ms;
+  if(overlay)illuminate();else draw()
  }
  function resize(){
-  w=canvas.clientWidth;h=canvas.clientHeight;
-  scale=Math.min(devicePixelRatio||1,1.35,Math.sqrt((lite?280000:900000)/Math.max(1,w*h)));
-  canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale)
- }
- function sync(){
-  cancelAnimationFrame(frame);frame=last=slow=0;
-  coverOn=title.matches('.classic-open:not(.title-hidden):not(.title-exiting)');
-  const on=coverOn?!cover.classList.contains('chase-paused'):title.classList.contains('title-hidden')&&hall.getClientRects().length>0&&!document.body.classList.contains('wss-in-battle');
-  if(document.hidden||!on||WssMotion.reduced()||document.querySelector('dialog[open]')){
-   canvas.remove();ring.remove();return
+  if(overlay){
+   const b=surface.getBoundingClientRect();
+   const left=Math.max(0,b.left),top=Math.max(0,b.top);
+   const width=Math.max(1,Math.min(innerWidth,b.right)-left),height=Math.max(1,Math.min(innerHeight,b.bottom)-top);
+   for(const [k,v] of Object.entries({top,left,width,height}))panel.style.setProperty(k,v+'px','important');
+   panel.style.setProperty('border-radius',getComputedStyle(surface).borderRadius,'important')
   }
-  const host=coverOn?sky:stage;
-  if(canvas.parentElement!==host)host.append(canvas);
-  lite=WssMotion.eco();if(lite||coverOn)ring.remove();resize();draw();frame=requestAnimationFrame(paint)
+  w=canvas.clientWidth;h=canvas.clientHeight;
+  scale=Math.min(devicePixelRatio||1,1.28,Math.sqrt((lite?210000:overlay?520000:800000)/Math.max(1,w*h)));
+  const pw=Math.round(w*scale),ph=Math.round(h*scale);
+  if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}
  }
- const observer=new MutationObserver(sync);
- for(const el of [title,cover,hall,view,document.body])observer.observe(el,{attributes:true,attributeFilter:['class','hidden']});
- observer.observe(document.documentElement,{attributes:true,attributeFilter:['open'],subtree:true});
- window.addEventListener('resize',sync);window.addEventListener('w66prefs',sync);
- document.addEventListener('visibilitychange',sync);sync()
+ let pending=0;
+ function queue(){if(!pending)pending=requestAnimationFrame(sync)}
+ const ro=new ResizeObserver(queue);
+ function sync(){
+  pending=0;
+  const modal=current(),tab=tabs.find(visible),prev=surface;
+  const titleUp=title.matches('.classic-open:not(.title-hidden):not(.title-exiting)');
+  coverOn=!modal&&titleUp;
+  activeTab=tab?.id||'';
+  const lobby=!modal&&!coverOn&&activeTab==='view-play'&&visible(hall);
+  const battle=activeTab==='view-play'&&!lobby;
+  const native=modal?.tagName==='DIALOG';
+  const host=coverOn?sky:lobby?stage:native?modal:document.body;
+  const twins=modal?.id==='twins83',veil=twins&&modal.querySelector('.veil .panel');
+  surface=modal?(native?veil||modal:modal.querySelector(':scope>div:not([hidden]):not(.hidden)')||modal):coverOn?sky:lobby?stage:battle?by('battle-screen'):tab;
+  if(!visible(surface))surface=modal||tab;
+  overlay=!!modal||!coverOn&&!lobby;
+  const fight=twins&&modal.classList.contains('live')&&!veil;
+  intense=fight||!modal&&battle&&!coverOn||!!modal?.querySelector('.desk,.p67table');
+  theme=themeOf(twins?modal.className:modal?.id||surface?.id||'');
+  // 实时战斗已有逐帧绘制，进入战场时释放整块装饰画布，弹出升级面板时再启用。
+  const stop=document.hidden||!surface||WssMotion.reduced()||fight||coverOn&&cover.classList.contains('chase-paused')||!titleUp&&!title.classList.contains('title-hidden')&&!modal;
+  const wash=!stop&&!modal&&overlay&&!battle&&!WssMotion.eco();
+  if(wash&&stage.dataset.glow88!==theme){
+   stage.dataset.glow88=theme;
+   stage.style.setProperty('--silk-a',palettes[theme][0]+'83');
+   stage.style.setProperty('--silk-b',palettes[theme][1]+'73')
+  }else if(!wash)delete stage.dataset.glow88;
+  if(stop){
+   cancelAnimationFrame(frame);frame=0;canvas.remove();panel.remove();ring.remove();ro.disconnect();surface=null;return
+  }
+  if(prev!==surface||!frame){
+   ro.disconnect();ro.observe(surface);
+   if(overlay&&!modal)ro.observe(document.documentElement);
+   lastTap=null;slow=last=0;lite=WssMotion.eco()
+  }else if(WssMotion.eco())lite=true;
+  if(!lobby||lite)ring.remove();
+  if(overlay){
+   if(canvas.parentNode!==shadow)shadow.append(canvas);
+   if(panel.parentElement!==host)host.append(panel);
+   panel.dataset.scene=modal?.id||surface.id;panel.dataset.theme=theme
+  }else{
+   panel.remove();if(canvas.parentElement!==host)host.append(canvas)
+  }
+  resize();
+  if(!frame)frame=requestAnimationFrame(paint)
+ }
+ const observer=new MutationObserver(records=>{
+  let changed=false;
+  for(const m of records){
+   const el=m.target;
+   if(m.type==='attributes'&&m.attributeName==='open'&&el.tagName==='DIALOG'){
+    const i=stack.indexOf(el);if(i>=0)stack.splice(i,1);
+    if(el.open)stack.push(el);changed=true
+   }else if(m.type==='attributes')changed=true;
+   else if(el.tagName==='DIALOG'&&el.open||[...m.addedNodes,...m.removedNodes].some(n=>n.id==='phone-sheet'))changed=true
+  }
+  if(changed)queue()
+ });
+ for(const el of [title,cover,hall,view,by('battle-screen'),document.body,...tabs,...layers,...document.querySelectorAll('dialog')]){
+  if(!el)continue;
+  const dlg=el.tagName==='DIALOG';
+  if(dlg&&el.open)stack.push(el);
+  observer.observe(el,{attributes:true,attributeFilter:['class','hidden','open'],childList:dlg||el===document.body})
+ }
+ window.addEventListener('resize',queue);
+ window.addEventListener('w66prefs',()=>{lite=WssMotion.eco();slow=0;queue()});
+ window.addEventListener('scroll',()=>{if(overlay&&surface&&surface.matches('section[id^="view-"],#battle-screen'))queue()},{passive:true});
+ matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',queue);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(frame);frame=last=0;delete stage.dataset.glow88}else queue()});
+ sync()
 })();

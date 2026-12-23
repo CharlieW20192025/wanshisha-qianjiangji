@@ -16,7 +16,7 @@ const Loot822=(()=>{
   function prop(i){
     const key=keys[i],p=SOCIAL_PROPS[key],r=WSS_ITEMS.RARITIES[p.cost>=3800?3:p.cost>=2000?2:1];
     return {id:Club82.id+i+1,cat:'social',catName:'互动道具',name:names[i],era:'雅集',q:r.id,qName:r.name,qColor:r.color,
-      icon:p.emoji,source:'天机阁 · 互动赠礼',verb:p.name,sell:0,desc:'对局中选择目标，打开互动面板使用「'+p.name+'」。每次优先消耗 1 件，库存用完后直购原价 '+p.cost+' 元宝，周四减 33%。'};
+      icon:p.emoji,source:'天机阁 · 互动赠礼',verb:p.name,sell:0,desc:'对局中选择目标，打开互动面板使用「'+p.name+'」。每次优先消耗 1 件，库存用完后直购原价 '+p.cost+' 元宝，周四共享额度内随机减 10% 至 66%。'};
   }
   function sprite(sheet,i){
     return '<span class="art822" aria-hidden="true" style="background-image:url(ink/atlas822-'+sheet+'.webp);background-position:'+i%4*100/3+'% '+Math.floor(i/4)*100/3+'%"></span>';
@@ -258,16 +258,31 @@ const Seals86=(()=>{
 
 // 基础消耗品按本地自然日计价。订阅、招募武将和外观不经过此处。
 const Thursday86=(()=>{
- const cap=20,active=()=>new Date().getDay()===4;
+ const cap=100,active=()=>new Date().getDay()===4;
+ // 按本地日期生成同一周四的抽签结果。10 至 66 每档权重依次为 57 至 1。
+ function draw(day){
+  let x=Number(day.replaceAll('-',''));
+  x=Math.imul(x^(x>>>16),0x7feb352d);
+  x=Math.imul(x^(x>>>15),0x846ca68b);
+  let ticket=((x^(x>>>16))>>>0)%1653;
+  for(let off=10;off<=66;off++){
+   ticket-=67-off;if(ticket<0)return off
+  }
+ }
+ const rate=()=>active()?draw(getTodayKey()):0;
  const used=p=>p?.day===getTodayKey()?Math.min(cap,Math.max(0,Math.trunc(+p.used)||0)):0;
  const left=()=>active()?cap-used(PROFILE.thurs86):0;
- function units(n=1,whole=false){const room=left();return whole&&room<n?0:Math.min(room,n)}
- const price=(raw,n=1,whole=false)=>Math.max(1,Math.round(raw*(100*n-33*units(n,whole))/(100*n)));
+ function units(n=1,whole=false,raw=0){
+  const room=left(),take=whole&&room<n?0:Math.min(room,n);
+  if(!take||raw&&Math.max(1,Math.round(raw*(100*n-rate()*take)/(100*n)))===raw)return 0;
+  return take
+ }
+ const price=(raw,n=1,whole=false)=>Math.max(1,Math.round(raw*(100*n-rate()*units(n,whole))/(100*n)));
  const fmt=n=>n.toLocaleString('zh-CN');
- const show=(base,unit,n=1,whole=false)=>units(n,whole)?'<del>'+fmt(base)+'</del> '+fmt(price(base,n,whole))+' '+unit:fmt(base)+' '+unit;
- const tag=()=>!active()?'疯狂星期四 · 减 33% · 限 20 件':left()?'疯狂星期四 · 减 33% · 余 '+left()+'/20 件':'周四优惠已用完 · 恢复原价';
- function charge(n=1,whole=false){
-  const take=units(n,whole);
+ const show=(base,unit,n=1,whole=false)=>price(base,n,whole)<base?'<del>'+fmt(base)+'</del> '+fmt(price(base,n,whole))+' '+unit:fmt(base)+' '+unit;
+ const tag=()=>!active()?'疯狂星期四 · 随机减 10%–66% · 限 '+cap+' 件':left()?'疯狂星期四 · 减 '+rate()+'% · 余 '+left()+'/'+cap+' 件':'周四优惠已用完 · 恢复原价';
+ function charge(n=1,whole=false,raw=0){
+  const take=units(n,whole,raw);
   return take?{thurs86:{day:getTodayKey(),used:cap-left()+take}}:{}
  }
  function valid(patch){
@@ -277,5 +292,5 @@ const Thursday86=(()=>{
    return active()&&used(db.thurs86)===used(PROFILE.thurs86)&&patch.thurs86.day===getTodayKey()&&patch.thurs86.used<=cap&&patch.thurs86.used>used(PROFILE.thurs86)
   }catch{return false}
  }
- return {active,price,show,tag,units,charge,valid}
+ return {active,rate,price,show,tag,units,charge,valid}
 })();
