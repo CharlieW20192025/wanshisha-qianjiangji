@@ -239,3 +239,72 @@ body #page82 .plans82 article:is([data-kind=pokerV],[data-kind=pokerS]) .progres
 #view-gacha .hall813 #log813:before{content:"卷";display:inline-block;color:#ffefd6;font-family:KaiTi,serif;padding:0 3px;font-weight:700;font-size:12px;background:#8b2e26;border:1px solid #e6c38f;border-radius:4px;margin-right:5px;transform:rotate(-5deg)}
 @media(max-width:420px),(max-height:490px){#view-gacha .hall813 #log813:before{display:none}}
 body #shop82 #shopTitle82,body #win813 #logTitle813{text-shadow:0 2px 4px #0d1015!important;color:#ffedbe!important}
+
+/* 万象随礼 */
+.art822{display:inline-block;height:auto;width:42px;aspect-ratio:1;flex:none;vertical-align:middle;background-size:400% 400%;background-repeat:no-repeat;mix-blend-mode:screen;pointer-events:none}
+.wss-item-art-wrap .art822,#rows821 .row821 .art822{width:96%;max-height:100%}
+#gift81 .art822{width:32px;margin-right:4px}
+#prize821 .art822{width:62px}
+#props-grid .art822{width:clamp(38px,8vh,62px)}
+.prop-projectile .art822{width:58px;border-radius:50%}
+#deck821 .gem821{inset:14% 9% 33%;isolation:auto}
+#deck821 .gem821 .art822{width:94%}
+#deck821 .extra822 .gem821{inset:14% 13% 40%}
+#deck821 .label822{position:absolute;inset:auto 4% 6%;text-align:center;line-height:1.24;letter-spacing:0;color:#ffebbc}
+#deck821 .label822 b,#deck821 .gift822,#deck821 .plus822{display:flex;align-items:center;justify-content:center;gap:2cqw}
+#deck821 .label822 b{font-size:clamp(9px,12.6cqw,26px);color:var(--tone);font-weight:900;margin:0 auto 3cqw;white-space:nowrap}
+#deck821 .label822 b img{width:17cqw;height:16cqw;object-fit:contain}
+#deck821 .gift822{border-top:1px solid #d5b98466;padding-top:3cqw;font-size:clamp(9px,10.7cqw,21px);color:#fff7ea;font-weight:750}
+#deck821 .gift822 strong{white-space:nowrap;color:#ffdc8f}
+#deck821 .plus822{font-size:clamp(8px,9.8cqw,18px);color:#a1f7ea;background:#05232e;border-radius:5cqw;margin:2cqw auto 0}
+#deck821 .label822 .art822{width:17cqw}
+#deck821 .portrait821 .label822{inset:auto 0 0;padding:14cqw 6cqw 8cqw;background:linear-gradient(transparent,#021120ef 28%,#031525 74%)}
+#deck821 .portrait821 .gift822{font-size:clamp(8px,9cqw,18px)}
+#deck821 .portrait821 b{color:#ffd687;text-shadow:0 1px 4px #000}
+#deck821 .portrait821 .gift822 .art822{width:22cqw}
+@container (max-width:84px){
+ #deck821 .label822 b img{display:none}
+ #deck821 .gift822{font-size:8px}
+ #deck821 .label822 b{font-size:9px}
+ #deck821 .portrait821 .gift822{line-height:1.1}
+}
+@media(max-height:480px){#props-grid .art822{width:30px}#prize821 .art822{width:38px}}
+
+#admpanel-loot{font-size:13px;line-height:1.45;color:#cce4ee;overflow-wrap:anywhere}
+#admCount822{font-weight:bold;color:#ffda84}
+#admMessage822{display:block;position:sticky;top:0;z-index:3;color:#7df8da;background:#081825;padding:6px;border-bottom:1px solid #396d74}
+#admpanel-loot section{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:12px;border-radius:12px;margin:10px 0;background:linear-gradient(120deg,#182840,#101328);border:1px solid #526077}
+#admpanel-loot h4{color:#f3d69a;font-size:15px;font-weight:800}
+#admpanel-loot label,#admPreview822{display:flex;align-items:center;gap:8px;min-height:30px}
+#admpanel-loot input:not([type=checkbox]),#admpanel-loot select{border:1px solid #43607a;border-radius:7px;padding:8px;background:#09131e;color:white;min-width:0;width:100%}
+#admpanel-loot input[type=checkbox]{width:18px;height:18px;accent-color:#b19afd}
+#admpanel-loot section>div{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#admpanel-loot button{color:#f2e6ff;background:linear-gradient(#3b3664,#272949);border:1px solid #7776ad;border-radius:7px;padding:8px 3px;font-weight:bold}
+#admpanel-loot button:active{background:#4a6f83}
+#admPreview822 .gpu82{width:52px}
+@media(max-width:600px),(max-height:500px){
+ #admin-modal>div{max-height:95dvh}
+ #admin-modal>div>div:first-child{padding:7px 10px}
+ #admin-modal>div>div:first-child h3{font-size:13px}
+ #admin-modal>div>div:nth-child(2){flex-wrap:nowrap;overflow-x:auto;padding:6px}
+ #admin-modal .adm-tab-btn{flex:none;padding:6px}
+ #admin-modal>div>div:nth-child(3){padding:8px}
+ #btn-toggle-admin{white-space:nowrap;font-size:11px;padding:6px}
+}
+#mail81 .head81{flex-wrap:nowrap;gap:7px;padding:10px 14px}
+#mail81 .head81 h2{margin-right:auto}
+#mail81 .head81 button{white-space:nowrap;margin:0;padding:6px 10px}
+#mail81 #notice822{display:block;flex:none;color:#a6f8df;text-align:center;font-size:12px;background:#133844;padding:6px 10px}
+#mail81 #notice822:empty{display:none}
+#mail81 #gift81 b:has(.art822){display:inline-flex;gap:3px;align-items:center;padding:3px 7px}
+#mail81 #letters81 [data-key=comp822]{border-color:#e4b26d;background:linear-gradient(120deg,#693231,#342039)}
+@media(max-width:420px){
+ #mail81 .head81{padding:6px;gap:5px}
+ #mail81 .head81 button{font-size:12px;padding:5px 8px}
+ #mail81 .head81 h2{font-size:16px;letter-spacing:0}
+ #mail81 #letterHero81 h2{font-size:20px;letter-spacing:1px}
+ #mail81 .paper81{padding:12px}
+}
+#props-modal>div{max-height:94dvh;overflow-y:auto}
+@media(max-height:520px){#props-modal>div{padding:10px}#props-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px}#props-grid button{padding:4px;gap:1px}}
+#deck821 .portrait821 .label822 b{max-width:100%;white-space:normal;line-height:1.1;font-size:clamp(9px,11cqw,24px)}

@@ -13,12 +13,13 @@ const Scroll821=(()=>{
   }
   function valid(b){
     return b&&Number.isSafeInteger(b.end)&&typeof b.time==='string'&&Array.isArray(b.draws)&&
-      [1,10].includes(b.draws.length)&&b.draws.every(a=>Array.isArray(a)&&a.length===6&&a.every(Number.isSafeInteger)&&GACHA_PRIZES[a[0]]&&a[1]>Gifts813.base&&a[1]<Club82.id);
+      [1,10].includes(b.draws.length)&&b.draws.every(a=>Array.isArray(a)&&[6,7].includes(a.length)&&a.every(Number.isSafeInteger)&&GACHA_PRIZES[a[0]]&&a[1]>0&&a[1]<Club82.id&&a[2]>0&&
+        (a.length===6||a[6]>Club82.id&&a[6]<=Club82.id+Loot822.keys.length));
   }
   function batches(){
     return Array.isArray(PROFILE.scroll821)?PROFILE.scroll821.slice(0,limit).filter(valid):[];
   }
-  // 各抽按奖档、道具号、数量、武将号、是否保底、抽后保底计数存储。旧批次不拆开。
+  // 各抽按奖档、道具号、数量、武将号、是否保底、抽后保底计数、可选互动道具号存储。旧批次不拆开。
   function record(draws,exp){
     const t=new Date();
     const b={time:getTodayKey()+' '+pad(t.getHours())+':'+pad(t.getMinutes())+':'+pad(t.getSeconds()),end:PROFILE.gachaTotal,draws};
@@ -34,12 +35,13 @@ const Scroll821=(()=>{
     return b;
   }
   function read(b,i){
-    const [k,id,n,h,hard,pity]=b.draws[i],prize=GACHA_PRIZES[k],item=WSS_ITEMS.get(id);
+    const [k,id,n,h,hard,pity,prop]=b.draws[i],prize=GACHA_PRIZES[k],item=WSS_ITEMS.get(id);
     const hero=h?ALL_HEROES.find(x=>x.id===h):null;
-    return {b,i,k,hero,hard,pity,item,n,color:tones[k],tier:prize.tier,serial:b.end-b.draws.length+i+1,
+    const extra=prop?WSS_ITEMS.get(prop):null;
+    return {b,i,k,hero,hard,pity,item,n,extra,color:tones[k],tier:prize.tier,serial:b.end-b.draws.length+i+1,
       gold:prize.val||0,exp:!k&&!h?1815:15,
       title:k?prize.val.toLocaleString()+' 元宝':h?(hero?.n||'武将 #'+h):'转 1,800 经验',
-      gift:item.name+' ×'+n};
+      gift:item.name+' ×'+n+(extra?' · '+extra.name+' ×1':'')};
   }
   function history(){
     if(gachaBusy||viewer&&viewer!==PROFILE)return;
@@ -55,7 +57,7 @@ const Scroll821=(()=>{
     const word=$('find821').value.toLowerCase().trim(),filter=$('filter821').value;
     const match=records.filter(r=>{
       if(filter==='hero'&&!r.hero||filter==='hard'&&!r.hard||filter==='high'&&![1,2].includes(r.k)||filter==='convert'&&r.exp<1800)return false;
-      return !word||[r.b.time,r.title,r.tier,r.gift,r.serial,r.gold,r.hard?'保底':''].join(' ').toLowerCase().includes(word);
+      return !word||[r.b.time,r.title,r.tier,r.gift,r.item.catName,r.extra?'互动':'',r.serial,r.gold,r.hard?'保底':''].join(' ').toLowerCase().includes(word);
     });
     const total=Math.max(1,Math.ceil(match.length/pages));
     page=Math.min(total-1,Math.max(0,page));
@@ -63,7 +65,7 @@ const Scroll821=(()=>{
     const rows=$('rows821');
     rows.innerHTML=match.slice(page*pages,page*pages+pages).map(r=>
       '<button class="row821" data-batch="'+r.b.end+'" style="--tone:'+r.color+'"><span>'+
-      (r.hero?portrait(r.hero):r.k?ingot(r):'经')+'</span><div><small>'+esc(r.b.time)+' · #'+r.serial+' · '+(r.b.draws.length===10?'十连 '+(r.i+1)+'/10':'单抽')+'</small><b>'+r.tier+'　'+esc(r.title)+(r.hard?' · 保底':'')+'</b><small>'+esc(r.gift)+'　经验 +'+r.exp+'　进度 '+r.pity+'/128</small></div><i>›</i></button>').join('')
+      (r.hero?portrait(r.hero):Loot822.art(r.item))+'</span><div><small>'+esc(r.b.time)+' · #'+r.serial+' · '+(r.b.draws.length===10?'十连 '+(r.i+1)+'/10':'单抽')+'</small><b>'+r.tier+'　'+esc(r.title)+(r.hard?' · 保底':'')+'</b><small>'+esc(r.gift)+'　经验 +'+r.exp+'　进度 '+r.pity+'/128</small></div><i>›</i></button>').join('')
       ||'<p>'+(records.length?'没有符合条件的记录':'还没有抽奖记录，去天机阁试试吧。')+'</p>';
     rows.scrollTop=0;
     $('prev821').disabled=!page;$('next821').disabled=page>=total-1;
@@ -77,11 +79,14 @@ const Scroll821=(()=>{
     return coin;
   }
   function face(r){
-    const h=r.hero;
-    return '<span class="foil821 '+(h?'portrait821':'')+'">'+(h?portrait(h):
-      '<span class="gem821">'+(r.k?ingot(r,true):'<strong>经</strong>')+'</span>')+
-      '<em>'+(r.hard?'硬保底':h?getHeroQuality(h).label:r.tier)+'</em><span class="name821"><b>'+esc(r.title)+'</b>'+
-      '<small>'+esc(r.gift)+'</small></span></span>';
+    const h=r.hero,it=r.item,noun=it.name.split('·').pop();
+    const bonus=r.extra?'<span class="plus822">'+Loot822.art(r.extra)+esc(r.extra.name)+' ×1</span>':'';
+    return '<span class="foil821 '+(h?'portrait821':'')+(bonus?' extra822':'')+'">'+
+      (h?portrait(h):'<span class="gem821">'+Loot822.art(it)+'</span>')+
+      '<em>'+(r.hard?'硬保底':h?getHeroQuality(h).label:r.tier)+'</em>'+
+      '<span class="label822"><b>'+(r.k?ingot(r):'')+esc(r.title)+'</b>'+
+      '<span class="gift822">'+(h?Loot822.art(it):'')+'<span>'+esc(noun)+' <strong>×'+r.n+'</strong></span></span>'+
+      bonus+'</span></span>';
   }
   function tile(r){
     return '<button class="tile821" data-i="'+r.i+'" aria-label="翻开第 '+(r.i+1)+' 张" style="--tone:'+r.color+';--order:'+r.i+'"><span class="rotor821"><span class="reverse821"></span>'+face(r)+'</span></button>';
@@ -92,7 +97,8 @@ const Scroll821=(()=>{
       (h?portrait(h):r.k?ingot(r):'')+'<section><small>第 '+r.serial+' 抽　'+r.tier+(r.hard?' · 128 抽保底':'')+'</small><h2>'+esc(r.title)+'</h2>'+
       (h?'<p>'+esc(getHeroQuality(h).label)+' · '+esc(h.t)+' · 永久解锁</p>':!r.k?'<p>图鉴已满，武将已转为经验。</p>':'')+
       '<p>经验 +'+r.exp+'　抽后保底 '+r.pity+'/128</p>'+
-      '<div>'+Gifts813.emblem(r.item)+'<b>'+esc(r.gift)+'</b></div><p>'+esc(r.item.desc)+'</p></section></div>';
+      '<div>'+Loot822.art(r.item)+'<b>'+esc(r.item.name)+' ×'+r.n+'</b></div><p>'+esc(r.item.desc)+'</p>'+
+      (r.extra?'<div>'+Loot822.art(r.extra)+'<b>加赠 '+esc(r.extra.name)+' ×1</b></div><p>'+esc(r.extra.desc)+'</p>':'')+'</section></div>';
     $('detail821').showModal();
   }
   // 使用五声音阶，沿用游戏音效开关和音量。连续翻牌时合并相邻发声。
@@ -205,7 +211,7 @@ const Scroll821=(()=>{
     play.turned++;
     if(play.turned===play.cards.length){
       const sum=key=>play.cards.reduce((n,x)=>n+x[key],0),heroes=play.cards.filter(x=>x.hero).length;
-      $('result821').textContent=(heroes?'出将 '+heroes+' · ':'')+'元宝 +'+sum('gold').toLocaleString()+' · 经验 +'+sum('exp').toLocaleString()+' · 随礼 '+sum('n')+' 件'+(play.b.level?' · Lv.'+play.b.level:'');
+      $('result821').textContent=(heroes?'出将 '+heroes+' · ':'')+'元宝 +'+sum('gold').toLocaleString()+' · 经验 +'+sum('exp').toLocaleString()+' · 随礼 '+(sum('n')+play.cards.filter(c=>c.extra).length)+' 件'+(play.b.level?' · Lv.'+play.b.level:'');
       $('flip821').textContent=play.replay?'返回记录':'收下奖品';
       $('browse821').hidden=play.replay;
       play.stage='done';
