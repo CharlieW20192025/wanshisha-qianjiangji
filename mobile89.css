@@ -189,3 +189,107 @@
   #title-splash-screen.classic-open .pv-top.compact93 button {padding-inline:4px!important}
   #title-splash-screen.classic-open .pv-top.compact93 #title-acct-label {max-width:3.6em}
 }
+/* 四种显卡共用 2 × 2 原画。名称由图标旁的物品名显示。 */
+.wss-item-art-wrap:has(.gpu89){display:grid!important;place-items:center;background:#081328!important}
+.wss-item-art-wrap .gpu89{display:block;max-width:none;width:100%;height:auto;border-radius:5px}
+#bag-item-grid .wss-item-slot .wss-item-art-wrap:has(.gpu89){width:min(90%,88px);height:auto;aspect-ratio:2;flex:none;margin-top:7px}
+#bag-detail-panel .wss-item-art-wrap:has(.gpu89){width:86px;height:45px}
+#balance82 .gpu89{width:48px;flex:none}
+#boardSlot82 .gpu89{max-width:none;box-shadow:0 0 16px #70dfff;border:1px solid #f6db92;border-radius:9px}
+#view-gacha .line813[hidden]{display:none}
+#view-gacha #gpuRack90{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+#view-gacha #gpuRack90 button{
+ position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+ padding:3px!important;min-width:0;min-height:44px;white-space:nowrap;border-radius:8px;
+ background:linear-gradient(#10213a,#061327)!important;color:#d2e6fc!important;font:700 13px/1.2 system-ui,sans-serif;
+ border:1px solid #6587ab88;touch-action:manipulation
+}
+#view-gacha #gpuRack90 .gpu89{display:block;max-width:84px;border-radius:5px}
+#view-gacha #gpuRack90 button[aria-pressed=true]{
+ color:#ffedb1!important;background:linear-gradient(#72381c,#442526)!important;border-color:#ffdd89;box-shadow:0 0 0 1px #ffe8a9,0 0 12px #eeb54a52
+}
+#view-gacha #gpuRack90 button:focus-visible{outline:2px solid white;outline-offset:2px}
+#draw89 .picker90{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#draw89 .picker90 button{display:grid;place-items:center;align-content:start;gap:4px;padding:7px;min-width:0;touch-action:manipulation}
+#draw89 .picker90 .gpu89{display:block;max-width:none}
+#draw89 .picker90 strong{font:700 15px/1.25 system-ui,sans-serif}
+#draw89 .picker90 button>span:not(.gpu89){font:12px/1.4 var(--text89)}
+#draw89 .picker90 button[aria-pressed=true] b{color:#5a2508}
+#draw89 #result89:not(:empty){padding:8px 10px;border:1px solid #ca9b5a78;border-radius:8px;background:#321f20}
+#draw89 #result89 button{margin:3px 6px 3px 0}
+@media(max-width:940px),(pointer:coarse){
+ body #draw89[open]{inset:var(--safe-t90) var(--safe-r90) var(--safe-b90) var(--safe-l90);max-width:calc(var(--safe-w90) - 10px);max-height:calc(var(--safe-h90) - 10px)}
+}
+@media(max-width:749px),(max-height:670px){
+ #view-gacha #gpuRack90{margin-bottom:6px;gap:4px}
+ #view-gacha #gpuRack90 .gpu89{max-width:65px}
+ #view-gacha #gpuRack90 button{font-size:12px}
+ #balance82 .gpu89{width:35px}
+ #view-gacha .hall813 #store82{padding-inline:2px;font-size:11px}
+}
+@media(max-height:600px) and (orientation:landscape){
+ #view-gacha #gpuRack90 .gpu89{max-width:48px}
+ #view-gacha #gpuRack90 button{min-height:38px;gap:1px;font-size:11px;padding:1px!important}
+ #draw89 .picker90{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ #draw89 .picker90 strong{font-size:12px}
+ #draw89 .picker90 button{padding:4px}
+ #draw89 .body89{padding:9px}
+ #draw89 .picker90 button>span:not(.gpu89){font-size:11px}
+}
+@media(max-width:380px),(max-height:370px){
+ #view-gacha .hall813 .pull813 small{font-size:10px;letter-spacing:0}
+ #view-gacha .hall813 #balance82{font-size:11px;white-space:nowrap}
+ #view-gacha .hall813 footer{gap:3px;grid-template-columns:1.24fr 1fr 1fr}
+ #view-gacha .hall813 footer button{padding-inline:2px;font-size:11px}
+ #view-gacha .hall813 header button{padding-inline:6px}
+ #view-gacha .hall813 header h2{font-size:18px;letter-spacing:0}
+ #view-gacha .hall813 header{gap:4px}
+ #balance82 .gpu89{width:27px}
+}
+@media (orientation:portrait) and (max-width:700px) {
+  /* body 已为缺口留白，避免吸顶栏再向下偏移一次。 */
+  body:has(#view-gacha:not(.hidden))>header{top:0!important}
+  body #view-gacha:not(.hidden){max-height:calc(100dvh - var(--head) - var(--foot) - var(--top) - var(--bottom))}
+  body #view-gacha .hall813{--orb:clamp(95px,20dvh,183px);gap:clamp(6px,1.15dvh,10px);padding:12px 10px}
+}
+@media(max-width:370px) and (orientation:portrait){
+  body #view-gacha .hall813{--orb:88px;gap:5px;padding:8px 7px}
+}
+@media(max-width:390px),(max-width:914px) and (orientation:landscape){
+  body #view-gacha .hall813 .pull813 small[data-compact]{font-size:0}
+  body #view-gacha .hall813 .pull813 small[data-compact]::after{content:attr(data-compact);font-size:11px;letter-spacing:0}
+}
+@media(max-width:660px) and (orientation:landscape){
+  body #view-gacha .hall813 .pull813 small[data-compact]::after{font-size:10px}
+  body #view-gacha .hall813 .pull813{gap:3px}
+}
+#draw89 .picker90 button .gpu89{width:100%;max-width:154px}
+
+#ritual90[open]{position:fixed;inset:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;border:none;background:#090f23;color:white;overflow:hidden;isolation:isolate}
+#ritual90::backdrop{background:#070a17}
+#ritual90 canvas{position:absolute;inset:0;width:100%;height:100%}
+#ritual90 header,#ritual90 footer{position:absolute;left:0;right:0;display:flex;align-items:center;gap:12px}
+#ritual90 header{top:0;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 34px max(16px,env(safe-area-inset-left));background:linear-gradient(#030716df,transparent)!important;border:0!important;box-shadow:none!important;font:700 clamp(14px,2.6vmin,22px) system-ui}
+#ritual90 header .gpu89{display:block;width:clamp(58px,11vmin,101px);border:1px solid var(--tone)}
+#ritual90 header button{margin-left:auto;min-width:72px;min-height:40px;border:1px solid var(--tone);border-radius:26px;background:#081121db;color:var(--tone);font-size:15px;cursor:pointer;touch-action:manipulation}
+#ritual90 footer{bottom:0;flex-direction:column;justify-content:flex-end;padding:60px 0 max(5dvh,env(safe-area-inset-bottom));background:linear-gradient(transparent,#00081bd9 72%);pointer-events:none;text-shadow:0 2px 8px #050615}
+#ritual90 footer strong{font:700 clamp(28px,7.6vmin,72px)/1.25 Chiling,KaiTi,serif;letter-spacing:.22em;padding-left:.22em;color:var(--tone);animation:seal89 .5s ease-out}
+#ritual90 footer span{color:#fff6de;font:clamp(12px,2vmin,18px) system-ui;letter-spacing:.13em}
+@media(max-height:480px){#ritual90 footer{padding-bottom:max(10px,env(safe-area-inset-bottom));gap:2px}#ritual90 header{padding-top:6px}}
+#draw89 .body89>[data-d89=preview]{width:100%;min-height:42px;color:#ffda93}
+
+#keys90[open]{position:fixed;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:10px;box-sizing:border-box;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);margin:auto;padding:17px;
+ width:min(620px,94vw);height:min(680px,88dvh);max-width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 10px);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 10px);
+ color:#ffe5af;background:linear-gradient(142deg,#182943fa,#0c1326fc),url(ink/bg_classical.webp) center/cover;border:1px solid #d9b878;border-radius:16px;box-shadow:0 18px 60px #000a;font:14px/1.4 var(--text89);overflow:hidden}
+#keys90::backdrop{background:#03081aca}
+#keys90 header,#keys90 footer,#keys90 section button{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#keys90 h2{margin:0;font:24px Chiling,KaiTi,serif}
+#keys90 button,#keys90 select{cursor:pointer;background:#152b42;color:#f9ebc5;border:1px solid #6488a1;border-radius:7px;min-height:39px;padding:6px 12px;font:14px var(--text89);flex:none}
+#keys90 button:is(:hover,:focus-visible,[aria-pressed]){outline:1px solid #fac276;outline-offset:-2px;background:#49312c}
+#keys90 select{width:100%;font:16px var(--text89);border-color:#d3a05f}
+#keyRows90{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;overflow:auto;align-content:start;overscroll-behavior:contain}
+#keys90 section button{padding:7px 10px;text-align:left;color:#e0eef8;min-height:46px}
+#keys90 kbd{background:#051426;border-radius:5px;color:#ffdb87;min-width:35px;text-align:center;padding:3px 5px;box-shadow:inset 0 -2px #a58154;font:700 14px system-ui}
+#keyNote90{margin:0;font-size:13px;color:#addfda}
+@media(max-width:490px){#keyRows90{grid-template-columns:1fr}}
+@media(max-height:460px){#keys90[open]{gap:5px;padding:7px 11px;height:100dvh}#keys90 button,#keys90 select{min-height:31px;padding-block:4px}#keys90 h2{font-size:19px}}

@@ -301,10 +301,11 @@ cv.onpointerup=e=>{if(!press)return;if(kind==='film'){press=null;reveal(!el.clas
 cv.onpointercancel=()=>press=null;
 window.addEventListener('keydown',e=>{
  if(!el.open||document.getElementById('album891')?.open||document.getElementById('art93')?.open)return;e.stopImmediatePropagation();if(kind==='film'&&e.key==='Tab')reveal();
- if(e.target.matches('select,input')||e.key==='Escape'||e.key==='Tab'||e.key==='Enter')return;
- if(kind==='film'&&['Comma','Period'].includes(e.code)){e.preventDefault();stepFrame(e.code==='Comma'?-1:1);return}
- if(kind==='film'&&['ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();if(!e.repeat)jump(e.code==='ArrowLeft'?-5:5);return}
- const cmd=({ArrowUp:'up',KeyW:'up',KeyS:'down',ArrowDown:'down',Space:'power',KeyP:'pause'})[e.code];
+ if(e.target.matches('select,input')||e.key==='Escape'||e.key==='Tab'||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;
+ const code=Keys90.translate(kind==='film'?'pv':'chase',e.code);
+ if(kind==='film'&&['Comma','Period'].includes(code)){e.preventDefault();stepFrame(code==='Comma'?-1:1);return}
+ if(kind==='film'&&['ArrowLeft','ArrowRight'].includes(code)){e.preventDefault();if(!e.repeat)jump(code==='ArrowLeft'?-5:5);return}
+ const cmd=kind==='film'?(code==='Space'||code==='KeyP'?'pause':null):({ArrowUp:'up',KeyW:'up',KeyS:'down',ArrowDown:'down',Space:'power',KeyP:'pause'})[code];
  if(cmd){e.preventDefault();if(!e.repeat){if(cmd==='pause'||kind==='film'&&cmd==='power')toggle();else act(cmd)}}
 },true);
 document.addEventListener('visibilitychange',()=>{if(el.open&&document.hidden&&!pause)toggle()});

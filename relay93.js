@@ -15,7 +15,7 @@ try{record=JSON.parse(localStorage.getItem('wss-relay93'))||{}}catch{}
 root.innerHTML=buttons('relayStart','<i>新</i> 追鹤令　<span>接力挑战 ›</span>')+
  '<div class="relayBoard"><div class="relayTop">'+buttons('rrPrev','‹')+'<b id="rrCourse"></b>'+buttons('rrNext','›')+'<output id="rrScore"></output>'+buttons('rrExit','收起')+'</div><div id="rrTask" aria-live="polite"></div></div>';
 const end=frame.querySelector('.classic-end');
-end.insertAdjacentHTML('beforeend',buttons('rrJump','跃起 <kbd>A</kbd>')+buttons('rrShot','射击 <kbd>D</kbd>'));
+end.insertAdjacentHTML('beforeend',buttons('rrJump','跃起')+buttons('rrShot','射击'));
 const hints=frame.querySelector('.chase-hint'),old=hints.textContent;
 function ready(){
  return splash.classList.contains('classic-open')&&!splash.matches('.title-hidden,.title-exiting')&&!frame.classList.contains('chase-paused')&&!document.querySelector('dialog[open]')
@@ -38,7 +38,7 @@ function refresh(){
  if(r.done){
   task.innerHTML='<strong>'+(r.hearts?'传令成功':'接力中断')+'</strong>　最高连击 '+r.best+' · 纪录 '+(record[track]||0)+' '+buttons('rrAgain','再来');
   $('rrAgain').onclick=()=>start(track)
- }else task.textContent=r.clock<1.4?'接金鹤，避木栏，射赤印　·　纪录 '+(record[track]||0):r.tip||legend[k]+'　'+(k==='f'?'射击 D':k==='b'?'跃起＋射击':'跃起 A')
+ }else task.textContent=r.clock<1.4?'接金鹤，避木栏，射赤印　·　纪录 '+(record[track]||0):r.tip||legend[k]+'　'+(k==='f'?'射击':k==='b'?'跃起＋射击':'跃起')
 }
 function exit(){
  state=null;frame.classList.remove('relay-on');hints.textContent=old;arrange();
@@ -133,7 +133,7 @@ splash.addEventListener('pointerdown',e=>{
 });
 addEventListener('keydown',e=>{
  if(!state||!ready()||e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,textarea,select'))return;
- const key={KeyA:'jump',KeyD:'shot',ArrowUp:'jump',Escape:'exit',KeyR:'retry'}[e.code];
+ const key={KeyA:'jump',KeyD:'shot',ArrowUp:'jump',Escape:'exit',KeyR:'retry'}[Keys90.translate('relay',e.code)];
  if(!key)return;
  e.preventDefault();e.stopImmediatePropagation();
  if(key==='exit')exit();else if(key==='retry')start(track);else act(key)

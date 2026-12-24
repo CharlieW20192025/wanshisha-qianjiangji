@@ -25,7 +25,7 @@ const Loot822=(()=>{
     if(it.cat==='wonder')return Relics891.icon(it.relic891);
     if(it.cat==='revive')return '<span class="life89">復</span>';
     if(it.cat==='order')return '<span class="art822 badge86 '+(it.id===Seals86.id(0)?'pick':'swap')+'" role="img" aria-label="'+it.name+'"></span>';
-    if(it.cat==='gpu')return it.lite89==null?Club82.gpu:Draw89.art(it.lite89);
+    if(it.cat==='gpu')return Draw89.art(it.lite89??Draw89.premium);
     if(it.cat==='social')return sprite('B',it.id-Club82.id-1);
     const k=it.id-Gifts813.base-1;
     if(k>=0)return k<10?sprite('B',k+6):k<26?sprite('C',k-10):sprite('D',k-26);

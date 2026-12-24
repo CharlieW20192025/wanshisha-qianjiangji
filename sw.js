@@ -1,5 +1,5 @@
 // 万史杀 · 千将纪 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v90-cache';
+const CACHE_NAME = 'wanshisha-v90.0.1-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -23,13 +23,15 @@ for(const id of ['caocao','liubei','sunquan','guanyu','lishimin','napoleon','yin
  const file='portraits/'+id+'.webp';
  if(!CORE.includes(file))CORE.push(file);
 }
+CORE.push('ritual90.js','keys90.js');
 const base=self.registration.scope;
 const absolute=p=>new URL(p,base).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(CACHE_NAME);
-  // V89.1 最后一版到 V90 之间这些文件逐字节相同。只复用该版本的静态资源。
-  const previous='wanshisha-v89.1.4-cache';
-  const source=CACHE_NAME==='wanshisha-v90-cache'&&await caches.has(previous)?await caches.open(previous):null;
+  // 这两版的静态图像、影片与字体相同，脚本和样式始终重新校验。
+  const available=await caches.keys();
+  const previous=['wanshisha-v90-cache','wanshisha-v89.1.4-cache'].find(k=>available.includes(k));
+  const source=CACHE_NAME==='wanshisha-v90.0.1-cache'&&previous?await caches.open(previous):null;
   const pending=CORE.slice();
   async function fill(){
     while(pending.length){

@@ -154,7 +154,7 @@ const Scroll821=(()=>{
     prev.onclick=()=>{p--;paint()};next.onclick=()=>{p++;paint()};filter.onclick=()=>{only=!only;p=0;paint()};
     end.onclick=()=>d.close();d.onclose=()=>d.remove();paint();d.showModal()
   }
-  function show(b,replay=false){
+  function show(b,replay=false,skipped=false){
     if(!valid(b)||$('summon821').open)return;
     prepare();
     const dialog=$('summon821'),cards=b.draws.map((_,i)=>read(b,i)),hero=cards.some(r=>r.hero);
@@ -175,7 +175,7 @@ const Scroll821=(()=>{
     $('flip821').textContent='跳过动画';
     $('browse821').textContent=replay?'返回记录':'抽奖记录';
     dialog.showModal();
-    if(play.lite)deal();
+    if(!replay||play.lite){deal();if(skipped&&play.stage!=='done')all()}
     else{
       if(hero){
         later(()=>{
