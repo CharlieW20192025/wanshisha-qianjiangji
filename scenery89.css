@@ -1,0 +1,198 @@
+#album891{width:min(94vw,690px);height:min(92dvh,696px);padding:0;border:1px solid #eebc6d;border-radius:18px;overflow:hidden;background:linear-gradient(#121e31,#080f22);color:#fbdfa6;box-shadow:0 22px 86px #000e,inset 0 0 0 4px #0d162b,inset 0 0 0 5px #876341;margin:auto}
+#album891::backdrop{background:#020516cc}
+#album891 .desk891{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:9px;padding:14px;box-sizing:border-box;height:100%}
+#album891 :is(header,footer,section){display:flex;align-items:center;justify-content:center;gap:7px;min-width:0}
+#album891 header{justify-content:space-between}
+#album891 b{font:clamp(20px,4vw,31px) Chiling,serif;letter-spacing:.08em}
+#album891 :is(button,select){font:clamp(14px,2.4vw,18px) Chiling,serif;border:1px solid #bd9158;color:#ffedc5;border-radius:6px;padding:6px 4px;background:linear-gradient(#233959,#101b32);cursor:pointer;min-height:40px;min-width:0;flex:1;white-space:nowrap}
+#album891 option{background:#101b32}
+#album891 header button{flex:0 0 60px}
+#album891 :is(button:hover,[data-cel=play]){background:linear-gradient(#ab473b,#662124)}
+#album891 main{position:relative;min-height:0;overflow:hidden;border-radius:8px;background:radial-gradient(ellipse at 50% 60%,#42728a99,#030d20eb 69%),url(ink/horizon89.webp) 0 0/202% 306%;border:1px solid #a17c4b}
+#album891 canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#album891 output{position:absolute;bottom:5px;right:6px;border-radius:4px;padding:3px 7px;background:#040b1ddb;font:13px system-ui;color:#ffe1a4}
+@media(orientation:landscape) and (max-height:500px){
+ #album891 .desk891{grid-template-columns:minmax(0,1fr) 228px;grid-template-rows:auto auto 1fr;gap:6px;padding:10px}
+ #album891 :is(header,section,footer){grid-column:2}
+ #album891 main{grid-row:1/4;grid-column:1}
+ #album891 small{display:none}
+ #album891 footer{display:grid;grid-template-columns:1fr 1fr;align-content:center}
+}
+/* Six hand-painted settings. Each strip is inset to avoid atlas seams. */
+body :is(#btn-stair-finance,#btn-stair-gacha,#btn-open-battle-drawer,#wss-battle-drawer .wss-battle-drawer-panel,#prematch-draft-modal>.imperial-panel,#wss-bag-modal .bag-header,#view-gacha .hall813,#pavilion67 .vista85,#twins83 .wrap .lead,#gameover-modal>.imperial-panel,#twins83 .panel:has(.final84),.vault89 .head89,#view-finance .imperial-panel:first-child,#shop82 header,#mail81 header,#journey-shell>header,#wss-cal-shell>header){
+ --loc:0% 0%;--veil:linear-gradient(96deg,#040e21f5,#091127bd 46%,#08111d36 91%);
+ background:var(--veil),url("ink/venues89.webp") var(--loc)/202% 304% no-repeat #0b1728!important;
+ border-color:#c5a065a8!important;text-shadow:0 1px 3px #060613
+}
+body :is(#btn-stair-finance,.vault89 .head89,#view-finance .imperial-panel:first-child){--loc:100% 0%;--veil:linear-gradient(104deg,#081322ed,#06262388,#06131a99)}
+body :is(#btn-stair-gacha,#view-gacha .hall813){--loc:0% 50%}
+body #view-gacha .hall813{--veil:linear-gradient(#090d25ef,#150d3590 36%,#0c0c2060 54%,#0b1024f3 89%);box-shadow:0 12px 28px #030313b8,inset 0 0 0 3px #120b2b,inset 0 0 0 4px #d8b16666!important}
+body :is(#wss-bag-modal .bag-header,#shop82 header,#mail81 header){--loc:100% 50%;--veil:linear-gradient(90deg,#110f23ed,#100d2288,#20101eaf)}
+body #pavilion67 .vista85:has(.club821){--loc:0% 100%;--veil:linear-gradient(180deg,#0017232e,#00171f28 36%,#01131cda)}
+body #twins83.tide .wrap .lead{--loc:0% 50%}
+body :is(#twins83 .panel:has(.final84),#gameover-modal>.imperial-panel,#wss-cal-shell>header){--loc:100% 100%;--veil:linear-gradient(180deg,#0b112f49,#0c1528ce 38%,#06101cf7 80%)}
+body :is(#wss-battle-drawer .wss-battle-drawer-panel,#prematch-draft-modal>.imperial-panel){--veil:linear-gradient(160deg,#180e1cd9,#0e1624dc 45%,#091222fa)}
+body #pavilion67:not([data-felt=jade],[data-felt=crane]) .p78-table{background:linear-gradient(180deg,#040d1f59,#06151926,#0214196b),url("ink/pavilion891.webp") center center/cover no-repeat #0e302d!important}
+body #pavilion67:not([data-felt=jade],[data-felt=crane]) .p78-table .p67mat{background:radial-gradient(ellipse,#031f2375,#020f1b7d)!important;border-color:#f1bf7188!important;box-shadow:inset 0 0 28px #00121a87!important}
+body #pavilion67:not([data-felt=jade],[data-felt=crane]) .p78-table .p67seat{background:linear-gradient(112deg,#10192bf2,#0d302dd9)!important;border-color:#caac72ad!important}
+body #battle-screen:not(.hidden){background:linear-gradient(#06132152,#02152040,#030e1b66),url("ink/field891.webp") center/cover no-repeat #0b1a27!important}
+body #battle-screen .battle-center-well{background:linear-gradient(93deg,#051722ed,#122735a3,#091625eb)!important;border:1px solid #c8a06382;box-shadow:0 6px 19px #02061175,inset 0 2px 12px #cead6214}
+body #battle-screen .wss-player-battle-avatar{outline:1px solid #ebc584;outline-offset:2px}
+body #wss-bag-modal .bag-shell{background:linear-gradient(123deg,#131326fb,#0c1728ef 60%,#1b141ff5),url("ink/field891.webp") center/cover!important}
+body #wss-bag-modal :is(.bag-item,.bag-card,[data-bag-id]):is(:hover,:focus-visible){box-shadow:0 0 16px #e4b5574d,inset 0 0 20px #ecaa2423!important}
+#twins83 .cast button.on,#twins83 .heroes button.on,#pavilion67 .p67games button.on{outline:1px solid #ffd587;outline-offset:-2px;box-shadow:0 0 13px #ffb03056,inset 0 0 9px #ffecc968!important}
+body :is(#chase89,#epic89){box-shadow:inset 0 0 0 2px #0b1424,inset 0 0 0 3px #ba9b595e,0 4px 14px #0009!important;border-color:#f4ce84!important;text-shadow:0 2px 4px #050d1d}
+body #chase89{background:linear-gradient(110deg,#390f18ba,#160e1dac),url("ink/venues89.webp") 0 0/202% 305%!important}
+body #epic89{background:linear-gradient(110deg,#0f1227ca,#0b1523a8),url("ink/horizon89.webp") 0 0/202% 305%!important}
+.cameo891{position:absolute!important;display:block!important;inset:auto!important;bottom:0!important;z-index:1;pointer-events:none!important;user-select:none;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 0 4px #fecc7a66);mask-image:linear-gradient(#000 86%,transparent)}
+#twins83 .lead>.leader891{right:3%!important;height:98%!important;width:min(30%,160px)!important}
+#twins83 .lead:has(.seal)>.leader891{right:min(16%,78px)!important;max-width:21%}
+#pavilion67 .vista85>.player891{width:clamp(95px,28%,170px)!important;height:48%!important;top:0!important;right:4%!important;bottom:auto!important}
+#gameover-icon{position:relative}
+#gameover-icon>.result891{height:145%!important;width:30%!important;right:5%!important}
+#lobby-screen :is(#btn-stair-finance,#btn-stair-gacha)>.cameo891{right:7%!important;width:min(18%,110px)!important;height:100%!important}
+@media(max-width:365px){#lobby-screen .cameo891,#twins83 .lead:has(.seal)>.leader891{display:none!important}}
+@media(max-height:510px) and (orientation:landscape){#pavilion67 .vista85>.player891{display:none!important}}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes stamp891{0%{opacity:.5;transform:perspective(420px) rotateX(-28deg) scale(.91)}70%{opacity:1;transform:perspective(420px) rotateX(2deg) scale(1.01)}100%{transform:none}}
+ #gameover-modal:not(.hidden)>.imperial-panel,#twins83 .panel:has(.final84),#album891[open] .desk891{animation:stamp891 .36s ease-out}
+}
+#lobby-screen #btn-open-battle-drawer>div:last-child>button{position:relative;isolation:isolate;text-shadow:0 1px 3px #000,0 0 4px #000;--crest:0 0}
+#lobby-screen #btn-open-battle-drawer>div:last-child>button:before,
+#lobby-screen :is(#btn-stair-finance,#btn-stair-gacha)>div:first-child>div:first-child:before{
+ content:"";display:inline-block;vertical-align:middle;pointer-events:none;
+ width:clamp(17px,2vw,27px);aspect-ratio:1;margin-right:3px;flex-shrink:0;
+ background:url(ink/sigils891.webp) var(--crest)/302% 302% no-repeat;mix-blend-mode:screen
+}
+#lobby-screen :is(#btn-stair-finance,#btn-stair-gacha)>div:first-child>div:first-child:before{width:93%;margin:0}
+#lobby-screen :is(#btn-stair-finance,#btn-stair-gacha)>div:first-child>div:first-child svg{display:none}
+#lobby-screen #btn-open-battle-drawer>div:last-child>button:nth-child(2){--crest:50% 0}
+#lobby-screen #btn-open-battle-drawer>div:last-child>button:nth-child(3){--crest:100% 0}
+#lobby-screen #btn-open-battle-drawer>div:last-child>button:nth-child(4){--crest:0 50%}
+#lobby-screen #btn-open-battle-drawer>div:last-child>button:nth-child(5){--crest:50% 50%}
+#lobby-screen #btn-open-battle-drawer>div:last-child>button:nth-child(6){--crest:100% 50%}
+#btn-stair-finance{--crest:50% 100%}
+#btn-stair-gacha{--crest:100% 100%}
+#lobby-screen #btn-open-battle-drawer>div:last-child>button:hover:before{filter:drop-shadow(0 0 4px gold)}
+@media(max-width:360px),(max-height:390px){#lobby-screen #btn-open-battle-drawer>div:last-child>button:before{display:none}}
+
+.gem891{display:inline-block;flex:none;width:90%;aspect-ratio:1;max-width:100px;background:url(ink/relics891.webp) no-repeat;background-size:401% 401%;mix-blend-mode:screen;vertical-align:middle}
+#odd891{background:#071324;color:#f9e7c8;border:1px solid #cbad70;border-radius:18px;padding:0;width:min(95vw,685px);max-height:92dvh;margin:auto;box-shadow:0 20px 66px #000c;overscroll-behavior:contain}
+#odd891::backdrop{background:#010513bc}
+#odd891 header,#odd891 nav,#odd891 .oddrack{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#odd891 header{background:linear-gradient(90deg,#091229ed,#08152440),url(ink/venues89.webp) 100% 50%/202% 305%;padding:8px 15px;position:sticky;top:0;z-index:2}
+#odd891 h2{font:clamp(21px,4vw,31px) Chiling,serif;color:#ffda8b}
+#odd891 button,#openOdd891,#recast891,#visit891{font:16px Chiling,serif;background:linear-gradient(160deg,#263249,#0c1c31);border:1px solid #91744f;border-radius:8px;padding:7px;color:#f9e7c8;min-height:39px}
+#odd891 button.lit,#odd891 section button:not(:disabled),#recast891,#visit891{background:linear-gradient(130deg,#85352d,#481622);border-color:#e9c27f;color:#ffedba}
+#odd891 .oddroll{padding:10px 14px 16px}
+#odd891 :is(nav,.oddrack) button{flex:1 1 0;min-width:0;padding:5px 2px;font-size:clamp(13px,3vw,18px)}
+#odd891 button:disabled{opacity:.55}
+#odd891 button:hover:not(:disabled){box-shadow:inset 0 0 15px #ffcb6a66}
+#odd891 .oddrack{margin-block:9px}
+#odd891 .gem891{display:block;margin:0 auto}
+#odd891 small{display:block;color:#aeeae9}
+#odd891 p,#odd891 .oddlead,#odd891 details{font:14px/1.55 system-ui;margin:6px 0;color:#cfdae6}
+#odd891 .oddlead{margin:0 0 10px;color:#f1d297}
+#odd891 section{padding:10px;border:1px solid #ffce7752;border-radius:11px;background:linear-gradient(110deg,#091326fc,#080e22c9),url(ink/venues89.webp) 100% 100%/202% 303%}
+#odd891 section button{margin:3px;padding:7px;font-size:15px}
+#odd891 output{color:#98fade;font-size:14px}
+#openOdd891{font-size:13px;padding:3px 5px;white-space:nowrap;min-height:32px}
+#visit891,#recast891{width:100%}
+@media(orientation:landscape) and (max-height:540px){
+ #odd891 .oddroll{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
+ #odd891 .oddlead{grid-column:1/3}#odd891 section{grid-column:2;grid-row:2/4}
+ #odd891 :is(.oddrack,nav){grid-column:1}
+ #odd891 header{padding:3px 10px}#odd891 .gem891{max-width:63px}
+}
+@media(max-width:500px){#wss-bag-modal #btn-bag-mode-codex{font-size:0}#wss-bag-modal #btn-bag-mode-codex:after{content:'图鉴';font-size:12px}}
+
+body #battle-screen .wss-card.blessing891,body .wss-card-emblem.blessIcon891{
+ background:linear-gradient(180deg,#080620a8 0%,#1208271c 32%,#2b0a19b3 64%,#24091aed 100%),url(ink/blessing891.webp) center 38%/cover!important;
+ color:#fff1b7!important;text-shadow:0 2px 4px #000,0 0 7px #2d0400;border-color:#ffcf62!important;box-shadow:0 0 14px #ffaf336b,inset 0 0 9px #ffb10c66!important}
+body #battle-screen .wss-card.blessing891 .wss-card-emblem,.wss-card-emblem.blessIcon891{color:transparent!important;text-shadow:none}
+body #battle-screen .blessing891 .wss-card-title{color:#fff6c5!important;text-shadow:0 1px 3px #1b0305,0 0 9px #611921}
+#mail81 .gem891{width:35px}
+body #pavilion67 .vista85>.player891{left:22%!important}
+body #twins83 .lead:has(.seal) .leader891{right:2%!important;z-index:0}
+body #twins83 .lead:has(.leader891)>.seal{visibility:hidden}
+@media(min-width:366px){body #lobby-screen :is(#btn-stair-gacha,#btn-stair-finance)>.cameo891{right:10%!important}}
+
+/* Compact layouts keep the actions inside the safe area and let long copy scroll. */
+@media(pointer:coarse),(max-width:900px){
+ body #wss-battle-drawer .wss-battle-drawer-panel>div:first-child>div:last-child{
+   display:grid!important;grid-template-columns:minmax(40px,.76fr) minmax(62px,1.08fr) minmax(92px,1.62fr) 36px!important;
+   gap:4px!important;min-width:0;align-items:center}
+ body #wss-battle-drawer .wss-battle-drawer-panel>div:first-child button{padding:4px 1px!important;min-width:0;min-height:36px;font-size:clamp(12px,2.5vw,15px)!important}
+ body #wss-battle-drawer .wss-battle-drawer-panel>div:first-child{padding:6px 9px!important;gap:5px}
+ body #wss-battle-drawer .wss-battle-drawer-panel>div:first-child h3{line-height:1.2;font-size:16px}
+ #wss-battle-drawer #selected-hero-summary{line-height:1.35}
+ :is(#shop82,#vault89,#guide89,#labBox89,#draw89,#mail81,#odd891,#album891) :is(button,select){touch-action:manipulation}
+ body #shop82[open] nav{grid-template-columns:repeat(4,minmax(0,1fr));max-width:100%;gap:3px}
+ body #shop82[open] nav button{font-size:14px!important;line-height:1.15;min-width:0;padding:5px 1px!important;min-height:34px}
+ body #shop82 #page82{min-width:0;overscroll-behavior:contain}
+ body #shop82 .head89, body #shop82 .head89>*{min-width:0}
+ body :is(#vault89,#labBox89,#draw89,#shop82,#odd891,#mail81,#guide89)[open]{
+   box-sizing:border-box;max-width:calc(100vw - 12px - env(safe-area-inset-left) - env(safe-area-inset-right))!important;
+   max-height:calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
+ body :is(#vault89,#wss-bag-modal,#view-finance,#view-online,#view-heroes,#view-cards,#view-owned,#labBox89,#guide89,#twins83,#shop82) input:not([type=checkbox]):not([type=range]){font-size:16px!important;min-width:0;max-width:100%;scroll-margin-block:62px}
+ #view-heroes #compendium-grid button,#view-owned #owned-heroes-grid button,#btn-next-page,#btn-prev-page,#view-achievements button{min-height:32px}
+ #view-heroes #compendium-grid button,#view-owned #owned-heroes-grid button{padding-block:4px!important}
+ #wss-bag-modal .bag-header>div:last-child{gap:3px}
+ #wss-bag-modal .bag-header>div:last-child button{font-size:12px!important;padding-inline:5px!important}
+ #wss-bag-modal #btn-bag-mode-codex{font-size:0!important}
+ #wss-bag-modal #btn-bag-mode-codex:after{font-size:13px;content:'图鉴'}
+ #wss-bag-modal #openOdd891{color:#ffe4a0;border-color:#d3a151;background:linear-gradient(120deg,#86302d,#431d1c)}
+}
+@media(orientation:landscape) and (max-height:540px){
+ body #shop82[open] nav{grid-template-columns:repeat(8,minmax(0,1fr));gap:2px}
+ body #shop82[open] nav button{font-size:clamp(11px,2.1vw,15px)!important;letter-spacing:0!important}
+ body #wss-battle-drawer .wss-battle-drawer-panel>div:first-child{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(290px,49%)}
+ body #wss-battle-drawer .wss-battle-drawer-panel>div:first-child svg{display:none}
+ body #odd891 .oddrack button{font-size:12px;line-height:1.5}
+ body #odd891 header button{min-height:33px;padding:4px 10px}
+ body #odd891 .oddroll{padding:7px}
+ body #odd891 .oddlead{margin-bottom:4px;font-size:12px}
+ body #odd891 .gem891{max-width:50px}
+ body #odd891 .oddrack{gap:3px}
+}
+@media(pointer:coarse) and (max-width:370px){
+ body #wss-battle-drawer .wss-battle-drawer-panel>div:first-child{padding:6px!important}
+ body #wss-bag-modal .bag-header>div:last-child button{padding-inline:4px!important}
+ body #shop82[open] nav button{font-size:12px!important;letter-spacing:0}
+ body #shop82 #shopTitle82{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){
+ .cameo891,.gem891{filter:none}
+}
+
+
+/* Short landscape viewports. Reserve the central field for threats and movement. */
+@media (orientation:landscape) and (max-height:500px){
+ body #twins83.tide.live .field .hud{width:min(46vw,300px)!important;left:max(8px,env(safe-area-inset-left));top:max(5px,env(safe-area-inset-top))}
+ body #twins83.tide.live .field .hud .goal,body #twins83.tide.live .field .hud .boss84,
+ body #twins83.tide.live .field .hud .combo{
+   position:fixed;inset:auto;right:max(9px,env(safe-area-inset-right));width:42vw;max-width:330px;
+   top:max(5px,env(safe-area-inset-top));margin:0;pointer-events:none;font-size:clamp(11px,2vw,13px);
+   line-height:1.3;text-align:right;padding:5px 8px}
+ body #twins83.tide.live .field .hud .boss84{top:calc(max(5px,env(safe-area-inset-top)) + 52px);justify-content:flex-end}
+ body #twins83.tide.live .field .hud .combo{top:calc(max(5px,env(safe-area-inset-top)) + 86px);font-size:15px}
+ body #twins83.tide.live .field .hud .row{padding:2px 4px}
+ body #twins83.tide.live .field .hud .arms89{max-width:100%;box-sizing:border-box}
+}
+body #wss-battle-drawer .wss-battle-drawer-panel #btn-start-tutorial{background:#073b3be8!important;color:#c2fada!important}
+body #wss-battle-drawer .wss-battle-drawer-panel>div:first-child{background:linear-gradient(90deg,#060b1ccb,#051724aa),url(ink/field891.webp) 48% 17%/cover!important}
+body #lobby-screen .wss-stair-primary>div:first-child,body #wss-battle-drawer #mode-selector button{text-shadow:0 1px 4px black}
+body #wss-bag-modal .wss-item-slot.selected{box-shadow:inset 0 0 10px #ffdf963d,0 0 0 1px #f9cd8d,0 0 13px #ffb93354}
+body #view-achievements>div:first-child,body #view-heroes>div:first-child,body #view-owned>div:first-child,body #view-reputation>div:first-child,body #view-cards>div:first-child,body #view-rules>div:first-child,body #view-online>div:first-child{
+ background:linear-gradient(110deg,#040c1cf2,#08162ad9 52%,#150f237c),url(ink/venues89.webp) var(--atlas891,100% 100%)/202% 304% no-repeat #080f21!important;
+ border-color:#d4b87e70!important}
+body #view-heroes,body #view-owned{--atlas891:0 0}
+body #view-cards{--atlas891:0 50%}
+body #view-reputation{--atlas891:100% 0}
+body #view-rules{--atlas891:100% 50%}
+body #view-online{--atlas891:0 100%}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.perf-eco) #battle-screen:not(.hidden) .blessing891.playable{animation:gilded891 3.2s ease-in-out infinite}
+ @keyframes gilded891{50%{filter:brightness(1.18) saturate(1.23)}}
+ body:not(.perf-eco) #odd891 .oddrack .lit .gem891{animation:stamp891 .27s ease-out}
+}

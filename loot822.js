@@ -22,6 +22,7 @@ const Loot822=(()=>{
     return '<span class="art822" aria-hidden="true" style="background-image:url(ink/atlas822-'+sheet+'.webp);background-position:'+i%4*100/3+'% '+Math.floor(i/4)*100/3+'%"></span>';
   }
   function art(it){
+    if(it.cat==='wonder')return Relics891.icon(it.relic891);
     if(it.cat==='revive')return '<span class="life89">復</span>';
     if(it.cat==='order')return '<span class="art822 badge86 '+(it.id===Seals86.id(0)?'pick':'swap')+'" role="img" aria-label="'+it.name+'"></span>';
     if(it.cat==='gpu')return it.lite89==null?Club82.gpu:Draw89.art(it.lite89);
@@ -75,7 +76,11 @@ const Loot822=(()=>{
         result.extra=Seals86.id(count===10?orderSlots.indexOf(index):roll(2));
         loot[result.extra]=(loot[result.extra]||0)+1;
       }
-      if(!result.extra&&Math.random()<.18){
+      if(!result.extra&&Math.random()<.08){
+      result.extra=Relics891.base()+[4,5,6,7,12,13,14][roll(7)];
+      loot[result.extra]=(loot[result.extra]||0)+1
+    }
+    if(!result.extra&&Math.random()<.18){
         const v=Math.random();result.extra=Draw89.item(v<.59?0:v<.88?1:2).id;
         loot[result.extra]=(loot[result.extra]||0)+1
       }

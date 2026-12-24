@@ -1,0 +1,85 @@
+/* 千姿入画 · paint only visible panels. No changes to combat coordinates. */
+(()=>{
+ 'use strict';
+ const A=window.Cels89,$=sel=>document.querySelector(sel);
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+ const entries=new Map();
+ const visible=new IntersectionObserver(changes=>{
+  for(const e of changes){const actor=entries.get(e.target);if(actor)actor.visible=e.isIntersecting}
+  schedule()
+ });
+ let running=0,lastDraw=-100;
+ function schedule(){if(!running&&!document.hidden)running=requestAnimationFrame(draw)}
+ function attach(el,slot,id){
+  if(!el||!A.sheets[id])return;
+  let tile=el.querySelector('canvas.'+slot);
+  if(!tile){
+   tile=document.createElement('canvas');tile.className='cameo891 '+slot;
+   tile.width=280;tile.height=200;tile.setAttribute('aria-hidden','true');el.append(tile);
+   entries.set(tile,{visible:false});visible.observe(tile)
+  }
+  const state=entries.get(tile);
+  if(state.id!==id)Object.assign(state,{id,start:0,prev:-1,dormant:false});
+ }
+ function refresh(){
+  for(const node of entries.keys())if(!node.isConnected){visible.unobserve(node);entries.delete(node)}
+  attach($('#btn-stair-finance'),'teller891',34);
+  attach($('#btn-stair-gacha'),'spark891',15);
+  const tide=$('#twins83 .cast .on'),lead=$('#twins83 .lead');
+  if(lead)attach(lead,'leader891',tide?A.idFor(+tide.dataset.do.split(':')[1]):45);
+  const banner=$('#pavilion67 .vista85');
+  if(banner)attach(banner,'player891',banner.querySelector('.club821')?9:11);
+  attach($('#gameover-icon'),'result891',$('#gameover-icon')?.textContent.includes('🏆')?23:31);
+  schedule()
+ }
+ function draw(now){
+  running=0;if(document.hidden||$('#show89[open],#album891[open]'))return;
+  if(now-lastDraw<60){schedule();return}lastDraw=now;
+  let again=false;
+  for(const [node,state] of entries){
+   if(!state.visible||!node.isConnected)continue;
+   const dialog=node.closest('dialog');
+   if(!dialog&&($('dialog[open]')||$('#title-splash-screen:not(.title-hidden)')||$('#battle-screen:not(.hidden)')&&!node.closest('#gameover-icon')))continue;
+   if(dialog&&!dialog.open)continue;
+   const still=reduced.matches||window.__WSS_PERF_ECO;
+   if(still&&state.prev>=0)continue;
+   if(state.dormant)continue;
+   if(!A.get(state.id)){
+    if(!state.fetching){
+     state.fetching=true;const req=state.id;
+     A.load(req).then(s=>{if(req===state.id)state.dormant=!s;state.fetching=false;schedule()})
+    }
+    continue
+   }
+   if(!state.start)state.start=now;
+   const cycle=now-state.start,n=A.sheets[state.id][2].length;
+   const i=still?Math.floor(n*.42):Math.min(n-1,Math.floor(cycle/76));
+   if(i!==state.prev){
+    const ctx=node.getContext('2d');ctx.clearRect(0,0,280,200);
+    A.paint(ctx,state.id,i,140,202,199);state.prev=i
+   }
+   if(!still){
+    again=true;
+    if(cycle>(n+20)*76){
+     if(node.classList.contains('player891')&&state.id!==11){
+      const seq=[9,6,7,8,43,44,41,42].filter(k=>A.sheets[k]);state.id=seq[(seq.indexOf(state.id)+1)%seq.length]
+     }
+     state.start=now;state.prev=-1
+    }
+   }
+  }
+  if(again)running=requestAnimationFrame(draw)
+ }
+ let task;
+ function queue(){clearTimeout(task);task=setTimeout(refresh,50)}
+ const watch=new MutationObserver(queue);
+ for(const id of ['title-splash-screen','twins83','pavilion67','gameover-icon','gameover-modal','show89','battle-screen','lobby-screen']){
+  const el=document.getElementById(id);
+  if(el)watch.observe(el,{childList:true,attributes:true,attributeFilter:['class','open']})
+ }
+ document.addEventListener('close',queue,true);document.addEventListener('visibilitychange',schedule);
+ document.addEventListener('click',e=>{
+  if(e.target.closest('#twins83 [data-do],#open-poker67,#open-trial67,#gate-ink,#gate-tide,#pavilion67 button'))queue()
+ },true);
+ reduced.addEventListener?.('change',schedule);refresh();
+})();

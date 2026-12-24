@@ -14,7 +14,7 @@ const button=(k,t,s='')=>'<button data-d89="'+k+'" class="'+s+'">'+t+'</button>'
 const fmt=n=>n.toLocaleString('zh-CN');
 function render(msg=''){
  const i=index,c=cards[i],s=PROFILE.draw89?.[i]||{};
- root.innerHTML='<header><h2>天机阁 · 分档招募</h2>'+button('x','✕')+'</header><div class="body89"><div class="buttons89">'+[0,1,2,3].map(j=>button('tab:'+j,['5070','5070 Ti','5080','5090'][j],i===j?'primary89':'')).join('')+'</div><div class="banner89">'+art(i)+'<div><h3>'+c.name+'</h3><b>库存 '+fmt(count(i))+' 张</b><p>每抽 '+c.range.join('–')+' 件小道具</p></div></div><p>'+c.desc+(i?' 出将率 '+(c.rate*100).toFixed(2)+'%，'+c.pity+' 抽保底。已集齐时额外赠送三份随礼。':'')+'</p>'+
+ root.innerHTML='<header><h2>天机阁 · 分档招募</h2>'+button('x','✕')+'</header><div class="body89"><div class="buttons89">'+[0,1,2,3].map(j=>button('tab:'+j,['5070','5070 Ti','5080','5090'][j],i===j?'primary89':'')).join('')+'</div><div class="banner89">'+art(i)+'<div><h3>'+c.name+'</h3><b>库存 '+fmt(count(i))+' 张</b><p>每抽 '+c.range.join('–')+' 件小道具 · '+[1.2,2.5,4][i]+'% 含奇物</p></div></div><p>'+c.desc+(i?' 出将率 '+(c.rate*100).toFixed(2)+'%，'+c.pity+' 抽保底。已集齐时额外赠送三份随礼。':'')+'</p>'+
  (i?'<p>独立保底 '+(s.progress||0)+' / '+c.pity+'　累计 '+(s.draws||0)+' 抽</p>':'<p>累计 '+(s.draws||0)+' 抽</p>')+
  '<div class="buttons89">'+[1,10,128].map(n=>button('pull:'+n,n+' 抽','primary89')).join('')+'</div><p>'+Thursday86.tag()+'</p><div class="buttons89">'+[1,10,128].map(n=>button('buy:'+n,n+' 张<br><small>'+fmt(Thursday86.price(n*c.cost,n))+' 元宝</small>')).join('')+'</div><div id="result89" aria-live="polite">'+msg+'</div>'+
  (s.last?'<details '+(msg?'open':'')+'><summary>上次招募 · '+s.last.n+' 抽</summary><p>'+s.last.names.join('、')+'</p><div class="loot89">'+Object.entries(s.last.loot).map(([id,n])=>{const it=WSS_ITEMS.get(id);return '<span style="color:'+it.qColor+'">'+it.name+' × '+n+'</span>'}).join('')+'</div></details>':'')+'</div>'
@@ -44,7 +44,7 @@ function batch(i,n){
     else qty+=3
    }
   }
-  for(let k=0;k<qty;k++){const x=pick(table);loot[x]=(loot[x]||0)+1;bag.items[x]=(bag.items[x]||0)+1}
+  for(let k=0;k<qty;k++){const x=(k===0?Relics891.draw(i):0)||pick(table);loot[x]=(loot[x]||0)+1;bag.items[x]=(bag.items[x]||0)+1}
  }
  s.draws=(s.draws||0)+n;s.last={loot,names,n};draw89[i]=s;
  return {bag,unlockedIds:ids,draw89}

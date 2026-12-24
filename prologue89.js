@@ -303,6 +303,7 @@ function poker(k,p){
  }
 }
 function theatre(idx,type,k,p){
+ if(window.Cels89?.cinema(c,w,h,idx,p*CH))return;
  if(reel[idx])travelling(idx,p*CH);
  else if(type==='poker')poker(k,p);
  else plate(sets[idx],idx+p*2.6,1+.114*p);
@@ -350,13 +351,14 @@ function panel(){
  const best=save[record()]||{};
  ui.innerHTML='<div class="story89">'+btn('leave','返回封面')+btn('film','绘卷长篇')+'</div><div class="routes89"><h2>双城追逐</h2><div>飞越木栅，滑过光锁，完美闪避为合击蓄力。</div><div class="paths89">'+tracks.map((s,i)=>btn('path'+i,s,track===i?'sel89':'')).join('')+'</div><div class="paths89">'+pick(['金克丝','凯特琳'],'领跑',hero)+pick(['漫游','疾风','绝影'],'速度',heat)+pick(feats,'目标',goal)+'</div><div id="best89">'+(best.won?'✦ 已达成 · ':'')+'最高 '+(best.score||0)+' 分　藏印 '+Object.values(save).filter(s=>s.won).length+' / 144</div>'+btn('go',goal===5?'无尽出发':'出发 · 60 秒','sel89')+'</div>'
 }
-const bar=()=>'<div class="story89">'+btn('leave','返回封面')+btn('menu','选关')+btn('pause','暂停')+'</div>';
+const bar=()=>'<div class="story89">'+btn('leave','返回封面')+btn('menu','选关')+btn('pause','暂停')+(kind==='film'&&window.actingGallery89?btn('art','原画'):'')+'</div>';
 let hideControls;
 function reveal(on=true){
  clearTimeout(hideControls);el.classList.toggle('chrome89',on);
  if(on&&!pause)hideControls=setTimeout(()=>{if(!pause)el.classList.remove('chrome89')},3400)
 }
 function showFilm(index=0){
+ window.Cels89?.preload(index);
  [...Array.from({length:11},(_,j)=>'act'+(j+1)+'89'),'players89','chip89','gpu89'].forEach(art);kind='film';el.classList.add('cinema89');prev=-1;pause=false;last=0;t=index*CH;
  ui.innerHTML=bar()+'<div class="seats89"><select aria-label="绘卷选章" id="filmPick89">'+scenes.map(([s],i)=>'<option value="'+i+'">'+(i+1)+'　'+s+'</option>').join('')+'</select></div><div class="storyline89"><b id="speaker89"></b><p id="dialogue89"></p><div>'+btn('back','↶ 后退 5 秒')+btn('next','前进 5 秒 ↷')+'</div></div>';film()
 }
@@ -446,9 +448,19 @@ $('chase89').onclick=()=>open(false);$('epic89').onclick=()=>open(true);
 if(new URL(location.href).searchParams.get('pv')==='12')window.addEventListener('load',()=>{if(!$('title-splash-screen')?.classList.contains('title-hidden'))open(true)},{once:true});
 el.onclose=()=>{clearTimeout(hideControls);el.classList.remove('chrome89','cinema89');cancelAnimationFrame(frame);press=null;kind='';window.syncChase89?.()};
 function jump(step){reveal();if(t+step>=CH*scenes.length&&!pause)toggle();seek(t+step)}
-function seek(n){last=0;t=clamp(n,0,CH*scenes.length-.01);if(kind==='film')film()}
+function seek(n){last=0;t=clamp(n,0,CH*scenes.length-.01);if(kind==='film'){
+ film();window.Cels89?.preload(Math.floor(t/CH),t%CH).then(()=>{if(pause&&kind==='film'&&el.open)film()})
+}}
 ui.onclick=e=>{
  if(kind==='film')reveal();const cmd=e.target.closest('[data-scene]')?.dataset.scene;if(!cmd)return;
+ if(cmd==='art'&&kind==='film'){
+  const resume=!pause;if(resume)toggle();
+  window.actingGallery89.open(Math.floor(t/CH),t%CH,point=>{
+   if(kind!=='film'||!el.open)return;
+   if(point!=null)seek(point);
+   if(pause&&(resume||point!=null))toggle();reveal()
+  });return
+ }
  if(cmd==='pause')return toggle();
  if(['up','down','power'].includes(cmd))return act(cmd);
  if(cmd==='next'||cmd==='back')return jump(cmd==='next'?5:-5);
@@ -468,7 +480,7 @@ cv.onpointerdown=e=>{press=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerI
 cv.onpointerup=e=>{if(!press)return;if(kind==='film'){press=null;reveal(pause||!el.classList.contains('chrome89'));return}const dy=e.clientY-press[1];press=null;act(Math.abs(dy)>16?(dy>0?'down':'up'):(e.clientX<w*.5?'up':'down'))};
 cv.onpointercancel=()=>press=null;
 window.addEventListener('keydown',e=>{
- if(!el.open)return;e.stopImmediatePropagation();if(kind==='film'&&e.key==='Tab')reveal();
+ if(!el.open||document.getElementById('album891')?.open)return;e.stopImmediatePropagation();if(kind==='film'&&e.key==='Tab')reveal();
  if(e.target.matches('select,input')||e.key==='Escape'||e.key==='Tab'||e.key==='Enter')return;
  if(kind==='film'&&['ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();if(!e.repeat)jump(e.code==='ArrowLeft'?-5:5);return}
  const cmd=({ArrowUp:'up',KeyW:'up',KeyS:'down',ArrowDown:'down',Space:'power',KeyP:'pause'})[e.code];

@@ -18,7 +18,10 @@ const chapters=[
  ['群英扑克馆','先选玩法和牌桌，再看倍率与结算条件。斗地主失利会扣元宝。','提高倍率会影响什么？','输赢金额','发牌顺序','会籍增加奖励，不改变牌序。'],
  ['鹤影潮生','手机拖动走位，电脑 WASD 移动，Q 战技，E 绝技，空格闪身。敌弹赤金黑边，己方蓝紫光带。','迎面出现赤金弹幕时怎么做？','侧移或借墙','原地接住','闪身至少冷却 18 秒。每局最多使用 3 张复活卡。'],
  ['神兵进阶','开局 5 个栏位，10、20、30 级各加一栏，主武器不可替换。','装备满了，仍想保留当前组合？','放弃替换','卸下主武器','按 F 保留装备，仍获本次升级基础成长。'],
- ['山海远征','常驻敌军不断补充，密集波次额外涌来。每五波注意旗卫，沿箭头夺旗。委托每 20 波存档。','易、中、难委托分别有多少波？','80 / 140 / 288','8 / 14 / 28','清理首领、完成双目标和夺旗。续战沿用复活次数。']
+ ['山海远征','常驻敌军不断补充，密集波次额外涌来。每五波注意旗卫，沿箭头夺旗。委托每 20 波存档。','易、中、难委托分别有多少波？','80 / 140 / 288','8 / 14 / 28','清理首领、完成双目标和夺旗。续战沿用复活次数。'],
+ ['祥学赐福','牌堆固定一张。使用后原将手牌、装备与判定区封存。孙宏祥满血出阵，摸到手牌上限。','变身后能否使用原来的牌？','不能','可以','使用当轮计入三轮，期满或化身体力耗尽立即恢复原角色。'],
+ ['万象奇物','从行囊进入奇物阁。旧物可熔铸、战备可携带，接力委托可跨模式完成。','如何打造金翎扇？','集齐四象印','重复领取旧邮件','每天各馆前三胜可获对应印记。两枚相同印记可换一枚相邻印记。'],
+ ['书信归档','普通信件和附件在寄出满 30 天后自动删除。','哪些来信可永久保留？','版本补偿与上线大礼','所有含附件的来信','普通礼包也会到期，记得及时领取。']
 ];
 const head=t=>'<header><h2>'+t+'</h2>'+btn('close','✕')+'</header>';
 let chapter=-1,host,battle=null,demo,live=false;
@@ -26,7 +29,7 @@ const mark=()=>PROFILE.guide89||[];
 function school(n=-1,msg=''){
  host=PROFILE;chapter=n;
  const row=chapters[n];
- if(!row)guide.innerHTML=head('万史学堂')+'<div class="body89"><div class="school89">研习进度　'+mark().length+' / 14</div><p>任意选章练习。演练不会扣除道具或信用额度。</p><div class="chapters89">'+chapters.map(([t],i)=>btn('lesson:'+i,(mark().includes(i)?'✓ ':String(i+1).padStart(2,'0')+'　')+t)).join('')+'</div></div>';
+ if(!row)guide.innerHTML=head('万史学堂')+'<div class="body89"><div class="school89">研习进度　'+mark().length+' / '+chapters.length+'</div><p>任意选章练习。演练不会扣除道具或信用额度。</p><div class="chapters89">'+chapters.map(([t],i)=>btn('lesson:'+i,(mark().includes(i)?'✓ ':String(i+1).padStart(2,'0')+'　')+t)).join('')+'</div></div>';
  else{
  const ok=msg==='ok',answers=[btn('correct',row[3]),btn('wrong',row[4])];if(n%3!==0)answers.reverse();
  guide.innerHTML=head((n+1)+' · '+row[0])+'<div class="body89"><div class="school89">'+row[0]+'</div><p>'+row[1]+'</p><h3>'+row[2]+'</h3>'+
@@ -62,6 +65,7 @@ function paintLab(){
  pick('charge89',[...C.config.gems.map(x=>x[0]+' · '+x[1]+' 钻'),...C.config.gold.map(x=>x[0]+' · '+x[1]+' 元宝')])+
  btn('pack','模拟档位发放')+btn('first','重置月首充')+'<p>卡面编号 1 – 1000</p>'+input('skin89',1,1000)+btn('unlock','解锁并切换')+btn('all','全部卡面')+btn('clear','还原卡面')+'</details>'+
  '<details><summary>会籍、退款、补偿</summary>'+pick('pass89',Club82.plans.map(p=>p.name))+'剩余天数'+input('days89',450,36000)+btn('join','设置会籍')+btn('full','全部开通')+btn('refund','预览超期退款')+btn('reward','演练补偿领取')+'</details>'+
+ '<details><summary>万象奇物</summary>'+pick('oddKind891',Relics891.names)+input('oddQty891',1,50)+btn('oddGive','添加奇物')+'</details>'+
  '<details><summary>定向招募</summary><p>仅作用于 5090。武将编号优先，填 0 关闭定向。正式修改持续到取消。</p>'+pick('force89',['按原概率','凡品','精良','史诗','传说','神话','至臻'])+input('hero89',0)+btn('force','确定规则')+btn('off','取消指定')+'</details>'+
  '<details><summary>鹤影潮生 · 临时试炼</summary><p>仅下一局生效，无战绩、奖励和存档。指定起始波仅限闯关与无尽。</p>武器编号 1–500，0 关闭'+input('weapon89',0,500)+'栏位上限'+input('cap89',8,8)+'攻击倍率'+input('attack89',1,20)+'起始波'+input('wave89',1,288)+['无敌','冷却归零','无限刷新','召唤首领'].map((s,i)=>'<label><input type="checkbox" id="check89'+i+'">'+s+'</label>').join('')+btn('battle','设置下一局')+btn('stop','取消试炼')+'</details>'+
  '<details><summary>万史学堂</summary>'+pick('lesson89',chapters.map(s=>s[0]))+btn('jump','跳转教学')+btn('reset','重置研习进度')+'</details><div class="labRead89" aria-live="polite"></div></div>'
@@ -75,7 +79,7 @@ lab.onclick=e=>{
  function say(s){out.textContent=s;out.scrollIntoView({block:'nearest'})}
  if(host!==PROFILE||k==='close')return lab.close();
  if(k==='temp'||k==='live'){live=k==='live';paintLab();return}
- if(k==='jump'){school(num('lesson89',13));return}
+ if(k==='jump'){school(num('lesson89',chapters.length-1));return}
  if(k==='stop'){battle=null;return say('已取消试炼')}
  if(k==='battle'){
   const [god,fast,roll,boss]=[0,1,2,3].map(j=>$('check89'+j).checked);
@@ -105,6 +109,11 @@ lab.onclick=e=>{
   case 'force':{const forceHero=num('hero89'),quality=['','fine','rare','epic','legendary','mythic','prestige'][num('force89',6)];
    if(forceHero&&!ALL_HEROES.some(h=>h.id===forceHero&&!PROFILE.unlockedIds.includes(h.id)))return say('请选择未解锁的武将编号');
    patch.lab89={forceHero,quality};msg='定向 '+(forceHero||quality||'已停止');break}
+  case 'oddGive':{
+    const key=Relics891.base()+num('oddKind891',15),qty=num('oddQty891',50,1);
+    const bag=patch.bag={...p.bag,items:{...p.bag?.items}};
+    bag.items[key]=(bag.items[key]||0)+qty;msg=WSS_ITEMS.get(key).name+' × '+bag.items[key];break
+  }
   case 'reset':patch.guide89=[];break;
   default:return
  }
