@@ -7509,8 +7509,9 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
 <script src="skins89.js?v=89a"></script>
 <script src="vault89.js?v=89a"></script>
 <script src="keys90.js"></script>
-<script src="draw89.js?v=90gpu"></script>
-<script src="ritual90.js"></script>
+<script src="draw89.js?v=90art"></script>
+<script src="ritual90.js?v=90art"></script>
+<script src="pvGifts90.js"></script>
 <script src="loot822.js?v=90gpu"></script>
 <script src="scroll821.js?v=90gpu"></script>
 <script src="quick-card.js"></script>
@@ -15662,10 +15663,11 @@ const W81=window.W81=(()=>{
     const welcome={id:'orders86',title:'虎符鹤令 · 战前礼包',from:'点将台',items:Seals86.pack(3,6),text:'主公，随信送上点将卡 3 张、换将卡 6 张。点将出征时可指定心仪武将，也能保留身份重抽候选。两种军令长期有效，可在行囊中查看。'};
     const news={id:'update90',date:'2026-12-24',title:'V90 樱落千城 · 更新公告',season:'spring',text:'主公，V89.1「千姿入画 · 万象奇物」已并入 V90。「奇物初见礼」沿用原信，请在到期前领取。\n\n封面樱花更密，轻点花瓣即可开关。收起「追鹤令」后，所有入口回到顶部，两部影片可单独点播。\n\n行囊新设奇物阁。带上玄甲镜，少摸一张换两点护盾，或接一封山海图，连闯四馆。旧物也可熔铸，消耗前先看配方。\n\n牌堆新添唯一的祥学赐福。原将与手牌暂存，孙宏祥满血出阵三轮，变身耗尽或遭击败即复原。\n\n进入《第十二响》，切换至「百式长篇」后暂停，可逐格查看人物动作。普通邮件寄出满 30 天自动删除，未领附件同时失效。上线大礼与版本补偿永久保留。'};
     const gift={id:'comp891',title:'千姿入画 · 奇物初见礼',date:'2026-12-24',season:'winter',items:Relics891.pack(0,1,2,3,7,12,13,14),text:'一份四馆接力山海图、四件战备、星罗仪、玲珑匣和紫微骰，请到行囊的奇物阁查看。可随时更换携带的战备，进入对应新局才会消耗。'};
-    return [news,gift,...Credit89.letters(),comp88e,update88e,comp88c,update88d,update88c,comp88b,update88b,comp88,update88,comp87,update87,comp86,update86,welcome,...[...Gifts813.due(),...stamps].sort((a,b)=>b.date.localeCompare(a.date))].concat(retro?[retro]:[],update822,update821,letters,update813).filter(m=>{const end=expiry891(m);return !end||k<end}).map(m=>{
+    const drawGift90={id:'comp90draw',title:'天机四景 · 更新补偿',date:'2026-12-24',season:'winter',comp:true,items:{...Draw89.pack(128,128,128),[Club82.id]:128},text:'主公，\n\n随信奉上 RTX 5070、RTX 5070 Ti、RTX 5080、RTX 5090 各 128 张，共 512 张。领取后可在行囊查看，也可前往天机阁选择型号。\n\n愿你开卷遇良将。\n赤坂 朔 敬上'};
+    return [drawGift90,news,gift,...Credit89.letters(),comp88e,update88e,comp88c,update88d,update88c,comp88b,update88b,comp88,update88,comp87,update87,comp86,update86,welcome,...[...Gifts813.due(),...stamps].sort((a,b)=>b.date.localeCompare(a.date))].concat(retro?[retro]:[],update822,update821,letters,update813).filter(m=>{const end=expiry891(m);return !end||k<end}).map(m=>{
       m={...m,from:"赤坂 朔（あかさか さく）"};
-      if(!['comp891','comp89','refund89'].includes(m.id)&&hasGift(m)&&!receipt(m).claimed)m.bonus89=Draw89.pack(3,2,1);
-      if(["comp891","comp89","refund89","orders86","comp88e","comp88c","comp88b","comp88","comp87","comp86"].includes(m.id)||!hasGift(m)||receipt(m).claimed&&!receipt(m).bonus86)return m;
+      if(!['comp90draw','comp891','comp89','refund89'].includes(m.id)&&hasGift(m)&&!receipt(m).claimed)m.bonus89=Draw89.pack(3,2,1);
+      if(["comp90draw","comp891","comp89","refund89","orders86","comp88e","comp88c","comp88b","comp88","comp87","comp86"].includes(m.id)||!hasGift(m)||receipt(m).claimed&&!receipt(m).bonus86)return m;
       return {...m,bonus86:Seals86.pack(1,2)}
     });
   }
@@ -15755,8 +15757,9 @@ const W81=window.W81=(()=>{
     if(qty)$('stage-bag-dot')?.classList.remove('hidden');
     if(loot[Club82.id]||Draw89.cards.some((_,i)=>loot[Draw89.item(i).id]))renderGachaView();
     mail(selected);
-    const others=qty-(loot[Club82.id]||0)-(loot[Seals86.id(0)]||0)-(loot[Seals86.id(1)]||0);
-    const summary=[patch.credit89&&'信用额度已领取',gold&&gold.toLocaleString()+' 元宝',rep&&rep+' 声望',gems&&gems+' 钻石',loot[Seals86.id(0)]&&'点将卡 ×'+loot[Seals86.id(0)],loot[Seals86.id(1)]&&'换将卡 ×'+loot[Seals86.id(1)],loot[Club82.id]&&loot[Club82.id]+' RTX 5090',others&&'其他道具 ×'+others];
+    const gpuQty=[...Draw89.cards.map((_,i)=>Draw89.item(i).id),Club82.id].map(k=>loot[k]||0);
+    const others=qty-gpuQty.reduce((sum,x)=>sum+x,0)-(loot[Seals86.id(0)]||0)-(loot[Seals86.id(1)]||0);
+    const summary=[patch.credit89&&'信用额度已领取',gold&&gold.toLocaleString()+' 元宝',rep&&rep+' 声望',gems&&gems+' 钻石',loot[Seals86.id(0)]&&'点将卡 ×'+loot[Seals86.id(0)],loot[Seals86.id(1)]&&'换将卡 ×'+loot[Seals86.id(1)],gpuQty[0]&&gpuQty.every(x=>x===gpuQty[0])?'四款 RTX 各 '+gpuQty[0]+' 张':gpuQty.map((x,i)=>x?Draw89.model(i).name+' ×'+x:'').filter(Boolean).join(' · '),others&&'其他道具 ×'+others];
     $('notice822').textContent='已领取 '+count+' 封 · '+summary.filter(Boolean).join(' · ');
     $('status81').textContent+=' · 奖励已到账';
     WssMotion.enter($('gift81'));
@@ -30887,6 +30890,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     else film.play().catch(updateButton);
     updateButton();
   }
+  const endIntro90=PvGifts90.bind(film);
   film.muted=true;film.autoplay=false;
   film.addEventListener('play',updateButton);film.addEventListener('pause',updateButton);
   film.addEventListener('timeupdate',caption);film.addEventListener('seeked',caption);
@@ -30897,7 +30901,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   function selectMode(useMovie,remember){
     clearTimeout(releaseMovie);
     if(!useMovie){
-      film.pause();
+      film.pause();endIntro90();
       if(film.hasAttribute('src')){film.removeAttribute('src');film.load()}
     }
     splash.classList.toggle('classic-open',!useMovie);
@@ -33963,10 +33967,10 @@ const HandTools = (() => {
 <script src="blocking892.js?v=894"></script>
 <script src="celcore89.js?v=893"></script>
 <script src="gallery89.js?v=893"></script>
-<script src="prologue89.js?v=90gpu"></script>
+<script src="prologue89.js?v=90art"></script>
 <link rel="stylesheet" href="prologue89.css?v=893b">
 <link rel="stylesheet" href="credit89.css?v=89a">
-<link rel="stylesheet" href="mobile89.css?v=90gpu">
+<link rel="stylesheet" href="mobile89.css?v=90art">
 <dialog id="crane85"><form method="dialog"><button>返回</button></form><h2>鹤引三境 · 试炼</h2><p>选择贯穿本次旅程的挑战。每境胜利 +18 元宝，失败不扣款。</p><select aria-label="试炼条件" id="seal85"></select><button id="craneGo85">启程　›</button></dialog>
 <link rel="stylesheet" href="honor85.css">
 <script src="honor85.js?v=88c"></script>

@@ -69,6 +69,7 @@ function syncView(){
  }
  $('lite89').disabled=$('rates813').disabled=gachaBusy;
  if(rack.dataset.slot!==String(i)){
+  if(currentTab==='gacha')Ritual90.warm(i);
   rack.dataset.slot=i;
   $('balance82').innerHTML=art(i)+'<span>'+c.name+' × <b id="tickets813"></b> ＋</span>';
   $('balance82').setAttribute('aria-label',c.name+' 库存与购买');

@@ -275,7 +275,19 @@
 #ritual90 footer{bottom:0;flex-direction:column;justify-content:flex-end;padding:60px 0 max(5dvh,env(safe-area-inset-bottom));background:linear-gradient(transparent,#00081bd9 72%);pointer-events:none;text-shadow:0 2px 8px #050615}
 #ritual90 footer strong{font:700 clamp(28px,7.6vmin,72px)/1.25 Chiling,KaiTi,serif;letter-spacing:.22em;padding-left:.22em;color:var(--tone);animation:seal89 .5s ease-out}
 #ritual90 footer span{color:#fff6de;font:clamp(12px,2vmin,18px) system-ui;letter-spacing:.13em}
-@media(max-height:480px){#ritual90 footer{padding-bottom:max(10px,env(safe-area-inset-bottom));gap:2px}#ritual90 header{padding-top:6px}}
+#ritual90 .turn90{position:absolute;inset:0;margin:auto;width:min(66vw,72vh,580px);aspect-ratio:2;height:auto;max-height:50%;pointer-events:none;will-change:transform,opacity}
+#ritual90 .turn90 .gpu89{display:block;width:100%;height:100%;max-width:none;overflow:hidden;border:2px solid var(--tone);border-radius:8%/16%;box-shadow:0 0 46px -8px var(--tone),0 24px 65px #020419ef}
+#ritual90 .turn90 .gpu89:after{position:absolute;content:"";inset:-20% -30%;background:linear-gradient(116deg,transparent 37%,#fff2 43%,#fff9 48%,#fff4 49%,transparent 55%);mix-blend-mode:screen;animation:foilGlint90 1.19s ease-in-out infinite}
+@keyframes foilGlint90{from{transform:translateX(-65%)}to{transform:translateX(65%)}}
+#ritual90 header strong{color:#fff9e8;font:600 clamp(12px,2.3vmin,20px) system-ui;letter-spacing:.12em;text-shadow:0 2px 4px #000}
+#ritual90 footer{pointer-events:none;background:linear-gradient(transparent,#050715a8 38%,#030617ea);padding:12dvh 0 max(6dvh,env(safe-area-inset-bottom));gap:.7dvh;text-shadow:0 3px 14px #030719,0 1px 3px #000;will-change:transform,opacity}
+#ritual90 footer small{color:var(--tone);font:600 clamp(12px,2.4vmin,20px) KaiTi,serif;letter-spacing:.16em;display:flex;align-items:center;gap:14px}
+#ritual90 footer small:before,#ritual90 footer small:after{content:"";width:clamp(40px,14vw,120px);height:1px;background:linear-gradient(90deg,transparent,var(--tone))}
+#ritual90 footer small:after{transform:scaleX(-1)}
+#ritual90 footer strong{font:700 clamp(36px,10vmin,86px)/1.28 Chiling,KaiTi,serif;letter-spacing:.16em;padding-left:.16em;color:#fff8db}
+#ritual90[data-style="1"] footer strong{font-family:system-ui,sans-serif;font-style:italic;letter-spacing:.07em;color:#ecfeff;text-shadow:-2px 2px #08777e,2px -1px #ec3b99,0 1px 18px #131033}
+#ritual90 footer span{color:#fff6de;text-shadow:0 2px 6px black}
+@media(max-height:480px){#ritual90 footer{padding-bottom:max(10px,env(safe-area-inset-bottom));gap:2px}#ritual90 header{padding-top:max(6px,env(safe-area-inset-top))}#ritual90 footer strong{font-size:clamp(29px,9vh,44px)}}
 #draw89 .body89>[data-d89=preview]{width:100%;min-height:42px;color:#ffda93}
 
 #keys90[open]{position:fixed;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:10px;box-sizing:border-box;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);margin:auto;padding:17px;
@@ -293,3 +305,8 @@
 #keyNote90{margin:0;font-size:13px;color:#addfda}
 @media(max-width:490px){#keyRows90{grid-template-columns:1fr}}
 @media(max-height:460px){#keys90[open]{gap:5px;padding:7px 11px;height:100dvh}#keys90 button,#keys90 select{min-height:31px;padding-block:4px}#keys90 h2{font-size:19px}}
+#filmReward90{position:fixed;z-index:2147483646;top:max(calc(env(safe-area-inset-top) + 66px),14dvh);left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;box-sizing:border-box;padding:10px 25px 12px;background:linear-gradient(110deg,#10132bde,#142240fb,#10132be0);color:#f7e7bb;border:1px solid #ebc9809c;box-shadow:0 8px 40px #05081970;border-radius:4px 14px;text-align:center;pointer-events:none;font:14px/1.5 system-ui;animation:giftEnter90 .32s ease-out}
+#filmReward90 strong{display:block;font:clamp(21px,4vmin,32px)/1.35 Chiling,KaiTi,serif;color:#a2efff;text-shadow:0 0 14px #4cbeff8c}
+#filmReward90 button{display:block;margin:5px auto 0;pointer-events:auto;cursor:pointer;color:#ffdc93;background:#101730;padding:6px 16px;border:1px solid #dfb362;border-radius:6px;min-height:34px}
+@keyframes giftEnter90{from{opacity:.15;transform:translate(-50%,-12px)}}
+@media(max-height:450px){#filmReward90{top:max(48px,calc(env(safe-area-inset-top) + 46px));padding:5px 14px 6px;font-size:12px}}

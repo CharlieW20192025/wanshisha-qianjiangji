@@ -159,6 +159,7 @@ function showFilm(index=0,long=false){
  kind='film';extended=long;loaded=-1;resize();el.classList.remove('stopped89');el.classList.add('cinema89');prev=-1;pause=false;
  const titles=extended?M.names:scenes.map(row=>row[0]);
  ui.innerHTML=bar()+'<div class="seats89"><select aria-label="绘卷选章" id="filmPick89">'+titles.map((s,i)=>'<option value="'+i+'">'+(i+1)+'　'+s+'</option>').join('')+'</select></div><div class="storyline89"><b id="speaker89"></b><p id="dialogue89"></p><div>'+btn('back','↶ 5 秒')+btn('prevFrame','上一格','frame93')+btn('nextFrame','下一格','frame93')+btn('next','5 秒 ↷')+'</div></div><div class="buffer93" role="status"></div>';
+ PvGifts90.begin('epic',extended?'long':'story',duration(),seek);
  reveal();seek(extended?M.chapter(index)/60:index*CH)
 }
 function begin(){
@@ -232,7 +233,9 @@ function tick(now){
  frame=requestAnimationFrame(tick);
  if(document.hidden||pause||buffering||kind==='result')return;
  if(last&&now-last<(window.__WSS_PERF_ECO||kind==='select'?32:14))return;
+ const before=t;
  t+=last?Math.min(kind==='film'?.35:.09,(now-last)/1000):0;last=now;
+ if(kind==='film')PvGifts90.advance(before,t);
  if(kind==='select'){street(track,t,h*.86);for(let i=0;i<2;i++)actor(i,w*(.30+i*.4),h*.86,Math.min(142*u,w*.28,h*.19),'run',t*1.58%1)}
  if(kind==='run')race();
  if(kind==='film'){if(t>=duration())el.close();else if(chapterAt()!==loaded)seek(t);else film()}
@@ -246,7 +249,7 @@ function open(movie){
 $('chase89').onclick=()=>open(false);$('epic89').onclick=()=>open(true);
 const deepLink=new URL(location.href).searchParams.get('pv');
 if(['12','100'].includes(deepLink))window.addEventListener('load',()=>{if(!$('title-splash-screen')?.classList.contains('title-hidden'))open(deepLink==='100'?'long':true)},{once:true});
-el.onclose=()=>{epoch++;buffering=false;loaded=-1;R.clear();clearTimeout(hideControls);el.classList.remove('chrome89','cinema89','stopped89');cancelAnimationFrame(frame);press=null;kind='';window.syncChase89?.()};
+el.onclose=()=>{if(kind==='film')PvGifts90.finish();epoch++;buffering=false;loaded=-1;R.clear();clearTimeout(hideControls);el.classList.remove('chrome89','cinema89','stopped89');cancelAnimationFrame(frame);press=null;kind='';window.syncChase89?.()};
 function jump(step){reveal();if(t+step>=duration()&&!pause)toggle();seek(t+step)}
 function stepFrame(n){if(!pause)toggle();reveal();seek((currentFrame()+n)/60)}
 function seek(n){
