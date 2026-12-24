@@ -45,7 +45,9 @@ function actor(i,x,y,size,pose='run',phase=0,dir=1){
  const [sx,sy,sw,sh,base]=frames[no],f=p.naturalWidth/(name==='cait-leap'?1660:1659),fy=p.naturalHeight/948;
  const a=size/base;c.save();style(x,y);c.scale(dir,1);c.drawImage(p,sx*f,sy*fy,sw*f,sh*fy,-sw*a*.54,-sh*a,sw*a,sh*a);c.restore()
 }
-function resize(){w=el.clientWidth;h=el.clientHeight;u=Math.min(w/660,h/430,1.8);dpr=Math.min(devicePixelRatio,1.75,1840/Math.max(w,h));cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);c.setTransform(dpr,0,0,dpr,0,0)}
+function resize(){w=el.clientWidth;h=el.clientHeight;u=Math.min(w/660,h/430,1.8);const movie=kind==='film',mobile=matchMedia('(pointer:coarse)').matches;
+ const limit=movie?(mobile||window.__WSS_PERF_ECO?2160:3840):1840;
+ dpr=Math.min(devicePixelRatio,movie?3:1.75,limit/Math.max(w,h),Math.sqrt(8294400/Math.max(1,w*h)));cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);c.setTransform(dpr,0,0,dpr,0,0)}
 const scenes=[
  ['停钟之夜','金克丝','race',0,[[.5,'数到十一就停？谁把最后一响偷走了？'],[3.6,'要不……我给它补一声大的？'],[7.34,'咦？有个会飞的小东西。'],[9.66,'抓到你了。']]],
  ['桥上追影','凯特琳','race',1,[[.35,'屋脊上有新划痕。它来过两次。'],[2.82,'金克丝，别踩那片瓦！'],[5.21,'它在往桥下引我们。'],[8.5,'让开！当心脚下！']]],
@@ -303,7 +305,38 @@ function poker(k,p){
  }
 }
 function theatre(idx,type,k,p){
- if(window.Cels89?.cinema(c,w,h,idx,p*CH))return;
+ const stage=window.FilmStage892,s=p*CH;
+ window.Cels89?.anticipate(idx,s);
+ if(stage?.insert(c,w,h,idx,s))return;
+ const hd=stage?.behind(c,w,h,idx,s);
+ const scene=hd&&window.Blocking892?.draw(c,w,h,idx,s,{crane,flare,shot:streak});
+ if(scene){
+  if(scene!=='close')stage.front(c,w,h,idx,s);return
+ }
+ const live=window.Cels89?.cinema(c,w,h,idx,s,hd);
+ const wide=idx===0&&s<3.4||idx===1&&s>9.6||idx===2&&s>10.3||
+   idx===4&&s>=4.42&&s<6.48||idx===5&&s>=4.33&&s<7.64||
+   idx===6&&s>=9||idx===9&&s>3.7||idx===11&&s<.92||
+   idx===13&&s>=9.7||idx===15&&s>9.8||idx===19&&s>9.7||
+   idx===20&&s>10.21||idx===22&&s>=8.48||idx===23&&s>=9.96;
+ if(hd&&(live||wide||idx===13&&s>7.35||idx===14&&s>9.28)){
+  stage.front(c,w,h,idx,s);
+  if(idx===0&&s<3.4||idx===23&&s>10){
+   c.save();c.globalAlpha=idx===0?clamp(Math.sin(s/3.4*Math.PI)*1.7):ease(s-10);
+   box(0,0,w,h,'#09102568');c.shadowColor='#060821';c.shadowBlur=18*u;
+   text(idx?'万史杀 · 千将纪':'第十二响',w*.5,h*.46,Math.min(w*.138,h*.17));
+   if(!idx)text('万 史 杀   ·   千 将 纪',w*.5,h*.62,Math.min(w*.047,h*.048));
+   c.restore()
+  }
+  if(idx===0&&s>5.5||idx===1&&s<6.3||idx===6&&s>=9||idx===11||idx===15||idx===23){
+   const k=(s/4+.26)%1;
+   crane(w*(1.18*k-.08),h*(.31+.124*Math.sin(t*2.1)),Math.min(w,h)*(.032+.033*Math.sin(k*Math.PI)),t)
+  }
+  if(idx===22&&s<3.67)chip(w*(.23+.56*s/3.67),h*(.54-.32*Math.sin(s*.865)),h*.043,s);
+  if(idx===19&&s>9.7&&s<10.2)flare(w*.5,h*.54,w*.75,1-(s-9.7)*2);
+  return
+ }
+ if(live)return;
  if(reel[idx])travelling(idx,p*CH);
  else if(type==='poker')poker(k,p);
  else plate(sets[idx],idx+p*2.6,1+.114*p);
@@ -347,7 +380,7 @@ function frames89(){
 const record=()=>[track,hero,heat,goal].join('-');
 function pick(labels,id,n){return '<select aria-label="'+id+'" data-pick="'+id+'">'+labels.map((s,i)=>'<option value="'+i+'" '+(i===n?'selected':'')+'>'+s+'</option>').join('')+'</select>'}
 function panel(){
- clearTimeout(hideControls);el.classList.remove('cinema89','chrome89','stopped89');kind='select';pause=false;t=0;last=0;
+ clearTimeout(hideControls);el.classList.remove('cinema89','chrome89','stopped89');kind='select';resize();pause=false;t=0;last=0;
  const best=save[record()]||{};
  ui.innerHTML='<div class="story89">'+btn('leave','返回封面')+btn('film','绘卷长篇')+'</div><div class="routes89"><h2>双城追逐</h2><div>飞越木栅，滑过光锁，完美闪避为合击蓄力。</div><div class="paths89">'+tracks.map((s,i)=>btn('path'+i,s,track===i?'sel89':'')).join('')+'</div><div class="paths89">'+pick(['金克丝','凯特琳'],'领跑',hero)+pick(['漫游','疾风','绝影'],'速度',heat)+pick(feats,'目标',goal)+'</div><div id="best89">'+(best.won?'✦ 已达成 · ':'')+'最高 '+(best.score||0)+' 分　藏印 '+Object.values(save).filter(s=>s.won).length+' / 144</div>'+btn('go',goal===5?'无尽出发':'出发 · 60 秒','sel89')+'</div>'
 }
@@ -358,9 +391,9 @@ function reveal(on=true){
  if(on&&!pause)hideControls=setTimeout(()=>{if(!pause)el.classList.remove('chrome89')},3400)
 }
 function showFilm(index=0){
- window.Cels89?.preload(index);
- [...Array.from({length:11},(_,j)=>'act'+(j+1)+'89'),'players89','chip89','gpu89'].forEach(art);kind='film';el.classList.add('cinema89');prev=-1;pause=false;last=0;t=index*CH;
- ui.innerHTML=bar()+'<div class="seats89"><select aria-label="绘卷选章" id="filmPick89">'+scenes.map(([s],i)=>'<option value="'+i+'">'+(i+1)+'　'+s+'</option>').join('')+'</select></div><div class="storyline89"><b id="speaker89"></b><p id="dialogue89"></p><div>'+btn('back','↶ 后退 5 秒')+btn('next','前进 5 秒 ↷')+'</div></div>';film()
+ window.Cels89?.preload(index).then(()=>{if(kind==='film'&&pause&&el.open)film()});
+ [...Array.from({length:11},(_,j)=>'act'+(j+1)+'89'),'players89','chip89','gpu89'].forEach(art);kind='film';resize();el.classList.add('cinema89');prev=-1;pause=false;last=0;t=index*CH;
+ ui.innerHTML=bar()+'<div class="seats89"><select aria-label="绘卷选章" id="filmPick89">'+scenes.map(([s],i)=>'<option value="'+i+'">'+(i+1)+'　'+s+'</option>').join('')+'<option value="intro">序章　旧版预告</option></select></div><div class="storyline89"><b id="speaker89"></b><p id="dialogue89"></p><div>'+btn('back','↶ 后退 5 秒')+btn('next','前进 5 秒 ↷')+'</div></div>';film()
 }
 function begin(){
  kind='run';pause=false;t=0;last=0;
@@ -446,7 +479,7 @@ function open(movie){
 }
 $('chase89').onclick=()=>open(false);$('epic89').onclick=()=>open(true);
 if(new URL(location.href).searchParams.get('pv')==='12')window.addEventListener('load',()=>{if(!$('title-splash-screen')?.classList.contains('title-hidden'))open(true)},{once:true});
-el.onclose=()=>{clearTimeout(hideControls);el.classList.remove('chrome89','cinema89');cancelAnimationFrame(frame);press=null;kind='';window.syncChase89?.()};
+el.onclose=()=>{window.Blocking892?.clear();window.FilmStage892?.clear();clearTimeout(hideControls);el.classList.remove('chrome89','cinema89');cancelAnimationFrame(frame);press=null;kind='';window.syncChase89?.()};
 function jump(step){reveal();if(t+step>=CH*scenes.length&&!pause)toggle();seek(t+step)}
 function seek(n){last=0;t=clamp(n,0,CH*scenes.length-.01);if(kind==='film'){
  film();window.Cels89?.preload(Math.floor(t/CH),t%CH).then(()=>{if(pause&&kind==='film'&&el.open)film()})
@@ -472,7 +505,10 @@ ui.onclick=e=>{
  panel()
 };
 ui.onchange=e=>{
- const a=e.target;if(a.id==='filmPick89'){reveal();return seek(+a.value*CH)}
+ const a=e.target;if(a.id==='filmPick89'){
+  if(a.value==='intro'){el.close();document.dispatchEvent(new Event('wss-intro'));return}
+  reveal();return seek(+a.value*CH)
+ }
  if(!a.dataset.pick)return;
  if(a.dataset.pick==='领跑')hero=+a.value;else if(a.dataset.pick==='目标')goal=+a.value;else heat=+a.value;panel()
 };
