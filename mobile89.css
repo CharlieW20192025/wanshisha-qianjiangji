@@ -87,3 +87,105 @@
 .card89.motif1 svg{width:49%!important;top:9%;right:-3%}.card89.motif2 svg{width:76%!important;top:-12%;right:-23%}
 .card89.motif3 svg{width:70%!important;top:10%}.card89.motif4 svg{width:46%!important;top:14%;right:5%}
 @media(max-height:500px){.school89{height:58px}#guide89 .chapters89{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* V90 · 窗口旋转时让浏览器重新计算电池栏、缺口和手势区。 */
+@media (pointer:coarse), (max-width:940px) {
+  :root {
+    --safe-t90:env(safe-area-inset-top,0px);
+    --safe-r90:env(safe-area-inset-right,0px);
+    --safe-b90:env(safe-area-inset-bottom,0px);
+    --safe-l90:env(safe-area-inset-left,0px);
+    --safe-w90:calc(100vw - var(--safe-l90) - var(--safe-r90));
+    --safe-h90:calc(100dvh - var(--safe-t90) - var(--safe-b90));
+  }
+  #title-splash-screen:not(.classic-open) :is(.pv-top,.pv-bottom) {
+    left:max(var(--edge),var(--safe-l90));right:max(var(--edge),var(--safe-r90));
+  }
+  body :is(#settings-modal,#account-modal) {
+    padding:max(4px,var(--safe-t90)) max(6px,var(--safe-r90)) max(4px,var(--safe-b90)) max(6px,var(--safe-l90))!important;
+  }
+  body :is(#settings-modal,#account-modal)>div {max-height:min(90dvh,calc(var(--safe-h90) - 8px))!important}
+  #art93[open],body #game-announcements[open],body #pavilion67:not(.p78-wide) {
+    inset:var(--safe-t90) var(--safe-r90) var(--safe-b90) var(--safe-l90);
+    max-width:calc(var(--safe-w90) - 8px);max-height:calc(var(--safe-h90) - 8px);
+    margin:auto;
+  }
+  /* 弹窗各自保留卷动区，固定标题和底部操作始终在可触达范围内。 */
+  body #pavilion67.p78-wide {
+    box-sizing:border-box;
+    padding:var(--safe-t90) var(--safe-r90) var(--safe-b90) var(--safe-l90);
+  }
+  body #pavilion67.p78-wide>header {padding-inline:10px}
+  body #pavilion67.p78-wide>section {min-width:0;padding-bottom:10px}
+  #twins83:not(.live) {
+    inset-block:0 var(--safe-b90);
+    max-height:calc(100dvh - var(--safe-b90));
+  }
+  #twins83:not(.live) .wrap {padding-bottom:10px}
+}
+@media (max-height:530px) and (orientation:landscape) {
+  #journey-modal #journey-shell {
+    box-sizing:border-box;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  #journey-shell .j-corner-buttons {right:calc(10px + env(safe-area-inset-right))}
+  #title-splash-screen:not(.classic-open) .pv-bottom {bottom:max(10px,env(safe-area-inset-bottom))}
+  #title-splash-screen:not(.classic-open) .pv-top {top:max(10px,env(safe-area-inset-top))}
+  #title-splash-screen.classic-open {--floor:max(16vh,51px,calc(45px + env(safe-area-inset-bottom)))}
+  #title-splash-screen.classic-open .relay-on .classic-end {box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom)}
+  #title-splash-screen.classic-open .relay-on #btn-start-game-hero.wss-start-btn-5a {
+    height:min(42px,calc(var(--floor) - env(safe-area-inset-bottom) - 7px));
+    bottom:max(calc(var(--floor)*.15),calc(env(safe-area-inset-bottom) + 3px));
+  }
+}
+@media(max-width:430px) and (orientation:portrait){
+  #relay93 .relayBoard {width:min(94vw,340px);top:max(19%,calc(52px + env(safe-area-inset-top)))}
+  #relay93 .relayTop {flex-wrap:wrap;justify-content:center;gap:2px 10px}
+  #relay93 #rrScore {order:1;flex-basis:100%;line-height:1.2;font-variant-numeric:tabular-nums}
+  #relay93 #rrTask {max-width:100%;margin-top:4px;padding:4px 7px;line-height:1.25}
+}
+
+/* 同时保留复活卡入口和出战按钮，窄屏任务允许自然换行。 */
+@media(max-width:690px) and (orientation:portrait) {
+  body #twins83.tide #go83>.gold {position:relative;bottom:auto}
+}
+@media(max-width:690px) and (max-height:890px) and (orientation:portrait) {
+  body #twins83.tide .lead {display:none}
+  body #twins83.tide .heroes.cast {gap:4px}
+  body #twins83.tide .heroes.cast button {height:clamp(41px,5.7dvh,48px)}
+}
+/* 按当前牌数分配宽度。极窄横屏或超长牌组到达下限后仍能滑动。 */
+@media(max-height:530px) and (orientation:landscape) {
+  body #pavilion67.p78-wide>.p78-table {padding:5px 7px}
+  #pavilion67.p78-wide .p78-hand {gap:2px}
+  #pavilion67.p78-wide .p67mat {
+    grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;padding:4px;gap:2px;
+  }
+  #pavilion67.p78-wide .p67mat>:not(.timer85,.p78-mat-label) {grid-column:1/-1}
+  #pavilion67.p78-wide .p67mat .p78-mat-label {gap:4px;font-size:12px}
+  #pavilion67.p78-wide .p67mat .p78-mat-label>span {padding:2px 4px}
+  #pavilion67.p78-wide .p67mat .p78-back-sample {display:none}
+  #pavilion67.p78-wide .p67mat .p78-msg {font-size:14px}
+  #pavilion67.p78-wide .p78-board .p78-card {width:32px}
+  #pavilion67.p78-wide .p78-board .p78-rank {font-size:13px}
+  #pavilion67.p78-wide .p78-board .p78-rank.wide {font-size:10px}
+  #pavilion67.p78-wide .p78-board .p78-small-suit {display:none}
+  #pavilion67.p78-wide .p78-hand>.p78-card {
+    width:clamp(24px,calc((100% + 1px) / var(--p78-cards) - 2px),52px);
+    height:clamp(51px,16dvh,70px);
+  }
+  #pavilion67.p78-wide .p78-hand .p78-rank {
+    left:50%;transform:translateX(-50%);max-width:100%;padding-inline:1px;font-size:16px;
+  }
+  #pavilion67.p78-wide .p78-hand .p78-rank.wide {font-size:10px;white-space:nowrap}
+  #pavilion67.p78-wide .p78-hand .p78-small-suit {display:none}
+  #pavilion67.p78-wide .p78-hand .p78-order {top:auto;bottom:0;right:0;font-size:10px;line-height:1.15}
+}
+@media(max-width:371px) and (orientation:portrait) {
+  #pavilion67.p78-wide .p78-hand {gap:3px;max-height:32dvh}
+  #pavilion67.p78-wide .p78-hand>.p78-card {width:min(40px,calc((100% - 19px) / 7))}
+}
+@media (min-width:791px) and (max-width:1040px) and (max-height:530px) and (orientation:landscape) {
+  #title-splash-screen.classic-open .pv-top.compact93 button {padding-inline:4px!important}
+  #title-splash-screen.classic-open .pv-top.compact93 #title-acct-label {max-width:3.6em}
+}

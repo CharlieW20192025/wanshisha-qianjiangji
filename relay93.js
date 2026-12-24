@@ -24,7 +24,7 @@ function start(n){
  frame.classList.remove('decks93');cards.setAttribute('aria-expanded','false');
  track=(n+4)%4;
  const course=courses[track];
- state={clock:0,index:0,hit:2.9,hearts:3,combo:0,best:0,score:0,jump:-50,shot:-50,fx:-50,tip:'',done:false,pattern:course[3],marks:new Set()};
+ state={clock:0,index:0,hit:2.9,hearts:3,combo:0,best:0,score:0,jump:-50,shot:-50,fx:-50,tip:'',done:false,pattern:Array.from(course[3]),marks:new Set()};
  frame.classList.add('relay-on');
  hints.textContent='金鹤、木栏按跃起 · 赤印按射击 · 紫阵两键齐出';
  arrange();$('rrCourse').textContent=course[0];
@@ -32,7 +32,7 @@ function start(n){
  refresh()
 }
 function refresh(){
- const r=state,k=r.pattern[r.index],goal=track===3?'∞':r.pattern.length;
+ const r=state,k=r.pattern[r.index%r.pattern.length],goal=track===3?'∞':r.pattern.length;
  $('rrScore').textContent='♥'.repeat(r.hearts)+'　'+r.score+' 分 · '+r.index+'/'+goal;
  const task=$('rrTask');
  if(r.done){
@@ -47,13 +47,13 @@ function exit(){
 function act(key){
  const r=state;if(!r||!ready()||r.done||r.clock-r[key]<.42)return;
  r[key]=r.clock;
- const k=r.pattern[r.index],gap=r.hit-r.clock;
+ const k=r.pattern[r.index%r.pattern.length],gap=r.hit-r.clock;
  if(gap<=(key==='jump'?.61:.47)&&gap>=-.16){
   r.marks.add(key);r.accuracy=Math.min(r.accuracy??1,Math.abs(gap-(key==='jump'?.29:.17)))
  }
 }
 function score(){
- const r=state,k=r.pattern[r.index];
+ const r=state,k=r.pattern[r.index%r.pattern.length];
  const ok=k==='b'?r.marks.size===2:r.marks.has(k==='f'?'shot':'jump');
  r.fx=r.clock;r.success=ok;r.kind=k;
  if(ok){
@@ -62,8 +62,9 @@ function score(){
   r.score+=points;r.tip=(k==='b'?'双城合击':r.accuracy<.12?'完美':'漂亮')+' +'+points+'　'+r.combo+' 连击'
  }else{r.hearts--;r.combo=0;r.tip='失手了　♥ −1'}
  r.index++;r.marks.clear();r.accuracy=undefined;
- if(track===3)r.pattern+='jhfb'[Math.floor(Math.random()*4)];
- if(!r.hearts||r.index===r.pattern.length){
+ // 无尽接力只需记住接下来的四个目标，回填刚刚结算的位置。
+ if(track===3)r.pattern[(r.index-1)%r.pattern.length]='jhfb'[Math.floor(Math.random()*4)];
+ if(!r.hearts||(track!==3&&r.index===r.pattern.length)){
   r.done=true;record[track]=Math.max(record[track]||0,r.score);
   try{localStorage.setItem('wss-relay93',JSON.stringify(record))}catch{}
  }
@@ -78,7 +79,7 @@ function paint(c,w,h,dt,actor){
  }
  const t=r.clock,ground=h-Math.min(34,Math.max(15,innerHeight*.033)),sz=Math.min(w/655,h/395,1.75);
  const a=Math.min(1,(t-r.jump)/.75),b=t-r.shot,air=Math.sin(a*Math.PI);
- const x=w*.414,xc=w*.156,rad=Math.max(14,Math.min(30,sz*25)),k=r.pattern[r.index],gap=r.hit-t;
+ const x=w*.414,xc=w*.156,rad=Math.max(14,Math.min(30,sz*25)),k=r.pattern[r.index%r.pattern.length],gap=r.hit-t;
  c.save();c.clearRect(0,0,w,h);
  const circle=(x,y,r,fill,stroke,width=2)=>{c.beginPath();c.arc(x,y,r,0,Math.PI*2);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}};
  const line=(x,y,X,Y,col,l)=>{c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.lineWidth=l;c.strokeStyle=col;c.stroke()};

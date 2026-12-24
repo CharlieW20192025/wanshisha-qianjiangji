@@ -1,5 +1,5 @@
 // 万史杀 · 千将纪 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v89.1.4-cache';
+const CACHE_NAME = 'wanshisha-v90-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -15,6 +15,8 @@ CORE.push('timing93.js','contours93.js',...['ahri', 'akali', 'ashe', 'cait', 'da
 CORE.push('motion93.js','reel93.js','relay93.js','blocking892.js','stage892.js',...['crane','lock','ticket','map','rope','ledger','dial','gems','letters','bell','clock','salon','machine','storm','dawn','bridge','gate','archive','port','roofs'].map(k=>'ink/'+k+'892.webp'));
 CORE.push('celbook89.js','celcore89.js','gallery89.js','scenery89.css','scenery89.js','relics891.js',
  ...['horizon89','venues89','blessing891','sigils891','relics891','pavilion891','field891'].map(k=>'ink/'+k+'.webp'));
+// 首屏图鉴在未滚动时就会请求这 24 张头像。首次更新后断网也能显示。
+for(let id=1;id<=24;id++)CORE.push('portraits/'+([18,21].includes(id)?'wss_gm_':'h_')+id+'.webp');
 // 战场形象与选人头像可离线读取。
 CORE.push('portraits/ahri.webp','portraits/yasuo.webp',...[1055,1048,1026,1130,1011,1062,1078,1151,1030,1168,1003,1039,1071,1112,1054,1089].map(id=>'portraits/h_'+id+'.webp'));
 for(const id of ['caocao','liubei','sunquan','guanyu','lishimin','napoleon','yingzheng','h_204','mingqing_literati','zhugeliang','sun_hx']){
@@ -25,9 +27,26 @@ const base=self.registration.scope;
 const absolute=p=>new URL(p,base).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(CACHE_NAME);
-  await cache.addAll(CORE.filter(k=>k!==MOVIE).map(k=>new Request(absolute(k),{cache:'reload'})));
-  // 视频缺失时仍应允许安装原版互动封面。
-  try{await cache.add(new Request(absolute(MOVIE),{cache:'reload'}))}catch{}
+  // V89.1 最后一版到 V90 之间这些文件逐字节相同。只复用该版本的静态资源。
+  const previous='wanshisha-v89.1.4-cache';
+  const source=CACHE_NAME==='wanshisha-v90-cache'&&await caches.has(previous)?await caches.open(previous):null;
+  const pending=CORE.slice();
+  async function fill(){
+    while(pending.length){
+      const path=pending.pop(),url=absolute(path);
+      try{
+        if(source&&/\.(webp|png|ico|woff2|mp4)$/.test(path)){
+          const saved=await source.match(url);
+          if(saved?.status===200){await cache.put(url,saved);continue}
+        }
+        await cache.add(new Request(url,{cache:'no-cache'}));
+      }catch(err){
+        // 视频缺失时仍应允许安装原版互动封面。
+        if(path!==MOVIE)throw err;
+      }
+    }
+  }
+  await Promise.all(Array.from({length:8},fill));
   await self.skipWaiting();
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
