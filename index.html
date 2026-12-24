@@ -5212,7 +5212,7 @@ body:has(#title-splash-screen:not(.title-hidden)) #wss-dream-dock,body:has(#batt
 .pv-controls .pv-scrub{min-width:0}
 @media(max-width:680px){.pv-controls{gap:5px}.pv-controls .pv-scrub{margin-left:2px;letter-spacing:0}.pv-controls #pv-prev,.pv-controls #pv-next{width:31px;height:31px}.pv-controls #pv-time{font-size:10px;letter-spacing:0}}
 @media(max-width:389px),(max-width:770px) and (orientation:landscape){.pv-controls:has(#pv-prev:not([hidden])) #pv-time{display:none}}
-#pv-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;pointer-events:none}
+#pv-film{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#05070c;object-position:50% 50%;pointer-events:none}
 @media(min-aspect-ratio:21/10){#pv-film{object-fit:contain;background:#040b16}}
 @media(max-aspect-ratio:6/5){
  #title-splash-screen:before{content:"";position:absolute;inset:0;background:#07101edb;backdrop-filter:blur(18px)}
@@ -7511,7 +7511,8 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
 <script src="keys90.js?v=90motion"></script>
 <script src="draw89.js?v=90motion"></script>
 <script src="ritual90.js?v=90motion"></script>
-<script src="pvGifts90.js"></script>
+<script src="pvCut90.js?v=90river"></script>
+<script src="pvGifts90.js?v=90river"></script>
 <script src="loot822.js?v=90motion"></script>
 <script src="scroll821.js?v=90motion"></script>
 <script src="quick-card.js"></script>
@@ -8358,7 +8359,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <canvas id="petals81" aria-hidden="true" hidden></canvas>
   <div id="pv-notice" role="status"></div>
-  <video id="pv-film" data-src="heyin-ink.mp4?v=90motion" poster="ink/chase.webp" muted playsinline webkit-playsinline preload="none" aria-hidden="true"></video>
+  <video id="pv-film" data-src="heyin-ink.mp4?v=90river" poster="ink/chase.webp" muted playsinline webkit-playsinline preload="none" aria-hidden="true"></video>
   <div class="pv-top">
     <div class="pv-left">
       <div class="pv-logo"><h1>万史杀</h1><span>千将纪</span></div>
@@ -8373,13 +8374,13 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     </nav>
   </div>
   <div class="pv-bottom">
-    <div class="pv-dialog"><img id="pv-face" alt="" class="object-cover object-top"><div><strong id="pv-name">凯特琳</strong><p id="pv-line">金克丝！别动那张牌！</p></div></div>
+    <div class="pv-dialog"><img id="pv-face" alt="" class="object-cover object-top"><div><strong id="pv-name">凯特琳</strong><p id="pv-line">金克丝！把封书的牌还给我！</p></div></div>
     <div class="pv-row">
       <div class="pv-controls">
         <button id="pv-toggle" aria-label="暂停预告片">Ⅱ</button><button id="pv-reset" aria-label="重新播放">↺</button>
         <button id="pv-back5" aria-label="后退 5 秒">−5 秒</button><button id="pv-more5" aria-label="前进 5 秒">+5 秒</button>
         <button id="pv-prev" aria-label="上一帧" title="上一帧" hidden>‹</button><button id="pv-next" aria-label="下一帧" title="下一帧" hidden>›</button>
-        <div class="pv-scrub"><div><span id="pv-chapter">序章　飞牌追缉</span><small id="pv-time">00 / 48</small></div>
+        <div class="pv-scrub"><div><span id="pv-chapter">序章　飞牌追缉</span><small id="pv-time">0:00</small></div>
         </div>
       </div>
 
@@ -30762,132 +30763,39 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 (function initCraneFilm(){
   const $=id=>document.getElementById('pv-'+id), splash=document.getElementById('title-splash-screen'), film=$('film');
 
-  const filmFps=60,filmFrames=48*filmFps;
+  const {fps:filmFps,short:opening}=FilmCut90,filmFrames=opening.frames;
   const frameAt=time=>Math.max(0,Math.min(filmFrames-1,Math.floor(time*filmFps+.0001)));
   const cast={凯特琳:'h_1021',金克丝:'h_2176',孙宏祥:'h_1174',乐芙兰:'h_1070'};
-  const shots=[
- [
-  0,
-  "飞牌追缉",
-  "凯特琳",
-  "金克丝！别动那张牌！"
- ],
- [
-  2.03,
-  "飞牌追缉",
-  "金克丝",
-  "警长，追上我再说！"
- ],
- [
-  5.36,
-  "飞牌追缉",
-  "金克丝",
-  "想要？接好啦！"
- ],
- [
-  8.25,
-  "纸上乾坤",
-  "凯特琳",
-  "牌呢？怎么掉进书里了？"
- ],
- [
-  11.25,
-  "纸上乾坤",
-  "金克丝",
-  "嘿，书里还有一整片天！"
- ],
- [
-  15.15,
-  "白鹤来迎",
-  "凯特琳",
-  "快看，鹤背上有人。"
- ],
- [
-  18.23,
-  "白鹤来迎",
-  "孙宏祥",
-  "我叫孙宏祥。来，搭把手。"
- ],
- [
-  20.98,
-  "群英入卷",
-  "孙宏祥",
-  "这满卷的英雄，你们选谁？"
- ],
- [
-  22.58,
-  "群英入卷",
-  "金克丝",
-  "我全要！"
- ],
- [
-  23.48,
-  "墨龙破卷",
-  "凯特琳",
-  "小心！那团墨在动。"
- ],
- [
-  25.2,
-  "墨龙破卷",
-  "孙宏祥",
-  "龙要冲出画了！"
- ],
- [
-  26.72,
-  "飞羽为令",
-  "孙宏祥",
-  "小心龙尾！这一击，你们得一起出。"
- ],
- [
-  29.8,
-  "并肩一战",
-  "凯特琳",
-  "这次，听我口令。"
- ],
- [
-  31.78,
-  "并肩一战",
-  "金克丝",
-  "哈，等的就是这句！"
- ],
- [
-  34.05,
-  "并肩一战",
-  "凯特琳",
-  "就是现在！"
- ],
- [
-  36.4,
-  "破墨",
-  "金克丝",
-  "看咱们的！"
- ],
- [
-  39.1,
-  "归卷",
-  "孙宏祥",
-  "好搭档，辛苦了。"
- ],
- [
-  43.68,
-  "鹤引三境",
-  "孙宏祥",
-  "下一局，轮到你了。"
- ]
-];
-  let stopped=matchMedia('(prefers-reduced-motion: reduce)').matches, index=-1;
+  let stopped=matchMedia('(prefers-reduced-motion: reduce)').matches,index=-1,previous=null;
+  const clock=sec=>Math.floor(sec/60)+':'+String(Math.floor(sec%60)).padStart(2,'0');
+  const dialog=$('line').closest('.pv-dialog');
   function caption(){
-    const t=film.currentTime;
-    let i=0;
-    while(i+1<shots.length && t>=shots[i+1][0]) i++;
-    if(index!==i){
-      index=i;const [,title,actor,line]=shots[i];
-      $('name').textContent=actor;$('line').textContent=line;
-      $('face').src='portraits/'+cast[actor]+'.webp';
-      $('chapter').textContent=String(i+1).padStart(2,'0')+'　'+title;
+    const t=film.currentTime,frame=frameAt(t),scene=opening.at(frame),line=opening.cue(frame,scene);
+    if(index!==scene.id){
+      index=scene.id;$('chapter').textContent=String(index+1).padStart(2,'0')+'　'+scene.title;
     }
-    $('time').textContent=film.paused ? '第 '+(frameAt(t)+1)+' 帧' : String(Math.floor(t)).padStart(2,'0')+' / 48';
+    if(line!==previous){
+      previous=line;
+      dialog.style.visibility=line?'':'hidden';
+      $('line').textContent=line?.text||'';
+      $('name').textContent=line?.speaker||'';
+      const portrait=cast[line?.speaker];
+      $('face').hidden=!portrait;
+      if(portrait)$('face').src='portraits/'+portrait+'.webp';
+    }
+    const time=film.paused?'第 '+(frame+1)+' 帧':clock(t)+' / '+clock(opening.duration);
+    if($('time').textContent!==time)$('time').textContent=time;
   }
+  let cueFrame;
+  function syncCue(){
+    caption();
+    if(film.requestVideoFrameCallback&&!film.paused&&!film.ended)cueFrame=film.requestVideoFrameCallback(syncCue)
+  }
+  film.addEventListener('playing',()=>{
+    if(cueFrame!==undefined)film.cancelVideoFrameCallback?.(cueFrame);
+    syncCue()
+  });
+  film.addEventListener('pause',()=>{if(cueFrame!==undefined)film.cancelVideoFrameCallback?.(cueFrame)});
   const layers=['account-modal','settings-modal'].map(id=>document.getElementById(id)).filter(Boolean);
   const visible=()=>!document.hidden&&!splash.classList.contains('title-hidden')&&!splash.classList.contains('title-exiting')&&!document.getElementById('game-announcements').open&&layers.every(m=>m.classList.contains('hidden'));
   function updateButton(){
@@ -33979,8 +33887,8 @@ const HandTools = (() => {
 <script src="blocking892.js?v=894"></script>
 <script src="celcore89.js?v=893"></script>
 <script src="gallery89.js?v=893"></script>
-<script src="prologue89.js?v=90motion"></script>
-<link rel="stylesheet" href="prologue89.css?v=893b">
+<script src="prologue89.js?v=90river"></script>
+<link rel="stylesheet" href="prologue89.css?v=90river">
 <link rel="stylesheet" href="credit89.css?v=89a">
 <link rel="stylesheet" href="mobile89.css?v=90motion">
 <dialog id="crane85"><form method="dialog"><button>返回</button></form><h2>鹤引三境 · 试炼</h2><p>选择贯穿本次旅程的挑战。每境胜利 +18 元宝，失败不扣款。</p><select aria-label="试炼条件" id="seal85"></select><button id="craneGo85">启程　›</button></dialog>

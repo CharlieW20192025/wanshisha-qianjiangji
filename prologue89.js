@@ -48,64 +48,22 @@ function actor(i,x,y,size,pose='run',phase=0,dir=1){
 function resize(){w=el.clientWidth;h=el.clientHeight;u=Math.min(w/660,h/430,1.8);const movie=kind==='film',mobile=matchMedia('(pointer:coarse)').matches;
  const limit=movie?(mobile||window.__WSS_PERF_ECO?2160:3840):1840;
  dpr=Math.min(devicePixelRatio,movie?3:1.75,limit/Math.max(w,h),Math.sqrt(8294400/Math.max(1,w*h)));cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);c.setTransform(dpr,0,0,dpr,0,0)}
-const scenes=[
- ['停钟之夜','金克丝','race',0,[[.5,'数到十一就停？谁把最后一响偷走了？'],[3.6,'要不……我给它补一声大的？'],[7.34,'咦？有个会飞的小东西。'],[9.66,'抓到你了。']]],
- ['桥上追影','凯特琳','race',1,[[.35,'屋脊上有新划痕。它来过两次。'],[2.82,'金克丝，别踩那片瓦！'],[5.21,'它在往桥下引我们。'],[8.5,'让开！当心脚下！']]],
- ['桥下的门','金克丝','race',2,[[.23,'抱歉，橘子先生！'],[2.7,'三张牌。还缺个黑桃。'],[5.43,'小蛋糕，瞧瞧我这把万能钥匙。'],[8.66,'咔哒。'],[10.36,'哦，今晚有人要输钱喽。']]],
- ['群英扑克馆','莎弥拉','poker',0,[[.23,'站那么远，怕输？'],[2.65,'我怕你们玩得太小。','金克丝'],[4.68,'赌一条街，够不够？'],[7.14,'昨晚，北街在我眼前消失了。'],[9.53,'只剩这枚钱。接好！']]],
- ['消失的街','厄运小姐','poker',1,[[.14,'慢着。这是我船上的信物。'],[2.34,'北街的孩子拿它换了张船票。'],[4.69,'航道还在，码头却没了。'],[7.39,'谁敢动我的乘客，先问问我的枪。'],[10.19,'哈，我开始喜欢这桌了。','金克丝']]],
- ['第五个影子','格雷福斯','poker',2,[[.18,'崔斯特，你又给我发了个烂对子。'],[3.67,'等等。四把椅子，五个影子。'],[6.25,'第五个会飞？'],[8,'把你袖子里的牌掏出来！']]],
- ['最后一墩','崔斯特','poker',3,[[.2,'老兄，我可没藏牌。'],[2.88,'藏了条街，倒是真的。'],[5.08,'瞧好了。'],[6.42,'把牌翻过来，顺着水路走。'],[9.58,'那只鹤知道回家的路。']]],
- ['一纸风云','凯特琳','table',0,[[.2,'四条水路，四块身份令。'],[2.93,'哪位是主公？站出来让我猜猜。','金克丝'],[6.27,'牌可以换，脚印换不了。'],[8.83,'回桥上去。那里还有个证人。']]],
- ['千将纪 · 八方','凯特琳','table',1,[[.12,'昨晚钟停之前，桥上有八个人。'],[2.8,'只有一双靴子，鞋里还在往外淌水。'],[6.25,'没事了，老人家。吃点东西。'],[9.88,'你是从哪儿上岸的？']]],
- ['十境战局','守桥人','table',2,[[.17,'第十道桥洞底下。'],[3.82,'钟响了十一下，水就开始往天上流。'],[7.95,'再不敲最后一下，城也得折进去。'],[10.42,'那就从这儿下去。','金克丝']]],
- ['鹤引三境','德莱厄斯','squad',0,[[.18,'守住桥头。后退一步，军法处置。'],[2.85,'跟着我的脚步。','艾瑞莉娅'],[4.6,'转身，起刃！','艾瑞莉娅'],[6.02,'绳子拴好了。谁有办法把它送过去？','金克丝'],[8.95,'交给我。对岸的人，接住！','艾希']]],
- ['千关行','亚索','squad',1,[[.23,'水声太响。'],[2.2,'让风来。'],[4.82,'绳子动了。'],[6.55,'别怕。手慢慢松开。'],[9.24,'这只纸鹤……是你折的？']]],
- ['九州钱庄','金克丝','gold',0,[[.31,'嘿，纸鹤是张存单。'],[4.09,'北街，全街的人，存了一样东西。'],[6.77,'明天？谁会把明天存起来？'],[9.13,'账簿最后一页，有道锁。','凯特琳']]],
- ['凌霄金库','凯特琳','gold',1,[[.22,'卡上的数字，对应锁盘的齿。'],[3.76,'第十一齿有磨损。有人故意卡住了钟。'],[6.3,'他想让今晚永远过不完。'],[8.78,'糟糕。永远得有多无聊啊。','金克丝']]],
- ['天机阁 · 四印','金克丝','gold',2,[[.15,'缺了四个小零件。'],[2.32,'绿的，蓝的……'],[4.99,'紫的。还有个亮闪闪的！'],[7.66,'把手拿开。','凯特琳'],[9.25,'我就拧了半圈！']]],
- ['万史历 · 赴约','凯特琳','table',3,[[.24,'都是写给城外的信。'],[3.53,'一千封，落款却是同一天。'],[6.65,'那孩子每天都折一只纸鹤。','亚索'],[9.7,'她还在等人来接她。']]],
- ['丹青画坊 · 点将','阿狸','squad',2,[[.21,'这段记忆里，有人在灯下等船。'],[3.14,'名册上有她的名字吗？','凯特琳'],[5.29,'有。她还记得回家的路。'],[7.74,'让光照亮台阶！','拉克丝'],[10.32,'左边那个，已经倒下了。','卡特琳娜']]],
- ['鹤影潮生 · 破阵','斯维因','squad',3,[[.19,'鸦群带回了一个秘密。'],[3.7,'他们的影子，归我。','劫'],[5.72,'我走屋顶。别跟来。','阿卡丽'],[7.94,'看城门。敌军一直在等人开门。'],[10.43,'金克丝！是你吗？','蔚']]],
- ['城门口的姐妹','蔚','squad',4,[[.05,'金克丝！这边！'],[1.84,'姐？你也在这儿啊。','金克丝'],[4.28,'少来。你又炸了什么？'],[6.83,'还没呢。那扇门，给你留的。','金克丝'],[9.29,'算你有良心。走！']]],
- ['百兵谱 · 破门','蔚','squad',5,[[.08,'往后站。'],[2.64,'等一下。刚才那拳，早了半秒。','艾克'],[5.05,'那就再来一拳。'],[6.38,'倒回去……现在！','艾克'],[8.58,'给我开！'],[10.51,'哈！这才像我姐。','金克丝']]],
- ['旗卫 · 远征','烬','squad',6,[[.02,'第四拍，落幕。'],[2.52,'守住旗！让百姓先过！','盖伦'],[5.22,'听风。它在你右侧。','李青'],[7.68,'我的剑断了。照样能守住这里。','锐雯'],[10.22,'水里有东西。','凯特琳']]],
- ['龙影 · 首领','乐芙兰','race',3,[[.16,'你们看见的，究竟是哪一条？'],[2.68,'锁链只能困住一个倒影。'],[5.98,'那就让我把海举起来！','娜美'],[9.29,'钟舌断了。得找个东西撞它。','凯特琳']]],
- ['第十二响','凯特琳','race',4,[[.11,'金克丝，手里那枚钱！'],[2.29,'你瞄准，我加点火力。','金克丝'],[4.2,'抬高三寸。'],[6.57,'开火！'],[8.48,'听。'],[10.17,'第十二响。','金克丝']]],
- ['北街的清晨','金克丝','end',0,[[.17,'北街回来了。'],[2.59,'所以，那声巨响是你干的？','蔚'],[5.4,'姐，这回我可有证人。'],[7.46,'准确地说，我们各负一半责任。','凯特琳'],[10,'那你付一半早饭钱！']]]
-];
-
-const CH=12;
+const {feature,reels:chapters,fps}=window.FilmCut90,scenes=feature.scenes;
 const M=window.Motion93,R=window.Reel93;
 let extended=false,buffering=false,epoch=0,loaded=-1;
-const duration=()=>extended?M.total/60:CH*scenes.length;
-const currentFrame=()=>clamp(Math.floor(t*60+.0001),0,Math.round(duration()*60)-1);
-const chapterAt=()=>extended?Math.floor(M.indexAt(currentFrame())/100):Math.floor(currentFrame()/(60*CH));
-function chip(x,y,z,q){
- c.save();style(x,y);c.scale(.12+.88*Math.abs(Math.cos(q*9)),1);c.fillStyle='#feae3d';c.beginPath();c.arc(0,0,z,0,TAU);c.fill();ring(0,0,z,'#ffeda0',3);ring(0,0,z*.79,'#9c481b');shine(0,0,z*.7,'#ffefbe');c.restore()
-}
-function flare(x,y,z,a){
- c.save();c.globalCompositeOperation='lighter';let g=c.createRadialGradient(x,y,0,x,y,z);g.addColorStop(0,'#fff6c9');g.addColorStop(.26,'#ffb34e91');g.addColorStop(1,'#ea242000');c.globalAlpha=clamp(a);c.fillStyle=g;c.fillRect(x-z,y-z,z*2,z*2);c.restore()
-}
-function crane(x,y,z,phase){
- c.save();style(x,y);c.rotate(.23*Math.cos(phase*2));const wing=Math.sin(phase*6);
- for(const [pts,col] of [[[0,0,.85,-.66,.55,.1],'#ffdd80'],[[0,0,-1,-.23,-.28,.32],'#ff9931'],[[0,0,.34,.28,-.68,-.86*wing],'#fff1bc'],[[0,0,.34,.28,.78,-.69],'#ffc647'],[[.78,-.69,.75,-.44,1,-.53],'#fff1ce']]){
-  c.beginPath();for(let i=0;i<pts.length;i+=2)c.lineTo(pts[i]*z,pts[i+1]*z);c.closePath();c.fillStyle=col;c.fill();c.strokeStyle='#fff7cf';c.lineWidth=u;c.stroke()
- }
- flare(0,0,z*1.45,.55);c.restore()
-}
-function streak(x,y,r,a,col,thick=1){
- c.save();style(x,y);c.rotate(a);c.fillStyle=col;c.beginPath();c.moveTo(0,0);c.lineTo(-r,-thick*u);c.lineTo(-r*.32,2*thick*u);c.fill();c.restore()
-}
-// 剧情版由连续片段组成。章节仍按 12 秒定位，片内换章不重建解码器。
-const chapters=[[0,7,'lantern'],[7,9,'chase'],[9,10,'arches'],[10,18,'flood'],[18,19,'sisters'],[19,24,'return']]
- .map(([first,end,key])=>({first,end,start:first*CH,stop:end*CH,src:key+'90.mp4'}));
+const duration=()=>extended?M.total/60:feature.duration;
+const currentFrame=()=>clamp(Math.floor(t*fps+.0001),0,Math.round(duration()*fps)-1);
+const chapterAt=()=>extended?Math.floor(M.indexAt(currentFrame())/100):feature.at(currentFrame()).id;
+// 影片直接交给浏览器合成。画布保留给互动追逐、百式版和分卷交接。
+const subtitles=document.createElement('div');
+subtitles.className='movieLine90';subtitles.setAttribute('aria-live','off');
+el.insertBefore(subtitles,ui);
 const chapterFiles=scenes.map((_,i)=>chapters.find(a=>i>=a.first&&i<a.end));
 let sequence=null,standby=null;
 function freeFilm(m){
  if(!m)return;
  m.cancelLoad?.();m.onerror=m.onloadeddata=m.onseeked=null;
- m.pause();m.removeAttribute('src');m.load()
+ m.pause();m.remove();m.removeAttribute('src');m.load()
 }
 function unmountSequence(next){
  const m=sequence;sequence=null;freeFilm(m);
@@ -115,6 +73,7 @@ function newFilm(reel){
  const m=document.createElement('video');
  m.reel=reel;m.muted=m.defaultMuted=m.playsInline=true;
  m.preload='auto';m.setAttribute('webkit-playsinline','');m.disablePictureInPicture=true;
+ m.className='river90';m.setAttribute('aria-hidden','true');
  m.src=reel.src;return m
 }
 function resumeSequence(){
@@ -125,8 +84,10 @@ function resumeSequence(){
 }
 function fallbackSequence(m){
  if(sequence!==m||kind!=='film'||!el.open)return;
- const ch=chapterAt();
- unmountSequence();seek(t,ch)
+ unmountSequence();
+ loaded=-1;buffering=true;
+ ui.querySelector('.buffer93').innerHTML='影片载入中断　'+btn('retry','从这里继续');
+ if(!pause)toggle();reveal()
 }
 function prepareSequence(reel){
  return new Promise((resolve,reject)=>{
@@ -140,78 +101,27 @@ function prepareSequence(reel){
    clearTimeout(deadline);
    if(ready||m!==sequence)return resolve();
    ready=true;
-   m.onseeked=()=>{if(m===sequence&&pause)film()};
+   m.onseeked=()=>{if(m===sequence)film()};
    if(t-reel.start>.0001)m.currentTime=clamp(t-reel.start,0,reel.stop-reel.start-1/60);
    resolve()
   };
   if(m.readyState>=2)m.onloadeddata()
  })
 }
-const ambient=document.createElement('canvas');ambient.width=8;ambient.height=4;
-const ambientContext=ambient.getContext('2d',{alpha:false});
-let litAt=-1;
-function playSequence(){
- const m=sequence;
- if(!m?.videoWidth||m.readyState<2)return;
- const scale=Math.min(w/m.videoWidth,h/m.videoHeight);
- const vw=m.videoWidth*scale,vh=m.videoHeight*scale;
- if(w<h&&ambientContext&&!window.__WSS_PERF_ECO){
-  if(Math.abs(t-litAt)>.15){ambientContext.drawImage(m,0,0,8,4);litAt=t}
-  c.save();c.globalAlpha=.36;c.drawImage(ambient,-w*.125,0,w*1.25,h);c.restore()
- }
- c.drawImage(m,(w-vw)/2,(h-vh)/2,vw,vh);
- if(t<3.4||t>duration()-2){
-  const start=t<3.4;
-  c.save();c.globalAlpha=start?clamp(Math.sin(t/3.4*Math.PI)*1.5):ease(t-duration()+2);
-  box(0,0,w,h,'#09102546');c.shadowColor='#060821';c.shadowBlur=18*u;
-  text(start?'第十二响':'万史杀 · 千将纪',w*.5,h*.44,Math.min(w*.125,h*.14));
-  c.restore()
- }
-}
-function theatre(idx,type,k,p){
- if(sequence)return playSequence();
- R.short(c,w,h,idx,p*CH,{crane,flare,chip,card:deal,shot:streak,title(ch,s){
-  c.save();c.globalAlpha=ch===0?clamp(Math.sin(s/3.4*Math.PI)*1.7):ease(s-10);
-  box(0,0,w,h,'#09102568');c.shadowColor='#060821';c.shadowBlur=18*u;
-  text(ch?'万史杀 · 千将纪':'第十二响',w*.5,h*.46,Math.min(w*.138,h*.17));
-  if(!ch)text('万 史 杀   ·   千 将 纪',w*.5,h*.62,Math.min(w*.047,h*.048));
-  c.restore()
- }})
-}
-function deal(label,x,y,size,rot=0,red=false){
- c.save();style(x,y);c.rotate(rot);box(-size/2,-size*.69,size,size*1.38,'#fff1c8',size*.09,'#a26232');box(-size*.43,-size*.61,size*.86,size*1.22,'#fffaeb',size*.05,'#cdae6c');c.fillStyle=red?'#b12137':'#09244d';c.font='bold '+size*.49+'px Chiling,serif';c.textBaseline='middle';c.textAlign='center';c.fillText(label,0,0,size*.92);c.restore()
-}
 function film(){
- if(buffering||!el.open||kind!=="film")return;
- const outer=h; c.save();
- if(h>w*1.22){
-  box(0,0,w,h,'#060d19');mist(t);
-  h=w*1.18;c.translate(0,(outer-h)*.47);c.beginPath();c.rect(0,0,w,h);c.clip()
+ if(buffering||!el.open||kind!=='film')return;
+ if(extended){
+  c.save();R.extended(c,w,h,currentFrame());c.restore();return
  }
- if(extended){R.extended(c,w,h,currentFrame());c.restore();h=outer;return}
- c.save();frames89();c.restore();
- const hh=Math.max(0,Math.min(h*.068,(h-w/2.05)*.5));
- if(w>h){box(0,0,w,hh,'#03040a');box(0,h-hh,w,hh,'#03040a')}
- const glow=c.createLinearGradient(0,h*.73,0,h);glow.addColorStop(0,'#03071100');glow.addColorStop(1,'#030711cc');c.fillStyle=glow;c.fillRect(0,h*.73,w,h*.27);
- const line=$('dialogue89').textContent;
- const fs=Math.min(44,Math.max(16,h*.046)),m=Math.max(12,Math.floor(w*.92/fs));
- const rows=Math.max(1,Math.ceil(line.length/m)),n=Math.ceil(line.length/rows);
- for(let i=0;i<rows;i++)text(line.slice(i*n,(i+1)*n),w*.5,h*.905-(rows-1-i)*fs*1.31,fs,'#fff8e5',w*.92,true)
- h=outer;c.restore()
-}
-function currentLine(idx,sec){
- const list=scenes[idx][4];let i=list.length-1;while(i>0&&list[i][0]>sec)i--;
- const [start,words,role]=list[i],until=list[i+1]?.[0]||CH;
- return [role||scenes[idx][1],sec<start||sec>until-.12?'':words,i]
-}
-function frames89(){
- const idx=chapterAt(),[name,who,type,k]=scenes[idx],p=(t-idx*CH)/CH;
- const [speaker,words]=currentLine(idx,p*CH);
- if(prev!==idx){prev=idx;$('filmPick89').value=idx}
- const sub=$('dialogue89');
- if(sub.textContent!==words){sub.textContent=words;$('speaker89').textContent=speaker}
- box(0,0,w,h,'#051427');
- theatre(idx,type,k,p);
+ if(!sequence||sequence.seeking||sequence.readyState<2)return;
+ if(sequence.parentNode!==el)el.insertBefore(sequence,subtitles);
+ const fr=currentFrame(),scene=feature.at(fr),line=feature.cue(fr,scene);
+ if(prev!==scene.id){prev=scene.id;$('filmPick89').value=prev}
+ const words=line?.text||'',name=line?.speaker||'';
+ if(subtitles.textContent!==words||subtitles.dataset.speaker!==name){
+  subtitles.textContent=words;subtitles.dataset.speaker=name;
+  $('dialogue89').textContent=words;$('speaker89').textContent=name
+ }
 }
 const record=()=>[track,hero,heat,goal].join('-');
 function pick(labels,id,n){return '<select aria-label="'+id+'" data-pick="'+id+'">'+labels.map((s,i)=>'<option value="'+i+'" '+(i===n?'selected':'')+'>'+s+'</option>').join('')+'</select>'}
@@ -228,11 +138,11 @@ function reveal(on=true){
  if(on&&!pause)hideControls=setTimeout(()=>{if(!pause)el.classList.remove('chrome89')},3400)
 }
 function showFilm(index=0,long=false){
- unmountSequence();kind='film';extended=long;loaded=-1;resize();el.classList.remove('stopped89');el.classList.add('cinema89');prev=-1;pause=false;
- const titles=extended?M.names:scenes.map(row=>row[0]);
+ unmountSequence();subtitles.textContent='';kind='film';extended=long;loaded=-1;resize();el.classList.remove('stopped89');el.classList.add('cinema89');prev=-1;pause=false;
+ const titles=extended?M.names:scenes.map(row=>row.title);
  ui.innerHTML=bar()+'<div class="seats89"><select aria-label="绘卷选章" id="filmPick89">'+titles.map((s,i)=>'<option value="'+i+'">'+(i+1)+'　'+s+'</option>').join('')+'</select></div><div class="storyline89"><b id="speaker89"></b><p id="dialogue89"></p><div>'+btn('back','↶ 5 秒')+btn('prevFrame','上一格','frame93')+btn('nextFrame','下一格','frame93')+btn('next','5 秒 ↷')+'</div></div><div class="buffer93" role="status"></div>';
- PvGifts90.begin('epic',extended?'long':'story',duration(),seek);
- reveal();seek(extended?M.chapter(index)/60:index*CH)
+ PvGifts90.begin('epic',extended?'long':'river',duration(),seek);
+ reveal();seek(extended?M.chapter(index)/60:scenes[index].first/fps)
 }
 function begin(){
  kind='run';pause=false;t=0;last=0;
@@ -309,7 +219,7 @@ function tick(now){
  const before=t;
  if(sequence){
   const {start,stop,end}=sequence.reel;
-  if(!standby&&t>stop-4&&chapterFiles[end])standby=newFilm(chapterFiles[end]);
+  if(!standby&&t>stop-8&&chapterFiles[end])standby=newFilm(chapterFiles[end]);
   if(!sequence.seeking){
    t=sequence.ended?stop:Math.max(t,Math.min(stop,start+sequence.currentTime));
    if(t<stop&&chapterFiles[chapterAt()]===sequence.reel)loaded=chapterAt();
@@ -331,7 +241,7 @@ function tick(now){
  }
  if(kind==='select'){street(track,t,h*.86);for(let i=0;i<2;i++)actor(i,w*(.30+i*.4),h*.86,Math.min(142*u,w*.28,h*.19),'run',t*1.58%1)}
  if(kind==='run')race();
- if(kind==='film'){if(t>=duration())el.close();else if(chapterAt()!==loaded)seek(t);else film()}
+ if(kind==='film'){if(t>=duration()-.000001)el.close();else if(chapterAt()!==loaded)seek(t);else film()}
 }
 function open(movie){
  if(el.open||!$('title-splash-screen')?.matches('.classic-open:not(.title-hidden,.title-exiting)'))return;
@@ -342,31 +252,33 @@ function open(movie){
 $('chase89').onclick=()=>open(false);$('epic89').onclick=()=>open(true);
 const deepLink=new URL(location.href).searchParams.get('pv');
 if(['12','100'].includes(deepLink))window.addEventListener('load',()=>{if(!$('title-splash-screen')?.classList.contains('title-hidden'))open(deepLink==='100'?'long':true)},{once:true});
-el.onclose=()=>{unmountSequence();if(kind==='film')PvGifts90.finish();epoch++;buffering=false;loaded=-1;R.clear();clearTimeout(hideControls);el.classList.remove('chrome89','cinema89','stopped89');cancelAnimationFrame(frame);press=null;kind='';window.syncChase89?.()};
+el.onclose=()=>{subtitles.textContent='';unmountSequence();if(kind==='film')PvGifts90.finish();epoch++;buffering=false;loaded=-1;R.clear();clearTimeout(hideControls);el.classList.remove('chrome89','cinema89','stopped89');cancelAnimationFrame(frame);press=null;kind='';window.syncChase89?.()};
 function jump(step){reveal();if(t+step>=duration()&&!pause)toggle();seek(t+step)}
 function stepFrame(n){if(!pause)toggle();reveal();seek((currentFrame()+n)/60)}
-function seek(n,skipMovie=-1){
+function seek(n){
  if(kind!=='film')return;
  last=0;t=clamp(n,0,duration()-1/60);
  const ch=chapterAt();$('filmPick89').value=ch;
- const reel=!extended&&skipMovie!==ch&&chapterFiles[ch];
- if(!buffering&&skipMovie!==ch&&(loaded===ch||sequence&&sequence.reel===reel)){
+ const reel=!extended&&chapterFiles[ch];
+ if(!buffering&&(loaded===ch||sequence&&sequence.reel===reel)){
   if(sequence){loaded=ch;sequence.currentTime=t-reel.start;sequence.dataset.progress=String(performance.now())}
   film();return
+ }
+ if(sequence?.readyState>=2&&sequence.videoWidth){
+  const m=sequence,k=Math.min(w/m.videoWidth,h/m.videoHeight);
+  const a=m.videoWidth*k,b=m.videoHeight*k;
+  box(0,0,w,h,'#05070c');c.drawImage(m,(w-a)/2,(h-b)/2,a,b)
  }
  unmountSequence(reel);
  const token=++epoch,status=ui.querySelector('.buffer93');
  loaded=-1;buffering=true;status.textContent=standby?.readyState>=2?'':'绘卷载入中…';
- const task=reel?prepareSequence(reel).catch(()=>{
-  if(token!==epoch||!el.open)return;
-  unmountSequence();return R.preload(ch,extended)
- }):R.preload(ch,extended);
+ const task=reel?prepareSequence(reel):R.preload(ch,extended);
  task.then(()=>{
   if(token!==epoch||!el.open)return;
   loaded=ch;last=0;buffering=false;status.textContent='';if(sequence){sequence.dataset.progress=String(performance.now());resumeSequence()}film();if(el.classList.contains('chrome89'))reveal()
  },()=>{
   if(token!==epoch||!el.open)return;
-  status.innerHTML='画面加载失败　'+btn('retry','重试');if(!pause)toggle();reveal()
+  unmountSequence();status.innerHTML='画面加载失败　'+btn('retry','重试');if(!pause)toggle();reveal()
  })
 }
 ui.onclick=e=>{
@@ -396,7 +308,7 @@ ui.onclick=e=>{
 };
 ui.onchange=e=>{
  const a=e.target;if(a.id==='filmPick89'){
-  reveal();a.blur();return seek(extended?M.chapter(+a.value)/60:+a.value*CH)
+  reveal();a.blur();return seek(extended?M.chapter(+a.value)/60:scenes[+a.value].first/fps)
  }
  if(!a.dataset.pick)return;
  if(a.dataset.pick==='领跑')hero=+a.value;else if(a.dataset.pick==='目标')goal=+a.value;else heat=+a.value;panel()
