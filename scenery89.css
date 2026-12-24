@@ -50,8 +50,30 @@ body #epic89{background:linear-gradient(110deg,#0f1227ca,#0b1523a8),url("ink/hor
 #pavilion67 .vista85>.player891{width:clamp(95px,28%,170px)!important;height:48%!important;top:0!important;right:4%!important;bottom:auto!important}
 #gameover-icon{position:relative}
 #gameover-icon>.result891{height:145%!important;width:30%!important;right:5%!important}
-#lobby-screen :is(#btn-stair-finance,#btn-stair-gacha)>.cameo891{right:7%!important;width:min(18%,110px)!important;height:100%!important}
-@media(max-width:365px){#lobby-screen .cameo891,#twins83 .lead:has(.seal)>.leader891{display:none!important}}
+/* The animated figures share the left emblem slot. Never float them over labels or actions. */
+#lobby-screen .wss-stair-card{container-type:inline-size;scroll-margin-block:64px 88px}
+#lobby-screen .stair-art891{position:relative;isolation:isolate;overflow:hidden;pointer-events:none}
+#lobby-screen .stair-art891 .cameo891{
+ left:0!important;width:100%!important;height:100%!important;
+ object-fit:cover;object-position:center bottom;pointer-events:none!important
+}
+#lobby-screen .stair-art891:has(.ink-ready891):before{visibility:hidden}
+#lobby-screen .wss-stair-card>div:first-child{gap:8px}
+#lobby-screen .wss-stair-card>span{white-space:nowrap;background:#0a1025bd;border-radius:5px;padding:3px 4px;text-shadow:0 1px 3px #000}
+#lobby-screen #btn-stair-gacha .text-sm{flex-wrap:wrap;gap:2px 5px}
+#lobby-screen #btn-stair-gacha .text-sm>span{white-space:nowrap}
+#lobby-screen #stair-gacha-badge{max-width:100%;text-overflow:ellipsis;overflow:hidden}
+@container (max-width:265px){
+ #lobby-screen .wss-stair-card>div:first-child{gap:5px}
+ #lobby-screen .stair-art891{width:34px;height:34px}
+ #lobby-screen #stair-gacha-badge{padding-inline:3px;letter-spacing:0}
+ #lobby-screen .wss-stair-card .text-sm{font-size:13px;letter-spacing:0}
+ #lobby-screen #btn-stair-gacha .text-sm{column-gap:3px}
+}
+@container (min-width:126px) and (max-width:200px){
+ #lobby-screen .wss-stair-card .stair-art891{display:flex!important;width:28px;height:28px;border-radius:8px}
+}
+@media(max-width:365px){#twins83 .lead:has(.seal)>.leader891{display:none!important}}
 @media(max-height:510px) and (orientation:landscape){#pavilion67 .vista85>.player891{display:none!important}}
 @media(prefers-reduced-motion:no-preference){
  @keyframes stamp891{0%{opacity:.5;transform:perspective(420px) rotateX(-28deg) scale(.91)}70%{opacity:1;transform:perspective(420px) rotateX(2deg) scale(1.01)}100%{transform:none}}
@@ -115,7 +137,7 @@ body #battle-screen .blessing891 .wss-card-title{color:#fff6c5!important;text-sh
 body #pavilion67 .vista85>.player891{left:22%!important}
 body #twins83 .lead:has(.seal) .leader891{right:2%!important;z-index:0}
 body #twins83 .lead:has(.leader891)>.seal{visibility:hidden}
-@media(min-width:366px){body #lobby-screen :is(#btn-stair-gacha,#btn-stair-finance)>.cameo891{right:10%!important}}
+
 
 /* Compact layouts keep the actions inside the safe area and let long copy scroll. */
 @media(pointer:coarse),(max-width:900px){

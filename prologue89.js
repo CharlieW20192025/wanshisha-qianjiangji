@@ -297,7 +297,7 @@ ui.onchange=e=>{
  if(a.dataset.pick==='领跑')hero=+a.value;else if(a.dataset.pick==='目标')goal=+a.value;else heat=+a.value;panel()
 };
 cv.onpointerdown=e=>{press=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
-cv.onpointerup=e=>{if(!press)return;if(kind==='film'){press=null;reveal(pause||!el.classList.contains('chrome89'));return}const dy=e.clientY-press[1];press=null;act(Math.abs(dy)>16?(dy>0?'down':'up'):(e.clientX<w*.5?'up':'down'))};
+cv.onpointerup=e=>{if(!press)return;if(kind==='film'){press=null;reveal(!el.classList.contains('chrome89'));return}const dy=e.clientY-press[1];press=null;act(Math.abs(dy)>16?(dy>0?'down':'up'):(e.clientX<w*.5?'up':'down'))};
 cv.onpointercancel=()=>press=null;
 window.addEventListener('keydown',e=>{
  if(!el.open||document.getElementById('album891')?.open||document.getElementById('art93')?.open)return;e.stopImmediatePropagation();if(kind==='film'&&e.key==='Tab')reveal();

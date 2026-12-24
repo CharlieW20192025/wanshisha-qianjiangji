@@ -23,8 +23,8 @@
  }
  function refresh(){
   for(const node of entries.keys())if(!node.isConnected){visible.unobserve(node);entries.delete(node)}
-  attach($('#btn-stair-finance'),'teller891',34);
-  attach($('#btn-stair-gacha'),'spark891',15);
+  attach($('#btn-stair-finance .stair-art891'),'teller891',34);
+  attach($('#btn-stair-gacha .stair-art891'),'spark891',15);
   const tide=$('#twins83 .cast .on'),lead=$('#twins83 .lead');
   if(lead)attach(lead,'leader891',tide?A.idFor(+tide.dataset.do.split(':')[1]):45);
   const banner=$('#pavilion67 .vista85');
@@ -56,7 +56,8 @@
    const i=still?Math.floor(n*.42):Math.min(n-1,Math.floor(cycle/76));
    if(i!==state.prev){
     const ctx=node.getContext('2d');ctx.clearRect(0,0,280,200);
-    A.paint(ctx,state.id,i,140,202,199);state.prev=i
+    if(A.paint(ctx,state.id,i,140,202,199)&&state.prev<0)node.classList.add('ink-ready891');
+    state.prev=i
    }
    if(!still){
     again=true;
