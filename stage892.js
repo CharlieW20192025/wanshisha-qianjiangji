@@ -98,7 +98,7 @@ const url=id=>'ink/'+locations[id]+(['river','temple','field','hall'].includes(i
 function request(id){
  if(!pool.has(id)){
   const im=new Image();im.decoding='async';im.src=url(id);
-  pool.set(id,{im,ready:im.decode().catch(()=>null)});
+  pool.set(id,{im,ready:im.decode().catch(e=>{if(pool.get(id)?.im===im)pool.delete(id);throw e})});
  }
  const item=pool.get(id);pool.delete(id);pool.set(id,item);
  while(pool.size>8)pool.delete(pool.keys().next().value);
@@ -205,7 +205,7 @@ function behind(c,w,h,idx,s){
  if(!im.naturalWidth)return false;
  const fast=idx===1||idx===17||idx===20,impact=idx===19?Math.max(0,1-Math.abs(s-9.8)*3):0;
  const yaw=(dir>0?v:1-v),move=depth===2?1-v:v;
- const z=1.025+depth*.053+move*(fast?.108:.072);
+ const z=1+depth*.012+move*(fast?.045:.036);
  const roll=(v-.5)*dir*(fast?.068:.018)+impact*.021*Math.sin(t*61);
  const k=Math.max((w+h*Math.abs(roll))/im.naturalWidth,(h+w*Math.abs(roll))/im.naturalHeight)*z;
  const x=(w-im.naturalWidth*k)*(.14+.72*yaw),y=(h-im.naturalHeight*k)*(.25+.5*move);

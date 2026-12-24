@@ -4,8 +4,8 @@ window.CastFrames892={"runj":[[32,23,338,404,403,0.577],[466,23,330,404,403,0.60
 window.Blocking892=(()=>{
 'use strict';
 const assets={"runj":101,"runc":102,"vault":103,"catch":104,"aim":105,"slide":106,"jface":107,"cface":108};
-const needs={0:['runj','vault','catch','jface'],1:['runj','runc','slide','vault','aim','cface'],2:['runj','vault','runc'],
- 9:['runj'],15:['cface'],17:['runj'],18:['runj'],19:['runj'],22:['aim','cface'],23:['jface']};
+const needs={0:['runj','vault','catch'],1:['runj','runc','slide','vault','aim'],2:['runj','vault','runc'],
+ 9:['runj'],15:[],17:['runj'],18:['runj'],19:['runj'],22:['aim'],23:[]};
 const bank=new Map(),fail=new Set();
 const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x));
 let active=-1;
@@ -15,9 +15,10 @@ function preload(idx){
   for(const name of bank.keys())if(!needs[idx]?.includes(name))bank.delete(name)
  }
  return Promise.all((needs[idx]||[]).map(name=>{
-  if(!bank.has(name)&&!fail.has(name)){
+  if(!bank.has(name)){
+   fail.delete(name);
    const item={};bank.set(name,item);
-   item.task=window.Cels89.loadAction(assets[name]).then(tile=>item.tile=tile).catch(()=>{fail.add(name);bank.delete(name)})
+   item.task=window.Reel93.load(assets[name]).then(tile=>item.tile=tile).catch(e=>{if(bank.get(name)===item){fail.add(name);bank.delete(name)}throw e})
   }
   return bank.get(name)?.task
  }))
@@ -33,18 +34,8 @@ function draw(c,w,h,idx,s,fx){
   const [sx,sy,sw,sh,height,anchor]=F[name][n],tile=bank.get(name).tile;
   const k=len*size/height;
   c.save();c.translate(px(x),base-air*len);if(mirror)c.scale(-1,1);
-  if(tile.flat)c.globalCompositeOperation='screen';
   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
-  if(name.endsWith('face')){
-   if(tile.face?.n!==n){
-    const buf=document.createElement('canvas');buf.width=sw;buf.height=sh;
-    const g=buf.getContext('2d');g.drawImage(tile.image,sx,sy,sw,sh,0,0,sw,sh);
-    const a=g.createLinearGradient(0,0,sw,0);
-    a.addColorStop(0,'transparent');a.addColorStop(.19,'black');a.addColorStop(.94,'black');a.addColorStop(1,'transparent');
-    g.globalCompositeOperation='destination-in';g.fillStyle=a;g.fillRect(0,0,sw,sh);tile.face={n,buf}
-   }
-   c.drawImage(tile.face.buf,-sw*anchor*k,-sh*k,sw*k,sh*k)
-  }else c.drawImage(tile.image,sx,sy,sw,sh,-sw*anchor*k,-sh*k,sw*k,sh*k);
+  c.drawImage(tile.image,sx,sy,sw,sh,-sw*anchor*k,-sh*k,sw*k,sh*k);
   c.restore()
  }
  function contact(x,y,scale,air=0){
@@ -83,11 +74,11 @@ function draw(c,w,h,idx,s,fx){
   c.beginPath();c.arc(0,-a*1.1,a*.13,0,tau);c.fill();c.restore()
  }
  function close(name,q){
-  const t=smooth(q),z=h*(1.05+.065*t),half=z*.474/w;
-  const x=name==='cface'?Math.max(.5,1-half+.013):Math.min(.5,half-.018);
+  const j=name==='jface',z=Math.min(h*.567,w*.87),x=w<h?.5:j?.36:.64,b=h*.805;
   closeup=true;
   const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'#050b23b5');g.addColorStop(.68,'#08132765');g.addColorStop(1,'#070c2511');c.fillStyle=g;c.fillRect(0,0,w,h);
-  frame(name,q*8,x,h*1.013,z/len)
+  window.Reel93.plate(c,j?0:1,Math.min(3,Math.floor(clamp(q)*4)),w*x,b,z,!j);
+  c.fillStyle='#0b1223';c.fillRect(0,b-1,w,h-b+1);c.fillStyle='#bd9850';c.fillRect(0,b-2,w,2)
  }
  if(idx===0&&s>=3.4&&s<9.1){
   if(s<5.84){
