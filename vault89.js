@@ -62,11 +62,20 @@ function render(k,p){
  const id=theme*25+i,s=S.skin(id);return btn('view:'+id,S.card(c,id)+'<span>'+(c.issued&&id===c.skin?'装备中':S.owned(c,id)?'已解锁':num(s.price)+' 元宝'+(s.tier>=4?' / 1钻':''))+'</span>')
  }).join('')+'</div>'
  }else if(k==='book'){
- html=head+'<h3>近期账单 · 最多 80 项</h3>'+(c.ledger.map(x=>'<div class="log89"><span>'+new Date(x.time).toLocaleDateString()+'　'+x.label+'</span><b>'+(x.amount>0?'+':'')+fmt(x.amount)+'</b></div>').join('')||'<p>暂无交易</p>')
+ html=head+'<h3>近期账单 · 最多 80 项</h3>'+(c.ledger.map(receipt).join('')||'<p>暂无交易</p>')
  }else{
  html=head+'<h3>额度明细 · 每满一分钟入账</h3>'+Object.keys(C.config.rates).map((x,i)=>'<div class="log89"><span>'+['常规对局','鹤影潮生','扑克馆','前台在线'][i]+'　累计 '+(c.earned[x]||0)+' 分 '+Math.floor((c.remainders[x]||0)/1000)+' 秒</span><b>+'+fmt(C.config.rates[x])+' / 分</b></div>').join('')+'<p>常规对局每轮按本轮开始时存活玩家数 × 1 分钟估算，额外回合不计。对局与在线互斥。未开卡、后台、教学局和掌印测试不累计。</p>'
  }
  page.innerHTML='<div class="vault89">'+html+'</div>';return true
+}
+function receipt(x,i){
+ const price=Math.abs(x.amount),d=new Date(x.time);
+ const stamp=d.toLocaleDateString('zh-CN')+' '+d.toTimeString().slice(0,8);
+ const escaped=String(x.label).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ const g=C.config.gems.find(([cost])=>cost*1000===price);
+ const bonus=g&&/^钻石 × \d+$/.test(escaped)?Number(escaped.slice(5))-g[1]:0;
+ const label=bonus>0?'钻石 × '+g[1]+' ＋ 月首充赠 '+bonus+' 钻':escaped;
+ return '<div class="log89 entry90"><span>'+label+'<small>'+stamp+'</small></span><b>'+(price?(x.amount>0?'+':'')+fmt(x.amount)+' CNY':'未扣额度')+(Number.isFinite(x.after)?'<small>余额 '+fmt(x.after)+'</small>':'')+'</b></div>'
 }
 function subscribe(code){
  C.sample(true);
@@ -85,7 +94,11 @@ function cashier(){
 async function pay(){
  const pin=$('pin89').value,t=token,old=C.read(),a=order;
  if(!a||!old.issued||!/^\d{6}$/.test(pin))return note('请输入 6 位游戏支付密码。');
- const h=await C.digest(pin,old.salt);
+ const submit=root.querySelector('[data-v89="pay"]');
+ if(!submit||submit.disabled)return;
+ submit.disabled=true;
+ let h;
+ try{h=await C.digest(pin,old.salt)}catch{return note('验证失败，请重试。本次未扣款。')}finally{submit.disabled=false}
  if(!root.open||holder!==PROFILE||token!==t||order!==a)return;
  if(!C.check()||gachaBusy||!$('shop82').open)return note('存档已变化或正在抽奖，请刷新后重试。');
  const c=C.copy();if(h!==c.hash){$('pin89').value='';return note('支付密码错误。未扣款。')}
@@ -95,7 +108,7 @@ async function pay(){
  const patch={credit89:c};
  if(q.key){
   if(q.gap){c.balance-=q.top;C.trace(c,'等比补差 '+num(q.gap)+' 元宝',-q.top)}
-  c.balance-=q.base;C.trace(c,q.label+' · '+(q.gems?q.gems+' 钻':num(q.gold)+' 元宝'),-q.base);
+  c.balance-=q.base;C.trace(c,q.label+' · '+(q.gems?q.gems+' 钻':num(q.gold)+' 元宝')+' · 至 '+Club82.date(q.end),-q.base);
   if(q.gems){patch.diamonds=PROFILE.diamonds-q.gems;patch.source81=q.label}
   else patch.yuanbao=PROFILE.yuanbao-q.gold;
   Club82.benefits(patch,Club82.offer(a.code))

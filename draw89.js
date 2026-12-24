@@ -18,7 +18,7 @@ const art=i=>'<span class="gpu89" role="img" aria-label="'+model(i).name+'" styl
 const count=i=>i===premium?Club82.count():Math.max(0,PROFILE.bag?.items?.[item(i).id]||0);
 const button=(k,t,s='')=>'<button type="button" data-d89="'+k+'" class="'+s+'">'+t+'</button>';
 const fmt=n=>n.toLocaleString('zh-CN');
-const slots=[0,1,2,premium], pulls=[1,10,128];
+const slots=[0,1,2,premium], pulls=[1,10,128],drawCounts=[...pulls,100];
 const selected=()=>slots.includes(PROFILE.gpuSlot90)?PROFILE.gpuSlot90:premium;
 let root,holder,index,confirm;
 function dialog(){
@@ -119,7 +119,7 @@ function history(){
  const i=selected();if(i===premium)Scroll821.history();else open(i,true)
 }
 function batch(i,n){
- if(!cards[i]||!pulls.includes(n))return null;
+ if(!cards[i]||!drawCounts.includes(n))return null;
  const c=cards[i],id=item(i).id,bag=Gifts813.bagWith({}),ids=PROFILE.unlockedIds.slice(),set=new Set(ids),draw89={...PROFILE.draw89},s={...draw89[i]},loot={},names=[];
  const pick=a=>a[Math.floor(Math.random()*a.length)];
  const pool=ALL_HEROES.filter(h=>i&&rewardTiers.slice(0,i+1).includes(h.q)&&!set.has(h.id)&&!isHeroUnlocked(h.id));
@@ -144,7 +144,7 @@ function batch(i,n){
  return {bag,unlockedIds:ids,draw89}
 }
 async function pull(i,n){
- if(!cards[i]||!pulls.includes(n)||gachaBusy||Scroll821.busy()||selected()!==i)return;
+ if(!cards[i]||!drawCounts.includes(n)||gachaBusy||Scroll821.busy()||selected()!==i)return;
  if(!Credit89.check())return showToast('存档已变更，请刷新后重试');
  const hall=document.querySelector('.hall813'),owner=PROFILE,token=hall.dataset.run813;
  const patch=batch(i,n);

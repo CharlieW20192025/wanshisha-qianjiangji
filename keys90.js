@@ -11,7 +11,7 @@ const categories={
  common:['通用操作',group('Backquote 打开按键设置|BracketLeft 上一个控件|BracketRight 下一个控件|Backslash 操作所选控件')],
  gacha:['天机阁 · 招募',[
   ...slots(gpu,i=>'[data-gpu90="'+i+'"]'),
-  ...group('KeyQ 单抽 #btn-gacha-draw|KeyW 十连 #btn-gacha-draw10|KeyE 128连抽 #btn-gacha-draw128|KeyG 切换显卡 #lite89|KeyR 奖池概率 #rates813|KeyB 购入显卡 #store82|KeyI 库存补给 #balance82|KeyV 会员周月卡 #pass82|KeyL 招募记录 #log813|KeyP 免费预览 @preview|KeyH 返回大厅 @play')
+  ...group('KeyQ 单抽 #btn-gacha-draw|KeyW 十连 #btn-gacha-draw10|KeyD 100连抽 #btn-gacha-draw100|KeyE 128连抽 #btn-gacha-draw128|KeyG 切换显卡 #lite89|KeyR 奖池概率 #rates813|KeyB 购入显卡 #store82|KeyI 库存补给 #balance82|KeyV 会员周月卡 #pass82|KeyL 招募记录 #log813|KeyP 免费预览 @preview|KeyH 返回大厅 @play')
  ]],
  picker:['天机阁 · 切换显卡',[...slots(gpu,i=>'[data-d89="tab:'+i+'"]'),...group('KeyP 免费预览 [data-d89=preview]|KeyX 关闭 [data-d89=x]')]],
  supply:['天机阁 · 分档补给',[...slots(['购入1张','购入10张','购入128张'],i=>'[data-d89="buy:'+[1,10,128][i]+'"]'),...group('KeyY 确认购入 [data-d89=pay]|KeyN 取消购入 [data-d89=cancel]|KeyX 关闭 [data-d89=x]')]],

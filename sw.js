@@ -1,5 +1,5 @@
 // 万史杀 · 千将纪 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v90.0.2-cache';
+const CACHE_NAME = 'wanshisha-v90.0.3-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -23,28 +23,30 @@ for(const id of ['caocao','liubei','sunquan','guanyu','lishimin','napoleon','yin
  const file='portraits/'+id+'.webp';
  if(!CORE.includes(file))CORE.push(file);
 }
-CORE.push('ritual90.js','keys90.js','pvGifts90.js',...['crane','pursuit','storm','dawn','flight','jinx','cait','city','angles'].map(k=>'ink/ritual90/'+k+'.webp'));
+CORE.push('ritual90.js','keys90.js','pvGifts90.js','lantern90.mp4','chase90.mp4','arches90.mp4','flood90.mp4','sisters90.mp4','return90.mp4','pursuit90.mp4','crane90.mp4','tempest90.mp4','phoenix90.mp4');
 const base=self.registration.scope;
 const absolute=p=>new URL(p,base).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(CACHE_NAME);
-  // 这两版的静态图像、影片与字体相同，脚本和样式始终重新校验。
+  // 沿用未变的图像和字体，重新获取脚本、样式与重剪的影片。
   const available=await caches.keys();
-  const previous=['wanshisha-v90.0.1-cache','wanshisha-v90-cache','wanshisha-v89.1.4-cache'].find(k=>available.includes(k));
-  const source=CACHE_NAME==='wanshisha-v90.0.2-cache'&&previous?await caches.open(previous):null;
+  const previous=['wanshisha-v90.0.2-cache','wanshisha-v90.0.1-cache','wanshisha-v90-cache','wanshisha-v89.1.4-cache'].find(k=>available.includes(k));
+  const source=CACHE_NAME==='wanshisha-v90.0.3-cache'&&previous?await caches.open(previous):null;
   const pending=CORE.slice();
   async function fill(){
     while(pending.length){
       const path=pending.pop(),url=absolute(path);
       try{
-        if(source&&/\.(webp|png|ico|woff2|mp4)$/.test(path)){
+        if(source&&/\.(webp|png|ico|woff2)$/.test(path)){
           const saved=await source.match(url);
           if(saved?.status===200){await cache.put(url,saved);continue}
         }
+        // Do not download the entire film library on a metered or slow connection.
+        if(path.endsWith('.mp4')&&(self.navigator.connection?.saveData||['slow-2g','2g','3g'].includes(self.navigator.connection?.effectiveType)))continue;
         await cache.add(new Request(url,{cache:'no-cache'}));
       }catch(err){
         // 视频缺失时仍应允许安装原版互动封面。
-        if(path!==MOVIE)throw err;
+        if(!path.endsWith('.mp4'))throw err;
       }
     }
   }
@@ -85,7 +87,7 @@ async function core(path,req){
   const cache=await caches.open(CACHE_NAME),res=await cache.match(absolute(path));
   if(!res)return fetch(req);
   const range=req.headers.get('range');
-  if(path!==MOVIE||!range)return res;
+  if(!path.endsWith('.mp4')||!range)return res;
   const m=/^bytes=(\d*)-(\d*)$/i.exec(range);
   if(!m||!(m[1]||m[2]))return res;
   const blob=await res.blob(),n=blob.size;

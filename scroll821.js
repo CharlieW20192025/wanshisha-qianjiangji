@@ -13,8 +13,8 @@ const Scroll821=(()=>{
   }
   function valid(b){
     return b&&Number.isSafeInteger(b.end)&&typeof b.time==='string'&&Array.isArray(b.draws)&&
-      [1,10,128].includes(b.draws.length)&&b.draws.every(a=>Array.isArray(a)&&[6,7].includes(a.length)&&a.every(Number.isSafeInteger)&&GACHA_PRIZES[a[0]]&&a[1]>0&&a[1]<Club82.id&&a[2]>0&&
-        (a.length===6||a[6]>Club82.id&&a[6]<=Seals86.id(1)+3));
+      [1,10,100,128].includes(b.draws.length)&&b.draws.every(a=>Array.isArray(a)&&[6,7].includes(a.length)&&a.every(Number.isSafeInteger)&&GACHA_PRIZES[a[0]]&&a[1]>0&&a[1]<Club82.id&&a[2]>0&&
+        (a.length===6||a[6]>Club82.id&&a[6]<=WSS_ITEMS.TOTAL&&!!WSS_ITEMS.get(a[6])));
   }
   function batches(){
     return Array.isArray(PROFILE.scroll821)?PROFILE.scroll821.slice(0,limit).filter(valid):[];
@@ -137,9 +137,9 @@ const Scroll821=(()=>{
   function bulk92(cards,replay){
     const d=document.createElement('dialog');d.id='bulk92';document.body.append(d);
     const sum=k=>cards.reduce((v,r)=>v+r[k],0),heroes=cards.filter(r=>r.hero);
-    d.innerHTML=`<header><small>天机阁　/　${replay?'回看':'已入账'}　·　128 连抽</small><h2>百将入卷</h2>
+    d.innerHTML=`<header><small>天机阁　/　${replay?'回看':'已入账'}　·　${cards.length} 连抽</small><h2>百将入卷</h2><div>随礼 ${sum('n')+cards.filter(r=>r.extra).length} 件　·　第 ${cards[0].serial}–${cards.at(-1).serial} 抽</div>
       <p>出将 ${heroes.length}　·　元宝 +${sum('gold').toLocaleString()}　·　经验 +${sum('exp').toLocaleString()}</p></header>
-      <section></section><footer><button>上一页</button><span></span><button>下一页</button><button>只看出将</button><button>${replay?'返回':'收下'}</button></footer>`;
+      <section></section><footer><button>上一页</button><span></span><button>下一页</button><button>只看出将</button><button>${replay?'返回':'完成'}</button></footer>`;
     const [prev,next,filter,end]=d.querySelectorAll('footer button');
     let p=0,only=false;
     function paint(){
@@ -158,7 +158,7 @@ const Scroll821=(()=>{
     if(!valid(b)||$('summon821').open)return;
     prepare();
     const dialog=$('summon821'),cards=b.draws.map((_,i)=>read(b,i)),hero=cards.some(r=>r.hero);
-    if(cards.length===128)return bulk92(cards,replay);
+    if(cards.length>10)return bulk92(cards,replay);
     play={owner:PROFILE,b,cards,jobs:new Set(),replay,manual:!!PROFILE.manual821,turned:0,stage:'wash',lite:short()};
     dialog.dataset.phase='wash';
     dialog.classList.toggle('is-rare',hero);dialog.classList.toggle('lite821',play.lite);
@@ -364,5 +364,5 @@ const Scroll821=(()=>{
     }
     frame(from);
   }
-  return {prepare,record,show,history,reset,busy};
+  return {prepare,record,valid,show,history,reset,busy};
 })();

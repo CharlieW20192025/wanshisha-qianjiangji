@@ -47,9 +47,10 @@ const Loot822=(()=>{
     return pools;
   }
   function batch(count){
-    if(count===128){
-      const groups=Array.from({length:20},(_,i)=>batch(i<12?10:1));
-      return (i,p,loot)=>i<120?groups[Math.floor(i/10)](i%10,p,loot):groups[12+i-120](0,p,loot)
+    if(count===128||count===100){
+      const tens=Math.floor(count/10),split=tens*10;
+      const groups=Array.from({length:tens+count%10},(_,i)=>batch(i<tens?10:1));
+      return (i,p,loot)=>i<split?groups[Math.floor(i/10)](i%10,p,loot):groups[tens+i-split](0,p,loot)
     }
     const plan=count===10?shuffle([0,1,2,3,4,5,6,7,roll(8),-1]):[roll(10)?roll(8):-1];
     const slots=count===10?shuffle([0,1,2,3,4,5,6,7,8,9]).slice(0,2):roll(5)?[]:[0];

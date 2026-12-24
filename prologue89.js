@@ -97,7 +97,79 @@ function crane(x,y,z,phase){
 function streak(x,y,r,a,col,thick=1){
  c.save();style(x,y);c.rotate(a);c.fillStyle=col;c.beginPath();c.moveTo(0,0);c.lineTo(-r,-thick*u);c.lineTo(-r*.32,2*thick*u);c.fill();c.restore()
 }
+// 剧情版由连续片段组成。章节仍按 12 秒定位，片内换章不重建解码器。
+const chapters=[[0,7,'lantern'],[7,9,'chase'],[9,10,'arches'],[10,18,'flood'],[18,19,'sisters'],[19,24,'return']]
+ .map(([first,end,key])=>({first,end,start:first*CH,stop:end*CH,src:key+'90.mp4'}));
+const chapterFiles=scenes.map((_,i)=>chapters.find(a=>i>=a.first&&i<a.end));
+let sequence=null,standby=null;
+function freeFilm(m){
+ if(!m)return;
+ m.cancelLoad?.();m.onerror=m.onloadeddata=m.onseeked=null;
+ m.pause();m.removeAttribute('src');m.load()
+}
+function unmountSequence(next){
+ const m=sequence;sequence=null;freeFilm(m);
+ if(standby&&standby.reel!==next){freeFilm(standby);standby=null}
+}
+function newFilm(reel){
+ const m=document.createElement('video');
+ m.reel=reel;m.muted=m.defaultMuted=m.playsInline=true;
+ m.preload='auto';m.setAttribute('webkit-playsinline','');m.disablePictureInPicture=true;
+ m.src=reel.src;return m
+}
+function resumeSequence(){
+ const m=sequence;
+ if(!m||pause||document.hidden||buffering)return;
+ m.dataset.progress=String(performance.now());
+ m.play().catch(err=>{if(sequence===m&&err.name!=='AbortError')fallbackSequence(m)})
+}
+function fallbackSequence(m){
+ if(sequence!==m||kind!=='film'||!el.open)return;
+ const ch=chapterAt();
+ unmountSequence();seek(t,ch)
+}
+function prepareSequence(reel){
+ return new Promise((resolve,reject)=>{
+  const m=sequence=standby?.reel===reel&&!standby.error?standby:newFilm(reel);
+  if(m!==standby)freeFilm(standby);standby=null;
+  let ready=false;
+  const deadline=setTimeout(()=>{if(!ready)reject()},9600);
+  m.cancelLoad=()=>{clearTimeout(deadline);resolve()};
+  m.onerror=()=>{clearTimeout(deadline);if(!ready)reject();else fallbackSequence(m)};
+  m.onloadeddata=()=>{
+   clearTimeout(deadline);
+   if(ready||m!==sequence)return resolve();
+   ready=true;
+   m.onseeked=()=>{if(m===sequence&&pause)film()};
+   if(t-reel.start>.0001)m.currentTime=clamp(t-reel.start,0,reel.stop-reel.start-1/60);
+   resolve()
+  };
+  if(m.readyState>=2)m.onloadeddata()
+ })
+}
+const ambient=document.createElement('canvas');ambient.width=8;ambient.height=4;
+const ambientContext=ambient.getContext('2d',{alpha:false});
+let litAt=-1;
+function playSequence(){
+ const m=sequence;
+ if(!m?.videoWidth||m.readyState<2)return;
+ const scale=Math.min(w/m.videoWidth,h/m.videoHeight);
+ const vw=m.videoWidth*scale,vh=m.videoHeight*scale;
+ if(w<h&&ambientContext&&!window.__WSS_PERF_ECO){
+  if(Math.abs(t-litAt)>.15){ambientContext.drawImage(m,0,0,8,4);litAt=t}
+  c.save();c.globalAlpha=.36;c.drawImage(ambient,-w*.125,0,w*1.25,h);c.restore()
+ }
+ c.drawImage(m,(w-vw)/2,(h-vh)/2,vw,vh);
+ if(t<3.4||t>duration()-2){
+  const start=t<3.4;
+  c.save();c.globalAlpha=start?clamp(Math.sin(t/3.4*Math.PI)*1.5):ease(t-duration()+2);
+  box(0,0,w,h,'#09102546');c.shadowColor='#060821';c.shadowBlur=18*u;
+  text(start?'第十二响':'万史杀 · 千将纪',w*.5,h*.44,Math.min(w*.125,h*.14));
+  c.restore()
+ }
+}
 function theatre(idx,type,k,p){
+ if(sequence)return playSequence();
  R.short(c,w,h,idx,p*CH,{crane,flare,chip,card:deal,shot:streak,title(ch,s){
   c.save();c.globalAlpha=ch===0?clamp(Math.sin(s/3.4*Math.PI)*1.7):ease(s-10);
   box(0,0,w,h,'#09102568');c.shadowColor='#060821';c.shadowBlur=18*u;
@@ -156,7 +228,7 @@ function reveal(on=true){
  if(on&&!pause)hideControls=setTimeout(()=>{if(!pause)el.classList.remove('chrome89')},3400)
 }
 function showFilm(index=0,long=false){
- kind='film';extended=long;loaded=-1;resize();el.classList.remove('stopped89');el.classList.add('cinema89');prev=-1;pause=false;
+ unmountSequence();kind='film';extended=long;loaded=-1;resize();el.classList.remove('stopped89');el.classList.add('cinema89');prev=-1;pause=false;
  const titles=extended?M.names:scenes.map(row=>row[0]);
  ui.innerHTML=bar()+'<div class="seats89"><select aria-label="绘卷选章" id="filmPick89">'+titles.map((s,i)=>'<option value="'+i+'">'+(i+1)+'　'+s+'</option>').join('')+'</select></div><div class="storyline89"><b id="speaker89"></b><p id="dialogue89"></p><div>'+btn('back','↶ 5 秒')+btn('prevFrame','上一格','frame93')+btn('nextFrame','下一格','frame93')+btn('next','5 秒 ↷')+'</div></div><div class="buffer93" role="status"></div>';
  PvGifts90.begin('epic',extended?'long':'story',duration(),seek);
@@ -225,6 +297,7 @@ function race(){
 }
 function toggle(){
  if(!['film','run'].includes(kind))return;pause=!pause;last=0;
+ if(sequence){if(pause)sequence.pause();else resumeSequence()}
  ui.querySelector('[data-scene="pause"]').textContent=pause?'继续':'暂停';
  el.classList.toggle('stopped89',pause);if(kind==='film')reveal(pause)
 }
@@ -234,8 +307,28 @@ function tick(now){
  if(document.hidden||pause||buffering||kind==='result')return;
  if(last&&now-last<(window.__WSS_PERF_ECO||kind==='select'?32:14))return;
  const before=t;
- t+=last?Math.min(kind==='film'?.35:.09,(now-last)/1000):0;last=now;
- if(kind==='film')PvGifts90.advance(before,t);
+ if(sequence){
+  const {start,stop,end}=sequence.reel;
+  if(!standby&&t>stop-4&&chapterFiles[end])standby=newFilm(chapterFiles[end]);
+  if(!sequence.seeking){
+   t=sequence.ended?stop:Math.max(t,Math.min(stop,start+sequence.currentTime));
+   if(t<stop&&chapterFiles[chapterAt()]===sequence.reel)loaded=chapterAt();
+   if(t>before)sequence.dataset.progress=String(now);
+  }
+  if(now-Number(sequence.dataset.progress)>7000)return fallbackSequence(sequence)
+ }else t+=last?Math.min(kind==='film'?.35:.09,(now-last)/1000):0;
+ last=now;
+ if(kind==='film'){
+  // A phone may decode an entire stretch while the rendering thread is busy.
+  // Only credit a long interval when the decoder actually played it without seeking.
+  if(sequence&&t-before>.351){
+   const spans=sequence.played,offset=sequence.reel.start;
+   for(let i=0;i<spans.length;i++){
+    let a=Math.max(before,offset+spans.start(i)),b=Math.min(t,offset+spans.end(i));
+    for(;a<b;a+=.3)PvGifts90.advance(a,Math.min(b,a+.3))
+   }
+  }else PvGifts90.advance(before,t)
+ }
  if(kind==='select'){street(track,t,h*.86);for(let i=0;i<2;i++)actor(i,w*(.30+i*.4),h*.86,Math.min(142*u,w*.28,h*.19),'run',t*1.58%1)}
  if(kind==='run')race();
  if(kind==='film'){if(t>=duration())el.close();else if(chapterAt()!==loaded)seek(t);else film()}
@@ -249,19 +342,28 @@ function open(movie){
 $('chase89').onclick=()=>open(false);$('epic89').onclick=()=>open(true);
 const deepLink=new URL(location.href).searchParams.get('pv');
 if(['12','100'].includes(deepLink))window.addEventListener('load',()=>{if(!$('title-splash-screen')?.classList.contains('title-hidden'))open(deepLink==='100'?'long':true)},{once:true});
-el.onclose=()=>{if(kind==='film')PvGifts90.finish();epoch++;buffering=false;loaded=-1;R.clear();clearTimeout(hideControls);el.classList.remove('chrome89','cinema89','stopped89');cancelAnimationFrame(frame);press=null;kind='';window.syncChase89?.()};
+el.onclose=()=>{unmountSequence();if(kind==='film')PvGifts90.finish();epoch++;buffering=false;loaded=-1;R.clear();clearTimeout(hideControls);el.classList.remove('chrome89','cinema89','stopped89');cancelAnimationFrame(frame);press=null;kind='';window.syncChase89?.()};
 function jump(step){reveal();if(t+step>=duration()&&!pause)toggle();seek(t+step)}
 function stepFrame(n){if(!pause)toggle();reveal();seek((currentFrame()+n)/60)}
-function seek(n){
+function seek(n,skipMovie=-1){
  if(kind!=='film')return;
  last=0;t=clamp(n,0,duration()-1/60);
  const ch=chapterAt();$('filmPick89').value=ch;
- if(loaded===ch&&!buffering){film();return}
+ const reel=!extended&&skipMovie!==ch&&chapterFiles[ch];
+ if(!buffering&&skipMovie!==ch&&(loaded===ch||sequence&&sequence.reel===reel)){
+  if(sequence){loaded=ch;sequence.currentTime=t-reel.start;sequence.dataset.progress=String(performance.now())}
+  film();return
+ }
+ unmountSequence(reel);
  const token=++epoch,status=ui.querySelector('.buffer93');
- loaded=-1;buffering=true;status.textContent='绘卷载入中…';
- R.preload(ch,extended).then(()=>{
+ loaded=-1;buffering=true;status.textContent=standby?.readyState>=2?'':'绘卷载入中…';
+ const task=reel?prepareSequence(reel).catch(()=>{
   if(token!==epoch||!el.open)return;
-  loaded=ch;last=0;buffering=false;status.textContent='';film();if(el.classList.contains('chrome89'))reveal()
+  unmountSequence();return R.preload(ch,extended)
+ }):R.preload(ch,extended);
+ task.then(()=>{
+  if(token!==epoch||!el.open)return;
+  loaded=ch;last=0;buffering=false;status.textContent='';if(sequence){sequence.dataset.progress=String(performance.now());resumeSequence()}film();if(el.classList.contains('chrome89'))reveal()
  },()=>{
   if(token!==epoch||!el.open)return;
   status.innerHTML='画面加载失败　'+btn('retry','重试');if(!pause)toggle();reveal()
