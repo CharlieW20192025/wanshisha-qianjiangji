@@ -244,7 +244,7 @@ function behind(c,w,h,idx,s){
   }
  }
  if(id==='dawn'||idx===17||idx===20)flock(c,t,id!=='dawn');
- if(id==='storm'||idx===9&&s>3.7)tide(c,t,s,idx,false);
+ if((idx<8||idx>11)&&id==='storm')tide(c,t,s,idx,false);
  if(id==='storm'||idx===20){
   const lightning=Math.max(0,Math.cos(t*3.9))**48;
   c.fillStyle='rgba(201,239,255,'+lightning*.43+')';c.fillRect(0,0,1600,900)

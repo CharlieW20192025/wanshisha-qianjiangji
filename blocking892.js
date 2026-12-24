@@ -156,9 +156,9 @@ function draw(c,w,h,idx,s,fx){
   }
   return closeup?'close':true
  }
- if(idx===9&&s>=7.1&&s<8.1||idx===17&&s>10.89||idx===18&&s>10||idx===19&&s>10.62){
-  const start=idx===9?7.1:idx===17?10.89:idx===18?10:10.62;
-  run('runj',.05+.88*(s-start)/(idx===9?1:12-start),.364);return closeup?'close':true
+ if(idx===9&&s>=9.26&&s<10.08||idx===17&&s>10.89||idx===18&&s>10||idx===19&&s>10.62){
+  const start=idx===9?9.26:idx===17?10.89:idx===18?10:10.62;
+  if(idx===9)run('runj',-.04+.48*(s-start)/.82,.383);else run('runj',.05+.88*(s-start)/(12-start),.364);return closeup?'close':true
  }
  if(idx===15&&s>=3.53&&s<4.37){close('cface',(s-3.53)*.36,.42,.762);return closeup?'close':true}
  if(idx===23&&s>=5.4&&s<7.35){close('jface',(s-5.4)/1.95,.506,.748);return closeup?'close':true}

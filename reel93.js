@@ -2,6 +2,7 @@
 window.Reel93=(()=>{
 'use strict';
 const M=window.Motion93,F=window.FilmStage892;
+const riverId=id=>'river94/'+id;
 const TAU=Math.PI*2;
 const sheets=new Map(),scripts=new Map();
 function script(file){
@@ -20,9 +21,10 @@ async function load(id){
   const item={};sheets.set(key,item);
   item.ready=(async()=>{
    const im=new Image();im.decoding='async';
-   im.src=(typeof id==='number'?'ink/acting89/':'ink/reel93/')+key+'.webp';
-   await Promise.all([im.decode(),script('contours93.js')]);
-   const [frames,runs]=window.FilmContours93[key];
+   const river=key.startsWith('river94/');
+   im.src=(river?'ink/':typeof id==='number'?'ink/acting89/':'ink/reel93/')+key+'.webp';
+   await Promise.all([im.decode(),script(river?'waterlines94.js':'contours93.js')]);
+   const [frames,runs]=(river?window.Waterlines94:window.FilmContours93)[key];
    const bin=atob(runs);
    const value=i=>bin.charCodeAt(i)|(bin.charCodeAt(i+1)<<8);
    const image=document.createElement('canvas');image.width=im.naturalWidth;image.height=im.naturalHeight;
@@ -31,30 +33,32 @@ async function load(id){
    for(let i=0;i<bin.length;i+=6)c.fillRect(value(i+2),value(i),value(i+4)-value(i+2),1);
    c.globalCompositeOperation='source-in';c.drawImage(im,0,0);c.globalCompositeOperation='source-over';
    return item.tile={image,frames}
-  })().catch(e=>{sheets.delete(key);throw e})
+  })().catch(e=>{if(sheets.get(key)===item)sheets.delete(key);throw e})
  }
  const item=sheets.get(key);sheets.delete(key);sheets.set(key,item);
  while(sheets.size>12)sheets.delete(sheets.keys().next().value);
  return item.ready
 }
+// The bridge sequence uses its own full-scene exposures, but retains portraits for the gallery.
 const shotCast=[
  [0],[1,0],[0,1],[2,0,5],[3,2],[4,5],[5,4],[1,0],[1],[0],
- [8,9,10],[11],[0,1],[1,0],[0,1],[1,11],[12,13,14],[15,16,17],[6,0],[6,7],[18,19,20,21],[22,23],[0,1],[0,6,1]
+ [9,8,0,10],[11],[0,1],[1,0],[0,1],[1,11],[12,1,13,14],[15,16,17,6],[6,0],[6,7,0],[18,19,20,21,1],[22,23,1],[0,1],[0,6,1]
 ];
-const starts=[[0],[0,2.78],[0,5.4],[0,2.65,4.68,7.6],[0,7.39],[0,5],[0,4.6],[0,2.93,6.27],[0],[0],
- [0,2.85,8.92],[0],[0,9.13],[0,8.78],[0,7.66],[0,6.65],[0,7.74,10.32],[0,3.7,5.72,7.94],[0,1.84,4.28,6.83,9.29],[0,2.64,5.05,6.38,8.58],[0,2.52,5.22,7.68],[0,5.98],[0,2.29],[0,2.59,5.4,7.46]];
+const starts=[[0],[0,2.78],[0,5.4],[0,2.65,4.68,7.6],[0,10.19],[0,5],[0,4.6],[0,2.93,6.27],[0],[0],
+ [0,2.85,8.92],[0],[0,9.13],[0,8.78],[0,7.66],[0,6.65],[0,3.14,5.29,7.74,10.32],[0,3.7,5.72,10.43],[0,1.84,4.28,6.83,9.29],[0,2.64,5.05,6.38,8.58,10.51],[0,2.52,5.22,7.68,10.22],[0,5.98,9.29],[0,2.29],[0,2.59,5.4,7.46]];
 const env=[0,1,3,4,5,6,18,19,10,10,10,11,16,16,16,17,17,17,20,20,20,20,21,21];
 const clamp=x=>Math.max(0,Math.min(1,x));
 function preload(ch,extended=false){
- const chars=extended?[ch]:shotCast[ch];
+ const chars=extended?[ch]:(ch>=8&&ch<=10?[]:shotCast[ch]);
  return Promise.all([F.preload(extended?env[ch]:ch),
   ...chars.map(id=>load(M.actors[id])),
-  script('timing93.js'),extended?null:window.Blocking892.preload(ch)
+  extended?script('timing93.js'):window.Blocking892.preload(ch),
+  extended?null:window.River94.preload(ch,k=>load(riverId(k)))
  ])
 }
-function clear(){sheets.clear();F.clear();window.Blocking892.clear()}
+function clear(){window.River94.clear();sheets.clear();F.clear();window.Blocking892.clear()}
 function plate(c,id,no,x,y,h,flip=false){
- const tile=sheets.get(M.actors[id])?.tile;
+ const tile=sheets.get(typeof id==='string'?riverId(id):M.actors[id])?.tile;
  if(!tile)return;
  const [sx,sy,sw,sh]=tile.frames[no];
  const w=h*sw/sh;
@@ -143,6 +147,10 @@ function extended(c,w,h,f){
  c.fillText(M.steps[p.k]+'　'+M.forms[p.r]+'　　'+(f+1).toLocaleString()+' / 384,900',w*.5,h*.96);c.restore()
 }
 function short(c,w,h,ch,s,fx){
+ if(ch>=8&&ch<=11){
+  window.River94.draw(c,w,h,ch,s,fx,plate);
+  return
+ }
  if(F.insert(c,w,h,ch,s))return;
  F.behind(c,w,h,ch,s);
  const active=window.Blocking892.draw(c,w,h,ch,s,fx);
@@ -150,32 +158,26 @@ function short(c,w,h,ch,s,fx){
  if(ch===0&&s<3.4||ch===23&&s>10){F.front(c,w,h,ch,s);fx.title(ch,s);return}
  const list=shotCast[ch],segments=starts[ch];let step=0;
  while(segments[step+1]<=s)step++;
- const id=ch===23?[0,6,0,1][step]:ch===3?[2,0,2,5][step]:list[step%list.length];
+ const id=ch===23?[0,6,0,1][step]:ch===3?[2,0,2,5][step]:ch===16?[12,1,12,13,14][step]:ch===19?[6,7,6,7,6,0][step]:ch===5?4:ch===6?5:list[step%list.length];
  const local=s-segments[step],length=(segments[step+1]||12)-segments[step];
  const phase=local/length;
  const wide=w>h*1.24;
  const duo=[3,4,5,6,7,12,13,18,19,23].includes(ch)&&list.length>1;
- const side=step%2?.72:.28;
- const moment=clamp(phase*1.26-.13);
- const z=Math.min(h*.559,w*(duo?.475:.72)),bottom=h*.811;
- const head=duo||[2,8,12,14,15,16,17,20,21,22].includes(ch);
- const x=duo?(step%2?1-side:side):wide?(head?side:.5):.5;
- const base=0.1*Math.sin(ch*2.5+step*1.8);
- const sec=ch*12+s;
- const heroFrame=M.chapter(id)+Math.floor((sec*60+ch*106+id*421)%15000);
- if(!duo&&(wide||!head))battle(c,w,h,heroFrame,x>.5,false,head?1-x:.5);
- if(head){
-  const left=duo?true:x<.5;
+ const side=step%2?.68:.32;
+ const moment=clamp(phase*1.22-.10);
+ const z=Math.min(h*.609,w*(duo?.48:.88)),bottom=h*.821;
+ const x=wide?side:.5,sec=ch*12+s;
+ // Story footage never draws the joint inspector or an extra copy of the lead.
+ {
   const l=duo?[...new Set(list)]:[id],actors=duo?[l[0],id===l[0]?l[1]:id]:[id];
   for(let i=0;i<actors.length;i++){
    const speaker=actors[i]===id;
    const cx=w*(duo?(i===0?.26:.74):x);
    const height=z*(speaker?1:.87);
-   const bob=(speaker?Math.sin(phase*Math.PI):0)*height*.038;
-   const facing=duo?!!i:!left;
-   const ord=(speaker?Math.min(3,Math.floor(moment*4)):Math.floor((.17*s+1.8*i)%2));
+   const facing=duo?!!i:x>.5;
+   const ord=speaker?Math.min(3,Math.floor(moment*4)):Math.floor((.17*s+1.8*i)%2);
    halo(c,cx,bottom-height*.42,height*.87,'#050c24dc');
-   plate(c,actors[i],ord,cx+(facing?-1:1)*bob,bottom,height,facing)
+   plate(c,actors[i],ord,cx,bottom,height,facing)
   }
   const rail=c.createLinearGradient(0,bottom-2,0,h);
   rail.addColorStop(0,ch>=3&&ch<=6?'#1c5146':'#20273e');rail.addColorStop(.12,'#101627');rail.addColorStop(1,'#040615');
@@ -189,7 +191,7 @@ function short(c,w,h,ch,s,fx){
    fx.chip(w*(.22+.55*moment),bottom-h*.38*Math.sin(phase*Math.PI),h*.042,sec)
   }
  }
- if(ch===0||ch===6||ch===11||ch===15||ch===23){
+ if(ch===0||ch===6||ch===15||ch===23){
   const q=(s*.24+.26)%1;
   fx.crane(w*(1.18*q-.08),h*(.26+.115*Math.sin(sec*2.1)),Math.min(w,h)*(.04+.032*Math.sin(q*Math.PI)),sec)
  }
