@@ -1,0 +1,134 @@
+/* 凌霄金库 · 仅本地游戏资产。额度以千分之一为单位，余时为毫秒。 */
+window.Credit89=(()=>{
+'use strict';
+const config={
+ rates:{round:100,tide:60,poker:30,idle:20},secondsPerSeat:60,cap:360,
+ fees:{sign:[6,18],draw:[12,36],vip:[12,36],svip:[0,60],pokerV:[4,12],pokerS:[8,24]},
+ gold:[[6,60000],[30,330000],[68,800000],[128,1600000],[328,4500000],[648,10000000]],
+ gems:[[68,1],[128,2],[198,3],[328,5],[648,10]],
+ skins:[0,18888,68888,188888,388888,688888]
+};
+const fmt=n=>(n/1000).toFixed(3),num=n=>Number(n||0).toLocaleString('zh-CN'),who=()=>String(window.__WSS_CURRENT_USER||'local');
+const fresh=()=>({issued:false,number:'',balance:0,pending:0,remainders:{},earned:{},skins:[],skin:0,first:{},ledger:[],revision:0});
+const read=()=>PROFILE.credit89||fresh(),copy=()=>structuredClone(read());
+const trace=(c,label,amount=0)=>{c.revision++;c.ledger=[{label,amount,after:c.balance,time:Date.now()},...c.ledger].slice(0,80);return c};
+function reward(patch,amount,title){
+ const c=patch.credit89||copy();c[c.issued?'balance':'pending']+=amount;
+ patch.credit89=trace(c,title+(c.issued?'':' · 待开卡'),amount)
+}
+const fee=(key,n)=>config.fees[key][n===7?0:1];
+function split(gap){
+ const [price,count]=config.gold.filter(a=>a[1]<=gap).pop()||config.gold[0];
+ return {top:Math.ceil(gap*price*1000/count),price,count}
+}
+function quote(o,profile=PROFILE){
+ if(!o?.p||o.end>=Club82.today()+config.cap)return {error:'本次续费将超过 360 天，未扣款。请在剩余期限缩短后再试。'};
+ const gap=o.gem?0:Math.max(0,o.cost-profile.yuanbao),base=1000*fee(o.p.key,o.days);
+ if(o.gem&&Number(profile.diamonds||0)<o.cost)return {error:'钻石不足，钻石不能补差。'};
+ const parts=split(gap);
+ return {label:o.label,key:o.p.key,days:o.days,end:o.end,cost:o.cost,gold:o.gem?0:o.cost-gap,gems:o.gem?o.cost:0,base,gap,...parts,total:base+parts.top}
+}
+function refund(club,d,plans){
+ const rows=[];let gold=0,gems=0,credit=0;
+ for(const p of plans){
+  const a=club[p.key],extra=a?.end-d+1-config.cap;
+  if(!Number.isSafeInteger(extra)||extra<=0||a.start>d)continue;
+  const g=p.key==='svip'?0:Math.round(extra*p.price[1]/30),j=p.key==='svip'?Math.floor(extra/30):0;
+  const k=Math.round((fee(p.key,30)*extra+(p.key==='svip'?68*(extra%30):0))*1000/30);
+  rows.push(p.name+' 超出 '+extra+' 天，退 '+(g?num(g)+' 元宝':'钻石 × '+j)+' 和 '+fmt(k)+' 额度');
+  gold+=g;gems+=j;credit+=k;
+  club[p.key]={...a,end:d+config.cap-1};
+ }
+ return rows.length?{gold,gems,credit,text:rows.join('\n')+'\n按新月价每 30 天折算。SVIP 不足整钻部分按每钻 68 额度返还。已保留每项 360 天权益。'}:null
+}
+function migrate(){
+ if(PROFILE.settled89)return true;
+ const club82={...PROFILE.club82},r=refund(club82,Club82.today(),Club82.plans);
+ if(!r)return true;
+ return W81.persist({club82,settled89:{...r,date:getTodayKey()}},true)
+}
+function letters(){
+ const r=PROFILE.settled89;
+ return [...(r?[{...r,id:'refund89',from:'赤坂 朔',title:'会籍超期退款',season:'winter'}]:[]),
+ {id:'comp89',title:'V89 凌霄补偿',date:'2026-12-24',from:'赤坂 朔',season:'winter',comp:true,items:{[Club82.id]:1280,...Draw89.pack(1280,1280,1280)},credit:288000,text:'凌霄金库开卷，奉上 RTX 5070、5070 Ti、5080、5090 各 1,280 张和 288.000 游戏额度。未开卡时额度暂存，免费开卡后自动入账。'},
+ {id:'update89',title:'V89 凌霄金库与百兵谱',date:'2026-12-24',from:'赤坂 朔',season:'spring',text:'封面点「第十二响」观看 24 章动态漫画，轻点画面可选章，也可前进或后退 5 秒。「双城追逐」开放四条赛道，跃起、滑行，攒满四枚星印发动合击。鹤影潮生追加转向与收招动作，每局最多用三张复活卡。\n\n在凌霄百宝箱进入 VIP 中心，免费申领虚拟卡。每项会籍最长 360 天，历史超期退款另信送达。平台不涉及真实支付。\n\n每日六项全达成可领 0.580 额度。全新三档显卡与独立奖池上线，抽卡不再限次，元宝直购英雄与招募道具分别调至原价 1,000 倍、10 倍。出将后至臻概率为 0.05%。鹤影潮生新增 500 种武器，满栏可以放弃更换。横屏、掌印与教学同步更新。'}]
+}
+const hex=a=>Array.from(a,n=>n.toString(16).padStart(2,'0')).join('');
+const salt=()=>hex(crypto.getRandomValues(new Uint8Array(16)));
+async function digest(pin,s){
+ const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(pin),'PBKDF2',false,['deriveBits']);
+ return hex(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode(s),iterations:210000},k,256)))
+}
+function random(){return Array.from(crypto.getRandomValues(new Uint16Array(4)),n=>String(n%10000).padStart(4,'0')).join('')}
+function charge(type,i,c=read()){
+ const [cost,qty]=config[type][i],month=getTodayKey().slice(0,7);
+ const bonus=type==='gems'&&c.first[i]!==month?Math.ceil(qty/2):0;
+ return {label:(type==='gems'?'钻石':'元宝')+' × '+num(qty+bonus),type,i,month,bonus,qty,total:cost*1000}
+}
+// 同一存档的其他窗口发生金库变更时，旧页面不再提交过期订单。
+let stale=false;
+const current=()=>!stale&&window.__wssCanWrite81?.()!==false;
+function check(){
+ if(!current())return false;
+ try{const saved=JSON.parse(localStorage.getItem('wanshisha_profile_v3')||'{}');return (saved.credit89?.revision||0)===read().revision}
+ catch{return false}
+}
+window.addEventListener('storage',e=>{
+ if(e.key!=='wanshisha_profile_v3'||!e.newValue)return;
+ try{const v=JSON.parse(e.newValue);if((v.credit89?.revision||0)!==read().revision)stale=true}catch{}
+});
+let epoch=0,active=false,last=0,previous='',timer,owner,delta=0,release,front=false;
+function mode(){
+ if(!front||document.hidden||!read().issued||PROFILE.adminMode||!current()||window.Lab89?.testing)return '';
+ if(window.Wave89Active?.())return 'tide';
+ if(window.Poker89Active?.())return 'poker';
+ if(typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('battle-screen')?.classList.contains('hidden'))return '';
+ return 'idle'
+}
+function accrue(c,key,ms){
+ const t=(c.remainders[key]||0)+ms,n=Math.floor(t/60000);
+ c.remainders[key]=t%60000;
+ if(n){const add=n*config.rates[key];c.balance+=add;c.earned[key]=(c.earned[key]||0)+n}
+ return n
+}
+function add(key,ms){
+ if(!key||ms<1||!check())return;
+ const c=copy();if(!c.issued)return;
+ const n=accrue(c,key,ms);c.revision++;
+ if(W81.persist({credit89:c},true)&&n)window.Vault89?.hud()
+}
+function sample(force=false){
+ const t=Math.floor(performance.now()),k=mode();
+ if(owner!==PROFILE){owner=PROFILE;delta=0;previous='';last=t;stale=false}
+ if(previous&&t-last<5000)delta+=Math.max(0,t-last);
+ if(previous&&(force||k!==previous||delta>=10000||delta+(read().remainders[previous]||0)>=60000)){
+  add(previous,delta);delta=0
+ }
+ last=t;previous=k
+}
+function stop(){
+ epoch++;if(!active)return;sample(true);front=false;active=false;previous='';clearInterval(timer);release?.();release=null
+}
+function start(){
+ if(active||document.hidden||!read().issued)return;
+ active=true;const serial=++epoch;
+ const take=()=>{if(serial!==epoch||front||!active)return;front=true;sample();timer=setInterval(()=>sample(),1000)};
+ if(!navigator.locks){take();return}
+ const id=who();
+ navigator.locks.request('wss-credit89-'+id,{ifAvailable:true},lock=>{
+  if(serial!==epoch||!active||document.hidden||id!==who())return;
+  if(!lock){active=false;setTimeout(start,2000);return}
+  take();return new Promise(res=>release=res)
+ }).catch(()=>{if(active)take()})
+}
+function reset(){stop();owner=PROFILE;stale=false;delta=0;start()}
+document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+window.addEventListener('pagehide',stop);window.addEventListener('pageshow',start);
+function round(g){
+ if(!g||g.isTutorial||g.over||PROFILE.adminMode||document.hidden||!front||!read().issued||g.creditRound89===g.round||g.creditOwner89!==who()||window.Lab89?.testing)return;
+ g.creditRound89=g.round;
+ add('round',config.secondsPerSeat*1000*(g.seats89||g.players.filter(x=>x.alive&&!x.isDragon).length));
+ g.seats89=g.players.filter(x=>x.alive&&!x.isDragon).length
+}
+return {config,read,copy,fresh,fmt,num,who,check,fee,quote,refund,migrate,letters,reward,trace,random,digest,salt,charge,start,reset,sample,round,accrue,mode,get stale(){return stale}}
+})();

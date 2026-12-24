@@ -1,0 +1,89 @@
+/* 触屏战场通过实际席位数适配；信息与立绘在窄屏改为叠排。 */
+@media (orientation:landscape) and (max-height:600px){
+ body:has(#phone-actions) #view-play #battle-screen:not(.hidden){grid-template-rows:minmax(0,1.02fr) minmax(0,.62fr) minmax(0,1.1fr)!important}
+ body:has(#phone-actions) #battle-screen #opponents-row{grid-template-rows:minmax(0,1fr)!important;grid-template-columns:repeat(var(--seat-count),minmax(0,1fr))!important;max-width:min(100%,calc(var(--seat-count)*355px))!important;justify-self:center;width:100%!important;gap:3px!important;min-height:0}
+ body:has(#phone-actions) #battle-screen #opponents-row .opp-plate{container-type:inline-size;transform:none!important;grid-area:auto!important;--info81:35px!important}
+ body:has(#phone-actions) #battle-screen #opponents-row .opp-plate>div:nth-child(2){display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start!important;padding:0!important;gap:0!important;height:100%!important}
+ body:has(#phone-actions) #battle-screen #opponents-row .opp-plate .wss-opp-avatar{position:relative!important;flex:0 0 min(43%,32dvh)!important;width:min(43%,32dvh)!important;height:100%!important;inset:auto!important;max-height:100%!important}
+ body:has(#phone-actions) #battle-screen #opponents-row .opp-plate .wss-opp-avatar img{object-fit:cover!important;object-position:50% 18%!important}
+ body:has(#phone-actions) #battle-screen #opponents-row .opp-plate>div:nth-child(2)>div:nth-child(2){flex:1 1 0!important;min-width:0;height:100%!important;padding:5px!important;justify-content:center;gap:4px;background:linear-gradient(100deg,#07182bf2,#112a44db),url(ink/palace89.webp) center/cover}
+ body:has(#phone-actions) #battle-screen #opponents-row .opp-plate .opp-hand-badge{z-index:7}
+ @container(max-width:149px){
+ body:has(#phone-actions) #battle-screen #opponents-row .opp-plate>div:nth-child(2){flex-direction:column!important}
+ body:has(#phone-actions) #battle-screen #opponents-row .opp-plate .wss-opp-avatar{width:100%!important;flex:1 1 0!important;min-height:0!important;height:auto!important}
+ body:has(#phone-actions) #battle-screen #opponents-row .opp-plate>div:nth-child(2)>div:nth-child(2){flex:0 0 var(--info81)!important;height:var(--info81)!important;padding:1px 2px!important;gap:0!important;width:100%}
+ body:has(#phone-actions) #battle-screen #opponents-row .opp-plate .wss-hp-track{display:none!important}
+ }
+ #shop82 .terms82{flex-direction:row;flex-wrap:wrap}#shop82 .terms82 button{min-width:130px}
+ #shop82 .plans82 article{padding:8px}
+ #shop82 .head81{padding-block:3px}
+ #shop82 nav button{white-space:normal}
+ #topCredit89 .tiny89{font-size:11px}
+}
+#shop82 .head81{background:linear-gradient(90deg,#071325e6,#06112366),url(ink/palace89.webp) 50% 44%/cover}
+#vault89>header,#labBox89>header,#guide89>header,#draw89>header{background:linear-gradient(90deg,#08152ced,#06112345),url(ink/palace89.webp) 50% 45%/cover}
+#shop82 .vault89 .packs89 strong{font:600 14px var(--text89)}
+#shop82 #assets82{font-family:var(--text89)}
+#shop82 nav button{white-space:nowrap;letter-spacing:0}
+#shop82 .plans82 article{min-width:0}
+#topCredit89 button{touch-action:manipulation}
+#twins83 .arms89{display:flex;gap:3px;align-items:center;max-width:100%;border-radius:6px;color:#ffebc2;background:#081729c2;font:11px var(--text89);padding:3px 6px;width:max-content}
+#twins83 .relic89{width:46px;height:46px;display:inline-block;flex-shrink:0;border-radius:9px;border:1px solid #ffe29d;background-size:1000% 500%;background-color:#091727}
+#twins83 .arms89 i,#twins83 .arms89 .spell94{display:inline-block;flex:0 0 18px;width:18px!important;height:18px!important;border-radius:4px}
+#twins83 .forge89 .slots85{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));max-height:125px;overflow:auto;gap:4px;margin:4px 0}
+#twins83 .forge89 .slots85 button{min-height:30px;font-size:13px}
+#twins83 .forge89 .picks button small{font:12px/1.35 var(--text89)!important}
+#twins83 .arm94 .relic89{width:20px;height:20px}
+#twins83 .big .tabs{flex-wrap:wrap}
+#twins83 .big .tabs button{padding:6px;font-size:14px}
+#draw89 .banner89,.school89{background:linear-gradient(90deg,#071a3780,#051124b0),url(ink/palace89.webp) center/cover;border:1px solid #d7ae695e;border-radius:12px;padding:14px;display:flex;align-items:center;gap:10px}
+.gpu89{aspect-ratio:2;width:100%;max-width:150px;background-image:url(ink/gpu89.webp);background-size:200% 200%;border-radius:7px;display:inline-grid;place-items:center;position:relative}
+.gpu89 svg{width:100%;height:auto}#draw89 .gpu89{width:44%}
+.gpu89 small{position:absolute;bottom:3%;font:bold 10px var(--text89)!important;padding:1px 5px;border-radius:6px;background:#03152d;color:white!important}
+#draw89 .buttons89 button{padding:7px 1px;white-space:nowrap;min-height:42px}
+#draw89 .buttons89 small{font-size:10px}
+#result89{margin:10px 0;color:#ffe7af;font-size:14px}
+#result89:not(:empty),.loot89 span{animation:seal89 .38s ease-out}
+@keyframes seal89{from{transform:translateY(8px);opacity:.2}}
+.loot89{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:12px;margin-top:6px}
+.loot89 span{padding:7px;background:#091325;border:1px solid #af956452;border-radius:6px}
+#view-gacha button#lite89{color:#ffdf98;font-size:15px;line-height:1.1;flex-shrink:0}
+@media(max-width:380px){
+ #shop82 nav button{font-size:13px}
+ #view-gacha button#lite89{font-size:13px}
+ #assets82 span{font-size:10px}
+ #topCredit89 .tiny89{font-size:9px}
+}
+@media(max-height:440px) and (orientation:landscape){
+ #twins83 .arms89{padding:1px 4px;font-size:10px}#twins83 .arms89 i{display:none}
+ #twins83 .forge89 .picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ #twins83 .forge89 .picks button{display:block;padding:6px;min-width:0}#twins83 .forge89 .picks button i{width:25px;height:25px}
+}
+@media(max-width:420px){#twins83 .arms89 i:nth-child(n+6){display:none}}
+
+
+#labBox89 .labRead89{white-space:pre-line;font-size:14px;color:#93f5ea;padding-block:6px}
+#labBox89 details{border:1px solid #bda46955;padding:8px 10px;border-radius:9px;margin-top:7px}
+#labBox89 summary{cursor:pointer;font-size:19px;color:#f5dc9f;min-height:32px}
+#labBox89 button{margin:2px}#labBox89 input[type=checkbox]{display:inline-block;width:17px;height:17px;margin:5px;vertical-align:middle}
+#labBox89 label{display:inline-block;padding:4px}
+.school89{font:24px var(--ink89);height:90px;color:#ffe7b4;background-position:50% 45%}
+.chapters89{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#guide89 .chapters89 button{text-align:left;padding-inline:10px;min-height:44px}
+.focus89{border:1px solid #f8d487;border-radius:12px;padding:8px;box-shadow:0 0 20px #f7c27b52}
+#twins83 .life89,.life89{margin:0 auto;display:grid;place-items:center;aspect-ratio:.77;width:64px;max-width:100%;font:32px var(--ink89);color:#fff0ad;background:radial-gradient(circle,#34aac6,#124784 46%,transparent 50%),url(ink/palace89.webp) 73% center/cover;box-shadow:inset 0 0 0 2px #0d1820,inset 0 0 0 3px #eed67e,0 0 22px #69efff30;border:1px solid #f2e0ab;border-radius:9px}
+#twins83.tide #go83 .stock89{min-height:26px;margin:2px auto;font-size:14px;line-height:1.1;padding:3px 10px;border:1px solid #ddc48370;color:#ffebc1;background:linear-gradient(110deg,#122239,#115561)}
+#twins83 .lifePanel89 .wide{margin-top:6px}
+#twins83 .hud .arms89{margin-top:3px}
+#twins83 .hud .arms89 .spell94{position:relative;inset:auto}
+#gift81 .gpu89 small{display:none}#gift81 .gpu89{min-width:36px;width:52px;height:28px}#gift81 .gpu89 svg{width:100%!important;height:100%!important}
+#topCredit89 .card89>*{display:none}
+.card89.mat3:before{filter:sepia(.9) saturate(1.6) brightness(.78)}
+.card89.mat1:before{filter:saturate(.65) hue-rotate(20deg)}
+.card89.mat4:before{filter:hue-rotate(298deg) saturate(1.5)}
+.card89.mat2:before{filter:hue-rotate(134deg) saturate(1.1)}
+.card89.motif1:after{border-style:double;border-width:3px}.card89.motif2:after{border-radius:4px;border:2px solid var(--metal)}
+.card89.motif3:after{border-radius:45% 4% 45% 4%}.card89.motif4:after{border-radius:4% 35% 4% 35%}
+.card89.motif1 svg{width:49%!important;top:9%;right:-3%}.card89.motif2 svg{width:76%!important;top:-12%;right:-23%}
+.card89.motif3 svg{width:70%!important;top:10%}.card89.motif4 svg{width:46%!important;top:14%;right:5%}
+@media(max-height:500px){.school89{height:58px}#guide89 .chapters89{grid-template-columns:repeat(3,minmax(0,1fr))}}

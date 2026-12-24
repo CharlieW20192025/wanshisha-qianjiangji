@@ -22,8 +22,9 @@ const Loot822=(()=>{
     return '<span class="art822" aria-hidden="true" style="background-image:url(ink/atlas822-'+sheet+'.webp);background-position:'+i%4*100/3+'% '+Math.floor(i/4)*100/3+'%"></span>';
   }
   function art(it){
+    if(it.cat==='revive')return '<span class="life89">復</span>';
     if(it.cat==='order')return '<span class="art822 badge86 '+(it.id===Seals86.id(0)?'pick':'swap')+'" role="img" aria-label="'+it.name+'"></span>';
-    if(it.cat==='gpu')return Club82.gpu;
+    if(it.cat==='gpu')return it.lite89==null?Club82.gpu:Draw89.art(it.lite89);
     if(it.cat==='social')return sprite('B',it.id-Club82.id-1);
     const k=it.id-Gifts813.base-1;
     if(k>=0)return k<10?sprite('B',k+6):k<26?sprite('C',k-10):sprite('D',k-26);
@@ -74,6 +75,10 @@ const Loot822=(()=>{
         result.extra=Seals86.id(count===10?orderSlots.indexOf(index):roll(2));
         loot[result.extra]=(loot[result.extra]||0)+1;
       }
+      if(!result.extra&&Math.random()<.18){
+        const v=Math.random();result.extra=Draw89.item(v<.59?0:v<.88?1:2).id;
+        loot[result.extra]=(loot[result.extra]||0)+1
+      }
       return result;
     };
   }
@@ -115,7 +120,7 @@ const Admin822=(()=>{
   function search(){
     const q=$('admQuery822').value.trim().toLowerCase(),list=$('admItem822');
     const ids=[];
-    if(!q)ids.push(Seals86.id(0),Seals86.id(1),Club82.id,...Loot822.keys.map((_,i)=>Club82.id+i+1),...Gifts813.items.map(t=>t.id));
+    if(!q)ids.push(Seals86.id(1)+4,...[0,1,2].map(i=>Draw89.item(i).id),Seals86.id(0),Seals86.id(1),Club82.id,...Loot822.keys.map((_,i)=>Club82.id+i+1),...Gifts813.items.map(t=>t.id));
     else if(/^\d+$/.test(q)){if(WSS_ITEMS.get(q))ids.push(Number(q))}
     else{
       if(!lookup){
@@ -164,7 +169,7 @@ const Admin822=(()=>{
         if(action==='join'){
           const days=Number($('admDays822').value);
           const end=Math.max(Club82.today()-1,PROFILE.club82?.[p.key]?.end||0)+days;
-          if(!Number.isSafeInteger(days)||days<1||end>100000000)throw Error('请输入有效天数，须在日历可表示的日期内');
+          if(!Number.isSafeInteger(days)||days<1||end>=Club82.today()+360)throw Error('每份会籍最多保留 360 天');
           const {cards}=Club82.benefits(patch,{p,days});
           msg=p.name+' 已延长 '+days+' 天'+(cards?' · RTX 5090 +'+cards:'');
         }else{
@@ -197,7 +202,7 @@ const Admin822=(()=>{
       const panel=$('admpanel-loot');
       panel.innerHTML=`<div id="admCount822"></div><output id="admMessage822" aria-live="polite"></output>
       <section><h4>天机阁 · 独立开关</h4>
-        <label><input type="checkbox" data-flag822="unlimited"> 解除每日购买与抽取上限</label>
+        <label><input type="checkbox" data-flag822="unlimited"> 解除每日元宝购买上限</label>
         <label><input type="checkbox" data-flag822="free"> 抽奖不消耗 RTX 5090</label>
         <label><input type="checkbox" data-flag822="hero"> 每抽必出将</label>
         <button data-do822="reset">清零今日购买与抽取次数</button>

@@ -2,8 +2,8 @@
 const Court821=(()=>{
   'use strict';
   const poker=[
-    {key:'pokerV',name:'牌馆 VIP',tone:'#83f5d2',price:[888,2888],gpu:0,hands:3,coin:12,renown:10,quality:'epic',box:'史诗',theme:'青玉'},
-    {key:'pokerS',name:'牌馆 SVIP',tone:'#ffdf9e',price:[1888,5888],gpu:0,hands:5,coin:24,renown:20,quality:'legendary',box:'传说',theme:'金鹤'}
+    {key:'pokerV',name:'牌馆 VIP',tone:'#83f5d2',price:[44400,144400],gpu:0,hands:3,coin:12,renown:10,quality:'epic',box:'史诗',theme:'青玉'},
+    {key:'pokerS',name:'牌馆 SVIP',tone:'#ffdf9e',price:[94400,294400],gpu:0,hands:5,coin:24,renown:20,quality:'legendary',box:'传说',theme:'金鹤'}
   ];
   const day=()=>Math.floor(Date.parse(getTodayKey())/86400000);
   function live(k,d=day()){
@@ -74,7 +74,7 @@ const Court821=(()=>{
       patch.reputationTotalEarned=(PROFILE.reputationTotalEarned||0)+rep;
     }
     if(round85){patch.honor85=round85.db;patch.yuanbao=Math.max(0,(PROFILE.yuanbao||0)+gold+round85.amount)}
-    const order86=complete&&result>0?Seals86.roll(1,.25,patch):'';
+    const order86=complete&&result>0?[Seals86.roll(1,.25,patch),Draw89.roll(patch,1,.35)].filter(Boolean).join('、'):'';
     if(!W81.persist(patch))return '存储空间不足，本局战绩和奖励未保存';
     if(boxes.length)document.getElementById('stage-bag-dot')?.classList.remove('hidden');
     return [round85?.line,order86,gold?'会籍元宝 +'+gold+' · 声望 +'+rep:'',boxes.length?'首胜 '+boxes.join('、'):''].filter(Boolean).join('　');

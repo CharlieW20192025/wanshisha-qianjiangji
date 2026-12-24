@@ -14,7 +14,7 @@ const Scroll821=(()=>{
   function valid(b){
     return b&&Number.isSafeInteger(b.end)&&typeof b.time==='string'&&Array.isArray(b.draws)&&
       [1,10,128].includes(b.draws.length)&&b.draws.every(a=>Array.isArray(a)&&[6,7].includes(a.length)&&a.every(Number.isSafeInteger)&&GACHA_PRIZES[a[0]]&&a[1]>0&&a[1]<Club82.id&&a[2]>0&&
-        (a.length===6||a[6]>Club82.id&&a[6]<=Seals86.id(1)));
+        (a.length===6||a[6]>Club82.id&&a[6]<=Seals86.id(1)+3));
   }
   function batches(){
     return Array.isArray(PROFILE.scroll821)?PROFILE.scroll821.slice(0,limit).filter(valid):[];

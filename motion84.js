@@ -78,7 +78,7 @@ function raster(c,img,rig,M,res){
     const tx=u+U*s,ty=v+V*s;
     if(tx<0||ty<0||tx>=w-1||ty>=h-1)continue;
     let p=(ty|0)*w+(tx|0);
-    if(res<256){pix[j*res+l]=tex[p];continue}
+    if(res<180){pix[j*res+l]=tex[p];continue}
     let tl=tex[p],tr=tex[p+1],bl=tex[p+w],br=tex[p+w+1];
     if(!(tl|tr|bl|br))continue;
     const fx=tx-(tx|0),fy=ty-(ty|0),aa=(1-fx)*(1-fy),bb=fx*(1-fy),cc=fy*(1-fx),dd=fx*fy;
@@ -101,8 +101,14 @@ function raster(c,img,rig,M,res){
 function draw(c,i,x,y,height,s,dir=0,glint=false){
  const img=load(i);if(!img.naturalWidth){window.WSSLand88?.ghost(c,x,y,height*.245,tones[i],true,s.t);return}
  const {cx,hip,neck,floor,parts,facing}=bones[i],col=glint?'#ffdb87':tones[i];
- const t=s.t,step=s.walk||0,run=s.moving?1:0;
- const swing=sin(step)*run,hop=Math.abs(cos(step))*run;
+ const t=s.t,step=s.walk||0,run=s.stride??(s.moving?1:0);
+ const pulse=(age,start,duration)=>sin(Math.PI*clamp(((age??5)-start)/duration))**2;
+ const pivoting=pulse(s.turn,0,.23),brake=pulse(s.brake,0,.29);
+ const landing=pulse(s.dash,.14,.28)+pulse(s.cast,.67,.4);
+ const settle=pulse(s.attack,.31,.245),follow=pulse(s.attack,.10,.28)*(s.combo?-1:1);
+ const gesture=1-clamp(run+Math.max(0,1-s.attack)+Math.max(0,1-s.cast));
+ const idle=gesture*pulse((t+i*.67)%5.8,3.7,1.48);
+ const swing=sin(step)*run,hop=(1-Math.cos(2*step))*.5*run;
  const attack=clamp(s.attack/.46),hit=sin(Math.PI*clamp(s.hit/.28)),dash=sin(Math.PI*clamp(s.dash/.22));
  const cast=clamp(s.cast/.94),power=sin(Math.PI*cast),impact=sin(Math.PI*clamp((cast-.24)/.58));
  const win=s.win?sin(s.win*8):0,cheer=s.win?min(1,s.win*5):0;
@@ -111,8 +117,8 @@ function draw(c,i,x,y,height,s,dir=0,glint=false){
  const force=v+.96*impact,prep=u+power*.54;
  const recoil=sin(Math.PI*clamp(s.attack/.18))+impact;
  const melee=[2,4,8,11,14,15,16].includes(i),gun=[0,1,17].includes(i),float=[3,6,18,19].includes(i);
- const lean=(run*.089+dash*.25-hit*.19+(melee?.15*force-.104*prep:-recoil*.055)+breath*.009)*facing;
- const lift=hop*25+(float?12+9*sin(t*4):0)+power*(melee?62:38)+cheer*(20+win*19)+dash*28;
+ const lean=(.058*settle-.079*brake+.06*pivoting+run*.089+dash*.25-hit*.19+(melee?.15*force-.104*prep:-recoil*.055)+breath*.009)*facing;
+ const lift=hop*24-landing*22-brake*14-pivoting*12+(float?12+9*sin(t*4):0)+power*(melee?62:38)+cheer*(20+win*19)+dash*28;
  const bx=(melee?force*29-prep*13:gun?-recoil*17:0)*facing;
  const scale=height/678;
  c.save();c.translate(x,y);c.scale(scale*(dir&&dir!==facing?-1:1),scale);c.lineJoin='round';c.lineCap='round';
@@ -139,16 +145,16 @@ function draw(c,i,x,y,height,s,dir=0,glint=false){
  function leg(key,sign){
   const p=parts[key];if(!p)return;
   const forward=sign*swing,fold=run*(.5-.5*sign*cos(step)),kick=i===15&&key==='R';
-  const thigh=-facing*(.34*forward+.16*fold+.16*dash+.12*power)+(kick?.2*prep-.22*force:0);
-  const shin=facing*(.41*fold+.15*dash+.15*power)+(kick?.3*prep-.26*force:0);
+  const thigh=-facing*(.09*landing+.13*brake+.1*pivoting+.34*forward+.16*fold+.16*dash+.12*power)+(kick?.2*prep-.22*force:0);
+  const shin=facing*(.18*landing+.2*brake+.14*pivoting+.41*fold+.15*dash+.15*power)+(kick?.3*prep-.26*force:0);
   c.save();pivot(p[0],p[1],thigh,0,5*fold);part(key);part(key+'2',shin);c.restore()
  }
  function upper(){
-  const a=swing*.19,wind=sin(t*4)*.028-.078*run-.17*dash;
+  const a=swing*.19,wind=sin(t*4)*.028-.078*run-.17*dash+.081*settle-.10*pivoting+.048*sin(step-.46)*run;
   part('D',wind+power*.09,0,breath*4);part('E',-wind*.9+cos(t*3)*.02,0,-breath*3);
   if(i===19)part('T',sin(t*(run?9:4))*.17+.22*power-.2*dash,6*sin(t*4),4*breath);
   part('body');
-  const nod=breath*.025-lean*.5+hit*.14-facing*(cheer*.09+power*.09)+hop*.06;
+  const nod=breath*.025+.064*idle-.069*landing-.042*brake+.032*follow-lean*.5+hit*.14-facing*(cheer*.09+power*.09)+hop*.06;
   part('H',nod,0,breath*3+hit*3);
   const arm=i===10?.032:i===6?.064:.02;
   let A=sin(3*t+i)*arm+a*.66,B=-cos(t*3+i)*arm-a*.66,W=0;
@@ -175,6 +181,10 @@ function draw(c,i,x,y,height,s,dir=0,glint=false){
    case 18:W=-.31*force+.24*prep;A+=W*.4;B-=.27*power;break;
    case 19:W=-.32*force+.19*prep;A+=W*.3;B-=.18*power;break;
   }
+  // Alternate follow-through, reset the guard and settle the weapon.
+  A+=.078*follow+.065*idle-.08*brake;B-=.074*follow+.055*idle-.061*pivoting;
+  W+=.095*follow+.062*settle-.09*landing;
+  ay+=13*landing-15*idle-8*settle;by+=12*landing+10*idle-9*settle;
   part('B',B*.76-.095*cheer,bx*.68,by*.75);part('A',A*.76+.095*cheer,ax*.72,ay*.75);part('W',W*.45+.074*cheer+.018*breath,wx,wy);
   const fade=gun?.08+.92*recoil:.38+.12*breath+.61*force+.5*power;
   if(i===3){
@@ -191,7 +201,7 @@ function draw(c,i,x,y,height,s,dir=0,glint=false){
   c.save();pivot(cx,hip,lean);upper();c.restore()
  }
  const m=bones[i].codes.map(key=>transforms[key]||transforms.body);
- raster(c,img,bones[i],m,height<150?(s.lite?164:220):height<380?(c.canvas.height<=320?384:528):820);
+ raster(c,img,bones[i],m,s.detail?528:s.film?(s.lite?220:360):height<150?(s.lite?164:220):height<380?(c.canvas.height<=320?384:528):820);
  if(hit>.02){c.save();c.globalAlpha=hit;star(c,cx-134,neck-126,65,'#ffdb6d',7);star(c,cx+90,neck-158,33,'#fff');c.restore()}
  if(force>.02||recoil>.02){
   c.save();c.globalAlpha*=clamp(force+recoil);c.translate(cx,neck+55);c.scale(facing,1);

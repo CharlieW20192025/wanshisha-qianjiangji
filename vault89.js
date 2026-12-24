@@ -1,0 +1,154 @@
+window.Vault89=(()=>{
+'use strict';
+const C=Credit89,S=Skins89,{num,fmt}=C,$=id=>document.getElementById(id);
+const btn=(key,label,cls='',disabled=false)=>'<button type="button" data-v89="'+key+'" class="'+cls+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
+let type='gems',theme=0,preview=0,back=false,tab='',holder,order,busy=false,token=0,root,page;
+const tag=()=>getTodayKey().slice(0,7);
+const numberInput=(id,hint,pass=true)=>'<label>'+hint+'<input id="'+id+'" type="'+(pass?'password':'text')+'" autocomplete="off" inputmode="numeric" data-lpignore="true" maxlength="'+(pass?6:16)+'" pattern="[0-9]*"></label>';
+function hud(){
+ const c=C.read(),t=$('topCredit89');if(!t)return;
+ t.innerHTML=btn('zoom',S.card(c)+'<span>'+(c.issued?fmt(c.balance):'开卡')+'</span>','tiny89');
+ t.title='凌霄信用卡 · '+(c.issued?fmt(c.balance)+' CNY':'免费申领');
+ document.querySelectorAll('[data-balance89]').forEach(e=>e.textContent=fmt(c.balance));
+ if($('bagCredit89'))$('bagCredit89').innerHTML=c.issued?btn('zoom',S.card(c)+'<span>凌霄信用卡　<b>'+fmt(c.balance)+'</b> 额度<br>点击放大 · 仅游戏内有效</span>','bag89'):btn('apply','免费申领凌霄信用卡'+(c.pending?' · 待入账 '+fmt(c.pending):''));
+}
+function popup(title,body){
+ token++;holder=PROFILE;root.innerHTML='<header><h2>'+title+'</h2>'+btn('close','✕')+'</header><div class="body89">'+body+'<p id="error89" role="alert"></p></div>';
+ if(!root.open)root.showModal();root.scrollTop=0
+}
+function note(msg){if($('error89'))$('error89').textContent=msg}
+function close(){token++;if(root.open)root.close();root.replaceChildren();order=null}
+function saved(patch){
+ if(!C.check()||!W81.persist(patch)){note('其他窗口已更新存档或本地空间不足，请刷新后重试。未扣费。');return false}
+ hud();Club82.refresh();return true
+}
+function open(k){close();if($('shop82').open){$('shop82').querySelector('[data-tab82="'+k+'"]').click()}else Club82.open(k)}
+function zoom(id=C.read().skin){
+ const c=C.read();preview=id;
+ const s=S.skin(id),own=S.owned(c,id);
+ popup(s.name,'<div class="zoom89">'+btn('flip',S.card(c,id,true,back),'large89')+'<small>轻触卡面翻转　·　游戏专用虚拟卡</small><p>可用额度 <b data-balance89>'+fmt(c.balance)+'</b> CNY</p></div><div class="buttons89">'+(!c.issued?btn('apply','免费申领','primary89'):!own?btn('buy','解锁 · '+num(s.price)+' 元宝','primary89')+(s.tier>=4?btn('buyGem','或 1 钻解锁'):''):id!==c.skin?btn('equip','装备卡面','primary89'):btn('go:bank','充值中心','primary89'))+btn('go:skins','卡面典藏')+btn('go:book','查看账单')+'</div>')
+}
+function apply(){
+ if(C.read().issued)return zoom();
+ popup('申领凌霄信用卡','<p>免费开卡，每份存档一张。请勿输入真实银行卡号或现实密码。游戏内模拟 CNY 无法提现。</p>'+numberInput('number89','自选 16 位虚拟卡号',false)+btn('random','随机选号')+numberInput('pin89','设置 6 位数字游戏支付密码')+numberInput('again89','再输入一次密码')+btn('issue','免费开卡','primary89'));
+ $('number89').value=C.random()
+}
+function success(text,prize='✦'){
+ popup('金库回执','<div class="victory89">'+Array.from({length:24},(_,i)=>'<i style="--a:'+i*15+'deg;--delay:'+(i%6)*.07+'s">✦</i>').join('')+'<strong>'+prize+'</strong><h3>'+text+'</h3><p>可用额度 '+fmt(C.read().balance)+' CNY</p></div>'+btn('close','收下 · 完成','primary89'));
+ if(WssMotion.reduced()||WssMotion.eco())root.querySelector('.victory89').classList.add('quiet89')
+}
+async function issue(){
+ const number=$('number89').value,pin=$('pin89').value,t=token;
+ if(!/^\d{16}$/.test(number))return note('卡号须为 16 位数字。');
+ if(!/^\d{6}$/.test(pin)||pin!==$('again89').value)return note('请输入两次一致的 6 位数字。');
+ const salt=C.salt(),hash=await C.digest(pin,salt);
+ if(t!==token||holder!==PROFILE||C.read().issued||!root.open)return;
+ const c=C.copy();Object.assign(c,{number,salt,hash,issued:true,balance:c.pending,pending:0});
+ if(saved({credit89:C.trace(c,'免费开卡 · 待领额度到账',c.balance)})){C.reset();success('开卡成功','印')}
+}
+function render(k,p){
+ page=p;tab=k;
+ if(!['bank','skins','book','time'].includes(k))return false;
+ const c=C.read(),balance='<span>额度 <b data-balance89>'+fmt(c.balance)+'</b> CNY</span>';
+ const head='<div class="head89">'+btn('zoom',S.card(c,c.skin,true),'teaser89')+'<div><small>凌霄信用卡　/　仅游戏内有效</small><h3>'+(c.issued?balance:'开卡后开始积累额度')+'</h3>'+(c.issued?btn('zoom','管理卡片'):btn('apply','免费开卡'+(c.pending?' · 待领 '+fmt(c.pending):''),'primary89'))+'</div></div>';
+ let html='';
+ if(k==='bank'){
+ html=head+'<div class="buttons89">'+['gems','gold'].map((x,i)=>btn('type:'+x,i?'元宝':'钻石',x===type?'primary89':'')).join('')+'</div><div class="packs89">'+C.config[type].map((pair,i)=>{
+ const o=C.charge(type,i,c);
+ return btn('recharge:'+i,'<i class="'+type+'89"></i>'+(o.bonus?'<em>月首充 +'+o.bonus+'</em>':'')+'<strong>'+num(o.qty)+(i>=0&&type==='gems'?' 钻石':' 元宝')+'</strong><span>'+pair[0]+' CNY</span>')
+ }).join('')+'</div><p>纯游戏模拟，消耗虚拟额度。钻石各档每月首充加赠 50%，向上取整。首充每月一日重置。</p>'
+ }else if(k==='skins'){
+ html='<div class="buttons89">'+btn('prev','‹')+'<select id="themes89" aria-label="卡面主题">'+S.themes.map((n,i)=>'<option '+(theme===i?'selected':'')+' value="'+i+'">'+(i+1)+' / 40 · '+n+'</option>').join('')+'</select>'+btn('next','›')+'<small>已解锁 '+(100+c.skins.length)+' / 1000</small></div><div class="gallery89">'+Array.from({length:25},(_,i)=>{
+ const id=theme*25+i,s=S.skin(id);return btn('view:'+id,S.card(c,id)+'<span>'+(c.issued&&id===c.skin?'装备中':S.owned(c,id)?'已解锁':num(s.price)+' 元宝'+(s.tier>=4?' / 1钻':''))+'</span>')
+ }).join('')+'</div>'
+ }else if(k==='book'){
+ html=head+'<h3>近期账单 · 最多 80 项</h3>'+(c.ledger.map(x=>'<div class="log89"><span>'+new Date(x.time).toLocaleDateString()+'　'+x.label+'</span><b>'+(x.amount>0?'+':'')+fmt(x.amount)+'</b></div>').join('')||'<p>暂无交易</p>')
+ }else{
+ html=head+'<h3>额度明细 · 每满一分钟入账</h3>'+Object.keys(C.config.rates).map((x,i)=>'<div class="log89"><span>'+['常规对局','鹤影潮生','扑克馆','前台在线'][i]+'　累计 '+(c.earned[x]||0)+' 分 '+Math.floor((c.remainders[x]||0)/1000)+' 秒</span><b>+'+fmt(C.config.rates[x])+' / 分</b></div>').join('')+'<p>常规对局每轮按本轮开始时存活玩家数 × 1 分钟估算，额外回合不计。对局与在线互斥。未开卡、后台、教学局和掌印测试不累计。</p>'
+ }
+ page.innerHTML='<div class="vault89">'+html+'</div>';return true
+}
+function subscribe(code){
+ C.sample(true);
+ const q=C.quote(Club82.offer(code));
+ if(q.error)return popup('无法订阅','<p>'+q.error+'</p>');
+ if(!C.read().issued)return apply();
+ order={q,code,day:getTodayKey()};
+ if(!q.gap)return cashier();
+ popup('元宝不足 · 第一次确认','<p>'+q.label+'</p><p>会籍全价 '+num(q.cost)+' 元宝 ＋ '+fmt(q.base)+' 额度<br>现有 '+num(q.gold)+' 元宝，缺少 <b>'+num(q.gap)+'</b> 元宝。</p><p>按 '+q.price+' 额度兑换 '+num(q.count)+' 元宝的比例补足差额，额外消耗 <b>'+fmt(q.top)+' CNY</b>。精确至 0.001，尾数向上取整。此步不扣款。</p><div class="buttons89">'+btn('close','取消购买')+btn('accept','同意等比兑换','primary89')+'</div>')
+}
+function cashier(){
+ const {q}=order,c=C.read();
+ popup(q.gap?'信用卡收银台 · 第二次确认':'信用卡收银台','<div class="pay89">'+S.card(c,c.skin,true)+'<div><h3>'+q.label+'</h3><p>可用额度 '+fmt(c.balance)+' CNY<br>'+(q.key?'扣除 '+(q.gems?q.gems+' 钻石':num(q.gold)+' 元宝')+'<br>会籍 '+fmt(q.base)+(q.gap?' ＋ 补差 '+fmt(q.top):'')+'<br>有效至 '+Club82.date(q.end)+'<br>':q.bonus?'含本月首充赠送 '+q.bonus+' 钻<br>':'')+'<b>合计扣除 '+fmt(q.total)+' CNY</b></p></div></div>'+numberInput('pin89','游戏支付密码 · 纯模拟，无真实扣款')+'<div class="buttons89">'+btn('close','取消')+btn('pay','确认支付','primary89',c.balance<q.total)+'</div>');
+ if(c.balance<q.total)note('额度不足，还差 '+fmt(q.total-c.balance)+' CNY。')
+}
+async function pay(){
+ const pin=$('pin89').value,t=token,old=C.read(),a=order;
+ if(!a||!old.issued||!/^\d{6}$/.test(pin))return note('请输入 6 位游戏支付密码。');
+ const h=await C.digest(pin,old.salt);
+ if(!root.open||holder!==PROFILE||token!==t||order!==a)return;
+ if(!C.check()||gachaBusy||!$('shop82').open)return note('存档已变化或正在抽奖，请刷新后重试。');
+ const c=C.copy();if(h!==c.hash){$('pin89').value='';return note('支付密码错误。未扣款。')}
+ const q=a.q,re=q.key?C.quote(Club82.offer(a.code)):C.charge(q.type,q.i,c);
+ if(a.day!==getTodayKey()||JSON.stringify(re)!==JSON.stringify(q))return note('价格、余额或日期已变化，请重新下单。');
+ if(c.balance<q.total)return note('额度不足。');
+ const patch={credit89:c};
+ if(q.key){
+  if(q.gap){c.balance-=q.top;C.trace(c,'等比补差 '+num(q.gap)+' 元宝',-q.top)}
+  c.balance-=q.base;C.trace(c,q.label+' · '+(q.gems?q.gems+' 钻':num(q.gold)+' 元宝'),-q.base);
+  if(q.gems){patch.diamonds=PROFILE.diamonds-q.gems;patch.source81=q.label}
+  else patch.yuanbao=PROFILE.yuanbao-q.gold;
+  Club82.benefits(patch,Club82.offer(a.code))
+ }else{
+  c.balance-=q.total;C.trace(c,q.label,-q.total);
+  if(q.type==='gems'){
+   patch.diamonds=(PROFILE.diamonds||0)+q.qty+q.bonus;patch.source81='金库充值';c.first[q.i]=q.month
+  }else patch.yuanbao=PROFILE.yuanbao+q.qty
+ }
+ if(!saved(patch))return;
+ order=null;success(q.label+' · '+(q.key?'订阅成功':'已到账'),q.type==='gems'?'◈':q.key?'冠':'金');renderGachaView();window.WSS_EVENTS?.refreshBenefits?.()
+}
+function wear(key){
+ const c=C.copy(),s=S.skin(preview),p={credit89:c},owned=S.owned(c,s.id);
+ if(!c.issued)return apply();
+ if(!owned){
+  if(key==='buyGem'&&s.tier>=4){if(!PROFILE.diamonds)return note('钻石不足');p.diamonds=PROFILE.diamonds-1;p.source81='卡面典藏'}
+  else if(key==='buy'){if(PROFILE.yuanbao<s.price)return note('元宝不足');p.yuanbao=PROFILE.yuanbao-s.price}
+  else return;
+  c.skins.push(s.id);C.trace(c,s.name+' · '+(key==='buyGem'?'1 钻':num(s.price)+' 元宝'))
+ }
+ c.skin=s.id;c.revision++;if(saved(p))success('已装备 '+s.name,'锦')
+}
+async function act(e){
+ const b=e.target.closest('[data-v89]');if(!b||busy||b.disabled)return;
+ const [key,v]=b.dataset.v89.split(':');
+ if(root.open&&holder!==PROFILE)return close();
+ if(key==='close')return close();
+ busy=true;
+ try{
+  switch(key){
+   case 'zoom':back=false;zoom();break;
+   case 'view':back=false;zoom(+v);break;
+   case 'flip':back=!back;zoom(preview);break;
+   case 'apply':apply();break;
+   case 'random':$('number89').value=C.random();break;
+   case 'issue':await issue();break;
+   case 'equip':case 'buy':case 'buyGem':wear(key);break;
+   case 'go':open(v);break;
+   case 'next':case 'prev':theme=(theme+(key==='next'?1:39))%40;render(tab,page);page.scrollTop=0;break;
+   case 'type':type=v;render(tab,page);break;
+   case 'recharge':if(!C.read().issued){apply();break}C.sample(true);order={q:C.charge(type,+v),day:getTodayKey()};cashier();break;
+   case 'accept':if(order)cashier();break;
+   case 'pay':await pay();break
+  }
+ }catch(err){console.error(err);note('操作未完成，请核对存档与浏览器环境。')}finally{busy=false}
+}
+function init(){
+ root=document.createElement('dialog');root.id='vault89';document.body.append(root);root.addEventListener('cancel',e=>{e.preventDefault();close()});
+ document.addEventListener('click',act);document.addEventListener('change',e=>{if(e.target.id==='themes89'){theme=+e.target.value;render('skins',page)}});
+ window.addEventListener('wss-entered',()=>{close();C.reset();C.migrate();hud()});
+ C.migrate();hud();C.start()
+}
+document.addEventListener('DOMContentLoaded',init);
+return {subscribe,render,hud,open,zoom}
+})();
