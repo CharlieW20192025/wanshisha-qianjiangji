@@ -1,204 +1,135 @@
-/* 双片分镜 · 各句起点以镜头首格为零，独立于影片分卷。 */
+/* 双片高燃动作分镜 · 上篇《霓城猎龙令》 + 下篇《破界死战》 · 各句起点以镜头首格为零 */
 window.FilmCut90=(()=>{
 'use strict';
 const story=[
  [
-  "错过的渡船",
-  "river",
+  "孤城潜袭",
+  "chase",
   0,
   [
    [
-    "prologue",
-    206,
+    "ops_roof",
+    180,
     [
-     5,
-     "娘",
-     "阿禾，第十二响就靠岸！"
-    ],
-    [
-     111,
-     "阿禾",
-     "钟只响了十一下！"
+     10,
+     "凯特琳",
+     "紫霄龙只是诱饵，幕后总闸就在黑市深处。"
     ]
    ],
    [
-    "release",
-    189,
+    "ops_pact",
+    180,
     [
-     7,
-     "阿禾",
-     "小鹤，替我把娘找回来。"
+     12,
+     "金克丝",
+     "少废话，门锁归我，后背归你。"
+    ]
+   ],
+   [
+    "ops_pry",
+    180,
+    [
+     10,
+     "金克丝",
+     "搞定——欢迎来到地狱派对！"
     ]
    ]
   ]
  ],
  [
-  "追捕",
-  "race",
+  "剑影破阵",
+  "flood",
   0,
   [
    [
-    "snare",
-    155,
+    "blade_ambush",
+    220,
     [
-     3,
+     12,
      "凯特琳",
-     "金克丝，放下它。你被捕了。"
+     "有埋伏！守住桥口，别让他们合围！"
     ]
    ],
    [
-    "tiles",
-    144,
+    "vi_drop",
+    220,
     [
-     0,
+     10,
+     "蔚",
+     "妹妹，这种大场面怎么能少了我？"
+    ]
+   ],
+   [
+    "vi_smash",
+    220,
+    [
+     8,
      "金克丝",
-     "来追呀！"
-    ],
-    [
-     68,
-     "凯特琳",
-     "当心！"
-    ]
-   ],
-   [
-    "hear",
-    196,
-    [
-     0,
-     "阿禾",
-     "娘，你听得见吗？"
+     "来得正好——把这道死门砸烂！"
     ]
    ]
   ]
  ],
  [
-  "折返",
-  "race",
-  1,
-  [
-   [
-    "turn",
-    134,
-    [
-     2,
-     "凯特琳",
-     "你还敢回来？"
-    ]
-   ],
-   [
-    "give",
-    217,
-    [
-     0,
-     "金克丝",
-     "听。那孩子还在等钟响。"
-    ],
-    [
-     112,
-     "凯特琳",
-     "先救人。渡钱在哪？"
-    ]
-   ],
-   [
-    "pry",
-    148,
-    [
-     6,
-     "金克丝",
-     "门里。替我望风，警官。"
-    ]
-   ]
-  ]
- ],
- [
-  "袖中藏鹤",
-  "table",
-  0,
-  [
-   [
-    "grasp",
-    160,
-    [
-     3,
-     "格雷福斯",
-     "别藏了！把孩子的渡钱还来！"
-    ]
-   ],
-   [
-    "origin",
-    211,
-    [
-     0,
-     "厄运小姐",
-     "拿渡钱敲钟，船才会回来。"
-    ],
-    [
-     127,
-     "金克丝",
-     "我来。"
-    ]
-   ]
-  ]
- ],
- [
-  "第十二响",
+  "绝地反杀",
   "bell",
   0,
   [
    [
-    "coinflip",
-    264,
+    "boss_return",
+    200,
     [
-     6,
+     10,
+     "凯特琳",
+     "它突破封锁了！常规火力打不穿龙鳞！"
+    ]
+   ],
+   [
+    "coin_toss",
+    220,
+    [
+     8,
      "金克丝",
-     "我往上抛，你敢打吗？"
-    ],
+     "那就炸碎它！我往上抛，敢不敢一枪打爆？"
+    ]
+   ],
+   [
+    "sniper_shot",
+    300,
     [
-     140,
+     8,
      "凯特琳",
      "抛稳了。我只开一枪。"
-    ]
-   ],
-   [
-    "chime",
-    330,
+    ],
     [
-     6,
+     145,
+     "凯特琳",
+     "锁定——击穿！"
+    ]
+   ]
+  ]
+ ],
+ [
+  "焚天终局",
+  "phoenix",
+  0,
+  [
+   [
+    "phoenix_rise",
+    240,
+    [
+     12,
      "金克丝",
-     "打它的边，让它撞上钟。"
-    ],
-    [
-     143,
-     "凯特琳",
-     "等它翻过来……"
-    ],
-    [
-     234,
-     "凯特琳",
-     "现在！"
+     "哈哈！这发烟花够不够劲？"
     ]
    ],
    [
-    "strike",
-    114,
+    "final_stand",
+    240,
     [
-     50,
-     "阿禾",
-     "十二！"
-    ]
-   ],
-   [
-    "reunion",
-    296,
-    [
-     6,
-     "阿禾",
-     "娘！"
-    ],
-    [
-     108,
-     "娘",
-     "这回，娘抓紧了。"
+     10,
+     "凯特琳",
+     "别太得意……下一场硬仗，马上开始。"
     ]
    ]
   ]
@@ -206,284 +137,145 @@ const story=[
 ];
 const intro=[
  [
-  "追牌",
+  "霓城夜追",
   "intro",
   0,
   [
    [
-    "flight_race",
-    103
-   ],
-   [
-    "flight_call",
-    120,
+    "neon_chase",
+    200,
     [
-     3,
+     10,
      "凯特琳",
-     "金克丝，封牌还我！"
+     "金克丝！立刻停车，把封印核心交出来！"
     ]
    ],
    [
-    "flight_reply",
-    98,
+    "neon_drift",
+    200,
     [
-     3,
+     12,
      "金克丝",
-     "好呀。接稳了！"
+     "追得上我的尾灯再说吧，警官！"
     ]
    ],
    [
-    "flight_toss",
-    101
-   ],
-   [
-    "flight_fall",
-    76
+    "neon_leap",
+    200,
+    [
+     15,
+     "凯特琳",
+     "前面是断桥，你无路可逃了！"
+    ]
    ]
   ]
  ],
  [
-  "入画",
+  "紫霄龙醒",
   "intro",
   1,
   [
    [
-    "flight_water",
-    140,
-    [
-     8,
-     "金克丝",
-     "等等，它怎么沉下去了？"
-    ]
-   ],
-   [
-    "flight_entry",
-    91,
+    "dragon_bell",
+    180,
     [
      12,
-     "凯特琳",
-     "别碰书！"
+     "金克丝",
+     "喂……那口钟怎么自己炸了？！"
     ]
    ],
    [
-    "flight_cross",
-    90
+    "dragon_claw",
+    180,
+    [
+     10,
+     "凯特琳",
+     "封印碎了！紫霄魔龙正在苏醒！"
+    ]
    ],
    [
-    "flight_rescue",
-    93,
+    "dragon_roar",
+    180,
     [
-     0,
-     "凯特琳",
-     "抓紧书页！"
+     12,
+     "金克丝",
+     "这大家伙可不在今晚的计划里！"
     ]
    ]
   ]
  ],
  [
-  "桥上有人",
+  "双枪死盟",
   "intro",
   2,
   [
    [
-    "flight_roar",
-    104,
+    "ally_lock",
+    180,
     [
-     7,
-     "金克丝",
-     "那东西冲桥去了！"
+     8,
+     "凯特琳",
+     "先停战！再不拦住它，整座城都要陪葬！"
     ]
    ],
    [
-    "flight_vow",
+    "ally_aim",
     240,
     [
-     10,
+     6,
      "金克丝",
-     "你不是要抓我吗？"
+     "早说嘛！你狙龙眼，我炸核心——"
     ],
     [
-     114,
+     130,
      "凯特琳",
-     "先救桥上的人。"
+     "听我口令。三、二——"
     ]
    ],
    [
-    "flight_land",
-    105
-   ],
-   [
-    "flight_duck",
-    130,
-    [
-     6,
-     "凯特琳",
-     "低头！"
-    ]
-   ]
-  ]
- ],
- [
-  "合击",
-  "intro",
-  3,
-  [
-   [
-    "flight_find",
-    65,
-    [
-     0,
-     "金克丝",
-     "好。你掩护我！"
-    ]
-   ],
-   [
-    "flight_join",
-    99
-   ],
-   [
-    "flight_sight",
-    101,
-    [
-     1,
-     "凯特琳",
-     "一起。数到三。"
-    ]
-   ],
-   [
-    "flight_ready",
-    83,
+    "ally_burst",
+    210,
     [
      4,
-     "凯特琳",
-     "一……"
-    ]
-   ],
-   [
-    "flight_shoot",
-    94,
-    [
-     0,
      "金克丝",
-     "三！"
+     "开火！！"
     ]
    ],
    [
-    "flight_hit",
-    100
-   ]
-  ]
- ],
- [
-  "封卷",
-  "intro",
-  4,
-  [
-   [
-    "flight_rest",
-    102
-   ],
-   [
-    "flight_pair",
-    288,
-    [
-     23,
-     "金克丝",
-     "我是不是漏数了二？"
-    ],
-    [
-     159,
-     "凯特琳",
-     "下回我来数。"
-    ]
-   ],
-   [
-    "flight_seal",
-    137
+    "ally_title",
+    150
    ]
   ]
  ]
 ];
-const parts=[['crossing',0,5]];
+const parts=[['crossing',0,4]];
 const fps=60;
-// Only mutations are authored. Every insert inherits off-screen props and positions.
-const seating=Object.freeze({金克丝:'左前',格雷福斯:'左后',崔斯特:'右后',厄运小姐:'右前'});
-const cast=Object.freeze({金克丝:'蓝辫、粉黑手套',格雷福斯:'棕色长外套、红领',崔斯特:'宽檐帽、金边袖口',厄运小姐:'红发、羽饰三角帽'});
-// camera, eye line or subject, prerequisite at cut, state at exit
+const seating=Object.freeze({金克丝:'左前',蔚:'中锋',凯特琳:'右后'});
+const cast=Object.freeze({金克丝:'蓝辫、鱼骨头重炮、爆裂金环',凯特琳:'高礼帽、海克斯狙击枪',蔚:'粉短发、海克斯重拳'});
 const ledger={
-flight_race:["跟拍","追缉",{},{"flight":"追缉"}],
-flight_call:["近景","凯特琳索牌",{flight:"追缉"},{flight:"索牌"}],
-flight_reply:["反打","金克丝应答",{flight:"索牌"},{flight:"应答"}],
-flight_toss:["近景","抛牌",{"flight":"应答"},{"flight":"抛牌"}],
-flight_fall:["插入","坠落",{"flight":"抛牌"},{"flight":"坠落"}],
-flight_water:["俯拍","入书",{"flight":"坠落"},{"flight":"入书"}],
-flight_entry:["全景","开卷",{"flight":"入书"},{"flight":"开卷"}],
-flight_cross:["全景","入境",{"flight":"开卷"},{"flight":"入境"}],
-flight_rescue:["近景","抓稳",{"flight":"入境"},{"flight":"抓稳"}],
-flight_roar:["全景","龙袭",{"flight":"抓稳"},{"flight":"龙袭"}],
-flight_vow:["双人","结盟",{"flight":"龙袭"},{"flight":"结盟"}],
-flight_land:["全景","落桥",{"flight":"结盟"},{"flight":"落桥"}],
-flight_duck:["中景","避袭",{"flight":"落桥"},{"flight":"避袭"}],
-flight_find:["插入","寻牌",{"flight":"避袭"},{"flight":"寻牌"}],
-flight_join:["特写","合印",{"flight":"寻牌"},{"flight":"合印"}],
-flight_sight:["双人","举枪",{"flight":"合印"},{"flight":"举枪"}],
-flight_ready:["中景","倒数",{"flight":"举枪"},{"flight":"倒数"}],
-flight_shoot:["全景","齐射",{"flight":"倒数"},{"flight":"齐射"}],
-flight_hit:["远景","退龙",{"flight":"齐射"},{"flight":"退龙"}],
-flight_rest:["双人","休整",{"flight":"退龙"},{"flight":"休整"}],
-flight_pair:["近景","合书",{"flight":"休整"},{"flight":"合书"}],
-flight_seal:["落版","片名",{"flight":"合书"},{"flight":"片名"}],
+ neon_chase:["跟拍","霓虹夜追",{},{phase:"追缉"}],
+ neon_drift:["近景","雨夜漂移",{phase:"追缉"},{phase:"逼停"}],
+ neon_leap:["全景","飞跃满月",{phase:"逼停"},{phase:"断桥"}],
+ dragon_bell:["全景","紫雷巨钟炸裂",{phase:"断桥"},{boss:"解封"}],
+ dragon_claw:["特写","龙爪聚雷",{boss:"解封"},{boss:"降临"}],
+ dragon_roar:["正面","紫霄魔龙咆哮",{boss:"降临"},{boss:"咆哮"}],
+ ally_lock:["双人","停战结盟",{boss:"咆哮"},{pact:"死盟"}],
+ ally_aim:["双人","重炮与狙击齐瞄",{pact:"死盟"},{pact:"锁定"}],
+ ally_burst:["全景","齐射引爆火凤",{pact:"锁定"},{pact:"击退"}],
+ ally_title:["落版","万史杀 · 霓城猎龙令",{pact:"击退"},{done:true}],
 
- clue:['追视','凯特琳跟踪引信',{}, {pact:'追捕',cuff:'在腰间'}],
- catchHand:['近景','接住金克丝',{pact:'追捕'},{rescue:'接住'}],
- passage:['远景','金克丝向左跑',{rescue:'接住'},{route:'巷口'}],
- shard:['插入','纸翅与靴尖',{route:'巷口'},{shard:'水洼'}],
- hear:['近景','听见求救',{shard:'水洼'},{shard:'金克丝'}],
- turn:['双人','折返',{shard:'金克丝',pact:'追捕'},{route:'橘摊',cuff:'取出'}],
- give:['双人','交出纸翅',{route:'橘摊',shard:'金克丝'},{shard:'共同查验'}],
- cuffs:['插入','收起铐子',{shard:'共同查验',cuff:'取出'},{cuff:'在腰间'}],
- terms:['近景','凯特琳向左',{cuff:'在腰间'},{pact:'提出条件'}],
- smile:['反打','金克丝向右',{pact:'提出条件'},{pact:'暂时联手'}],
- trail:['特写','残翅金粉',{pact:'暂时联手'},{shard:'留证'}],
- grabLine:['近景','握住孩子的手',{pact:'暂时联手'},{pact:'共救阿禾'}],
- chime:['双人','分工射击',{pact:'共救阿禾'},{pact:'交托'}],
- room:['全景','牌桌',{}, {gold:0,hand:'held',birds:0,grip:false,purse:0,place:'扑克馆'}],
- wager:['双人','金克丝向右',{gold:0},{gold:1}],
- match:['中近','船长向左',{gold:1},{gold:2}],
- slam:['双人','格雷福斯向右',{hand:'held'},{hand:'pairOnFelt'}],
- ripple:['插入','杯沿',{hand:'pairOnFelt'},{}],
- peek:['特写','绣口',{birds:0},{birds:1}],
- realize:['反应','格雷福斯右下',{birds:1},{}],
- grasp:['双人','格雷福斯向右',{hand:'pairOnFelt',grip:false},{grip:true}],
- which:['近景','崔斯特左看',{grip:true},{}],
- other:['插入','另一个袖口',{birds:1,grip:true},{birds:2}],
- hands:['双人','松手',{grip:true,birds:2},{grip:false}],
- scoop:['俯拍','桌面',{gold:2},{gold:0,purse:2}],
- uproar:['双人','金克丝向右',{purse:2},{}],
- origin:['双人','船长左下',{purse:2},{token:'船钱'}],
- passenger:['回忆','渡口',{token:'船钱'},{place:'渡口回忆'}],
- quay:['回忆','码头',{place:'渡口回忆'},{}],
- deal:['回桌','崔斯特的手',{grip:false,birds:2},{place:'扑克馆',guide:'破翅纸鹤'}],
- exitSteps:['远景','门外',{guide:'破翅纸鹤'},{place:'桥下'}],
- carry:['中近','阿禾',{guide:'破翅纸鹤'},{ticket:true}],
- unfold:['近景','票背',{ticket:true},{seal:'九州钱庄'}],
- insert:['插入','锁眼',{seal:'九州钱庄'},{time:11}],
- landing:['双人','蔚左，金克丝右',{}, {sisters:'蔚左'}],
- sisters:['近景','金克丝向左',{sisters:'蔚左'},{}],
- punch:['广角','水门',{time:11},{gate:'open'}],
- snag:['特写','钟舌',{gate:'open'},{bell:'broken'}],
- tether:['近景','渡钱',{bell:'broken',purse:2},{purse:1}],
- clapper:['远景','金线落定',{purse:1,time:11},{time:12}],
- reunion:['双人','母女相拥',{time:12},{}],
- receiptEnd:['群像','早餐钱',{purse:1},{}],
- inkRun:['跟拍','封牌',{}, {seal:'手中'}],
- fling:['近景','飞牌',{seal:'手中'},{seal:'落入书中'}],
- scrollLatch:['插入','封印',{seal:'落入书中'},{ink:'游离'}],
- scrollTouch:['插入','合手',{ink:'游离'},{seal:'归位'}],
- inkImpact:['远景','墨龙',{seal:'归位'},{ink:'入画'}],
- scrollReturn:['中景','说书人',{ink:'入画'},{}]
+ ops_roof:["跟拍","雨夜屋脊潜入",{},{ops:"潜入"}],
+ ops_pact:["双人","黑市巷口汇合",{ops:"潜入"},{ops:"盟约"}],
+ ops_pry:["特写","扑克牌硬撬金库",{ops:"盟约"},{ops:"破门"}],
+ blade_ambush:["全景","水桥剑客埋伏",{ops:"破门"},{ops:"合围"}],
+ vi_drop:["中景","蔚从天而降救援",{ops:"合围"},{sisters:"汇合"}],
+ vi_smash:["全景","海克斯重拳破阵",{sisters:"汇合"},{ops:"突破"}],
+ boss_return:["全景","紫霄魔龙卷土重来",{ops:"突破"},{boss:"终战"}],
+ coin_toss:["近景","凌空高抛爆裂金环",{boss:"终战"},{coin:"升空"}],
+ sniper_shot:["双人","超视距一枪引爆",{coin:"升空"},{boss:"击穿"}],
+ phoenix_rise:["全景","丹凤焚天湮灭雷云",{boss:"击穿"},{dawn:true}],
+ final_stand:["落版","万史杀 · 破界死战",{dawn:true},{done:true}]
 };
-Object.assign(ledger,{"prologue":["全景","阿禾在岸，母亲在船",{},{"clock":11,"boat":"离岸","paper":"阿禾"}],"release":["近景","阿禾",{"paper":"阿禾"},{"paper":"飞往街上"}],"snare":["跟拍","屋脊",{"paper":"飞往街上"},{"paper":"金克丝","pact":"追捕"}],"tiles":["双人","失足",{"pact":"追捕"},{"runner":"停步"}],"hear":["近景","呼救",{"paper":"金克丝","runner":"停步"},{"heard":true}],"turn":["双人","折返",{"heard":true},{"runner":"折返"}],"give":["近景","金翼",{"runner":"折返"},{"pact":"救人优先"}],"pry":["特写","挑锁",{"pact":"救人优先"},{"place":"扑克馆"}],"grasp":["中景","格雷福斯左，崔斯特右",{"place":"扑克馆"},{"grip":true}],"origin":["双人","厄运小姐右，金克丝左",{"grip":true},{"coin":"金克丝"}],"coinflip":["近景","抛向空中",{"coin":"金克丝"},{"coin":"空中"}],"chime":["双人","瞄准渡钱",{"pact":"救人优先","coin":"空中"},{"coin":"飞向铜钟"}],"strike":["特写","撞钟",{"coin":"飞向铜钟","clock":11},{"clock":12}],"reunion":["近景","母女相拥",{"clock":12,"boat":"离岸"},{"boat":"靠岸"}]});
 function compile(chapters){
  let cursor=0,state=Object.freeze({});
  const cuts=[],seen=new Set();
@@ -523,7 +315,7 @@ function compile(chapters){
 }
 const feature=compile(story),short=compile(intro);
 const reels=parts.map(([key,first,end])=>({
- first,end,src:key+'90.mp4?v=90cut8',start:feature.scenes[first].first/fps,stop:feature.scenes[end-1].end/fps
+ first,end,src:key+'90.mp4?v=100pv',start:feature.scenes[first].first/fps,stop:feature.scenes[end-1].end/fps
 }));
 return {fps,feature,short,reels,cast,seating}
 })();
