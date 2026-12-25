@@ -8555,7 +8555,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <nav>
       <button id="btn-title-account"><i id="title-acct-dot"></i><span id="title-acct-label">登录</span></button>
       <button id="btn-title-music-toggle" aria-label="切换音乐"><span id="title-music-ico">♫</span><span id="title-music-label">奏响战歌</span></button>
-      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V92 公告与补偿</button>
+      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V93 更新公告</button>
       <button id="btn-title-settings">设置</button>
     </nav>
   </div>
@@ -8677,7 +8677,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="flex items-center justify-between pb-3 border-b border-slate-700/80">
       <div>
         <h3 class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
-        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V92</strong></p>
+        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V93</strong></p>
       </div>
       <button id="btn-close-settings" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕ 关闭</button>
     </div>
@@ -9004,6 +9004,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
               <button type="button" id="open-poker67" class="p67gate">♠ 扑克馆</button>
               <button type="button" id="open-trial67" class="p67gate">十境战局</button>
               <button id="open-crane" type="button" title="孙宏祥领队，挑战凯特琳、金克丝与乐芙兰">鹤引三境　›</button>
+              <button id="gate-star93" type="button" title="星门防线 · 星际塔防">星际塔防</button>
               <button id="btn-stage-quick-match" type="button" class="px-2.5 py-1 rounded-lg bg-amber-300 hover:bg-amber-200 text-slate-950 font-black text-[11px] shadow shrink-0">⚡ 速战</button>
             </div>
           </div>
@@ -9063,7 +9064,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="wss-stage-bottombar">
         <div class="wss-stage-summary">
           <span class="guofeng-title text-base font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-amber-300 to-rose-300 shrink-0">万史杀 · 千将纪</span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V92 七十二景</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V93 星门防线</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万史历与 1,000+ 周期活动就绪 · 点击左侧「万史历」查看今日节气活动</span>
         </div>
@@ -10132,6 +10133,10 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
 
   <!-- TAB 7: ULTRA-DETAILED RULES, INTERACTIVE TUTORIAL & 50 UNIQUE SKILL ENCYCLOPEDIA -->
   <section id="view-rules" class="hidden flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 space-y-4">
+    <details class="p-3 rounded-xl border border-cyan-500/30 bg-slate-900 text-sm text-slate-200"><summary class="cursor-pointer font-bold text-cyan-200">星门防线 · 星际塔防</summary>
+      <p>大厅选择「星际塔防」。先从下方选取防御塔或追击舰，再点航道旁的蓝色加号。点迎击开战，及时用轨道炮拦截密集舰群。点泊位升级、回收或改变索敌策略。星门耐久耗尽即失败。</p>
+      <p>战役通关得星章，半数耐久得两星，满耐久得三星。新星章可研发永久科技，下局生效。每三波有一次战术补给。图鉴按基型、武装或船体、战术和改装组合，可替换蓝图或选择敌舰试打。</p>
+    </details>
     <div class="imperial-panel rounded-2xl p-4 sm:p-5 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -10461,7 +10466,11 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">按版号从新到旧排列。点开版号查看更新内容。</p>
-    <details data-release="V92" open><summary><strong>V92</strong> 七十二景 · 钟响归渡</summary>
+    <details data-release="V93" open><summary><strong>V93</strong> 星门防线 · 星际塔防</summary>
+      <p>大厅战局区新增「星际塔防」。在 12 个星区、48 场战役中建造炮塔、调遣友军舰艇，抵御双线突袭与旗舰。另有无尽舰潮、模拟靶场和科研中心。</p>
+      <p>防御塔、友军兵种、敌舰各 10,368 种组合配置。配装图鉴可检索、收藏及换装。星章和最近一局按本机账号独立保存。</p>
+    </details>
+    <details data-release="V92"><summary><strong>V92</strong> 七十二景 · 钟响归渡</summary>
   <div class="mail-call91"><strong>七十二景更新补偿</strong>
    <p>RTX 5070、RTX 5070 Ti、RTX 5080、RTX 5090 各 128 张，共 512 张。每份存档可领一次，永久有效。</p>
    <button id="mail-jump92" type="button" hidden>打开邮箱领取</button>
@@ -34305,5 +34314,23 @@ const HandTools = (() => {
 <script src="silk88.js?v=923"></script>
 <script src="folio89.js?v=923"></script>
 <script src="scenery89.js?v=92"></script>
+<style>
+#star93[open]{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;background:#060c19;overflow:hidden;transform:none!important}
+body:has(#star93[open]){overflow:hidden!important}
+#lobby-screen #btn-open-battle-drawer>div:last-child{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#lobby-screen #btn-open-battle-drawer>div:last-child #gate-star93{grid-column:span 2;display:flex;align-items:center;justify-content:center;gap:5px;background:linear-gradient(110deg,#103765,#0c5362 60%,#0a253f)!important;color:#b9f8ff!important;border:1px solid #61c4e4!important;font-weight:900;box-shadow:inset 0 0 9px #3abaeb38}
+#lobby-screen #btn-open-battle-drawer>div:last-child>button:before{display:none!important}
+#lobby-screen #btn-open-battle-drawer>div:last-child>button:not(#gate-star93):not(#open-crane){font-size:clamp(10px,1vw,12px)!important;letter-spacing:0!important;justify-content:center!important;overflow:hidden}
+#lobby-screen #btn-open-battle-drawer>div:last-child>#gate-star93:before{display:inline!important;content:'✦';background:none!important;width:auto;height:auto;color:#ffdf88;margin:0}
+#lobby-screen #btn-open-battle-drawer>div:last-child>#open-crane{font-size:0!important;gap:0!important;padding:4px 1px!important;letter-spacing:0!important;justify-content:center!important}
+#lobby-screen #btn-open-battle-drawer>div:last-child>#open-crane:after{content:"鹤引三境";font-size:11px!important}
+@media(min-width:1040px) and (min-height:715px){
+ #lobby-screen #btn-open-battle-drawer>div:last-child{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #lobby-screen #btn-open-battle-drawer>div:last-child>#gate-star93{order:2;grid-column:1/-1;min-height:34px}
+ #lobby-screen #btn-open-battle-drawer>div:last-child>button:not(#gate-star93):before{display:inline-block!important;width:20px!important;height:20px!important;margin-right:2px!important;--crest-size:20px}
+ #lobby-screen #btn-open-battle-drawer>div:last-child>#btn-stage-quick-match{--crest:100% 50%}
+}
+</style>
+<script src="star93.js"></script>
 </body>
 </html>
