@@ -63,3 +63,8 @@
 .bank91 .pager91{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
 .bank91 .pager91 button{min-height:32px}
 #twins83 .picks91 .picks i.sigil91{font-weight:bold;display:grid;place-items:center;width:42px;flex:0 0 42px;height:42px;border:2px solid #ffdf99;border-radius:50%;background:radial-gradient(circle,hsl(var(--h) 72% 38%),#0c1b33);box-shadow:0 0 14px hsl(var(--h) 88% 64% / .42)}
+
+#game-announcements .mail-call91{margin:8px 0 14px;padding:12px 16px;color:#fae9ca;border:1px solid #d3ad6c;border-radius:14px;background:linear-gradient(106deg,#563120,#122239)}
+#game-announcements .mail-call91 strong{color:#ffda83}
+#game-announcements #mail-jump91{margin:6px 0;padding:8px 16px;background:#ffdb8c;color:#311b15;font-weight:800;border-radius:8px}
+#game-announcements #mail-jump91[hidden]{display:none}
