@@ -7715,7 +7715,7 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
 <script src="credit89.js?v=92"></script>
 <script src="skins89.js?v=89a"></script>
 <script src="vault89.js?v=92"></script>
-<script src="keys90.js?v=92"></script>
+<script src="keys90.js?v=tide1"></script>
 <script src="draw89.js?v=92"></script>
 <script src="director90.js?v=93hd4"></script>
 <script src="ritual90.js?v=92"></script>
@@ -8425,7 +8425,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
 @media(prefers-reduced-motion:no-preference){body:not(.perf-eco) #shop82[open] .holo82 .gpu82{--fan82:fanTurn82}}
 
 </style>
-<link rel="stylesheet" href="twins83.css?v=95fx">
+<link rel="stylesheet" href="twins83.css?v=tide1">
 <style>
 /* 背景随场景换色，只移动已经绘好的光层。 */
 @media(prefers-reduced-motion:no-preference){
@@ -10417,7 +10417,8 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
           <div class="text-sm font-extrabold text-rose-300">🐉 传说锦囊【巨龙降临】（标准牌堆 2 张 · 全场唯一）</div>
           <ul class="text-xs text-slate-200 space-y-1.5 list-disc pl-4 leading-relaxed">
             <li><strong>召唤即刻收益</strong>：打出者立即<strong>回复 1 点体力 + 获得 1 点护甲 + 摸 3 张牌</strong>；随机召唤 10 种太古巨龙之一入场（<strong>20 体力 + 10 护甲</strong>，全场最多同时存在 1 条巨龙，若已有巨龙则触发龙脉共鸣为其补甲摸牌）。</li>
-            <li><strong>登场大爆发优势</strong>：巨龙入场即手握 <strong>6 张牌</strong>，立刻释放<strong>「太古龙威震慑」</strong>（对全员造成 1 点非致命龙息伤并震落手牌），且登场首回合获得<strong>出【杀】上限 +2、首击伤害 +1</strong>的狂暴爆发！</li>
+            <li><strong>登场大爆发优势</strong>：巨龙入场即手握 <strong>8 张牌</strong>，立刻释放<strong>「太古龙威震慑」</strong>（对全员造成 1 点非致命龙息伤并震落手牌），且登场首回合获得<strong>出【杀】上限 +2、首击伤害 +1</strong>的狂暴爆发！</li>
+            <li><strong>逆鳞觉醒</strong>　每条巨龙仅一次。自身摸牌阶段体力不高于 10 时，补至多 3 甲，摸 2 牌并获得本回合登场爆发。护甲受当前上限约束，觉醒与登场爆发不叠加，坍塌照常进行。</li>
             <li><strong>混沌乱序回合</strong>：召唤后先由<strong>巨龙立即爆发行动 1 回合 → 召唤者额外执行 1 回合</strong>；此后只要巨龙存活，<strong>每轮全员（含巨龙）按不重样随机顺位轮流行动</strong>（同一轮内每人必被轮到且仅 1 次），直至巨龙被终结后恢复正常顺位。</li>
             <li><strong>龙威留命机制</strong>：巨龙与全员敌对且技能强悍，但<strong>绝不会击杀任何角色</strong>——当巨龙造成的伤害使目标濒死时，目标体力强制稳固为 <strong>1 点</strong>！全员可自由选择继续互搏或伺机集火抢龙；巨龙残血时 AI 会进入爆发抢龙模式！</li>
           </ul>
@@ -10529,7 +10530,9 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">当前版本与历史更新。点开版号查看更新内容。</p>
-    <details data-release="V100" open><summary><strong>V100</strong> 双城高燃动作 PV 与万象工坊</summary>
+    <details data-release="V100" open><summary><strong>V100</strong> 鹤影潮生 · 天劫、巨龙觉醒与万象工坊</summary>
+      <p>鹤影潮生新增 20 门英雄秘技。点紫色按钮或按 R 释放，手动施放无需蓄能。任选剑阵、连雷或火莲，连斩引动天威，击败星使拿刻印。原阵与旧续战保留原有敌阵。</p>
+      <p>巨龙降临起手 8 牌，首次在自身摸牌阶段体力不高于 10 时觉醒，补甲、摸牌并强化本轮攻势。更新角色动作与命中特效，减少后台绘制。</p>
       <div class="mail-call91"><strong>V100 影卷重制 · 更新补偿</strong>
         <p>元宝 128,888、RTX 5070、RTX 5070 Ti、RTX 5080、RTX 5090 各 128 张（共 512 张），另附点将卡 20 张、换将卡 40 张。每份存档可领一次，永久有效。</p>
       </div>
@@ -11492,7 +11495,7 @@ if (!CARD_DEFS.some(c => c.id === 'dragon_descent')) {
     eff: 'dragon_descent',
     copies: 0, // Standard decks include two copies.
     icon: '🐉',
-    desc: '【传说锦囊·标准牌堆2张·全场唯一】打出后立即回复1点体力、获得1点护甲并摸3张牌，召唤1条20血/10甲的太古巨龙（10种随机）！巨龙先行动1回合，随后你额外行动1回合，此后每轮全员不重样随机乱序行动。巨龙2回合后开启时空量子坍塌（每回合血/上限/护甲上限-1），伤人但不绝杀。率先屠龙者摸4牌、回2血2甲并获永久【屠龙勇士】光环！'
+    desc: '【传说锦囊·标准牌堆2张·全场唯一】打出后立即回复1点体力、获得1点护甲并摸3张牌，召唤1条20血/10甲的太古巨龙（10种随机，起手8牌，自身摸牌阶段血量≤10时可觉醒一次，补3甲摸2牌并强化攻势）！巨龙先行动1回合，随后你额外行动1回合，此后每轮全员不重样随机乱序行动。巨龙2回合后开启时空量子坍塌（每回合血/上限/护甲上限-1），伤人但不绝杀。率先屠龙者摸4牌、回2血2甲并获永久【屠龙勇士】光环！'
   });
 }
 // 万象牌谱 · 规则和牌面说明在同一处登记。装备与时代监听战斗事件，不改变存档。
@@ -12501,6 +12504,9 @@ function sendBattleChat(text) {
 }
 
 // Ambient Imperial Gold-Ink Particle Canvas
+function covered100(){
+ return document.body.classList.contains('wss-in-battle')||!!document.getElementById('star93')?.open||!!document.getElementById('twins83')?.open
+}
 function initAmbientFx() {
   const cvs = document.getElementById('ambient-fx-canvas');
   if (!cvs) return;
@@ -12518,7 +12524,7 @@ function initAmbientFx() {
   }));
   let ambLast = 0;
   let token=0;
-  const allowed=()=>!document.hidden&&!window.__WSS_TITLE_ACTIVE&&WssMotion.particles()&&!document.body.classList.contains('wss-in-battle');
+  const allowed=()=>!document.hidden&&!window.__WSS_TITLE_ACTIVE&&WssMotion.particles()&&!covered100();
   function syncAmbient(){
     if(!allowed()){cancelAnimationFrame(token);token=ambLast=0;ctx.clearRect(0,0,w,h)}
     else if(!token)token=requestAnimationFrame(frame)
@@ -12544,6 +12550,10 @@ function initAmbientFx() {
     }
   }
   const obs=new MutationObserver(syncAmbient);
+  // A dialog can be created long after boot. Keep the ambient loop asleep while covered.
+  const modalWatch=new MutationObserver(records=>{if(records.some(e=>e.target.tagName==='DIALOG'))syncAmbient()});
+  modalWatch.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+  document.addEventListener('close',syncAmbient,true);
   for(const node of [document.body,document.getElementById('title-splash-screen'),document.getElementById('battle-screen')])if(node)obs.observe(node,{attributes:true,attributeFilter:['class']});
   document.addEventListener('visibilitychange',syncAmbient);window.addEventListener('w66prefs',syncAmbient);syncAmbient();
 }
@@ -13836,6 +13846,7 @@ function settleOfflineFinance(isInitialLoad = false) {
 }
 
 function tickDividends() {
+    if (covered100()) return;
   if (document.hidden || window.__WSS_TITLE_ACTIVE) return;
   if (typeof G !== 'undefined' && G && !G.over && currentTab === 'play') return;
   settleOfflineFinance(false);
@@ -19066,6 +19077,16 @@ async function beginTurnSteps() {
   G.phase = 'draw';
   if (p.isDragon && p.dragonSpec) {
     p.dragonHolyReduced = false;
+    if (!p.dragonAwake100 && p.hp<=10 && p.hp>0) {
+      p.dragonAwake100=true;
+      p.dragonEntryBurst=true;
+      const armor=Math.max(0,Math.min(3,(p.maxShield??10)-p.shield));
+      p.shield+=armor;
+      drawCards(p,2);
+      spawnFloat(p.idx,'逆鳞觉醒 +'+armor+'甲 +2牌','text-amber-300');
+      addLog('🐉 【逆鳞觉醒】'+p.hero.n+' 补 '+armor+' 甲，摸 2 张牌，本回合恢复登场爆发。','text-amber-300 font-bold');
+      WssMotion.impact(p.idx,'dragon');
+    }
     if (p.dragonEntryBurst) {
       p.stratBoostNext = true;
       spawnFloat(p.idx, '🔥龙威爆发 杀+2/伤+1!', 'text-rose-300');
@@ -20609,7 +20630,7 @@ async function resolvePlayedEffect(actor,card,target,stab=false){
       dragonP.quantumCollapsing = false;
       dragonP.dragonEntryBurst = true; // V45: Entry Burst Advantage (+2 Slash limit, +1 dmg on first turn)
       dragonP.stratBoostNext = true;
-      drawCards(dragonP, 6);
+      drawCards(dragonP, 8);
       G.players.push(dragonP);
       activeDragon = dragonP;
 
@@ -20618,7 +20639,7 @@ async function resolvePlayedEffect(actor,card,target,stab=false){
       WssMotion.impact(dragonP.idx,'dragon');
       if (typeof triggerBattleShake === 'function') triggerBattleShake(true);
       setCenterCard(card, getHeroDisplayName(actor), `召唤 20血/10甲 太古巨龙【${chosen.n}】降临 · 龙威大爆发！`);
-      addLog(`🐉 【巨龙降临 · 登场大爆发】${getHeroDisplayName(actor)} 召唤太古巨龙【${chosen.n}】（20血/10甲 · 6张起始手牌 · 龙技【${chosen.skName}】），自身立即回1血1甲摸3牌！`, 'text-rose-400 font-extrabold');
+      addLog(`🐉 【巨龙降临 · 登场大爆发】${getHeroDisplayName(actor)} 召唤太古巨龙【${chosen.n}】（20血/10甲 · 8张起始手牌 · 龙技【${chosen.skName}】），自身立即回1血1甲摸3牌！`, 'text-rose-400 font-extrabold');
       showSkillCutIn(dragonP, `🐉 巨龙降临 · ${chosen.n}`, `登场大爆发！全员龙息震慑 + 震落手牌 + 首回合【杀】上限+2！`, 'crimson', '🐉 太古龙威爆发');
       renderAllBattle();
       await TurnWait.delay(480);
@@ -22292,6 +22313,14 @@ async function runAiPlayPhase(ai) {
   }
 }
 
+// Keep live card nodes and decoded portraits when the generated markup has not changed.
+const battleMarkup100=new WeakMap();
+function panel100(node,html){
+ const prev=battleMarkup100.get(node);
+ if(prev?.html===html&&prev.first===node.firstChild&&prev.last===node.lastChild&&prev.count===node.childNodes.length)return;
+ node.innerHTML=html;
+ battleMarkup100.set(node,{html,first:node.firstChild,last:node.lastChild,count:node.childNodes.length})
+}
 function renderAllBattle() {
   if (!G) return;
   if(G.isOnlineMatch)WssRoom.paint();
@@ -22324,7 +22353,7 @@ function renderAllBattle() {
   const viewIdx = getHumanViewIdx(), human = G.players[viewIdx], curP = G.players[G.turnIdx];
   document.getElementById('active-turn-label').textContent = `当前回合：${curP.isHuman ? '★ ' + curP.role : getHeroDisplayName(curP)} (${getHeroDisplayName(curP)})`;
   const phases = [['prepare','准备'],['judge','判定'],['draw','摸牌'],['play','出牌'],['discard','弃牌'],['end','结束']];
-  document.getElementById('phase-stepper').innerHTML = phases.map(([pid, pl]) => `<span class="px-2 py-0.5 rounded ${G.phase===pid?'bg-amber-500 text-slate-950 font-bold':'bg-slate-800 text-slate-500'}">${pl}</span>`).join('');
+  panel100(document.getElementById('phase-stepper'), phases.map(([pid, pl]) => `<span class="px-2 py-0.5 rounded ${G.phase===pid?'bg-amber-500 text-slate-950 font-bold':'bg-slate-800 text-slate-500'}">${pl}</span>`).join(''))
 
   const isHumanPlay = G.turnIdx === viewIdx && G.phase === 'play' && human.alive && !G.over;
   const selCard = G.selectedCardUid ? human.hand.find(c => c.uid === G.selectedCardUid) : null;
@@ -22345,7 +22374,7 @@ function renderAllBattle() {
   const humanRange = getAttackRange(human);
   const checkSelRange = isHumanPlay && ((canPlay96 && isCardRangeChecked(CARD_MAP[selCard.id])) || (G.pendingSkill && isSkillRangeChecked(G.pendingSkill.sk, human)));
   const pendMaxRange=G.pendingSkill?(PRIMITIVES[G.pendingSkill.sk.e]?.maxRange??PRIMITIVES[getBaseEff(G.pendingSkill.sk.e)]?.maxRange):null;
-  oppRow.innerHTML = opps.map(p => {
+  panel100(oppRow, opps.map(p => {
     const f = FACTION_MAP[p.hero.f] || { color: '#e11d48', name: '太古龙族' }, isTurn = G.turnIdx === p.idx && p.alive;
     const rInfo = p.alive ? canReachTarget(human, p, { maxRange: pendMaxRange, ignoreDist: !checkSelRange }) : { ok: false, dist: 0, range: humanRange };
     const reason=G.pendingSkill?artBlock(human,G.pendingSkill.sk,p):'';
@@ -22362,6 +22391,7 @@ function renderAllBattle() {
       p.isDragon && p.dragonEntryBurst ? `<span class="px-1 rounded bg-rose-600/85 border border-amber-300/80 text-amber-100 text-[9px] font-extrabold">🔥龙威爆发</span>` : '',
       p.isDragon && p.quantumCollapsing ? `<span class="px-1 rounded bg-cyan-900/90 border border-fuchsia-400/80 text-cyan-200 text-[9px] font-extrabold animate-pulse">⚛️坍塌-1/回合</span>` : '',
       p.isDragon && !p.quantumCollapsing ? `<span class="px-1 rounded bg-amber-900/80 border border-amber-400/60 text-amber-200 text-[9px] font-bold">⏳坍塌${Math.max(0, 2 - (p.dragonGlobalTurns || 0))}回合</span>` : '',
+      p.isDragon && p.dragonAwake100 && p.alive ? '<span class="text-amber-200 text-[10px]">逆鳞已醒</span>' : '',
       p.isDragon && p.alive && p.hp <= 8 ? `<span class="px-1 rounded bg-amber-500/90 text-slate-950 text-[9px] font-black animate-pulse">⚡残血可抢龙!</span>` : '',
       p.dragonSlayer > 0 ? `<span class="px-1 rounded bg-amber-500/30 border border-amber-300/80 text-amber-200 text-[9px] font-extrabold">🏆屠龙×${p.dragonSlayer}</span>` : '',
       p.marks.burn > 0 ? `<span class="px-1 rounded mark-burn text-[9px] font-bold">🔥${p.marks.burn}</span>` : '',
@@ -22409,12 +22439,12 @@ function renderAllBattle() {
         ${!p.alive?`<div class="absolute inset-0 flex items-center justify-center bg-black/60 rounded-xl font-extrabold text-red-400 text-xs backdrop-blur-[1px]">☠️ 已阵亡</div>`:''}
       </div>
     `;
-  }).join('');
+  }).join(''))
 
-  oppRow.querySelectorAll('[data-opp-info]').forEach(btn => btn.addEventListener('click', e => {
+  oppRow.querySelectorAll('[data-opp-info]').forEach(btn => btn.onclick = e => {
     e.stopPropagation();
     openOpponentDetail(parseInt(btn.dataset.oppInfo, 10));
-  }));
+  });
   const chatOn = isBattleChatEnabled();
   const chatBoxEl = document.getElementById('battle-chat-box');
   const chatLockEl = document.getElementById('battle-chat-locked');
@@ -22426,7 +22456,7 @@ function renderAllBattle() {
   }
   oppRow.querySelectorAll('[data-seat-idx]').forEach(el => {
     const idx = parseInt(el.dataset.seatIdx, 10);
-    el.addEventListener('click', async () => {
+    el.onclick = async () => {
       if (!el.isConnected || !G || G.over || G.players[viewIdx] !== human) return;
       if (needTarget && G.players[idx]?.alive) {
         if(Action67.busy(human))return;
@@ -22441,11 +22471,11 @@ function renderAllBattle() {
       } else {
         openOpponentDetail(idx);
       }
-    });
+    };
   });
 
   const hf = FACTION_MAP[human.hero.f];
-  document.getElementById('player-hero-info').innerHTML = `
+  panel100(document.getElementById('player-hero-info'), `
     <div class="portrait-frame wss-player-battle-avatar ${getHeroQualityFrameClass(human.hero)} ${getMultiDmgOverdriveClass(human)} shrink-0 relative" data-zoom-hero="${human.hero.id}" title="点击放大高清原画">
       <img class="wss-portrait-img w-full h-full object-cover object-top" decoding="async" loading="lazy" data-wss-hero-id="${human.hero.id}" src="${getHeroPortrait(human.hero)}" alt="${human.hero.n}" />
       ${renderHeroCollectorOverlay(human.hero, false)}
@@ -22473,11 +22503,11 @@ function renderAllBattle() {
       </div>
       <div class="max-w-[230px]">${renderHpShieldBar(human.hp, human.maxHp, human.shield, true)}</div>
     </div>
-  `;
+  `)
 
   const slotLabels = { weapon:'武器', armor:'防具', mount:'坐骑', treasure:'宝物' };
   const slotIcons = { weapon:'⚔️', armor:'🛡️', mount:'🐎', treasure:'💎' };
-  document.getElementById('player-equips').innerHTML = Object.entries(slotLabels).map(([k, lbl]) => {
+  panel100(document.getElementById('player-equips'), Object.entries(slotLabels).map(([k, lbl]) => {
     const c = human.equips[k];
     if (!c) return `<span class="wss-equip-pill wss-equip-empty text-[11px]">${slotIcons[k]} ${lbl}:空</span>`;
     const def = CARD_MAP[c.id];
@@ -22487,10 +22517,10 @@ function renderAllBattle() {
     const def = CARD_MAP[c.id];
     const esc = s => String(s || '').replace(/"/g, '&quot;');
     return `<span data-wss-tip-kind="delayed" data-wss-tip-title="${esc((def.icon || '⏳') + ' ' + def.name)}" data-wss-tip-badge="判定区延时锦囊" data-wss-tip-meta="${esc('花色 ' + (c.suit || '') + (c.rank || '') + ' · 判定阶段触发')}" data-wss-tip-body="${esc(def.desc)}" data-wss-tip-foot="⏳ 手机端轻点或长按查看判定效果" class="wss-equip-pill wss-equip-delayed">${def.icon} ${def.name}</span>`;
-  }).join('');
+  }).join(''))
 
   const skillsBar = document.getElementById('player-skills-bar');
-  skillsBar.innerHTML = getPlayerSkills(human).map(sk => {
+  panel100(skillsBar, getPlayerSkills(human).map(sk => {
     const prim = PRIMITIVES[sk.e] || { type: '技能', desc: '' };
     const isAct = isSkillActiveClickable(sk, human);
     const uChk = canCastUltimate(human, sk);
@@ -22531,9 +22561,9 @@ function renderAllBattle() {
       : (badge ? ` <span class="text-[10px] opacity-90">(${badge})</span>` : '');
     const skillFoot = isLimitSpent?'本局限定已发动':cost67||uChk.reason?cost67||uChk.reason:used?'本回合已发动':ultTip ? ultTip.replace(/^ \| /,'') : (canUse ? '⚡ 点击发动 · 手机长按查看详情' : '🔹 被动/未就绪 · 手机轻点或长按查看详情');
     return `<button type="button" data-skill-eff="${sk.e}" aria-disabled="${canUse?'false':'true'}" data-skill-disabled="${canUse?'0':'1'}" data-wss-tip-kind="skill" data-wss-tip-title="${sk.n.replace(/"/g,'&quot;')}" data-wss-tip-badge="${(uChk.isUlt ? '终极技' : stObj.name).replace(/"/g,'&quot;')}" data-wss-tip-body="${tip.replace(/"/g,'&quot;')}" data-wss-tip-foot="${skillFoot.replace(/"/g,'&quot;')}" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${cls} ${ultExtraCls}">${getBaseEff(sk.e).startsWith('neg_') ? '☠️' : uChk.isUlt ? '🔥' : sk.st==='std_derived' ? '🌟' : sk.st==='std_limit' ? '🟣' : sk.st==='std_switch' ? (((human.switchState&&human.switchState[sk.e])||'yang')==='yang'?'☀️':'🌙') : isAct ? '⚡' : '🔹'} ${sk.n}·${uChk.isUlt ? '终极技' : stObj.name}${ultMetaHtml}</button>`;
-  }).join('');
+  }).join(''))
   if(document.getElementById('quickSkills81'))Brief81.sync();
-  skillsBar.querySelectorAll('button[data-skill-eff]').forEach(btn => btn.addEventListener('click', async () => {
+  skillsBar.querySelectorAll('button[data-skill-eff]').forEach(btn => btn.onclick = async () => {
     if (Action67.busy(human)||btn.dataset.skillDisabled === '1' || !isHumanPlay) return;
     const eff = btn.dataset.skillEff, sk = getPlayerSkills(human).find(s => s.e === eff);
     if(!sk)return;
@@ -22542,7 +22572,7 @@ function renderAllBattle() {
     G.pendingTactic=null;G.pendingSkill=null;
     if (doesSkillNeedTarget(sk, human)) { G.pendingSkill = { sk, needTarget: true }; renderAllBattle();studyEvent('aim',sk); }
     else await executeActiveSkill(human, sk);
-  }));
+  });
 
   document.getElementById('btn-play-selected').classList.toggle('hidden', !(canPlay96 && ['self','all'].includes(CARD_MAP[selCard.id].target)));
   window.Cross96?.sync();
@@ -22550,7 +22580,7 @@ function renderAllBattle() {
   if (recastBtn) recastBtn.classList.toggle('hidden', !(isHumanPlay && selCard && canRecast96(human)));
   const stratDotsEl = document.getElementById('player-strat-dots');
   if (stratDotsEl) {
-    stratDotsEl.innerHTML = Array.from({length: human.maxStrat}, (_, i) => `<span class="${i < human.strat ? 'text-cyan-300' : 'text-slate-700'}">◆</span>`).join('') + `<span class="ml-1 font-extrabold text-cyan-200">${human.strat}/${human.maxStrat}</span>`;
+    panel100(stratDotsEl, Array.from({length: human.maxStrat}, (_, i) => `<span class="${i < human.strat ? 'text-cyan-300' : 'text-slate-700'}">◆</span>`).join('') + `<span class="ml-1 font-extrabold text-cyan-200">${human.strat}/${human.maxStrat}</span>`)
   }
   document.querySelectorAll('.tactic-cmd-btn').forEach(b => {
     const cMap = { rush:2, power:2, shield:4, draw:3, snipe:4 };
@@ -22576,12 +22606,12 @@ function renderAllBattle() {
   document.getElementById('discard-banner').classList.toggle('hidden', !isHumanDiscard);
   if (isHumanDiscard) document.getElementById('discard-banner-text').textContent = `弃牌阶段：请选择 ${needDisc} 张手牌弃置（已选 ${G.selectedDiscardUids.size}/${needDisc}）。`;
   document.getElementById('player-hand-label').textContent = `${human.role}手牌 (${human.hand.length} / 上限 ${getHandLimit(human)})`;
-  document.getElementById('player-slash-info').innerHTML = battleCareer(human);
+  panel100(document.getElementById('player-slash-info'), battleCareer(human))
 
   HandTools.reset();
   const handEl = document.getElementById('player-hand');
   HandTools.reset();
-  handEl.innerHTML = human.hand.length === 0 ? `<div class="text-xs text-slate-500 py-8 mx-auto">暂无手牌</div>` : HandTools.ordered(human).map(c => {
+  panel100(handEl, human.hand.length === 0 ? `<div class="text-xs text-slate-500 py-8 mx-auto">暂无手牌</div>` : HandTools.ordered(human).map(c => {
     const def = CARD_MAP[c.id], cat = CAT_MAP[def.cat];
     const isSel = G.selectedCardUid === c.uid || G.selectedDiscardUids.has(c.uid);
     const isSlash = ['slash','fire_slash','thunder_slash','ice_slash','poison_slash','shadow_slash','pierce_arrow'].includes(def.eff);
@@ -22598,11 +22628,11 @@ function renderAllBattle() {
         <div class="wss-card-desc">${def.desc}</div>
       </div>
     `;
-  }).join('');
+  }).join(''))
 
   handEl.querySelectorAll('[data-card-uid]').forEach(el => {
     const uid = parseInt(el.dataset.cardUid, 10);
-    el.addEventListener('click', event => {
+    el.onclick = event => {
       if (!el.isConnected || !G || G.over || G.players[viewIdx] !== human || G.turnIdx !== viewIdx) return;
       if (isHumanDiscard && G.phase === 'discard') {
         QuickCard.clear();
@@ -22636,7 +22666,7 @@ function renderAllBattle() {
         return;
       }
       G.pendingSkill = null; G.pendingTactic=null; G.selectedCardUid = (G.selectedCardUid === uid) ? null : uid; renderAllBattle();if(G.selectedCardUid!=null)studyEvent('select',c);
-    });
+    };
   });
   window.phoneBoard?.paint();
   WssMotion.battlePaint();
@@ -23661,6 +23691,7 @@ window.addEventListener('DOMContentLoaded', () => {
   let _mktBgSkip = 0;
   const _isMobDev = window.matchMedia && window.matchMedia('(max-width: 900px), (pointer: coarse)').matches;
   marketTimer = setInterval(() => {
+    if (covered100()) return;
     if (document.hidden || window.__WSS_TITLE_ACTIVE) return;
     if (typeof G !== 'undefined' && G && !G.over && currentTab === 'play') return;
     if (currentTab !== 'finance') {
@@ -24722,7 +24753,7 @@ window.addEventListener('DOMContentLoaded', () => {
   "模式",
   "巨龙出现，如何争夺最后一击",
   [
-   "每副牌单独加入 2 张巨龙降临。打出时自己回 1 血、得 1 甲并摸 3 牌。若场上没有活龙，会召来 20 血 10 甲的巨龙，入场龙息和震落后，巨龙立即行动，再由召唤者额外行动。已有活龙时给它补 2 甲、摸 2 牌，全场只有一条活龙。",
+   "每副牌单独加入 2 张巨龙降临。打出时自己回 1 血、得 1 甲并摸 3 牌。若场上没有活龙，会召来 20 血 10 甲、起手 8 牌的巨龙，自身摸牌阶段血量不高于 10 时可觉醒一次，入场龙息和震落后，巨龙立即行动，再由召唤者额外行动。已有活龙时给它补 2 甲、摸 2 牌，全场只有一条活龙。",
    "之后每个乱序轮次中，存活者各行动一次。自召唤后按所有角色进入准备阶段累计。前两个行动回合结束后，第 3 次准备起开启量子坍塌，龙的体力、体力上限、护甲和护甲上限每次各减 1，相关数值受下限约束。",
    "龙直接造成的致命伤害会留 1 血，普通对手仍可收割。龙不进入普通求救，不占常规模式胜利席位。坍塌击倒巨龙时看最后伤害来源。留一张穿甲牌等它血低再抢最后一击，完整龙种、奖励与求救细节见第八章。"
   ]
@@ -24803,6 +24834,7 @@ window.addEventListener('DOMContentLoaded', () => {
  quiz.push(...[["要弃三张，只先点了桃，再点智能弃牌会怎样？", "保留桃", "桃也会被弃掉", 1, "手选的是弃牌。系统补足并立即确认。"], ["想换手牌顺序，应该怎么做？", "拖到另一张上松手", "点重铸", 0, "换位只改变显示顺序。重铸会消耗原牌。"], ["准备穿甲后，对方还能正常出闪吗？", "能", "不能", 0, "穿甲处理护甲。想封住闪，还需对应的必中效果。"], ["要问一张牌在八人局有几张，先去哪里？", "换机与同步", "万象牌谱", 1, "各人数使用的配额不同。"], ["客人网络中断，房主该怎么做？", "刷新页面", "保持页面打开", 1, "房主保留牌局，普通房间可以等待客人重连。"], ["哪一个号码用于邀请好友？", "8 位房号", "12 位换机码", 0, "换机码用于传送个人进度，不能分享。"], ["持续同步期间想在新机接着玩，先做什么？", "两边同时开局", "确认接收进度并停止连接", 1, "同步是单向的，新机改动进度会中止同步。"], ["准备清理浏览器缓存和站点数据，怎样保护本地档？", "先导出加密备份并保管原密码", "只记住昵称", 0, "站点数据包含本机存档。静态网页不会自动备份到云端。"]]);
  sections.push(
   ['道具','疯狂星期四与钻石直购',['疯狂星期四按本机日期抽取当日折扣，减 10% 至 66%。每提高 1 个百分点，抽取权重从 57 逐档减至 1，所有渠道当天结果相同。点将卡、换将卡、互动道具、活动商店和 RTX 5090 共享每份存档 100 件优惠额度。库存与赠礼不占额度，超出按原价结算。','3 钻石兑换 66 张 RTX 5090，不占元宝日限购。周四剩余至少 66 件时整组打折，按整数四舍五入，未省钻不扣额度。青玉流萤、丹霞烙印、紫微星轨永久光效现价分别为 2、3、4 钻。']],
+  ['模式','鹤影潮生 · 天劫与秘技',['20 位英雄各有独立秘技，点紫色按钮或按 R 施放，冷却 8 至 12 秒。战技 Q 和绝技 E 保留。','选将前可选万剑归宗、九霄雷引、赤莲天火。绝式自动攻击，首次积满 8 点势、之后每 24 点势进入 6 秒天威。击杀、闪身、秘技和绝技均可蓄势。','破军留出弹幕缺口，焚天预警三处爆炸，锁魂借护卫回血。击败前六位星使各可选一枚刻印，同类两重。暂停可查当前刻印和招式伤害。原阵关闭天劫和星使，仍可使用秘技。']],
   ['模式','鹤影潮生 · 委托与续战',['易、中、难各 180 项，分别迎战 80、140、288 波。常驻游兵持续补充，怪潮每隔 9、8、7 秒额外增援，前后两波可以重叠。完成两个委托目标，夺取 10、21、46 面青旗并击败首领才能结算。','每 5 波击败旗卫后靠近青旗，回复 12% 生命并获得经验。常规首领每 20 波出现，讨伐首领每 10 波出现，最终波必有首领。','每抵御 20 波自动存到本机。暂停后可以稍后续战，回到原委托按 L 或点续战，从最近保存的章节继续。阵亡、重新出战或主动放弃清除对应存档。']],
   ['操作','鹤影潮生 · 战技、闪身与进阶',['移动躲避弹幕，必要时闪身。闪身冷却 22 秒，风行流派为 18 秒，叠加踏风也不低于 18 秒。手机点按右下角三个按钮。','战技冷却 11 至 14 秒，需主武器再命中 3 次。绝技间隔至少 16 秒，需主武器命中 5 次并充满能量。暂停可查看英雄招式。','升到 5、15、25 等尾数为 5 的等级时，经验需求中幅提高。升到 10、20、30 等整十级时，经验需求大幅提高并获得一次三选一进阶。50 级后常规增量固定为 105 点，五级、十级关口另计。进阶不占副武器栏。','相邻的同阶等值光玉自动四合一。蓝、紫、橙、红四阶分别相当于 1、4、16、64 枚，经验、回血和拾玉进度全部保留。']],
   ['玩法','九州钱庄 · 日昇昌票号',['活期平时年化 0.80%，危机期减半。定存按实际时长和单利计息。未满一小时年化 1.20%，满小时 2%，满天 3.50%，满 30 天 6%，满 365 天 15%。','一年按 365 天，存 10,000 元宝一年到期领取 11,500 元宝。每月按 30 天计算。旧存单按开立时利率结算。提前支取不计息并扣除 2% 手续费。']]
@@ -29108,7 +29140,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       return r;
     };
   }
-  setInterval(() => { if (!document.hidden && !window.__WSS_TITLE_ACTIVE && !document.body.classList.contains('in-battle-mode')) refreshGlobalClaimDot(); }, 45000);
+  setInterval(() => { if (!document.hidden && !window.__WSS_TITLE_ACTIVE && !covered100() && !document.body.classList.contains('in-battle-mode')) refreshGlobalClaimDot(); }, 45000);
   setTimeout(refreshGlobalClaimDot, 1200);
 })();
 </script>
@@ -29862,6 +29894,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   setInterval(() => {
     if (document.hidden || window.__WSS_TITLE_ACTIVE) return;
     if (typeof G !== 'undefined' && G && !G.over && currentTab === 'play') return;
+    if(covered100())return;
     syncStageBadges();
   }, 4000);
 })();
@@ -30096,7 +30129,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const secs = Number(pref.interval);
     if (secs >= 15) {
       slideTimer = setInterval(() => {
-        if (!document.hidden && !document.body.matches('.in-battle-mode,.wss-in-battle') && modal.classList.contains('hidden') && !document.documentElement.hasAttribute('data-screening')) {
+        if (!document.hidden && !covered100() && !document.body.matches('.in-battle-mode,.wss-in-battle') && modal.classList.contains('hidden') && !document.documentElement.hasAttribute('data-screening')) {
           pickRandomBg(false);
         }
       }, secs * 1000);
@@ -35505,7 +35538,7 @@ const HandTools = (() => {
 <script>document.getElementById('wss-boot')?.advance('正在布置封面')</script>
 <script>if(location.protocol==='file:')document.write('<script src="offline84.js"><\/script>')</script>
 <script src="bones84.js"></script>
-<script src="motion84.js?v=93hd4"></script>
+<script src="motion84.js?v=tide1"></script>
 <script src="land88.js?v=93hd4"></script>
 <script src="terrain88.js?v=88g"></script>
 <script src="barrage88.js?v=92"></script>
@@ -35513,7 +35546,7 @@ const HandTools = (() => {
 <script src="arts91.js"></script>
 <script src="weapons89.js?v=91"></script>
 <link rel="stylesheet" href="market99.css"><script src="market99.js"></script>
-<script src="twins83.js?v=market99"></script>
+<script src="twins83.js?v=tide1"></script>
 <script src="guide89.js?v=91"></script>
 <link rel="stylesheet" href="scenery89.css?v=92">
 <script src="celbook89.js?v=891"></script>
@@ -35536,7 +35569,7 @@ const HandTools = (() => {
 <link rel="stylesheet" href="orders86.css">
 <dialog id="orders86" aria-label="战前军令"></dialog>
 <script src="orders86.js"></script>
-<script src="silk88.js?v=923"></script>
+<script src="silk88.js?v=tide1"></script>
 <script src="folio89.js?v=923"></script>
 <script src="scenery89.js?v=92"></script>
 <style>

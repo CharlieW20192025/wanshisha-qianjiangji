@@ -648,3 +648,61 @@ body:has(#twins83[open]){overflow:hidden!important}
  #twins83 .field :is(.tech88,.ult):enabled,#twins83 .field .combo:is([data-rank="gold"],[data-rank="blue"]){animation:readyTide94 .36s ease-out}
  @keyframes readyTide94{0%{scale:.92}48%{scale:1.08}100%{scale:1}}
 }
+/* 鹤影潮生 · 天劫 */
+#twins83 .skyline99{margin:9px 0 6px;padding:6px 8px 9px;border:1px solid #e2cd8654;border-radius:5px 15px;background:linear-gradient(108deg,#0b3249ea,#231b39e6);text-align:left}
+#twins83 .skyline99>div{display:flex;align-items:baseline;padding:0 2px 5px;line-height:1.1}
+#twins83 .skyline99 :is(b,button),#twins83 .choiceSky99 b,#twins83 .field .secret99,#twins83 .techInfo88 b{font-family:Chiling,KaiTi,serif}
+#twins83 .skyline99 b{color:#ffe4a2;font-size:19px}
+#twins83 .skyline99>div button{margin-left:auto;min-height:25px;padding:1px 8px;background:#0d1d31;border:1px solid #dec68a77;color:#ffe5b4;font-size:14px}
+#twins83 .skyline99 nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.73fr);gap:5px}
+#twins83 .skyline99 nav button{color:var(--t);display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:40px;padding:3px 1px;line-height:1.25;font-size:clamp(13px,1.2vw,16px);border:1px solid #d4dfeb36;border-radius:3px 11px;background:linear-gradient(120deg,#0c1726,#193449);white-space:nowrap}
+#twins83 .skyline99 nav [aria-pressed=true]{border-color:var(--t);background:linear-gradient(135deg,#31586a,#37254d);box-shadow:inset 0 -3px var(--t)}
+#twins83 .skyline99 .spell94{width:27px;height:27px;border-radius:50%}
+#twins83 .techInfo88 .heroR99{border-color:#c39cff;background:linear-gradient(96deg,#3b245dbe,transparent)}
+#twins83 .techInfo88 .heroR99 b{color:#e0bdff}
+#twins83 .field .secret99{right:calc(max(26px,env(safe-area-inset-right)) + 106px);bottom:calc(109px + env(safe-area-inset-bottom));--core:#512b74;--rim:#dfb9ff;outline-color:#dcabff}
+#twins83 .field .secret99:enabled{outline-color:#dfb9ff}
+#twins83 .skyBar99{position:relative;display:flex;justify-content:space-between;align-items:center;width:min(226px,100%);padding:2px 7px;margin-top:3px;isolation:isolate;overflow:hidden;border-radius:4px 10px;border:1px solid #cab4847a;background:#081427df;color:var(--t);font:700 12px/1.28 system-ui;font-variant-numeric:tabular-nums;pointer-events:none;text-shadow:0 1px 2px #000}
+#twins83 .skyBar99.hot99{color:#ffdf91;border-color:#ffe3a0}
+#twins83 .skyBar99:before{content:'';position:absolute;z-index:-1;inset:0 auto 0 0;width:var(--fill99,0%);background:currentColor;opacity:.25}
+#twins83 .skyBar99 em{font-style:normal;color:#fff2d4}
+#twins83 .choiceSky99{display:grid;gap:7px}
+#twins83 .choiceSky99 button{display:flex;gap:12px;align-items:center;text-align:left;padding:10px;border:1px solid #f7da9688;background:linear-gradient(125deg,#144b56,#1f1b36);border-radius:5px 18px;white-space:normal}
+#twins83 .choiceSky99 b{font-size:20px;color:#ffe6ac}
+#twins83 .choiceSky99 small{font:13px/1.45 system-ui;display:block;color:#e3f4ff}
+#twins83 .choiceSky99 .spell94{width:46px;height:46px}
+#twins83 .skyReport99{color:#ffe2ac;font-size:13px}
+#twins83 .skyPick99 .panel,#twins83 .guideSky99 .panel{max-height:90dvh;overflow:auto}
+@media(max-width:1050px){
+ #twins83 .skyline99 nav button{flex-direction:column;gap:2px;padding-bottom:6px}
+ #twins83 .skyline99 .spell94{width:23px;height:23px}
+}
+@media(max-height:520px),(max-width:600px){
+ #twins83 .field .secret99{right:calc(max(24px,env(safe-area-inset-right)) + 84px);bottom:calc(86px + env(safe-area-inset-bottom))}
+ #twins83.tide .hud:has(.skyBar99) .combo{top:100%;right:0}
+}
+@media(max-height:520px){
+ #twins83 .skyline99{margin:4px 0;padding:2px 5px 4px}
+ #twins83 .skyline99 nav button{min-height:31px}
+ #twins83 .skyline99 .spell94{display:none}
+ #twins83 .choiceSky99 button{padding:5px 8px}
+}
+#twins83 .motion84 .pose84{grid-template-columns:repeat(3,minmax(0,1fr))}
+#twins83 .heroR99 span{line-height:1.4}
+#twins83 .motion84 .pose84 button{font-family:Chiling,KaiTi,serif;font-size:16px}
+#twins83 .skyline99 nav button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+@media(min-height:541px){
+ #twins83 .field .secret99{bottom:calc(114px + env(safe-area-inset-bottom));right:calc(max(26px,env(safe-area-inset-right)) + 106px)}
+}
+@media(max-height:540px){
+ #twins83 .field .secret99{bottom:calc(88px + env(safe-area-inset-bottom));right:calc(max(24px,env(safe-area-inset-right)) + 84px)}
+ #twins83 .motion84 .pose84 button{font-size:14px;padding:4px}
+}
+@media(max-width:600px) and (min-height:541px){
+ #twins83 .skyline99{margin:5px 0 3px;padding:3px 5px 6px}
+ #twins83 .skyline99 nav button{min-height:39px;flex-direction:row;gap:1px;font-size:13px;padding:1px 0 3px}
+ #twins83 .skyline99 .spell94{width:19px;height:19px}
+ #twins83 .skyline99>div{padding-bottom:2px}
+ #twins83 .field .tip{max-width:37%;left:4%;transform:none}
+}
+@media(max-width:365px){#twins83 .skyline99 .spell94{display:none}}

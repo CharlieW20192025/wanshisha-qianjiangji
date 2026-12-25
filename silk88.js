@@ -461,7 +461,7 @@
   frame=requestAnimationFrame(paint);
   const gap=ms-last;
   // Carry fractional refresh time on 90/144/165Hz displays. Never catch up missed frames.
-  const step92=lite?50:intense?1000/30:1000/60;
+  const step92=lite?50:intense||overlay||w<760?1000/30:1000/60;
   if(!last||gap>90)budget92=0;
   if(last&&gap+budget92<step92-.65)return;
   budget92=last&&gap<90?Math.min(step92*.72,Math.max(0,budget92+gap-step92)):0;
@@ -483,7 +483,7 @@
    panel.style.setProperty('border-radius',getComputedStyle(surface).borderRadius,'important')
   }
   w=canvas.clientWidth;h=canvas.clientHeight;
-  scale=Math.min(devicePixelRatio||1,1.28,Math.sqrt((lite?210000:overlay?520000:800000)/Math.max(1,w*h)));
+  scale=Math.min(devicePixelRatio||1,1.28,Math.sqrt((lite?210000:overlay?380000:800000)/Math.max(1,w*h)));
   const pw=Math.round(w*scale),ph=Math.round(h*scale);
   if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}
  }
@@ -508,7 +508,7 @@
   intense=fight||!modal&&battle&&!coverOn||!!modal?.querySelector('.desk,.p67table');
   theme=themeOf(twins?modal.className:modal?.id||surface?.id||'');
   // 实时战斗已有逐帧绘制，进入战场时释放整块装饰画布，弹出升级面板时再启用。
-  const stop=modal?.matches('#show89.cinema89,#ritual90')||document.hidden||!surface||WssMotion.reduced()||fight||coverOn&&cover.classList.contains('chase-paused')||!titleUp&&!title.classList.contains('title-hidden')&&!modal;
+  const stop=(modal?.matches('#show89.cinema89,#ritual90,#star93')||!modal&&battle&&!coverOn)||document.hidden||!surface||WssMotion.reduced()||fight||coverOn&&cover.classList.contains('chase-paused')||!titleUp&&!title.classList.contains('title-hidden')&&!modal;
   const wash=!stop&&!modal&&overlay&&!battle&&!WssMotion.eco();
   if(wash&&stage.dataset.glow88!==theme){
    stage.dataset.glow88=theme;

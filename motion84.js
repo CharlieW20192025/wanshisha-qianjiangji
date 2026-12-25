@@ -4,7 +4,7 @@ window.WSSMotion84=(()=>{'use strict';
 const bones=window.WSSBones84,images=[],tau=Math.PI*2;
 const names='金克丝 凯特琳 亚索 艾瑞莉娅 德莱厄斯 斯维因 阿狸 艾希 卡特琳娜 拉克丝 蔚 艾克 劫 阿卡丽 盖伦 李青 锐雯 烬 乐芙兰 娜美'.split(' ');
 const tones=['#ff6ca2','#66cdff','#a6f4ff','#60e4ff','#ff4d45','#ee3e59','#6deaff','#8fcaff','#ff4545','#ffe08c','#87dfff','#00ffde','#c8b5ff','#adff6c','#ffc469','#ffd376','#8affb8','#ff8556','#dc9aff','#69dcff'];
-const poses=['待机','跑动','普攻','闪身','受击','绝技','倒地','胜利'];
+const poses=['待机','跑动','普攻','闪身','受击','绝技','倒地','胜利','秘技'];
 const actionNames='双枪齐鸣 瞄准狙击 疾风斩 六刃回环 巨斧重劈 鸦群汲魂 灵珠回旋 寒冰射击 双刃交叉 星杖聚光 双拳连击 时光回摆 影镖飞旋 苦无突刺 大剑横扫 旋身踢 断剑斩击 终幕射击 魔链绽放 潮汐涌动'.split(' ');
 const sin=Math.sin,cos=Math.cos,min=Math.min,max=Math.max;
 const clamp=x=>max(0,min(1,x));
@@ -22,21 +22,22 @@ function star(c,x,y,r,col,n=4){
  c.closePath();c.fill();c.restore();
 }
 function sample(p,t){
- const cycle=p===-1?t%5:0;
+ if(p===8){const age=t%1.75;return {...sample(0,t),special:age,cast:age}}
+ const cycle=p===-1?t%6.5:0;
  if(p===-1){
   if(cycle<.7)return sample(0,cycle);
   if(cycle<1.95)return sample(1,cycle-.7);
   if(cycle<2.95)return sample(2,cycle-1.95);
   if(cycle<3.45)return sample(3,cycle-2.95);
   if(cycle<4.55)return sample(5,cycle-3.45);
-  return sample(7,cycle-4.55);
+  if(cycle<6.05)return sample(8,cycle-4.55);return sample(7,cycle-6.05);
  }
  const a=t%[3,1.25,1,.85,1.1,1.5,2.25,2.2][p];
  return {t,walk:t*15,moving:p===1,attack:p===2?a:9,dash:p===3?a*0.58:9,hit:p===4?a:9,cast:p===5?a:9,fall:p===6?a:0,win:p===7?a:0};
 }
 
 // Weighted skeletal mesh. The same CPU rasterizer runs in mobile WebViews and the offline preview.
-const textures=new Map(),buffers=new Map();
+const textures=new Map(),buffers=new Map(),meshes100=new WeakMap();
 function raster(c,img,rig,M,res){
  const w=img.naturalWidth,h=img.naturalHeight,g=rig.grid,nx=Math.ceil(w/g)+1,ny=h/g+1;
  let tex=textures.get(img);
@@ -55,8 +56,24 @@ function raster(c,img,rig,M,res){
  }
  const {context,data,pix,X,Y}=store;
  const k=res/1010,srcX=rig.minX-146,srcY=-121;
+ // Cache occupied cells once per puppet, including a one-pixel border for bilinear sampling.
+ let mesh=meshes100.get(img);
+ if(!mesh){
+  const cells=[],mask=new Uint8Array(nx*ny),active=[];
+  for(let j=0;j<ny-1;j++)for(let l=0;l<nx-1;l++){
+   const x0=max(0,l*g-1),y0=max(0,j*g-1),x1=min(w,(l+1)*g+2),y1=min(h,(j+1)*g+2);
+   let ink=false;
+   for(let yy=y0;!ink&&yy<y1;yy++)for(let xx=x0;xx<x1;xx++)if(tex[yy*w+xx]>>>24){ink=true;break}
+   if(ink){
+    const n=j*nx+l;cells.push(n,l*g,j*g);
+    mask[n]=mask[n+1]=mask[n+nx]=mask[n+nx+1]=1
+   }
+  }
+  for(let n=0;n<mask.length;n++)if(mask[n])active.push(n);
+  mesh={cells,active};meshes100.set(img,mesh)
+ }
  pix.fill(0);
- for(let iy=0,n=0;iy<ny;iy++)for(let ix=0;ix<nx;ix++,n++){
+ for(const n of mesh.active){const ix=n%nx,iy=(n/nx)|0;
   const x=ix*g+rig.minX,y=iy*g,row=rig.verts[n];
   let dx=0,dy=0,sum=0;
   for(let a=0;a<row.length;a+=2){
@@ -90,10 +107,10 @@ function raster(c,img,rig,M,res){
    }
   }
  }
- for(let j=0;j<ny-1;j++)for(let l=0;l<nx-1;l++){
-  let n=j*nx+l;
-  tri(n,n+1,n+nx,l*g,j*g,1);
-  tri(n+nx+1,n+nx,n+1,(l+1)*g,(j+1)*g,-1)
+ for(let j=0;j<mesh.cells.length;j+=3){
+  const n=mesh.cells[j],u=mesh.cells[j+1],v=mesh.cells[j+2];
+  tri(n,n+1,n+nx,u,v,1);
+  tri(n+nx+1,n+nx,n+1,u+g,v+g,-1)
  }
  context.putImageData(data,0,0);c.drawImage(context.canvas,srcX,srcY,1010,1010)
 }
@@ -108,7 +125,10 @@ function draw(c,i,x,y,height,s,dir=0,glint=false){
  const settle=pulse(s.attack,.31,.245),follow=pulse(s.attack,.10,.28)*(s.combo?-1:1);
  const gesture=1-clamp(run+Math.max(0,1-s.attack)+Math.max(0,1-s.cast));
  const idle=gesture*pulse((t+i*.67)%5.8,3.7,1.48);
- const swing=sin(step)*run,hop=(1-Math.cos(2*step))*.5*run;
+ const swing=(sin(step)+.068*sin(3*step))*run,hop=(1-cos(2*step-.26))*.5*run;
+ const coil=pulse(s.special,0,.27),snap=pulse(s.special,.17,.34),recover=pulse(s.special,.42,.39);
+ const echo=pulse(s.special,.32,.34),strideLean=.021*sin(step-.45)*run;
+ const style=[0,0,1,2,1,2,2,0,1,2,3,1,3,3,1,3,1,0,2,2][i];
  const attack=clamp(s.attack/.46),hit=sin(Math.PI*clamp(s.hit/.28)),dash=sin(Math.PI*clamp(s.dash/.22));
  const cast=clamp(s.cast/.94),power=sin(Math.PI*cast),impact=sin(Math.PI*clamp((cast-.24)/.58));
  const win=s.win?sin(s.win*8):0,cheer=s.win?min(1,s.win*5):0;
@@ -117,9 +137,9 @@ function draw(c,i,x,y,height,s,dir=0,glint=false){
  const force=v+.96*impact,prep=u+power*.54;
  const recoil=sin(Math.PI*clamp(s.attack/.18))+impact;
  const melee=[2,4,8,11,14,15,16].includes(i),gun=[0,1,17].includes(i),float=[3,6,18,19].includes(i);
- const lean=(.058*settle-.079*brake+.06*pivoting+run*.089+dash*.25-hit*.19+(melee?.15*force-.104*prep:-recoil*.055)+breath*.009)*facing;
- const lift=hop*24-landing*22-brake*14-pivoting*12+(float?12+9*sin(t*4):0)+power*(melee?62:38)+cheer*(20+win*19)+dash*28;
- const bx=(melee?force*29-prep*13:gun?-recoil*17:0)*facing;
+ const lean=(.058*settle-.079*brake+.06*pivoting+run*.092+strideLean+.095*snap-.083*coil-.046*recover+dash*.25-hit*.19+(melee?.15*force-.104*prep:-recoil*.055)+breath*.009)*facing;
+ const lift=hop*27-5*run*cos(2*step)-23*coil+snap*(style===2?42:16)-17*recover-landing*22-brake*14-pivoting*12+(float?12+9*sin(t*4):0)+power*(melee?62:38)+cheer*(20+win*19)+dash*28;
+ const bx=(melee?force*29-prep*13:gun?-recoil*17:0)*facing+(snap*(style===0?-20:22)-13*coil)*facing;
  const scale=height/678;
  c.save();c.translate(x,y);c.scale(scale*(dir&&dir!==facing?-1:1),scale);c.lineJoin='round';c.lineCap='round';
  c.save();c.fillStyle='#0810215c';c.beginPath();c.ellipse(0,301,166-lift*.46,19,0,0,tau);c.fill();c.restore();
@@ -144,17 +164,17 @@ function draw(c,i,x,y,height,s,dir=0,glint=false){
  }
  function leg(key,sign){
   const p=parts[key];if(!p)return;
-  const forward=sign*swing,fold=run*(.5-.5*sign*cos(step)),kick=i===15&&key==='R';
-  const thigh=-facing*(.09*landing+.13*brake+.1*pivoting+.34*forward+.16*fold+.16*dash+.12*power)+(kick?.2*prep-.22*force:0);
-  const shin=facing*(.18*landing+.2*brake+.14*pivoting+.41*fold+.15*dash+.15*power)+(kick?.3*prep-.26*force:0);
-  c.save();pivot(p[0],p[1],thigh,0,5*fold);part(key);part(key+'2',shin);c.restore()
+  const forward=sign*swing,fold=run*(.15+.85*max(0,-sign*cos(step-.25))**1.35),kick=i===15&&key==='R';
+  const thigh=-facing*(.09*landing+.13*brake+.1*pivoting+.395*forward+.19*fold+.12*coil+.095*sign*snap+.16*dash+.12*power)+(kick?.2*prep-.22*force:0);
+  const shin=facing*(.18*landing+.2*brake+.14*pivoting+.54*fold+.18*coil+.085*recover+.15*dash+.15*power)+(kick?.3*prep-.26*force:0);
+  c.save();pivot(p[0],p[1],thigh,sign*run*5*cos(step),-8*fold+4*run*max(0,sign*cos(step)));part(key);part(key+'2',shin);c.restore()
  }
  function upper(){
-  const a=swing*.19,wind=sin(t*4)*.028-.078*run-.17*dash+.081*settle-.10*pivoting+.048*sin(step-.46)*run;
+  const a=sin(step-.18)*run*.226,wind=.041*run*sin(step*2-.8)-.09*echo+.074*recover+sin(t*4)*.028-.078*run-.17*dash+.081*settle-.10*pivoting+.048*sin(step-.46)*run;
   part('D',wind+power*.09,0,breath*4);part('E',-wind*.9+cos(t*3)*.02,0,-breath*3);
   if(i===19)part('T',sin(t*(run?9:4))*.17+.22*power-.2*dash,6*sin(t*4),4*breath);
   part('body');
-  const nod=breath*.025+.064*idle-.069*landing-.042*brake+.032*follow-lean*.5+hit*.14-facing*(cheer*.09+power*.09)+hop*.06;
+  const nod=.04*coil-.058*echo+.033*recover+breath*.025+.064*idle-.069*landing-.042*brake+.032*follow-lean*.5+hit*.14-facing*(cheer*.09+power*.09)+hop*.06;
   part('H',nod,0,breath*3+hit*3);
   const arm=i===10?.032:i===6?.064:.02;
   let A=sin(3*t+i)*arm+a*.66,B=-cos(t*3+i)*arm-a*.66,W=0;
@@ -185,6 +205,10 @@ function draw(c,i,x,y,height,s,dir=0,glint=false){
   A+=.078*follow+.065*idle-.08*brake;B-=.074*follow+.055*idle-.061*pivoting;
   W+=.095*follow+.062*settle-.09*landing;
   ay+=13*landing-15*idle-8*settle;by+=12*landing+10*idle-9*settle;
+  if(style===0){ax-=21*snap;bx-=16*echo;A+=.12*coil-.11*snap;B-=.105*echo;W-=.19*snap}
+  if(style===1){W+=.27*coil-.36*snap+.19*echo;A+=.18*coil-.16*snap;B-=.15*echo;wy-=15*coil}
+  if(style===2){A+=.17*coil-.31*snap;B-=.19*coil-.29*echo;ay-=29*snap;by-=24*echo;W+=.19*snap}
+  if(style===3){ax+=23*snap-13*coil;bx+=32*echo;A+=.21*snap-.12*recover;B-=.23*echo}
   part('B',B*.76-.095*cheer,bx*.68,by*.75);part('A',A*.76+.095*cheer,ax*.72,ay*.75);part('W',W*.45+.074*cheer+.018*breath,wx,wy);
   const fade=gun?.08+.92*recoil:.38+.12*breath+.61*force+.5*power;
   if(i===3){
@@ -202,7 +226,15 @@ function draw(c,i,x,y,height,s,dir=0,glint=false){
  }
  const m=bones[i].codes.map(key=>transforms[key]||transforms.body);
  const px94=height<150&&c.canvas.width>=1280?Math.abs(c.getTransform().a)*1010:0;
- raster(c,img,bones[i],m,px94>245?(px94>390&&!s.lite?456:320):s.detail?528:s.film?(s.lite?220:360):height<150?(s.lite?164:220):height<380?(c.canvas.height<=320?384:528):820);
+ raster(c,img,bones[i],m,px94>245?(px94>390&&!s.lite?456:320):s.detail?528:s.film?(s.lite?220:360):height<150?(s.lite?164:220):height<380?(c.canvas.height<=320?(s.lite?288:402):528):(s.lite?420:692));
+ if(snap+echo>.01){
+  c.save();c.translate(cx,hip-80);c.scale(facing,1);c.globalAlpha=clamp(snap+echo);
+  if(style===0){for(let j=0;j<3;j++)arc(c,226,-82,25+j*39+echo*54,-1.37,1.37,j===1?'#fff':col,8)}
+  if(style===1){for(let j=0;j<3;j++){const a=snap*2.1-2.9+j*.135;arc(c,0,0,285+j*13,a,a+2.3,j===1?'#fff':col,9-j)}}
+  if(style===2){for(let j=0;j<6;j++){const a=t*4+j*tau/6;star(c,cos(a)*275,sin(a)*172-63,18+snap*17,j%2?col:'#fff')}}
+  if(style===3){for(let j=0;j<6;j++)star(c,153+j*29,-76+sin(j*15)*81,13+snap*23,j%2?col:'#fff')}
+  c.restore()
+ }
  if(hit>.02){c.save();c.globalAlpha=hit;star(c,cx-134,neck-126,65,'#ffdb6d',7);star(c,cx+90,neck-158,33,'#fff');c.restore()}
  if(force>.02||recoil>.02){
   c.save();c.globalAlpha*=clamp(force+recoil);c.translate(cx,neck+55);c.scale(facing,1);
