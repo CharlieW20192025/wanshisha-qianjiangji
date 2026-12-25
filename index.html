@@ -30946,6 +30946,12 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   for(const name of ['pointerdown','keydown','focusin','pointermove'])splash.addEventListener(name,()=>{
     if(!splash.classList.contains('classic-open'))showTools()
   },{passive:true});
+  film.addEventListener('loadeddata',()=>{
+    const ticket=prime92;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(ticket===prime92&&film.paused&&film.readyState>=2)sync()
+    }))
+  });
   film.addEventListener('pause',showTools);
   film.addEventListener('playing',showTools);
     const layers=['account-modal','settings-modal'].map(id=>document.getElementById(id)).filter(Boolean);
@@ -30957,10 +30963,20 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     $('toggle').textContent=film.paused?'▶':'Ⅱ';
     $('toggle').setAttribute('aria-label',film.paused?'播放预告片':'暂停预告片');
   }
+  let prime92=0,primeTimer92=0;
   function sync(){
+    const ticket=++prime92;
+    clearTimeout(primeTimer92);
     Director90.focus(splash,!splash.classList.contains('classic-open')&&visible());
     if(splash.classList.contains('classic-open')||!visible()||stopped) film.pause();
-    else film.play().catch(updateButton);
+    else if(film.readyState<2&&!navigator.connection?.saveData){
+      film.preload='auto';
+      if(film.networkState===HTMLMediaElement.NETWORK_IDLE)film.load();
+      // Some mobile browsers defer loading until a play request, even when preload is auto.
+      primeTimer92=setTimeout(()=>{
+        if(ticket===prime92&&visible()&&!stopped&&!splash.classList.contains('classic-open'))film.play().catch(updateButton)
+      },850)
+    }else film.play().catch(updateButton);
     updateButton();
   }
   const endIntro90=PvGifts90.bind(film);
@@ -30993,7 +31009,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if(remember){
 
       stopped=false;
-      if(useMovie){film.currentTime=0;$('notice').textContent=''}
+      if(useMovie){if(film.readyState&&film.currentTime>0)film.currentTime=0;$('notice').textContent=''}
     }
     sync();
   }
