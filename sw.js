@@ -1,5 +1,5 @@
 // 万史杀 · 千将纪 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v95-fx-cache';
+const CACHE_NAME = 'wanshisha-v95.1-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -29,48 +29,90 @@ CORE.push('crossing90.mp4','director90.js','screen90.css','pvCut90.js','ritual90
 CORE.push('ink/tide-fx94-0.webp','ink/tide-fx94-1.webp','star93.js','unite95.css','unite95.js','ink/floor94.webp','ink/banner94.webp','ink/theatre94.webp');
 const base=self.registration.scope;
 const absolute=p=>new URL(p,base).href;
+// 只等待主程序。图像和字体可独立重试，一张插画超时不应让旧版长期接管首页。
+const artwork=p=>/\.(webp|png|ico|woff2|txt)$/.test(p);
+const assets=[...new Set(CORE.filter(artwork))];
+const prior=k=>/^wanshisha-v[0-9]+(?:\.[0-9]+)*(?:-[a-z0-9]+)*-cache$/.test(k)&&k!==CACHE_NAME;
+const sameArt=k=>/^wanshisha-v(9[1-9]|[1-9]\d\d)(?:\.|-)/.test(k);
+let preparing;
+async function pool(files,limit,task){
+ let i=0;
+ await Promise.all(Array.from({length:limit},async()=>{
+   while(i<files.length)await task(files[i++])
+ }))
+}
+async function download951(url){
+ const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),30000);
+ try{
+   const res=await fetch(url,{cache:'reload',signal:abort.signal});
+   if(res.status!==200||res.redirected)throw Error('下载失败 '+url);
+   if(url.endsWith('.html')||url.endsWith('.js')||url.endsWith('.css')){
+     const code=await res.clone().text();
+     if(!code.trim()||(!url.endsWith('.html')&&/^\s*(?:<!doctype html|<html)/i.test(code))||
+        (url.endsWith('/index.html')&&!code.includes('id="settings-version" class="text-amber-200">V'+CACHE_NAME.match(/-v([\d.]+)/)[1]+'</strong>')))throw Error('版本尚未就绪 '+url);
+   }
+   return res
+ }finally{clearTimeout(timer)}
+}
 self.addEventListener('install',e=>e.waitUntil((async()=>{
-  const cache=await caches.open(CACHE_NAME);
-  // 沿用未变的图像和字体，重新获取脚本、样式与重剪的影片。
-  const available=await caches.keys();
-  const previous=['wanshisha-v95-cache','wanshisha-v94-cache','wanshisha-v93-hd4-cache','wanshisha-v93-take2-cache','wanshisha-v93-duet-cache','wanshisha-v93-cache','wanshisha-v92.0.5-cache','wanshisha-v92.0.4-cache','wanshisha-v92.0.3-cache','wanshisha-v92.0.2-cache','wanshisha-v92.0.1-cache','wanshisha-v92.0.0-cache','wanshisha-v91.0.7-cache','wanshisha-v91.0.6-cache','wanshisha-v91.0.4-cache','wanshisha-v91.0.3-cache','wanshisha-v91.0.2-cache','wanshisha-v90.0.6-cache','wanshisha-v90.0.3-cache','wanshisha-v90.0.2-cache','wanshisha-v90.0.1-cache','wanshisha-v90-cache','wanshisha-v89.1.4-cache'].find(k=>available.includes(k));
-  const source=previous&&(previous==='wanshisha-v95-cache'||previous==='wanshisha-v94-cache'||previous==='wanshisha-v93-hd4-cache'||previous==='wanshisha-v93-take2-cache'||previous==='wanshisha-v93-duet-cache'||previous==='wanshisha-v93-cache'||previous.startsWith('wanshisha-v92.0.'))?await caches.open(previous):null;
-  // Keep the install atomic for core controls. Optional full films are fetched on demand.
-  const pending=[...new Set(CORE)].filter(path=>!path.endsWith('.mp4'));
-  async function fill(){
-    while(pending.length){
-      const path=pending.pop(),url=absolute(path);
-      try{
-        if(source&&/\.(webp|png|ico|woff2)$/.test(path)){
-          const saved=await source.match(url);
-          if(saved?.status===200){await cache.put(url,saved);continue}
-        }
-        // Do not download the entire film library on a metered or slow connection.
-        if(path.endsWith('.mp4')&&(self.navigator.connection?.saveData||['slow-2g','2g','3g'].includes(self.navigator.connection?.effectiveType)))continue;
-        await cache.add(new Request(url,{cache:'no-cache'}));
-      }catch(err){
-        // 视频缺失时仍应允许安装原版互动封面。
-        if(!path.endsWith('.mp4'))throw err;
-      }
-    }
-  }
-  await Promise.all(Array.from({length:8},fill));
-  // V92.0.1 reuses only identical V92 media, including manually pinned films.
-  if(source&&(previous==='wanshisha-v95-cache'||previous==='wanshisha-v94-cache'||previous==='wanshisha-v93-hd4-cache'||previous==='wanshisha-v93-take2-cache'||previous==='wanshisha-v93-duet-cache'||previous==='wanshisha-v93-cache'||previous.startsWith('wanshisha-v92.0.'))){
-    for(const req of await source.keys()){
-      if(!req.url.startsWith(base))continue;
-      const asset=req.url.slice(base.length);
-      if(asset===MOVIE&&previous!=='wanshisha-v95-cache'&&previous!=='wanshisha-v94-cache'&&previous!=='wanshisha-v93-hd4-cache')continue;
-      if(!(asset.endsWith('.mp4')&&CORE.includes(asset))&&!/^ink\/scene92-\d+\.webp$/.test(asset))continue;
-      try{const hit=await source.match(req);if(hit?.status===200)await cache.put(req,hit)}catch{}
-    }
-  }
-  await self.skipWaiting();
+ const cache=await caches.open(CACHE_NAME);
+ const required=[...new Set(CORE)].filter(p=>!artwork(p)&&!p.endsWith('.mp4'));
+ await pool(required,6,async p=>{
+   const url=absolute(p);
+   for(let n=0;;n++){
+     try{await cache.put(url,await download951(url));break}
+     catch(err){if(n>=2)throw err;await new Promise(r=>setTimeout(r,500*(n+1)))}
+   }
+ });
+ await self.skipWaiting();
 })()));
-self.addEventListener('activate',e=>e.waitUntil((async()=>{
-  await Promise.all((await caches.keys()).filter(k=>/^wanshisha-v\d+(?:\.\d+)*(?:-duel)?(?:-ink)?(?:-prison)?-cache$/.test(k)&&k!==CACHE_NAME).map(k=>caches.delete(k)));
-  await self.clients.claim();
-})()));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+async function prepareArt(){
+ const cache=await caches.open(CACHE_NAME);
+ const done=absolute('__offline_art_done__');
+ if(await cache.match(done))return true;
+ const keys=await caches.keys(),index=keys.indexOf(CACHE_NAME);
+ if(index<0)return false;
+ const names=keys.slice(0,index).filter(prior).reverse();
+ const previous=await Promise.all(names.filter(sameArt).map(k=>caches.open(k)));
+ const saved=async url=>{
+   for(const c of previous){const hit=await c.match(url);if(hit?.status===200)return hit}
+ };
+ let errors=0;
+ await pool(assets,4,async p=>{
+   const url=absolute(p);
+   try{
+     if(await cache.match(url))return;
+     const res=await saved(url)||await download951(url);
+     if(p.endsWith('.webp')&&!res.headers.get('content-type')?.startsWith('image/'))throw Error();
+     await cache.put(url,res)
+   }catch{errors++}
+ });
+ // 继承已下载的同版影片和场景。新资源未齐时仍保留旧缓存。
+ for(const [i,c] of previous.entries()){
+   const oldName=names.filter(sameArt)[i];
+   for(const req of await c.keys()){
+     if(!req.url.startsWith(base))continue;
+     const p=req.url.slice(base.length);
+     if(!(p.endsWith('.mp4')&&CORE.includes(p))&&!/^ink\/scene92-\d+\.webp$/.test(p))continue;
+     if(p.endsWith('.mp4')&&/^wanshisha-v91[.-]/.test(oldName))continue;
+     if(p===MOVIE&&!/^wanshisha-v(?:9[45][.-]|93-hd4-)/.test(oldName))continue;
+     try{
+       if(await cache.match(req))continue;
+       const res=await c.match(req);if(res?.status===200)await cache.put(req,res)
+     }catch{errors++}
+   }
+ }
+ if(errors)return false;
+ await cache.put(done,new Response('ok'));
+ for(const k of names)await caches.delete(k);
+ return true
+}
+function warm951(){
+ if(!preparing)preparing=prepareArt().catch(()=>false).finally(()=>{preparing=null});
+ return preparing
+}
+
 async function portrait(path, refresh=false){
   const key=absolute(path),c=await caches.open(MEDIA);
   const revised=isUpdatedPortrait(path);
@@ -99,7 +141,17 @@ async function portrait(path, refresh=false){
 }
 async function core(path,req){
   const cache=await caches.open(CACHE_NAME),res=await cache.match(absolute(path));
-  if(!res)return fetch(req);
+  if(!res){
+    if(artwork(path)){
+      for(const k of (await caches.keys()).reverse().filter(k=>prior(k)&&sameArt(k))){
+        const old=await (await caches.open(k)).match(absolute(path));if(old)return old
+      }
+      const response=await fetch(req);
+      if(response.status===200)try{await cache.put(absolute(path),response.clone())}catch{}
+      return response
+    }
+    return fetch(req)
+  }
   const range=req.headers.get('range');
   if(!path.endsWith('.mp4')||!range)return res;
   const m=/^bytes=(\d*)-(\d*)$/i.exec(range);
@@ -145,6 +197,12 @@ self.addEventListener('fetch',e=>{
   else if(path.startsWith('portraits/')&&path.endsWith('.webp'))e.respondWith(portrait(path));
 });
 self.addEventListener('message',e=>{
+  if(e.data==='version951'){
+    e.ports[0]?.postMessage({cache:CACHE_NAME,version:'V'+CACHE_NAME.match(/-v([\d.]+)/)[1]});return
+  }
+  if(e.data==='art951'){
+    e.waitUntil(warm951().then(ok=>e.ports[0]?.postMessage({ok})));return
+  }
   if(e.data==='film92'&&e.ports[0]){
     const port=e.ports[0];
     e.waitUntil((async()=>{

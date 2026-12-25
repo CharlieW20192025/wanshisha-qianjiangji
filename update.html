@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1422">
+<title>检查更新 · 万史杀</title>
+<style>
+*{box-sizing:border-box}body{min-height:100vh;min-height:100dvh;margin:0;display:grid;place-items:center;font:16px/1.65 system-ui;color:#e6edf8;background:radial-gradient(ellipse at top,#19364a,#080f1b 68%);padding:22px}main{width:min(440px,100%);padding:clamp(20px,6vw,36px);border:1px solid #96805b;border-radius:20px;background:#0d1827;box-shadow:0 22px 66px #03070d99}small{color:#f4ce86;letter-spacing:.2em}h1{font:700 28px/1.4 serif;margin:.5em 0}p{color:#c4d4eb}aside{font-size:14px;color:#98acc4}button,a{display:block;width:100%;border:0;border-radius:10px;text-decoration:none;cursor:pointer;font:inherit;text-align:center;color:#ecce90;padding:12px 0}button{background:#f4cd86;color:#162336;font-weight:700;margin:22px 0 0}button:disabled{background:#23394c;color:#b0cfe4}button[hidden]{display:none}
+</style></head><body>
+<main><small>万史杀 · 千将纪</small><h1 id="title">检查游戏版本</h1><p id="state" role="status">正在连接更新服务…</p>
+<aside>只更新游戏文件，账号和本地进度保留。请使用平时玩游戏的浏览器打开本页。</aside>
+<button id="retry" disabled>正在检查…</button><a href="./" id="enter">返回游戏</a></main>
+<script>
+const el=id=>document.getElementById(id),state=el('state'),title=el('title'),button=el('retry');
+const delay=t=>new Promise(r=>setTimeout(r,t));
+function version(worker){
+ return new Promise(resolve=>{
+   if(!worker)return resolve(null);
+   const ch=new MessageChannel(),finish=v=>{clearTimeout(t);ch.port1.close();resolve(v)};
+   const t=setTimeout(()=>finish(null),800);
+   ch.port1.onmessage=e=>finish(e.data);
+   try{worker.postMessage('version951',[ch.port2])}catch{finish(null)}
+ })
+}
+async function check(){
+ button.disabled=true;button.textContent='检查中…';title.textContent='检查游戏版本';
+ state.textContent='正在核对公网版本…';
+ const sw=navigator.serviceWorker;
+ if(!sw){state.textContent='此浏览器没有启用离线缓存。联网返回游戏即可。';button.hidden=true;return}
+ const res=await fetch('./sw.js?t='+Date.now(),{cache:'no-store'});
+ if(!res.ok)throw Error();
+ const name=(await res.text()).match(/const CACHE_NAME\s*=\s*['"]([^'"]+)/)?.[1];
+ if(!name)throw Error();
+ state.textContent='正在更新主程序，请保持页面打开。美术资源会在进入游戏后继续下载。';
+ const reg=await sw.register('./sw.js',{updateViaCache:'none'});
+ if(!reg.installing)await reg.update();
+ for(let n=0;n<100;n++){
+   const current=await version(sw.controller);
+   if(current?.cache===name){
+     title.textContent='游戏已更新';state.textContent='已启用 '+current.version+'，即将进入游戏。';
+     button.hidden=true;el('enter').textContent='立即进入';
+     await delay(900);location.replace('./?updated='+encodeURIComponent(current.version));return
+   }
+   if(n>3&&!reg.installing&&!reg.waiting&&reg.active?.state==='activated')throw Error();
+   await delay(650)
+ }
+ throw Error()
+}
+function run(){
+ check().catch(()=>{
+  title.textContent='尚未完成更新';state.textContent='请检查网络和设备剩余空间，稍后重试。旧版本仍可使用，请勿清除网站数据。';
+  button.disabled=false;button.textContent='重新检查'
+ })
+}
+button.onclick=run;run()
+</script></body></html>
