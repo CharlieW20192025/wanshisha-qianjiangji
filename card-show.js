@@ -232,7 +232,7 @@ const CardShow = (() => {
     stop(root);
     const eco=WssMotion.eco(),mobile=area.width<840||matchMedia('(pointer:coarse)').matches;
     const mode=eco?'eco':mobile?'mobile':'large';
-    const ratio=Math.min(devicePixelRatio||1,mode==='large'?1.4:1,Math.sqrt(1300000/(area.width*area.height)));
+    const ratio=Math.min(devicePixelRatio||1,eco?1:mobile?2:1.6,Math.sqrt(2000000/(area.width*area.height)));
     const canvas=document.createElement('canvas');
     canvas.className='p79-card-motion';canvas.dataset.motionSkin=skin.id;
     canvas.dataset.motionEvents=moves.map(move=>move.kind).join(' ');
@@ -246,10 +246,10 @@ const CardShow = (() => {
     const visible=moves.length>max&&moves.at(-1).celebrate?
       moves.slice(0,max-1).concat(moves.at(-1)):moves.slice(0,max);
     const jobs=visible.map((move,i)=>{
-      const duration=move.celebrate?110:(motion.seconds+skin.family*4)*(mode==='eco'?.72:1);
+      const duration=move.celebrate?210:(motion.seconds+skin.family*4)*(mode==='eco'?.72:1);
       const accent=move.kind==='return'?'drop':move.kind;
       return {...move,foil:move.foil??window.W81?.foil()??0,brand,motion,skin,unit,seed:skin.id+i,route:motion[accent]||motion.play,
-        delay:(mode==='large'?49:42)*i,duration};
+        delay:Math.min(268,(mode==='large'?44:37)*i),duration};
     });
     const img=texture(),started=performance.now();
     const total=Math.max(...jobs.map(j=>j.delay+j.duration+(mode==='eco'?175:315)));

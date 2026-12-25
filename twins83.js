@@ -603,7 +603,7 @@ function muster87(r){
 }
 // 达到移动端预算后仅回收外围旧潮杂兵，不给击杀、经验或掉落。
 function reserve90(r,count){
- const over=r.enemies.length+count-(r.eco90||light91?350:424);
+ const over=r.enemies.length+count-(424);
  if(over<=0)return;
  const pool=r.enemies.filter(b=>!b.boss&&!b.standard89&&!b.roam90)
   .sort((a,b)=>dist(r,b)-dist(r,a));
@@ -1004,7 +1004,9 @@ function fit(keepStick=false){
  if(!run||!canvas?.isConnected)return;
  const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
  const scale=Math.min(1.8,Math.max(.58,Math.min(w,h)/570)),dpr=Math.min(devicePixelRatio,light91||document.body.classList.contains('perf-eco')?1:1.65,Math.sqrt(1950000/Math.max(1,w*h)));
- W=w/scale;H=h/scale;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(scale*dpr,0,0,scale*dpr,0,0);
+ W=w/scale;H=h/scale;const pw=Math.max(1,Math.round(w*dpr)),ph=Math.max(1,Math.round(h*dpr));
+ if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;
+ ctx.setTransform(pw/W,0,0,ph/H,0,0);
  if(keepStick!==true){run.stick=null;render()}
 }
 // level 为当前等级，门槛按目标等级计算。尾数 5 加中阶，尾数 0 只加大阶。
@@ -1277,7 +1279,11 @@ function dash(){
  if(route===0)warn(r,117,.12,22,r.arms[0]);
  if(r.gifts.includes(2))nova();
 }
-window.addEventListener('resize',fit);
+let pending92;
+function resize92(){if(!run)return;cancelAnimationFrame(pending92);pending92=requestAnimationFrame(()=>fit())}
+window.addEventListener('resize',resize92);
+window.visualViewport?.addEventListener('resize',resize92);
+
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 window.addEventListener('blur',()=>{keys.clear();pause()});
 // 只绑定当前可见面板。按键与点击共用同一条指令，随机选项按屏幕顺序编号。
@@ -1344,7 +1350,10 @@ function loop(now){
  // 持续掉帧才降低绘制分辨率，不改时间步长、碰撞范围或刷怪数量。
  if(!light91){
   late91=Math.max(0,late91+(elapsed>37?2:-1));
-  if(late91>=24){light91=true;fit(true)}
+  if(late91>=24){light91=true;run.stable92=0;fit(true)}
+ }else if(!run.eco90){
+   run.stable92=Math.max(0,(run.stable92||0)+(elapsed<26?elapsed:-180));
+   if(run.stable92>5500){late91=0;light91=false;run.stable92=0;fit(true)}
  }
  let dt=Math.min(.075,elapsed/1000);last=now;
  while(dt>0&&!run.paused){let t=Math.min(dt,.025);tick(t);dt-=t}
@@ -2102,7 +2111,37 @@ function sprite(b){
  }
  ctx.restore();
 }
+function footsteps92(r){
+ const beat=Math.floor(r.walk/Math.PI);
+ if(r.step92!==beat&&r.moving&&r.dash<=0){
+   r.step92=beat;
+   const side=beat%2?9:-9;
+   const list=r.steps92??=[];
+   list.push({at:r.t,x:r.x-side*Math.sin(r.dir),y:r.y+27+side*Math.cos(r.dir),dir:r.dir});
+   if(list.length>4)list.shift()
+ }
+ ctx.save();
+ for(const p of r.steps92||[]){
+  const f=(r.t-p.at)/.48;if(f<0||f>=1)continue;
+  ctx.save();ctx.translate(p.x,p.y);ctx.scale(1,.46);ctx.rotate(p.dir);
+  ctx.globalAlpha=.65*(1-f)**2;ctx.strokeStyle=r.f.color;ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(0,0,7+f*22,1.4,4.88);ctx.stroke();
+  ctx.strokeStyle='#fff5cb';ctx.lineWidth=1.3;
+  ctx.beginPath();ctx.arc(0,0,5+f*17,2,4);ctx.stroke();ctx.restore()
+ }
+ const a=(r.t-(r.dashAt??-10))/.42;
+ if(a>=0&&a<1&&r.dashes>0){
+  ctx.translate(r.x,r.y);ctx.rotate(r.dir);ctx.globalAlpha=Math.sin(a*Math.PI)*.72;
+  for(const m of [1,-1]){
+   ctx.save();ctx.scale(1,m);ctx.fillStyle=r.f.color;ctx.beginPath();ctx.moveTo(20,18);
+   ctx.quadraticCurveTo(-42,42+12*a,-153*a-30,9);ctx.quadraticCurveTo(-42,33+10*a,20,18);ctx.fill();
+   ctx.restore()
+  }
+ }
+ ctx.restore()
+}
 function player(r){
+ if(!light91&&!r.eco90&&!WssMotion.reduced())footsteps92(r);
  const col=r.f.color;
  ctx.save();ctx.translate(r.x,r.y);ctx.rotate(r.t*.9);
  circle(0,0,33,'#97ffff',1.5);
@@ -2183,10 +2222,10 @@ function render(){
  WSSLand88.ground(ctx,left,top,W,H,scene,decor);
  // World-anchored dust and ink rings keep movement legible beneath the fixed panorama.
  if(!light91&&!document.body.classList.contains('perf-eco')&&!(r.landAt91>r.t)){
-   r.landAt91=r.t+.06;
+   r.landAt91=r.t+.014;
    const u=r.x/23,v=r.y/23;
-   canvas.parentNode.style.setProperty('--px',Math.round(Math.sin(u*.026)*19)+'px');
-   canvas.parentNode.style.setProperty('--py',Math.round(Math.sin(v*.026)*14)+'px');
+   canvas.parentNode.style.setProperty('--px',(Math.sin(u*.026)*19).toFixed(2)+'px');
+   canvas.parentNode.style.setProperty('--py',(Math.sin(v*.026)*14).toFixed(2)+'px');
  }
  const z=zone(scene),col=['#ffc2d4','#f6ffac','#d2faff','#ff9851','#ffdf98'][z];
  if(!light91&&!r.eco90)for(let j=Math.floor(left/122);j<=Math.ceil((left+W)/122);j++)for(let k=Math.floor(top/122);k<=Math.ceil((top+H)/122);k++){

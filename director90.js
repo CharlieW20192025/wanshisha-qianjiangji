@@ -64,59 +64,76 @@ window.Director90=(()=>{
   const label=line?speaker+'，'+line:'';
   if(node.getAttribute('aria-label')!==label)node.setAttribute('aria-label',label)
  }
- const drawings=[["inkRun","追过石桥"],["inkHand","藏在指尖"],["wink","数到三"],["inkWake","少了个二"],["scrollReturn","落款"],["tower","停在十一"],["snare","破翅"],["room","灯下开局"],["wager","赌一枚"],["match","跟注"],["slam","又是这对"],["ripple","杯中急浪"],["peek","红桃尖"],["realize","破绽"],["grasp","人赃俱获"],["which","哪只袖子"],["other","第二只鹤"],["hands","两手空空"],["scoop","收下了"],["origin","渡钱的来历"],["window","越过窗棂"],["keeper","第十个桥洞"],["sisters","接住你了"],["tease","留给你的门"],["chime","最后一响"],["reunion","到岸"],["coinEnd","纸鹤归来"],["white2","竹影裁春"],["glassA","霓城跃迁"],["thunder2","紫霄龙啸"],["gold1","丹凤朝阳"]];
+ const drawings=[["inkRun","1　追过石桥","鹤引三境","stills90/inkRun",0,""],["inkJump","1　飞跃","鹤引三境","cels90/inkJump",0,""],["inkHand","1　藏在指尖","鹤引三境","stills90/inkHand",0,""],["fling","1　脱手","鹤引三境","cels90/fling",0,""],["scrollBook","1　古卷","鹤引三境","cels90/scrollBook",0,""],["page","1　翻页","鹤引三境","cels90/page",0,""],["world","1　画里乾坤","鹤引三境","cels90/world",0,""],["scrollRiver","1　河畔","鹤引三境","cels90/scrollRiver",0,""],["scrollSlip","1　滑落","鹤引三境","cels90/scrollSlip",0,""],["inkCrane","2　鹤鸣","鹤引三境","cels90/inkCrane",0,""],["inkFly","2　踏翼","鹤引三境","cels90/inkFly",0,""],["scrollLift","2　扶稳","鹤引三境","cels90/scrollLift",0,""],["inkDeck","2　说书人","鹤引三境","cels90/inkDeck",0,""],["scrollDrop","3　入墨","鹤引三境","cels90/scrollDrop",0,""],["scrollLatch","3　封印","鹤引三境","cels90/scrollLatch",0,""],["inkDragon","3　墨龙","鹤引三境","cels90/inkDragon",0,""],["scrollLand","3　站稳","鹤引三境","cels90/scrollLand",0,""],["inkDodge","3　俯身","鹤引三境","cels90/inkDodge",0,""],["scrollRetrieve","3　取回","鹤引三境","cels90/scrollRetrieve",0,""],["wink","4　数到三","鹤引三境","stills90/wink",0,""],["inkWake","5　少了个二","鹤引三境","stills90/inkWake",0,""],["scrollReturn","5　落款","鹤引三境","stills90/scrollReturn",0,""],["prologue","1　母女","第十二响","cels90/prologue",30,"逐张绘制"],["release","1　小鹤离手","第十二响","cels90/release",30,"逐张绘制"],["snare","2　破翅","第十二响","stills90/snare",30,"逐张绘制"],["tiles","2　松瓦","第十二响","cels90/tiles",30,"逐张绘制"],["hear","2　驻足","第十二响","cels90/hear",30,"逐张绘制"],["turn","3　折返","第十二响","cels90/turn",30,"逐张绘制"],["give","3　听","第十二响","cels90/give",30,"逐张绘制"],["pry","3　纸牌为钥","第十二响","cels90/pry",30,"逐张绘制"],["grasp","4　人赃俱获","第十二响","stills90/grasp",30,"逐张绘制"],["origin","4　渡钱的来历","第十二响","stills90/origin",30,"逐张绘制"],["coinflip","5　抛钱","第十二响","cels90/coinflip",30,"逐张绘制"],["chime","5　最后一响","第十二响","stills90/chime",30,"逐张绘制"],["strike","5　钟心归位","第十二响","cels90/strike",30,"逐张绘制"],["reunion","5　到岸","第十二响","stills90/reunion",30,"逐张绘制"],["tower","1　停在十一","第十二响 · 长版画稿","stills90/tower",0,""],["foldPier","1　码头折起","第十二响 · 长版画稿","cels90/foldPier",0,""],["fuse","1　引信","第十二响 · 长版画稿","cels90/fuse",0,""],["escape","1　雨檐脱身","第十二响 · 长版画稿","cels90/escape",0,""],["clue","2　桥上追令","第十二响 · 长版画稿","cels90/clue",0,""],["ledge","2　伸手","第十二响 · 长版画稿","cels90/ledge",0,""],["catchHand","2　交握","第十二响 · 长版画稿","cels90/catchHand",0,""],["grip","2　扣紧","第十二响 · 长版画稿","cels90/grip",0,""],["awning","2　坠入雨棚","第十二响 · 长版画稿","cels90/awning",0,""],["orange","3　橘子雨","第十二响 · 长版画稿","cels90/orange",0,""],["stand","3　账算她的","第十二响 · 长版画稿","cels90/stand",0,""],["passage","3　回见啦","第十二响 · 长版画稿","cels90/passage",0,""],["shard","3　谁在喊娘","第十二响 · 长版画稿","cels90/shard",30,"分层绘制"],["cuffs","3　收铐","第十二响 · 长版画稿","cels90/cuffs",30,"分层绘制"],["terms","3　暂缓追捕","第十二响 · 长版画稿","cels90/terms",0,""],["smile","3　成交","第十二响 · 长版画稿","cels90/smile",0,""],["trail","3　金粉","第十二响 · 长版画稿","cels90/trail",0,""],["tavern","3　扑克馆","第十二响 · 长版画稿","cels90/tavern",0,""],["aisle","3　过堂","第十二响 · 长版画稿","cels90/aisle",0,""],["curtain","3　帘后","第十二响 · 长版画稿","cels90/curtain",0,""],["room","4　灯下开局","第十二响 · 长版画稿","stills90/room",0,""],["wager","4　赌一枚","第十二响 · 长版画稿","stills90/wager",0,""],["match","4　跟注","第十二响 · 长版画稿","stills90/match",0,""],["slam","4　又是这对","第十二响 · 长版画稿","stills90/slam",0,""],["ripple","4　杯中急浪","第十二响 · 长版画稿","stills90/ripple",30,"分层绘制"],["peek","5　红桃尖","第十二响 · 长版画稿","stills90/peek",30,"分层绘制"],["realize","5　破绽","第十二响 · 长版画稿","stills90/realize",30,"分层绘制"],["which","5　哪只袖子","第十二响 · 长版画稿","stills90/which",30,"分层绘制"],["other","5　第二只鹤","第十二响 · 长版画稿","stills90/other",30,"分层绘制"],["hands","6　两手空空","第十二响 · 长版画稿","stills90/hands",0,""],["scoop","6　收下了","第十二响 · 长版画稿","stills90/scoop",0,""],["uproar","6　哄堂","第十二响 · 长版画稿","cels90/uproar",0,""],["passenger","6　渡客","第十二响 · 长版画稿","cels90/passenger",0,""],["quay","6　雨埠","第十二响 · 长版画稿","cels90/quay",0,""],["deal","7　发牌","第十二响 · 长版画稿","cels90/deal",0,""],["streetPop","7　沿街","第十二响 · 长版画稿","cels90/streetPop",0,""],["audience","7　观众","第十二响 · 长版画稿","cels90/audience",0,""],["route","7　路标","第十二响 · 长版画稿","cels90/route",0,""],["stream","7　水巷","第十二响 · 长版画稿","cels90/stream",0,""],["window","7　越过窗棂","第十二响 · 长版画稿","stills90/window",0,""],["exitSteps","7　下台阶","第十二响 · 长版画稿","cels90/exitSteps",0,""],["shutter","8　掀帘","第十二响 · 长版画稿","cels90/shutter",0,""],["tokenMap","8　渡钱地图","第十二响 · 长版画稿","cels90/tokenMap",0,""],["cheat","8　障眼法","第十二响 · 长版画稿","cels90/cheat",0,""],["print","8　掌纹","第十二响 · 长版画稿","cels90/print",0,""],["crowd","9　人潮","第十二响 · 长版画稿","cels90/crowd",0,""],["boots","9　脚步","第十二响 · 长版画稿","cels90/boots",0,""],["bread","9　热饼","第十二响 · 长版画稿","cels90/bread",0,""],["keeper","10　第十个桥洞","第十二响 · 长版画稿","stills90/keeper",0,""],["water","10　涨水","第十二响 · 长版画稿","cels90/water",0,""],["fall","10　失足","第十二响 · 长版画稿","cels90/fall",0,""],["dive","10　入水","第十二响 · 长版画稿","cels90/dive",0,""],["guard","11　护航","第十二响 · 长版画稿","cels90/guard",0,""],["blade","11　刃光","第十二响 · 长版画稿","cels90/blade",0,""],["ropebow","11　弓弦","第十二响 · 长版画稿","cels90/ropebow",0,""],["gale","12　疾风","第十二响 · 长版画稿","cels90/gale",0,""],["catchRope","12　捉绳","第十二响 · 长版画稿","cels90/catchRope",0,""],["grabLine","12　抓紧","第十二响 · 长版画稿","cels90/grabLine",0,""],["fold","12　纸桥折叠","第十二响 · 长版画稿","cels90/fold",0,""],["carry","12　背负","第十二响 · 长版画稿","cels90/carry",0,""],["unfold","13　回展","第十二响 · 长版画稿","cels90/unfold",0,""],["bankDoor","13　钱庄门前","第十二响 · 长版画稿","cels90/bankDoor",0,""],["ledger","13　旧账","第十二响 · 长版画稿","cels90/ledger",0,""],["locked","13　封锁","第十二响 · 长版画稿","cels90/locked",0,""],["insert","14　锁孔","第十二响 · 长版画稿","cels90/insert",0,""],["tooth","14　锁齿","第十二响 · 长版画稿","cels90/tooth",0,""],["wheel","14　盘转","第十二响 · 长版画稿","cels90/wheel",0,""],["bored","14　候场","第十二响 · 长版画稿","cels90/bored",0,""],["four","15　四方","第十二响 · 长版画稿","cels90/four",0,""],["fill","15　满格","第十二响 · 长版画稿","cels90/fill",0,""],["amethyst","15　紫晶","第十二响 · 长版画稿","cels90/amethyst",0,""],["overwind","15　过载","第十二响 · 长版画稿","cels90/overwind",0,""],["archiveCut","16　档案","第十二响 · 长版画稿","cels90/archiveCut",0,""],["dates","16　旧日","第十二响 · 长版画稿","cels90/dates",0,""],["motherSeal","16　红印","第十二响 · 长版画稿","cels90/motherSeal",0,""],["waiting","16　守候","第十二响 · 长版画稿","cels90/waiting",0,""],["memory","17　回忆","第十二响 · 长版画稿","cels90/memory",0,""],["listNames","17　名单","第十二响 · 长版画稿","cels90/listNames",0,""],["path","17　归路","第十二响 · 长版画稿","cels90/path",0,""],["helm","17　掌舵","第十二响 · 长版画稿","cels90/helm",0,""],["stairs","17　石阶","第十二响 · 长版画稿","cels90/stairs",0,""],["ravens","18　乌鸦","第十二响 · 长版画稿","cels90/ravens",0,""],["rooftop","18　屋脊","第十二响 · 长版画稿","cels90/rooftop",0,""],["gate","18　闸口","第十二响 · 长版画稿","cels90/gate",0,""],["call","19　呼唤","第十二响 · 长版画稿","cels90/call",0,""],["landing","19　落地","第十二响 · 长版画稿","cels90/landing",0,""],["sisters","19　接住你了","第十二响 · 长版画稿","stills90/sisters",0,""],["tease","19　留给你的门","第十二响 · 长版画稿","stills90/tease",0,""],["brace","19　支撑","第十二响 · 长版画稿","cels90/brace",0,""],["knock","20　敲响","第十二响 · 长版画稿","cels90/knock",0,""],["rewind","20　回溯","第十二响 · 长版画稿","cels90/rewind",30,"分层绘制"],["bolt","20　锁栓","第十二响 · 长版画稿","cels90/bolt",0,""],["secondhit","20　再击","第十二响 · 长版画稿","cels90/secondhit",0,""],["punch","20　重拳","第十二响 · 长版画稿","cels90/punch",0,""],["dockGate","21　码头水闸","第十二响 · 长版画稿","cels90/dockGate",0,""],["flag","21　信号旗","第十二响 · 长版画稿","cels90/flag",0,""],["defend","21　守桥","第十二响 · 长版画稿","cels90/defend",0,""],["froth","21　浪涌","第十二响 · 长版画稿","cels90/froth",0,""],["chain","22　锁链","第十二响 · 长版画稿","cels90/chain",0,""],["undertow","22　暗流","第十二响 · 长版画稿","cels90/undertow",0,""],["belltown","22　城中钟楼","第十二响 · 长版画稿","cels90/belltown",0,""],["snag","22　缺口","第十二响 · 长版画稿","cels90/snag",0,""],["tether","23　系线","第十二响 · 长版画稿","cels90/tether",0,""],["impact","23　撞钟","第十二响 · 长版画稿","cels90/impact",30,"分层绘制"],["clapper","23　晨光","第十二响 · 长版画稿","cels90/clapper",0,""],["refold","24　归位","第十二响 · 长版画稿","cels90/refold",0,""],["dockFoot","24　走下船","第十二响 · 长版画稿","cels90/dockFoot",0,""],["home","24　回家","第十二响 · 长版画稿","cels90/home",0,""],["breakfast","24　证人","第十二响 · 长版画稿","cels90/breakfast",0,""],["receiptEnd","24　早餐钱","第十二响 · 长版画稿","cels90/receiptEnd",0,""],["coinEnd","24　纸鹤归来","第十二响 · 长版画稿","stills90/coinEnd",0,""],["white2","竹影裁春","天机阁 · 竹影","stills90/white2",0,""],["glassA","霓城跃迁","天机阁 · 霓城","stills90/glassA",0,""],["thunder2","紫霄龙啸","天机阁 · 雷霆","stills90/thunder2",0,""],["gold1","丹凤朝阳","天机阁 · 丹凤","stills90/gold1",0,""]];
  function gallery(key,done,portraits){
   const dialog=document.createElement('dialog');
-  dialog.id='art93';dialog.dataset.ink='true';
-  dialog.setAttribute('aria-label','电影原画');
-  dialog.innerHTML='<header><select aria-label="选择分镜"></select><button type="button" data-h>角色原画</button><button type="button" data-x>返回</button></header><div><img decoding="async" draggable="false" alt=""><span role="status"></span></div><footer><button type="button" data-p>上一幅</button><output></output><button type="button" data-z>放大</button><button type="button" data-n>下一幅</button></footer>';
-  const find=s=>dialog.querySelector(s),image=find('img'),select=find('select'),viewport=find('div'),status=find('span');
-  const zoomButton=find('[data-z]'),hero=find('[data-h]');
-  let serial=0,zoomed=false,legacy=false,index=0;
-  drawings.forEach(([k,label],i)=>select.add(new Option((i<5?'鹤引三境':i<27?'第十二响':'天机阁')+' · '+label,i)));
+  dialog.id='art93';dialog.dataset.ink='true';dialog.setAttribute('aria-label','电影原画');
+  dialog.innerHTML='<header><select aria-label="选择分镜"></select><button type="button" data-h>角色原画</button><button type="button" data-x>返回</button></header><div><img decoding="async" draggable="false" alt=""><span role="status"></span></div><footer><button type="button" data-p>上一幅</button><output aria-live="polite"></output><button data-list type="button" hidden>逐张</button><button type="button" data-z>放大</button><button type="button" data-n>下一幅</button></footer>';
+  const find=s=>dialog.querySelector(s),select=find('select'),viewport=find('div'),status=find('span'),count=find('output');
+  const zoomButton=find('[data-z]'),hero=find('[data-h]'),frames=find('[data-list]');
+  let serial=0,zoomed=false,legacy=false,index=0,cel=0,image=find('img'),group;
+  drawings.forEach(([,label,category,,n,style],i)=>{
+   if(group?.label!==category){
+    group=document.createElement('optgroup');group.label=category;select.append(group)
+   }
+   group.append(new Option(label+(n?' · '+style+' '+n:''),String(i)));
+  });
   function zoom(next){
    zoomed=next;viewport.classList.toggle('zoomed',next);
    zoomButton.textContent=next?'适屏':'放大';
-   if(next){viewport.scrollLeft=(viewport.scrollWidth-viewport.clientWidth)/2;viewport.scrollTop=(viewport.scrollHeight-viewport.clientHeight)/2}
+   if(next){
+    const css=Math.round(image.naturalWidth/Math.max(1,window.devicePixelRatio||1));
+    image.style.setProperty('--native',css+'px');
+    viewport.scrollLeft=(viewport.scrollWidth-viewport.clientWidth)/2;
+    viewport.scrollTop=(viewport.scrollHeight-viewport.clientHeight)/2
+   }
   }
-  async function choose(i){
-   index=(i+drawings.length)%drawings.length;
-   select.selectedIndex=index;
-   const [id,title]=drawings[index],ticket=++serial;
-   find('output').value=(index+1)+' / '+drawings.length;
-   status.textContent='展卷中…';image.style.visibility='hidden';zoom(false);
+  async function choose(i,num=0){
+   index=(i+drawings.length)%drawings.length;select.selectedIndex=index;
+   const [id,title,category,path,n,style]=drawings[index],ticket=++serial;
+   cel=n&&num?((num+n-1)%n)+1:0;
+   frames.hidden=!n;frames.textContent=cel?'分镜':'逐张';frames.setAttribute('aria-pressed',String(!!cel));
+   frames.setAttribute('aria-label',cel?'回到整幅分镜':'逐张查看动作原画');
+   count.value=cel?cel+' / '+n:index+1+' / '+drawings.length;
+   status.textContent='展卷中…';
+   const img=new Image();img.alt=category+' · '+title+(cel?' 第'+cel+'格':'');img.draggable=false;img.decoding='async';
+   const remote92=location.hostname==='charliew20192025.github.io'&&(cel||path.startsWith('cels90/'));
+   img.referrerPolicy='no-referrer';
+   img.src=(remote92?'https://raw.githubusercontent.com/CharlieW20192025/wanshisha-qianjiangji/a0f141c7fde506737d91afb95aff1865d635112f/':'')+'ink/'+(cel?'cels90/'+id+'-'+String(cel).padStart(2,'0'):path)+'.webp';
    try{
-    image.src='ink/stills90/'+id+'.webp';image.alt=title;
-    await image.decode();
+    await img.decode();
     if(ticket!==serial||!dialog.open)return;
-    image.style.visibility='visible';status.textContent=''
-   }catch{if(ticket===serial)status.textContent='点击重试'}
+    image.replaceWith(img);image=img;image.onclick=()=>zoom(!zoomed);
+    zoom(!!cel&&zoomed);
+    image.style.visibility='visible';status.textContent='';
+    count.title=(cel?style+' · ':'')+img.naturalWidth+' × '+img.naturalHeight;img.title=count.title;
+   }catch{if(ticket===serial){image.style.visibility='hidden';status.textContent='原画未载入，点此重试'}}
   }
-  const step=n=>choose(index+n);
+  const step=n=>cel?choose(index,cel+n||drawings[index][4]):choose(index+n);
   find('[data-p]').onclick=()=>step(-1);find('[data-n]').onclick=()=>step(1);
   select.onchange=()=>choose(select.selectedIndex);
   find('[data-x]').onclick=()=>dialog.close();
-  hero.hidden=!portraits;
-  hero.onclick=()=>{legacy=true;dialog.close()};
-  zoomButton.onclick=image.onclick=()=>zoom(!zoomed);
-  status.onclick=()=>choose(index);
+  hero.hidden=!portraits;hero.onclick=()=>{legacy=true;dialog.close()};
+  frames.onclick=()=>choose(index,cel?0:1);zoomButton.onclick=()=>zoom(!zoomed);
+  status.onclick=()=>choose(index,cel);
   dialog.onkeydown=e=>{
    if(e.target!==select&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}
   };
-  let down=null;
-  viewport.onpointerdown=e=>{down=zoomed?null:{x:e.clientX,y:e.clientY}};
+  let down=null,ignoreClick=0;
+  viewport.addEventListener('click',e=>{if(performance.now()<ignoreClick){e.stopPropagation();e.preventDefault()}},true);
+  viewport.onpointerdown=e=>{down=zoomed||!e.isPrimary?null:{x:e.clientX,y:e.clientY}};
+  viewport.onpointercancel=()=>{down=null};
   viewport.onpointerup=e=>{
    if(!down)return;
    const dx=e.clientX-down.x;
-   if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(e.clientY-down.y)*1.5)step(dx<0?1:-1);
+   if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(e.clientY-down.y)*1.45){ignoreClick=performance.now()+300;step(dx<0?1:-1)}
    down=null
   };
   dialog.onclose=()=>{serial++;image.removeAttribute('src');dialog.remove();if(legacy)portraits();else done()};
   document.body.append(dialog);dialog.showModal();
   let at=drawings.findIndex(d=>d[0]===key);
   if(at<0){
-   const cuts=FilmCut90.feature.cuts,target=cuts.find(s=>s.key===key);
-   let best=Infinity;
+   const cuts=FilmCut90.feature.cuts,target=cuts.find(s=>s.key===key);let best=Infinity;
    if(target)drawings.forEach(([id],i)=>{const x=cuts.find(c=>c.key===id);if(!x)return;const diff=Math.abs(x.first-target.first);if(diff<best){best=diff;at=i}})
   }
   choose(Math.max(0,at))

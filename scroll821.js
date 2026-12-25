@@ -328,7 +328,7 @@ const Scroll821=(()=>{
       const t=(now-from)/duration;
       if(t>1)return;
       raf=requestAnimationFrame(frame);
-      if(now-last<(compact?25:15))return;
+      if(now-last<(compact&&WssMotion.eco()?30:15))return;
       last=now;
       ctx.clearRect(0,0,w,h);
       if(t<.67){

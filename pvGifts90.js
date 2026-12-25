@@ -69,6 +69,17 @@ function begin(id,version,seconds,seek){
  const r=record={owner:PROFILE,user:window.__WSS_CURRENT_USER,id,version,duration,saved:performance.now(),ranges:[]};
  const saved=PROFILE.pvGifts90?.[id]?.[version];
  if(Array.isArray(saved))for(const pair of saved)if(Array.isArray(pair))r.ranges=merge(r.ranges,pair[0]/1000,pair[1]/1000,duration);
+ // Offsets are in source frames. Keep coverage of unchanged content only.
+ if(!saved&&id==='epic'&&version==='ink6'){
+  const old=PROFILE.pvGifts90?.epic?.cut1;
+  if(Array.isArray(old))for(const pair of old){
+   if(!Array.isArray(pair))continue;
+   for(const [lo,hi,offset] of [[0,2683,0],[2683,18980,1188],[19896,21283,1604]]){
+    const start=Math.max(pair[0],Math.round(lo*1000/60)),end=Math.min(pair[1],Math.round(hi*1000/60));
+    if(end>start)r.ranges=merge(r.ranges,start/1000+offset/60,end/1000+offset/60,duration)
+   }
+  }
+ }
  const first=r.ranges[0],gap=first&&first[0]<=30?first[1]/1000:0;
  message('首映礼　钻石 +'+award,r.ranges.length?'补齐未看过的片段即可领取':'首次完整观看后自动到账',
   gap>1?()=>{if(owned(r)&&r===record)seek(Math.max(0,gap-.3))}:null,true)

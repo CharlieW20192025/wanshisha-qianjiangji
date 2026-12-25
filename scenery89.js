@@ -34,7 +34,7 @@
  }
  function draw(now){
   running=0;if(document.hidden||$('#show89[open],#album891[open]'))return;
-  if(now-lastDraw<60){schedule();return}lastDraw=now;
+  if(now-lastDraw<(window.__WSS_PERF_ECO?64:16)){schedule();return}lastDraw=now;
   let again=false;
   for(const [node,state] of entries){
    if(!state.visible||!node.isConnected)continue;
@@ -54,9 +54,15 @@
    if(!state.start)state.start=now;
    const cycle=now-state.start,n=A.sheets[state.id][2].length;
    const i=still?Math.floor(n*.42):Math.min(n-1,Math.floor(cycle/76));
-   if(i!==state.prev){
+   if(i!==state.prev||!still&&i<n-1){
     const ctx=node.getContext('2d');ctx.clearRect(0,0,280,200);
-    if(A.paint(ctx,state.id,i,140,202,199)&&state.prev<0)node.classList.add('ink-ready891');
+    // Retain the exact cel pose. Smooth only the character root and its contact shadow.
+    const phase=Math.min(1,cycle/(76*Math.max(1,n-1))),envelope=still?0:Math.sin(Math.PI*phase)**2;
+    const ground=202-2.2*envelope,amount=2*envelope*Math.sin(phase*2*Math.PI);
+    ctx.save();ctx.translate(140+amount,ground-6);ctx.scale(1,.16);
+    const ink=ctx.createRadialGradient(0,0,0,0,0,72);
+    ink.addColorStop(0,'#0a0f1b72');ink.addColorStop(1,'#0a0f1b00');ctx.fillStyle=ink;ctx.fillRect(-72,-72,144,144);ctx.restore();
+    if(A.paint(ctx,state.id,i,140+amount,ground,199)&&state.prev<0)node.classList.add('ink-ready891');
     state.prev=i
    }
    if(!still){

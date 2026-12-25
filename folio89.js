@@ -3,16 +3,16 @@
  const motion=matchMedia('(prefers-reduced-motion: reduce)'),live=new WeakMap();
  const reduce=()=>document.hidden||motion.matches||document.documentElement.classList.contains('wss-still');
  function enter(el,back=false){
-  if(!el?.animate||!el.isConnected||reduce())return;
+  if(!el?.animate||!el.isConnected||reduce()||el.closest('#ritual90,#show89.cinema89,#pv-film,#twins83.live .field')||el.matches('#battle-screen,#title-splash-screen,#twins83.live'))return;
   const last=live.get(el);
   if(last?.playState==='running'&&last.currentTime<30)return;
   last?.cancel();
-  const eco=!!window.__WSS_PERF_ECO,angle=(back?-1:1)*(eco?7:14);
+  const eco=!!window.__WSS_PERF_ECO,angle=(back?-1:1)*(eco?0:innerWidth<680?4:6);
   const a=el.animate([
-    {opacity:.42,rotate:'0.2 1 0 '+angle+'deg',scale:'.978'},
+    {opacity:.70,rotate:'0.2 1 0 '+angle+'deg',scale:'.993'},
     {opacity:1,rotate:'0.2 1 0 '+angle*.14+'deg',scale:'.998',offset:.74},
     {opacity:1,rotate:'0.2 1 0 0deg',scale:'1'}
-  ],{duration:eco?135:245,easing:'cubic-bezier(.23,.75,.32,1)'});
+  ],{duration:eco?115:205,easing:'cubic-bezier(.23,.75,.32,1)'});
   live.set(el,a)
  }
  window.Folio89=enter;

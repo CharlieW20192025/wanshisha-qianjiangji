@@ -26,7 +26,7 @@ function open(k){close();if($('shop82').open){$('shop82').querySelector('[data-t
 function zoom(id=C.read().skin){
  const c=C.read();preview=id;
  const s=S.skin(id),own=S.owned(c,id);
- popup(s.name,'<div class="zoom89">'+btn('flip',S.card(c,id,true,back),'large89')+'<small>轻触卡面翻转　·　游戏专用虚拟卡</small><p>可用额度 <b data-balance89>'+fmt(c.balance)+'</b> CNY</p></div><div class="buttons89">'+(!c.issued?btn('apply','免费申领','primary89'):!own?btn('buy','解锁 · '+num(s.price)+' 元宝','primary89')+(s.tier>=4?btn('buyGem','或 1 钻解锁'):''):id!==c.skin?btn('equip','装备卡面','primary89'):btn('go:bank','充值中心','primary89'))+btn('go:skins','卡面典藏')+btn('go:book','查看账单')+'</div>')
+ popup(s.name,'<div class="zoom89">'+btn('flip',S.card(c,id,true,back),'large89')+'<small>轻触卡面翻转　·　游戏专用虚拟卡</small><p>可用额度 <b data-balance89>'+fmt(c.balance)+'</b> CNY</p></div><div class="buttons89">'+(!c.issued?btn('apply','免费申领','primary89'):!own?btn('buy','解锁 · '+num(s.price)+' 元宝','primary89')+(s.tier>=4?btn('buyGem','或 1 钻解锁'):''):id!==c.skin?btn('equip','装备卡面','primary89'):btn('go:bank','充值中心','primary89'))+btn('wall','设为大厅背景')+btn('go:skins','卡面典藏')+btn('go:book','查看账单')+'</div>')
 }
 function apply(){
  if(C.read().issued)return zoom();
@@ -142,7 +142,18 @@ async function act(e){
   switch(key){
    case 'zoom':back=false;zoom();break;
    case 'view':back=false;zoom(+v);break;
-   case 'flip':back=!back;zoom(preview);break;
+   case 'flip':{
+   back=!back;zoom(preview);
+   const card=root.querySelector('.large89');
+   if(card?.animate&&!WssMotion.eco()&&!WssMotion.reduced())card.animate([{transform:'perspective(900px) rotateY('+(back?-78:78)+'deg)'},{transform:'perspective(900px) rotateY(0deg)'}],{duration:310,easing:'cubic-bezier(.19,.76,.24,1)'});
+   break
+  }
+  case 'wall':{
+   const scene=S.skin(preview);
+   window.applyWssThemeBackground('credit-'+scene.theme,true);
+   note('已设为大厅背景 · '+S.themes[scene.theme]+'（无纹原景）');
+   break
+  }
    case 'apply':apply();break;
    case 'random':$('number89').value=C.random();break;
    case 'issue':await issue();break;

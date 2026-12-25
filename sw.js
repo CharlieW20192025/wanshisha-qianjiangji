@@ -1,5 +1,5 @@
 // 万史杀 · 千将纪 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v91.0.6-cache';
+const CACHE_NAME = 'wanshisha-v92.0.0-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -24,16 +24,18 @@ for(const id of ['caocao','liubei','sunquan','guanyu','lishimin','napoleon','yin
  if(!CORE.includes(file))CORE.push(file);
 }
 CORE.push(...['inkRun','inkHand','wink','inkWake','scrollReturn','tower','snare','room','wager','match','slam','ripple','peek','realize','grasp','which','other','hands','scoop','origin','window','keeper','sisters','tease','chime','reunion','coinEnd','white2','glassA','thunder2','gold1'].map(k=>'ink/stills90/'+k+'.webp'));
-CORE.push('director90.js','screen90.css','pvCut90.js','table90.mp4','letter90.mp4','dawn90.mp4','ritual90.js','keys90.js','pvGifts90.js','lantern90.mp4','chase90.mp4','arches90.mp4','flood90.mp4','sisters90.mp4','return90.mp4','pursuit90.mp4','crane90.mp4','tempest90.mp4','phoenix90.mp4');
+CORE.push('scene92.css',...Array.from({length:72},(_,i)=>'ink/scene92-'+i+'-s.webp'));
+CORE.push('crossing90.mp4','director90.js','screen90.css','pvCut90.js','ritual90.js','keys90.js','pvGifts90.js','pursuit90.mp4','crane90.mp4','tempest90.mp4','phoenix90.mp4');
 const base=self.registration.scope;
 const absolute=p=>new URL(p,base).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(CACHE_NAME);
   // 沿用未变的图像和字体，重新获取脚本、样式与重剪的影片。
   const available=await caches.keys();
-  const previous=['wanshisha-v91.0.2-cache','wanshisha-v91.0.1-cache','wanshisha-v91-cache','wanshisha-v90.0.5-cache','wanshisha-v90.0.4-cache','wanshisha-v90.0.3-cache','wanshisha-v90.0.2-cache','wanshisha-v90.0.1-cache','wanshisha-v90-cache','wanshisha-v89.1.4-cache'].find(k=>available.includes(k));
-  const source=CACHE_NAME==='wanshisha-v91.0.6-cache'&&previous?await caches.open(previous):null;
-  const pending=CORE.slice();
+  const previous=['wanshisha-v91.0.7-cache','wanshisha-v91.0.6-cache','wanshisha-v91.0.4-cache','wanshisha-v91.0.3-cache','wanshisha-v91.0.2-cache','wanshisha-v90.0.6-cache','wanshisha-v90.0.3-cache','wanshisha-v90.0.2-cache','wanshisha-v90.0.1-cache','wanshisha-v90-cache','wanshisha-v89.1.4-cache'].find(k=>available.includes(k));
+  const source=CACHE_NAME==='wanshisha-v92.0.0-cache'&&previous?await caches.open(previous):null;
+  // Keep the install atomic for core controls. Optional full films are fetched on demand.
+  const pending=[...new Set(CORE)].filter(path=>!path.endsWith('.mp4'));
   async function fill(){
     while(pending.length){
       const path=pending.pop(),url=absolute(path);
@@ -101,10 +103,26 @@ async function core(path,req){
 }
 self.addEventListener('fetch',e=>{
   const r=e.request;
+  if(r.method==='GET'&&r.url.startsWith('https://raw.githubusercontent.com/CharlieW20192025/wanshisha-qianjiangji/a0f141c7fde506737d91afb95aff1865d635112f/ink/cels90/')){
+    e.respondWith((async()=>{
+      const cache=await caches.open(CACHE_NAME),hit=await cache.match(r);
+      if(hit)return hit;
+      const res=await fetch(r.url,{mode:'cors',credentials:'omit',referrerPolicy:'no-referrer'});
+      if(res.ok&&res.headers.get('content-type')?.startsWith('image/')){
+       try{
+         const stored=await cache.keys();
+         const art=stored.filter(req=>req.url.startsWith('https://raw.githubusercontent.com/CharlieW20192025/wanshisha-qianjiangji/a0f141c7fde506737d91afb95aff1865d635112f/'));
+         while(art.length>=32)await cache.delete(art.shift());
+         await cache.put(r,res.clone());
+       }catch{}
+      }
+      return res;
+    })());return;
+  }
   if(r.method!=='GET'||!r.url.startsWith(base))return;
   const path=r.url.slice(base.length).split('?')[0]||'index.html';
   if(CORE.includes(path))e.respondWith(core(path,r));
-  else if(/^ink\/acting89\/\d+\.webp$/.test(path))e.respondWith((async()=>{
+  else if(/^ink\/(?:scene92-\d+|acting89\/\d+|cels90\/[a-zA-Z0-9_-]+)\.webp$/.test(path))e.respondWith((async()=>{
     const c=await caches.open(CACHE_NAME),key=absolute(path),hit=await c.match(key);
     if(hit)return hit;
     const img=await fetch(r);
@@ -116,6 +134,25 @@ self.addEventListener('fetch',e=>{
   else if(path.startsWith('portraits/')&&path.endsWith('.webp'))e.respondWith(portrait(path));
 });
 self.addEventListener('message',e=>{
+  if(e.data==='film92'&&e.ports[0]){
+    const port=e.ports[0];
+    e.waitUntil((async()=>{
+      let count=0,failed=0;
+      const cache=await caches.open(CACHE_NAME),movies=[...new Set(CORE.filter(p=>p.endsWith('.mp4')))];
+      for(const file of movies){
+        const url=absolute(file);
+        try{
+         if(!(await cache.match(url))){
+          const response=await fetch(url,{cache:'no-cache'});
+          if(response.status!==200||!response.headers.get('content-type')?.includes('video/mp4'))throw Error('media');
+          await cache.put(url,response)
+         }
+        }catch{failed++}
+        port.postMessage({count:++count,total:movies.length,failed,done:count===movies.length})
+      }
+    })());
+    return
+  }
   if(e.data!=='pack-art'||!e.ports[0])return;
   e.waitUntil((async()=>{
     const port=e.ports[0],c=await caches.open(MEDIA);

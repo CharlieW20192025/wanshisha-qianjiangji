@@ -17,7 +17,7 @@ function timing(file){
  }
  assert.equal(count*hz,duration*fps,file);return count
 }
-for(const [edition,n] of [[short,5],[feature,24]]){
+for(const [edition,n] of [[short,5],[feature,5]]){
  assert.equal(edition.scenes.length,n)
  let count=0;
  for(const s of edition.scenes){
@@ -47,14 +47,49 @@ for(const reel of reels){
  assert.equal(total,Math.round(reel.stop*fps))
 }
 assert.equal(total,feature.frames)
+assert.equal(timing('heyin-film.mp4'),short.frames);assert.equal(timing('crossing-film.mp4'),feature.frames);
 let draws=0;
 for(const scene of ['crane','pursuit','tempest','phoenix'])draws+=timing(scene+'90.mp4');
 const shots=new Map(feature.cuts.map(x=>[x.key,x]));
+assert.deepEqual(Array.from(shots.keys()),["prologue","release","snare","tiles","hear","turn","give","pry","grasp","origin","coinflip","chime","strike","reunion"])
 assert.equal(shots.get('grasp').after.grip,true)
-assert.equal(shots.get('hands').after.grip,false)
-assert.equal(shots.get('scoop').after.purse,2)
-assert.equal(shots.get('clapper').after.time,12)
-assert.equal(shots.get('receiptEnd').after.purse,1)
+assert.equal(shots.get('turn').before.heard,true)
+assert.equal(shots.get('give').before.pact,'追捕')
+assert.equal(shots.get('give').after.pact,'救人优先')
+assert.equal(shots.get('strike').after.clock,12)
+assert.equal(shots.get('reunion').after.boat,'靠岸')
 const index=read('director90.js').toString().match(/const drawings=(\[.*\]);/);
-for(const [id] of JSON.parse(index[1]))assert(read('ink/stills90/'+id+'.webp').length>4000)
+const sha=require('node:crypto'),pictures=new Set(),sources=new Set();
+function inspect(asset){
+ assert(/^(?:stills90|cels90)\/[a-zA-Z0-9_-]+$/.test(asset),asset)
+ const b=read('ink/'+asset+'.webp')
+ assert(b.length>4000,asset)
+ assert.equal(b.toString('ascii',8,12),'WEBP',asset)
+ const type=b.toString('ascii',12,16)
+ let w,h
+ if(type==='VP8 '){
+  w=b.readUInt16LE(26)&16383;h=b.readUInt16LE(28)&16383
+ }else if(type==='VP8X'){
+  w=1+b.readUIntLE(24,3);h=1+b.readUIntLE(27,3)
+ }else if(type==='VP8L'){
+  const packed=b.readUInt32LE(21)
+  w=1+(packed&16383);h=1+((packed>>>14)&16383)
+ }else throw new Error('unknown image type '+type+' '+asset)
+ assert(w>=1600&&h>=900&&Math.abs(w/h-16/9)<.08,asset+' '+w+'x'+h)
+ const signature=sha.createHash('sha256').update(b).digest('hex')
+ assert(!pictures.has(signature),'duplicate image '+asset)
+ pictures.add(signature)
+}
+const book=JSON.parse(index[1])
+for(const [id,label,collection,asset,count] of book){
+ assert(!sources.has(id)&&label&&collection,id)
+ sources.add(id)
+ inspect(asset)
+ assert(count===0||(Number.isInteger(count)&&count>=30&&count<=60),'incomplete action '+id)
+ for(let i=1;i<=count;i++)inspect('cels90/'+id+'-'+String(i).padStart(2,'0'))
+}
+for(const {key} of feature.cuts){assert(sources.has(key),key);const row=book.find(x=>x[0]===key);assert(row[4]>=30&&row[4]<=60&&row[5]==='逐张绘制',key)}
+console.log('PASS',sources.size,'shots',pictures.size,'verified drawings')
 console.log('PASS',short.frames,total,draws,short.frames+total+draws,'frames at',fps,'fps')
+
+for(let name of ['index.html','prologue89.js']){let f=require('fs').readFileSync(require('path').resolve(__dirname,'..',name),'utf8');assert.equal(f.split('class="pvSave8"').length,2,name);assert.ok(f.includes(name==='index.html'?'heyin-film.mp4':'crossing-film.mp4'))}

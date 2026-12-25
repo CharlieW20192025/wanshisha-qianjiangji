@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest?v=v90" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=chase-2ae7927b" />
 
-<title>万史杀 · 千将纪 | V91 千机万戏</title>
+<title>万史杀 · 千将纪 | V92 七十二景</title>
 <link rel="preload" href="ink/city.webp" as="image" media="(pointer:fine)" fetchpriority="high">
 <link rel="preload" href="ink/ma89.woff2" as="font" type="font/woff2" crossorigin>
 <!-- 首屏只用内联图形和系统字体。不要等待影片、离线缓存或网络账号。 -->
@@ -44,6 +44,7 @@
 <link rel="stylesheet" href="fair91.css">
 <script src="exchange91.js"></script>
 <script defer src="arcade91.js"></script>
+<link href="scene92.css?v=92" rel="stylesheet">
 </head>
 <body class="min-h-screen flex flex-col">
 <script>
@@ -5659,7 +5660,19 @@ const WssMotion=(()=>{
     }
   }
   if(particles()){
-    const count=10+weight*3;
+    if(k==='break'||k==='guard'||k==='heal'||k==='burn'){
+      for(let j=0;j<7;j++){
+       const f=(u-j*.022)/.78;if(f<=0||f>=1)continue;
+       const a=j*2.4,dist=25+46*(1-(1-f)**2),rise=k==='heal'||k==='burn';
+       g.save();g.globalAlpha*=s(pi*f)*.8;
+       g.translate(o(a)*dist,rise?s(a)*22-54*f+26:s(a)*dist+22*f*f);
+       g.rotate(a+f*(j%2?3:-2));g.scale(.55+v*.6,.55+v*.6);
+       if(rise)path('M-8 0Q-4 -7 5 -3L8 0Q1 7 -8 0',.8,'#fff6de',c+'a8');
+       else path('M-5 -7L6 -2L3 8L-4 3Z M-5 -7L3 8',.75,'#fff6de',c+'92');
+       g.restore()
+      }
+    }
+    const count=8+weight*3;
     for(let i=0;i<count;i++){
      const a=i*2.4+u*.34,r=(28+69*q)*(.62+.36*s(i*53)**2),x=o(a)*r,y=s(a)*r;
      const dy=k==='heal'||k==='burn'?-u*26:u*u*15;
@@ -7508,20 +7521,20 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
 <link rel="stylesheet" href="tianji821.css">
 <script src="court821.js?v=89a"></script>
 <script src="relics891.js?v=891"></script>
-<script src="credit89.js?v=891"></script>
+<script src="credit89.js?v=92"></script>
 <script src="skins89.js?v=89a"></script>
-<script src="vault89.js?v=90motion"></script>
-<script src="keys90.js?v=90motion"></script>
-<script src="draw89.js?v=90motion"></script>
-<script src="director90.js?v=90cut1"></script>
-<script src="ritual90.js?v=90cut1"></script>
-<script src="pvCut90.js?v=90cut1"></script>
-<script src="pvGifts90.js?v=90cut1"></script>
+<script src="vault89.js?v=92"></script>
+<script src="keys90.js?v=92"></script>
+<script src="draw89.js?v=92"></script>
+<script src="director90.js?v=92"></script>
+<script src="ritual90.js?v=92"></script>
+<script src="pvCut90.js?v=92"></script>
+<script src="pvGifts90.js?v=92"></script>
 <script src="loot822.js?v=90motion"></script>
-<script src="scroll821.js?v=90motion"></script>
+<script src="scroll821.js?v=92"></script>
 <script src="quick-card.js"></script>
 <script src="poker-wardrobe.js"></script>
-<script src="card-show.js"></script>
+<script src="card-show.js?v=92"></script>
 <style id="bag-mobile-v80">
 #bag-category,#bag-tools,#bag-back{display:none}
 @media (max-width:1023px),(max-height:600px) and (pointer:coarse){
@@ -8221,7 +8234,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
 @media(prefers-reduced-motion:no-preference){body:not(.perf-eco) #shop82[open] .holo82 .gpu82{--fan82:fanTurn82}}
 
 </style>
-<link rel="stylesheet" href="twins83.css?v=88g">
+<link rel="stylesheet" href="twins83.css?v=92">
 <style>
 /* 背景随场景换色，只移动已经绘好的光层。 */
 @media(prefers-reduced-motion:no-preference){
@@ -8363,7 +8376,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <canvas id="petals81" aria-hidden="true" hidden></canvas>
   <div id="pv-notice" role="status"></div>
-  <video id="pv-film" data-src="heyin-ink.mp4?v=90cut1" poster="ink/chase.webp" muted playsinline webkit-playsinline preload="none" aria-hidden="true"></video>
+  <video id="pv-film" data-src="heyin-ink.mp4?v=92" poster="ink/chase.webp" muted playsinline webkit-playsinline preload="none" aria-hidden="true"></video>
   <div class="pv-top">
     <div class="pv-left">
       <div class="pv-logo"><h1>万史杀</h1><span>千将纪</span></div>
@@ -8373,7 +8386,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <nav>
       <button id="btn-title-account"><i id="title-acct-dot"></i><span id="title-acct-label">登录</span></button>
       <button id="btn-title-music-toggle" aria-label="切换音乐"><span id="title-music-ico">♫</span><span id="title-music-label">奏响战歌</span></button>
-      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V91 公告与补偿</button>
+      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V92 公告与补偿</button>
       <button id="btn-title-settings">设置</button>
     </nav>
   </div>
@@ -8384,7 +8397,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
         <button id="pv-toggle" aria-label="暂停预告片">Ⅱ</button><button id="pv-reset" aria-label="重新播放">↺</button>
         <button id="pv-back5" aria-label="后退 5 秒">−5 秒</button><button id="pv-more5" aria-label="前进 5 秒">+5 秒</button>
         <button id="pv-prev" aria-label="上一帧" title="上一帧" hidden>‹</button><button id="pv-next" aria-label="下一帧" title="下一帧" hidden>›</button>
-        <div class="pv-scrub"><div><span id="pv-chapter">序章　飞牌追缉</span><small id="pv-time">0:00</small></div>
+        <a class="pvSave8" href="heyin-film.mp4" download="万史杀·鹤引三境-1080p.mp4" title="下载《鹤引三境》 · 1080p 中文字幕 MP4" aria-label="下载《鹤引三境》到本地"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>下载本地</span></a><div class="pv-scrub"><div><span id="pv-chapter">序章　飞牌追缉</span><small id="pv-time">0:00</small></div>
         </div>
       </div>
 
@@ -8495,7 +8508,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="flex items-center justify-between pb-3 border-b border-slate-700/80">
       <div>
         <h3 class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
-        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V91</strong></p>
+        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V92</strong></p>
       </div>
       <button id="btn-close-settings" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕ 关闭</button>
     </div>
@@ -8756,7 +8769,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
             <span class="wss-rail-sub">成就声望</span>
             <span id="stage-ach-dot" class="wss-rail-dot hidden">!</span>
           </button>
-          <button id="btn-stage-gallery" type="button" class="wss-rail-btn" title="锦绣画廊·29+英雄包主题背景与随机放映">
+          <button id="btn-stage-gallery" type="button" class="wss-rail-btn" title="锦绣画廊·七十二景与随机放映">
             <svg class="wss-ico"><use href="#ico-gallery"/></svg>
             <span>画廊</span>
             <span id="stage-bg-sub" class="wss-rail-sub">背景放映</span>
@@ -8881,7 +8894,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="wss-stage-bottombar">
         <div class="wss-stage-summary">
           <span class="guofeng-title text-base font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-amber-300 to-rose-300 shrink-0">万史杀 · 千将纪</span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V91 千机万戏</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V92 七十二景</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万史历与 1,000+ 周期活动就绪 · 点击左侧「万史历」查看今日节气活动</span>
         </div>
@@ -10279,7 +10292,17 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">按版号从新到旧排列。点开版号查看更新内容。</p>
-    <details data-release="V91" open><summary><strong>V91</strong> 千机万戏 · 百炼潮起</summary>
+    <details data-release="V92" open><summary><strong>V92</strong> 七十二景 · 钟响归渡</summary>
+  <div class="mail-call91"><strong>七十二景更新补偿</strong>
+   <p>RTX 5070、RTX 5070 Ti、RTX 5080、RTX 5090 各 128 张，共 512 张。每份存档可领一次，永久有效。</p>
+   <button id="mail-jump92" type="button" hidden>打开邮箱领取</button>
+  </div>
+  <ul>
+  <li><strong>锦绣画廊</strong>　原有三十二景与凌霄信用卡的四十幅无纹画卷汇入同一画廊。可从卡面详情直接设为背景，保留原卡的装备与解锁状态。</li>
+  <li><strong>风物入画</strong>　每幅大厅背景都有相应天候。可在设置中开启省电，或使用设备的减少动态效果选项。</li>
+  <li><strong>第十二响</strong>　五章短片讲述一只纸鹤如何让追捕变成救援。两部剧情片播放时可点下载箭头，保存带中文字幕的无声 MP4。</li>
+  </ul></details>
+  <details data-release="V91"><summary><strong>V91</strong> 千机万戏 · 百炼潮起</summary>
     <div class="release-note">
       <div class="mail-call91"><strong>V91 更新补偿 · 百埠开市礼</strong>
         <p>元宝 100,000，RTX 5070、5070 Ti、5080、5090 各 128 张，点将卡 20 张、换将卡 40 张。</p>
@@ -10747,6 +10770,9 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     button.addEventListener('click', () => {
       if (announcements.open) return;
       announcements.querySelector('details').open=true;
+      const jump92=document.getElementById('mail-jump92');
+      jump92.hidden=!document.getElementById('title-splash-screen').classList.contains('title-hidden');
+      if(!jump92.hidden)jump92.textContent=PROFILE.mail81?.comp92scene?.claimed?'查看已领补偿':'打开邮箱领取';
       const jump91=document.getElementById('mail-jump91');
       jump91.hidden=!document.getElementById('title-splash-screen').classList.contains('title-hidden');
       if(!jump91.hidden)jump91.textContent=PROFILE.mail81?.comp91?.claimed?'查看已领补偿':'打开邮箱领取';
@@ -15708,10 +15734,13 @@ const W81=window.W81=(()=>{
       text:'主公，\n\n千机万戏更新时，补偿漏发了。现补上元宝 100,000、RTX 5070、5070 Ti、5080、5090 各 '+qty91.toLocaleString()+' 张，另附点将卡 20 张、换将卡 40 张。\n\n元宝直接入账，显卡和军令可在行囊核对。此信永久保留，每份存档限领一次。\n\n祝主公旗开得胜！'
     };
     const film91={id:'gift91film',title:'第十二响 · 影卷补偿',date:'2026-12-25',season:'winter',comp:true,items:{[Club82.id]:128*3},text:'主公，\n\n港口的第十二声钟响了。随信奉上 RTX 5090 三组，每组 128 张，共 384 张。领取后请在行囊中查收。\n\n此信永久有效，每份存档限领一次。'};
-    return [supply91,film91,{id:'notice91',date:'2026-12-25',title:'V91 更新公告 · 千机万戏',season:'winter',text:'主公，请在邮箱首封「V91 百埠开市礼」领取本次补偿。四款显卡各 128 张，已领取的存档沿用原回执。\n\n【九州钱庄】百埠共 2,400 只股票、800 只基金及债券、1,200 项产业。手机点「持仓」，电脑点「我的持仓」，可按股票类型、板块和多空方向查看。授信总额为活期余额与定期本金合计的 60%，扣除已借本金后即为可借额度。\n\n【千戏馆】从活动日历进入，50 种棋盘玩法搭配 20 套赛制，每场首通获得 2 活动积分。支持续玩、撤销和指路。\n\n【鹤影潮生】新增 1,000 件神兵与 5,000 种自动术式。3 级起每 3 级技能三选一，可留点，暂停后补学。每 20 级扩一个武器栏。怪潮与游兵增多，每 20 波敌军跃升，注意预警。'}, movieGift90,drawGift90,news,gift,...Credit89.letters(),comp88e,update88e,comp88c,update88d,update88c,comp88b,update88b,comp88,update88,comp87,update87,comp86,update86,welcome,...[...Gifts813.due(),...stamps].sort((a,b)=>b.date.localeCompare(a.date))].concat(retro?[retro]:[],update822,update821,letters,update813).filter(m=>{const end=expiry891(m);return !end||k<end}).map(m=>{
+    const film92={id:'comp92scene',title:'V92 · 七十二景更新补偿',date:'2026-12-25',season:'winter',comp:true,
+      items:{...Draw89.pack(128,128,128),[Club82.id]:128},
+      text:'主公，\n\n新画卷已经挂进大厅。随信送上 RTX 5070、5070 Ti、5080、5090 各 128 张，共 512 张。领取后可在行囊按型号查看。\n\n此信永久有效，每份存档限领一次。祝主公开卷有喜！'};
+    return [film92,supply91,film91,{id:'notice91',date:'2026-12-25',title:'V91 更新公告 · 千机万戏',season:'winter',text:'主公，请在邮箱「V91 百埠开市礼」领取本次补偿。四款显卡各 128 张，已领取的存档沿用原回执。\n\n【九州钱庄】百埠共 2,400 只股票、800 只基金及债券、1,200 项产业。手机点「持仓」，电脑点「我的持仓」，可按股票类型、板块和多空方向查看。授信总额为活期余额与定期本金合计的 60%，扣除已借本金后即为可借额度。\n\n【千戏馆】从活动日历进入，50 种棋盘玩法搭配 20 套赛制，每场首通获得 2 活动积分。支持续玩、撤销和指路。\n\n【鹤影潮生】新增 1,000 件神兵与 5,000 种自动术式。3 级起每 3 级技能三选一，可留点，暂停后补学。每 20 级扩一个武器栏。怪潮与游兵增多，每 20 波敌军跃升，注意预警。'}, movieGift90,drawGift90,news,gift,...Credit89.letters(),comp88e,update88e,comp88c,update88d,update88c,comp88b,update88b,comp88,update88,comp87,update87,comp86,update86,welcome,...[...Gifts813.due(),...stamps].sort((a,b)=>b.date.localeCompare(a.date))].concat(retro?[retro]:[],update822,update821,letters,update813).filter(m=>{const end=expiry891(m);return !end||k<end}).map(m=>{
       m={...m,from:"赤坂 朔（あかさか さく）"};
-      if(!['gift91film','comp91','comp90motion','comp90draw','comp891','comp89','refund89'].includes(m.id)&&hasGift(m)&&!receipt(m).claimed)m.bonus89=Draw89.pack(3,2,1);
-      if(["gift91film","comp91","comp90motion","comp90draw","comp891","comp89","refund89","orders86","comp88e","comp88c","comp88b","comp88","comp87","comp86"].includes(m.id)||!hasGift(m)||receipt(m).claimed&&!receipt(m).bonus86)return m;
+      if(!['comp92scene','gift91film','comp91','comp90motion','comp90draw','comp891','comp89','refund89'].includes(m.id)&&hasGift(m)&&!receipt(m).claimed)m.bonus89=Draw89.pack(3,2,1);
+      if(["comp92scene","gift91film","comp91","comp90motion","comp90draw","comp891","comp89","refund89","orders86","comp88e","comp88c","comp88b","comp88","comp87","comp86"].includes(m.id)||!hasGift(m)||receipt(m).claimed&&!receipt(m).bonus86)return m;
       return {...m,bonus86:Seals86.pack(1,2)}
     });
   }
@@ -15749,6 +15778,7 @@ const W81=window.W81=(()=>{
     if(active)active.scrollIntoView({block:'nearest',inline:'nearest'});
     box.querySelector('.letterGrid81>section').scrollTop=0;
   }
+  $('mail-jump92').onclick=()=>{ $('game-announcements').close();mail('comp92scene') };
   $('mail-jump91').onclick=()=>{ $('game-announcements').close();mail('comp91') };
   $('letters81').onclick=e=>{const b=e.target.closest('button');if(b)mail(shown[+b.dataset.letter])};
   $('claim81').onclick=()=>{
@@ -28400,8 +28430,8 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   <div class="w-full max-w-5xl max-h-[90dvh] flex flex-col overflow-hidden rounded-2xl bg-[#0d1323] border border-amber-400/55 shadow-2xl text-slate-100">
     <div class="px-4 sm:px-5 py-3.5 border-b border-amber-400/25 bg-gradient-to-r from-amber-950/50 via-slate-900 to-cyan-950/40 flex flex-wrap items-center justify-between gap-2 shrink-0">
       <div>
-        <h3 class="text-base sm:text-lg font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-100 to-cyan-200">🖼️ 锦绣画廊 · 31 大英雄包与梦核四季主题背景</h3>
-        <p class="text-[11px] text-slate-400 mt-0.5">支持自由切换、切页/定时丝滑淡入淡出随机放映，亦支持一键导入 Gemini 网页版 16:9 原画</p>
+        <h3 class="text-base sm:text-lg font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-100 to-cyan-200">锦绣画廊 · 七十二景</h3>
+        <p class="text-[11px] text-slate-400 mt-0.5">四时风物与凌霄卡景 · 可导入自己的画卷</p>
       </div>
       <button id="btn-close-bg-gallery" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-600">✕ 关闭</button>
     </div>
@@ -28426,8 +28456,9 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     <!-- Category Filter Tabs -->
     <div class="px-4 py-2 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 shrink-0">
       <div class="flex flex-wrap gap-1.5" id="bg-cat-tabs">
-        <button type="button" data-bg-cat="all" class="bg-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 border border-amber-400">全部 (31)</button>
-        <button type="button" data-bg-cat="season" class="bg-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">🌸 梦核四季</button>
+        <button type="button" data-bg-cat="all" class="bg-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 border border-amber-400">全部 (72)</button>
+        <button type="button" data-bg-cat="credit" class="bg-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">凌霄卡景 · 40</button>
+<button type="button" data-bg-cat="season" class="bg-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">🌸 梦核四季</button>
         <button type="button" data-bg-cat="china" class="bg-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">🏮 华夏历代</button>
         <button type="button" data-bg-cat="world" class="bg-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">🌍 世界文明</button>
         <button type="button" data-bg-cat="lol" class="bg-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">⚡ 符文之地</button>
@@ -28485,7 +28516,48 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     { id: 'prestige_jade', name: '至臻玉剑 · 云海仙山', pack: '至臻典藏', cat: 'special', base: 'ink/bg_ev_expedition.webp', filter: 'none', tint: 'none', season: 'spring', prompt: '至臻玉剑传说云海仙山，白玉飞瀑与万道金色剑光破云而出' },
     { id: 'bank_night', name: '九州钱庄 · 千灯夜市', pack: '九州钱庄', cat: 'special', base: 'ink/bg_ev_market.webp', filter: 'none', tint: 'none', season: 'autumn', prompt: '九州钱庄千灯夜市，雕栏玉砌金元宝灯笼长街，繁华盛世灯火辉煌' }
   ];
-  window.WSS_THEME_BACKGROUNDS = BG_LIST;
+  
+  const themes92='鹤归云阙 金陵秋水 长安夜宴 关山行旅 上元花市 曲水流觞 剑阁云栈 铁马冰河 白石王城 雪境之歌 樱落故园 赤城暮火 霄汉机枢 大漠星河 霓虹幻境 桃花春信 绿荷听雨 寒江雪影 燃灯长街 云龙九霄 青龙破晓 苍海遗珠 雷池惊蛰 紫电凌霄 苍梧凤栖 赤金帝阙 雪域龙吟 暮色沉璧 墨海游龙 风雷无量 云中锦书 紫金宝匣 鸣玉金阶 龙腾盛世 玉京星雨 松风棋局 烟雨长桥 燕山月照 繁华如梦 风起长林'.split(' ');
+  const effects92=('crane leaf lantern mist lantern bloom mist snow crane aurora bloom ember gear sand neon bloom rain snow lantern dawn dawn tides storm storm ember lantern aurora stars mist storm crane stars tides stars stars mist rain snow leaf bloom '+
+   'bloom tides leaf snow ember dawn ember lantern tides snow dawn stars mist gear lantern gear bloom ember crane aurora sand storm stars rain leaf tides lantern stars bloom neon mist lantern').split(' ');
+  const names92={crane:'鹤影',leaf:'丹枫',lantern:'流灯',mist:'云岚',bloom:'落英',snow:'飞雪',aurora:'极光',ember:'余烬',gear:'星轮',sand:'流沙',neon:'光轨',rain:'听雨',dawn:'朝晖',tides:'水光',storm:'雷云',stars:'星河'};
+  for(const [theme,name] of themes92.entries())BG_LIST.push({id:'credit-'+theme,name,pack:'凌霄卡景',cat:'credit',season:['spring','summer','autumn','winter'][theme%4],prompt:name+' · 凌霄信用卡无纹原景'});
+  for(const [index,bg] of BG_LIST.entries()){
+    const id=index<32?index+40:index-32;
+    bg.oldBase=bg.base;bg.base='ink/scene92-'+id+'.webp';bg.thumb='ink/scene92-'+id+'-s.webp';
+    bg.weather=effects92[id];bg.variant=id;bg.filter='none';bg.tint='none';
+  }
+  window.WSS_THEME_BACKGROUNDS=BG_LIST;
+  let switchSerial92=0,visibleSrc92='',visibleId92='';
+  const stage92=document.getElementById('wss-season-stage');
+  function load92(bg,imgUrl){
+    const serial=++switchSerial92;
+    if(visibleSrc92===imgUrl&&visibleId92===bg.id)return;
+    const image=new Image();
+    image.decoding='async';
+    const reveal=()=>{
+      if(serial!==switchSerial92)return;
+      const la=document.getElementById('wss-bg-crossfade-a'),lb=document.getElementById('wss-bg-crossfade-b');
+      if(!la||!lb)return;
+      const next=activeLayerFlip?la:lb,prev=activeLayerFlip?lb:la;
+      activeLayerFlip=!activeLayerFlip;
+      next.style.backgroundImage='url('+JSON.stringify(image.src)+')';
+      next.style.filter='none';
+      next.classList.add('active');prev.classList.remove('active');
+      visibleSrc92=imgUrl;visibleId92=bg.id;
+      document.getElementById('wss-bg-tint-layer')?.classList.remove('active');
+      Object.assign(stage92.dataset,{season:bg.season||'spring',scene92:bg.id,weather92:bg.weather,variant92:String(bg.variant)});
+      stage92.dispatchEvent(new Event('wssweather'));
+    };
+    image.onload=()=>image.decode?image.decode().then(reveal,()=>{if(image.naturalWidth)reveal()}):reveal();
+    image.onerror=()=>{
+      if(serial!==switchSerial92)return;
+      if(bg.oldBase&&imgUrl!==bg.oldBase){load92(bg,bg.oldBase);return}
+      if(typeof showToast==='function')showToast('画卷未载入，请稍后重试');
+    };
+    image.src=imgUrl;
+  }
+
 
   // IndexedDB store for user-imported 16:9 Gemini backgrounds
   const BG_DB = 'wss_custom_bgs_v29';
@@ -28545,40 +28617,22 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     pref.activeId = bg.id;
     if (save && typeof saveProfile === 'function') saveProfile();
 
-    const stage = document.getElementById('wss-season-stage');
-    const la = document.getElementById('wss-bg-crossfade-a');
-    const lb = document.getElementById('wss-bg-crossfade-b');
-    const tint = document.getElementById('wss-bg-tint-layer');
-    if (stage) stage.dataset.season = bg.season || 'spring';
-
-    const customUrl = customBgMap[bg.id];
-    const imgUrl = customUrl || bg.base;
-    const useFilter = customUrl ? 'none' : (bg.filter || 'none');
-
-    if (la && lb) {
-      const nextEl = activeLayerFlip ? la : lb;
-      const prevEl = activeLayerFlip ? lb : la;
-      activeLayerFlip = !activeLayerFlip;
-      nextEl.style.backgroundImage = `url('${imgUrl}')`;
-      nextEl.style.filter = useFilter;
-      nextEl.classList.add('active');
-      prevEl.classList.remove('active');
-    }
-    if (tint) {
-      if (!customUrl && bg.tint && bg.tint !== 'none') {
-        tint.style.background = bg.tint;
-        tint.classList.add('active');
-      } else {
-        tint.classList.remove('active');
-      }
-    }
+    load92(bg, customBgMap[bg.id] || bg.base);
     const curLabel = document.getElementById('bg-gallery-current-name');
     if (curLabel) curLabel.textContent = bg.name;
     const stageLbl = document.getElementById('stage-bg-label');
     if (stageLbl) stageLbl.textContent = bg.name.split('·')[0].trim();
-    renderGalleryGrid();
+    if (!modal.classList.contains('hidden')) {
+      for(const b of grid.querySelectorAll('[data-bg-pick]')){
+        const selected=b.dataset.bgPick===bg.id;
+        b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));
+        const mark=b.querySelector('.chosen92');
+        if(selected&&!mark)b.querySelector('.wss-bg-thumb-preview').insertAdjacentHTML('beforeend','<span class="chosen92">✓ 使用中</span>');
+        if(!selected&&mark)mark.remove();
+      }
+    }
   }
-  window.applyWssThemeBackground = applyThemeBg;
+    window.applyWssThemeBackground = applyThemeBg;
 
   function pickRandomBg(save = true) {
     const pref = getPref();
@@ -28600,7 +28654,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const secs = Number(pref.interval);
     if (secs >= 15) {
       slideTimer = setInterval(() => {
-        if (!document.hidden && !document.body.classList.contains('in-battle-mode')) {
+        if (!document.hidden && !document.body.matches('.in-battle-mode,.wss-in-battle') && modal.classList.contains('hidden') && !document.documentElement.hasAttribute('data-screening')) {
           pickRandomBg(false);
         }
       }, secs * 1000);
@@ -28630,7 +28684,22 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   const copyGemBtn = document.getElementById('btn-bg-copy-gemini');
   const fileInp = document.getElementById('bg-custom-file-input');
 
+  function compact92(group,key,label){
+    const buttons=[...modal.querySelectorAll(group)];
+    const sel=document.createElement('select');sel.className='mini92';sel.setAttribute('aria-label',label);
+    for(const b of buttons)sel.add(new Option(b.textContent.trim(),b.dataset[key]));
+    sel.onchange=()=>buttons.find(b=>b.dataset[key]===sel.value)?.click();
+    return sel
+  }
+  const interval92=compact92('[data-bg-mode]','bgMode','自动切换间隔');
+  document.getElementById('bg-interval-chips').after(interval92);
+  const categories92=compact92('[data-bg-cat]','bgCat','背景分类');
+  const cat92=modal.querySelector('[data-bg-cat="credit"]');
+  cat92.after(categories92);
+  categories92.options[0].textContent='更多分类';
+  categories92.remove(1);
   function syncSlideshowControls() {
+    interval92.value=String(getPref().interval||'tab');
     const pref = getPref();
     if (randBtn) {
       randBtn.textContent = pref.randomMode ? '🔀 随机放映：开' : '🔀 随机放映：关';
@@ -28647,6 +28716,8 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   }
 
   function renderGalleryGrid() {
+    categories92.value=activeCat==='credit'?'all':activeCat;
+    categories92.classList.toggle('used92',activeCat!=='all'&&activeCat!=='credit');
     if (!grid) return;
     const pref = getPref();
     const bgSearch = document.getElementById('bg-search-input');
@@ -28660,23 +28731,13 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     grid.innerHTML = list.map(bg => {
       const active = pref.activeId === bg.id;
       const customUrl = customBgMap[bg.id];
-      const imgUrl = customUrl || bg.base;
-      const filt = customUrl ? 'none' : (bg.filter || 'none');
-      const tintStyle = (!customUrl && bg.tint && bg.tint !== 'none') ? `background:${bg.tint};opacity:0.65;mix-blend-mode:soft-light;` : 'display:none;';
-      return `
-        <div class="wss-bg-thumb-card ${active ? 'active' : ''}" data-bg-pick="${bg.id}">
-          <div class="wss-bg-thumb-preview" style="background-image:url('${imgUrl}');filter:${filt}">
-            <div style="position:absolute;inset:0;${tintStyle}"></div>
-            ${active ? '<span class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[9px] font-black shadow">使用中</span>' : ''}
-            ${customUrl ? '<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-emerald-500/90 text-slate-950 text-[9px] font-black">16:9定制</span>' : ''}
-          </div>
-          <div class="p-2 flex items-center justify-between gap-1">
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold text-amber-100 truncate">${bg.name}</div>
-              <div class="text-[10px] text-slate-400 truncate">${bg.pack}</div>
-            </div>
-          </div>
-        </div>`;
+      
+      
+      return '<button type="button" class="wss-bg-thumb-card '+(active?'active':'')+'" aria-pressed="'+active+'" data-bg-pick="'+bg.id+'">'+
+        '<div class="wss-bg-thumb-preview"><img alt="" decoding="async" loading="lazy" src="'+(customUrl||bg.thumb)+'">'+
+        '<span class="season92">'+(customUrl?'自选':names92[bg.weather])+'</span>'+(active?'<span class="chosen92">✓ 使用中</span>':'')+
+        '</div><div class="caption92"><strong>'+bg.name+'</strong><small>'+bg.pack+'</small></div></button>';
+
     }).join('');
     grid.querySelectorAll('[data-bg-pick]').forEach(card => {
       card.addEventListener('click', () => {
@@ -28686,6 +28747,12 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     });
   }
 
+  grid.addEventListener('error',ev=>{
+    const img=ev.target;if(img.tagName!=='IMG'||img.dataset.fallback)return;
+    const bg=BG_LIST.find(x=>x.id===img.closest('[data-bg-pick]')?.dataset.bgPick);
+    if(bg){img.dataset.fallback='1';img.src=bg.base}
+  },true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.classList.contains('hidden')&&!document.querySelector('dialog[open]')){e.preventDefault();closeBtn.click()}});
   window.openWssBgGallery = function() {
     if (!modal) return;
     syncSlideshowControls();
@@ -28719,7 +28786,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 
   document.querySelectorAll('.bg-cat-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      activeCat = btn.dataset.bgCat || 'all';
+      activeCat = btn.dataset.bgCat || 'all';grid.scrollTop=0;
       document.querySelectorAll('.bg-cat-btn').forEach(b => {
         b.className = b === btn
           ? 'bg-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 border border-amber-400'
@@ -28753,7 +28820,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       reader.onload = () => {
         const img = new Image();
         img.onload = async () => {
-          const tw = 1280, th = 720;
+          const tw = Math.max(16,Math.min(2560,Math.floor(Math.min(img.width,img.height*16/9)/16)*16)), th = tw*9/16;
           const cvs = document.createElement('canvas');
           cvs.width = tw; cvs.height = th;
           const ctx = cvs.getContext('2d');
@@ -28762,7 +28829,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
           if (sr > dr) { sw = img.height * dr; sx = (img.width - sw) / 2; }
           else { sh = img.width / dr; sy = (img.height - sh) / 2; }
           ctx.drawImage(img, sx, sy, sw, sh, 0, 0, tw, th);
-          const url = cvs.toDataURL('image/webp', 0.88);
+          const url = cvs.toDataURL('image/webp', 0.94);
           customBgMap[pref.activeId] = url;
           try { await saveCustomBg(pref.activeId, url); } catch (_) {}
           applyThemeBg(pref.activeId, false);
@@ -30945,6 +31012,23 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const pack=$('pack');
     navigator.serviceWorker.ready.then(reg=>{
       pack.hidden=false;
+      const films=document.createElement('button');
+      films.type='button';films.id='pv-offline92';films.style.cssText=pack.style.cssText;
+      films.textContent='离线保存双 PV 与抽卡演出（约 340 MB）';
+      pack.after(films);
+      films.onclick=()=>{
+       if(!reg.active||films.disabled)return;
+       films.disabled=true;
+       const ch=new MessageChannel();let timer;
+       function end92(message){clearTimeout(timer);films.textContent=message;films.disabled=false;ch.port1.close()}
+       function wait92(){clearTimeout(timer);timer=setTimeout(()=>end92('下载中断，点击续传'),220000)}
+       wait92();films.textContent='正在检查离线影片…';
+       ch.port1.onmessage=({data:d})=>{
+         if(d.done)end92(d.failed?'尚缺 '+d.failed+' 部，点击续传':'已离线保存 '+d.count+' 部演出');
+         else{wait92();films.textContent='离线影片　'+d.count+' / '+d.total}
+       };
+       reg.active.postMessage('film92',[ch.port2])
+      };
       pack.onclick=async()=>{
         pack.disabled=true;pack.textContent='正在检查离线资源…';
         const channel=new MessageChannel();
@@ -33927,13 +34011,13 @@ const HandTools = (() => {
 <script src="motion84.js?v=89a"></script>
 <script src="land88.js?v=88g"></script>
 <script src="terrain88.js?v=88g"></script>
-<script src="barrage88.js?v=88g"></script>
+<script src="barrage88.js?v=92"></script>
 <script src="forge91.js"></script>
 <script src="arts91.js"></script>
 <script src="weapons89.js?v=91"></script>
-<script src="twins83.js?v=91"></script>
+<script src="twins83.js?v=92"></script>
 <script src="guide89.js?v=91"></script>
-<link rel="stylesheet" href="scenery89.css?v=893c">
+<link rel="stylesheet" href="scenery89.css?v=92">
 <script src="celbook89.js?v=891"></script>
 <script src="relay93.js?v=90gpu"></script>
 <script src="stage892.js?v=894"></script>
@@ -33943,19 +34027,19 @@ const HandTools = (() => {
 <script src="blocking892.js?v=894"></script>
 <script src="celcore89.js?v=893"></script>
 <script src="gallery89.js?v=893"></script>
-<script src="prologue89.js?v=90cut1"></script>
-<link rel="stylesheet" href="prologue89.css?v=90cut1">
-<link rel="stylesheet" href="screen90.css?v=90cut1">
-<link rel="stylesheet" href="credit89.css?v=89a">
-<link rel="stylesheet" href="mobile89.css?v=90motion">
+<script src="prologue89.js?v=92"></script>
+<link rel="stylesheet" href="prologue89.css?v=92">
+<link rel="stylesheet" href="screen90.css?v=92">
+<link rel="stylesheet" href="credit89.css?v=92">
+<link rel="stylesheet" href="mobile89.css?v=92">
 <dialog id="crane85"><form method="dialog"><button>返回</button></form><h2>鹤引三境 · 试炼</h2><p>选择贯穿本次旅程的挑战。每境胜利 +18 元宝，失败不扣款。</p><select aria-label="试炼条件" id="seal85"></select><button id="craneGo85">启程　›</button></dialog>
 <link rel="stylesheet" href="honor85.css">
 <script src="honor85.js?v=88c"></script>
 <link rel="stylesheet" href="orders86.css">
 <dialog id="orders86" aria-label="战前军令"></dialog>
 <script src="orders86.js"></script>
-<script src="silk88.js?v=90cut1"></script>
-<script src="folio89.js?v=89a"></script>
-<script src="scenery89.js?v=893c"></script>
+<script src="silk88.js?v=92"></script>
+<script src="folio89.js?v=92"></script>
+<script src="scenery89.js?v=92"></script>
 </body>
 </html>
