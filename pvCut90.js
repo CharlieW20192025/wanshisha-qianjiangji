@@ -205,45 +205,200 @@ const story=[
  ]
 ];
 const intro=[
- ["飞牌追缉","intro",0,[
-   ["inkRun",122,[4,"凯特琳","金克丝！那张牌封着书！"]],
-   ["inkJump",111,[0,"金克丝","追上我就还你。"]],
-   ["inkHand",89,[0,"凯特琳","别松手！"]],
-   ["fling",173,[0,"金克丝","接好喽！"]],
-   ["scrollBook",106],
-   ["page",180,[6,"凯特琳","封牌掉进画里了。"]],
-   ["world",234,[0,"金克丝","嘿，画里的河在流！"]],
-   ["scrollRiver",138,[17,"凯特琳","抓住我的手，别管那张牌！"]],
-   ["scrollSlip",53]
- ]],
- ["白鹤来迎","intro",1,[
-   ["inkCrane",185,[0,"金克丝","小蛋糕，咱俩谁会飞？"]],
-   ["inkFly",167,[0,"孙宏祥","往左！踩稳鹤背！"]],
-   ["scrollLift",124,[9,"金克丝","刚才……谢啦，小蛋糕。"]],
-   ["inkDeck",147,[0,"孙宏祥","孙宏祥。这卷书归我管。"]]
- ]],
- ["墨龙破卷","intro",2,[
-   ["scrollDrop",140,[0,"孙宏祥","封牌一掉，墨就活了。"]],
-   ["scrollLatch",86,[4,"孙宏祥","快把封牌捡回来！"]],
-   ["inkDragon",193,[3,"金克丝","牌我弄丢的，我去捡。你掩护！"]],
-   ["scrollLand",124,[0,"孙宏祥","上桥！"]],
-   ["inkDodge",187,[0,"凯特琳","低头！"],[77,"孙宏祥","两个人一起按住牌！"]],
-   ["scrollRetrieve",65],
-   ["scrollTouch",133,[8,"凯特琳","按稳了。瞄准它。"]]
- ]],
- ["合击","intro",3,[
-   ["aim",119,[0,"凯特琳","数到三就开火。一……"]],
-   ["wink",136,[0,"金克丝","三！"]],
-   ["blast",141],
-   ["inkImpact",148,[4,"金克丝","哈！回纸上去！"]],
-   ["scrollWhisk",114]
- ]],
- ["归卷","intro",4,[
-   ["inkWake",150,[2,"凯特琳","你把二落在书里了。"]],
-   ["inkFinal",136,[0,"金克丝","下次进去找呗。"]],
-   ["scrollReturn",151,[0,"说书人","这一回，得把书封好。"]],
-   ["title",137,[8,"说书人","下一局，轮到你了。"]]
- ]]
+ [
+  "追牌",
+  "intro",
+  0,
+  [
+   [
+    "flight_race",
+    103,
+    [
+     3,
+     "凯特琳",
+     "金克丝，封牌还我！"
+    ]
+   ],
+   [
+    "flight_leap",
+    88
+   ],
+   [
+    "flight_toss",
+    115,
+    [
+     0,
+     "金克丝",
+     "好呀。接稳了！"
+    ]
+   ],
+   [
+    "flight_fall",
+    76
+   ]
+  ]
+ ],
+ [
+  "入画",
+  "intro",
+  1,
+  [
+   [
+    "flight_water",
+    140,
+    [
+     8,
+     "金克丝",
+     "等等，它怎么沉下去了？"
+    ]
+   ],
+   [
+    "flight_entry",
+    91,
+    [
+     12,
+     "凯特琳",
+     "别碰书！"
+    ]
+   ],
+   [
+    "flight_cross",
+    90
+   ],
+   [
+    "flight_rescue",
+    93,
+    [
+     0,
+     "凯特琳",
+     "抓紧书页！"
+    ]
+   ]
+  ]
+ ],
+ [
+  "桥上有人",
+  "intro",
+  2,
+  [
+   [
+    "flight_roar",
+    104,
+    [
+     7,
+     "金克丝",
+     "那东西冲桥去了！"
+    ]
+   ],
+   [
+    "flight_vow",
+    240,
+    [
+     10,
+     "金克丝",
+     "你不是要抓我吗？"
+    ],
+    [
+     114,
+     "凯特琳",
+     "先救桥上的人。"
+    ]
+   ],
+   [
+    "flight_land",
+    105
+   ],
+   [
+    "flight_duck",
+    130,
+    [
+     6,
+     "凯特琳",
+     "低头！"
+    ]
+   ]
+  ]
+ ],
+ [
+  "合击",
+  "intro",
+  3,
+  [
+   [
+    "flight_find",
+    65,
+    [
+     0,
+     "金克丝",
+     "好。你掩护我！"
+    ]
+   ],
+   [
+    "flight_join",
+    99
+   ],
+   [
+    "flight_sight",
+    101,
+    [
+     1,
+     "凯特琳",
+     "一起。数到三。"
+    ]
+   ],
+   [
+    "flight_ready",
+    83,
+    [
+     4,
+     "凯特琳",
+     "一……"
+    ]
+   ],
+   [
+    "flight_shoot",
+    94,
+    [
+     0,
+     "金克丝",
+     "三！"
+    ]
+   ],
+   [
+    "flight_hit",
+    100
+   ]
+  ]
+ ],
+ [
+  "封卷",
+  "intro",
+  4,
+  [
+   [
+    "flight_rest",
+    102
+   ],
+   [
+    "flight_pair",
+    288,
+    [
+     23,
+     "金克丝",
+     "我是不是漏数了二？"
+    ],
+    [
+     159,
+     "凯特琳",
+     "下回我来数。"
+    ]
+   ],
+   [
+    "flight_seal",
+    137
+   ]
+  ]
+ ]
 ];
 const parts=[['crossing',0,5]];
 const fps=60;
@@ -252,6 +407,28 @@ const seating=Object.freeze({金克丝:'左前',格雷福斯:'左后',崔斯特:
 const cast=Object.freeze({金克丝:'蓝辫、粉黑手套',格雷福斯:'棕色长外套、红领',崔斯特:'宽檐帽、金边袖口',厄运小姐:'红发、羽饰三角帽'});
 // camera, eye line or subject, prerequisite at cut, state at exit
 const ledger={
+flight_race:["跟拍","追缉",{},{"flight":"追缉"}],
+flight_leap:["横移","越栏",{"flight":"追缉"},{"flight":"越栏"}],
+flight_toss:["近景","抛牌",{"flight":"越栏"},{"flight":"抛牌"}],
+flight_fall:["插入","坠落",{"flight":"抛牌"},{"flight":"坠落"}],
+flight_water:["俯拍","入书",{"flight":"坠落"},{"flight":"入书"}],
+flight_entry:["全景","开卷",{"flight":"入书"},{"flight":"开卷"}],
+flight_cross:["全景","入境",{"flight":"开卷"},{"flight":"入境"}],
+flight_rescue:["近景","抓稳",{"flight":"入境"},{"flight":"抓稳"}],
+flight_roar:["全景","龙袭",{"flight":"抓稳"},{"flight":"龙袭"}],
+flight_vow:["双人","结盟",{"flight":"龙袭"},{"flight":"结盟"}],
+flight_land:["全景","落桥",{"flight":"结盟"},{"flight":"落桥"}],
+flight_duck:["中景","避袭",{"flight":"落桥"},{"flight":"避袭"}],
+flight_find:["插入","寻牌",{"flight":"避袭"},{"flight":"寻牌"}],
+flight_join:["特写","合印",{"flight":"寻牌"},{"flight":"合印"}],
+flight_sight:["双人","举枪",{"flight":"合印"},{"flight":"举枪"}],
+flight_ready:["中景","倒数",{"flight":"举枪"},{"flight":"倒数"}],
+flight_shoot:["全景","齐射",{"flight":"倒数"},{"flight":"齐射"}],
+flight_hit:["远景","退龙",{"flight":"齐射"},{"flight":"退龙"}],
+flight_rest:["双人","休整",{"flight":"退龙"},{"flight":"休整"}],
+flight_pair:["近景","合书",{"flight":"休整"},{"flight":"合书"}],
+flight_seal:["落版","片名",{"flight":"合书"},{"flight":"片名"}],
+
  clue:['追视','凯特琳跟踪引信',{}, {pact:'追捕',cuff:'在腰间'}],
  catchHand:['近景','接住金克丝',{pact:'追捕'},{rescue:'接住'}],
  passage:['远景','金克丝向左跑',{rescue:'接住'},{route:'巷口'}],

@@ -39,7 +39,7 @@ for(const [edition,n] of [[short,5],[feature,5]]){
  }
  assert.equal(count,edition.frames)
 }
-assert.equal(timing('heyin-ink.mp4'),short.frames);
+assert.equal(timing('heyin-duet.mp4'),short.frames);
 let total=0
 for(const reel of reels){
  assert.equal(total,Math.round(reel.start*fps))
@@ -47,7 +47,7 @@ for(const reel of reels){
  assert.equal(total,Math.round(reel.stop*fps))
 }
 assert.equal(total,feature.frames)
-assert.equal(timing('heyin-film.mp4'),short.frames);assert.equal(timing('crossing-film.mp4'),feature.frames);
+assert.equal(timing('heyin-duet-cn.mp4'),short.frames);assert.equal(timing('crossing-film.mp4'),feature.frames);
 let draws=0;
 for(const scene of ['crane','pursuit','tempest','phoenix'])draws+=timing(scene+'90.mp4');
 const shots=new Map(feature.cuts.map(x=>[x.key,x]));
@@ -92,4 +92,4 @@ for(const {key} of feature.cuts){assert(sources.has(key),key);const row=book.fin
 console.log('PASS',sources.size,'shots',pictures.size,'verified drawings')
 console.log('PASS',short.frames,total,draws,short.frames+total+draws,'frames at',fps,'fps')
 
-for(let name of ['index.html','prologue89.js']){let f=require('fs').readFileSync(require('path').resolve(__dirname,'..',name),'utf8');assert.equal(f.split('class="pvSave8"').length,2,name);assert.ok(f.includes(name==='index.html'?'heyin-film.mp4':'crossing-film.mp4'))}
+for(let name of ['index.html','prologue89.js']){let f=require('fs').readFileSync(require('path').resolve(__dirname,'..',name),'utf8');assert.equal(f.split('class="pvSave8"').length,2,name);assert.ok(f.includes(name==='index.html'?'heyin-duet-cn.mp4':'crossing-film.mp4'))}
