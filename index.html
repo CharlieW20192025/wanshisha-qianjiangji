@@ -10282,7 +10282,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <details data-release="V91" open><summary><strong>V91</strong> 千机万戏 · 百炼潮起</summary>
     <div class="release-note">
       <div class="mail-call91"><strong>V91 更新补偿 · 百埠开市礼</strong>
-        <p>元宝 100,000，RTX 5070、5070 Ti、5080、5090 各 1,280 张，点将卡 20 张、换将卡 40 张。</p>
+        <p>元宝 100,000，RTX 5070、5070 Ti、5080、5090 各 128 张，点将卡 20 张、换将卡 40 张。</p>
         <p>进入大厅后点「邮箱」，选择「V91 百埠开市礼」领取。每份存档限领一次，永久有效。</p>
         <button type="button" id="mail-jump91" hidden>打开邮箱领取</button>
       </div>
@@ -15699,12 +15699,15 @@ const W81=window.W81=(()=>{
     const gift={id:'comp891',title:'千姿入画 · 奇物初见礼',date:'2026-12-24',season:'winter',items:Relics891.pack(0,1,2,3,7,12,13,14),text:'一份四馆接力山海图、四件战备、星罗仪、玲珑匣和紫微骰，请到行囊的奇物阁查看。可随时更换携带的战备，进入对应新局才会消耗。'};
     const drawGift90={id:'comp90draw',title:'天机四景 · 更新补偿',date:'2026-12-24',season:'winter',comp:true,items:{...Draw89.pack(128,128,128),[Club82.id]:128},text:'主公，\n\n随信奉上 RTX 5070、RTX 5070 Ti、RTX 5080、RTX 5090 各 128 张，共 512 张。领取后可在行囊查看，也可前往天机阁选择型号。\n\n愿你开卷遇良将。\n赤坂 朔 敬上'};
     const movieGift90={id:'comp90motion',title:'灯影重逢 · 影卷更新补偿',date:'2026-12-24',season:'winter',comp:true,items:{[Club82.id]:1280},text:'主公，\n\n随信奉上 RTX 5090 × 1,280。领取后可在行囊里核对数量。前往天机阁，点开「抽奖记录」即可回看最近的招募结果。\n\n愿你开卷遇良将。\n赤坂 朔 敬上'};
+    // 旧回执只用于还原当时的附件清单。新领取一律按 128 张结算。
+    const paid91=PROFILE.mail81?.comp91;
+    const qty91=paid91?.claimed&&!paid91.qty91?1280:128;
     const supply91={
       id:'comp91',title:'V91 百埠开市礼 · 更新补偿',date:'2026-12-25',season:'winter',comp:true,
-      gold:100000,items:{...Draw89.pack(1280,1280,1280),[Club82.id]:1280,...Seals86.pack(20,40)},
-      text:'主公，\n\n千机万戏更新时，补偿漏发了。现补上元宝 100,000、RTX 5070、5070 Ti、5080、5090 各 1,280 张，另附点将卡 20 张、换将卡 40 张。\n\n元宝直接入账，显卡和军令可在行囊核对。此信永久保留，每份存档限领一次。\n\n祝主公旗开得胜！'
+      gold:100000,items:{...Draw89.pack(qty91,qty91,qty91),[Club82.id]:qty91,...Seals86.pack(20,40)},
+      text:'主公，\n\n千机万戏更新时，补偿漏发了。现补上元宝 100,000、RTX 5070、5070 Ti、5080、5090 各 '+qty91.toLocaleString()+' 张，另附点将卡 20 张、换将卡 40 张。\n\n元宝直接入账，显卡和军令可在行囊核对。此信永久保留，每份存档限领一次。\n\n祝主公旗开得胜！'
     };
-    return [supply91,{id:'notice91',date:'2026-12-25',title:'V91 更新公告 · 千机万戏',season:'winter',text:'主公，请在邮箱首封「V91 百埠开市礼」领取本次补偿。\n\n【九州钱庄】百埠共 2,400 只股票、800 只基金及债券、1,200 项产业。手机点「持仓」，电脑点「我的持仓」，可按股票类型、板块和多空方向查看。授信总额为活期余额与定期本金合计的 60%，扣除已借本金后即为可借额度。\n\n【千戏馆】从活动日历进入，50 种棋盘玩法搭配 20 套赛制，每场首通获得 2 活动积分。支持续玩、撤销和指路。\n\n【鹤影潮生】新增 1,000 件神兵与 5,000 种自动术式。3 级起每 3 级技能三选一，可留点，暂停后补学。每 20 级扩一个武器栏。怪潮与游兵增多，每 20 波敌军跃升，注意预警。'}, movieGift90,drawGift90,news,gift,...Credit89.letters(),comp88e,update88e,comp88c,update88d,update88c,comp88b,update88b,comp88,update88,comp87,update87,comp86,update86,welcome,...[...Gifts813.due(),...stamps].sort((a,b)=>b.date.localeCompare(a.date))].concat(retro?[retro]:[],update822,update821,letters,update813).filter(m=>{const end=expiry891(m);return !end||k<end}).map(m=>{
+    return [supply91,{id:'notice91',date:'2026-12-25',title:'V91 更新公告 · 千机万戏',season:'winter',text:'主公，请在邮箱首封「V91 百埠开市礼」领取本次补偿。四款显卡各 128 张，已领取的存档沿用原回执。\n\n【九州钱庄】百埠共 2,400 只股票、800 只基金及债券、1,200 项产业。手机点「持仓」，电脑点「我的持仓」，可按股票类型、板块和多空方向查看。授信总额为活期余额与定期本金合计的 60%，扣除已借本金后即为可借额度。\n\n【千戏馆】从活动日历进入，50 种棋盘玩法搭配 20 套赛制，每场首通获得 2 活动积分。支持续玩、撤销和指路。\n\n【鹤影潮生】新增 1,000 件神兵与 5,000 种自动术式。3 级起每 3 级技能三选一，可留点，暂停后补学。每 20 级扩一个武器栏。怪潮与游兵增多，每 20 波敌军跃升，注意预警。'}, movieGift90,drawGift90,news,gift,...Credit89.letters(),comp88e,update88e,comp88c,update88d,update88c,comp88b,update88b,comp88,update88,comp87,update87,comp86,update86,welcome,...[...Gifts813.due(),...stamps].sort((a,b)=>b.date.localeCompare(a.date))].concat(retro?[retro]:[],update822,update821,letters,update813).filter(m=>{const end=expiry891(m);return !end||k<end}).map(m=>{
       m={...m,from:"赤坂 朔（あかさか さく）"};
       if(!['comp91','comp90motion','comp90draw','comp891','comp89','refund89'].includes(m.id)&&hasGift(m)&&!receipt(m).claimed)m.bonus89=Draw89.pack(3,2,1);
       if(["comp91","comp90motion","comp90draw","comp891","comp89","refund89","orders86","comp88e","comp88c","comp88b","comp88","comp87","comp86"].includes(m.id)||!hasGift(m)||receipt(m).claimed&&!receipt(m).bonus86)return m;
@@ -15779,7 +15782,7 @@ const W81=window.W81=(()=>{
       const items=l.legacy?Gifts813.compensate():prize.loot||l.items;
       if(l.bonus89)for(const [k,n] of Object.entries(l.bonus89))loot[k]=(loot[k]||0)+n;
       if(l.bonus86)for(const [k,n] of Object.entries(l.bonus86))loot[k]=(loot[k]||0)+n;
-      patch.mail81[l.id]={read:true,claimed:day,bonus86:!!l.bonus86,...(packet||(l.legacy?{loot:items}:{}))};
+      patch.mail81[l.id]={read:true,claimed:day,...(l.id==='comp91'?{qty91:128}:{}),bonus86:!!l.bonus86,...(packet||(l.legacy?{loot:items}:{}))};
       count++;gold+=prize.gold||0;rep+=l.rep||0;
       for(const [k,n] of Object.entries(items||{}))loot[k]=(loot[k]||0)+n;
       if(prize.credit)Credit89.reward(patch,prize.credit,l.title);
