@@ -6,16 +6,14 @@ const films=['crane90.mp4','pursuit90.mp4','tempest90.mp4','phoenix90.mp4'];
 const tones=['#a8ffe5','#69eaff','#daa7ff','#ffe398'];
 let cancel=null,prepared=null;
 function release(movie){
- if(!movie)return;
- movie.pause();movie.removeAttribute('src');movie.load();movie.remove()
+ Director90.release(movie)
 }
 function warm(i){
  if(!films[i]||cancel||document.hidden||WssMotion.reduced()||prepared?.dataset.index===String(i))return;
  release(prepared);
  const movie=prepared=document.createElement('video');
- movie.playsInline=true;movie.setAttribute('webkit-playsinline','');
- movie.preload='metadata';movie.dataset.index=i;movie.muted=movie.defaultMuted=true;
- movie.disablePictureInPicture=true;movie.src=films[i];
+ movie.dataset.index=i;
+ Director90.stream(movie,films[i]+'?v=90cut1','metadata')
 }
 function play(i,count=0){
  if(cancel||!films[i]||WssMotion.reduced()||document.hidden)return Promise.resolve(true);
@@ -38,7 +36,7 @@ function play(i,count=0){
   function finish(fast=true){
    if(settled)return;
    settled=true;cancel=null;clearInterval(watch);ctl.abort();
-   if(box.open)box.close();box.remove();release(movie);resolve(fast)
+   Director90.focus(box,false);if(box.open)box.close();box.remove();release(movie);resolve(fast)
   }
   const skip=()=>finish(),fail=()=>{
    if(settled)return;
@@ -53,9 +51,9 @@ function play(i,count=0){
   movie.addEventListener('error',fail,{signal});
   movie.addEventListener('ended',()=>finish(false),{signal});
   movie.addEventListener('playing',()=>{reflect();box.classList.add('running90')},{signal});
-  movie.addEventListener('timeupdate',()=>{
-   if(movie.duration-movie.currentTime<1.55)box.classList.add('out90');
-  },{signal});
+  Director90.watch(movie,time=>{
+   if(movie.duration-time<1.55)box.classList.add('out90')
+  });
   // Some embedded browsers interrupt inline playback without emitting an ended event.
   watch=setInterval(()=>{
    if(!box.open||PROFILE!==owner||WssMotion.reduced()||(count&&currentTab!=='gacha'))return skip();
@@ -64,7 +62,7 @@ function play(i,count=0){
    if(performance.now()-progress>6500)fail()
   },240);
   try{
-   box.showModal();
+   box.showModal();Director90.focus(box,true);
    if(movie.error)movie.load();
    movie.play().catch(fail)
   }catch{fail()}

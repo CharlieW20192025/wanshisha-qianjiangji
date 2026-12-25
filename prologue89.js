@@ -59,27 +59,33 @@ const subtitles=document.createElement('div');
 subtitles.className='movieLine90';subtitles.setAttribute('aria-live','off');
 el.insertBefore(subtitles,ui);
 const chapterFiles=scenes.map((_,i)=>chapters.find(a=>i>=a.first&&i<a.end));
+const transfer=Director90.handoff(el);
 let sequence=null,standby=null;
+function releaseHooks(m){
+ m.cancelLoad?.();m.onseeked=m.onerror=m.onloadeddata=m.oncanplay=null;m.cancelLoad=null
+}
 function freeFilm(m){
  if(!m)return;
- m.cancelLoad?.();m.onerror=m.onloadeddata=m.onseeked=null;
- m.pause();m.remove();m.removeAttribute('src');m.load()
+ releaseHooks(m);Director90.release(m)
 }
 function unmountSequence(next){
- const m=sequence;sequence=null;freeFilm(m);
+ const m=sequence;sequence=null;
+ if(m){
+  releaseHooks(m);
+  if(!next||!transfer.hold(m))Director90.release(m)
+ }
+ if(!next)transfer.clear();
  if(standby&&standby.reel!==next){freeFilm(standby);standby=null}
 }
 function newFilm(reel){
  const m=document.createElement('video');
- m.reel=reel;m.muted=m.defaultMuted=m.playsInline=true;
- m.preload='auto';m.setAttribute('webkit-playsinline','');m.disablePictureInPicture=true;
- m.className='river90';m.setAttribute('aria-hidden','true');
- m.src=reel.src;return m
+ m.reel=reel;m.className='river90';
+ return Director90.stream(m,reel.src)
 }
 function resumeSequence(){
  const m=sequence;
  if(!m||pause||document.hidden||buffering)return;
- m.dataset.progress=String(performance.now());
+ m.lastProgress=performance.now();
  m.play().catch(err=>{if(sequence===m&&err.name!=='AbortError')fallbackSequence(m)})
 }
 function fallbackSequence(m){
@@ -94,33 +100,39 @@ function prepareSequence(reel){
   const m=sequence=standby?.reel===reel&&!standby.error?standby:newFilm(reel);
   if(m!==standby)freeFilm(standby);standby=null;
   let ready=false;
-  const deadline=setTimeout(()=>{if(!ready)reject()},9600);
+  const deadline=setTimeout(()=>{if(!ready)reject()},18000);
   m.cancelLoad=()=>{clearTimeout(deadline);resolve()};
   m.onerror=()=>{clearTimeout(deadline);if(!ready)reject();else fallbackSequence(m)};
-  m.onloadeddata=()=>{
-   clearTimeout(deadline);
-   if(ready||m!==sequence)return resolve();
-   ready=true;
-   m.onseeked=()=>{if(m===sequence)film()};
-   if(t-reel.start>.0001)m.currentTime=clamp(t-reel.start,0,reel.stop-reel.start-1/60);
+  let positioned=false;
+  function decoded(){
+   if(ready||m!==sequence||m.seeking||m.readyState<2)return;
+   if(!positioned){
+    positioned=true;
+    const offset=clamp(t-reel.start,0,reel.stop-reel.start-1/fps);
+    if(Math.abs(m.currentTime-offset)>.002){m.currentTime=offset;return}
+   }
+   ready=true;clearTimeout(deadline);m.onloadeddata=m.onseeked=m.oncanplay=null;
+   Director90.watch(m,time=>{if(m===sequence)film(reel.start+time)});
    resolve()
-  };
+  }
+  m.onloadeddata=m.onseeked=m.oncanplay=decoded;
   if(m.readyState>=2)m.onloadeddata()
  })
 }
-function film(){
+function film(time=t){
  if(buffering||!el.open||kind!=='film')return;
  if(extended){
   c.save();R.extended(c,w,h,currentFrame());c.restore();return
  }
  if(!sequence||sequence.seeking||sequence.readyState<2)return;
  if(sequence.parentNode!==el)el.insertBefore(sequence,subtitles);
- const fr=currentFrame(),scene=feature.at(fr),line=feature.cue(fr,scene);
+ transfer.painted(sequence);
+ const fr=clamp(Math.floor(time*fps+.0001),0,feature.frames-1),scene=feature.at(fr);
  if(prev!==scene.id){prev=scene.id;$('filmPick89').value=prev}
- const words=line?.text||'',name=line?.speaker||'';
- if(subtitles.textContent!==words||subtitles.dataset.speaker!==name){
-  subtitles.textContent=words;subtitles.dataset.speaker=name;
-  $('dialogue89').textContent=words;$('speaker89').textContent=name
+ const line=feature.cue(fr,scene);
+ if(subtitles.textContent!==(line?.text||'')||subtitles.dataset.speaker!==(line?.speaker||'')){
+  Director90.subtitle(subtitles,line);
+  $('dialogue89').textContent=line?.text||'';$('speaker89').textContent=line?.speaker||''
  }
 }
 const record=()=>[track,hero,heat,goal].join('-');
@@ -138,10 +150,10 @@ function reveal(on=true){
  if(on&&!pause)hideControls=setTimeout(()=>{if(!pause)el.classList.remove('chrome89')},3400)
 }
 function showFilm(index=0,long=false){
- unmountSequence();subtitles.textContent='';kind='film';extended=long;loaded=-1;resize();el.classList.remove('stopped89');el.classList.add('cinema89');prev=-1;pause=false;
+ unmountSequence();Director90.focus(el,true);Director90.subtitle(subtitles,null);kind='film';extended=long;loaded=-1;resize();el.classList.remove('stopped89');el.classList.add('cinema89');prev=-1;pause=false;
  const titles=extended?M.names:scenes.map(row=>row.title);
  ui.innerHTML=bar()+'<div class="seats89"><select aria-label="绘卷选章" id="filmPick89">'+titles.map((s,i)=>'<option value="'+i+'">'+(i+1)+'　'+s+'</option>').join('')+'</select></div><div class="storyline89"><b id="speaker89"></b><p id="dialogue89"></p><div>'+btn('back','↶ 5 秒')+btn('prevFrame','上一格','frame93')+btn('nextFrame','下一格','frame93')+btn('next','5 秒 ↷')+'</div></div><div class="buffer93" role="status"></div>';
- PvGifts90.begin('epic',extended?'long':'river',duration(),seek);
+ PvGifts90.begin('epic',extended?'long':'cut1',duration(),seek);
  reveal();seek(extended?M.chapter(index)/60:scenes[index].first/fps)
 }
 function begin(){
@@ -219,14 +231,14 @@ function tick(now){
  const before=t;
  if(sequence){
   const {start,stop,end}=sequence.reel;
-  if(!standby&&t>stop-8&&chapterFiles[end])standby=newFilm(chapterFiles[end]);
+  if(!standby&&t>stop-(navigator.connection?.saveData?3:12)&&chapterFiles[end])standby=newFilm(chapterFiles[end]);
   if(!sequence.seeking){
    t=sequence.ended?stop:Math.max(t,Math.min(stop,start+sequence.currentTime));
    if(t<stop&&chapterFiles[chapterAt()]===sequence.reel)loaded=chapterAt();
-   if(t>before)sequence.dataset.progress=String(now);
+   if(t>before)sequence.lastProgress=now;
   }
-  if(now-Number(sequence.dataset.progress)>7000)return fallbackSequence(sequence)
- }else t+=last?Math.min(kind==='film'?.35:.09,(now-last)/1000):0;
+  if(now-(sequence.lastProgress??now)>12000)return fallbackSequence(sequence)
+ }else t+=last?(kind==='film'?(now-last)/1000:Math.min(.09,(now-last)/1000)):0;
  last=now;
  if(kind==='film'){
   // A phone may decode an entire stretch while the rendering thread is busy.
@@ -241,7 +253,7 @@ function tick(now){
  }
  if(kind==='select'){street(track,t,h*.86);for(let i=0;i<2;i++)actor(i,w*(.30+i*.4),h*.86,Math.min(142*u,w*.28,h*.19),'run',t*1.58%1)}
  if(kind==='run')race();
- if(kind==='film'){if(t>=duration()-.000001)el.close();else if(chapterAt()!==loaded)seek(t);else film()}
+ if(kind==='film'){if(t>=duration()-.000001)el.close();else if(chapterAt()!==loaded)seek(t);else if(!sequence)film()}
 }
 function open(movie){
  if(el.open||!$('title-splash-screen')?.matches('.classic-open:not(.title-hidden,.title-exiting)'))return;
@@ -252,30 +264,26 @@ function open(movie){
 $('chase89').onclick=()=>open(false);$('epic89').onclick=()=>open(true);
 const deepLink=new URL(location.href).searchParams.get('pv');
 if(['12','100'].includes(deepLink))window.addEventListener('load',()=>{if(!$('title-splash-screen')?.classList.contains('title-hidden'))open(deepLink==='100'?'long':true)},{once:true});
-el.onclose=()=>{subtitles.textContent='';unmountSequence();if(kind==='film')PvGifts90.finish();epoch++;buffering=false;loaded=-1;R.clear();clearTimeout(hideControls);el.classList.remove('chrome89','cinema89','stopped89');cancelAnimationFrame(frame);press=null;kind='';window.syncChase89?.()};
+el.onclose=()=>{Director90.focus(el,false);Director90.subtitle(subtitles,null);unmountSequence();if(kind==='film')PvGifts90.finish();epoch++;buffering=false;loaded=-1;R.clear();clearTimeout(hideControls);el.classList.remove('chrome89','cinema89','stopped89');cancelAnimationFrame(frame);press=null;kind='';window.syncChase89?.()};
 function jump(step){reveal();if(t+step>=duration()&&!pause)toggle();seek(t+step)}
-function stepFrame(n){if(!pause)toggle();reveal();seek((currentFrame()+n)/60)}
+function stepFrame(n){if(!pause)toggle();reveal();seek((currentFrame()+n+.15)/fps)}
 function seek(n){
  if(kind!=='film')return;
  last=0;t=clamp(n,0,duration()-1/60);
  const ch=chapterAt();$('filmPick89').value=ch;
  const reel=!extended&&chapterFiles[ch];
  if(!buffering&&(loaded===ch||sequence&&sequence.reel===reel)){
-  if(sequence){loaded=ch;sequence.currentTime=t-reel.start;sequence.dataset.progress=String(performance.now())}
+  if(sequence){loaded=ch;sequence.currentTime=t-reel.start;sequence.lastProgress=performance.now()}
   film();return
- }
- if(sequence?.readyState>=2&&sequence.videoWidth){
-  const m=sequence,k=Math.min(w/m.videoWidth,h/m.videoHeight);
-  const a=m.videoWidth*k,b=m.videoHeight*k;
-  box(0,0,w,h,'#05070c');c.drawImage(m,(w-a)/2,(h-b)/2,a,b)
  }
  unmountSequence(reel);
  const token=++epoch,status=ui.querySelector('.buffer93');
- loaded=-1;buffering=true;status.textContent=standby?.readyState>=2?'':'绘卷载入中…';
+ loaded=-1;buffering=true;status.textContent='';
+ const hint=setTimeout(()=>{if(token===epoch&&buffering)status.textContent='绘卷载入中…'},420);
  const task=reel?prepareSequence(reel):R.preload(ch,extended);
- task.then(()=>{
+ task.finally(()=>clearTimeout(hint)).then(()=>{
   if(token!==epoch||!el.open)return;
-  loaded=ch;last=0;buffering=false;status.textContent='';if(sequence){sequence.dataset.progress=String(performance.now());resumeSequence()}film();if(el.classList.contains('chrome89'))reveal()
+  loaded=ch;last=0;buffering=false;status.textContent='';if(sequence){sequence.lastProgress=performance.now();resumeSequence()}film();if(el.classList.contains('chrome89'))reveal()
  },()=>{
   if(token!==epoch||!el.open)return;
   unmountSequence();status.innerHTML='画面加载失败　'+btn('retry','重试');if(!pause)toggle();reveal()
@@ -286,11 +294,14 @@ ui.onclick=e=>{
  if(kind==='film'){
   if(cmd==='art'){
    const resume=!pause;if(resume)toggle();
-   R.gallery(extended?chapterAt():R.shotCast[chapterAt()][0],()=>{
+   const done=()=>{
     if(!el.open||kind!=='film')return;
     if(resume&&pause&&!document.hidden)toggle();
     reveal()
-   });return
+   };
+   const actors=()=>R.gallery(extended?chapterAt():R.shotCast[chapterAt()][0],done);
+   if(extended)actors();else Director90.gallery(feature.shotAt(currentFrame()).key,done,actors);
+   return
   }
   if(cmd==='edition')return showFilm(0,!extended);
   if(cmd==='retry')return seek(t);

@@ -7510,9 +7510,10 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
 <script src="vault89.js?v=90motion"></script>
 <script src="keys90.js?v=90motion"></script>
 <script src="draw89.js?v=90motion"></script>
-<script src="ritual90.js?v=90motion"></script>
-<script src="pvCut90.js?v=90river"></script>
-<script src="pvGifts90.js?v=90river"></script>
+<script src="director90.js?v=90cut1"></script>
+<script src="ritual90.js?v=90cut1"></script>
+<script src="pvCut90.js?v=90cut1"></script>
+<script src="pvGifts90.js?v=90cut1"></script>
 <script src="loot822.js?v=90motion"></script>
 <script src="scroll821.js?v=90motion"></script>
 <script src="quick-card.js"></script>
@@ -8359,7 +8360,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <canvas id="petals81" aria-hidden="true" hidden></canvas>
   <div id="pv-notice" role="status"></div>
-  <video id="pv-film" data-src="heyin-ink.mp4?v=90river" poster="ink/chase.webp" muted playsinline webkit-playsinline preload="none" aria-hidden="true"></video>
+  <video id="pv-film" data-src="heyin-ink.mp4?v=90cut1" poster="ink/chase.webp" muted playsinline webkit-playsinline preload="none" aria-hidden="true"></video>
   <div class="pv-top">
     <div class="pv-left">
       <div class="pv-logo"><h1>万史杀</h1><span>千将纪</span></div>
@@ -30765,38 +30766,32 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 
   const {fps:filmFps,short:opening}=FilmCut90,filmFrames=opening.frames;
   const frameAt=time=>Math.max(0,Math.min(filmFrames-1,Math.floor(time*filmFps+.0001)));
-  const cast={凯特琳:'h_1021',金克丝:'h_2176',孙宏祥:'h_1174',乐芙兰:'h_1070'};
   let stopped=matchMedia('(prefers-reduced-motion: reduce)').matches,index=-1,previous=null;
   const clock=sec=>Math.floor(sec/60)+':'+String(Math.floor(sec%60)).padStart(2,'0');
   const dialog=$('line').closest('.pv-dialog');
-  function caption(){
-    const t=film.currentTime,frame=frameAt(t),scene=opening.at(frame),line=opening.cue(frame,scene);
-    if(index!==scene.id){
-      index=scene.id;$('chapter').textContent=String(index+1).padStart(2,'0')+'　'+scene.title;
-    }
-    if(line!==previous){
-      previous=line;
-      dialog.style.visibility=line?'':'hidden';
-      $('line').textContent=line?.text||'';
-      $('name').textContent=line?.speaker||'';
-      const portrait=cast[line?.speaker];
-      $('face').hidden=!portrait;
-      if(portrait)$('face').src='portraits/'+portrait+'.webp';
-    }
-    const time=film.paused?'第 '+(frame+1)+' 帧':clock(t)+' / '+clock(opening.duration);
-    if($('time').textContent!==time)$('time').textContent=time;
+  const words=$('line');
+  words.className='subtitle90';splash.append(words);dialog.hidden=true;
+  function caption(time){
+    const t=typeof time==='number'?time:film.currentTime;
+    if(film.seeking)return;
+    const frame=frameAt(t),scene=opening.at(frame),line=opening.cue(frame,scene);
+    if(index!==scene.id){index=scene.id;$('chapter').textContent=String(index+1).padStart(2,'0')+'　'+scene.title}
+    if(line!==previous){previous=line;Director90.subtitle(words,line);$('name').textContent=line?.speaker||''}
+    const timeLabel=film.paused?'第 '+(frame+1)+' 帧':clock(t)+' / '+clock(opening.duration);
+    if($('time').textContent!==timeLabel)$('time').textContent=timeLabel
   }
-  let cueFrame;
-  function syncCue(){
-    caption();
-    if(film.requestVideoFrameCallback&&!film.paused&&!film.ended)cueFrame=film.requestVideoFrameCallback(syncCue)
+  Director90.watch(film,caption);
+  let quietTimer;
+  function showTools(){
+    clearTimeout(quietTimer);delete splash.dataset.quiet;
+    if(!film.paused&&!film.ended)quietTimer=setTimeout(()=>{if(!film.paused)splash.dataset.quiet='1'},2750)
   }
-  film.addEventListener('playing',()=>{
-    if(cueFrame!==undefined)film.cancelVideoFrameCallback?.(cueFrame);
-    syncCue()
-  });
-  film.addEventListener('pause',()=>{if(cueFrame!==undefined)film.cancelVideoFrameCallback?.(cueFrame)});
-  const layers=['account-modal','settings-modal'].map(id=>document.getElementById(id)).filter(Boolean);
+  for(const name of ['pointerdown','keydown','focusin','pointermove'])splash.addEventListener(name,()=>{
+    if(!splash.classList.contains('classic-open'))showTools()
+  },{passive:true});
+  film.addEventListener('pause',showTools);
+  film.addEventListener('playing',showTools);
+    const layers=['account-modal','settings-modal'].map(id=>document.getElementById(id)).filter(Boolean);
   const visible=()=>!document.hidden&&!splash.classList.contains('title-hidden')&&!splash.classList.contains('title-exiting')&&!document.getElementById('game-announcements').open&&layers.every(m=>m.classList.contains('hidden'));
   function updateButton(){
     film.loop=false;
@@ -30806,6 +30801,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     $('toggle').setAttribute('aria-label',film.paused?'播放预告片':'暂停预告片');
   }
   function sync(){
+    Director90.focus(splash,!splash.classList.contains('classic-open')&&visible());
     if(splash.classList.contains('classic-open')||!visible()||stopped) film.pause();
     else film.play().catch(updateButton);
     updateButton();
@@ -30813,7 +30809,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   const endIntro90=PvGifts90.bind(film);
   film.muted=true;film.autoplay=false;
   film.addEventListener('play',updateButton);film.addEventListener('pause',updateButton);
-  film.addEventListener('timeupdate',caption);film.addEventListener('seeked',caption);
+  if(!film.requestVideoFrameCallback)film.addEventListener('timeupdate',caption);
   const mode=$('mode'),start=document.getElementById('btn-start-game-hero');
   const home=splash.querySelector('.classic-center'),row=splash.querySelector('.pv-row');
 
@@ -30821,7 +30817,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   function selectMode(useMovie,remember){
     clearTimeout(releaseMovie);
     if(!useMovie){
-      film.pause();endIntro90();
+      film.pause();endIntro90();clearTimeout(quietTimer);delete splash.dataset.quiet;previous=null;Director90.subtitle(words,null);
       if(film.hasAttribute('src')){film.removeAttribute('src');film.load()}
     }
     splash.classList.toggle('classic-open',!useMovie);
@@ -33887,8 +33883,9 @@ const HandTools = (() => {
 <script src="blocking892.js?v=894"></script>
 <script src="celcore89.js?v=893"></script>
 <script src="gallery89.js?v=893"></script>
-<script src="prologue89.js?v=90river"></script>
-<link rel="stylesheet" href="prologue89.css?v=90river">
+<script src="prologue89.js?v=90cut1"></script>
+<link rel="stylesheet" href="prologue89.css?v=90cut1">
+<link rel="stylesheet" href="screen90.css?v=90cut1">
 <link rel="stylesheet" href="credit89.css?v=89a">
 <link rel="stylesheet" href="mobile89.css?v=90motion">
 <dialog id="crane85"><form method="dialog"><button>返回</button></form><h2>鹤引三境 · 试炼</h2><p>选择贯穿本次旅程的挑战。每境胜利 +18 元宝，失败不扣款。</p><select aria-label="试炼条件" id="seal85"></select><button id="craneGo85">启程　›</button></dialog>
@@ -33897,7 +33894,7 @@ const HandTools = (() => {
 <link rel="stylesheet" href="orders86.css">
 <dialog id="orders86" aria-label="战前军令"></dialog>
 <script src="orders86.js"></script>
-<script src="silk88.js?v=88d"></script>
+<script src="silk88.js?v=90cut1"></script>
 <script src="folio89.js?v=89a"></script>
 <script src="scenery89.js?v=893c"></script>
 </body>

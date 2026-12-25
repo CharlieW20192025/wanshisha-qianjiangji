@@ -1,0 +1,84 @@
+/* 影片独立合成。同一画面内只留字幕和临时唤醒的控件。 */
+html[data-screening] :is(#sky88,#sakura81,.wss-cover-frame,.classic-center,.wss-btn-sheen,.classic-fx,.fx88,.petals81,.cover89){visibility:hidden!important;animation-play-state:paused!important}
+html[data-screening] :is(#show89,#ritual90,#pv-film,.river90,#title-splash-screen,#show89 canvas,#show89 section,.pv-top,.pv-bottom,.pv-dialog) {animation:none!important}
+html[data-screening] #title-splash-screen::before,html[data-screening] #title-splash-screen::after,
+html[data-screening] :is(#show89,#ritual90)::before,html[data-screening] :is(#show89,#ritual90)::after{content:none!important}
+html[data-screening] #title-splash-screen :is(.classic-center,.classic-open,.wss-cover-frame) *{animation-play-state:paused!important}
+#show89 .river90,#title-splash-screen #pv-film{inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%;transform:none;animation:none!important;filter:none!important;background:#070a10;opacity:1;transition:none}
+#show89 .hold90{pointer-events:none}
+#show89.cinema89 .movieLine90,#title-splash-screen #pv-line.subtitle90{
+ --gutter:max(5.5%,calc(env(safe-area-inset-left) + 14px),calc(env(safe-area-inset-right) + 14px));
+ position:absolute;z-index:3;left:var(--gutter);right:var(--gutter);top:auto;
+ bottom:max(calc((100% - min(56.25vw,100dvh))/2 + 4.3vmin),calc(env(safe-area-inset-bottom) + 10px));
+ width:auto;max-width:none;min-height:0;transform:none;margin:0;padding:0;
+ color:#fffaf0;text-align:center;text-wrap:balance;word-break:normal;line-break:strict;
+ font:600 clamp(16px,3.85vmin,58px)/1.44 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+ text-shadow:0 .044em .05em #000,0 0 .24em #050912,0 0 .46em #050912;
+ letter-spacing:.045em;-webkit-text-stroke:.113em #090d14;paint-order:stroke fill;
+ pointer-events:none;animation:none!important;
+}
+#title-splash-screen .pv-dialog,#title-splash-screen.classic-open .subtitle90,#title-splash-screen .subtitle90:empty,#show89 .movieLine90:empty{display:none!important}
+#title-splash-screen:not(.classic-open) :is(.pv-top,.pv-bottom){transition:opacity .22s ease}
+#title-splash-screen[data-quiet]:not(.classic-open) :is(.pv-top,.pv-bottom){opacity:0;pointer-events:none}
+#title-splash-screen[data-quiet]:not(.classic-open) :is(.pv-top,.pv-bottom) *{pointer-events:none!important}
+#title-splash-screen:not(.classic-open) .pv-bottom{bottom:max(env(safe-area-inset-bottom),8px);z-index:4}
+#title-splash-screen:not(.classic-open) .pv-row{padding:5px 10px;background:#080e19b8;border-radius:14px;border:none}
+#title-splash-screen:not(.classic-open):not([data-quiet]) #pv-line.subtitle90{bottom:max(calc(10px + env(safe-area-inset-bottom) + 12vmin),87px)}
+#show89.cinema89.chrome89 .movieLine90{bottom:max(11vmin,calc(68px + env(safe-area-inset-bottom)))}
+#show89.cinema89 section{z-index:4}
+#show89.cinema89 .buffer93:not(:empty){font:500 clamp(15px,2.6vmin,21px)/1.5 system-ui,sans-serif;background:#050c18b3}
+#ritual90.running90 .turn90{opacity:0!important;visibility:hidden}
+#ritual90 .turn90 .gpu89:after{animation-iteration-count:1}
+#ritual90.running90:not(.out90) footer{opacity:0!important}
+#ritual90 footer strong{animation:none}
+#ritual90 header{padding-bottom:12px}
+#ritual90.running90:not(.out90) header strong{visibility:hidden}
+#ritual90.running90:not(.out90) header{background:none}
+#ritual90.running90:not(.out90) header button{opacity:.7}
+@media(max-aspect-ratio:4/3){
+ #show89.cinema89 .movieLine90,#show89.cinema89.chrome89 .movieLine90,
+ #title-splash-screen #pv-line.subtitle90,#title-splash-screen:not(.classic-open):not([data-quiet]) #pv-line.subtitle90{
+  top:calc(50% + 28.125vw + 1.3dvh);bottom:auto;font-size:clamp(16px,3.95vw,36px)
+ }
+}
+@media(orientation:portrait){
+ #ritual90[open] video{height:56.25vw;top:50%;transform:translateY(-50%);object-fit:contain}
+ #title-splash-screen #pv-film{height:56.25vw;top:43%;transform:translateY(-50%);box-shadow:none}
+ #title-splash-screen #pv-line.subtitle90,#title-splash-screen:not(.classic-open):not([data-quiet]) #pv-line.subtitle90{top:calc(43% + 28.125vw + 2.3dvh)}
+ #title-splash-screen:not(.classic-open) .pv-bottom{bottom:max(env(safe-area-inset-bottom),2dvh)}
+ #ritual90.out90 footer{bottom:max(env(safe-area-inset-bottom),3.3dvh)}
+}
+@media(max-height:470px) and (orientation:landscape){
+ #show89.cinema89.chrome89 .movieLine90{bottom:max(5.4vmin,calc(env(safe-area-inset-bottom) + 10px))}
+ #title-splash-screen:not(.classic-open):not([data-quiet]) #pv-line.subtitle90{bottom:calc(63px + env(safe-area-inset-bottom))}
+ #title-splash-screen:not(.classic-open) .pv-row{flex-flow:row nowrap;padding:3px 4px;gap:5px}
+ #title-splash-screen:not(.classic-open) .pv-controls{flex:1 1 auto;min-width:0}
+ #title-splash-screen:not(.classic-open) .pv-row #btn-start-game-hero{width:auto;min-width:82px}
+}
+@media(prefers-reduced-motion:reduce){html[data-screening] :is(section,.pv-top,.pv-bottom,footer){transition:none!important}}
+#title-splash-screen:not(.classic-open){background:#070a10!important}
+#title-splash-screen[data-quiet]:not(.classic-open) .pv-top{opacity:1}
+#title-splash-screen[data-quiet]:not(.classic-open) .pv-top :is(nav,.pv-logo,#sakura81){opacity:0}
+#title-splash-screen[data-quiet]:not(.classic-open) .pv-top #pv-mode{pointer-events:auto!important;opacity:.56;transition:opacity .18s}
+#title-splash-screen[data-quiet]:not(.classic-open) .pv-top #pv-mode:is(:hover,:focus-visible){opacity:1}
+#title-splash-screen:not(.classic-open) #pv-line.subtitle90{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif!important}
+#title-splash-screen:not(.classic-open) #pv-film{animation:none!important}
+
+#art93[data-ink][open]{width:100vw;max-width:none;height:100dvh;max-height:none;border:0;margin:0;border-radius:0;padding:max(7px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:#090f19;color:#f9e8be}
+#art93[data-ink] :is(header,footer){margin:auto;width:min(100%,960px)}
+#art93[data-ink] select{min-width:0;max-width:70%;flex:1 1 auto}
+#art93[data-ink] button{flex-shrink:0;white-space:nowrap}
+#art93[data-ink] output{font:15px/1.2 system-ui;font-variant-numeric:tabular-nums}
+#art93[data-ink] img{display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+#art93[data-ink] div{touch-action:pan-y;overscroll-behavior:contain}
+#art93[data-ink] div.zoomed{overflow:auto;touch-action:pan-x pan-y}
+#art93[data-ink] div.zoomed img{width:max(205%,1340px);height:auto;max-width:none;max-height:none;cursor:zoom-out}
+#art93[data-ink] span:empty{display:none}
+@media(max-width:540px){#art93[data-ink] :is(select,button){font-size:14px;padding-inline:6px}}
+
+#art93[data-ink][open]{grid-template-columns:minmax(0,1fr)}
+#art93[data-ink] :is(header,div,footer){min-width:0;box-sizing:border-box}
+#art93[data-ink] header select{width:0;text-overflow:ellipsis}
+#art93[data-ink] :is(footer,header){padding:0;gap:5px}
+#art93[data-ink] button{min-width:40px;min-height:40px}
+@media(max-width:355px){#art93[data-ink] output{font-size:13px;letter-spacing:0}}
