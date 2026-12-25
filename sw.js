@@ -1,5 +1,5 @@
 // 万史杀 · 千将纪 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v100-voyage2-cache';
+const CACHE_NAME = 'wanshisha-v101-live-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -55,7 +55,7 @@ async function download951(url){
      const markers={'twins83.js':'window.TideRelay100=', 'twins83.css':'.relayTide100','unite95.js':'u.relay100','arts91.js':'*.7).toFixed(2)','motion84.js':'resHD101','keys90.js':'KeyR 英雄秘技','silk88.js':'#ritual90,#star93'};
      const marker=markers[url.slice(base.length)];
      if((marker&&!code.includes(marker))||!code.trim()||(!url.endsWith('.html')&&/^\s*(?:<!doctype html|<html)/i.test(code))||
-        (url.endsWith('/index.html')&&(!code.includes('function enterAuto()')||!code.includes('twins83.js?v=voyage1')||!code.includes('id="settings-version" class="text-amber-200">V'+CACHE_NAME.match(/-v([\d.]+)/)[1]+'</strong>'))))throw Error('版本尚未就绪 '+url);
+        (url.endsWith('/index.html')&&(!code.includes('function listen101()')||!code.includes('function enterAuto()')||!code.includes('twins83.js?v=voyage1')||!code.includes('id="settings-version" class="text-amber-200">V'+CACHE_NAME.match(/-v([\d.]+)/)[1]+'</strong>'))))throw Error('版本尚未就绪 '+url);
    }
    return res
  }finally{clearTimeout(timer)}
