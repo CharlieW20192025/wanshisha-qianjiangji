@@ -2,8 +2,25 @@
 window.Director90=(()=>{
  'use strict';
  const watches=new WeakMap(),stages=new Set();
+ // Keep source pixels on a desktop monitor. Alt+Enter toggles the full viewport.
+ let fill=false
+ function frameSize(){
+   const w=innerWidth,h=innerHeight,pixel=Math.max(1,devicePixelRatio||1)
+   for(const host of stages){
+    const scale=host.id==='ritual90'&&!fill ? .773 : 1
+    const width=Math.min(w*scale,h*16/9*scale,fill?Infinity:Math.max(1920/pixel,Math.min(w,h*16/9)*.60))
+    host.style.setProperty('--film-width',width+'px')
+    host.style.setProperty('--film-height',width*9/16+'px')
+   }
+ }
+ addEventListener('resize',frameSize)
+ addEventListener('keydown',ev=>{
+   if(!stages.size||ev.repeat||ev.ctrlKey||ev.shiftKey||ev.metaKey||!ev.altKey||ev.code!=='Enter'||!matchMedia('(min-width:1100px) and (min-height:660px) and (orientation:landscape)').matches)return
+   ev.preventDefault();ev.stopImmediatePropagation();fill=!fill;frameSize()
+ },true)
+
  function focus(host,on){
-  if(on)stages.add(host);else stages.delete(host);
+  if(on)stages.add(host);else stages.delete(host);frameSize();
   document.documentElement.toggleAttribute('data-screening',stages.size>0);
  }
  function stop(m){watches.get(m)?.()}

@@ -201,7 +201,8 @@ function draw(c,i,x,y,height,s,dir=0,glint=false){
   c.save();pivot(cx,hip,lean);upper();c.restore()
  }
  const m=bones[i].codes.map(key=>transforms[key]||transforms.body);
- raster(c,img,bones[i],m,s.detail?528:s.film?(s.lite?220:360):height<150?(s.lite?164:220):height<380?(c.canvas.height<=320?384:528):820);
+ const px94=height<150&&c.canvas.width>=1280?Math.abs(c.getTransform().a)*1010:0;
+ raster(c,img,bones[i],m,px94>245?(px94>390&&!s.lite?456:320):s.detail?528:s.film?(s.lite?220:360):height<150?(s.lite?164:220):height<380?(c.canvas.height<=320?384:528):820);
  if(hit>.02){c.save();c.globalAlpha=hit;star(c,cx-134,neck-126,65,'#ffdb6d',7);star(c,cx+90,neck-158,33,'#fff');c.restore()}
  if(force>.02||recoil>.02){
   c.save();c.globalAlpha*=clamp(force+recoil);c.translate(cx,neck+55);c.scale(facing,1);

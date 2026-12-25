@@ -232,7 +232,7 @@ const CardShow = (() => {
     stop(root);
     const eco=WssMotion.eco(),mobile=area.width<840||matchMedia('(pointer:coarse)').matches;
     const mode=eco?'eco':mobile?'mobile':'large';
-    const ratio=Math.min(devicePixelRatio||1,eco?1:mobile?2:1.6,Math.sqrt(2000000/(area.width*area.height)));
+    const ratio=Math.min(devicePixelRatio||1,eco?1:2,Math.sqrt((eco?2000000:mobile?2500000:8294400)/(area.width*area.height)));
     const canvas=document.createElement('canvas');
     canvas.className='p79-card-motion';canvas.dataset.motionSkin=skin.id;
     canvas.dataset.motionEvents=moves.map(move=>move.kind).join(' ');

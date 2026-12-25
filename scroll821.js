@@ -294,7 +294,7 @@ const Scroll821=(()=>{
     const canvas=$('wash821'),ctx=canvas.getContext('2d');
     if(!ctx)return;
     const compact=Math.min(innerWidth,innerHeight)<640;
-    const scale=Math.min(devicePixelRatio||1,1.5,Math.sqrt((compact?680000:1420000)/(innerWidth*innerHeight)));
+    const scale=Math.min(devicePixelRatio||1,2,Math.sqrt((compact?920000:8294400)/(innerWidth*innerHeight)));
     const w=canvas.width=Math.round(innerWidth*scale),h=canvas.height=Math.round(innerHeight*scale);
     const m=Math.min(w,h),r=m*.296,x=w/2,y=h*.448;
     const tau=Math.PI*2,clamp=n=>Math.max(0,Math.min(1,n));

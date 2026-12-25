@@ -6,8 +6,8 @@ window.WSSLand88=(()=>{
  const styles=['none','sepia(.7) hue-rotate(312deg) saturate(1.6)','hue-rotate(40deg) saturate(1.7)','sepia(.8) brightness(.9)','grayscale(1) brightness(1.2)'];
  const imgs=[],cache=new Map(),S=512;
  const layer=i=>{
-  const id=surfaces[i]>>2;
-  if(!imgs[id]){const im=imgs[id]=new Image();im.src='ink/floor88-'+id+'.webp'}
+  const id=surfaces[i]===0?2:surfaces[i]>>2;
+  if(!imgs[id]){const im=imgs[id]=new Image();im.src=id===2?'ink/floor94.webp':'ink/floor88-'+id+'.webp'}
   return imgs[id]
  };
  function ground(c,x,y,w,h,i,decor){
@@ -16,11 +16,11 @@ window.WSSLand88=(()=>{
   const key=n+decor*8;
   let tile=cache.get(key);
   if(!tile){
-   tile=document.createElement('canvas');tile.width=tile.height=S;
+   tile=document.createElement('canvas');tile.width=tile.height=n===0?im.naturalWidth:Math.min(1024,Math.max(S,im.naturalWidth/2));
    const a=tile.getContext('2d'),sw=im.naturalWidth/2,sh=im.naturalHeight/2;
    a.filter=styles[decor]||'none';
-   a.drawImage(im,n%2*sw+4,(n>>1)%2*sh+4,sw-8,sh-8,0,0,S,S);
-   a.filter='none';a.fillStyle=tints[n]+(decor===4?'77':'59');a.fillRect(0,0,S,S);
+   if(n===0)a.drawImage(im,0,0);else a.drawImage(im,n%2*sw+4,(n>>1)%2*sh+4,sw-8,sh-8,0,0,tile.width,tile.height);
+   a.filter='none';a.fillStyle=tints[n]+(decor===4?'77':'59');a.fillRect(0,0,tile.width,tile.height);
    if(cache.size>=3)cache.delete(cache.keys().next().value);cache.set(key,tile)
   }
   c.save();c.globalAlpha=.91;

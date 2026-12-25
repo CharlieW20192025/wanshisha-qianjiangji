@@ -1003,10 +1003,10 @@ let late91=0,light91=false;
 function fit(keepStick=false){
  if(!run||!canvas?.isConnected)return;
  const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
- const scale=Math.min(1.8,Math.max(.58,Math.min(w,h)/570)),dpr=Math.min(devicePixelRatio,light91||document.body.classList.contains('perf-eco')?1:1.65,Math.sqrt(1950000/Math.max(1,w*h)));
+ const scale=Math.min(1.8,Math.max(.58,Math.min(w,h)/570)),desk=w>=1040&&h>=620,low=light91||document.body.classList.contains('perf-eco'),dpr=Math.min(devicePixelRatio||1,low?1:2,Math.sqrt((desk?(low?3686400:8294400):1950000)/Math.max(1,w*h)));
  W=w/scale;H=h/scale;const pw=Math.max(1,Math.round(w*dpr)),ph=Math.max(1,Math.round(h*dpr));
  if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;
- ctx.setTransform(pw/W,0,0,ph/H,0,0);
+ ctx.setTransform(pw/W,0,0,ph/H,0,0);ctx.imageSmoothingEnabled=true;
  if(keepStick!==true){run.stick=null;render()}
 }
 // level 为当前等级，门槛按目标等级计算。尾数 5 加中阶，尾数 0 只加大阶。
@@ -2154,6 +2154,11 @@ function player(r){
   ctx.restore()
  }
  const heroDir=r.face89||1;
+ ctx.save();ctx.translate(0,26);ctx.scale(1,.43);
+ ctx.beginPath();ctx.ellipse(0,0,37,37,0,0,TAU);ctx.fillStyle='#0717249c';ctx.fill();
+ ctx.lineWidth=1.5;ctx.strokeStyle='#bafbf9';ctx.stroke();
+ for(let n=0;n<4;n++){ctx.rotate(Math.PI/2);ctx.beginPath();ctx.arc(0,0,41,.14,1.27);ctx.strokeStyle='#ffda86';ctx.stroke()}
+ ctx.restore();
  WSSMotion84.draw(ctx,fighter,0,-6,104,{lite:light91||r.eco90,t:r.t,moving:r.moving,stride:r.stride89,turn:r.t-(r.turn89??-5),brake:r.t-(r.brake89??-5),combo:r.combo89,walk:r.walk,attack:r.t-r.attackAt,cast:r.t-r.castAt,hit:r.t-r.hitAt,dash:r.t-r.dashAt},heroDir,outfit===1);
  for(let j=1;j<r.arms.length;j++){const a=r.t*2+TAU*j/(r.arms.length-1);circle(Math.cos(a)*43,Math.sin(a)*43,4,r.arms[j].color)}
  ctx.restore();
