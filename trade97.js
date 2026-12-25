@@ -20,7 +20,7 @@ function month(q){
  q.p=[64,75,69,54][f]+rng(q,13)+(j===5?10:0)+Math.floor(q.h/2)+(j===1?q.h:0);
  q.d=[6,8,5,4][f]+rng(q,3)+Math.floor(q.h/4)+(j===3&&f===1?4:0);
  q.risk=[20,10,35,45][f];if(j===4&&q.risk>=35)q.p+=18;q.rate=[3,4,6,2][f];q.s=+(j===6);q.u=q.c;q.ad=0;q.hedge=0;q.decision=0;q.cashSales=0;
- q.strike=63+rng(q,12)+(j===8?12:0);q.call=57+rng(q,20);q.lot=2+rng(q,4);q.tender=false;
+ window.Fin101?.guild(q);q.strike=63+rng(q,12)+(j===8?12:0);q.call=57+rng(q,20);q.lot=2+rng(q,4);q.tender=false;
  let k=rng(q,cards.length);while(q.used.includes(k))k=(k+1)%cards.length;q.event=k;q.used.push(k);
 }
 function start(job,goal,stake){
@@ -112,7 +112,7 @@ function desk(q){
  const summary=stats(['账面现金',fmt(q.m)],['净值',fmt(net(q))],['负债',fmt(q.b)],['声望',q.h])+
  '<div class="gline"><b>'+names[q.job]+' · '+(q.stake?fmt(q.stake)+' 元宝':'练习')+'</b><span>年终净值 ≥ 1,200　·　'+goalText(q.goal,metric(q))+'</span></div>';
  if(q.end)return hero(q.failed?'资金链断裂':won(q)?'年度委托达成':'财年结束',q.stake?'返还元宝 '+fmt(payout(q))+'　·　损益 '+sign(payout(q)-q.stake):'练习结束，不影响元宝余额。',button('collect','结算并归档',false,'primary'))+summary+grid(ledger(q));
- return '<div class="gline"><strong>'+q.month+' / 12　'+phases[q.phase]+'</strong><span>'+traits[q.job]+'</span></div>'+bar(q.month,12)+summary+
+ return '<div class="gline"><strong>'+q.month+' / 12　'+phases[q.phase]+'</strong><span>'+traits[q.job]+(q.link101?' · '+q.link101:'')+'</span></div>'+bar(q.month,12)+summary+
  '<div class="gtools"><label>数量 '+select('qty',Array.from({length:16},(_,i)=>i+1),qty-1)+'</label><span>'+note+'</span>'+act('next')+'</div>'+
  grid(box('进销存',stats(['原料',q.r],['成品',q.g],['本月余量',q.u],['客流',q.d])+line('原料 · 加工 · 售价',[q.cost,fee(q),q.p].join(' / '))+actions('quick','buy','make','sell','invoice','promote')+'<p>一键进销按可用产能和客流自动取最大批量。赊销溢价 16%，次月底到账。</p>'),
  box('本月商机　·　'+cards[q.event][0],'<p>'+impact(q.event)+'</p>'+(q.decision?(q.decision>0?'已接受':'已放弃'):actions('take','pass'))+'<h3>竞标采购</h3><p>数量越大报价越高，中标越难。每月一次，投标费 6。</p>'+(q.tender?(q.bidResult>0?'中标':'落标'):act('bid'))+
@@ -125,12 +125,12 @@ function risk(){
  const v=getFinancePortfolioValues(),loan=ceil(PROFILE.finance?.loan?.principal||0),cash=PROFILE.yuanbao,dep=PROFILE.deposit||0,bonds=FINANCE_FUNDS.filter(f=>f.kind==='bond').reduce((s,f)=>s+round((PROFILE.finance?.funds?.[f.id]?.shares||0)*getFundNav(f.id)),0),
  equity=cash+dep+v.fixedVal+v.investTotal-loan;
  let shorts=0;for(const [k,t] of Object.entries(PROFILE.finance?.shorts||{}))if(t?.qty>0&&MARKET[k])shorts+=max(0,round(t.margin+(t.avgPrice-MARKET[k].price*(1-shock/100))*t.qty));
- const impact=round(-(v.stockVal+(v.fundVal-bonds)*.65)*shock/100)+shorts-v.shortEquity,
+ const impact=round(-(v.stockVal+(v.fundVal-bonds)*.65)*shock/100)+shorts-v.shortEquity+(window.Fin101?.stress(shock)||0),
  available=max(0,cash-reserve),repay=min(available,loan),save=available-repay;
  return hero('资产体检','压力测试仅作模拟，行情变化不会直接扣款。','')+
  stats(['资产净值',fmt(equity)],['模拟损益',sign(impact)],['模拟净值',fmt(equity+impact)],['还清后可用现银',sign(cash+dep-loan)])+
  grid(box('行情冲击','<div class="gbuttons">'+[40,20,10,-10,-20,-40].map(v=>button('shock'+v,sign(-v)+'%',false,v===shock?'on':'')).join('')+'</div><p>商股同步涨跌，非国债基金按幅度的 65% 估算。空单按保证金和现价重估，最低为零。</p>'+
- [['现银',cash],['存款',dep+v.fixedVal],['商股',v.stockVal],['空单权益',v.shortEquity],['国债基金',v.fundVal],['商会出资',invested()]].map(([s,n])=>line(s,fmt(n))+bar(n,equity+loan)).join('')),
+ [['现银',cash],['存款',dep+v.fixedVal],['商股',v.stockVal],['空单权益',v.shortEquity],['国债基金',v.fundVal],['商会出资',invested()],['票据、合约与应收',v.networkVal||0]].map(([s,n])=>line(s,fmt(n))+bar(n,equity+loan)).join('')),
  box('现银分配','<p>保留日常开支，剩余现银先还贷款，再存入活期。</p>'+line('贷款本金',fmt(loan))+'<label>保留现银 '+select('reserve',[100,300,500,1000,5000,10000], [100,300,500,1000,5000,10000].indexOf(reserve))+'</label>'+line('还款',fmt(repay))+line('存入活期',fmt(save))+line('执行后现银',fmt(cash-available))+button('plan',confirming==='plan'?'再次点击确认':'执行分配',!available,'primary')+'<p>'+note+'</p>'))
 }
 const amounts=[100,300,500,1000,2000,5000,10000,50000,100000],terms=[[1,2,3],[1,7,30],[30,90,365]],weights=[[70,20,10],[35,45,20],[10,40,50]];
@@ -228,7 +228,7 @@ function transact(b,finance,patch={}){
 }
 function act(k){
  if(k==='close'){el.close();return}
- const b=structuredClone(book()),f={...PROFILE.finance},q=b.runs.find(v=>v.id===run()?.id),patch={};
+ const b=structuredClone(book()),f=structuredClone(PROFILE.finance||{}),q=b.runs.find(v=>v.id===run()?.id),patch={};
  let prev=confirming;note='';confirming='';if(owner!==PROFILE){el.close();return}
  if(k.startsWith('page')){page=+k.slice(4);paint(true);return}
  if(k.startsWith('resume')){id=b.runs[+k.slice(6)].id;page=1;paint(true);return}
@@ -251,7 +251,7 @@ function act(k){
   if(!!q.end!==(k==='collect'))return;
   if(k==='quit'&&prev!==k){confirming=k;paint();return}
   const win=!!(q.end&&won(q)),income=q.end?payout(q):0,delta=income-q.stake;
-  patch.yuanbao=PROFILE.yuanbao+income;
+  patch.yuanbao=PROFILE.yuanbao+income;Fin101.guildResult(f,q,delta);
   b.runs=b.runs.filter(t=>t.id!==q.id);
   b.profit+=delta;b.games++;b.wins+=+win;
   if(win)b.badges=uniq([...b.badges,q.job*10+q.goal]);
@@ -264,6 +264,7 @@ function act(k){
   note=choice[0]+' '+sign(q.m-before);
   if(k==='next'){qty=1;const r=q.hist[0];note='净值 '+sign(r.delta)+' · 灾损 '+r.loss+' · 违约金 '+r.penalty;b.seen=uniq([...b.seen,q.event])}
  }
+ if(['start','plan','basket','ladder','redeem'].includes(k)&&patch.yuanbao!==PROFILE.yuanbao)Fin101.record(({start:'商会出资',plan:'分配现银',basket:'组合申购',ladder:'阶梯存单',redeem:'到期兑付'})[k],patch.yuanbao-PROFILE.yuanbao,null,0,f);
  if(!transact(b,f,patch)){el.close();showToast('存档写入失败，请刷新后重试');return}
  if(k==='start')page=1;if(k==='collect'||k==='quit'){id=null;page=3;stake=0}
  paint(['next','start','collect','quit'].includes(k));
@@ -276,5 +277,6 @@ el.onchange=e=>{
 };
 el.onclose=()=>{if(el.open)return;el.textContent='';if(currentTab==='finance')renderFinanceView()};
 function open(at=0){owner=PROFILE;rev=Credit89.read().revision;page=at;qty=1;id=null;stake=0;confirming=note='';paint(true);if(!el.open)el.showModal()}
-return {open,merge,invested}
+function financePosted(p,prior){if(el.open&&owner===p&&rev===prior)rev=prior+1}
+return {open,merge,invested,financePosted}
 })();

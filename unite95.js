@@ -161,7 +161,7 @@ function combine(first,second,now=Date.now()){
  p.estates=join(p.estates,q.estates,positive);
  p.holdings=positions(p.holdings,q.holdings,'qty','avgCost');
  const l=p.finance||{},m=q.finance||{};
- p.finance={...l,guild97:Guild97.merge(l.guild97,m.guild97),shorts:positions(l.shorts,m.shorts,'qty','avgPrice'),funds:positions(l.funds,m.funds,'shares','avgNav'),
+ p.finance={...l,network101:Fin101.merge(l.network101,m.network101),guild97:Guild97.merge(l.guild97,m.guild97),shorts:positions(l.shorts,m.shorts,'qty','avgPrice'),funds:positions(l.funds,m.funds,'shares','avgNav'),
   loan:{principal:positive(l.loan?.principal,m.loan?.principal),borrowedAt:Math.max(l.loan?.borrowedAt||0,m.loan?.borrowedAt||0)},
   fixedDeposits:[...list(l.fixedDeposits),...list(m.fixedDeposits)],limitOrders:[...list(l.limitOrders),...list(m.limitOrders)],
   totalRealizedPnl:add(l.totalRealizedPnl,m.totalRealizedPnl),accruedFrac:add(l.accruedFrac,m.accruedFrac)};

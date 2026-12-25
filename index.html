@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest?v=v90" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=chase-2ae7927b" />
 
-<title>万史杀 · 千将纪 | V102 星门防线 · 环星作战</title>
+<title>万史杀 · 千将纪 | V103 九州钱庄</title>
 <link rel="preload" href="ink/city.webp" as="image" media="(pointer:fine)" fetchpriority="high">
 <link rel="preload" href="ink/ma89.woff2" as="font" type="font/woff2" crossorigin>
 <!-- 首屏只用内联图形和系统字体。不要等待影片、离线缓存或网络账号。 -->
@@ -161,7 +161,7 @@ body #rename92[open]{background:linear-gradient(140deg,#213348,#0c1629 60%,#271f
     b.onclick=()=>{select(i);renderFinanceView();window.scrollTo(0,0)}
     nav.append(b)
    })
-   nav.insertAdjacentHTML('beforeend','<button class="enter97" onclick="Guild97.open()">商会经营</button>');host.prepend(nav);select(financeAt)
+   nav.insertAdjacentHTML('beforeend','<button class="xentry" onclick="Fin101.open()">金融总览</button><button class="enter97" onclick="Guild97.open()">商会经营</button>');host.prepend(nav);select(financeAt)
  }
  function market(){
    if(!nav)return
@@ -215,6 +215,7 @@ body #rename92[open]{background:linear-gradient(140deg,#213348,#0c1629 60%,#271f
  document.addEventListener('DOMContentLoaded',init)
  return {count,page,show,label,desktop,market,finance}
 })()</script><link rel="stylesheet" href="unite95.css"><script src="unite95.js?v=voyage1"></script><link rel="stylesheet" href="ocean97.css">
+<link rel="stylesheet" href="clearing101.css">
 </head>
 <body class="min-h-screen flex flex-col">
 <script>
@@ -8577,7 +8578,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <nav>
       <button id="btn-title-account"><i id="title-acct-dot"></i><span id="title-acct-label">登录</span></button>
       <button id="btn-title-music-toggle" aria-label="切换音乐"><span id="title-music-ico">♫</span><span id="title-music-label">奏响战歌</span></button>
-      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V102 更新公告</button>
+      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V103 更新公告</button>
       <button id="btn-title-settings">🌐 设置</button>
     </nav>
   </div>
@@ -8732,7 +8733,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="flex items-center justify-between pb-3 border-b border-slate-700/80">
       <div>
         <h3 class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
-        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V102</strong> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
+        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V103</strong> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
         <p id="art951" class="text-xs text-slate-300" hidden></p>
       </div>
       <button id="btn-close-settings" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕ 关闭</button>
@@ -9137,7 +9138,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="wss-stage-bottombar">
         <div class="wss-stage-summary">
           <span class="guofeng-title text-base font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-amber-300 to-rose-300 shrink-0">万史杀 · 千将纪</span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V102 星门防线 · 环星作战</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V103 九州钱庄</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万史历与 1,000+ 周期活动就绪 · 点击左侧「万史历」查看今日节气活动</span>
         </div>
@@ -9461,10 +9462,10 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <h2 class="text-lg sm:text-xl font-extrabold text-amber-300">🏯 九州钱庄 · 多因子动态股市与钱庄帝国</h2>
+            <h2 class="text-lg sm:text-xl font-extrabold text-amber-300">🏯 九州钱庄 · 资产与信用</h2>
             <span id="fin-macro-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-500/20 border border-amber-400/50 text-amber-200">⚖️ 宏观周期：震荡蓄势</span>
           </div>
-          <p class="text-xs text-slate-400 mt-0.5"><button class="enter97" onclick="Guild97.open()">商会经营</button>　<button class="enter97" onclick="Guild97.open(2)">资产体检</button>　<button class="enter97" onclick="Guild97.open(5)">财富管理</button></p>
+          <p class="text-xs text-slate-400 mt-0.5"><button class="enter97" onclick="Guild97.open()">商会经营</button>　<button class="enter97" onclick="Guild97.open(2)">资产体检</button>　<button class="enter97" onclick="Guild97.open(5)">财富管理</button></p><p class="xlink"><button type="button" class="xentry" onclick="Fin101.open('home' )">金融总览</button><button type="button" class="xentry" onclick="Fin101.open('rules' )">资金调度</button><button type="button" class="xentry" onclick="Fin101.open('stress' )">风险推演</button><button type="button" class="xentry" onclick="Fin101.open('ledger' )">资金流水</button><b id="credit101"></b></p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-amber-500/30">
@@ -9486,7 +9487,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div id="fin-crisis-banner" class="hidden rounded-xl px-4 py-2.5 bg-gradient-to-r from-red-950/90 via-rose-900/80 to-red-950/90 border border-red-400/80 text-red-100 flex flex-wrap items-center justify-between gap-2 shadow-lg">
         <div class="flex items-center gap-2 text-xs font-extrabold">
           <span class="text-base">🚨</span>
-          <span>【系统性金融危机爆发】白银外流、交子信用紧缩！商股大幅承压，活期息减半、贷息飙升至年化 12.00%，避险硬通资产抗跌（做空/抄底博弈窗口）！</span>
+          <span>【系统性金融危机爆发】白银外流、交子信用紧缩！商股大幅承压，活期息减半、浮动贷款成本上升，避险硬通资产抗跌（做空/抄底博弈窗口）！</span>
         </div>
         <span id="fin-crisis-ticks" class="px-2.5 py-0.5 rounded-full bg-red-500/30 border border-red-300/60 text-[11px] font-black shrink-0">剩余约 18 跳</span>
       </div>
@@ -9520,6 +9521,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
             <button data-fsec="maritime" class="fsec-btn px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300">海贸</button>
           </div>
         </div>
+<div class="xlink"><button type="button" class="xentry" onclick="Fin101.open('markets' )">交易与对冲</button><button type="button" class="xentry" onclick="Fin101.open('rules' )">资金调度</button><span id="link101"></span></div>
 <div id="bank91-stock" class="bank91"></div>
         <div id="fin-market-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[540px] overflow-y-auto custom-scroll pr-1"></div>
       </div>
@@ -9579,7 +9581,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <!-- Left: Demand + Fixed-Term Banking (Custom Input + % Buttons) -->
       <div class="lg:col-span-6 imperial-panel rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-sm font-extrabold text-amber-300">🏦 日昇昌票号（活期年化 0.80% · 一年期 15.00%）</span>
+          <span class="text-sm font-extrabold text-amber-300">🏦 日昇昌票号 · 活期年化 <b id="saving101"></b> <button type="button" class="xentry" onclick="Fin101.open('banking' )">票据与债券</button></span>
           <span id="fin-deposit-amt" class="text-xs font-bold text-emerald-300">活期存银：0</span>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
@@ -9667,11 +9669,11 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
       <div class="lg:col-span-6 imperial-panel rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-sm font-extrabold text-rose-300">🏛️ 九州信用借贷司（抵押授信 · 贷息年化 6.50%）</span>
+          <span class="text-sm font-extrabold text-rose-300">🏛️ 九州信用借贷司 · 贷息年化 <b id="rate101"></b> <button type="button" class="xentry" onclick="Fin101.open('banking' )">授信与利率保护</button></span>
           <span id="fin-loan-status" class="text-xs font-bold text-emerald-300">当前无负债</span>
         </div>
         <div id="fin-loan-meta" class="text-[11px] text-slate-300 bg-slate-900/80 rounded-xl px-3 py-2 border border-slate-800 flex flex-wrap items-center justify-between gap-2"></div>
-        <p class="text-xs text-slate-300">授信按活期余额与定期本金合计的 60% 向下取整。现银、持仓与声望不计入。已借本金占用额度，取款后授信低于欠款则暂停新增，归还后重新计算。单笔最低 100 元宝。</p>
+        <p class="text-xs text-slate-300">存款本金按 60% 授信，持仓、产业、商会与票据另计。负债超出额度时暂停新增借款。单笔最低 100 元宝。</p>
         <div class="flex flex-wrap items-center gap-2">
           <input id="fin-loan-amt" type="number" min="100" step="100" value="1000" placeholder="输入借款/还款元宝" class="flex-1 min-w-[130px] px-3 py-1.5 rounded-lg bg-slate-950 border border-rose-500/40 text-xs text-rose-200 font-bold focus:outline-none focus:border-rose-400" />
           <button id="btn-loan-borrow" type="button" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs">申请借款</button>
@@ -9713,9 +9715,9 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
           <h3 class="text-sm font-extrabold text-amber-300">🏮 置办九州产业（每 1 小时统一派发红利 · 支持离线挂机）</h3>
           <p class="text-[11px] text-slate-400">扩充至 12 大真实长线历史实业（约 10~30 天稳健回本），永久复利生息，关闭页面归来自动补算入账！</p>
         </div>
-        <span id="fin-passive-rate" class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-bold">当前时薪红利：+0 元宝 / 小时</span>
+        <span id="fin-passive-rate" class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-bold">当前时薪净额：0 元宝 / 小时</span>
       </div>
-<div id="bank91-estate" class="bank91"></div>
+<div class="xlink"><button type="button" class="xentry" onclick="Fin101.open('industry' )">产业链</button><b id="rev101"></b></div><div id="bank91-estate" class="bank91"></div>
       <div id="fin-estates-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
     </div>
   </section>
@@ -10546,7 +10548,12 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">当前版本与历史更新。点开版号查看更新内容。</p>
-    <details data-release="V102" open><summary><strong>V102</strong> 星门防线 · 环星作战</summary>
+    <details data-release="V103" open><summary><strong>V103</strong> 九州钱庄 · 金融联动</summary>
+      <p>新入口「钱庄 → 金融总览」。商股、国债、基金、产业、票据、存款与商会共同影响授信。贷款与活期跟随信用和行情浮动，旧存单锁定原利率。</p>
+      <p>原料股可用于生产，订单能投保、贴现和到期收款。新增三类票据、利率保护、六类期权、五种交易策略、股债调仓与条件资金调度。</p>
+      <p>所有自动委托需主动创建。资金流水、情景推演、产业链和商会联动说明均在金融总览内。</p>
+    </details>
+    <details data-release="V102"><summary><strong>V102</strong> 星门防线 · 环星作战</summary>
       <p>星图的 48 关都能预览实际路线。看红色入口、青色星门和蓝橙双线，先找交叉火力点。12 个星区新增行星环、星云、日蚀与轨道遗迹等景观。</p>
       <p>鼠标悬停或手机长按泊位，浅蓝航段显示部署预览，松开不会花费晶矿。打开「火网」可看绿色航段，判断现有火力覆盖。雷达标出各路敌军，临近星门时变红示警。</p>
       <p>电脑右侧查看舰装与来袭编队。手机竖屏从底部选择单位，横屏从右侧选择。点「指挥」打开星图、星港和科研。原有战局与科技进度保留。</p>
@@ -13678,6 +13685,7 @@ function tickMarket(forcedRegimeIdx = null, forcedEvent = null) {
   else if (forcedEvent) triggerMarketEvent(forcedEvent);
 
   const regime = MACRO_REGIMES[MARKET_META.regimeIdx] || MACRO_REGIMES[2];
+  const drift101=window.Fin101?.macro().drift||{};
   const portTrend91=Exchange91.ports.map((_,i)=>i?(Math.random()-.5)*.018:0);
 
   for (const g of ANCIENT_GOODS) {
@@ -13706,7 +13714,7 @@ function tickMarket(forcedRegimeIdx = null, forcedEvent = null) {
     if (ratio < 0.24) tailBounce = 0.025 + Math.random() * 0.02;
     else if (ratio > 6.5) tailBounce = -0.025 - Math.random() * 0.02;
 
-    const totalRet = Math.max(-0.32, Math.min(0.36, macroComp + secComp + sty.drift + mom + shock + noise + tailBounce));
+    const totalRet = Math.max(-0.32, Math.min(0.36, macroComp + secComp + (drift101[g.sector]||0) + sty.drift + mom + shock + noise + tailBounce));
     const minP = Math.max(5, Math.round(g.base * 0.14));
     const maxP = Math.round(g.base * 9.0);
     let nextP = Math.round(m.price * Math.exp(totalRet));
@@ -13792,7 +13800,9 @@ function getHourlyFinanceRate(profile=PROFILE,crisis=isFinancialCrisisActive()) 
     estateIncome += (profile.estates[est.id] || 0) * est.income;
   }
   const _crisis = crisis;
-  const effDemandRate = _crisis ? DEMAND_HOURLY_RATE * 0.5 : DEMAND_HOURLY_RATE;
+  const next101=window.Fin101?.measures(profile,Fin101.macro(profile,crisis));
+  estateIncome+=next101?.industry.hourly||0;
+  const effDemandRate = next101 ? next101.banking.savings / HOURS_PER_YEAR : _crisis ? DEMAND_HOURLY_RATE * 0.5 : DEMAND_HOURLY_RATE;
   const bankInterestExact = (profile.deposit || 0) * effDemandRate;
   let bondInterestExact = 0;
   if (profile.finance && profile.finance.funds) {
@@ -13803,7 +13813,7 @@ function getHourlyFinanceRate(profile=PROFILE,crisis=isFinancialCrisisActive()) 
     }
   }
   const loanPrincipal = (profile.finance && profile.finance.loan && profile.finance.loan.principal) || 0;
-  const effLoanRate = _crisis ? (0.12 / HOURS_PER_YEAR) : LOAN_HOURLY_RATE;
+  const effLoanRate = next101 ? next101.banking.apr / HOURS_PER_YEAR : _crisis ? (0.12 / HOURS_PER_YEAR) : LOAN_HOURLY_RATE;
   const loanCostExact = loanPrincipal > 0 ? (loanPrincipal * effLoanRate) : 0;
   const bankInterest = Math.floor(bankInterestExact);
   const bondInterest = Math.floor(bondInterestExact);
@@ -13853,7 +13863,7 @@ function settleOfflineFinance(isInitialLoad = false) {
   PROFILE.lastFinanceSettleTs += hours * FINANCE_SETTLE_MS;
 
   if (totalEarned > 0) {
-    addYuanbao(totalEarned, false);
+    window.Fin101?.record('时薪结算',totalEarned); addYuanbao(totalEarned, false);
     if (typeof recordPlayerStat === 'function') recordPlayerStat('financeProfit', totalEarned);
     const loanNote = loanCost > 0 ? `（已扣贷息 -${(loanCost * cappedHours).toLocaleString()}）` : '';
     const msg = isInitialLoad
@@ -13878,6 +13888,7 @@ function tickDividends() {
   if (document.hidden || window.__WSS_TITLE_ACTIVE) return;
   if (typeof G !== 'undefined' && G && !G.over && currentTab === 'play') return;
   settleOfflineFinance(false);
+  window.Fin101?.pulse();
   if (currentTab === 'finance' && Desk92.show(2) && PROFILE.finance && PROFILE.finance.fixedDeposits && PROFILE.finance.fixedDeposits.length > 0) {
     renderFixedDepositsList();
   }
@@ -13899,10 +13910,12 @@ function getFinancePortfolioValues() {
     }
     for (const fd of (PROFILE.finance.fixedDeposits || [])) fixedVal += fd.principal;
   }
-  return { stockVal, shortEquity, fundVal, fixedVal, guildVal: window.Guild97?.invested()||0, investTotal: stockVal + shortEquity + fundVal + (window.Guild97?.invested()||0) };
+  const networkVal=window.Fin101?.measures().value||0;
+  return { stockVal, shortEquity, fundVal, fixedVal, networkVal, guildVal: window.Guild97?.invested()||0, investTotal: networkVal + stockVal + shortEquity + fundVal + (window.Guild97?.invested()||0) };
 }
 
 function renderFinanceSummary() {
+  window.Fin101?.ribbon();
   const vals = getFinancePortfolioValues();
   const netWorth = PROFILE.yuanbao + vals.investTotal + PROFILE.deposit + vals.fixedVal - (PROFILE.finance?.loan?.principal||0);
   const pnl = Math.round((PROFILE.finance && PROFILE.finance.totalRealizedPnl) || 0);
@@ -13924,7 +13937,7 @@ function renderFinanceSummary() {
 
   const { total } = getHourlyFinanceRate();
   const prEl = document.getElementById('fin-passive-rate');
-  if (prEl) prEl.textContent = `当前时薪红利：+${total.toLocaleString()} 元宝 / 小时`;
+  if (prEl) prEl.textContent = `当前时薪净额：${total.toLocaleString()} 元宝 / 小时`;
 
   const regime = MACRO_REGIMES[MARKET_META.regimeIdx] || MACRO_REGIMES[2];
   const mb = document.getElementById('fin-macro-badge');
@@ -14040,7 +14053,7 @@ function renderFixedDepositsList() {
         recordPlayerStat('financeProfit', interest);
         recordPlayerStat('maxSingleProfit', interest, true);
       }
-      addYuanbao(payout);
+      window.Fin101?.record('定存到期',payout); addYuanbao(payout);
       playSfx('win');
       showToast(`🎉 定期存单到期！成功领取本息 +${payout.toLocaleString()} 元宝（净息 +${interest.toLocaleString()}）！`);
       renderFinanceView();
@@ -14056,7 +14069,7 @@ function renderFixedDepositsList() {
       const back = Math.max(0, fd.principal - fee);
       if (!confirm(`确定提前支取 ${fd.principal.toLocaleString()} 元宝存单吗？提前支取将放弃全部利息并扣除 2% 手续费（${fee.toLocaleString()} 元宝），实际返还 ${back.toLocaleString()} 元宝。`)) return;
       arr.splice(idx, 1);
-      addYuanbao(back);
+      window.Fin101?.record('提前支取',back); addYuanbao(back);
       showToast(`💸 已提前支取存单，返还本金 ${back.toLocaleString()} 元宝（违约费 ${fee.toLocaleString()}）`);
       renderFinanceView();
     });
@@ -14369,7 +14382,7 @@ function tradeGood(action, rawQty) {
     const totalCost = pos.qty * pos.avgCost + totalPay;
     pos.qty += qty;
     pos.avgCost = totalCost / pos.qty;
-    addYuanbao(-totalPay);
+    window.Fin101?.record('商股买入 · '+g.name,-totalPay,g.sector,.012); addYuanbao(-totalPay);
     if (typeof recordPlayerStat === 'function') recordPlayerStat('financeTrades', 1);
     playSfx('card');
     showToast(`✅ 买入 ${qty.toLocaleString()} 批【${g.name}】，成交 ${totalPay.toLocaleString()} 元宝`);
@@ -14383,7 +14396,7 @@ function tradeGood(action, rawQty) {
     pos.qty -= sellQty;
     if (pos.qty <= 0) { pos.qty = 0; pos.avgCost = 0; }
     PROFILE.finance.totalRealizedPnl = Math.round((PROFILE.finance.totalRealizedPnl || 0) + profit);
-    addYuanbao(netRev);
+    window.Fin101?.record('商股卖出 · '+g.name,netRev,g.sector,-.012); addYuanbao(netRev);
     if (typeof recordPlayerStat === 'function') {
       recordPlayerStat('financeTrades', 1);
       if (profit > 0) { recordPlayerStat('financeProfit', profit); recordPlayerStat('maxSingleProfit', profit, true); }
@@ -14398,7 +14411,7 @@ function tradeGood(action, rawQty) {
     sp.avgPrice = totalShortVal / sp.qty;
     sp.margin += gross;
     PROFILE.finance.shorts[g.id] = sp;
-    addYuanbao(-marginNeed);
+    window.Fin101?.record('开空 · '+g.name,-marginNeed,g.sector,-.012); addYuanbao(-marginNeed);
     if (typeof recordPlayerStat === 'function') recordPlayerStat('financeTrades', 1);
     playSfx('card');
     showToast(`📉 融券做空 ${qty.toLocaleString()} 批【${g.name}】（冻结保证金 ${gross.toLocaleString()} 元宝）`);
@@ -14415,7 +14428,7 @@ function tradeGood(action, rawQty) {
     sp.margin = Math.max(0, sp.margin - relMargin);
     if (sp.qty <= 0) delete PROFILE.finance.shorts[g.id]; else PROFILE.finance.shorts[g.id] = sp;
     PROFILE.finance.totalRealizedPnl = Math.round((PROFILE.finance.totalRealizedPnl || 0) + netPnl);
-    addYuanbao(payout);
+    window.Fin101?.record('空单平仓 · '+g.name,payout,g.sector,.012); addYuanbao(payout);
     if (typeof recordPlayerStat === 'function') {
       recordPlayerStat('financeTrades', 1);
       if (netPnl > 0) { recordPlayerStat('financeProfit', netPnl); recordPlayerStat('maxSingleProfit', netPnl, true); }
@@ -14441,6 +14454,7 @@ function renderEstates() {
           </div>
           <div class="text-[11px] text-slate-400 mt-1">${est.desc}</div>
         </div>
+        <button class="xentry" onclick="Fin101.open('industry','${est.id}')">供应链与改造</button>
         <button data-buy-estate="${est.id}" class="w-full py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 text-xs font-bold">
           置办/扩建 (${nextCost.toLocaleString()} ${YB_ICON_HTML})
         </button>
@@ -14454,7 +14468,7 @@ function renderEstates() {
       const cost = Math.round(est.cost * Math.pow(1.42, lv));
       if (PROFILE.yuanbao < cost) { showToast(`元宝不足（需 ${cost.toLocaleString()} 元宝）`); return; }
       PROFILE.estates[est.id] = lv + 1;
-      addYuanbao(-cost);
+      window.Fin101?.record('置办产业 · '+est.name,-cost); addYuanbao(-cost);
       playSfx('era');
       showToast(`恭喜置办【${est.name}】升至 Lv.${lv + 1}！`);
       renderFinanceView();
@@ -23629,7 +23643,7 @@ function switchTab(tab) {
       ? 'nav-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-amber-500/20 text-amber-300 border border-amber-400/40 whitespace-nowrap'
       : 'nav-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:bg-slate-800 whitespace-nowrap';
   });
-  if(tab==='finance')renderFinanceView();if(changed&&Desk92.desktop())window.scrollTo(0,0);
+  if(tab==='finance'){window.Fin101?.settle();renderFinanceView();}if(changed&&Desk92.desktop())window.scrollTo(0,0);
   if (tab === 'gacha') renderGachaView();
   if (tab === 'achievements') renderAchievementsView();
   if (tab === 'reputation') renderReputationView();
@@ -24155,7 +24169,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (PROFILE.yuanbao < amt) { showToast(`现银不足（当前 ${PROFILE.yuanbao.toLocaleString()} 元宝）`); return; }
     PROFILE.deposit += amt;
     if (typeof recordPlayerStat === 'function') recordPlayerStat('maxDeposit', PROFILE.deposit, true);
-    addYuanbao(-amt); renderFinanceView(); showToast(`🏦 已存入活期 ${amt.toLocaleString()} 元宝生息！`);
+    window.Fin101?.record('转存活期',-amt); addYuanbao(-amt); renderFinanceView(); showToast(`🏦 已存入活期 ${amt.toLocaleString()} 元宝生息！`);
   });
   const bankWdBtn = document.getElementById('btn-bank-withdraw');
   if (bankWdBtn) bankWdBtn.addEventListener('click', () => {
@@ -24163,7 +24177,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (!Number.isFinite(amt) || amt <= 0) { showToast('请输入大于 0 的支取金额'); return; }
     if (PROFILE.deposit < amt) { showToast(`活期存银不足（当前 ${PROFILE.deposit.toLocaleString()} 元宝）`); return; }
     PROFILE.deposit -= amt;
-    addYuanbao(amt); renderFinanceView(); showToast(`🏦 已支取活期 ${amt.toLocaleString()} 元宝！`);
+    window.Fin101?.record('取出活期',amt); addYuanbao(amt); renderFinanceView(); showToast(`🏦 已支取活期 ${amt.toLocaleString()} 元宝！`);
   });
 
   // Free-Duration Fixed-term deposit creation (分钟 / 小时 / 天 / 月 / 年)
@@ -24193,7 +24207,7 @@ window.addEventListener('DOMContentLoaded', () => {
       createdAt: now,
       matureAt: now + info.durationMs
     });
-    addYuanbao(-amt); playSfx('era');
+    window.Fin101?.record('开立定存',-amt); addYuanbao(-amt); playSfx('era');
     showToast(`📜 已开立 ${info.val}${info.unitLabel} 定期存单 ${amt.toLocaleString()} 元宝（周期息 +${(info.totalRate*100).toFixed(2)}%）！`);
     renderFinanceView();
   });
@@ -24224,7 +24238,7 @@ window.addEventListener('DOMContentLoaded', () => {
     cur.shares += sharesAdd;
     cur.avgNav = totalCost / cur.shares;
     PROFILE.finance.funds[selectedFundId] = cur;
-    addYuanbao(-amt);
+    window.Fin101?.record('基金申购 · '+selectedFundId,-amt); addYuanbao(-amt);
     if (typeof recordPlayerStat === 'function') recordPlayerStat('financeTrades', 1);
     playSfx('card');
     showToast(`📊 成功申购 ${amt.toLocaleString()} 元宝（确认份额 ${Math.round(sharesAdd).toLocaleString()} 份）！`);
@@ -24243,7 +24257,7 @@ window.addEventListener('DOMContentLoaded', () => {
     cur.shares -= sellSh;
     if (cur.shares < 0.5) delete PROFILE.finance.funds[selectedFundId];
     PROFILE.finance.totalRealizedPnl = Math.round((PROFILE.finance.totalRealizedPnl || 0) + profit);
-    addYuanbao(rev);
+    window.Fin101?.record('基金赎回 · '+selectedFundId,rev); addYuanbao(rev);
     if (typeof recordPlayerStat === 'function') {
       recordPlayerStat('financeTrades', 1);
       if (profit > 0) recordPlayerStat('financeProfit', profit);
@@ -29066,7 +29080,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   }
 
   function getCreditLimit() {
-    return Exchange91.limit(PROFILE);
+    return window.Fin101?.measures().limit??Exchange91.limit(PROFILE);
   }
 
   function renderV21FinanceExtras() {
@@ -29082,12 +29096,13 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       stEl.className = `text-xs font-bold ${debt > 0 ? 'text-rose-300' : 'text-emerald-300'}`;
     }
     if (metaEl) {
-      const hrCost = debt > 0 ? Number((debt * (typeof isFinancialCrisisActive==='function'&&isFinancialCrisisActive()?0.12:LOAN_APR) / 365).toFixed(2)) : 0;
+      const hrCost = debt > 0 ? Number((debt * (window.Fin101?.measures().banking.apr??LOAN_APR) / 365).toFixed(2)) : 0;
       metaEl.innerHTML = `<span>存款本金 <strong>${Exchange91.deposits(PROFILE).toLocaleString()}</strong> × 60%</span><span>授信总额：<strong class="text-amber-200">${limit.toLocaleString()}</strong></span><span>剩余可借：<strong class="text-emerald-300">${avail.toLocaleString()}</strong></span><span>每日贷息：<strong class="text-rose-300">${hrCost}/天</strong></span>`;
     }
 
     const vals = typeof getFinancePortfolioValues === 'function' ? getFinancePortfolioValues() : { stockVal: 0, shortEquity: 0, fundVal: 0, fixedVal: 0 };
     const parts = [
+      { name: '票据、合约与应收', v: vals.networkVal || 0, c: '#95c995' },
       { name: '商会出资', v: vals.guildVal || 0, c: '#50b4d3' },
         { name: '现银', v: Math.max(0, PROFILE.yuanbao || 0), c: '#f59e0b' },
       { name: '活期', v: Math.max(0, PROFILE.deposit || 0), c: '#10b981' },
@@ -29158,7 +29173,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
         const fee = Math.max(1, Math.round(gross * TRADE_FEE_RATE));
         const totalCost = gross + fee;
         if (PROFILE.yuanbao >= totalCost) {
-          addYuanbao(-totalCost);
+          window.Fin101?.record('条件买入 · '+g.name,-totalCost,g.sector,.012); addYuanbao(-totalCost);
           const pos = PROFILE.holdings[o.gid] || { qty: 0, avgCost: 0 };
           const newQty = pos.qty + o.qty;
           pos.avgCost = Math.round(((pos.avgCost * pos.qty) + totalCost) / newQty);
@@ -29179,7 +29194,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
           pos.qty -= sellQty;
           if (pos.qty <= 0) delete PROFILE.holdings[o.gid];
           fin.totalRealizedPnl = Math.round((fin.totalRealizedPnl || 0) + pnl);
-          addYuanbao(net);
+          window.Fin101?.record('条件卖出 · '+g.name,net,g.sector,-.012); addYuanbao(net);
           fin.limitOrders.splice(i, 1);
           changed = true;
           showToast(`📋 ${o.type === 'sell_gte' ? '止盈' : '止损'}挂单触发！以 ${p} 卖出【${g.name}】×${sellQty}批（盈亏 ${pnl >= 0 ? '+' : ''}${pnl.toLocaleString()}）`);
@@ -29202,6 +29217,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     window.tickMarket = function() {
       const r = _origTickMarket.apply(this, arguments);
       processSmartLimitOrders();
+      if(window.Fin101?.settle(true)&&currentTab==="finance")renderFinanceView(true);
       return r;
     };
   }
@@ -29218,8 +29234,8 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if (amt > avail) { showToast(`超出当前剩余授信额度（最多可借 ${avail.toLocaleString()} 元宝）`); return; }
     fin.loan.principal = Math.round((fin.loan.principal || 0) + amt);
     fin.loan.borrowedAt = Date.now();
-    addYuanbao(amt);
-    showToast(`🏛️ 成功向九州借贷司借入 ${amt.toLocaleString()} 元宝（年化 6.50%，危机期 12.00%）`);
+    window.Fin101?.record('贷款到账',amt); addYuanbao(amt);
+    showToast(`🏛️ 成功向九州借贷司借入 ${amt.toLocaleString()} 元宝（当前年化 ${(Fin101.measures().banking.apr*100).toFixed(2)}%）`);
     if (typeof renderFinanceView === 'function') renderFinanceView();
   });
   if (btnRepay) btnRepay.addEventListener('click', () => {
@@ -29230,7 +29246,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if (!Number.isFinite(amt) || amt <= 0) { showToast('请输入有效还款额'); return; }
     if (PROFILE.yuanbao < amt) { showToast('现银元宝不足'); return; }
     fin.loan.principal = Math.max(0, debt - amt);
-    addYuanbao(-amt);
+    window.Fin101?.record('贷款还本',-amt); addYuanbao(-amt);
     showToast(`✅ 已归还贷款 ${amt.toLocaleString()} 元宝，剩余负债 ${fin.loan.principal.toLocaleString()} 元宝`);
     if (typeof renderFinanceView === 'function') renderFinanceView();
   });
@@ -29240,7 +29256,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if (debt <= 0) { showToast('当前已无负债'); return; }
     if (PROFILE.yuanbao < debt) { showToast(`现银不足以一次性还清（需 ${debt.toLocaleString()} 元宝）`); return; }
     fin.loan.principal = 0;
-    addYuanbao(-debt);
+    window.Fin101?.record('贷款结清',-debt); addYuanbao(-debt);
     showToast(`🎉 已一次性还清全部贷款 ${debt.toLocaleString()} 元宝！`);
     if (typeof renderFinanceView === 'function') renderFinanceView();
   });
@@ -35808,7 +35824,7 @@ const HandTools = (() => {
       };
     });
     function scheduleChart(){requestAnimationFrame(()=>{if(enabled&&currentTab==='finance')renderFinanceView()})}
-    jump.insertAdjacentHTML('beforeend','<button class="enter97" onclick="Guild97.open()">商会</button>');
+    jump.insertAdjacentHTML('beforeend','<button class="xentry" onclick="Fin101.open()">金融</button><button class="enter97" onclick="Guild97.open()">商会</button>');
     jump.children[financePane].click();
     listen(by('fin-market-list'),'click',e=>{if(e.target.closest('[data-good-id]'))jump.children[2].click()});
     cleanups.push(()=>[...groups,list,trade].forEach(group=>group.classList.remove('phone-away')));
@@ -36069,6 +36085,7 @@ window.League95=(()=>{
 </script>
 <script src="cross96.js"></script>
 <script src="star93.js?v=orbit102"></script>
+<script src="clearing101.js"></script>
 <script src="trade97.js"></script>
 <script src="locale97.js"></script>
 </body>
