@@ -1173,6 +1173,7 @@ function start(saved=null){
  run.hp=run.max=Math.round(run.max);run.history88[0].hp=run.hp;
  run.solo89=mode===1&&vow===2;
  if(!saved&&window.Lab89?.battle){run.lab89=Lab89.take();run.power*=run.lab89.power;run.round87=mode===0?0:run.lab89.wave-1;if(run.lab89.weapon&&!run.solo89)equip(Weapons89.weapon(run.lab89.weapon-1,3))}
+ if(!saved&&!run.lab89)run.aid96=window.Cross96?.captain()?.id??-1;
  if(saved)Object.assign(run,saved,{f,eco90:document.body.classList.contains('perf-eco'),need:xpNeed87(saved.level),paused:false,done:false,stick:null,ui:0,inv:Math.max(.7,saved.inv)});
  // 旧存档曾在 10、20、30 级提前扩栏。保留原有空栏，后续每 20 级正常扩栏。
  if(saved&&!saved.baseSlots91){
@@ -1535,6 +1536,7 @@ const theatre94=(()=>{
   let msg=''
   if(r.t<3)msg=matchMedia('(pointer:coarse)').matches?'拖动走位 · 自动攻击':'方向键移动 · 自动攻击'
   else if(r.t<6)msg='躲开赤金弹 · 借墙掩护'
+  else if(r.t<9&&r.aid96>=0&&hero(r.aid96))msg=hero(r.aid96).n+' 驻援 · 危急时冻结近敌'
   else if(r.t<60){
    for(const ult of [true,false]){
     const key=ult?'ultimate':'tech'
@@ -1558,6 +1560,17 @@ function hurt(n){
  if(terrain92.probe(r,0)===4)n*=.65;
  if(r.ward88>r.t||r.field88?.i===13&&dist(r,r.field88)<135)n*=.55;
  r.hits++;r.hitAt=r.t;n=Math.max(1,Math.ceil(n*(route===2?.8:1)*r.armor*grades89[r.rank].dmg));r.hp=Math.max(0,r.hp-n);r.inv=.64;r.ui=0;playSfx('hit');fx('num',r,'#ff9988',20,.6,0,{text:'−'+n});
+ if(r.hp>0&&r.hp<=r.max*.3&&r.aid96>=0&&!r.aided96&&!r.lab89){
+  const h=hero(r.aid96)
+  if(h){
+   r.aided96=true;r.inv=Math.max(r.inv,1.6)
+   for(const b of r.enemies)if(!b.boss&&dist(r,b)<165){
+    b.freeze=Math.max(b.freeze||0,1.2);b.wind85=b.charge=0
+   }
+   theatre94.emit(r,'chain',r)
+   fx('pop90',r,'#8afffa',21,1.2,0,{text:h.n+' · 护阵'})
+  }
+ }
 }
 function damage(t,n,skill=false){
  if(t.hp<=0)return;

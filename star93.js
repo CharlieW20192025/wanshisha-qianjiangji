@@ -1141,7 +1141,12 @@ function mount(){
  $('#space').addEventListener('click',e=>{
   if(overlay)return;
   const p=locate(e);
-  if(aim){if(orbital(g,p.x,p.y,fx)){aim=false;save();update()}return}
+  if(aim){if(orbital(g,p.x,p.y,fx)){
+   if(g.aid96&&!g.aided96&&g.mode!==2){
+    g.aided96=true;g.cd*=.5
+    notify(g.aid96+' · 星火接力，首炮冷却减半')
+   }
+   aim=false;save();update()}return}
   const u=g.units.find(s=>s.pos===p.pos);
   if(u){selected=u;update();if(getComputedStyle($('aside')).display==='none')command('details');return}
   if(p.pos<0){selected=null;update();return}
@@ -1173,6 +1178,7 @@ function open(){
 gate.onclick=e=>{e.stopPropagation();open()};gate.onkeydown=e=>e.stopPropagation();
 function begin(run){
  g=run;map=mapFor(g.level);
+ if(g.mode!==2&&!g.wave)g.aid96=window.Cross96?.captain()?.n||'';
  const screen=$('#space'),ratio=Math.min(2.5,Math.max(1,(tall95.matches?Math.min(innerHeight/1000,innerWidth/540):Math.min(innerWidth/1000,innerHeight/540))*(window.devicePixelRatio||1)));
  screen.width=Math.round(1000*ratio);screen.height=Math.round(540*ratio);layer=sky(map);selected=hover=null;aim=false;effects=[];paused=g.phase==='live';last=acc=0;
  hide();deck();update();if(!['plan','live'].includes(g.phase))finish()
@@ -1214,7 +1220,7 @@ function hud(){
  const a=$('#orb'),b=$('#go');
  const write=(el,s)=>{if(el.dataset.txt!==s){el.innerHTML=s;el.dataset.txt=s}};
  a.disabled=!live||paused||g.cd>0;
- write(a,aim?'取消瞄准':'轨道炮<span>'+(g.cd>0?Math.ceil(g.cd)+' 秒':'范围打击')+'</span>');
+ write(a,aim?'取消瞄准':(g.aid96&&!g.aided96?'援·轨道炮':'轨道炮')+'<span>'+(g.cd>0?Math.ceil(g.cd)+' 秒':'范围打击')+'</span>');
  write(b,live?(paused?'继续作战':'交战中')+'<span>剩余 '+(g.enemies.length+g.queue.length)+' 艘</span>':'迎击第 '+(g.wave+1)+' 波<span>启动航线  ›</span>');
  b.disabled=live&&!paused;
  textAt('#hint',paused?'已暂停 · 点「继续」返回战场':aim?'点航道释放轨道炮，打击范围内敌军':!g.units.length?'已选 '+chosen().short+' · 点亮蓝色 ＋ 部署，再迎击第一波':live?'击破 '+g.kills+' 艘 · 点击泊位可升级':'点 ＋ 继续部署，点已有单位升级或回收');
