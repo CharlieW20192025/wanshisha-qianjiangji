@@ -456,17 +456,23 @@
   }
   return top
  }
+ let budget92=0,paintCost92=0;
  function paint(ms){
   frame=requestAnimationFrame(paint);
   const gap=ms-last;
-  if(last&&gap<(lite?48:intense?31:15))return;
+  // Carry fractional refresh time on 90/144/165Hz displays. Never catch up missed frames.
+  const step92=lite?50:intense?1000/30:1000/60;
+  if(!last||gap>90)budget92=0;
+  if(last&&gap+budget92<step92-.65)return;
+  budget92=last&&gap<90?Math.min(step92*.72,Math.max(0,budget92+gap-step92)):0;
+  const start92=performance.now();
   if(last&&!lite){
-   slow=Math.max(0,slow+(gap>48?2:-1));if(slow>20){lite=true;recovery92=ms+5000;ring.remove();resize()}
+   slow=Math.max(0,slow+(gap>48||paintCost92>8?2:-1));if(slow>20){lite=true;recovery92=ms+5000;ring.remove();resize()}
   }else if(lite&&recovery92&&ms>=recovery92&&!WssMotion.eco()){
    recovery92=slow=0;lite=false;resize()
   }
   time+=last?Math.min(.115,gap/1000):0;last=ms;
-  if(overlay)illuminate();else draw()
+  if(overlay)illuminate();else draw();paintCost92=paintCost92*.87+.13*(performance.now()-start92)
  }
  function resize(){
   if(overlay){

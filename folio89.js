@@ -7,8 +7,8 @@
   const last=live.get(el);
   if(last?.playState==='running'&&last.currentTime<30)return;
   last?.cancel();
-  const eco=!!window.__WSS_PERF_ECO,angle=(back?-1:1)*(eco?0:innerWidth<680?4:6);
-  const a=el.animate([
+  const eco=!!window.__WSS_PERF_ECO||el.matches("#view-rules,#view-online"),angle=(back?-1:1)*(eco?0:innerWidth<680?4:6);
+  const a=el.animate(eco?[{opacity:.8},{opacity:1}]:[
     {opacity:.70,rotate:'0.2 1 0 '+angle+'deg',scale:'.993'},
     {opacity:1,rotate:'0.2 1 0 '+angle*.14+'deg',scale:'.998',offset:.74},
     {opacity:1,rotate:'0.2 1 0 0deg',scale:'1'}

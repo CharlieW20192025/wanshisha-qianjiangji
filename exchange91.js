@@ -54,7 +54,7 @@ function reset(){
  ui.clear()
 }
 function page(kind,items,p,market,sectors,styles,render,sector='all'){
- const stock=kind==='stock',fund=kind==='fund',size=stock?24:fund?8:12;
+ const stock=kind==='stock',fund=kind==='fund',size=stock?Desk92.count('stock'):fund?8:12;
  const host=document.getElementById('bank91-'+kind);
  if(!host)return items.slice(0,size);
  let f=ui.get(kind);

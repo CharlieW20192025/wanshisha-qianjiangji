@@ -42,10 +42,179 @@
 @media(prefers-reduced-motion:reduce){#wss-boot,#wss-boot *,#wss-boot .track div:after{animation:none;transition:none}}
 </style>
 <link rel="stylesheet" href="fair91.css">
-<script src="exchange91.js"></script>
+<script src="exchange91.js?v=923"></script>
 <script defer src="arcade91.js"></script>
 <link href="scene92.css?v=92" rel="stylesheet">
-</head>
+<style>#rename92{margin:auto;max-width:min(390px,94vw);max-height:90dvh;border:1px solid #c9a05c;border-radius:18px;background:linear-gradient(138deg,#223449,#0b1221 60%,#241e29);color:#fff1cc;box-shadow:0 20px 72px #000a;padding:21px;overflow:auto}
+#rename92::backdrop{background:#020615b8}
+#rename92 h2{font:700 22px KaiTi,serif}
+#rename92 p{font-size:13px;color:#c2d2de;line-height:1.75;margin:10px 0}
+#nick92{font-size:16px;background:#050d1c;color:white;border:1px solid #927848;border-radius:9px;padding:10px;width:100%}
+#name-error92{color:#ffaf95;font-size:14px}
+#rename92 footer,.rename-bar92,.pages92,#desk-bank92{display:flex;gap:8px;align-items:center;justify-content:center}
+#rename92 footer{margin-top:16px;justify-content:end}
+.rename-bar92{justify-content:space-between;background:#142336;border:1px solid #685436;padding:8px 12px;border-radius:12px;margin:10px 0;color:#d8e4f1;font-size:13px}
+.rename-bar92 span,#title-acct-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rename-bar92 b{color:#ffe0a1}
+.rename-bar92 button,#rename92 button,.pages92 button,#desk-bank92 button{flex-shrink:0;background:#1b2b40;color:#ffebbe;border:1px solid #84714e;min-height:34px;font-weight:700;border-radius:9px;padding:5px 14px;font-size:13px}
+#rename92 button[type=submit],#desk-bank92 [aria-pressed=true],.pages92 button:hover,.rename-bar92 button:hover{background:linear-gradient(135deg,#ffe5a6,#de9f4f);color:#361b0d}
+.pages92 button:disabled{opacity:.47}
+.pages92{color:#fcd892;font-size:13px}
+#desk-bank92{background:linear-gradient(90deg,#0d1927ed,#1f3044e6,#0d1927ed);border:1px solid #a28855a6;border-radius:12px;padding:5px;gap:6px}
+#desk-bank92 button{flex:1}
+[data-bank-away]{display:none!important}
+#wss-season-stage[data-scene92] .wss-season-particles{display:none!important}
+#wss-season-stage[data-scene92] .wss-season-layer{animation:none!important}
+#fin-chart-canvas{contain:strict}
+@media(min-width:960px){
+ body :is(#view-finance,#view-heroes,#view-reputation,#view-owned,#view-achievements,#view-cards){padding-block:9px!important}
+ body :is(#view-finance,#view-heroes,#view-reputation,#view-owned,#view-achievements,#view-cards)>*+*{margin-top:8px!important}
+ body #view-finance #fin-market-list{max-height:none!important;overflow:visible!important;gap:5px!important;padding:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+ body #view-finance #fin-market-list [data-good-id]{padding:6px 8px!important;transition:background-color .16s,border-color .16s}
+ #view-finance #fin-market-list [data-good-id]>div>div:first-child{min-width:0}
+ #view-finance #fin-market-list [data-good-id] .shrink-0{min-width:0}
+ #view-finance #fin-market-list [data-good-id] small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ #view-finance #fin-market-list [data-good-id].hero-art-card{animation:none}
+ body #view-finance :is(#fin-fixed-list,#fin-orders-list){max-height:none!important;overflow:visible!important}
+ body #view-finance:has(#desk-bank92)>div:has(#fin-market-list){align-items:start;gap:10px}
+ body #view-finance:has(#desk-bank92)>div:has(#fin-market-list)>div{padding:10px!important}
+ body #view-finance #bank91-stock{margin-block:6px!important}
+ body #view-finance #bank91-stock:empty{display:none}
+ #view-finance #fin-market-list,.pages92{font-variant-numeric:tabular-nums}
+ body #view-finance #fin-market-list>div{contain:layout style}
+ body #view-finance #fin-chart-canvas{display:block}
+ body #view-finance div:has(>#fin-chart-canvas){height:clamp(128px,22vh,240px)}
+ body #view-heroes #compendium-grid,body #rep-projects-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ body #view-achievements #ach-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #view-heroes #compendium-grid>div{padding:10px}
+ #view-heroes #compendium-grid>div>*+*{margin-top:5px}
+
+ body :is(#ach-grid,#compendium-grid,#card-codex-grid,#owned-heroes-grid,#rep-projects-grid){gap:8px!important}
+}
+@media(min-width:960px) and (max-width:1279px){
+ body #view-heroes #compendium-grid,body #rep-projects-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ body #view-finance #fin-market-list [data-good-id]>div>div:first-child>span{display:none}
+}
+@media(min-width:960px) and (max-height:740px){
+ body :is(#view-finance,#view-heroes,#view-reputation,#view-owned,#view-achievements,#view-cards)>div:first-child{padding:8px!important}
+ #view-finance div:has(>#fin-trade-qty){gap:4px}
+ body #view-finance div:has(>#fin-chart-canvas){height:120px}
+}
+#wss-bamboo-counter[data-alias92]:not([data-alias92=""])::before{content:attr(data-alias92) "　·　";color:#ffe0a2}
+body #rename92[open]{background:linear-gradient(140deg,#213348,#0c1629 60%,#271f28)!important;isolation:isolate}
+#desk-bank92 button.crisis92{background:#77303a;color:#fff4d5}
+#order-stock92{font-size:12px;color:#c5e9ee}
+@media(min-width:960px) and (max-height:790px){
+ #view-heroes #compendium-grid [data-comp-id]>div:nth-child(2)>div{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+ #view-heroes #compendium-grid [data-comp-id]>div:nth-child(2)::after{content:"点击查看完整技能　›";font-size:11px;color:#f7db95}
+ #view-heroes #compendium-grid [data-comp-id]>div:nth-child(2)>div:nth-child(n+4){display:none}
+}
+@media(min-width:960px) and (max-height:700px){
+ #view-heroes #compendium-grid [data-comp-id]>div:nth-child(2)>div{-webkit-line-clamp:2}
+ #view-heroes #compendium-grid [data-comp-id]>div:nth-child(2)>div:nth-child(n+3){display:none}
+}
+</style><script>window.Desk92=(()=>{
+ const by=id=>document.getElementById(id), desktop=()=>innerWidth>=960&&!matchMedia(''+(by('phone-battle')?.media||'not all')).matches
+ const pageState=new Map()
+ const rows=(size,pad,max)=>Math.min(max,Math.max(1,Math.floor((innerHeight-pad)/size)))
+ const cols=()=>innerWidth>=1280?4:3
+ function count(key){
+  if(!desktop())return ({hero:24,ach:36,stock:24})[key]||Infinity
+  return {hero:cols()*rows(412,334,3),ach:3*rows(155,384,5),cards:4*rows(149,344,6),owned:(innerWidth>=1024?5:4)*rows(381,284,4),rep:cols()*rows(314,314,4),stock:2*rows(62,355,12)}[key]
+ }
+ function page(key,id,list,draw){
+   let n=count(key),grid=by(id),el=by('pages92-'+key)
+   if(!Number.isFinite(n)||list.length<=n){el?.remove();pageState.delete(key);return list}
+   if(!el){
+    el=document.createElement('nav');el.id='pages92-'+key;el.className='pages92';el.setAttribute('aria-label','列表翻页')
+    el.innerHTML='<button type="button">上一页</button><span aria-live="polite"></span><button type="button">下一页</button>'
+    grid.before(el)
+   }
+   const signature=list.map(item=>item.id??item.name??item.n).join('|')
+   let prev=pageState.get(key),at=prev?.signature===signature?prev.at:0
+   at=Math.floor(at/n)*n
+   pageState.set(key,{at,signature})
+   const [back,info,next]=el.children
+   info.textContent=(at/n+1)+' / '+Math.ceil(list.length/n)+'　共 '+list.length+' 项'
+   back.disabled=!at;next.disabled=at+n>=list.length
+   const move=d=>{pageState.set(key,{at:at+d*n,signature});draw();if(scrollY>0)window.scrollTo(0,0)}
+   back.onclick=()=>move(-1);next.onclick=()=>move(1)
+   return list.slice(at,at+n)
+ }
+ let financeAt=1,panels,nav
+ function finance(){
+   if(!desktop()){
+    nav?.remove();nav=null;panels?.forEach(e=>e.removeAttribute('data-bank-away'));panels=null;return
+   }
+   if(nav)return
+   const host=by('view-finance')
+   panels=[...host.children].filter(e=>e.id!=='phone-finance')
+   if(panels.length!==5){panels=null;return}
+   nav=document.createElement('nav');nav.id='desk-bank92';nav.setAttribute('aria-label','九州钱庄分区')
+   function select(index){
+     financeAt=index
+     panels.forEach((e,i)=>e.toggleAttribute('data-bank-away',i!==index))
+     ;[...nav.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)))
+   }
+   ;['资产总览','行情与交易','存款与基金','借贷挂单','九州产业'].forEach((name,i)=>{
+    const b=document.createElement('button');b.type='button';b.textContent=name
+    b.onclick=()=>{select(i);renderFinanceView();window.scrollTo(0,0)}
+    nav.append(b)
+   })
+   host.prepend(nav);select(financeAt)
+ }
+ function market(){
+   if(!nav)return
+   const first=nav.firstElementChild,regime=by('fin-macro-badge').textContent.replace('宏观周期：','')
+   const alert=!by('fin-crisis-banner').classList.contains('hidden')
+   first.textContent='资产总览 · '+regime;first.classList.toggle('crisis92',alert)
+   first.title=by('fin-gazette-text').textContent
+   const stock=ANCIENT_GOODS.find(g=>g.id===selectedGoodId)
+   const note=by('order-stock92')
+   if(note&&stock)note.textContent='当前标的　'+stock.name+'　·　现价 '+MARKET[stock.id].price.toLocaleString()
+ }
+ function show(i){return !nav||financeAt===i}
+ function display(){
+   return typeof PROFILE!=='undefined'&&typeof PROFILE?.nickname92==='string'?PROFILE.nickname92:''
+ }
+ function label(){
+   const name=display(),login=window.__WSS_CURRENT_USER
+   document.querySelectorAll('[data-alias92]').forEach(el=>el.textContent=name||login||'侠士')
+   by('wss-bamboo-counter').dataset.alias92=name
+   if(name){
+    by('header-username-text').textContent=name;by('title-acct-label').textContent=name
+   }
+ }
+ function init(){
+   const dlg=by('rename92'),form=dlg.querySelector('form'),input=by('nick92'),error=by('name-error92')
+   let owner,slot
+   document.querySelectorAll('[data-name92]').forEach(b=>b.onclick=()=>{
+    owner=PROFILE;slot=window.__WSS_CURRENT_USER;input.value=display();error.textContent=''
+    dlg.showModal();input.focus();input.select()
+   })
+   by('cancel-name92').onclick=()=>dlg.close()
+   form.onsubmit=e=>{
+    e.preventDefault()
+    const name=input.value.normalize('NFC').trim()
+    if(owner!==PROFILE||slot!==window.__WSS_CURRENT_USER){error.textContent='存档已切换，请重新打开。';return}
+    if(!/^[\p{L}\p{N}·_ -]{1,12}$/u.test(name)||!/[\p{L}\p{N}]/u.test(name)){error.textContent='请用 1～12 个字，至少包含一个文字或数字。';return}
+    if(!W81.persist({nickname92:name},true)){error.textContent='保存失败，请检查存档状态或可用空间。';return}
+    label();dlg.close();showToast('昵称已改为 '+name)
+   }
+   label();finance()
+   let timer
+   window.addEventListener('resize',()=>{
+     finance();clearTimeout(timer)
+     timer=setTimeout(()=>{
+       if(typeof currentTab==='undefined')return
+       const draw={heroes:renderCompendium,cards:renderCardCodex,owned:window.renderOwnedHeroesTab,achievements:renderAchievementsView,reputation:renderReputationView}
+       draw[currentTab]?.()
+     },140)
+   })
+ }
+ document.addEventListener('DOMContentLoaded',init)
+ return {count,page,show,label,desktop,market,finance}
+})()</script></head>
 <body class="min-h-screen flex flex-col">
 <script>
 (()=>{
@@ -8408,7 +8577,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
 
 
 <!-- ==================== V27 CROSS-DEVICE CLOUD ACCOUNT & LOCAL SYNC MODAL ==================== -->
-<div id="account-modal" class="hidden fixed inset-0 z-[9900] bg-black/78 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+<dialog id="rename92" aria-labelledby="rename-title92"><form><h2 id="rename-title92">修改游戏昵称</h2><p>免费改名，仅更改当前存档的显示名称。登录账号与进度保持不变。</p><input id="nick92" aria-label="新昵称" autocomplete="off" placeholder="1～12 个字" maxlength="24"><p>可用中文、字母、数字、间隔号、空格、下划线和短横线。</p><div role="alert" id="name-error92"></div><footer><button type="button" id="cancel-name92">取消</button><button type="submit">保存昵称</button></footer></form></dialog><div id="account-modal" class="hidden fixed inset-0 z-[9900] bg-black/78 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
   <div class="w-full max-w-md max-h-[92vh] overflow-y-auto custom-scroll rounded-2xl bg-[#111625] border border-amber-400/50 shadow-2xl shadow-black/85 p-5 text-slate-100">
     <div class="flex items-center justify-between pb-3 border-b border-slate-800">
       <div>
@@ -8421,7 +8590,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <button id="btn-close-account" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕</button>
     </div>
 
-    <!-- Mode Tabs: Register/Update vs Login -->
+    <div class="rename-bar92"><span>游戏昵称　<b data-alias92>侠士</b></span><button type="button" data-name92>修改名字</button></div>
     <div class="grid grid-cols-2 gap-2 mt-3.5">
       <button id="tab-acct-setup" type="button" class="py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 border border-amber-400">✨ 注册 / 绑定账号</button>
       <button id="tab-acct-login" type="button" class="py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700">🔐 跨设备密码登录</button>
@@ -8514,7 +8683,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     </div>
     <button type="button" data-open-announcements class="mt-3 px-3 py-2 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-100 text-xs font-bold">公告与更新日志</button>
     <button type="button" id="keySettings90" onclick="Keys90.open()" class="mt-3 px-3 py-2 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-100 text-xs font-bold">按键设置</button>
-    <button hidden id="pv-pack" type="button" style="padding:8px;color:#92e3d3;font-size:12px">下载全部立绘以便离线游玩（约 80 MB）</button>
+    <div class="rename-bar92"><span>游戏昵称　<b data-alias92>侠士</b></span><button type="button" data-name92>修改名字</button></div><button hidden id="pv-pack" type="button" style="padding:8px;color:#92e3d3;font-size:12px">下载全部立绘以便离线游玩（约 80 MB）</button>
 
     <!-- 1. Music & Audio Section -->
     <div class="mt-4 space-y-3">
@@ -9445,7 +9614,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
 
       <div class="lg:col-span-6 imperial-panel rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-sm font-extrabold text-amber-300">📋 商股智能条件挂单（限价抄底 · 止盈止损）</span>
+          <span class="text-sm font-extrabold text-amber-300">📋 商股智能条件挂单 <small id="order-stock92"></small></span>
           <span id="fin-order-count" class="text-xs font-bold text-amber-200">生效挂单：0 条</span>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
@@ -13388,7 +13557,7 @@ function tickMarket(forcedRegimeIdx = null, forcedEvent = null) {
   }
 
   saveMarketState();
-  if (currentTab === 'finance') renderFinanceView();
+  if(currentTab==='finance')renderFinanceView(true);
 }
 
 const HOURS_PER_YEAR = 8760;
@@ -13525,7 +13694,7 @@ function tickDividends() {
   if (document.hidden || window.__WSS_TITLE_ACTIVE) return;
   if (typeof G !== 'undefined' && G && !G.over && currentTab === 'play') return;
   settleOfflineFinance(false);
-  if (currentTab === 'finance' && PROFILE.finance && PROFILE.finance.fixedDeposits && PROFILE.finance.fixedDeposits.length > 0) {
+  if (currentTab === 'finance' && Desk92.show(2) && PROFILE.finance && PROFILE.finance.fixedDeposits && PROFILE.finance.fixedDeposits.length > 0) {
     renderFixedDepositsList();
   }
 }
@@ -13744,13 +13913,19 @@ function renderFundsSection() {
   if (nEl) nEl.textContent = `实时净值 ${getFundNav(sf.id).toFixed(3)}`;
 }
 
-function renderFinanceView() {
+function renderFinanceView(tick92=false) {
   renderFinanceSummary();
+  Desk92.market();
+  if(!Desk92.show(1)){
+    if(Desk92.show(2)){renderFixedDepositsList();renderFundsSection()}
+    if(Desk92.show(4)&&tick92!==true)renderEstates()
+    return
+  }
   const listEl = document.getElementById('fin-market-list');
   if (!listEl) return;
   const visibleGoods = Exchange91.page('stock',ANCIENT_GOODS,PROFILE,MARKET,MARKET_SECTORS,STOCK_STYLES,renderFinanceView,selectedFinanceSector);
 
-  listEl.innerHTML = visibleGoods.map(g => {
+  const stockMarkup92 = visibleGoods.map(g => {
     const m = MARKET[g.id];
     const chgPct = typeof m.pct === 'number' ? m.pct : ((m.price - m.open) / m.open * 100);
     const up = chgPct >= 0;
@@ -13784,10 +13959,25 @@ function renderFinanceView() {
     `;
   }).join('');
 
-  listEl.querySelectorAll('[data-good-id]').forEach(el => {
-    el.addEventListener('click', () => { selectedGoodId = el.dataset.goodId; saveMarketState(); renderFinanceView(); });
-  });
-
+  // Keep the quote cards mounted across ticks, including pointer and focus state.
+  const next92=document.createElement('template')
+  next92.innerHTML=stockMarkup92
+  const fresh92=Array.from(next92.content.children)
+  const diff92=(live,next)=>{
+    if(live.nodeType===3){if(live.data!==next.data)live.data=next.data;return}
+    if(live.classList?.contains('yb-ico'))return
+    if(live.className!==next.className)live.className=next.className
+    if(live.childNodes.length!==next.childNodes.length){live.replaceChildren(...next.childNodes);return}
+    for(let k=0;k<live.childNodes.length;k++){
+      const a=live.childNodes[k],b=next.childNodes[k]
+      if(a.nodeName!==b.nodeName)a.replaceWith(b.cloneNode(true))
+      else diff92(a,b)
+    }
+  }
+  if(fresh92.length!==listEl.children.length||fresh92.some((e,i)=>listEl.children[i].dataset.goodId!==e.dataset.goodId)){
+    listEl.replaceChildren(...fresh92)
+    for(const el of fresh92)el.addEventListener('click',()=>{selectedGoodId=el.dataset.goodId;saveMarketState();renderFinanceView()})
+  }else fresh92.forEach((e,i)=>diff92(listEl.children[i],e))
   // Selected good details
   const g = ANCIENT_GOODS.find(x => x.id === selectedGoodId) || ANCIENT_GOODS[0];
   const m = MARKET[g.id];
@@ -13826,29 +14016,46 @@ function renderFinanceView() {
 
   updateTradePreview();
   drawFinanceChart(m.history, pos.qty > 0 ? pos.avgCost : null);
-  renderFixedDepositsList();
-  renderFundsSection();
-  renderEstates();
+  if(!Desk92.desktop()){
+    if(tick92!==true)renderFixedDepositsList();
+    renderFundsSection();
+    if(tick92!==true)renderEstates()
+  }
 }
 
-function drawFinanceChart(history, avgCost) {
-  const canvas = document.getElementById('fin-chart-canvas');
-  if (!canvas || !canvas.parentElement) return;
-  const parent = canvas.parentElement;
-  if (!_financeResizeObserver && typeof ResizeObserver !== 'undefined') {
-    _financeResizeObserver = new ResizeObserver(() => {
-      if (currentTab === 'finance' && MARKET[selectedGoodId]) {
-        const pos = PROFILE.holdings[selectedGoodId] || { qty: 0, avgCost: 0 };
-        drawFinanceChart(MARKET[selectedGoodId].history, pos.qty > 0 ? pos.avgCost : null);
-      }
-    });
-    _financeResizeObserver.observe(parent);
-  }
-  const rect = {width:canvas.clientWidth,height:canvas.clientHeight};
-  if (rect.width < 10 || rect.height < 10 || !history?.length) return;
+let quoteFrame92=0,chartSize92=null,lastQuote92=null
+function drawFinanceChart(history,avgCost){
+ const canvas=document.getElementById('fin-chart-canvas')
+ if(!canvas||!history?.length)return
+ if(!_financeResizeObserver&&window.ResizeObserver){
+  _financeResizeObserver=new ResizeObserver(([entry])=>{
+   chartSize92=entry.contentRect
+   if(currentTab==='finance'&&MARKET[selectedGoodId])drawFinanceChart(MARKET[selectedGoodId].history,PROFILE.holdings[selectedGoodId]?.avgCost||null)
+  })
+  _financeResizeObserver.observe(canvas)
+ }
+ if(!window.ResizeObserver)chartSize92={width:canvas.clientWidth,height:canvas.clientHeight}
+ if(!chartSize92||chartSize92.width<10||chartSize92.height<10)return
+ const id=selectedGoodId,values=history.slice(),prior=lastQuote92,rect=chartSize92
+ if(prior&&prior.id===id&&prior.rect===rect&&prior.avgCost===avgCost&&prior.values.length===values.length&&values.every((v,i)=>v===prior.values[i]))return
+ cancelAnimationFrame(quoteFrame92)
+ lastQuote92={id,values,avgCost,rect}
+ const slide=prior&&prior.rect===rect&&prior.id===id&&values.length>1&&(prior.values.length===values.length||prior.values.length===values.length-1)&&values.slice(0,-1).every((v,i)=>v===prior.values[i+(prior.values.length===values.length?1:0)])&&!WssMotion.eco()&&!WssMotion.reduced()
+ let start
+ function draw(now){
+  if(currentTab!=='finance'||document.hidden||selectedGoodId!==id||!Desk92.show(1)){lastQuote92=null;return}
+  start??=now
+  const u=slide?Math.min(1,(now-start)/320):1
+  paintChart92(canvas,rect,values,avgCost,slide?prior.values:null,u*u*(3-2*u))
+  if(u<1)quoteFrame92=requestAnimationFrame(draw)
+ }
+ quoteFrame92=requestAnimationFrame(draw)
+}
+function paintChart92(canvas,rect,history,avgCost,prev92,t92){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.round(rect.width * dpr);
-  canvas.height = Math.round(rect.height * dpr);
+  const pw=Math.round(rect.width*dpr),ph=Math.round(rect.height*dpr)
+  if(canvas.width!==pw)canvas.width=pw
+  if(canvas.height!==ph)canvas.height=ph
   const ctx = canvas.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const w = rect.width, h = rect.height;
@@ -13856,8 +14063,9 @@ function drawFinanceChart(history, avgCost) {
 
   const high=Math.max(...history), low=Math.min(...history);
   const vals = avgCost ? [...history, avgCost] : history;
-  const rawMin = Math.min(...vals);
-  const rawMax = Math.max(...vals);
+  const normal=t92===1||!prev92,old=avgCost&&prev92?[...prev92,avgCost]:prev92;
+  const rawMin=normal?Math.min(...vals):Math.min(...old)*(1-t92)+Math.min(...vals)*t92;
+  const rawMax=normal?Math.max(...vals):Math.max(...old)*(1-t92)+Math.max(...vals)*t92;
   const margin=Math.max(1.5,(rawMax-rawMin)*0.12);
   const min=Math.max(0,Math.floor(rawMin-margin));
   const max=Math.max(min+3,Math.ceil(rawMax+margin));
@@ -13884,6 +14092,16 @@ function drawFinanceChart(history, avgCost) {
     padT + (1 - (v - min) / span) * ch
   ]);
 
+  if(!normal){
+    const dx=cw/(history.length-1),Y=v=>padT+(max-v)/span*ch
+    if(prev92.length===history.length){
+     pts.forEach(p=>p[0]+=dx*(1-t92))
+     pts.unshift([padL,Y(prev92[0]*(1-t92)+history[0]*t92)])
+    }else{
+     pts.forEach((p,i)=>p[0]=padL+cw*i/Math.max(1,prev92.length-1+t92))
+    }
+    pts[pts.length-1]=[padL+cw,Y(history.at(-2)*(1-t92)+history.at(-1)*t92)]
+  }
   const up = history[history.length - 1] >= history[0];
   const strokeColor = up ? '#ef4444' : '#10b981';
 
@@ -13906,7 +14124,7 @@ function drawFinanceChart(history, avgCost) {
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   ctx.shadowColor = up ? 'rgba(239,68,68,0.55)' : 'rgba(16,185,129,0.55)';
-  ctx.shadowBlur = 8;
+  ctx.shadowBlur = 0;
   ctx.stroke();
   ctx.restore();
 
@@ -14814,7 +15032,7 @@ function renderReputationView() {
   const q = ((document.getElementById('rep-search') || {}).value || '').trim().toLowerCase();
   const list = REPUTATION_PROJECTS.filter(p => (repCatFilter === 'all' || p.cat === repCatFilter) && (!q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.cat.includes(q)));
 
-  grid.innerHTML = list.map(p => {
+  grid.innerHTML = Desk92.page('rep','rep-projects-grid',list,renderReputationView).map(p => {
     const cnt = (PROFILE.repProjects && PROFILE.repProjects[p.id]) || 0;
     const nextCost = getRepProjectCost(p, cnt);
     const totalRepHere = cnt * p.repGain;
@@ -15134,7 +15352,7 @@ function claimAllAchievements() {
 
 let achCatFilter = 'all';
 let achPage = 1;
-const ACH_PAGE_SIZE = 36;
+
 
 function renderAchievementsView() {
   buildAchievementsCatalog();
@@ -15188,9 +15406,9 @@ function renderAchievementsView() {
     return ar - br;
   });
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / ACH_PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(filtered.length / Desk92.count('ach')));
   if (achPage > totalPages) achPage = totalPages;
-  const slice = filtered.slice((achPage - 1) * ACH_PAGE_SIZE, achPage * ACH_PAGE_SIZE);
+  const slice = filtered.slice((achPage - 1) * Desk92.count('ach'), achPage * Desk92.count('ach'));
   const pi = document.getElementById('ach-page-info');
   if (pi) pi.textContent = `第 ${achPage} / ${totalPages} 页 (匹配 ${filtered.length} 项)`;
 
@@ -15289,7 +15507,7 @@ let selectedLobbyHeroId = ALL_HEROES.find(h => h.n === '孙宏祥')?.id || START
 let selectedSubHeroId = null;
 let modalHeroId = null;
 let compPage = 1;
-const COMP_PAGE_SIZE = 24;
+
 let cardFilterCat = 'all';
 let p2pConn = null, p2pChannel = null;
 let G = null;
@@ -22560,9 +22778,9 @@ function renderCompendium() {
     return true;
   });
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / COMP_PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(filtered.length / Desk92.count('hero')));
   if (compPage > totalPages) compPage = totalPages;
-  const slice = filtered.slice((compPage - 1) * COMP_PAGE_SIZE, compPage * COMP_PAGE_SIZE);
+  const slice = filtered.slice((compPage - 1) * Desk92.count('hero'), compPage * Desk92.count('hero'));
   document.getElementById('compendium-count').textContent = `匹配 ${filtered.length} / ${ALL_HEROES.length} 位`;
   document.getElementById('page-indicator').textContent = `第 ${compPage} / ${totalPages} 页`;
 
@@ -22695,7 +22913,7 @@ function renderCardCodex() {
   filtersEl.querySelectorAll('[data-ccat]').forEach(btn => btn.addEventListener('click', () => { cardFilterCat = btn.dataset.ccat; renderCardCodex(); }));
 
   const list = pool.filter(d => (cardFilterCat === 'all' || d.cat === cardFilterCat) && (!q || d.name.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q)));
-  document.getElementById('card-codex-grid').innerHTML = list.map(d => {
+  document.getElementById('card-codex-grid').innerHTML = Desk92.page('cards','card-codex-grid',list,renderCardCodex).map(d => {
     const cat = CAT_MAP[d.cat];
     return `<div class="hero-art-card rounded-xl imperial-panel p-3 flex items-start gap-3 hover:border-amber-400/70"><div class="wss-card-emblem shrink-0 !m-0 ${d.id==='sun_blessing'?'blessIcon891':''}">${d.icon}</div><div class="min-w-0 flex-1"><div class="flex items-center justify-between gap-1.5"><span class="text-xs sm:text-sm font-extrabold text-amber-200 truncate" style="font-family:var(--font-serif-imp)">${d.name}</span><span class="text-[9px] px-1.5 py-0.5 rounded font-bold ${cat.badge} shrink-0">${cat.name}</span></div><p class="text-[11px] text-slate-300 mt-1.5 leading-relaxed">${d.desc}</p><p style="color:#c8aa71;font-size:10px;margin-top:5px">${d.fresh?'新 · ':''}${d.slot?({weapon:'武器',mount:'坐骑',armor:'防具',treasure:'宝物'})[d.slot]:DeckPlan.names[d.pool]||'传说'} · ${copies(d)}</p></div></div>`;
   }).join('');
@@ -23174,7 +23392,7 @@ function switchTab(tab) {
       ? 'nav-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-amber-500/20 text-amber-300 border border-amber-400/40 whitespace-nowrap'
       : 'nav-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:bg-slate-800 whitespace-nowrap';
   });
-  if (tab === 'finance') { renderFinanceView(); requestAnimationFrame(() => { renderFinanceView(); setTimeout(renderFinanceView, 120); }); }
+  if(tab==='finance')renderFinanceView();if(changed&&Desk92.desktop())window.scrollTo(0,0);
   if (tab === 'gacha') renderGachaView();
   if (tab === 'achievements') renderAchievementsView();
   if (tab === 'reputation') renderReputationView();
@@ -23185,7 +23403,7 @@ function switchTab(tab) {
     if(currentTab!==tab)return;
     const active=document.getElementById('view-'+tab);
     const grid=active?.querySelector('#compendium-grid,#card-codex-grid,#owned-heroes-grid,#ach-grid,#rep-projects-grid,#rules-skill-grid');
-    if(grid)Array.from(grid.children).slice(0,8).forEach((el,i)=>WssMotion.enter(el,24*i))
+    if(grid&&grid.children.length<=32)Array.from(grid.children).slice(0,4).forEach((el,i)=>WssMotion.enter(el,18*i))
   });
   document.querySelectorAll('.mnav-btn').forEach(btn => {
     const active = btn.dataset.tab === tab;
@@ -23201,6 +23419,7 @@ function switchTab(tab) {
 
 window.addEventListener('DOMContentLoaded', () => {
   loadProfile();
+  Desk92.label();
   initMarket();
 
   initAmbientFx();
@@ -25916,6 +26135,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const hdrName = document.getElementById('header-username-text');
     if (hdrName) hdrName.textContent = currentUser ? (cfg.ready ? `☁️${currentUser}` : currentUser) : '侠士';
 
+    window.Desk92?.label();
     const cloudBadge = document.getElementById('acct-cloud-badge');
     if (cloudBadge) {
       if (cfg.mode === 'cf_d1') {
@@ -26560,6 +26780,10 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       );
     }
 
+    const faction92=document.getElementById('owned-faction-filter')?.value||'all';
+    const quality92=document.getElementById('owned-quality-filter')?.value||'all';
+    if(faction92!=='all')list=list.filter(h=>FACTION_MAP[h.f]?.name===faction92);
+    if(quality92!=='all')list=list.filter(h=>getHeroQuality(h)===HERO_QUALITY_META[quality92]);
     // Show newly purchased heroes first
     list = list.slice().sort((a, b) => {
       const ap = starterSet.has(a.id) ? 0 : 1;
@@ -26570,12 +26794,12 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 
     if (!list.length) {
       grid.innerHTML = '';
-      if (emptyEl) emptyEl.classList.remove('hidden');
+      document.getElementById('pages92-owned')?.remove();if (emptyEl) emptyEl.classList.remove('hidden');
       return;
     }
     if (emptyEl) emptyEl.classList.add('hidden');
 
-    grid.innerHTML = list.map(h => {
+    grid.innerHTML = Desk92.page('owned','owned-heroes-grid',list,renderOwnedHeroesTab).map(h => {
       const f = (typeof FACTION_MAP !== 'undefined' && FACTION_MAP[h.f]) ? FACTION_MAP[h.f] : { name: '群雄', color: '#b45309' };
       const isPurchased = !starterSet.has(h.id);
       const isSelected = (typeof selectedLobbyHeroId !== 'undefined' && selectedLobbyHeroId === h.id);
@@ -27362,7 +27586,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const listEl = document.getElementById('fin-orders-list');
     if (listEl) {
       if (!orders.length) {
-        listEl.innerHTML = '<div class="text-slate-500 py-2">暂无生效条件挂单。选中左侧商股后，可设定跌破买入或涨破止盈/跌破止损，行情触发自动成交！</div>';
+        listEl.innerHTML = '<div class="text-slate-500 py-2">暂无生效条件挂单。在行情页选择商股后，可设定跌破买入或涨破止盈/跌破止损，行情触发自动成交！</div>';
       } else {
         const tMap = { buy_lte: '📉 跌破买', sell_gte: '📈 止盈卖', sell_lte: '🛡️ 止损卖' };
         listEl.innerHTML = orders.map((o, idx) => {
@@ -27441,7 +27665,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   if (typeof _origRenderFin === 'function') {
     window.renderFinanceView = function() {
       const r = _origRenderFin.apply(this, arguments);
-      renderV21FinanceExtras();
+      if(Desk92.show(2)||Desk92.show(3))renderV21FinanceExtras();
       return r;
     };
   }
@@ -32169,23 +32393,11 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       const qSel = document.createElement('select');
       qSel.id = 'owned-quality-filter';
       qSel.className = 'px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-amber-200 font-bold';
-      qSel.innerHTML = '<option value="all">全部品质</option><option value="至臻">💎 至臻</option><option value="神话">🔥 神话</option><option value="传说">👑 传说</option><option value="史诗">🔮 史诗</option><option value="精良">💠 精良</option><option value="凡品">⚪ 凡品</option>';
+      qSel.add(new Option('全部品质','all'));
+      for(const [key,meta] of Object.entries(HERO_QUALITY_META))qSel.add(new Option(meta.short+' · '+meta.label,key));
       ownedSearch.parentElement.appendChild(fSel);
       ownedSearch.parentElement.appendChild(qSel);
-      const applyOwnedFilter = () => {
-        const fv = fSel.value, qv = qSel.value;
-        Array.from(ownedGrid.children).forEach(card => {
-          const txt = card.textContent || '';
-          const okF = fv === 'all' || txt.includes(fv);
-          const okQ = qv === 'all' || txt.includes(qv);
-          card.style.display = (okF && okQ) ? '' : 'none';
-        });
-      };
-      fSel.addEventListener('change', applyOwnedFilter);
-      qSel.addEventListener('change', applyOwnedFilter);
-      if (typeof MutationObserver !== 'undefined') {
-        new MutationObserver(applyOwnedFilter).observe(ownedGrid, { childList: true });
-      }
+      for(const field of [fSel,qSel])field.addEventListener('change',()=>window.renderOwnedHeroesTab());
     }
   });
 })();
@@ -33925,7 +34137,7 @@ const HandTools = (() => {
     cleanups.push(()=>mode.classList.remove('phone-open'));
   }
   function setupFinance(){
-    const finance=by('view-finance'), groups=Array.from(finance.children);
+    Desk92.finance();const finance=by('view-finance'), groups=Array.from(finance.children);
     const jump=mount(finance,groups[0],'<div id="phone-finance"></div>');
     const market=groups[1],list=market.firstElementChild,trade=market.lastElementChild;
     ['总览','行情','交易','存款基金','借贷挂单','产业','持仓'].forEach((name,i)=>{
@@ -34090,8 +34302,8 @@ const HandTools = (() => {
 <link rel="stylesheet" href="orders86.css">
 <dialog id="orders86" aria-label="战前军令"></dialog>
 <script src="orders86.js"></script>
-<script src="silk88.js?v=92"></script>
-<script src="folio89.js?v=92"></script>
+<script src="silk88.js?v=923"></script>
+<script src="folio89.js?v=923"></script>
 <script src="scenery89.js?v=92"></script>
 </body>
 </html>
