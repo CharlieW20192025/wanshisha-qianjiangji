@@ -155,5 +155,74 @@ window.Director90=(()=>{
   }
   choose(Math.max(0,at))
  }
- return {watch,stop,stream,release,focus,handoff,subtitle,gallery}
+ // 跨端（手机 Safari/Android + 电脑浏览器/离线版）游戏内视频直连下载引擎
+ const busyDl=new WeakSet();
+ function triggerNative(href,name){
+  const a=document.createElement('a');a.href=href;a.download=name;a.rel='noopener';a.style.display='none';
+  document.body.append(a);a.click();setTimeout(()=>a.remove(),400)
+ }
+ async function saveVideo(url,filename,el){
+  if(el&&busyDl.has(el))return;
+  const labelEl=el?.querySelector('span');
+  const origText=labelEl?labelEl.textContent:(el?.textContent||'');
+  const setStatus=txt=>{if(labelEl)labelEl.textContent=txt;else if(el)el.textContent=txt};
+  // 本地 file:// 离线包直接触发浏览器原生下载（避免 file:// CORS 限制）
+  if(location.protocol==='file:'){
+   triggerNative(url,filename);
+   if(el){el.classList.add('done100');setStatus('已开始保存');setTimeout(()=>{el.classList.remove('done100');setStatus(origText)},2200)}
+   return
+  }
+  if(el){busyDl.add(el);el.classList.add('busy100');el.setAttribute('aria-busy','true');setStatus('准备下载…')}
+  try{
+   const res=await fetch(url,{credentials:'same-origin'});
+   if(!res.ok)throw Error('HTTP '+res.status);
+   const total=Number(res.headers.get('content-length'))||0;
+   let blob;
+   if(res.body&&typeof res.body.getReader==='function'){
+    const reader=res.body.getReader(),chunks=[];let loaded=0;
+    while(true){
+     const {done,value}=await reader.read();
+     if(done)break;
+     chunks.push(value);loaded+=value.byteLength;
+     if(total>0)setStatus(Math.min(99,Math.round(loaded*100/total))+'%');
+     else setStatus((loaded/1048576).toFixed(1)+' MB');
+    }
+    blob=new Blob(chunks,{type:'video/mp4'})
+   }else{
+    blob=await res.blob()
+   }
+   // 移动端（如 iOS Safari）优先尝试系统保存/分享表，不支持则自动走标准 Blob 下载
+   const isTouch=matchMedia('(pointer:coarse)').matches&&/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+   let shared=false;
+   if(isTouch&&typeof File==='function'&&navigator.canShare){
+    try{
+     const file=new File([blob],filename,{type:'video/mp4'});
+     if(navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:filename});
+      shared=true
+     }
+    }catch(err){if(err?.name==='AbortError')shared=true}
+   }
+   if(!shared){
+    const obj=URL.createObjectURL(blob);
+    triggerNative(obj,filename);
+    setTimeout(()=>URL.revokeObjectURL(obj),15000)
+   }
+   if(el){el.classList.add('done100');setStatus('✓ 已保存');setTimeout(()=>{el.classList.remove('done100');setStatus(origText)},2400)}
+  }catch{
+   // 回退至浏览器原生直链下载，保证任何环境下都能保存
+   triggerNative(url,filename);
+   if(el){setStatus('已唤起下载');setTimeout(()=>setStatus(origText),2200)}
+  }finally{
+   if(el){busyDl.delete(el);el.classList.remove('busy100');el.removeAttribute('aria-busy')}
+  }
+ }
+ document.addEventListener('click',e=>{
+  const a=e.target?.closest?.('a.pvSave8[download]');
+  if(!a)return;
+  e.preventDefault();e.stopPropagation();
+  const url=a.getAttribute('href'),name=a.getAttribute('download')||'wanshisha-pv-1080p.mp4';
+  saveVideo(url,name,a)
+ },true);
+ return {watch,stop,stream,release,focus,handoff,subtitle,gallery,saveVideo}
 })();

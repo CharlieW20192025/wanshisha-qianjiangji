@@ -1,5 +1,5 @@
 // 万史杀 · 千将纪 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v100-tide1-cache';
+const CACHE_NAME = 'wanshisha-v100-rife4k-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
