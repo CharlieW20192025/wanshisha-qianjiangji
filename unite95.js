@@ -223,7 +223,7 @@ function mount(ops){
   const choices=ops.list(undo),select=el('from');select.replaceChildren();
   for(const id of choices)select.add(new Option(id,id));
   if(!choices.length)select.add(new Option(undo?'暂无备份':'暂无独立副账号',''));
-  el('what').textContent=!choices.length?(mode?'本机没有可恢复的合并记录。':'请先在此设备登录过两个不同账号。另一个账号在别处时，可先通过换机码或加密文件导入。'):
+  el('what').textContent=!choices.length?(mode?'本机没有可恢复的合并记录。':'请先在此设备登录过两个不同账号。请先用副账号 ID 和密码登录一次，再切回主账号。'):
     mode?'将恢复上次合并前的两份独立存档。合并后新增的进度不会分到原账号，请先导出当前存档。':
     '请仅合并本人账号。合并后只留下主账号，副账号从列表移除，原账号名和编号都不能再登录。';
   select.disabled=choices.length<2;el('review').disabled=!choices.length;el('review').textContent=mode?'核对恢复范围':'验证并预览';
@@ -250,7 +250,7 @@ function mount(ops){
    '保留主 ID '+mainId+'，副账号「'+source+'」及编号 '+removed+' 将移除。可滚动查看全部资源。'+(c[9]?'合并后贷款本金为 '+fmt(c[9])+'。':'')+'保留主账号昵称、卡号、行情和设置。经验相加，外观去重，钱庄结息并转入挂单。塔防星级与科技取高，重复研发返还星章。'+
    (left.profile.odd891?.task&&right.profile.odd891?.task?'双方均有接力委托，保留主账号任务。':'')+
    (left.star93?.run&&right.star93?.run?'两边都有塔防战局，将续玩主账号的一局。':'')+
-   (refund?.text||'')+' 本机先备份再写入，其他设备请用主账号同步。';
+   (refund?.text||'')+' 云端合并不可撤销。副账号将从所有联网设备移除。';
   el('agreeText').textContent=undo?'我确认回到合并前，之后的进度不再生效。':'我已核对资源，确认移除副账号，只保留主账号登录。';
   el('commit').textContent=undo?'恢复两份存档':'确认合并';
   el('verify').hidden=true;el('result').hidden=false;dlg.scrollTop=0
@@ -266,17 +266,17 @@ function mount(ops){
   finally{if(dlg.open&&el('from').value)el('review').disabled=false}
  };
  el('agree').onchange=()=>{el('commit').disabled=!el('agree').checked||!draft};
- el('commit').onclick=()=>{
+ el('commit').onclick=async()=>{
   if(!draft||!el('agree').checked||el('commit').disabled)return;
   el('commit').disabled=true;
-  try{ops.finish(draft);dlg.close()}
+  try{el('commit').textContent='正在同步…';await ops.finish(draft);dlg.close()}
   catch(e){setup(undo);el('alert').textContent=e.message}
  };
  el('joinTab').onclick=()=>setup(false);el('undoTab').onclick=()=>setup(true);el('again').onclick=()=>setup(undo);
  el('dismiss').onclick=()=>dlg.close();dlg.onclose=clear;
  dlg.addEventListener('keydown',e=>e.stopPropagation());
  document.getElementById('openUnion95').onclick=()=>{
-  try{ops.ready();setup(false);dlg.showModal()}catch(e){showToast(e.message)}
+  try{ops.ready();setup(false);el('undoTab').hidden=!ops.list(true).length;dlg.showModal()}catch(e){showToast(e.message)}
  }
 }
 return {combine,mount,columns}
