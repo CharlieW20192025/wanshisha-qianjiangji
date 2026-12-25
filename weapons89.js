@@ -20,16 +20,19 @@ const runes=['流星','双生','千叶','镇岳','回澜'],list=Array.from({leng
  return {id:50000+id,art89:id,f,j,v,name:runes[v]+' · '+names[f][j],i:[3,0,1,11,7,14,6,12,19,9][f],k:v===3?2:-1,e:f===7?3:f===3?[0,1,2,4,9][j%5]:-1,form:0,dmg,cd,shots,range,speed,r:1,
  info:families[f]+' · '+['追踪飞剑','弹头爆破','贯穿射线','延迟落印','环绕召唤','近身法阵','回旋两击','持续腐蚀','牵引敌群','神雷跳跃'][f]+' · '+['快速施放','双重齐发','三重散射','扩域重击','交替回响'][v]}
 });
-const cap=r=>r.solo89?1:Math.max(r.arms.length,Math.min(8,r.lab89?.cap||5+Math.floor(r.level/10)));
+list.push(...Forge91.list);
+const cap=r=>Math.max(r.arms.length,(r.baseSlots91||(r.solo89?1:Math.max(5,r.lab89?.cap||5)))+Math.floor(r.level/20));
 function weapon(id,q=1){
  const w=list[id];return {...w,r:q,dmg:+(w.dmg*(1+q*.19)).toFixed(2)}
 }
 function icon(w){
+ if(w.art89>=500)return Forge91.icon(w);
  if(w.art89==null)return WSSLand88.icon(w.i);
  const id=Math.floor(w.art89/5)%50;
  return '<i aria-hidden="true" class="relic89" style="background-image:url(ink/relic89-'+Math.floor(w.f/5)+'.webp);background-position:'+id%10/9*100+'% '+Math.floor(id/10)*25+'%;filter:hue-rotate('+w.v*24+'deg)"></i>'
 }
 function cast(w,r,t,a,k,shot,api){
+ if(w.art89>=500)return Forge91.cast(w,r,t,a,k,shot,api);
  const {fx,point,angle,dist,warn,strike}=api;
  const size=w.range*k,c=w.color;
  const d=w.dmg*Math.min(1,4.7/Math.max(1,r.arms.length-1));

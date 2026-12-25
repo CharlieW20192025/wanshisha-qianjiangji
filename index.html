@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest?v=v90" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=chase-2ae7927b" />
 
-<title>万史杀 · 千将纪 | V90 樱落千城</title>
+<title>万史杀 · 千将纪 | V91 千机万戏</title>
 <link rel="preload" href="ink/city.webp" as="image" media="(pointer:fine)" fetchpriority="high">
 <link rel="preload" href="ink/ma89.woff2" as="font" type="font/woff2" crossorigin>
 <!-- 首屏只用内联图形和系统字体。不要等待影片、离线缓存或网络账号。 -->
@@ -41,6 +41,9 @@
 @keyframes wssGlint{from{opacity:.3}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#wss-boot,#wss-boot *,#wss-boot .track div:after{animation:none;transition:none}}
 </style>
+<link rel="stylesheet" href="fair91.css">
+<script src="exchange91.js"></script>
+<script defer src="arcade91.js"></script>
 </head>
 <body class="min-h-screen flex flex-col">
 <script>
@@ -8492,7 +8495,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="flex items-center justify-between pb-3 border-b border-slate-700/80">
       <div>
         <h3 class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
-        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V90</strong></p>
+        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V91</strong></p>
       </div>
       <button id="btn-close-settings" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕ 关闭</button>
     </div>
@@ -8878,7 +8881,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="wss-stage-bottombar">
         <div class="wss-stage-summary">
           <span class="guofeng-title text-base font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-amber-300 to-rose-300 shrink-0">万史杀 · 千将纪</span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V90 樱落千城</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V91 千机万戏</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万史历与 1,000+ 周期活动就绪 · 点击左侧「万史历」查看今日节气活动</span>
         </div>
@@ -9214,7 +9217,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
             <span class="text-slate-400">股市+基金：</span><strong id="fin-holdings-val" class="text-sky-300 text-sm">0</strong>
           </div>
           <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700">
-            <span class="text-slate-400">总家资：</span><strong id="fin-net-worth" class="text-emerald-300 text-sm">500</strong>
+            <span class="text-slate-400">净家资：</span><strong id="fin-net-worth" class="text-emerald-300 text-sm">500</strong>
           </div>
           <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700">
             <span class="text-slate-400">累计盈亏：</span><strong id="fin-realized-pnl" class="text-amber-200 text-sm">0</strong>
@@ -9249,9 +9252,9 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <!-- Left: 24 Historical Equities Board -->
       <div class="lg:col-span-7 imperial-panel rounded-2xl p-3.5 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-extrabold text-amber-300">⚖️ 二十四路大宗商股实时行情（点击切图交易）</span>
+          <span class="text-xs font-extrabold text-amber-300">⚖️ 百埠商股 · 2,400 只实时行情（点击切图交易）</span>
           <div id="fin-sector-tabs" class="flex flex-wrap gap-1">
-            <button data-fsec="all" class="fsec-btn px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500 text-slate-950">全部(24)</button>
+            <button data-fsec="all" class="fsec-btn px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500 text-slate-950">全部(2400)</button>
             <button data-fsec="textile" class="fsec-btn px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300">丝纺</button>
             <button data-fsec="grain_salt" class="fsec-btn px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300">漕盐</button>
             <button data-fsec="military" class="fsec-btn px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300">军工</button>
@@ -9260,6 +9263,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
             <button data-fsec="maritime" class="fsec-btn px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300">海贸</button>
           </div>
         </div>
+<div id="bank91-stock" class="bank91"></div>
         <div id="fin-market-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[540px] overflow-y-auto custom-scroll pr-1"></div>
       </div>
 
@@ -9377,6 +9381,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
           <span class="text-sm font-extrabold text-cyan-300">📊 大明国债 & 九州产业指数基金（支持自由申购/赎回）</span>
           <span id="fin-fund-total-val" class="text-xs font-bold text-cyan-200">基金/国债市值：0</span>
         </div>
+<div id="bank91-fund" class="bank91"></div>
         <div id="fin-funds-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         <div class="p-3 rounded-xl bg-slate-900/85 border border-cyan-500/30 space-y-2">
           <div class="flex items-center justify-between text-xs">
@@ -9409,6 +9414,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
           <span id="fin-loan-status" class="text-xs font-bold text-emerald-300">当前无负债</span>
         </div>
         <div id="fin-loan-meta" class="text-[11px] text-slate-300 bg-slate-900/80 rounded-xl px-3 py-2 border border-slate-800 flex flex-wrap items-center justify-between gap-2"></div>
+        <p class="text-xs text-slate-300">授信按活期余额与定期本金合计的 60% 向下取整。现银、持仓与声望不计入。已借本金占用额度，取款后授信低于欠款则暂停新增，归还后重新计算。单笔最低 100 元宝。</p>
         <div class="flex flex-wrap items-center gap-2">
           <input id="fin-loan-amt" type="number" min="100" step="100" value="1000" placeholder="输入借款/还款元宝" class="flex-1 min-w-[130px] px-3 py-1.5 rounded-lg bg-slate-950 border border-rose-500/40 text-xs text-rose-200 font-bold focus:outline-none focus:border-rose-400" />
           <button id="btn-loan-borrow" type="button" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs">申请借款</button>
@@ -9452,6 +9458,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
         </div>
         <span id="fin-passive-rate" class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-bold">当前时薪红利：+0 元宝 / 小时</span>
       </div>
+<div id="bank91-estate" class="bank91"></div>
       <div id="fin-estates-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
     </div>
   </section>
@@ -10090,7 +10097,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="imperial-panel rounded-2xl p-4 space-y-2">
         <div class="text-sm font-extrabold text-amber-300">🏯 九州钱庄多因子股市 & 128抽硬保底</div>
         <ul class="text-xs text-slate-300 space-y-1.5 list-disc pl-4 leading-relaxed">
-          <li><strong>多因子动态股市</strong>：24 只股票受「盛世牛市/主升浪/震荡/熊市/危机暴跌」宏观周期、六大板块轮动与突发邸报驱动；牛市做多妖股，危机暴跌时可用<strong>融券做空</strong>大赚一笔或转投避险金玉与大明国债！</li>
+          <li><strong>多因子动态股市</strong>：2,400 只股票受「盛世牛市/主升浪/震荡/熊市/危机暴跌」宏观周期、六大板块轮动与突发邸报驱动；牛市做多妖股，危机暴跌时可用<strong>融券做空</strong>大赚一笔或转投避险金玉与大明国债！</li>
           <li><strong>全自由数量交易</strong>：买股、卖股、做空、活期/定期存取、基金申购赎回均支持<strong>自由输入数字 + 10%/25%/50%/100% 快捷比例</strong>！</li>
           <li><strong>128 抽硬保底</strong>：累计 128 抽必出 1 名未解锁英雄（提前抽中重置计数）；全 2,176 将满图鉴后自动转为 +1,800 EXP！</li>
         </ul>
@@ -10272,7 +10279,11 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">按版号从新到旧排列。点开版号查看更新内容。</p>
-    <details data-release="V90" open>
+    <details data-release="V91" open><summary><strong>V91</strong> 千机万戏 · 百炼潮起</summary>
+    <div class="release-note"><p>九州钱庄开通百埠，2,400 只股票、800 只基金及债券、1,200 项产业。点「我的持仓」查看类型、板块与多空明细。活期与定期本金合计的 60% 为授信上限，已借占用额度。</p><p>活动 → 千戏馆可玩 50 套棋盘玩法 × 20 项赛制，支持续玩、撤销和指路。首通每场 +2 活动积分。旧活动新增线索排除、接字防死路与翻牌衔接。</p>
+    <p>割草新增 100 张原画、十式神兵共 1,000 件。开局 5 栏，孤锋 1 栏，每升 20 级加一栏。每 3 级弹出千机术三选一，消耗 1 点学习或升级。可存点，在暂停菜单补学。20 种选敌 × 25 种术式 × 10 种节拍，自动施放，最多同时 8 门。</p>
+    <p>常驻游兵与怪潮扩编，敌人逐波成长，20、40、60 波起每逢整二十波跃升。</p></div></details>
+    <details data-release="V90">
       <summary><strong>V90</strong> 樱落千城 · 万象奇物</summary>
       <div class="release-note"><p>赤坂 朔　｜　V89.1「千姿入画 · 万象奇物」并入 V90。原有存档和「奇物初见礼」领取记录继续有效。</p><ul>
         <li>封面樱花分层随风飘落，密度随画面大小调整。点击花瓣可关闭，省电模式会自动减少花量。手机横竖屏优化了追鹤令、征程录和影片操作区域。扑克馆横屏手牌按张数排布，鹤影潮生的复活卡和出战按钮分开显示。</li>
@@ -10974,7 +10985,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="text-xs sm:text-sm text-slate-300 space-y-2.5 leading-relaxed">
       <p><strong>招募与元宝机制：</strong>开局自带 10 位初始名将（含孙宏祥、诸葛亮、曹操、亚索等），游玩任意模式均可得元宝（胜场奖励远高于败场），用于解锁全部 2,176 位百点平衡英雄！</p>
       <p><strong>天机阁招募</strong>　每抽使用 1 张 RTX 5090，每日不限抽。每日登录赠 1 张，元宝每天限购 20 张，3 钻石可兑换 66 张。星期四基础道具共享 100 件优惠额度，随机减 10% 至 66%，优惠越大越稀有。出将概率 1.5%，第 128 抽保底。详细规则请查看天机阁的「奖池概率」。</p>
-      <p><strong>九州钱庄（古风自由商海）：</strong>16 路大宗官货支持 -1000% ~ +1000% 自由趋势波动与自动存档；日昇昌存银（每小时 +8% 官息）与五大九州产业（每小时 +180 ~ +11,000 元宝）每 1 小时统一结算并支持离线挂机收益！</p>
+      <p><strong>九州钱庄（古风自由商海）：</strong>2,400 路商股支持 -1000% ~ +1000% 自由趋势波动与自动存档；日昇昌存银（年化 0.80%）与 1,200 项九州产业每 1 小时统一结算并支持离线挂机收益！</p>
       <p><strong>体力上限、护甲上限与谋略平衡：</strong>全将体力统一提升（5/7/9/11~13 血），护甲上限严格等于体力上限，「固若金汤」消耗 4💠谋略；高血霸主负面反噬同步强化，保持策略博弈深度！</p>
     </div>
   </div>
@@ -13109,7 +13120,7 @@ const ANCIENT_ESTATES = [
 const FINANCE_FUNDS = [
   { id:"bond_ming",   name:"大明宝钞国债",   icon:"📜", kind:"bond", bondApr:0.024, desc:"朝廷担保稳健生息，年化 2.40%（按小时精确计息），零暴跌风险", sectors:[] },
   { id:"bond_yongle", name:"永乐建设长期债", icon:"🏛️", kind:"bond", bondApr:0.032, desc:"长期国库建设债券，年化 3.20%（按小时精确计息），稳健长线", sectors:[] },
-  { id:"fund_all",    name:"九州全指宽基ETF",icon:"🌐", kind:"fund", desc:"分散跟踪全市场 24 路商股综合净值，抗单股黑天鹅", sectors:["textile","grain_salt","military","luxury","finance","maritime"] },
+  { id:"fund_all",    name:"九州全指宽基ETF",icon:"🌐", kind:"fund", desc:"分散跟踪全市场 2400 路商股综合净值，抗单股黑天鹅", sectors:["textile","grain_salt","military","luxury","finance","maritime"] },
   { id:"fund_silk",   name:"江南丝贸基金",   icon:"🧵", kind:"fund", desc:"跟踪【丝纺+漕盐】民生消费双板块净值", sectors:["textile","grain_salt"] },
   { id:"fund_war",    name:"北疆军工基金",   icon:"⚔️", kind:"fund", desc:"跟踪【军工矿冶】高弹性战时主题板块", sectors:["military"] },
   { id:"fund_sea",    name:"郑和海贸基金",   icon:"⛵", kind:"fund", desc:"跟踪【远洋海贸】高波动远洋成长组合", sectors:["maritime"] },
@@ -13117,6 +13128,7 @@ const FINANCE_FUNDS = [
   { id:"fund_div",    name:"文商均衡混合基", icon:"📚", kind:"fund", desc:"跟踪【丝纺+珍宝+金融】低波动均衡组合", sectors:["textile","luxury","finance"] }
 ];
 
+Exchange91.expand(ANCIENT_GOODS,FINANCE_FUNDS,ANCIENT_ESTATES);
 const FINANCE_SETTLE_MS = 3600000;
 const MARKET_STORAGE_KEY = 'wanshisha_market_v5';
 const TRADE_FEE_RATE = 0.002;
@@ -13163,7 +13175,10 @@ function saveMarketState(force = false) {
   if (!force && now - _lastMarketSaveTs < 20000) return;
   _lastMarketSaveTs = now;
   try {
-    localStorage.setItem(MARKET_STORAGE_KEY, JSON.stringify({ market: MARKET, meta: MARKET_META, selectedGoodId, savedAt: now }));
+    // 只保存能从存档恢复的行情字段，避免百埠反复写入完整对象。
+    const compact91={};
+    for(const [id,m] of Object.entries(MARKET))compact91[id]=[m.price,m.prev,m.mom,m.high,m.low,m.history];
+    localStorage.setItem(MARKET_STORAGE_KEY, JSON.stringify({ market: compact91, meta: MARKET_META, selectedGoodId, savedAt: now }));
   } catch (e) {}
 }
 window.addEventListener('pagehide', () => saveMarketState(true));
@@ -13176,6 +13191,7 @@ function _initSectorHeat() {
 }
 
 function initMarket() {
+  Exchange91.reset();
   let loaded = null;
   try {
     const raw = localStorage.getItem(MARKET_STORAGE_KEY);
@@ -13192,7 +13208,8 @@ function initMarket() {
   }
 
   for (const g of ANCIENT_GOODS) {
-    const saved = loaded && loaded.market && loaded.market[g.id];
+    const row91=loaded?.market?.[g.id];
+    const saved=Array.isArray(row91)?{price:row91[0],prev:row91[1],mom:row91[2],high:row91[3],low:row91[4],history:row91[5]}:row91;
     if (saved && typeof saved.price === 'number' && saved.price > 0 && Array.isArray(saved.history) && saved.history.length >= 2) {
       const p = Math.max(5, Math.round(saved.price));
       MARKET[g.id] = {
@@ -13231,7 +13248,7 @@ function getFundNav(fundId) {
   const f = FINANCE_FUNDS.find(x => x.id === fundId);
   if (!f) return 1;
   if (f.kind === 'bond') return 1.0;
-  const members = ANCIENT_GOODS.filter(g => f.sectors.includes(g.sector));
+  const members = Exchange91.basket.get(fundId)||[];
   if (!members.length) return 1.0;
   const ratioSum = members.reduce((acc, g) => acc + ((MARKET[g.id]?.price || g.base) / g.base), 0);
   return Math.max(0.2, Math.round((ratioSum / members.length) * 1000) / 1500);
@@ -13274,6 +13291,7 @@ function tickMarket(forcedRegimeIdx = null, forcedEvent = null) {
   else if (forcedEvent) triggerMarketEvent(forcedEvent);
 
   const regime = MACRO_REGIMES[MARKET_META.regimeIdx] || MACRO_REGIMES[2];
+  const portTrend91=Exchange91.ports.map((_,i)=>i?(Math.random()-.5)*.018:0);
 
   for (const g of ANCIENT_GOODS) {
     const m = MARKET[g.id];
@@ -13283,7 +13301,7 @@ function tickMarket(forcedRegimeIdx = null, forcedEvent = null) {
 
     // Multi-factor log return: Macro * Beta + Sector Rotation + Stock Momentum + Event Shock + Volatility Noise
     const macroComp = regime.drift * sty.beta;
-    const secComp = MARKET_META.sectorHeat[g.sector] || 0;
+    const secComp = (MARKET_META.sectorHeat[g.sector]||0)+(portTrend91[g.port||0]||0);
     let mom = (m.mom || 0) * 0.78 + (Math.random() - 0.5) * g.vol * 0.42;
     if (Math.random() < 0.07) mom = (Math.random() - 0.5) * g.vol * 1.4; // sudden trend reversal!
     let shock = 0;
@@ -13498,7 +13516,7 @@ function getFinancePortfolioValues() {
 
 function renderFinanceSummary() {
   const vals = getFinancePortfolioValues();
-  const netWorth = PROFILE.yuanbao + vals.investTotal + PROFILE.deposit + vals.fixedVal;
+  const netWorth = PROFILE.yuanbao + vals.investTotal + PROFILE.deposit + vals.fixedVal - (PROFILE.finance?.loan?.principal||0);
   const pnl = Math.round((PROFILE.finance && PROFILE.finance.totalRealizedPnl) || 0);
   const cashEl = document.getElementById('fin-cash');
   if (cashEl) cashEl.textContent = PROFILE.yuanbao.toLocaleString();
@@ -13661,7 +13679,7 @@ function renderFundsSection() {
   const grid = document.getElementById('fin-funds-list');
   if (!grid) return;
   if (!PROFILE.finance) PROFILE.finance = { fixedDeposits: [], funds: {}, shorts: {}, totalRealizedPnl: 0 };
-  grid.innerHTML = FINANCE_FUNDS.map(f => {
+  grid.innerHTML = Exchange91.page('fund',FINANCE_FUNDS,PROFILE,MARKET,null,null,renderFinanceView).map(f => {
     const nav = getFundNav(f.id);
     const pos = (PROFILE.finance.funds && PROFILE.finance.funds[f.id]) || { shares: 0, avgNav: 1 };
     const val = Math.round(pos.shares * nav);
@@ -13695,7 +13713,7 @@ function renderFinanceView() {
   renderFinanceSummary();
   const listEl = document.getElementById('fin-market-list');
   if (!listEl) return;
-  const visibleGoods = selectedFinanceSector === 'all' ? ANCIENT_GOODS : ANCIENT_GOODS.filter(g => g.sector === selectedFinanceSector);
+  const visibleGoods = Exchange91.page('stock',ANCIENT_GOODS,PROFILE,MARKET,MARKET_SECTORS,STOCK_STYLES,renderFinanceView,selectedFinanceSector);
 
   listEl.innerHTML = visibleGoods.map(g => {
     const m = MARKET[g.id];
@@ -13703,7 +13721,9 @@ function renderFinanceView() {
     const up = chgPct >= 0;
     const pos = PROFILE.holdings[g.id];
     const qty = pos ? pos.qty : 0;
-    const sp = (PROFILE.finance && PROFILE.finance.shorts && PROFILE.finance.shorts[g.id]) ? PROFILE.finance.shorts[g.id].qty : 0;
+    const short91=PROFILE.finance?.shorts?.[g.id];
+    const sp=short91?.qty||0;
+    const profit91=Math.round(qty*(m.price-(pos?.avgCost||0))+sp*((short91?.avgPrice||0)-m.price));
     const sel = g.id === selectedGoodId;
     const sty = STOCK_STYLES[g.style] || STOCK_STYLES.cyclical;
     return `
@@ -13714,9 +13734,10 @@ function renderFinanceView() {
             <div class="min-w-0">
               <div class="flex items-center gap-1">
                 <span class="text-xs font-extrabold text-white truncate">${g.name}</span>
-                <span class="text-[9px] px-1 rounded ${sty.cls} shrink-0">${sty.label.slice(2)}</span>
+                <span class="text-[9px] px-1 rounded ${sty.cls} shrink-0">${sty.label}</span>
               </div>
               <div class="text-[10px] text-slate-400 truncate">${(MARKET_SECTORS[g.sector]||{}).name || g.origin}${qty > 0 ? ` · 多${qty}` : ''}${sp > 0 ? ` · 空${sp}` : ''}</div>
+              ${qty||sp?`<small style="color:#ffdf9a;display:block">仓位盈亏 ${profit91>0?'+':''}${profit91.toLocaleString()} · ${g.id}</small>`:''}
             </div>
           </div>
           <div class="text-right shrink-0">
@@ -13971,7 +13992,7 @@ function tradeGood(action, rawQty) {
 function renderEstates() {
   const el = document.getElementById('fin-estates-grid');
   if (!el) return;
-  el.innerHTML = ANCIENT_ESTATES.map(est => {
+  el.innerHTML = Exchange91.page('estate',ANCIENT_ESTATES,PROFILE,MARKET,null,null,renderFinanceView).map(est => {
     const lv = PROFILE.estates[est.id] || 0;
     const nextCost = Math.round(est.cost * Math.pow(1.42, lv));
     return `
@@ -15669,7 +15690,7 @@ const W81=window.W81=(()=>{
     const gift={id:'comp891',title:'千姿入画 · 奇物初见礼',date:'2026-12-24',season:'winter',items:Relics891.pack(0,1,2,3,7,12,13,14),text:'一份四馆接力山海图、四件战备、星罗仪、玲珑匣和紫微骰，请到行囊的奇物阁查看。可随时更换携带的战备，进入对应新局才会消耗。'};
     const drawGift90={id:'comp90draw',title:'天机四景 · 更新补偿',date:'2026-12-24',season:'winter',comp:true,items:{...Draw89.pack(128,128,128),[Club82.id]:128},text:'主公，\n\n随信奉上 RTX 5070、RTX 5070 Ti、RTX 5080、RTX 5090 各 128 张，共 512 张。领取后可在行囊查看，也可前往天机阁选择型号。\n\n愿你开卷遇良将。\n赤坂 朔 敬上'};
     const movieGift90={id:'comp90motion',title:'灯影重逢 · 影卷更新补偿',date:'2026-12-24',season:'winter',comp:true,items:{[Club82.id]:1280},text:'主公，\n\n随信奉上 RTX 5090 × 1,280。领取后可在行囊里核对数量。前往天机阁，点开「抽奖记录」即可回看最近的招募结果。\n\n愿你开卷遇良将。\n赤坂 朔 敬上'};
-    return [movieGift90,drawGift90,news,gift,...Credit89.letters(),comp88e,update88e,comp88c,update88d,update88c,comp88b,update88b,comp88,update88,comp87,update87,comp86,update86,welcome,...[...Gifts813.due(),...stamps].sort((a,b)=>b.date.localeCompare(a.date))].concat(retro?[retro]:[],update822,update821,letters,update813).filter(m=>{const end=expiry891(m);return !end||k<end}).map(m=>{
+    return [{id:'notice91',date:'2026-12-25',title:'V91 千机万戏 · 百埠开市',season:'winter',text:'九州钱庄升级百埠行情。持仓可按类型查看，授信与存款挂钩。万史历新开千戏馆，千场首通可得活动积分。鹤影潮生新增千件神兵、五千种自动术式。每 3 级技能三选一，暂停可补点，每 20 级扩栏，每 20 波强敌压境。'}, movieGift90,drawGift90,news,gift,...Credit89.letters(),comp88e,update88e,comp88c,update88d,update88c,comp88b,update88b,comp88,update88,comp87,update87,comp86,update86,welcome,...[...Gifts813.due(),...stamps].sort((a,b)=>b.date.localeCompare(a.date))].concat(retro?[retro]:[],update822,update821,letters,update813).filter(m=>{const end=expiry891(m);return !end||k<end}).map(m=>{
       m={...m,from:"赤坂 朔（あかさか さく）"};
       if(!['comp90motion','comp90draw','comp891','comp89','refund89'].includes(m.id)&&hasGift(m)&&!receipt(m).claimed)m.bonus89=Draw89.pack(3,2,1);
       if(["comp90motion","comp90draw","comp891","comp89","refund89","orders86","comp88e","comp88c","comp88b","comp88","comp87","comp86"].includes(m.id)||!hasGift(m)||receipt(m).claimed&&!receipt(m).bonus86)return m;
@@ -27245,16 +27266,13 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   }
 
   function getCreditLimit() {
-    const vals = typeof getFinancePortfolioValues === 'function' ? getFinancePortfolioValues() : { investTotal: 0, fixedVal: 0 };
-    const grossAssets = (PROFILE.yuanbao || 0) + (PROFILE.deposit || 0) + (vals.investTotal || 0) + (vals.fixedVal || 0);
-    const repBonus = (PROFILE.reputation || 0) * 5;
-    return Math.max(2000, Math.round(grossAssets * 0.6 + repBonus));
+    return Exchange91.limit(PROFILE);
   }
 
   function renderV21FinanceExtras() {
     const fin = ensureFinExt();
     const limit = getCreditLimit();
-    const debt = Math.round(fin.loan.principal || 0);
+    const debt = Math.ceil(fin.loan.principal || 0);
     const avail = Math.max(0, limit - debt);
 
     const stEl = document.getElementById('fin-loan-status');
@@ -27265,7 +27283,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     }
     if (metaEl) {
       const hrCost = debt > 0 ? Number((debt * (typeof isFinancialCrisisActive==='function'&&isFinancialCrisisActive()?0.12:LOAN_APR) / 365).toFixed(2)) : 0;
-      metaEl.innerHTML = `<span>授信总额：<strong class="text-amber-200">${limit.toLocaleString()}</strong></span><span>剩余可借：<strong class="text-emerald-300">${avail.toLocaleString()}</strong></span><span>每日贷息：<strong class="text-rose-300">-${hrCost}/天</strong></span>`;
+      metaEl.innerHTML = `<span>存款本金 <strong>${Exchange91.deposits(PROFILE).toLocaleString()}</strong> × 60%</span><span>授信总额：<strong class="text-amber-200">${limit.toLocaleString()}</strong></span><span>剩余可借：<strong class="text-emerald-300">${avail.toLocaleString()}</strong></span><span>每日贷息：<strong class="text-rose-300">${hrCost}/天</strong></span>`;
     }
 
     const vals = typeof getFinancePortfolioValues === 'function' ? getFinancePortfolioValues() : { stockVal: 0, shortEquity: 0, fundVal: 0, fixedVal: 0 };
@@ -27394,7 +27412,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   if (btnBorrow) btnBorrow.addEventListener('click', () => {
     const fin = ensureFinExt();
     const amt = Math.floor(Number((loanAmtEl || {}).value));
-    const avail = Math.max(0, getCreditLimit() - (fin.loan.principal || 0));
+    const avail = Math.max(0, getCreditLimit() - Math.ceil(fin.loan.principal || 0));
     if (!Number.isFinite(amt) || amt < 100) { showToast('单笔借款最低 100 元宝'); return; }
     if (amt > avail) { showToast(`超出当前剩余授信额度（最多可借 ${avail.toLocaleString()} 元宝）`); return; }
     fin.loan.principal = Math.round((fin.loan.principal || 0) + amt);
@@ -27405,7 +27423,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   });
   if (btnRepay) btnRepay.addEventListener('click', () => {
     const fin = ensureFinExt();
-    const debt = Math.round(fin.loan.principal || 0);
+    const debt = Math.ceil(fin.loan.principal || 0);
     if (debt <= 0) { showToast('当前无待还贷款'); return; }
     const amt = Math.min(debt, Math.floor(Number((loanAmtEl || {}).value)));
     if (!Number.isFinite(amt) || amt <= 0) { showToast('请输入有效还款额'); return; }
@@ -27417,7 +27435,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   });
   if (btnRepayAll) btnRepayAll.addEventListener('click', () => {
     const fin = ensureFinExt();
-    const debt = Math.round(fin.loan.principal || 0);
+    const debt = Math.ceil(fin.loan.principal || 0);
     if (debt <= 0) { showToast('当前已无负债'); return; }
     if (PROFILE.yuanbao < debt) { showToast(`现银不足以一次性还清（需 ${debt.toLocaleString()} 元宝）`); return; }
     fin.loan.principal = 0;
@@ -29575,18 +29593,20 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
           <span id="cal-season-badge" class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-300/50 text-[10px] font-black text-amber-100">❄️ 冬·素雪琼楼</span>
           <span id="cal-event-pts-pill" class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-[10px] font-extrabold text-emerald-200">⭐ 活动积分：0</span>
         </div>
-        <div id="cal-season-poem" class="text-[11px] text-amber-100/80 mt-0.5">岁寒松柏长青，琼楼飞雪迎春 · 1,152 场自由挑战，8 场限时轮换</div>
+        <div id="cal-season-poem" class="text-[11px] text-amber-100/80 mt-0.5">岁寒松柏长青，琼楼飞雪迎春 · 1,152 场自由挑战，千戏馆 1,000 场，8 场限时轮换</div>
       </div>
       <div class="flex flex-wrap items-center gap-1.5">
         <button id="btn-cal-tab-calendar" type="button" class="cal-main-tab px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 border border-amber-300">日历签到</button>
         <button id="btn-cal-tab-events" type="button" class="cal-main-tab px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-800/90 text-slate-200 border border-slate-600 hover:bg-slate-700">限时活动</button>
         <button id="btn-cal-tab-shop" type="button" class="cal-main-tab px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-800/90 text-slate-200 border border-slate-600 hover:bg-slate-700">兑换</button>
         <button id="btn-cal-tab-archive" type="button" class="cal-main-tab px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-800/90 text-slate-200 border border-slate-600 hover:bg-slate-700">活动库</button>
+        <button id="btn-cal-tab-arcade" type="button" class="cal-main-tab px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-800/90 text-slate-200 border border-slate-600 hover:bg-slate-700">千戏馆 · 1000</button>
         <button id="btn-close-calendar" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-600">关闭</button>
       </div>
     </div>
 
     <!-- TAB 1: FOUR-SEASON CALENDAR + SIGN-IN -->
+    <div id="cal-pane-arcade" class="hidden flex-1 min-h-0"></div>
     <div id="cal-pane-calendar" class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
       <div class="lg:col-span-8 flex flex-col min-h-0 p-3 sm:p-4 overflow-y-auto custom-scroll space-y-3 border-b lg:border-b-0 lg:border-r border-white/10">
         <!-- Month Switcher + Daily Sign-in -->
@@ -29990,6 +30010,16 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     }
     return s
   }
+  function canJoin91(s,i){
+    if(!s.chips[i]||s.used.includes(i)||s.chips[i][0]!==tip(s))return false;
+    const ch=s.chips[i][1];
+    return ch!==s.start&&!s.used.some(j=>s.chips[j][1]===ch)&&(s.used.length+1===s.len?ch===s.end:ch!==s.end)
+  }
+  function suspects91(s){
+    const bits=x=>[x&1,(x&1)^(x>>1&1),(x>>1&1)^(x>>2&1)];
+    const key=bits(s.codes[s.culprit]);
+    return s.codes.map((x,i)=>s.found.every(j=>bits(x)[j]===key[j])?i:-1).filter(i=>i>=0)
+  }
   function ending(s,ok,note){s.out=ok?'win':'loss';s.note=note}
   function nextCells(s){
     const j=s.path.at(-1),w=s.w;
@@ -30017,12 +30047,12 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       }
       case 3:
         if(a==='undo'&&s.used.length){s.used.pop();break}
-        if(a!=='join'||!s.chips[i]||s.used.includes(i)||s.chips[i][0]!==tip(s))return false;
+        if(a!=='join'||!canJoin91(s,i))return false;
         s.used.push(i);
-        if(s.used.length===s.len||!s.chips.some((x,j)=>!s.used.includes(j)&&x[0]===tip(s))){
+        if(s.used.length===s.len){
           const phrase=s.start+s.used.map(x=>s.chips[x][1]).join('');
           ending(s,s.used.length===s.len&&tip(s)===s.end&&new Set(phrase).size===phrase.length,'拓本「'+phrase+'」'+(new Set(phrase).size!==phrase.length?'有重复字。':phrase===s.word?'':'原卷为「'+s.word+'」。'))
-        }
+        }else if(!s.chips.some((_,j)=>canJoin91(s,j)))s.note='此路不通，可撤回上一片。';
         break;
       case 4:
         if(a==='undo'&&s.alloc.length){s.alloc.pop();break}
@@ -30037,7 +30067,8 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
         break;
       case 6:
         if(a==='cover'&&s.open.length===2){s.open=[];break}
-        if(a!=='turn'||i>=s.deck.length||s.hit.includes(i)||s.open.includes(i)||s.open.length===2)return false;
+        if(a!=='turn'||i>=s.deck.length||s.hit.includes(i)||s.open.includes(i))return false;
+        if(s.open.length===2)s.open=[];
         s.open.push(i);
         if(s.open.length===2){
           if(s.deck[s.open[0]]===s.deck[i]){s.hit.push(...s.open);s.open=[]}
@@ -30046,7 +30077,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
         break;
       case 7:
         if(a==='ask'&&i<3&&!s.found.includes(i)){s.found.push(i);break}
-        if(a!=='accuse'||s.found.length<2||i>=s.people.length)return false;
+        if(a!=='accuse'||s.found.length<2||suspects91(s).length!==1||i>=s.people.length)return false;
         ending(s,s.culprit===i,'卷宗所指之人是「'+vault.get(s.people[s.culprit]).n+'」。');
         break;
       case 8:{
@@ -30089,7 +30120,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       grid(Math.ceil(s.prices.length/2),s.prices.map((p,i)=>`<div class="fare ${s.day===i?'trail':''}"><small>${i===s.prices.length-1?'清仓':i===s.day?'今日':'第'+(i+1)+'日'}</small><i style="height:${p*2}px"></i>${p} 文</div>`))+
       grid(3,[btn('trade',0,'卖一份',!s.stock),btn('trade',1,'观望'),btn('trade',2,'买一份',s.stock===2||s.money<s.prices[s.day])]);
     if(k===3)return bar(s.start+s.used.map(x=>s.chips[x][1]).join('')+'　→　'+s.end+'　·　'+s.used.length+'/'+s.len+' 片')+
-      grid(4,s.chips.map((x,i)=>btn('join',i,x,s.used.includes(i)||x[0]!==tip(s),s.used.includes(i)?'trail':'')))+btn('undo',0,'撤回一片',!s.used.length);
+      grid(4,s.chips.map((x,i)=>btn('join',i,x,!canJoin91(s,i),s.used.includes(i)?'trail':'')))+btn('undo',0,'撤回一片',!s.used.length);
     if(k===4){
       const type=['骑','弓','盾'],site=['平野','高台','隘口'],n=s.alloc.length;
       return grid(3,lineScore(s).map((v,j)=>btn('deploy',j,site[s.types[j]]+' · '+type[s.types[j]]+'+3<br><b>'+v+' / '+s.enemy[j]+'</b><br><small>'+(s.alloc.map((x,i)=>x===j?i+1:'').filter(Boolean).join('、')||'待命')+'</small>',n===6,v>=s.enemy[j]?'trail':'')))+
@@ -30099,15 +30130,15 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     }
     if(k===5)return bar('余下 '+s.limit+' 步　·　金灯为亮，空圈为暗')+grid(s.w,seq(s.w*s.w).map(i=>btn('light',i,s.mask&(1<<i)?'○':'🏮',false,s.mask&(1<<i)?'dim':'lit')));
     if(k===6)return bar('剩余 '+s.limit+' 次　·　已配对 '+s.hit.length/2+' / '+s.deck.length/2)+
-      grid(s.deck.length>12?5:4,s.deck.map((x,i)=>btn('turn',i,s.hit.includes(i)||s.open.includes(i)?x:'◇',s.hit.includes(i)||s.open.includes(i)||s.open.length===2,s.hit.includes(i)?'trail':s.open.includes(i)?'gold':'')))+
+      grid(s.deck.length>12?5:4,s.deck.map((x,i)=>btn('turn',i,s.hit.includes(i)||s.open.includes(i)?x:'◇',s.hit.includes(i)||s.open.includes(i),s.hit.includes(i)?'trail':s.open.includes(i)?'gold':'')))+
       (s.open.length===2?btn('cover',0,'记住位置，继续翻牌'):'');
     if(k===7){
       const clues=[['水门','山门'],['短剑','长弓'],['清晨','深夜']];
       const tag=(v,i)=>clues[i][v>>i&1],code=s.codes[s.culprit];
       const notes=['从'+tag(code,0)+'入城',(code&1)===((code>>1)&1)?'水门佩剑，山门带弓':'水门带弓，山门佩剑',((code>>1)&1)===(code>>2)?'佩剑者清晨，带弓者深夜':'佩剑者深夜，带弓者清晨'];
       return grid(3,['问守卫','查兵册','查更簿'].map((t,i)=>btn('ask',i,s.found.includes(i)?notes[i]:t,s.found.includes(i),s.found.includes(i)?'trail':'')))+
-        bar(s.found.length<2?'查验线索，再逐项排除':'点击下列人物指认，可先查完全部线索')+
-        grid(2,s.people.map((id,i)=>btn('accuse',i,esc(vault.get(id).n)+'<br><small>'+seq(3).map(j=>tag(s.codes[i],j)).join(' · ')+'</small>',s.found.length<2)))
+        bar('仍有 '+suspects91(s).length+' 位符合线索。至少查验两条且仅剩一人时可以指认。')+
+        grid(2,s.people.map((id,i)=>btn('accuse',i,esc(vault.get(id).n)+'<br><small>'+seq(3).map(j=>tag(s.codes[i],j)).join(' · ')+'</small>',s.found.length<2||suspects91(s).length!==1||!suspects91(s).includes(i))))
     }
     if(k===8){
       const q=s.list[s.at];
@@ -30313,7 +30344,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 
   function switchCalPane(pane) {
     activePane = pane;
-    ['calendar','events','shop','archive'].forEach(p => {
+    ['calendar','events','shop','archive','arcade'].forEach(p => {
       const el = document.getElementById(`cal-pane-${p}`);
       const btn = document.getElementById(`btn-cal-tab-${p}`);
       if (el) el.classList.toggle('hidden', p !== pane);
@@ -30327,6 +30358,10 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if (pane === 'events') renderLiveEventsPane();
     if (pane === 'shop') renderShopPane();
     if (pane === 'archive') renderArchivePane();
+    if(pane==='arcade'){
+      Arcade91.state=ensureEventState;
+      Arcade91.mount(document.getElementById('cal-pane-arcade'),ensureEventState(),()=>{saveProfile();syncPointsHeader()})
+    }
   }
 
   function syncPointsHeader() {
@@ -30711,7 +30746,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 
   if (closeBtn && modal) closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
   if (modal) modal.addEventListener('click', e => { if (e.target === modal) leaveStage(true); });
-  ['calendar','events','shop','archive'].forEach(p => {
+  ['calendar','events','shop','archive','arcade'].forEach(p => {
     const b = document.getElementById(`btn-cal-tab-${p}`);
     if (b) b.addEventListener('click', () => switchCalPane(p));
   });
@@ -31948,7 +31983,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     // 1. Finance Market Keyword Search right beside #fin-sector-tabs
     const finTabs = document.getElementById('fin-sector-tabs');
     const finList = document.getElementById('fin-market-list');
-    if (finTabs && finList && !document.getElementById('fin-market-search')) {
+    if (finTabs && finList && !document.getElementById('bank91-stock') && !document.getElementById('fin-market-search')) {
       const inp = document.createElement('input');
       inp.id = 'fin-market-search';
       inp.type = 'text';
@@ -33738,9 +33773,13 @@ const HandTools = (() => {
     const finance=by('view-finance'), groups=Array.from(finance.children);
     const jump=mount(finance,groups[0],'<div id="phone-finance"></div>');
     const market=groups[1],list=market.firstElementChild,trade=market.lastElementChild;
-    ['总览','行情','交易','存款基金','借贷挂单','产业'].forEach((name,i)=>{
-      const button=document.createElement('button');button.textContent=name;jump.append(button);
+    ['总览','行情','交易','存款基金','借贷挂单','产业','持仓'].forEach((name,i)=>{
+      const button=document.createElement('button');button.textContent=name;if(i===6)button.style.color='#ffde82';jump.append(button);
       button.onclick=()=>{
+        if(i===6){
+          if(by('bank91-stock').querySelector('[data-own]')?.getAttribute('aria-pressed')!=='true')by('bank91-stock').querySelector('[data-own]')?.click();
+          jump.children[1].click();return
+        }
         financePane=i;
         groups.forEach((group,j)=>group.classList.toggle('phone-away',j!==[0,1,1,2,3,4][i]));
         list.classList.toggle('phone-away',i===2);
@@ -33870,9 +33909,11 @@ const HandTools = (() => {
 <script src="land88.js?v=88g"></script>
 <script src="terrain88.js?v=88g"></script>
 <script src="barrage88.js?v=88g"></script>
-<script src="weapons89.js?v=89a"></script>
-<script src="twins83.js?v=90gpu"></script>
-<script src="guide89.js?v=90gpu"></script>
+<script src="forge91.js"></script>
+<script src="arts91.js"></script>
+<script src="weapons89.js?v=91"></script>
+<script src="twins83.js?v=91"></script>
+<script src="guide89.js?v=91"></script>
 <link rel="stylesheet" href="scenery89.css?v=893c">
 <script src="celbook89.js?v=891"></script>
 <script src="relay93.js?v=90gpu"></script>
