@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest?v=v90" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=chase-2ae7927b" />
 
-<title>万史杀 · 千将纪 | V107 九州万业</title>
+<title>万史杀 · 千将纪 | V108 双端同档</title>
 <link rel="preload" href="ink/city.webp" as="image" media="(pointer:fine)" fetchpriority="high">
 <link rel="preload" href="ink/ma89.woff2" as="font" type="font/woff2" crossorigin>
 <!-- 首屏只用内联图形和系统字体。不要等待影片、离线缓存或网络账号。 -->
@@ -217,7 +217,36 @@ body #rename92[open]{background:linear-gradient(140deg,#213348,#0c1629 60%,#271f
 })()</script><link rel="stylesheet" href="unite95.css"><script src="unite95.js?v=sky104"></script><link rel="stylesheet" href="ocean97.css">
 <link rel="stylesheet" href="clearing101.css">
 <link rel="stylesheet" href="economy104.css?v=econ107">
-</head>
+<style>
+#bridge108{background:#0b272e;border:1px solid #376062;border-radius:12px;padding:10px 12px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:9px 0;color:#c1ede5;font-size:13px;line-height:1.55}
+#bridge108 span{flex:1 1 160px;overflow-wrap:anywhere}
+#bridge108 button{padding:9px 12px;border-radius:9px;background:#f2cf91;color:#191f24;font-weight:bold}
+#bridge108 :disabled{opacity:.65}
+#resources108{width:min(94vw,560px);max-height:88dvh;margin:auto;border-radius:14px;border:1px solid #487879;background:#0d202d;color:#eaf5ff;padding:16px;font-size:14px;line-height:1.6;overflow:auto}
+#resources108::backdrop{background:#030a13cb}
+#resources108 h2{font-size:21px;font-weight:bold;color:#ffda96}
+#resources108 p{margin:7px 0;color:#bdd9df;overflow-wrap:anywhere}
+#resources108>div{max-height:40dvh;overflow:auto;overscroll-behavior:contain}
+#resources108>div>div{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;border-bottom:1px solid #274451;padding:7px 0;overflow-wrap:anywhere}
+#resources108 b{text-align:right;color:#82eacd}
+#resources108 button{border-radius:8px;background:#1e4052;padding:10px 13px;min-height:44px;margin:10px 7px 0 0}
+#resources108 button:last-child{background:#e6c587;color:#1c2735}
+@media (max-width:960px),(pointer:coarse){
+body #account-modal{height:var(--acctHeight,100dvh)!important;top:var(--acctTop,0px)!important;bottom:auto!important;padding: max(5px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left))!important}
+body #account-modal>div:first-child{max-height:100%!important;max-width:640px!important;overflow:auto!important;overscroll-behavior:contain;padding:12px!important;scroll-padding-block:58px 30px}
+body #account-modal :is(input[type=text],input[type=password],input[type=url],input[type=number]){font-size:16px!important;min-height:44px}
+body #account-modal button{min-height:42px;white-space:normal;overflow-wrap:anywhere}
+body #account-modal #acct-error:not(.hidden){position:sticky;bottom:0;background:#401e28;z-index:5;padding:10px}
+body #clearing101 nav.econNav{grid-template-columns:repeat(5,minmax(0,1fr))}
+body #clearing101 nav.econNav button{min-height:43px;font-size:12px}
+body #clearing101 .xbuttons>*{min-height:43px;flex:1 1 108px}
+body #clearing101 .xconfirm>div{max-height:86dvh;overflow:auto}
+body #clearing101 header{padding-top:max(6px,env(safe-area-inset-top))}
+body #clearing101 select{font-size:16px;min-height:42px}
+}
+@media(max-width:374px){body #clearing101 nav.econNav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-height:500px) and (orientation:landscape){body #clearing101 header{position:static}body #clearing101 .xnote{top:0}body #account-modal>div:first-child{max-width:94vw!important}body #account-modal #acct-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}body #account-modal #acct-form>*{min-width:0}body #account-modal #acct-form>:nth-child(n+3){grid-column:1/-1}}
+</style></head>
 <body class="min-h-screen flex flex-col">
 <script>
 (()=>{
@@ -7721,7 +7750,7 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
 <script src="draw89.js?v=92"></script>
 <script src="director90.js?v=93hd4"></script>
 <script src="ritual90.js?v=92"></script>
-<script src="pvCut90.js?v=93take2"></script>
+<script src="pvCut90.js?v=108"></script>
 <script src="pvGifts90.js?v=93take2"></script>
 <script src="loot822.js?v=90motion"></script>
 <script src="scroll821.js?v=93hd4"></script>
@@ -8579,7 +8608,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <nav>
       <button id="btn-title-account"><i id="title-acct-dot"></i><span id="title-acct-label">登录</span></button>
       <button id="btn-title-music-toggle" aria-label="切换音乐"><span id="title-music-ico">♫</span><span id="title-music-label">奏响战歌</span></button>
-      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V107 更新公告</button>
+      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V108 更新公告</button>
       <button id="btn-title-settings">🌐 设置</button>
     </nav>
   </div>
@@ -8615,6 +8644,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     </div>
 
     <div class="id96" hidden><span>玩家 ID　<b></b></span><button type="button" data-copy96>复制 ID</button></div>
+    <div id="bridge108"><span role="status" id="hint108">新设备用原来的 16 位玩家 ID 和密码登录。两端使用同一玩家 ID 才能同步。</span><button type="button" id="verify108">在此设备登录</button></div>
     <div class="rename-bar92"><span>游戏昵称　<b data-alias92>侠士</b></span><button type="button" data-name92>修改名字</button></div>
     <div class="grid grid-cols-2 gap-2 mt-3.5">
       <button id="tab-acct-setup" type="button" class="py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 border border-amber-400">✨ 注册 / 绑定账号</button>
@@ -8734,7 +8764,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="flex items-center justify-between pb-3 border-b border-slate-700/80">
       <div>
         <h3 class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
-        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V107</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
+        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V108</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
         <p id="art951" class="text-xs text-slate-300" hidden></p>
       </div>
       <button id="btn-close-settings" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕ 关闭</button>
@@ -9139,7 +9169,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="wss-stage-bottombar">
         <div class="wss-stage-summary">
           <span class="guofeng-title text-base font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-amber-300 to-rose-300 shrink-0">万史杀 · 千将纪</span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V107 九州万业</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V108 双端同档</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万境星途 · 一万场超级活动已开放，进入「万史历」追踪</span>
         </div>
@@ -10553,7 +10583,8 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">当前版本与历史更新。点开版号查看更新内容。</p>
-    <details data-release="V107" open><summary><strong>V107</strong> 九州万业 · 经济月结</summary>
+    <details data-release="V108" open><summary><strong>V108</strong> 双端同档 · 双片更新</summary><p>手机和电脑通过账号页复制玩家 ID，使用同一编号与原密码登录。新增版本核对与同步反馈，支持手机横屏和键盘弹出。九州万业、万境星途和两部新版影片已整合。</p></details>
+    <details data-release="V107"><summary><strong>V107</strong> 九州万业 · 经济月结</summary>
       <p>进入钱庄，打开「经济全景」。从钱庄转入备付金后，可以经营银行、发行公司债、托管和质押商股，或购置物业、办理按揭。企业可以进口原料、出口收汇，使用外币远期与期货管理风险。</p>
       <p>房屋、企业财产和出口赊销可投保。灾害引发索赔、再保险和巨灾债减记，企业工资、订单、投资与坏账又会改变就业、房租、汇率、利率及原钱庄行情。</p>
       <p>每三分钟结算一个经济月，可暂停，离线最多补结十二期。新账户只动用转入资金及已授权托管的资产，资金不足会触发追保、逾期、破产等风险。月报可逐笔查账。</p>
@@ -26283,7 +26314,10 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   }
   function summary(b){
     const p=b.profile;
-    return 'Lv.'+(p.level||1)+' · '+p.yuanbao+' 元宝 · '+p.unlockedIds.length+' 将 · '+(p.stats?.matches||0)+' 局'+(p.twins83?.relay100?.pages?.length?' · 鹤影第 '+(p.twins83.relay100.pages[0].wave||1)+' 波':'')+(b.star93?' · 塔防 '+Object.keys(b.star93.stars).length+' 关 / 第 '+(b.star93.run?.wave||0)+' 波':'');
+    const total108=Object.values(p.bag?.items||{}).reduce((sum,n)=>sum+(Number(n)||0),0);
+    const assets108=' · '+(p.diamonds||0)+' 钻 · '+total108+' 件 · '+(p.deposit||0)+' 存款';
+
+    return 'Lv.'+(p.level||1)+' · '+p.yuanbao+' 元宝 · '+p.unlockedIds.length+' 将'+assets108+' · '+(p.stats?.matches||0)+' 局'+(p.twins83?.relay100?.pages?.length?' · 鹤影第 '+(p.twins83.relay100.pages[0].wave||1)+' 波':'')+(b.star93?' · 塔防 '+Object.keys(b.star93.stars).length+' 关 / 第 '+(b.star93.run?.wave||0)+' 波':'');
   }
   function atomic(values){
     const old=new Map();
@@ -26303,8 +26337,13 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if(currentTab==='cards')renderCardCodex();
     if(typeof renderLobby==='function')renderLobby();
     if(currentTab==='heroes')renderCompendium();
-    if(currentTab==='owned'&&typeof renderOwnedHeroesTab==='function')renderOwnedHeroesTab();
+    if(currentTab==='owned')window.renderOwnedHeroesTab?.();
     if(currentTab==='finance')renderFinanceView();
+    if(field('clearing101')?.open){
+      field('clearing101').close();
+      showToast('资源已更新，请重新打开钱庄核对持仓')
+    }
+    window.refreshBag891?.();
     WssJourney.refresh();HeroPrison.refresh();
   }
   function rememberLocal(){
@@ -26634,7 +26673,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   const form=field('acct-form');
   form.addEventListener('submit',async ev=>{
     ev.preventDefault();
-    const typed=field('acct-username').value.trim(),p=field('acct-password').value;
+    const raw108=field('acct-username').value.trim(),typed=validPid96(pidText96(raw108))?pidText96(raw108):raw108,p=field('acct-password').value;
     const db96=loadAccounts(),number96=pidText96(typed),known96=owner96(db96,number96);
     const u=known96||findName(typed)||typed,remember=field('acct-remember').checked;
     const login=acctMode==='login',gen=epoch,btn=field('btn-acct-submit');
@@ -27381,7 +27420,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 
   // 编号作为十进制字符串存储。账号名仅作旧档索引，昵称可以单独改动。
   const validPid96=id=>typeof id==='string'&&/^[1-9][0-9]{15}$/.test(id);
-  const pidText96=x=>String(x||'').trim().replace(/^#/,'').replace(/[ -]/g,'');
+  const pidText96=x=>String(x||'').normalize('NFKC').trim().replace(/^(?:玩家\s*ID|ID)\s*:?\s*/i,'').replace(/^#/,'').replace(/[\s\u200b-\u200d\ufeff–—-]/g,'');
   const dead96=(db,id)=>validPid96(id)&&Object.values(db).some(a=>a.retiredId96===id||a.closed96?.includes(id));
   const owner96=(db,id)=>validPid96(id)&&!dead96(db,id)&&Object.keys(db).find(n=>!db[n].into95&&db[n].pid96===id);
   function allocate96(db){
@@ -27536,7 +27575,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const message={type:'wss-autosave',id:b.pid96,rev:n.rev,key:n.key,crypt:n.crypt,op,
       plain:JSON.stringify({name:n.name||u,b:checkBundle(b)}),stamp:sig100(b),baseline:exiting?n.base:''};
     return new Promise((resolve,reject)=>{
-      const end=setTimeout(()=>{ch.port1.close();reject(fail100('OFFLINE'))},32000);
+      const end=setTimeout(()=>{ch.port1.close();reject(fail100('OFFLINE'))},50000);
       ch.port1.onmessage=e=>{
         clearTimeout(end);ch.port1.close();
         if(e.data?.ok)resolve(e.data);else reject(fail100(e.data?.code||'SERVER'))
@@ -27590,11 +27629,18 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   const err100={AUTH:'玩家 ID 或密码有误',LIMIT:'尝试次数过多，请过五分钟再试',absent:'该 ID 还没有云档。请在存有进度的设备上登录一次，完成首次上传',CONFLICT:'两端都有变化，请点「立即同步」核对存档',SOURCE_CHANGED:'副账号有新进度，请先登录副账号同步',merged:'副账号已合并停用，请使用主账号 ID 和密码登录',deleted:'此账号已注销，原 ID 已停用',RETIRED:'副账号已停用',BAD:'存档大小或格式超出限制',SERVER:'云库暂时不可用，本机档已保留',OFFLINE:'云端连接失败，请检查网络后重试'};
   function fail100(code){return Object.assign(Error(err100[code]||'云端校验未通过'),{code})}
   async function api100(action,id,params={},control=null){
-    const abort=control||new AbortController(),timer=setTimeout(()=>abort.abort(),control?21000:15000);
+    const abort=control||new AbortController(),timer=setTimeout(()=>abort.abort(),control?21000:action==='status'?15000:35000);
     let r;
     try{
       const body=JSON.stringify({action,id,...params});
-      const res=await fetch(service100,{method:'POST',body,signal:abort.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',keepalive:body.length<58000});
+      const request={method:'POST',body,signal:abort.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'};
+      if(document.hidden&&bytes100(body).length<58000)request.keepalive=true;
+      let res;
+      try{res=await fetch(service100,request)}
+      catch(error){
+        if(abort.signal.aborted||!navigator.onLine||!['status','login','pull'].includes(action))throw error;
+        res=await fetch(service100,{...request,keepalive:false})
+      }
       r=await res.json()
     }catch{throw fail100('OFFLINE')}finally{clearTimeout(timer)}
     if(!r?.ok)throw fail100(r?.code||'SERVER');
@@ -27637,7 +27683,15 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   async function receipt100(n,b,r){return {...n,rev:r.rev,time:r.updated,base:await base100(b),tide100:lastTide100(b)}}
   async function write100(action,u,n,b,more={}){
     if(action==='push'&&autoWorker&&n.rev&&!Object.keys(more).length){
-      const r=await handoffAuto(u,n,b);
+      let r;
+      try{r=await handoffAuto(u,n,b)}
+      catch(err){
+        if(!['OFFLINE','SERVER'].includes(err.code))throw err;
+        // Compare revisions before retrying an upload whose acknowledgement went missing.
+        const status=await api100('status',b.pid96);
+        if(status.rev!==n.rev)throw fail100('CONFLICT');
+        return write100(action,u,n,b,{op:hex100(random(32))})
+      }
       return {...n,rev:r.rev,time:r.updated,base:r.hash,tide100:lastTide100(b)}
     }
     const payload=await seal100(n,u,b);
@@ -27650,6 +27704,11 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   function paint100(msg){
     const a=loadAccounts()[currentUser],n=a?.net100;
     if(msg!==undefined){status100=msg;statusFor100=currentUser}
+    if(field('hint108')){
+      field('compare108')?.toggleAttribute('hidden',!a?.net100?.rev);
+      field('hint108').textContent=!a?'新设备请用原来的 16 位玩家 ID 和密码登录':!n?.rev?'本机进度待上传。输入原密码后完成首次同步。':'本机已核对 R'+n.rev+' · '+new Date(n.time).toLocaleString()+' · 请确认两台设备的玩家 ID 一致';
+      field('verify108').textContent=!a?'登录已有云档':conflict101===a.pid96?'核对两份存档':n?.key?'核对两端进度':'启用云同步'
+    }
     const label=!a?'云端登录':n?.rev?'云档 · R'+n.rev:n?'待上传':'本机存档';
     if(!loadCloudCfg().ready||n)field('acct-cloud-badge').textContent=label;
     if(n)field('set-acct-badge').textContent=label;
@@ -27732,7 +27791,10 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
           same();
           if(!s.rev){
             if(!b||n.rev||downloadEntry100)throw fail100('absent');
-            n=await write100('create',u,n,b,{legacy:await legacy100(id,await hashPwdStrong(u,p))})
+            const first108=structuredClone(b);
+            window.__starter108?.(first108.profile,id);
+            n=await write100('create',u,n,first108,{legacy:await legacy100(id,await hashPwdStrong(u,p))});
+            b=first108
           }else{
             const r=await api100('login',id,{key:n.key}),data=await read100(id,n,r);
             same();
@@ -27895,10 +27957,18 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     indicator101('进度冲突 · 已暂停自动覆盖','hold');
     return {error:fail100('CONFLICT')}
   }
+  let lastRevisionCheck108=Date.now();
   async function listen101(){
     if(document.hidden||!navigator.onLine||!currentUser||downloadEntry100)return;
     const u=currentUser,g=epoch,a=loadAccounts()[u],n=a?.net100,id=a?.pid96;
     if(!n?.key||!validPid96(id)||!here100(u,g)||conflict101===id)return;
+    // A short revision request also detects edits made while the phone was asleep.
+    if(Date.now()-lastRevisionCheck108>45000&&!running100()&&!inflight100&&!working100&&!readBusy100&&!cloudBusy){
+      lastRevisionCheck108=Date.now();
+      await sync100(false,'check');
+      if(here100(u,g)&&!watcher101&&!inflight100&&conflict101!==id&&!retry101)wake101(300);
+      return
+    }
     if(inflight100||working100||cloudBusy||readBusy100||running100()&&deferred101)return wake101(700);
     if(!n.rev||deferred101||retry101){
       await sync100(false,'resume');return
@@ -27921,7 +27991,11 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       if(!running100()&&await base100(captureActiveBundle())!==n.base&&still())return await sync100(false,'save');
       if(still())wake101(180)
     }catch(e){
-      if(!still()||retired100(id,e))return;
+      if(!still()){
+        if(watcher101===c)wake101();
+        return
+      }
+      if(retired100(id,e))return;
       if(['AUTH','LIMIT','absent'].includes(e.code)){indicator101(e.message,'hold');return wake101(e.code==='LIMIT'?301000:30000)}
       // Proxies can interrupt a waiting HTTP request. Fall back to a short check.
       indicator101('通知连接暂不可用 · 正在核对版本','hold');
@@ -27930,7 +28004,9 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   }
   async function tick100(manual,mode,observed){
     const u=currentUser,g=epoch,a=loadAccounts()[u],id=a?.pid96;
-    if(!u||!validPid96(id)||!here100(u,g)||working100||readBusy100||cloudBusy||!crypto.subtle||downloadEntry100)return;
+    if(!u||!validPid96(id)||!here100(u,g)||downloadEntry100)return;
+    if(working100||readBusy100||cloudBusy){if(mode==='save'||mode==='resume')wake101(900);return}
+    if(!crypto.subtle){if(manual)showAcctErr('请用系统浏览器打开 HTTPS 游戏主页进行云同步');return}
     let n=a.net100;
     if(!manual&&conflict101===id)return {error:fail100('CONFLICT')};
     const allowed=()=>here100(u,g)&&!readBusy100&&!downloadEntry100&&loadAccounts()[u]?.pid96===id;
@@ -27965,7 +28041,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       if(!allowed())return;
       // Local edits go straight to a conditional write. A racing device cannot
       // overwrite the server revision and the loser immediately fetches again.
-      const direct=mode==='save'&&n.rev&&conflict101!==id;
+      const direct=mode==='save'&&n.rev&&conflict101!==id&&!retry101;
       if(direct&&base===n.base){storeBase101(u,n,b).catch(()=>{});return {ready:true,noop:true}}
       const s=observed?{rev:observed}:direct?{rev:n.rev}:await api100('status',id);
       if(!allowed())return;
@@ -28049,6 +28125,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const owner=currentUser;
     if(inflight100){
       if(manual||mode==='enter'||mode==='logout'||observed)return inflight100.then(()=>currentUser===owner?sync100(manual,mode,observed):undefined);
+      if(mode==='resume'||mode==='fallback'||mode==='check'&&manual)return inflight100.then(()=>currentUser===owner&&!document.hidden?sync100(false,'check'):undefined);
       if(mode==='save')againAuto=true;
       return inflight100
     }
@@ -28149,6 +28226,123 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   window.addEventListener('pagehide',leaveAuto);
   window.addEventListener('pageshow',e=>{if(e.persisted)sync100(false,'resume')});
 
+  const verify108=field('verify108');
+  const compare108=document.createElement('button');
+  compare108.type='button';
+  compare108.textContent='逐项核对资源';
+  compare108.id='compare108';
+  field('bridge108').append(compare108);
+  const sheet108=document.createElement('dialog');
+  sheet108.id='resources108';
+  document.body.append(sheet108);
+  function differences108(local,remote){
+    const rows=[];
+    const heroes=new Map(ALL_HEROES.map(h=>[String(h.id),h.n]));
+    const goods=new Map(ANCIENT_GOODS.map(h=>[h.id,h.name]));
+    const shops=new Map(ANCIENT_ESTATES.map(h=>[h.id,h.name]));
+    function row(name,x,y){
+      if(x!==y)rows.push([name,x,y])
+    }
+    const l=local.profile,r=remote.profile;
+    for(const [k,name] of Object.entries({yuanbao:'元宝',diamonds:'钻石',reputation:'声望',deposit:'活期存款',gachaPity:'抽卡保底',level:'等级',exp:'经验'}))row(name,l[k]??0,r[k]??0);
+    const left=new Set(l.unlockedIds.map(String)),right=new Set(r.unlockedIds.map(String));
+    for(const id of new Set([...left,...right]))row('武将 · '+(heroes.get(id)||id),+left.has(id),+right.has(id));
+    function group(title,a={},b={},label=k=>k,qty=x=>x){
+      for(const k of new Set([...Object.keys(a||{}),...Object.keys(b||{})]))row(title+' · '+label(k),qty(a?.[k])??0,qty(b?.[k])??0)
+    }
+    group('背包',l.bag?.items,r.bag?.items,k=>window.WSS_ITEMS?.get(+k)?.name||k);
+    group('商股',l.holdings,r.holdings,k=>goods.get(k)||k,v=>v?.qty);
+    group('产业',l.estates,r.estates,k=>shops.get(k)||k);
+    group('基金',l.finance?.funds,r.finance?.funds,k=>FINANCE_FUNDS.find(t=>t.id===k)?.name||k,v=>v?.shares);
+    const cycle=p=>p.finance?.network101?.cycle;
+    row('备付金',cycle(l)?.pools.cash||0,cycle(r)?.pools.cash||0);
+    group('外币',cycle(l)?.deriv.wallet,cycle(r)?.deriv.wallet);
+    row('贷款本金',l.finance?.loan?.principal||0,r.finance?.loan?.principal||0);
+    row('定期本金',...[l,r].map(p=>(p.finance?.fixedDeposits||[]).reduce((a,v)=>a+v.principal,0)));
+    return rows
+  }
+  compare108.onclick=async()=>{
+    const u=currentUser,g=epoch,acct=loadAccounts()[u],n=acct?.net100;
+    if(!n?.key||!n.rev){showAcctErr('请先在持有资源的设备登录并完成首次上传。另一端用同一玩家 ID 登录。');return}
+    compare108.disabled=true;
+    try{
+      field('hint108').textContent='正在读取云端资源…';
+      const res=await api100('pull',acct.pid96,{key:n.key});
+      const {b}=await read100(acct.pid96,n,res);
+      if(!here100(u,g)||!accountOpen100())return;
+      window.__wssFlush95?.();
+      const local=checkBundle(captureActiveBundle());
+      const rows=differences108(local,b);
+      const latest=loadAccounts()[u].net100;
+      const report='本机 R'+latest.rev+'  /  云端 R'+res.rev+' · '+(rows.length?rows.length+' 项差异':'已核对的资源数量一致');
+      field('hint108').textContent=report;
+      sheet108.replaceChildren();
+      const add=(tag,txt,parent=sheet108)=>{
+        const el=document.createElement(tag);el.textContent=txt;parent.append(el);return el
+      };
+      add('h2','资源核对');
+      add('p',report);
+      for(const pack of [local,b])add('p',(pack===local?'本机　':'云端　')+summary(pack));
+      add('p','核对元宝、钻石、声望、武将、背包、产业、股数、基金份额、外币、备付金、存贷款和成长进度。');
+      const list=add('div','');
+      const show=(name,x,y)=>{
+        const tr=add('div','',list);add('span',name,tr);add('b',String(x),tr);add('b',String(y),tr)
+      };
+      show('资源','本机','云端');
+      for(const row of rows)show(...row);
+      const close=add('button','关闭');close.onclick=()=>sheet108.close();
+      const sync=add('button','重新核对并同步');
+      sync.onclick=async()=>{
+        sheet108.close();
+        if(here100(u,g)&&accountOpen100())await sync100(true)
+      };
+      sheet108.showModal()
+    }catch(e){if(here100(u,g))field('hint108').textContent=e.message}
+    finally{compare108.disabled=false}
+  };
+  verify108.onclick=async()=>{
+    const username=field('acct-username'),password=field('acct-password');
+    const account=loadAccounts()[currentUser];
+    const typed=pidText96(username.value);
+    if(!account||downloadEntry100||validPid96(typed)&&typed!==account.pid96){
+      const filled=validPid96(typed)&&password.value.length>=4;
+      setAcctTab('login');
+      username.value=validPid96(typed)?typed:'';
+      if(filled){field('acct-form').requestSubmit();return}      (username.value?password:username).focus();
+      showAcctStatus('输入原设备的 16 位玩家 ID 和账号密码，点击登录读取云档');
+      return
+    }
+    if(!account.net100?.key){
+      setAcctTab('login');username.value=currentUser;
+      if(!password.value){password.focus();showAcctStatus('填写本机账号密码后点登录，上传当前进度');return}
+      field('acct-form').requestSubmit();return
+    }
+    verify108.disabled=true;
+    try{
+      field('hint108').textContent='正在核对本机与云端版本…';
+      await sync100(true);
+      if(currentUser&&account.pid96===loadAccounts()[currentUser]?.pid96){
+        const latest=loadAccounts()[currentUser].net100;
+        field('hint108').textContent=running100()?'结算后自动核对进度':conflict101?'两端均有改动，请核对差异':field('state100').textContent;
+        if(!latest?.rev)field('hint108').textContent='首次上传尚未完成，请保持联网后重试'
+      }
+    }finally{verify108.disabled=false}
+  };
+  const viewport108=()=>{
+    const panel=field('account-modal'),v=window.visualViewport;
+    if(!v)return;
+    if(!accountOpen100()){
+      panel.style.removeProperty('--acctTop');
+      panel.style.removeProperty('--acctHeight');
+      return
+    }
+    panel.style.setProperty('--acctHeight',v.height+'px');
+    panel.style.setProperty('--acctTop',v.offsetTop+'px');
+    if(panel.contains(document.activeElement)&&document.activeElement.matches('input'))document.activeElement.scrollIntoView({block:'nearest'})
+  };
+  window.visualViewport?.addEventListener('resize',viewport108);
+  window.visualViewport?.addEventListener('scroll',viewport108);
+  new MutationObserver(()=>{viewport108()}).observe(field('account-modal'),{attributes:true,attributeFilter:['class']});
   const btnTitleAcct = document.getElementById('btn-title-account');
   const btnHdrAcct = document.getElementById('btn-header-account');
   const btnSetAcct = document.getElementById('btn-settings-account');
@@ -30953,6 +31147,44 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     return 1;
   }
 
+  function grantStarter108(profile,owner){
+    if(profile.bag?.starterGranted)return false;
+    const bag=profile.bag??={items:{},buffs:{gold2x:0,exp2x:0,rep2x:0},totalOpened:0};
+    bag.items??={};
+    const starter=(rarity,category)=>{
+      let seed=19;
+      for(const ch of String(owner)+'/'+rarity+'/'+category)seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0;
+      if(category==='chest')return exactBox(rarity,seed).id;
+      for(let n=0;n<BASE_ITEMS;n++){
+        const item=getItem((seed+n)%BASE_ITEMS+1);
+        if(item.q===rarity&&item.cat===category)return item.id
+      }
+      return 1
+    };
+    if (!bag.starterGranted) {
+      bag.starterGranted = true;
+      // Welcome V29 Starter Pack across all 8 categories
+      const starterIds = [
+        starter('legendary', 'chest'),
+        starter('epic', 'chest'),
+        starter('rare', 'chest'),
+        starter('epic', 'token'),
+        starter('legendary', 'shard'),
+        starter('epic', 'key'),
+        starter('legendary', 'talisman'),
+        starter('epic', 'voucher'),
+        starter('mythic', 'relic'),
+        starter('rare', 'material')
+      ];
+      const qtys = [2, 3, 5, 12, 10, 3, 2, 3, 1, 6];
+      starterIds.forEach((id, i) => {
+        bag.items[String(id)] = (bag.items[String(id)] || 0) + qtys[i];
+      });
+
+    }
+    return true
+  }
+  window.__starter108=grantStarter108;
   function ensureBag() {
     if (typeof PROFILE === 'undefined' || !PROFILE) return { items: {}, buffs: {}, totalOpened: 0 };
     if (!PROFILE.bag || typeof PROFILE.bag !== 'object') {
@@ -30960,27 +31192,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     }
     if (!PROFILE.bag.items || typeof PROFILE.bag.items !== 'object') PROFILE.bag.items = {};
     if (!PROFILE.bag.buffs || typeof PROFILE.bag.buffs !== 'object') PROFILE.bag.buffs = { gold2x: 0, exp2x: 0, rep2x: 0 };
-    if (!PROFILE.bag.starterGranted) {
-      PROFILE.bag.starterGranted = true;
-      // Welcome V29 Starter Pack across all 8 categories
-      const starterIds = [
-        pickRandomItemId('legendary', 'chest'),
-        pickRandomItemId('epic', 'chest'),
-        pickRandomItemId('rare', 'chest'),
-        pickRandomItemId('epic', 'token'),
-        pickRandomItemId('legendary', 'shard'),
-        pickRandomItemId('epic', 'key'),
-        pickRandomItemId('legendary', 'talisman'),
-        pickRandomItemId('epic', 'voucher'),
-        pickRandomItemId('mythic', 'relic'),
-        pickRandomItemId('rare', 'material')
-      ];
-      const qtys = [2, 3, 5, 12, 10, 3, 2, 3, 1, 6];
-      starterIds.forEach((id, i) => {
-        PROFILE.bag.items[String(id)] = (PROFILE.bag.items[String(id)] || 0) + qtys[i];
-      });
-      if (typeof saveProfile === 'function') saveProfile();
-    }
+    if(grantStarter108(PROFILE,PROFILE.pid96||window.__WSS_CURRENT_USER||'guest'))saveProfile();
     return PROFILE.bag;
   }
 
@@ -31310,6 +31522,11 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     });
   }
 
+  window.addEventListener('wss-cloud-applied',()=>{
+    if(modal&&!modal.classList.contains('hidden')){
+      lastFilter='';renderBagUI()
+    }
+  });
   function renderBagUI() {
     Vault89.hud();
     const bag = ensureBag();
@@ -36015,7 +36232,7 @@ const HandTools = (() => {
 <script src="blocking892.js?v=894"></script>
 <script src="celcore89.js?v=893"></script>
 <script src="gallery89.js?v=893"></script>
-<script src="prologue89.js?v=sky104"></script>
+<script src="prologue89.js?v=108"></script>
 <link rel="stylesheet" href="prologue89.css?v=92">
 <link rel="stylesheet" href="screen90.css?v=93hd4">
 <link rel="stylesheet" href="credit89.css?v=92">

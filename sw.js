@@ -1,5 +1,5 @@
 // 万史杀 · 千将纪 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v107-pvdc-cache';
+const CACHE_NAME = 'wanshisha-v108-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -54,7 +54,7 @@ async function download951(url){
    if(res.status!==200||res.redirected)throw Error('下载失败 '+url);
    if(url.endsWith('.html')||url.endsWith('.js')||url.endsWith('.css')){
      const code=await res.clone().text();
-     const markers={'economy104.css':'.econNav','economy104.js':'window.Economy104=', 'clearing101.js':'mods.cycle=Economy104','locale97.js':'资产与时钟','star93.js':'SuperArc?.report','super104.js':'window.SuperArc=', 'puzzle104.js':'window.Sky104=', 'vista104.css':'#arc104-open','arcade91.js':'openStage(id)','relay93.js':'window.ArcCover','prologue89.js':'SuperArc?.report','twins83.js':'window.TideRelay100=', 'twins83.css':'.relayTide100','unite95.js':'u.relay100','arts91.js':'*.7).toFixed(2)','motion84.js':'resHD101','keys90.js':'KeyR 英雄秘技','silk88.js':'#ritual90,#star93'};
+     const markers={'pvCut90.js':'crossing-p3.mp4','economy104.css':'.econNav','economy104.js':'window.Economy104=', 'clearing101.js':'mods.cycle=Economy104','locale97.js':'资产与时钟','star93.js':'SuperArc?.report','super104.js':'window.SuperArc=', 'puzzle104.js':'window.Sky104=', 'vista104.css':'#arc104-open','arcade91.js':'openStage(id)','relay93.js':'window.ArcCover','prologue89.js':'SuperArc?.report','twins83.js':'window.TideRelay100=', 'twins83.css':'.relayTide100','unite95.js':'u.relay100','arts91.js':'*.7).toFixed(2)','motion84.js':'resHD101','keys90.js':'KeyR 英雄秘技','silk88.js':'#ritual90,#star93'};
      const marker=markers[url.slice(base.length)];
      if((marker&&!code.includes(marker))||!code.trim()||(!url.endsWith('.html')&&/^\s*(?:<!doctype html|<html)/i.test(code))||
         (url.endsWith('/index.html')&&(!code.includes('function listen101()')||!code.includes('id="apk-native104"')||!code.includes('function enterAuto()')||!code.includes('twins83.js?v=sky104')||!code.includes('id="settings-version" class="text-amber-200">V'+CACHE_NAME.match(/-v([\d.]+)/)[1]+'</strong>'))))throw Error('版本尚未就绪 '+url);
@@ -116,7 +116,7 @@ async function prepareArt(){
      const p=req.url.slice(base.length);
      if(!(p.endsWith('.mp4')&&CORE.includes(p))&&!/^ink\/scene92-\d+\.webp$/.test(p))continue;
      if(p.endsWith('.mp4')&&/^wanshisha-v91[.-]/.test(oldName))continue;
-     if((p===MOVIE||p==='crossing90.mp4'||p.startsWith('crossing-p'))&&!/^wanshisha-v107-pvdc/.test(oldName))continue;
+     if((p===MOVIE||p==='crossing90.mp4'||p.startsWith('crossing-p'))&&!/^wanshisha-v(?:107-pvdc|108-cache)/.test(oldName))continue;
      try{
        if(await cache.match(req))continue;
        const res=await c.match(req);if(res?.status===200)await cache.put(req,res)
@@ -274,7 +274,7 @@ self.addEventListener('message',event=>{
  if(!source?.url||!port||![base,absolute('index.html')].includes(source.url.split(/[?#]/)[0]))return;
  const {id,rev,key,crypt,plain,op,stamp,baseline}=event.data;
  if(!/^[1-9]\d{15}$/.test(id)||!Number.isSafeInteger(rev)||rev<1||![key,crypt,op].every(v=>/^[0-9a-f]{64}$/.test(v))||
-    typeof plain!=='string'||plain.length>4300000||typeof stamp!=='string'||stamp.length>4300000)return;
+    typeof plain!=='string'||plain.length>4300000||typeof stamp!=='string'||stamp.length>4300000){port.postMessage({ok:false,code:'BAD'});return}
  const slot=source.id+'-'+id,prior=savingAuto.get(slot);
  const work=(async()=>{
    const bytes=s=>new TextEncoder().encode(s);
@@ -287,7 +287,7 @@ self.addEventListener('message',event=>{
    const aes=await crypto.subtle.importKey('raw',Uint8Array.from(crypt.match(/../g),s=>parseInt(s,16)),'AES-GCM',false,['encrypt']);
    const iv=crypto.getRandomValues(new Uint8Array(12)),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:bytes(id)},aes,bytes(plain));
    const payload=base64(iv)+'.'+base64(new Uint8Array(cipher));
-   const abort=new AbortController(),limit=setTimeout(()=>abort.abort(),15000);
+   const abort=new AbortController(),limit=setTimeout(()=>abort.abort(),35000);
    try{
      const r=await fetch('https://wanshisha-account-sync.sincereion1.chatgpt.site/account',{
        method:'POST',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:abort.signal,
