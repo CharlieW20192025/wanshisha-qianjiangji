@@ -234,7 +234,7 @@ function mount(ops){
   select.onchange=pin;pin();dlg.scrollTop=0
  }
  function preview(t){
-  const {left,right,after,source,refund}=t;
+  const {left,right,after,source,refund,mainId,removed}=t;
   el('heading').textContent=undo?'将恢复「'+owner+'」和「'+source+'」合并前的存档。':'「'+source+'」并入「'+owner+'」 · 仅预览，尚未写入';
   const rows=['元宝','钻石','已拥有武将','行囊物品','声望','活动积分','金库额度','活期存款','定期本金','贷款本金','持仓批数','基金份额','空仓批数','保证金','产业等级','委托单','等级','对局场次','已领成就','扑克皮肤','塔防过关','科研星章','科技等级','无尽纪录','蓝图收藏'];
   const a=columns(left),b=columns(right),c=columns(after),body=dlg.querySelector('tbody');
@@ -247,11 +247,11 @@ function mount(ops){
   });
   const box=dlg.querySelector('.table95');box.scrollTop=0;box.scrollLeft=0;
   el('notice').textContent=undo?'两端旧进度将重新独立，当前合并档另存本机。请勿再从旧设备覆盖恢复结果。':
-   '可滚动查看全部资源。'+(c[9]?'合并后贷款本金为 '+fmt(c[9])+'。':'')+'保留主账号昵称、卡号、行情和设置。经验相加，外观去重，钱庄结息并转入挂单。塔防星级与科技取高，重复研发返还星章。'+
+   '保留主 ID '+mainId+'，副 ID '+removed+' 将停用。可滚动查看全部资源。'+(c[9]?'合并后贷款本金为 '+fmt(c[9])+'。':'')+'保留主账号昵称、卡号、行情和设置。经验相加，外观去重，钱庄结息并转入挂单。塔防星级与科技取高，重复研发返还星章。'+
    (left.profile.odd891?.task&&right.profile.odd891?.task?'双方均有接力委托，保留主账号任务。':'')+
    (left.star93?.run&&right.star93?.run?'两边都有塔防战局，将续玩主账号的一局。':'')+
    (refund?.text||'')+' 本机先备份再写入，其他设备请用主账号同步。';
-  el('agreeText').textContent=undo?'我确认回到合并前，之后的进度不再生效。':'我已核对资源，并同意两个本机登录入口共享主账号。';
+  el('agreeText').textContent=undo?'我确认回到合并前，之后的进度不再生效。':'我已核对资源，同意停用副编号。两个原账号名在本机共享主存档。';
   el('commit').textContent=undo?'恢复两份存档':'确认合并';
   el('verify').hidden=true;el('result').hidden=false;dlg.scrollTop=0
  }

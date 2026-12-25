@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest?v=v90" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=chase-2ae7927b" />
 
-<title>万史杀 · 千将纪 | V95.1 合并账号</title>
+<title>万史杀 · 千将纪 | V96 跨设备登录</title>
 <link rel="preload" href="ink/city.webp" as="image" media="(pointer:fine)" fetchpriority="high">
 <link rel="preload" href="ink/ma89.woff2" as="font" type="font/woff2" crossorigin>
 <!-- 首屏只用内联图形和系统字体。不要等待影片、离线缓存或网络账号。 -->
@@ -7018,6 +7018,17 @@ dialog.c70::backdrop{background:#020919c4;backdrop-filter:blur(6px)}
 #duel details{font-size:12px;color:#aabbcc}#duel summary{cursor:pointer;margin:10px 0}
 #duel button:disabled,#transfer-box button:disabled{opacity:.5;cursor:default}
 #p2p-chat-input{min-width:0}#btn-p2p-launch{width:100%}
+.id96{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px;background:#151f30;border:1px solid #49566b;border-radius:10px;padding:7px 10px;font-size:12px;color:#ded7bc;margin-top:8px}
+.id96[hidden]{display:none!important}.id96 b{color:#ffda91;letter-spacing:.04em;font:700 14px monospace;user-select:text;-webkit-user-select:text}.id96 button{padding:6px 9px;background:#153d50;color:#adede6;border-radius:6px}
+#login96{margin-top:12px;padding:12px;border:1px solid #887246;border-radius:12px;color:#ffdea0;background:linear-gradient(115deg,#2b2626,#142235);font-size:13px}
+#login96 [hidden]{display:none!important}
+#login96 div{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap}
+#login96 span,#login96 p{font-size:12px;line-height:1.6;color:#c9d9ee}
+#login96 p{margin-top:6px}
+#login96 #progress96{color:#90f3de;font-size:14px;font-weight:700;overflow-wrap:anywhere}
+#login96 button{display:block;padding:9px;border-radius:9px;border:1px solid #c29852;background:#624522;color:#fff0c6;width:100%;font-weight:bold;margin-top:8px}
+#login96 #cancel96,#login96 #pull96:not(:first-of-type){background:#12344a;border-color:#396079;color:#b9e4ff}
+
 #transfer-box{margin-top:12px;font-size:12px;gap:7px}
 #transfer-box button{padding:8px;flex:1;white-space:nowrap}
 #transfer-box summary{cursor:pointer;color:#d9c8ff}
@@ -8555,7 +8566,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <nav>
       <button id="btn-title-account"><i id="title-acct-dot"></i><span id="title-acct-label">登录</span></button>
       <button id="btn-title-music-toggle" aria-label="切换音乐"><span id="title-music-ico">♫</span><span id="title-music-label">奏响战歌</span></button>
-      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V95.1 更新公告</button>
+      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V96 更新公告</button>
       <button id="btn-title-settings">设置</button>
     </nav>
   </div>
@@ -8590,6 +8601,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <button id="btn-close-account" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕</button>
     </div>
 
+    <div class="id96" hidden><span>玩家 ID　<b></b></span><button type="button" data-copy96>复制 ID</button></div>
     <div class="rename-bar92"><span>游戏昵称　<b data-alias92>侠士</b></span><button type="button" data-name92>修改名字</button></div>
     <div class="grid grid-cols-2 gap-2 mt-3.5">
       <button id="tab-acct-setup" type="button" class="py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 border border-amber-400">✨ 注册 / 绑定账号</button>
@@ -8598,8 +8610,8 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
 
     <form id="acct-form" class="mt-4 space-y-3" autocomplete="off">
       <div>
-        <label class="block text-xs font-bold text-amber-200/90 mb-1">侠士 ID（账号名号）</label>
-        <input id="acct-username" type="text" maxlength="18" required placeholder="请输入 2~18 字 ID" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm text-white" />
+        <label class="block text-xs font-bold text-amber-200/90 mb-1">账号名 / 玩家 ID</label>
+        <input id="acct-username" type="text" autocapitalize="off" maxlength="32" required placeholder="账号名或 16 位玩家 ID" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm text-white" />
       </div>
       <div>
         <label class="block text-xs font-bold text-amber-200/90 mb-1">通行密令（登录密码）</label>
@@ -8618,6 +8630,15 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
         <button id="btn-acct-submit" type="submit" class="flex-1 py-2.5 rounded-xl text-sm font-extrabold bg-gradient-to-r from-amber-500 via-amber-400 to-orange-500 text-slate-950 shadow-lg hover:brightness-105 transition">确认并进入游戏</button>
       </div>
     </form>
+
+    <section id="login96" aria-label="跨设备登录">
+      <div><strong>跨设备登录</strong><span>首次需两台设备同时在线</span></div>
+      <p id="hint96">在旧设备登录并点「允许新设备登录」，再在本机填写原 ID 和密码。</p>
+      <button id="allow96" type="button" hidden>允许新设备登录</button>
+      <button id="pull96" type="button">用玩家 ID 从旧设备登录</button>
+      <p role="status" id="progress96" hidden></p>
+      <button id="cancel96" type="button" hidden>停止本次登录</button>
+    </section>
 
     <div id="transfer-box">
       <div class="duel-line"><strong>换机与同步</strong><span id="transfer-user"></span><button id="openUnion95" type="button" hidden>合并账号</button></div>
@@ -8680,13 +8701,14 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="flex items-center justify-between pb-3 border-b border-slate-700/80">
       <div>
         <h3 class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
-        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V95.1</strong> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
+        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V96</strong> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
         <p id="art951" class="text-xs text-slate-300" hidden></p>
       </div>
       <button id="btn-close-settings" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕ 关闭</button>
     </div>
     <button type="button" data-open-announcements class="mt-3 px-3 py-2 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-100 text-xs font-bold">公告与更新日志</button>
     <button type="button" id="keySettings90" onclick="Keys90.open()" class="mt-3 px-3 py-2 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-100 text-xs font-bold">按键设置</button>
+    <div class="id96" hidden><span>玩家 ID　<b></b></span><button type="button" data-copy96>复制 ID</button></div>
     <div class="rename-bar92"><span>游戏昵称　<b data-alias92>侠士</b></span><button type="button" data-name92>修改名字</button></div><button hidden id="pv-pack" type="button" style="padding:8px;color:#92e3d3;font-size:12px">下载全部立绘以便离线游玩（约 80 MB）</button>
 
     <!-- 1. Music & Audio Section -->
@@ -9068,7 +9090,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="wss-stage-bottombar">
         <div class="wss-stage-summary">
           <span class="guofeng-title text-base font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-amber-300 to-rose-300 shrink-0">万史杀 · 千将纪</span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V95.1 合并账号</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V96 跨设备登录</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万史历与 1,000+ 周期活动就绪 · 点击左侧「万史历」查看今日节气活动</span>
         </div>
@@ -10138,7 +10160,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   <!-- TAB 7: ULTRA-DETAILED RULES, INTERACTIVE TUTORIAL & 50 UNIQUE SKILL ENCYCLOPEDIA -->
   <section id="view-rules" class="hidden flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 space-y-4">
     <details class="p-3 rounded-xl border border-cyan-500/30 bg-slate-900 text-sm text-slate-200"><summary class="cursor-pointer font-bold text-cyan-200">账号合并与恢复</summary>
-      <p>先在同一浏览器登录两个本人账号，外机存档可先用换机文件导入。登录想保留的主账号，进入「账号 → 换机与同步 → 合并账号」。输入双方密码，已开卡的副账号还需游戏支付密码。核对预览再确认。</p>
+      <p>合并仅保留主账号的玩家 ID，副编号停用，原账号名仍可在本机进入共享存档。先在同一浏览器登录两个本人账号，外机存档可先用换机文件导入。登录想保留的主账号，进入「账号 → 换机与同步 → 合并账号」。输入双方密码，已开卡的副账号还需游戏支付密码。核对预览再确认。</p>
       <p>元宝、钻石、道具、经验、金库额度和负债合计，武将和皮肤去重。主账号未开卡时额度暂存。主账号保留身份和设置，塔防保留最高星级与科技，双方均有战局时保留主账号战局。</p>
       <p>本机两个原登录入口共享主存档。其他设备请使用主账号同步，副账号在其他设备仍独立，请勿重复合并。合并前建议导出双方备份。本机仅可恢复最近一次合并，恢复将撤回之后的进度，其他设备不会自动回退。</p>
     </details>
@@ -10475,7 +10497,11 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">按版号从新到旧排列。点开版号查看更新内容。</p>
-    <details data-release="V95.1" open><summary><strong>V95.1</strong> 手机更新与离线缓存</summary>
+    <details data-release="V96" open><summary><strong>V96</strong> 跨设备登录</summary>
+      <p>每个玩家有固定的 16 位 ID，改昵称不改号，合并保留主编号并停用副编号。两台设备都更新到 V96。旧设备在账号页复制玩家 ID，填原密码，点「允许新设备登录」。新设备填此 ID 和密码，点「登录账号」。核对两边的数字，确认登录后可在新设备离线使用。</p>
+      <p>两台设备在线时可自动双向同步，首次直连需要旧设备同意。直连失败可用加密文件。旧设备关机时首次登录需要已有云端存档，并在两端连接同一云库。</p>
+    </details>
+    <details data-release="V95.1"><summary><strong>V95.1</strong> 手机更新与离线缓存</summary>
       <p>在「设置 → 游戏版本 → 检查更新」可手动更新。主程序先就绪，美术资源在后台补齐，离线前可在设置查看进度。更新不清除存档。</p>
     </details>
     <details data-release="V95" open><summary><strong>V95</strong> 合并账号 · 资源共享</summary>
@@ -25934,7 +25960,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   function captureActiveBundle() {
     const safeGet = k => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (_) { return null; } };
     return {
-      v: 95,
+      v: 96,pid96:currentUser?loadAccounts()[currentUser]?.pid96:undefined,
       star93: starSave94(currentUser),
       ts: Date.now(),
       profile: safeGet('wanshisha_profile_v3'),
@@ -26097,6 +26123,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       if(device.profile)values[backupKey(u)]=device;
     }
     if(b.star93)values[starKey94(u)]=b.star93;
+    acceptId96(accts,u,acct,b,union95);
     accts[u]=acct;
     Object.assign(values,{[STORE_ACCTS]:accts,[slotKey(u)]:b,[STORE_SESSION]:{username:u,autoLogin:remember,ts:Date.now(),union95:!!union95},
       [keys[0]]:b.profile,[keys[1]]:b.market,[keys[2]]:b.matches,[keys[3]]:b.plays});
@@ -26203,7 +26230,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   function initialAccountBundle67(username){
     const existing=loadUserLocalSlot(username);
     if(existing?.profile)return {...existing,star93:starSave94(username)||existing.star93||null};
-    const b=captureActiveBundle();
+    const b=captureActiveBundle();delete b.pid96;
     if(!b.profile)b.profile=PROFILE;
     if(Object.keys(loadAccounts()).some(n=>n!==username)){
       b.profile=freshProfile67();b.matches=[];b.plays=[];b.market=null;b.star93=starSave94(username);
@@ -26216,6 +26243,11 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const sess = loadSession();
     const cfg = loadCloudCfg();
     const hasAuto = !!(currentUser && sess && sess.autoLogin);
+    const pid=accts[currentUser]?.pid96;
+    for(const row of document.querySelectorAll('.id96')){
+      row.hidden=!pid;
+      row.querySelector('b').textContent=pid||'';
+    }
 
     const tLbl = document.getElementById('title-acct-label');
     const tDot = document.getElementById('title-acct-dot');
@@ -26243,6 +26275,8 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const cloudActs = document.getElementById('acct-cloud-actions');
     if (cloudActs) cloudActs.classList.toggle('hidden', !currentUser||!cfg.ready);
     field('transfer-user').textContent=currentUser?'当前 · '+currentUser:'尚未登录';
+    field('allow96').hidden=!currentUser;
+    field('hint96').textContent=currentUser?'在上方填主账号密码，点下方授权并保持页面打开。新机填 16 位玩家 ID 和密码，核对数字后确认。直连会向对方显示网络地址。':'旧机登录后填原密码，点「允许新设备登录」。本机填 16 位玩家 ID 和密码后点登录。直连会向对方显示网络地址。';
     field('openUnion95').hidden=!currentUser;
     field('transfer-send').disabled=!currentUser;
     field('transfer-undo').hidden=!currentUser||!localStorage.getItem(backupKey(currentUser));
@@ -26279,7 +26313,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       for(const n of names){
         const b=document.createElement('button');b.type='button';b.dataset.quickAcct=n;
         b.className='px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-700 text-slate-200';
-        b.textContent=(currentUser===n?'✓ ':'')+n+(accts[n].into95?' → '+accts[n].into95:'');
+        b.textContent=(currentUser===n?'✓ ':'')+n+(accts[n].into95?' → '+accts[n].into95:(accts[n].pid96?' · '+accts[n].pid96:''));
         b.onclick=()=>{
           field('acct-username').value=n;field('acct-password').value='';
           setAcctTab('login');field('acct-password').focus();
@@ -26304,7 +26338,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
         : 'py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700';
     }
     if (title) title.textContent = mode === 'setup' ? '注册 / 绑定' : '账号登录';
-    if (btn) btn.textContent = enterAfterAuth ? '确认并进入游戏' : (mode === 'setup' ? '注册 / 绑定账号' : '登录账号');
+    if (btn) btn.textContent = mode==='setup' ? (currentUser?'注册 / 绑定账号':'注册并进入') : '登录账号';
     const err = document.getElementById('acct-error');
     const st = document.getElementById('acct-status');
     if (err) err.classList.add('hidden');
@@ -26319,17 +26353,19 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const rem = document.getElementById('acct-remember');
     if (uInp && currentUser) uInp.value = currentUser;
     if (pInp) pInp.value = '';
+    if(!transfer)directMessage96('');
     if(!transfer)note('联网可用换机码，离线可用加密文件。旧机保留原档。');
     connect94();
     if (rem) rem.checked = true;
     const accts = loadAccounts();
-    setAcctTab((Object.keys(accts).length > 0 || loadCloudCfg().ready) && !currentUser ? 'login' : 'setup');
+    setAcctTab(!currentUser?'login':'setup');
     syncAccountUI();
     if (modal) modal.classList.remove('hidden');
     if (!currentUser) uInp?.focus({preventScroll:true});
   }
 
   function closeAccountModal() {
+    if(!field('cancel96').hidden)stopTransfer();
     const modal = document.getElementById('account-modal');
     if (modal) modal.classList.add('hidden');
     field('acct-password').value='';
@@ -26379,13 +26415,19 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   form.addEventListener('submit',async ev=>{
     ev.preventDefault();
     const typed=field('acct-username').value.trim(),p=field('acct-password').value;
-    const u=findName(typed)||typed,remember=field('acct-remember').checked;
+    const db96=loadAccounts(),number96=pidText96(typed),known96=owner96(db96,number96);
+    const u=findName(typed)||known96||typed,remember=field('acct-remember').checked;
     const login=acctMode==='login',gen=epoch,btn=field('btn-acct-submit');
     if(btn.disabled)return;
     btn.disabled=true;
     try{
       if(busyGame())throw Error('请先退出牌局');
-      if(!validName(u)||p.length<4)throw Error('请填写有效的 ID 和至少 4 位密码');
+      if(!validName(u)||p.length<4)throw Error('请填写账号名或玩家 ID，密码至少 4 位');
+      if(dead96(db96,number96)||dead96(db96,db96[u]?.pid96))throw Error('此玩家 ID 已合并停用，请使用主账号编号');
+      if(validPid96(number96)&&!findName(typed)){
+        if(!login)throw Error('玩家 ID 自动生成，请选择登录或换用非编号的账号名');
+        if(!known96){await start96(true);return}
+      }
       const old=loadAccounts()[u];
       if(old&&!await passwordOK(old,u,p))throw Error('本机已有该账号，请核对密码');
       if(old?.into95){
@@ -26404,6 +26446,8 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       if(gen!==epoch)return;
       rememberLocal();
       let b=initialAccountBundle67(u),synced=null,backup=false;
+      if(!old&&!login)b.pid96=allocate96(db96);
+      else if(old)b.pid96=old.pid96;
       if(loadCloudCfg().ready){
         showAcctStatus('正在检查云端存档…');
         const result=await callCloudRpc(login?'login':'register',u,ch,login?null:b);
@@ -26417,7 +26461,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
           }else{backup=result.mode!=='created'&&!!old&&stamp(b)!==stamp(cloud);b=cloud;synced=result}
         }else if(!result.offline&&!(login&&old&&result.code==='NOT_FOUND'))throw Error(result.msg||'云端校验未通过');
         else if(login&&!old)throw Error('云端暂不可用，本设备没有该账号，请联网或接收存档');
-      }else if(login&&!old)throw Error('本机无该账号。换设备请用下方「接收存档」或导入文件');
+      }else if(login&&!old){await start96(true);return}
       if(!old&&login&&!synced)throw Error('未找到存档');
       if(gen!==epoch)return;
       install(u,b,a,remember,backup);
@@ -26512,7 +26556,12 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     return {p,u};
   }
   async function restore(raw,p,session=null){
+    if(session?.direct&&!raw.startsWith('WSS2:'))throw Error('请重新发起登录');
     const gen=epoch,{u:name,b,pair94}=await unpack(raw,p);
+    if(session?.direct){
+      if(b.pid96!==session.direct.u||!pair94||typeof pair94!=='string'||decode64(pair94).length!==32)throw Error('登录信息不符，请重试');
+      p=session.direct.password
+    }
     const u=findName(name)||name,acct=loadAccounts()[u];
     if(acct&&!await passwordOK(acct,u,p))throw Error('本机同名账号的密码不同，已阻止覆盖');
     const ch=await hashPwdStrong(u,p);
@@ -26521,7 +26570,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const old=u===currentUser?captureActiveBundle():loadUserLocalSlot(u);
     if(update){
       if(u!==currentUser||busyGame()||stamp(old)!==session.baseline)throw Error('新机进度已变动，同步已停止，双方存档各自保留');
-    }else if(!confirm('导入【'+u+'】？\n收到 '+summary(b)+'\n'+new Date(b.ts).toLocaleString()+
+    }else if(!confirm((session?.direct?'登录并配对【'+u+'】？将替换此账号原配对。':'导入【'+u+'】？')+'\n收到 '+summary(b)+'\n'+new Date(b.ts).toLocaleString()+
       (old?.profile?'\n本机 '+summary(old)+'\n同名档将覆盖，可在离线备份中恢复。':'\n将保存为本机账号。')))throw Error('已取消导入');
     const info={...acct,hash:hashPwdSync(u,p),cloudHash:ch,updatedAt:Date.now()};
     // 收到的跨设备档绝不沿用本机旧有的自动上传许可。
@@ -26657,9 +26706,54 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   setTimeout(connect94,1200);
 
 
+  // 临时登录通道与长期配对分开。信令服务只看到限时的随机样式地址。
+  const directMessage96=msg=>{
+    const box=field('progress96');
+    box.textContent=msg;box.hidden=!msg;
+    if(msg&&!field('account-modal').classList.contains('hidden'))box.scrollIntoView({block:'nearest'})
+  };
+  async function handshake96(receiving){
+    if(!navigator.onLine)throw Error('请联网后再使用跨设备登录');
+    if(!crypto.subtle)throw Error('请用 HTTPS 游戏页面或本地离线版');
+    const db=loadAccounts();
+    const u=receiving?pidText96(field('acct-username').value):db[currentUser]?.pid96;
+    if(!validPid96(u))throw Error('请填写旧设备账号页显示的 16 位玩家 ID。首次使用请先在原设备登录。');
+    if(dead96(db,u))throw Error('该编号已合并，请使用主账号的玩家 ID');
+    if(!validName(u))throw Error('请填写原账号的侠士 ID');
+    const password=requirePassword();
+    if(receiving){
+      const prior=owner96(db,u);
+      if(prior&&!await passwordOK(loadAccounts()[prior],prior,password))throw Error('本机同名账号密码不同，已保留现有存档');
+      if(prior&&loadAccounts()[prior].into95)throw Error('请用合并后的主账号登录');
+    }else{
+      if(loadSession()?.username!==currentUser||!currentUser||cloudBusy)throw Error('请先登录原账号并等待同步完成');
+      if(!await passwordOK(db[currentUser],currentUser,password))throw Error('请输入当前主账号的原密码后再授权');
+    }
+    const ch=await hashPwdStrong(u,password);
+    if(!/^[a-f0-9]{64}$/.test(ch||''))throw Error('请在旧设备用密码重新登录一次，再开启授权');
+    const material=await crypto.subtle.importKey('raw',encoder.encode(ch),'PBKDF2',false,['deriveBits']);
+    const data=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:encoder.encode('wss:login96:'+normUserKey(u)),hash:'SHA-256',iterations:600000},material,640));
+    const proof=await crypto.subtle.importKey('raw',data.slice(48),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
+    const id='wss96-'+Array.from(data.slice(0,16),x=>x.toString(16).padStart(2,'0')).join('');
+    return {id,proof,u,password:receiving?password:'',secret:encode64(data.slice(16,48)),enter:enterAfterAuth}
+  }
+  async function start96(receive){
+    try{
+      field('acct-error').classList.add('hidden');field('acct-status').classList.add('hidden');
+      await pair(receive,true)
+    }catch(err){directMessage96('');showAcctErr(err.message)}
+  }
+  field('allow96').onclick=()=>start96(false);
+  field('pull96').onclick=()=>start96(true);
+  field('cancel96').onclick=()=>stopTransfer('已停止本次登录');
+
+
   let transferAttempt=0;
   function stopTransfer(msg){
     transferAttempt++;
+    field('cancel96').hidden=true;
+    if(transfer?.direct){transfer.direct.password='';directMessage96(msg||'')}
+    else if(!msg)directMessage96('');
     const s=transfer;transfer=null;
     if(s){clearTimeout(s.timer);clearInterval(s.poll);s.peer.destroy();s.p=''}
     field('transfer-code').textContent='';field('transfer-stop').hidden=true;
@@ -26686,34 +26780,45 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     }catch(e){if(s===transfer)stopTransfer(e.message)}
     finally{s.sending=false}
   }
-  async function pair(receiving){
+  async function pair(receiving,login96=false){
     stopTransfer();
     const attempt=transferAttempt,owner=currentUser;
     if(busyGame())throw Error('请先结束牌局');
-    const p=receiving?requirePassword():(await authorize()).p;
-    const code=receiving?field('transfer-input').value.replace(/[\s-]/g,'').toUpperCase():Array.from(random(12),v=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v%32]).join('');
+    let p,id,code,direct;
+    if(login96){
+      field('cancel96').hidden=false;
+      directMessage96(receiving?'正在查找已授权的旧设备…':'正在开启登录授权…');
+      try{direct=await handshake96(receiving)}catch(err){if(attempt!==transferAttempt)return;field('cancel96').hidden=true;throw err}
+      p=direct.secret;id=direct.id;field('acct-password').value=''
+    }else{
+    p=receiving?requirePassword():(await authorize()).p;
+    code=receiving?field('transfer-input').value.replace(/[\s-]/g,'').toUpperCase():Array.from(random(12),v=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v%32]).join('');
     if(!/^[A-Z2-9]{12}$/.test(code))throw Error('请输入旧机的 12 位换机码');
-    const id='wss-move-'+encode64(new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(code)))).replace(/[^a-zA-Z0-9]/g,'').slice(0,30);
+    id='wss-move-'+encode64(new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(code)))).replace(/[^a-zA-Z0-9]/g,'').slice(0,30);
+    }
     if(attempt!==transferAttempt||owner!==currentUser)return;
     note('正在载入换机组件…');
     field('transfer-stop').hidden=false;
     let Peer;
     try{Peer=await loadPeerLibrary()}
-    catch(e){if(attempt===transferAttempt)stopTransfer(e.message);return}
+    catch(e){if(attempt===transferAttempt){stopTransfer(e.message);if(login96)directMessage96(e.message)}return}
     if(attempt!==transferAttempt)return;
     if(owner!==currentUser||busyGame())return stopTransfer('账号或对局状态已变化，请重新连接');
     halt94();const peer=new Peer(receiving?undefined:id,{debug:0});
-    const s=transfer={peer,receiving,u:currentUser,p,wantLink:field('pair94').checked,live:!field('pair94').checked&&field('transfer-live').checked};
+    const s=transfer={peer,receiving,u:currentUser,p,direct,wantLink:login96||field('pair94').checked,live:!login96&&!field('pair94').checked&&field('transfer-live').checked};
     field('transfer-input').value='';
     field('transfer-stop').hidden=false;
     note('正在连接换机服务…');
     const end=msg=>{if(s===transfer)stopTransfer(msg)};
-    s.timer=setTimeout(()=>end('连接已超时，请重新生成换机码'),receiving?35000:300000);
-    peer.on('error',()=>end('未能连接，请核对换机码、网络或改用加密文件'));
+    s.timer=setTimeout(()=>end(login96?'登录超时，请在旧设备重新点「允许新设备登录」':'连接已超时，请重新生成换机码'),receiving?65000:300000);
+    peer.on('error',err=>end(!login96?'未能连接，请核对换机码、网络或改用加密文件':err.type==='peer-unavailable'?'未找到旧设备。请检查 ID 和密码，确认旧设备已开启授权且页面保持打开。首次注册请点「注册 / 绑定」。':err.type==='unavailable-id'?'此账号已有设备开启授权，请关闭后重试。':'网络无法建立直连。请换网络，或在旧设备导出加密备份。'));
     peer.on('open',()=>{
       if(s!==transfer)return;
       if(receiving)connect(peer.connect(id,{reliable:true}));
-      else{
+      else if(direct){
+        directMessage96('「'+direct.u+'」已允许登录，5 分钟内有效。请在新设备输入此 ID 和原密码，点击登录。');
+        note('等待新设备登录，请勿关闭此页。')
+      }else{
         field('transfer-code').textContent=code.match(/.{4}/g).join(' ');
         note('请在新机输入换机码和原密码。5 分钟内有效，请保持本页打开。');
       }
@@ -26721,19 +26826,42 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     peer.on('connection',c=>{if(receiving||s.conn||s!==transfer)c.close();else connect(c)});
     function connect(c){
       s.conn=c;
-      c.on('close',()=>end(s.complete?(s.live?'同步结束，已保留上次存档':'换机成功，已保存到本机。'):'连接中断，请重试或用加密文件'));
+      c.on('close',()=>{if(direct&&receiving&&s.complete)return;end(s.complete?(s.live?'同步结束，已保留上次存档':'换机成功，已保存到本机。'):'连接中断，请重试或用加密文件')});
       c.on('error',()=>end('连接异常，请重试'));
       c.on('open',()=>{
         if(s!==transfer)return c.close();
-        if(receiving)c.send({type:'request',live:s.live,pair94:s.wantLink});
+        if(direct){
+          if(!receiving){s.challenge=random(32);c.send({type:'challenge96',value:encode64(s.challenge)})}
+        }else if(receiving)c.send({type:'request',live:s.live,pair94:s.wantLink});
       });
       c.on('data',async m=>{
         if(s!==transfer||!m)return;
         try{
+          if(direct&&receiving&&m.type==='challenge96'&&!s.proved){
+            if(typeof m.value!=='string'||m.value.length>60)return end('登录请求无效');
+            const challenge=decode64(m.value);
+            if(challenge.length!==32)return end('登录校验无效');
+            s.proved=true;
+            const mac=new Uint8Array(await crypto.subtle.sign('HMAC',direct.proof,challenge));
+            if(transfer!==s)return;
+            const digits=String(new DataView(mac.buffer).getUint32(0)%1000000).padStart(6,'0');
+            directMessage96('核对数字 '+digits+' · 请在旧设备确认本次登录。');
+            c.send({type:'request',pair94:true,proof:encode64(mac)});return
+          }
           if(!receiving){
             if(m.type==='request'&&!s.accepted){
+              if(direct){
+                if(s.verifying||!s.challenge||!m.pair94||m.live||typeof m.proof!=='string'||m.proof.length>64)return end('登录校验无效');
+                s.verifying=true;
+                const mac=decode64(m.proof);
+                if(!await crypto.subtle.verify('HMAC',direct.proof,mac,s.challenge))return end('登录验证失败');
+                if(transfer!==s||loadAccounts()[currentUser]?.pid96!==direct.u||loadSession()?.username!==s.u||busyGame())return end('账号或对局已变化');
+                const digits=String(new DataView(mac.buffer,mac.byteOffset,mac.byteLength).getUint32(0)%1000000).padStart(6,'0');
+                if(!confirm('核对数字 '+digits+'\\n允许新设备登录「'+s.u+'」并双向同步？将替换原配对。仅当另一台设备显示同一数字时确认。'))return end('已拒绝登录');
+                window.__wssFlush95?.();rememberLocal()
+              }
               s.live=!m.pair94&&!!m.live;
-              if(!confirm('允许新设备'+(m.pair94?'与本机长期配对并自动双向同步（替换旧配对，直至解除）':s.live?'持续接收此账号的进度，直到停止连接':'接收一次当前存档')+'？只允许你自己的设备。'))return end('已取消发送');
+              if(!direct&&!confirm('允许新设备'+(m.pair94?'与本机长期配对并自动双向同步（替换旧配对，直至解除）':s.live?'持续接收此账号的进度，直到停止连接':'接收一次当前存档')+'？只允许你自己的设备。'))return end('已取消发送');
               if(m.pair94)s.linkToken=tag94();
               s.accepted=true;field('transfer-code').textContent='';await sendUpdate();
             }else if(m.type==='done'&&s.accepted){
@@ -26755,7 +26883,15 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
               await restore(raw,s.p,s);s.decoding=false;
               if(s!==transfer)return;
               clearTimeout(s.timer);s.complete=true;c.send({type:'done'});
-              if(!s.live){setTimeout(()=>end('换机成功，已保存到本机。'),1200)}
+              if(direct){
+                directMessage96('登录成功，正在建立长期配对…');
+                const enter=direct.enter;
+                setTimeout(()=>{
+                  if(transfer!==s)return;
+                  end('已登录并保存进度');closeAccountModal();directMessage96('');
+                  if(enter&&window.__WSS_TITLE_ACTIVE)triggerDirectStart()
+                },1000)
+              }else if(!s.live){setTimeout(()=>end('换机成功，已保存到本机。'),1200)}
               else note('接收同步中 · 上次更新 '+new Date().toLocaleTimeString()+'。进入游戏前请停止同步。');
             }
           }
@@ -26867,7 +27003,10 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if(now.profile.adminMode||right.profile.adminMode)throw Error('请先关闭两个账号的管理员模式');
     const {bundle,refund}=Unite95.combine(now,right,t.time);
     bundle.profile.united95={...l,...r,[id]:t.receipt};
-    return {left:now,right,after:checkBundle(bundle),refund}
+    const removed=db[t.source].pid96;
+    if(!validPid96(removed)||removed===db[t.owner].pid96)throw Error('玩家编号冲突，已停止合并');
+    bundle.profile.retired96=[...new Set([...(now.profile.retired96||[]),...(right.profile.retired96||[]),removed])];
+    return {left:now,right,after:checkBundle(bundle),refund,mainId:db[t.owner].pid96,removed}
   }
   function previewId95(data){
     // 行情会自行刷新，持仓、现金、负债和委托均在 profile 内。金库的秒数累积不影响资源预览。
@@ -26901,6 +27040,8 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const extra={[linkKey94(source)]:null,[slotKey(source)]:right};
     if(undo){
       delete other.into95;delete other.receipt95;
+      other.pid96=other.retiredId96||allocate96(db);
+      delete other.retiredId96;right.pid96=other.pid96;
       left.profile.reverted95=[...new Set([...(after.profile.reverted95||[]),data.receipt])];
       main.undone95=[...new Set([...(main.undone95||[]),data.receipt])];
       extra[archive95(owner)]=null;
@@ -26910,6 +27051,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       delete main.revision;delete main.synced;delete main.baseline;
     }else{
       other.into95=owner;other.receipt95=t.receipt;
+      other.retiredId96=other.pid96;delete other.pid96;delete right.pid96;
       extra[archive95(owner)]={source,before:left,receipt:t.receipt,time:Date.now()};
     }
     const result=undo?left:after;
@@ -26920,6 +27062,52 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   }
   Unite95.mount({current:()=>currentUser,ready:ready95,list:choices95,
     hasCard:u=>!!loadUserLocalSlot(u)?.profile?.credit89?.issued,prepare:prepare95,finish:commit95});
+
+  // 编号作为十进制字符串存储。账号名仅作旧档索引，昵称可以单独改动。
+  const validPid96=id=>typeof id==='string'&&/^[1-9][0-9]{15}$/.test(id);
+  const pidText96=x=>String(x||'').trim().replace(/^#/,'').replace(/[ -]/g,'');
+  const dead96=(db,id)=>validPid96(id)&&Object.values(db).some(a=>a.retiredId96===id||a.closed96?.includes(id));
+  const owner96=(db,id)=>validPid96(id)&&!dead96(db,id)&&Object.keys(db).find(n=>!db[n].into95&&db[n].pid96===id);
+  function allocate96(db){
+    let id;
+    do{
+      const a=crypto.getRandomValues(new Uint8Array(16));
+      id=Array.from(a,(n,i)=>i?n%10:1+n%9).join('')
+    }while(owner96(db,id)||dead96(db,id)||Object.hasOwn(db,id));
+    return id
+  }
+  function migrate96(){
+    const db=loadAccounts();let changed=false;
+    for(const [u,a] of Object.entries(db)){
+      if(!a||a.into95||validPid96(a.pid96))continue;
+      const id=loadUserLocalSlot(u)?.pid96;
+      const pair=JSON.parse(localStorage.getItem(linkKey94(u))||'null')?.token;
+      const linkedId=pair?Array.from(hashPwdSync('paired-player96',pair).slice(0,16),(c,i)=>i?parseInt(c,16)%10:1+parseInt(c,16)%9).join(''):'';
+      const existing=id||linkedId;
+      a.pid96=validPid96(existing)&&!owner96(db,existing)&&!dead96(db,existing)?existing:allocate96(db);
+      changed=true
+    }
+    if(changed)atomic({[STORE_ACCTS]:db})
+  }
+  function acceptId96(db,u,acct,b,union){
+    const prev=db[u]?.pid96;
+    const id=b.pid96||prev||acct.pid96||allocate96(db);
+    if(!validPid96(id)||dead96(db,id)||owner96(db,id)&&owner96(db,id)!==u)throw Error('玩家 ID 已合并停用或与本机账号冲突');
+    if(prev&&prev!==id)throw Error('账号同名但玩家 ID 不同。请先备份，勿覆盖原账号。');
+    const closed=b.profile.retired96||[];
+    if(!Array.isArray(closed)||closed.some(x=>!validPid96(x)||x===id))throw Error('合并的玩家 ID 记录有误');
+    if(!union&&db[u]?.closed96?.some(x=>!closed.includes(x))&&!b.profile.reverted95?.length)throw Error('此档不包含最新合并记录');
+    acct.pid96=b.pid96=id;acct.closed96=closed;
+
+  }
+  try{migrate96()}catch{console.warn('未能补发玩家 ID，请检查设备存储')}
+
+  for(const btn of document.querySelectorAll('[data-copy96]'))btn.onclick=async()=>{
+    const value=loadAccounts()[currentUser]?.pid96;
+    if(!value)return;
+    try{await navigator.clipboard.writeText(value);showToast('已复制玩家 ID')}
+    catch{prompt('请长按复制玩家 ID',value)}
+  };
 
   const btnTitleAcct = document.getElementById('btn-title-account');
   const btnHdrAcct = document.getElementById('btn-header-account');
