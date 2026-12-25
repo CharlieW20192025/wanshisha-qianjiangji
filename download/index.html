@@ -122,7 +122,7 @@ footer{font-size:.8rem;margin-top:24px;color:var(--dim);display:flex;gap:12px;ju
 <div class="actions">
 <div class="buttons">
 <a class="download" id="apk" href="Wanshisha.apk" download="Wanshisha.apk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span id="cta">下载安卓 APK</span></a>
-<a class="secondary" id="mirror" href="https://wanshisha-app.sincereion1.chatgpt.site/">切换到备用下载页</a>
+<a class="secondary" id="mirror" href="https://raw.githubusercontent.com/CharlieW20192025/wanshisha-qianjiangji/main/download/Wanshisha.apk">备用直链下载 APK</a>
 </div>
 <figure><img id="qr" src="qr-main.svg" alt="手机扫描二维码打开下载页" width="104" height="104"><figcaption>手机扫码下载</figcaption></figure>
 </div>
@@ -167,18 +167,11 @@ footer{font-size:.8rem;margin-top:24px;color:var(--dim);display:flex;gap:12px;ju
   'use strict';
   function el(id){return document.getElementById(id)}
   var main='https://charliew20192025.github.io/wanshisha-qianjiangji/download/';
-  var mirror='https://wanshisha-app.sincereion1.chatgpt.site/';
+  var mirror='https://raw.githubusercontent.com/CharlieW20192025/wanshisha-qianjiangji/main/download/Wanshisha.apk';
   var game='https://charliew20192025.github.io/wanshisha-qianjiangji/';
-  var backup=location.hostname==='wanshisha-app.sincereion1.chatgpt.site';
-  var here=backup?mirror:main;
+  var here=main;
   var ua=navigator.userAgent||'';
   var ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  if(backup){
-    el('mirror').href=main;
-    el('mirror').textContent='切换到主下载页';
-    el('channel').textContent='备用下载页';
-    el('qr').src='qr-alt.svg'
-  }
   function revealApple(){
     el('ios').open=true
   }
@@ -192,7 +185,7 @@ footer{font-size:.8rem;margin-top:24px;color:var(--dim);display:flex;gap:12px;ju
     el('apk').querySelector('svg').remove();
     el('cta').textContent='打开网页版';
     el('mirror').href='./Wanshisha.apk';el('mirror').textContent='另存安卓 APK';
-    el('appleLink').href=backup?main:mirror;el('appleLink').textContent=backup?'主下载页':'备用下载页';
+    el('appleLink').href=mirror;el('appleLink').textContent='备用安卓直链';
     el('appleLink').onclick=null;
     revealApple()
   }
