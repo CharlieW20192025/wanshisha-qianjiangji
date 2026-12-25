@@ -1,5 +1,5 @@
 // 万史杀 · 千将纪 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v100-cloud2-cache';
+const CACHE_NAME = 'wanshisha-v100-auto1-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -53,7 +53,7 @@ async function download951(url){
    if(url.endsWith('.html')||url.endsWith('.js')||url.endsWith('.css')){
      const code=await res.clone().text();
      if(!code.trim()||(!url.endsWith('.html')&&/^\s*(?:<!doctype html|<html)/i.test(code))||
-        (url.endsWith('/index.html')&&(!code.includes('id="download100"')||!code.includes('id="settings-version" class="text-amber-200">V'+CACHE_NAME.match(/-v([\d.]+)/)[1]+'</strong>'))))throw Error('版本尚未就绪 '+url);
+        (url.endsWith('/index.html')&&(!code.includes('function enterAuto()')||!code.includes('id="settings-version" class="text-amber-200">V'+CACHE_NAME.match(/-v([\d.]+)/)[1]+'</strong>'))))throw Error('版本尚未就绪 '+url);
    }
    return res
  }finally{clearTimeout(timer)}
@@ -202,7 +202,7 @@ self.addEventListener('fetch',e=>{
 });
 self.addEventListener('message',e=>{
   if(e.data==='version951'){
-    e.ports[0]?.postMessage({cache:CACHE_NAME,version:'V'+CACHE_NAME.match(/-v([\d.]+)/)[1]});return
+    e.ports[0]?.postMessage({cache:CACHE_NAME,autoSave:true,version:'V'+CACHE_NAME.match(/-v([\d.]+)/)[1]});return
   }
   if(e.data==='art951'){
     e.waitUntil(warm951().then(ok=>e.ports[0]?.postMessage({ok})));return
@@ -248,4 +248,42 @@ self.addEventListener('message',e=>{
     await Promise.all(Array.from({length:5},download));
     report(true);
   })());
+});
+
+// 关闭游戏页后仍可完成已提交的加密存档。只在处理该事件的内存中使用凭证。
+const savingAuto=new Map();
+self.addEventListener('message',event=>{
+ if(event.data?.type!=='wss-autosave')return;
+ const source=event.source,port=event.ports[0];
+ if(!source?.url||!port||![base,absolute('index.html')].includes(source.url.split(/[?#]/)[0]))return;
+ const {id,rev,key,crypt,plain,op,stamp,baseline}=event.data;
+ if(!/^[1-9]\d{15}$/.test(id)||!Number.isSafeInteger(rev)||rev<1||![key,crypt,op].every(v=>/^[0-9a-f]{64}$/.test(v))||
+    typeof plain!=='string'||plain.length>4300000||typeof stamp!=='string'||stamp.length>4300000)return;
+ const slot=source.id+'-'+id,prior=savingAuto.get(slot);
+ const work=(async()=>{
+   const bytes=s=>new TextEncoder().encode(s);
+   const base64=b=>{let s='';for(let i=0;i<b.length;i+=16384)s+=String.fromCharCode(...b.subarray(i,i+16384));return btoa(s)};
+   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes(stamp))),v=>v.toString(16).padStart(2,'0')).join('');
+   const last=await prior;
+   if(last?.ok&&last.start===rev&&last.hash===hash)return last;
+   const expected=last?.ok&&last.start===rev?last.rev:rev;
+   if(expected===rev&&hash===baseline)return {ok:true,skipped:true,start:rev,rev,hash};
+   const aes=await crypto.subtle.importKey('raw',Uint8Array.from(crypt.match(/../g),s=>parseInt(s,16)),'AES-GCM',false,['encrypt']);
+   const iv=crypto.getRandomValues(new Uint8Array(12)),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:bytes(id)},aes,bytes(plain));
+   const payload=base64(iv)+'.'+base64(new Uint8Array(cipher));
+   const abort=new AbortController(),limit=setTimeout(()=>abort.abort(),15000);
+   try{
+     const r=await fetch('https://wanshisha-account-sync.sincereion1.chatgpt.site/account',{
+       method:'POST',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:abort.signal,
+       body:JSON.stringify({action:'push',id,rev:expected,key,payload,op})
+     });
+     const answer=await r.json();
+     return {ok:answer.ok,code:answer.code,rev:answer.rev,updated:answer.updated,hash,start:rev}
+   }finally{clearTimeout(limit)}
+ })().catch(()=>({ok:false,code:'OFFLINE'}));
+ savingAuto.set(slot,work);
+ event.waitUntil(work.then(answer=>{
+   if(savingAuto.get(slot)===work)savingAuto.delete(slot);
+   port.postMessage(answer)
+ }))
 });
