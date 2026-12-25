@@ -9,6 +9,8 @@
 <button id="retry" disabled>正在检查…</button><a href="./" id="enter">返回游戏</a></main>
 <script>
 const el=id=>document.getElementById(id),state=el('state'),title=el('title'),button=el('retry');
+const openCloud=new URLSearchParams(location.search).get('cloud')==='1';
+if(openCloud){el('enter').href='./?cloud=1';el('enter').textContent='打开云档登录'}
 const delay=t=>new Promise(r=>setTimeout(r,t));
 function version(worker){
  return new Promise(resolve=>{
@@ -31,12 +33,12 @@ async function check(){
  state.textContent='正在更新主程序，请保持页面打开。美术资源会在进入游戏后继续下载。';
  const reg=await sw.register('./sw.js',{updateViaCache:'none'});
  if(!reg.installing)await reg.update();
- for(let n=0;n<100;n++){
+ for(let n=0;n<300;n++){
    const current=await version(sw.controller);
    if(current?.cache===name){
      title.textContent='游戏已更新';state.textContent='已启用 '+current.version+'，即将进入游戏。';
      button.hidden=true;el('enter').textContent='立即进入';
-     await delay(900);location.replace('./?updated='+encodeURIComponent(current.version));return
+     await delay(900);location.replace((openCloud?'./?cloud=1&updated=':'./?updated=')+encodeURIComponent(current.version));return
    }
    if(n>3&&!reg.installing&&!reg.waiting&&reg.active?.state==='activated')throw Error();
    await delay(650)

@@ -8607,7 +8607,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
           <h3 id="acct-modal-title" class="text-lg font-extrabold text-amber-300 tracking-wide">📜 立契留名</h3>
           <span id="acct-cloud-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-800 border border-slate-600 text-slate-300">💾 本地模式</span>
         </div>
-        <p id="acct-modal-sub" class="text-[11px] text-slate-400 mt-0.5">登录或注册后自动同步加密存档。新设备只需 ID 和密码，请妥善保管。</p>
+        <p id="acct-modal-sub" class="text-[11px] text-slate-400 mt-0.5">换设备请填原来的 16 位 ID 和密码，点「下载云档」。同名本机账号可能属于不同 ID。</p>
       </div>
       <button id="btn-close-account" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕</button>
     </div>
@@ -8648,10 +8648,13 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     #net100 p{margin:3px 0;overflow-wrap:anywhere}
     #net100 button:not([hidden]){display:inline-block;font-size:12px;padding:8px 11px;margin:6px 5px 0 0;border-radius:9px;background:#243e52;color:#cfe6f7;font-weight:700}
     #net100 #sync100{background:#6fe0c6;color:#052b2a}
+    #net100 #download100{background:#ffd58c;color:#2e1d0f}
+    #net100 #download100:disabled{opacity:.65}
     #net100 #delete100{color:#f5adad;background:transparent;font-weight:500}
     #tools100 summary{cursor:pointer;padding-block:9px;color:#97afc8;font-size:12px}
     </style>
     <section id="net100"><strong>云端账号</strong><p role="status" id="state100"></p>
+      <button type="button" id="download100">下载云档</button>
       <button type="button" id="sync100" hidden>立即同步</button><button id="openUnion95" type="button" hidden>合并账号</button>
       <button type="button" id="delete100" hidden>永久注销</button>
     </section>
@@ -9057,7 +9060,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
               <button type="button" id="open-poker67" class="p67gate">♠ 扑克馆</button>
               <button type="button" id="open-trial67" class="p67gate">十境战局</button>
               <button id="open-crane" type="button" title="孙宏祥领队，挑战凯特琳、金克丝与乐芙兰">鹤引三境　›</button>
-              <button id="gate-star93" type="button" title="星门防线 · 星际塔防">星际塔防</button>
+              <button id="gate-star93" type="button" title="星门防线 · 星际塔防"><i aria-hidden="true"></i><span>星际塔防</span></button>
               <button id="league95" type="button" title="六境联征 · 万象工坊">联征工坊</button>
               <button id="btn-stage-quick-match" type="button" class="px-2.5 py-1 rounded-lg bg-amber-300 hover:bg-amber-200 text-slate-950 font-black text-[11px] shadow shrink-0">⚡ 速战</button>
             </div>
@@ -10537,6 +10540,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <p>两部成片均经 AI 动漫超分与电影级调色锐化重编码，同步更新站内无字版与可下载中文字幕版。</p>
     </details>
     <details data-release="V99"><summary><strong>V99</strong> 云端账号、商会经营与六种语言</summary>
+      <p>手机可直接按电脑上的玩家 ID 下载云档。下载会核对版本，保留有差异的本机存档。星际塔防入口及战备栏图标居中，暂停时停止连续绘制。</p>
       <p>老玩家先在进度最完整的设备上打开账号页，填写原密码并启用云同步。看到云档版本后，可在其他设备直接用 16 位 ID 和密码登录。云档包含武将、背包、货币、商会钱庄、战绩和星际塔防。离线进度留在本机，恢复网络后同步。两端都修改时请点立即同步核对。</p>
       <p>合并前请先在同一设备登录两个账号。云端合并后副 ID 永久停用，其他设备联网后退出副账号。永久注销需密码、确认及重新输入 ID。仅想换号请用退出登录。</p>
       <p>商会经营新增十种行业、一百张事件卡和年度委托。</p><p>资产体检可模拟行情冲击，保留现银并优先还贷。</p>
@@ -26199,7 +26203,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if(busyGame())throw Error('请先结束当前对局，再切换存档');
     checkBundle(b);
     // 早期云端档和换机包没有塔防字段，保留该账号在 V93 的单独存档。
-    if(!union95&&!b.star93&&starSave94(u))b={...b,star93:starSave94(u)};
+    if(!union95&&!acct.net100?.rev&&!b.star93&&starSave94(u))b={...b,star93:starSave94(u)};
     const accts=loadAccounts(),old=currentUser===u?captureActiveBundle():loadUserLocalSlot(u);
     if(!union95)incoming95(u,b,old,accts[u]||acct);
     const values={...union95?.extra};
@@ -26214,7 +26218,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       const device=captureActiveBundle();
       if(device.profile)values[backupKey(u)]=device;
     }
-    if(b.star93)values[starKey94(u)]=b.star93;
+    if(b.star93||acct.net100?.rev&&Object.hasOwn(b,'star93'))values[starKey94(u)]=b.star93||null;
     acceptId96(accts,u,acct,b,union95);
     accts[u]=acct;
     for(const [slot,rec] of Object.entries(accts))if(slot!==u&&rec.net100){delete rec.net100.key;delete rec.net100.crypt}
@@ -26296,12 +26300,12 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     }finally{cloudBusy=false}
   }
   function schedule(){
-    if(changing||!currentUser)return;
+    if(changing||!currentUser||frozen95)return;
     clearTimeout(_syncDebounceTimer);
     _syncDebounceTimer=setTimeout(()=>{
       try{rememberLocal();if(loadAccounts()[currentUser]?.net100){sync100();return}sendUpdate();if(loadCloudCfg().ready&&revFor(currentUser))synchronize()}
       catch(e){note(e.message);showToast(e.message)}
-    },1800);
+    },900);
   }
   window.__wssJourneySlot=()=>{if(!changing&&currentUser){try{rememberLocal()}catch(e){note(e.message)}schedule()}};
   window.__wssCanWrite81=()=>!frozen95&&!changing&&(!currentUser||loadSession()?.username===currentUser);
@@ -26460,6 +26464,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   }
 
   function closeAccountModal() {
+    readGeneration100++;downloadEntry100=false;
     if(!field('cancel96').hidden)stopTransfer();
     const modal = document.getElementById('account-modal');
     if (modal) modal.classList.add('hidden');
@@ -26520,6 +26525,9 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       if(!validName(u)||p.length<4)throw Error('请填写账号名或玩家 ID，密码至少 4 位');
       if(closedName98(db96,u))throw Error('副账号已合并并移除，请登录主账号');
       if(dead96(db96,number96)||dead96(db96,db96[u]?.pid96))throw Error('此玩家 ID 已合并停用，请使用主账号编号');
+      if(login&&(validPid96(number96)||downloadEntry100)){
+        await download100(number96,p,remember);return
+      }
       if(!loadCloudCfg().ready||validPid96(number96)||db96[u]?.net100){
         await login100(u,p,number96,login,remember,gen);return
       }
@@ -27307,6 +27315,81 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   };
 
   // V99 · ID 是跨设备主键，账号名只在本机作索引。云库不接收密码和解密密钥。
+  // 按编号登录只从云端读取。失败时不可悄悄打开旧槽或用本机进度创建同号云档。
+  let downloadEntry100=new URLSearchParams(location.search).get('cloud')==='1';
+  let readBusy100=false,readGeneration100=0;
+  const accountOpen100=()=>!field('account-modal').classList.contains('hidden');
+  const noteCloud100=(n,b)=>'R'+n.rev+' · '+summary(b)+' · '+new Date(n.time).toLocaleString();
+  async function download100(id,p,remember){
+    if(readBusy100||working100)return;
+    if(!validPid96(id))throw Error('请在上方填写电脑账号页的 16 位玩家 ID，不能用昵称下载');
+    if(!crypto.subtle)throw Error('请用系统浏览器通过 HTTPS 打开游戏');
+    const db=loadAccounts(),known=owner96(db,id),old=known&&db[known],active=known&&known===currentUser;
+    const saved=active&&old.net100?.key&&!p;
+    if(!saved&&p.length<4){field('acct-password').focus();throw Error('请输入电脑账号的密码')}
+    if(dead96(db,id))throw fail100('merged');
+    if(running100())throw Error('请先退出当前对局或换机连接');
+    const g=epoch,ticket=++readGeneration100;
+    readBusy100=true;
+    const guard=()=>{
+      if(ticket!==readGeneration100||epoch!==g||working100||frozen95||running100()||!accountOpen100()||
+        currentUser&&loadSession()?.username!==currentUser)throw Error('账号状态已变化，请重新下载')
+    };
+    const btn=field('download100');
+    btn.disabled=true;btn.textContent='读取中…';
+    try{
+      showAcctStatus('正在按 ID 验证云档，未上传本机进度…');
+      if(inflight100)await inflight100;
+      guard();
+      const keys=saved?{key:old.net100.key,crypt:old.net100.crypt}:await secret100(id,p);
+      guard();
+      const r=await api100('login',id,{key:keys.key});
+      const {name,b}=await read100(id,keys,r);
+      guard();
+      const u=target98(name,id,loadAccounts());
+      const n=await receipt100({...keys,name},b,r);
+      const a=saved?{...old}:{...old,hash:hashPwdSync(u,p),cloudHash:await hashPwdStrong(u,p)};
+      guard();
+      rememberLocal();
+      const local=old?initialAccountBundle67(u):null;
+      const diff=local&&sig100(local)!==sig100(b);
+      const desc=noteCloud100(n,b);
+      if(diff&&(!old.net100?.base||await base100(local)!==old.net100.base)){
+        guard();
+        if(!confirm('下载云档到本机？\n云端 '+desc+'\n本机 '+summary(local)+'\n会先备份本机进度。取消不会上传或覆盖任何进度。')){
+          showAcctStatus('已取消下载，保留本机与云端进度');return
+        }
+      }
+      guard();
+      if(old?.net100?.rev>r.rev)throw Error('云端返回了较旧版本，请重试');
+      const enter=enterAfterAuth||downloadEntry100;
+      install(u,b,{...a,net100:n,updatedAt:Date.now()},remember,!!diff||!currentUser&&!old);
+      if(currentUser!==u||loadAccounts()[u]?.pid96!==id||loadSession()?.username!==u)throw Error('本机未完成切换，请检查剩余存储空间');
+      Credit89.reset();
+      paint100('已下载 '+desc);
+      downloadEntry100=false;
+      if(new URLSearchParams(location.search).has('cloud'))history.replaceState(null,'',location.pathname);
+      closeAccountModal();
+      showToast('已下载 R'+r.rev+' · '+summary(b));
+      if(enter&&window.__WSS_TITLE_ACTIVE)triggerDirectStart()
+    }catch(e){
+      if(e.code==='merged'||e.code==='deleted')retired100(id,e);
+      if(e.code==='OFFLINE'||e.code==='SERVER')throw Error('手机未连上云库，未切换或覆盖存档。请换用系统浏览器或切换网络后重试。');
+      throw e
+    }finally{readBusy100=false;btn.disabled=false;btn.textContent='下载云档'}
+  }
+  field('download100').onclick=()=>{
+    const typed=field('acct-username').value.trim(),n=pidText96(typed);
+    const id=validPid96(n)?n:currentUser&&(!typed||typed===currentUser)?loadAccounts()[currentUser]?.pid96:null;
+    download100(id,field('acct-password').value,field('acct-remember').checked).catch(e=>showAcctErr(e.message))
+  };
+  if(downloadEntry100)setTimeout(()=>{
+    openAccountModal(true);
+    field('acct-username').value='';
+    field('acct-username').focus({preventScroll:true});
+    showAcctStatus('请填电脑上的 16 位玩家 ID 和密码，再点「下载云档」。本页不会自动上传手机旧进度。')
+  },350);
+
   const service100='https://wanshisha-account-sync.sincereion1.chatgpt.site/account';
   const bytes100=s=>new TextEncoder().encode(s),hex100=b=>Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('');
   const err100={AUTH:'玩家 ID 或密码有误',LIMIT:'尝试次数过多，请过五分钟再试',absent:'该 ID 还没有云档。请在存有进度的设备上登录一次，完成首次上传',CONFLICT:'两端都有变化，请点「立即同步」核对存档',SOURCE_CHANGED:'副账号有新进度，请先登录副账号同步',merged:'副账号已合并停用，请使用主账号 ID 和密码登录',deleted:'此账号已注销，原 ID 已停用',RETIRED:'副账号已停用',BAD:'存档大小或格式超出限制',SERVER:'云库暂时不可用，本机档已保留',OFFLINE:'云端连接失败，请检查网络后重试'};
@@ -27373,7 +27456,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     field('state100').textContent=!a?'换设备请用 16 位 ID 和密码登录。账号名仅可在本机使用。':
       (statusFor100===currentUser&&status100)||(n?.rev?'最近同步 '+new Date(n.time).toLocaleString():n?'进度已存本机，联网后自动重试':'首次上云请在进度最完整的设备上填写原密码，点「启用云同步」。');
     field('sync100').hidden=field('delete100').hidden=!a;
-    field('sync100').textContent=n?'立即同步':'启用云同步'
+    field('sync100').textContent=n?.key?'立即同步':'启用云同步'
   }
   function retire100(id,code){
     const db=loadAccounts(),u=Object.keys(db).find(k=>db[k].pid96===id);
@@ -27412,7 +27495,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     return {...updated,closed:id}
   }
   async function login100(u,p,id,login,remember,gen){
-    if(working100)throw Error('正在处理账号，请稍候');
+    if(working100||readBusy100)throw Error('正在处理账号，请稍候');
     if(inflight100)await inflight100;
     const active=loadAccounts()[currentUser]?.net100;
     if(currentUser&&u!==currentUser&&active?.key){
@@ -27460,6 +27543,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
           }
         }catch(e){
           if(retired100(id,e)||!b||!['OFFLINE','SERVER'].includes(e.code))throw e;
+          if(old?.net100?.rev&&navigator.onLine&&!confirm('未连接到云库。是否仅打开本机存档？如需下载其他设备进度，请取消并重试。'))throw e;
           online=false
         }
       }else{online=false;if(!b)throw Error('请用 HTTPS 打开游戏进行云端登录')}
@@ -27477,9 +27561,9 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   }
   async function tick100(manual){
     const u=currentUser,g=epoch,a=loadAccounts()[u],id=a?.pid96;
-    if(!u||!validPid96(id)||!here100(u,g)||working100||cloudBusy||!crypto.subtle)return;
+    if(!u||!validPid96(id)||!here100(u,g)||working100||readBusy100||cloudBusy||!crypto.subtle||downloadEntry100)return;
     let n=a.net100;
-    const allowed=()=>here100(u,g)&&loadAccounts()[u]?.pid96===id;
+    const allowed=()=>here100(u,g)&&!readBusy100&&!downloadEntry100&&loadAccounts()[u]?.pid96===id;
     const persist=next=>{
       if(!allowed())return;
       const db=loadAccounts();
@@ -27490,9 +27574,14 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       if(manual)paint100('正在核对云档…');
       const s=await api100('status',id);
       if(!allowed())return;
-      if(!n?.key){if(s.rev)paint100('已有云档，请填写原密码并登录以同步');return}
-      if(running100()){if(manual)paint100('请在退出对局后同步');return}
-      rememberLocal();
+      if(!manual&&accountOpen100()&&n?.key&&!document.hidden){
+        if(s.rev>n.rev)paint100('发现更新 R'+s.rev+' · 请点「下载云档」读取最新进度');
+        return
+      }
+      if(!n?.key){if(s.rev)paint100('已有云档 R'+s.rev+'，填写密码并点「下载云档」');return}
+      const tower=!!document.getElementById('star93')?.open;
+      if(running100()&&(!tower||!n.rev||s.rev!==n.rev)){if(manual)paint100('请在退出对局后同步');return}
+      window.__wssFlush95?.();
       const b=checkBundle(captureActiveBundle()),base=await base100(b);
       if(!allowed())return;
       if(!s.rev){
@@ -27524,7 +27613,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
         const updated=await migrateClosed100(u,n,b,manual);
         if(updated!==n)persist(updated)
       }
-      paint100(manual?'同步完成 · '+new Date().toLocaleTimeString():'')
+      if(manual||!status100.startsWith('已下载 R'+n.rev+' · '))paint100(manual?'云档已核对 · '+noteCloud100(n,b):'')
     }catch(e){
       if(allowed()&&!retired100(id,e)){
         paint100(e.message);
@@ -27552,7 +27641,13 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     main.net100={...await write100('merge',u,n,after,{other:{id:source,key:t.other100.key,rev:d.rev}}),closed:source}
   }
   field('sync100').onclick=async()=>{
-    if(!currentUser)return;
+    if(!currentUser||readBusy100)return;
+    const typed=field('acct-username').value.trim();
+    if(downloadEntry100||typed&&typed!==currentUser&&pidText96(typed)!==loadAccounts()[currentUser]?.pid96){
+      if(validPid96(pidText96(typed)))field('download100').click();
+      else showAcctErr('切换账号请填入完整玩家 ID，点下载云档');
+      return
+    }
     if(!loadAccounts()[currentUser]?.net100?.key){
       field('acct-username').value=currentUser;setAcctTab('login');
       if(!field('acct-password').value){field('acct-password').focus();showAcctErr('请先在上方输入当前账号密码，再点启用云同步');return}
@@ -27596,7 +27691,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if(msg){openAccountModal(false);showAcctErr(msg)}
     sync100();checkInactive100()
   },1000);
-  setInterval(()=>{if(!document.hidden&&navigator.onLine)sync100()},15000);
+  setInterval(()=>{if(!document.hidden&&navigator.onLine&&!document.getElementById('star93')?.open)sync100()},12000);
   window.addEventListener('online',()=>{sync100();checkInactive100()});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync100();checkInactive100()}else sync100()});
 
@@ -33465,7 +33560,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       try { if (typeof PROFILE !== 'undefined') localStorage.setItem('wanshisha_profile_v3', JSON.stringify(PROFILE)); }
       catch (_) {if(strict)throw Error('当前进度保存失败，请检查存储空间');return}
       if (typeof window.__wssScheduleAccountSync === 'function') window.__wssScheduleAccountSync();
-      if(!G || G.over)window.__wssJourneySlot?.();
+      // schedule() 在写盘后统一保存账号槽，避免每次 HUD 刷新都重复序列化。
       if (typeof window.scheduleGlobalClaimDotRefresh === 'function') window.scheduleGlobalClaimDotRefresh();
     };
     window.saveProfile = function() {
@@ -35368,7 +35463,11 @@ body:has(#star93[open]){overflow:hidden!important}
 #lobby-screen #btn-open-battle-drawer>div:last-child:has(#league95)>button:is(#gate-star93,#league95){
  background:linear-gradient(105deg,#061121c9,#15223d33),var(--bg95) center/cover!important;text-shadow:0 1px 3px black,0 0 6px #000;color:#fff3ce!important;border:1px solid #d6b677b5!important;font-size:clamp(10px,1vw,12px)!important;letter-spacing:0!important;box-shadow:inset 0 0 8px #091128}
 #gate-star93{--bg95:url(ink/orbit95.webp)}
-#lobby-screen #btn-open-battle-drawer>div:last-child:has(#league95)>button#gate-star93::after{content:"";position:absolute;display:block!important;pointer-events:none;width:36px;height:36px;top:50%;right:0;transform:translateY(-50%);z-index:-1;opacity:.64;background:url(ink/gates95.webp) right top/200% 200% no-repeat}
+#lobby-screen #btn-open-battle-drawer>div:last-child:has(#league95)>button#gate-star93{display:flex!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:center!important;gap:2px!important;padding:0 1px!important;line-height:1!important;container-type:inline-size}
+#lobby-screen #btn-open-battle-drawer>div:last-child:has(#league95)>button#gate-star93::after{display:none!important;content:none!important}
+#gate-star93>i{display:block;flex:none;width:14px;height:14px;width:clamp(12px,24cqw,22px);height:clamp(12px,24cqw,22px);background:url(ink/gates95.webp) 100% 0/200% 200% no-repeat;pointer-events:none}
+#gate-star93>span{flex:none;white-space:nowrap;line-height:1.25;font-size:clamp(9px,16cqw,13px);pointer-events:none}
+#lobby-screen #btn-open-battle-drawer>div:last-child:has(#league95)>button,#gate-star93>span,#foundry99 :is(h2,h3,button,header b,header strong,.grid b,.stock b),#expedition95 :is(button,header strong),#net100 :is(strong,button),#union95 :is(h2,h3,button),#tools100 summary{font-family:var(--ink89)!important;font-weight:400!important;font-synthesis:none}
 #lobby-screen #btn-open-battle-drawer>div:last-child:has(#league95)>button#gate-star93{text-shadow:0 1px 3px black,0 0 4px #000,0 0 2px #000!important}
 #lobby-screen #btn-open-battle-drawer>div:last-child:has(#league95)>button#league95{--bg95:url(ink/pavilion85.webp);background-position:50% 80%!important}
 #lobby-screen #btn-open-battle-drawer>div:last-child:has(#league95)>button:not(#gate-star93):not(#open-crane)::before{display:none!important}
@@ -35451,7 +35550,7 @@ window.League95=(()=>{
 })()
 </script>
 <script src="cross96.js"></script>
-<script src="star93.js?v=market99"></script>
+<script src="star93.js?v=cloud2"></script>
 <script src="trade97.js"></script>
 <script src="locale97.js"></script>
 </body>
