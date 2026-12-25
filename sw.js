@@ -1,5 +1,5 @@
 // 万史杀 · 千将纪 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v94-cache';
+const CACHE_NAME = 'wanshisha-v95-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -26,15 +26,15 @@ for(const id of ['caocao','liubei','sunquan','guanyu','lishimin','napoleon','yin
 CORE.push(...['inkRun','inkHand','wink','inkWake','scrollReturn','tower','snare','room','wager','match','slam','ripple','peek','realize','grasp','which','other','hands','scoop','origin','window','keeper','sisters','tease','chime','reunion','coinEnd','white2','glassA','thunder2','gold1'].map(k=>'ink/stills90/'+k+'.webp'));
 CORE.push('scene92.css',...Array.from({length:72},(_,i)=>'ink/scene92-'+i+'-s.webp'));
 CORE.push('crossing90.mp4','director90.js','screen90.css','pvCut90.js','ritual90.js','keys90.js','pvGifts90.js','pursuit90.mp4','crane90.mp4','tempest90.mp4','phoenix90.mp4');
-CORE.push('star93.js','ink/floor94.webp','ink/banner94.webp','ink/theatre94.webp');
+CORE.push('star93.js','unite95.css','unite95.js','ink/floor94.webp','ink/banner94.webp','ink/theatre94.webp');
 const base=self.registration.scope;
 const absolute=p=>new URL(p,base).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(CACHE_NAME);
   // 沿用未变的图像和字体，重新获取脚本、样式与重剪的影片。
   const available=await caches.keys();
-  const previous=['wanshisha-v93-hd4-cache','wanshisha-v93-take2-cache','wanshisha-v93-duet-cache','wanshisha-v93-cache','wanshisha-v92.0.5-cache','wanshisha-v92.0.4-cache','wanshisha-v92.0.3-cache','wanshisha-v92.0.2-cache','wanshisha-v92.0.1-cache','wanshisha-v92.0.0-cache','wanshisha-v91.0.7-cache','wanshisha-v91.0.6-cache','wanshisha-v91.0.4-cache','wanshisha-v91.0.3-cache','wanshisha-v91.0.2-cache','wanshisha-v90.0.6-cache','wanshisha-v90.0.3-cache','wanshisha-v90.0.2-cache','wanshisha-v90.0.1-cache','wanshisha-v90-cache','wanshisha-v89.1.4-cache'].find(k=>available.includes(k));
-  const source=previous&&(previous==='wanshisha-v93-hd4-cache'||previous==='wanshisha-v93-take2-cache'||previous==='wanshisha-v93-duet-cache'||previous==='wanshisha-v93-cache'||previous.startsWith('wanshisha-v92.0.'))?await caches.open(previous):null;
+  const previous=['wanshisha-v94-cache','wanshisha-v93-hd4-cache','wanshisha-v93-take2-cache','wanshisha-v93-duet-cache','wanshisha-v93-cache','wanshisha-v92.0.5-cache','wanshisha-v92.0.4-cache','wanshisha-v92.0.3-cache','wanshisha-v92.0.2-cache','wanshisha-v92.0.1-cache','wanshisha-v92.0.0-cache','wanshisha-v91.0.7-cache','wanshisha-v91.0.6-cache','wanshisha-v91.0.4-cache','wanshisha-v91.0.3-cache','wanshisha-v91.0.2-cache','wanshisha-v90.0.6-cache','wanshisha-v90.0.3-cache','wanshisha-v90.0.2-cache','wanshisha-v90.0.1-cache','wanshisha-v90-cache','wanshisha-v89.1.4-cache'].find(k=>available.includes(k));
+  const source=previous&&(previous==='wanshisha-v94-cache'||previous==='wanshisha-v93-hd4-cache'||previous==='wanshisha-v93-take2-cache'||previous==='wanshisha-v93-duet-cache'||previous==='wanshisha-v93-cache'||previous.startsWith('wanshisha-v92.0.'))?await caches.open(previous):null;
   // Keep the install atomic for core controls. Optional full films are fetched on demand.
   const pending=[...new Set(CORE)].filter(path=>!path.endsWith('.mp4'));
   async function fill(){
@@ -56,11 +56,11 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
   }
   await Promise.all(Array.from({length:8},fill));
   // V92.0.1 reuses only identical V92 media, including manually pinned films.
-  if(source&&(previous==='wanshisha-v93-hd4-cache'||previous==='wanshisha-v93-take2-cache'||previous==='wanshisha-v93-duet-cache'||previous==='wanshisha-v93-cache'||previous.startsWith('wanshisha-v92.0.'))){
+  if(source&&(previous==='wanshisha-v94-cache'||previous==='wanshisha-v93-hd4-cache'||previous==='wanshisha-v93-take2-cache'||previous==='wanshisha-v93-duet-cache'||previous==='wanshisha-v93-cache'||previous.startsWith('wanshisha-v92.0.'))){
     for(const req of await source.keys()){
       if(!req.url.startsWith(base))continue;
       const asset=req.url.slice(base.length);
-      if(asset===MOVIE&&previous!=='wanshisha-v93-hd4-cache')continue;
+      if(asset===MOVIE&&previous!=='wanshisha-v94-cache'&&previous!=='wanshisha-v93-hd4-cache')continue;
       if(!(asset.endsWith('.mp4')&&CORE.includes(asset))&&!/^ink\/scene92-\d+\.webp$/.test(asset))continue;
       try{const hit=await source.match(req);if(hit?.status===200)await cache.put(req,hit)}catch{}
     }

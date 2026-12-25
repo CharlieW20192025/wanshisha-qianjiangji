@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest?v=v90" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=chase-2ae7927b" />
 
-<title>万史杀 · 千将纪 | V94 星港交锋</title>
+<title>万史杀 · 千将纪 | V95 合并账号</title>
 <link rel="preload" href="ink/city.webp" as="image" media="(pointer:fine)" fetchpriority="high">
 <link rel="preload" href="ink/ma89.woff2" as="font" type="font/woff2" crossorigin>
 <!-- 首屏只用内联图形和系统字体。不要等待影片、离线缓存或网络账号。 -->
@@ -214,7 +214,7 @@ body #rename92[open]{background:linear-gradient(140deg,#213348,#0c1629 60%,#271f
  }
  document.addEventListener('DOMContentLoaded',init)
  return {count,page,show,label,desktop,market,finance}
-})()</script></head>
+})()</script><link rel="stylesheet" href="unite95.css"><script src="unite95.js"></script></head>
 <body class="min-h-screen flex flex-col">
 <script>
 (()=>{
@@ -8555,7 +8555,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <nav>
       <button id="btn-title-account"><i id="title-acct-dot"></i><span id="title-acct-label">登录</span></button>
       <button id="btn-title-music-toggle" aria-label="切换音乐"><span id="title-music-ico">♫</span><span id="title-music-label">奏响战歌</span></button>
-      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V94 更新公告</button>
+      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V95 更新公告</button>
       <button id="btn-title-settings">设置</button>
     </nav>
   </div>
@@ -8620,7 +8620,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     </form>
 
     <div id="transfer-box">
-      <div class="duel-line"><strong>换机与同步</strong><span id="transfer-user"></span></div>
+      <div class="duel-line"><strong>换机与同步</strong><span id="transfer-user"></span><button id="openUnion95" type="button" hidden>合并账号</button></div>
       <p>两台设备都在上方填入原账号密码。旧机生成换机码，新机输入后接收。无需配置云库，请勿分享密码或换机码。</p>
       <div class="duel-line"><button id="transfer-send">生成换机码</button><button id="transfer-stop" hidden>停止连接</button><b id="transfer-code"></b></div>
       <div class="duel-line"><input id="transfer-input" maxlength="18" aria-label="换机码" placeholder="12 位换机码" autocomplete="off" autocapitalize="characters"><button id="transfer-get">接收存档</button></div>
@@ -8680,7 +8680,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="flex items-center justify-between pb-3 border-b border-slate-700/80">
       <div>
         <h3 class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
-        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V94</strong></p>
+        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V95</strong></p>
       </div>
       <button id="btn-close-settings" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕ 关闭</button>
     </div>
@@ -9067,7 +9067,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="wss-stage-bottombar">
         <div class="wss-stage-summary">
           <span class="guofeng-title text-base font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-amber-300 to-rose-300 shrink-0">万史杀 · 千将纪</span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V94 星港交锋</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V95 合并账号</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万史历与 1,000+ 周期活动就绪 · 点击左侧「万史历」查看今日节气活动</span>
         </div>
@@ -10136,6 +10136,11 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
 
   <!-- TAB 7: ULTRA-DETAILED RULES, INTERACTIVE TUTORIAL & 50 UNIQUE SKILL ENCYCLOPEDIA -->
   <section id="view-rules" class="hidden flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 space-y-4">
+    <details class="p-3 rounded-xl border border-cyan-500/30 bg-slate-900 text-sm text-slate-200"><summary class="cursor-pointer font-bold text-cyan-200">账号合并与恢复</summary>
+      <p>先在同一浏览器登录两个本人账号，外机存档可先用换机文件导入。登录想保留的主账号，进入「账号 → 换机与同步 → 合并账号」。输入双方密码，已开卡的副账号还需游戏支付密码。核对预览再确认。</p>
+      <p>元宝、钻石、道具、经验、金库额度和负债合计，武将和皮肤去重。主账号未开卡时额度暂存。主账号保留身份和设置，塔防保留最高星级与科技，双方均有战局时保留主账号战局。</p>
+      <p>本机两个原登录入口共享主存档。其他设备请使用主账号同步，副账号在其他设备仍独立，请勿重复合并。合并前建议导出双方备份。本机仅可恢复最近一次合并，恢复将撤回之后的进度，其他设备不会自动回退。</p>
+    </details>
     <details class="p-3 rounded-xl border border-cyan-500/30 bg-slate-900 text-sm text-slate-200"><summary class="cursor-pointer font-bold text-cyan-200">星门防线 · 星际塔防</summary>
       <p>大厅选择「星际塔防」。先从下方选取防御塔或追击舰，再点航道旁的蓝色加号。点迎击开战，及时用轨道炮拦截密集舰群。点泊位升级、回收或改变索敌策略。星门耐久耗尽即失败。</p>
       <p>战役通关得星章，半数耐久得两星，满耐久得三星。新星章可研发永久科技，下局生效。每三波有一次战术补给。星港可预览舰型，点详情图放大。图鉴按基型、武装或船体、战术和改装组合，可替换蓝图或选择敌舰试打。</p>
@@ -10469,7 +10474,11 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">按版号从新到旧排列。点开版号查看更新内容。</p>
-    <details data-release="V94" open><summary><strong>V94</strong> 星港交锋 · 双机同步</summary>
+    <details data-release="V95" open><summary><strong>V95</strong> 合并账号 · 资源共享</summary>
+      <p>进入「账号 → 换机与同步 → 合并账号」，验证两个本机账号并预览资源。确认后两个原登录入口共用一份主存档。跨设备请使用主账号同步，副账号在其他设备仍独立。</p>
+      <p>武将和外观去重，余额与负债合计，塔防重复研究返还星章。可在合并设备恢复最近一次合并前的存档，恢复不保留合并后新增进度。</p>
+    </details>
+    <details data-release="V94"><summary><strong>V94</strong> 星港交锋 · 双机同步</summary>
       <p>星际塔防加入星港与放大检视，重制 36 个基型及武装挂载，更新行星、轨道舰群、舰炮与爆炸表现。</p>
       <p>账号存档现含星章、科研、收藏、蓝图和进行中的战局。两台设备可从「账号 → 换机与同步」首次配对，随后同时联网时双向同步。发生冲突时暂停覆盖。独立云存档须连接同一个云库。</p>
     </details>
@@ -13391,6 +13400,7 @@ function _randNormal() {
 
 let _lastMarketSaveTs = 0;
 function saveMarketState(force = false) {
+  if(window.__wssCanWrite81?.()===false)return;
   const now = Date.now();
   if (!force && now - _lastMarketSaveTs < 20000) return;
   _lastMarketSaveTs = now;
@@ -13619,23 +13629,23 @@ function formatLongDuration(ms) {
   return `${p(mins)}:${p(s)}`;
 }
 
-function getHourlyFinanceRate() {
+function getHourlyFinanceRate(profile=PROFILE,crisis=isFinancialCrisisActive()) {
   let estateIncome = 0;
   for (const est of ANCIENT_ESTATES) {
-    estateIncome += (PROFILE.estates[est.id] || 0) * est.income;
+    estateIncome += (profile.estates[est.id] || 0) * est.income;
   }
-  const _crisis = typeof isFinancialCrisisActive === 'function' && isFinancialCrisisActive();
+  const _crisis = crisis;
   const effDemandRate = _crisis ? DEMAND_HOURLY_RATE * 0.5 : DEMAND_HOURLY_RATE;
-  const bankInterestExact = (PROFILE.deposit || 0) * effDemandRate;
+  const bankInterestExact = (profile.deposit || 0) * effDemandRate;
   let bondInterestExact = 0;
-  if (PROFILE.finance && PROFILE.finance.funds) {
+  if (profile.finance && profile.finance.funds) {
     for (const f of FINANCE_FUNDS) {
       if (f.kind !== 'bond') continue;
-      const sh = (PROFILE.finance.funds[f.id] && PROFILE.finance.funds[f.id].shares) || 0;
+      const sh = (profile.finance.funds[f.id] && profile.finance.funds[f.id].shares) || 0;
       if (sh > 0) bondInterestExact += sh * ((f.bondApr || 0.024) / HOURS_PER_YEAR);
     }
   }
-  const loanPrincipal = (PROFILE.finance && PROFILE.finance.loan && PROFILE.finance.loan.principal) || 0;
+  const loanPrincipal = (profile.finance && profile.finance.loan && profile.finance.loan.principal) || 0;
   const effLoanRate = _crisis ? (0.12 / HOURS_PER_YEAR) : LOAN_HOURLY_RATE;
   const loanCostExact = loanPrincipal > 0 ? (loanPrincipal * effLoanRate) : 0;
   const bankInterest = Math.floor(bankInterestExact);
@@ -25885,7 +25895,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   function captureActiveBundle() {
     const safeGet = k => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (_) { return null; } };
     return {
-      v: 94,
+      v: 95,
       star93: starSave94(currentUser),
       ts: Date.now(),
       profile: safeGet('wanshisha_profile_v3'),
@@ -25970,7 +25980,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   (function bootSession() {
     const accts = loadAccounts();
     const sess = loadSession();
-    if (sess && sess.username && sess.autoLogin && Object.hasOwn(accts,sess.username)) {
+    if (sess && sess.username && sess.autoLogin && Object.hasOwn(accts,sess.username) && !accts[sess.username].into95) {
       currentUser = sess.username;
       currentCloudHash = accts[sess.username].cloudHash || null;
       window.__WSS_CURRENT_USER = currentUser;
@@ -25987,7 +25997,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   const backupKey=u=>'wss_before_restore::'+normUserKey(u);
   const keys=['wanshisha_profile_v3','wanshisha_market_v5','wanshisha_match_history_v1','wanshisha_play_history_v1'];
   const busyGame=()=>!!(G&&!G.over)||!!document.getElementById('star93')?.open;
-  let changing=false,epoch=0,transfer=null,cloudBusy=false,retryTimer,cloudNote='';
+  let frozen95=false,changing=false,epoch=0,transfer=null,cloudBusy=false,retryTimer,cloudNote='';
   const stamp=b=>JSON.stringify([b?.profile,b?.matches,b?.plays,b?.star93||null]);
   function checkBundle(b){
     if(b?.star93!=null&&!window.__wssValidStar94?.(b.star93))throw Error('塔防存档未通过检查，已保留本机进度');
@@ -26026,18 +26036,21 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   }
   function rememberLocal(){
     if(!currentUser||changing)return;
+    window.__wssFlush95?.();
     const currentSession=loadSession();
     if(currentSession?.username!==currentUser)throw Error('账号在其他页面发生变化，请刷新后重试');
     const b=captureActiveBundle();
     if(b.profile)atomic({[slotKey(currentUser)]:b});
   }
-  function install(u,b,acct,remember,backup=false,live=false){
+  function install(u,b,acct,remember,backup=false,live=false,union95=null){
     if(busyGame())throw Error('请先结束当前对局，再切换存档');
     checkBundle(b);
     // 早期云端档和换机包没有塔防字段，保留该账号在 V93 的单独存档。
-    if(!b.star93&&starSave94(u))b={...b,star93:starSave94(u)};
+    if(!union95&&!b.star93&&starSave94(u))b={...b,star93:starSave94(u)};
     const accts=loadAccounts(),old=currentUser===u?captureActiveBundle():loadUserLocalSlot(u);
-    const values={};
+    if(!union95)incoming95(u,b,old,accts[u]||acct);
+    const values={...union95?.extra};
+    if(union95)accts[union95.source]=union95.other;
     if(currentUser&&currentUser!==u&&loadSession()?.username===currentUser)values[slotKey(currentUser)]=captureActiveBundle();
     if(backup&&old?.profile)values[backupKey(u)]=old;
     if(backup&&!old&&!currentUser&&!Object.keys(accts).length){
@@ -26046,7 +26059,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     }
     if(b.star93)values[starKey94(u)]=b.star93;
     accts[u]=acct;
-    Object.assign(values,{[STORE_ACCTS]:accts,[slotKey(u)]:b,[STORE_SESSION]:{username:u,autoLogin:remember,ts:Date.now()},
+    Object.assign(values,{[STORE_ACCTS]:accts,[slotKey(u)]:b,[STORE_SESSION]:{username:u,autoLogin:remember,ts:Date.now(),union95:!!union95},
       [keys[0]]:b.profile,[keys[1]]:b.market,[keys[2]]:b.matches,[keys[3]]:b.plays});
     atomic(values);
     if(!live&&transfer)stopTransfer('账号已切换，连接已结束');
@@ -26106,6 +26119,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       }
       if(auto&&!local){cloudNote='';syncAccountUI();return}
       if(auto&&!r.cas)return conflict('请升级云库接口后启用安全自动上传');
+      if(r.ok&&r.payload)incoming95(u,b,r.payload,loadAccounts()[u]);
       if(!auto&&remote&&(!rev||remote!==rev)&&!confirm('确认用本机进度覆盖云端？\n本机 '+summary(b)+'\n云端 '+summary(checkBundle(r.payload))))return;
       if(!still()||stamp(b)!==stamp(captureActiveBundle()))return schedule();
       const result=await callCloudRpc('push',u,hash,b,remote);
@@ -26131,7 +26145,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     },1800);
   }
   window.__wssJourneySlot=()=>{if(!changing&&currentUser){try{rememberLocal()}catch(e){note(e.message)}schedule()}};
-  window.__wssCanWrite81=()=>!changing&&(!currentUser||loadSession()?.username===currentUser);
+  window.__wssCanWrite81=()=>!frozen95&&!changing&&(!currentUser||loadSession()?.username===currentUser);
   window.__wssScheduleAccountSync=schedule;
   window.addEventListener('wss-star-saved',()=>{
     try{rememberLocal();schedule()}catch(e){showToast(e.message)}
@@ -26190,6 +26204,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const cloudActs = document.getElementById('acct-cloud-actions');
     if (cloudActs) cloudActs.classList.toggle('hidden', !currentUser||!cfg.ready);
     field('transfer-user').textContent=currentUser?'当前 · '+currentUser:'尚未登录';
+    field('openUnion95').hidden=!currentUser;
     field('transfer-send').disabled=!currentUser;
     field('transfer-undo').hidden=!currentUser||!localStorage.getItem(backupKey(currentUser));
     const lastSyncEl = document.getElementById('acct-last-sync');
@@ -26225,7 +26240,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       for(const n of names){
         const b=document.createElement('button');b.type='button';b.dataset.quickAcct=n;
         b.className='px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-700 text-slate-200';
-        b.textContent=(currentUser===n?'✓ ':'')+n;
+        b.textContent=(currentUser===n?'✓ ':'')+n+(accts[n].into95?' → '+accts[n].into95:'');
         b.onclick=()=>{
           field('acct-username').value=n;field('acct-password').value='';
           setAcctTab('login');field('acct-password').focus();
@@ -26334,6 +26349,17 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       if(!validName(u)||p.length<4)throw Error('请填写有效的 ID 和至少 4 位密码');
       const old=loadAccounts()[u];
       if(old&&!await passwordOK(old,u,p))throw Error('本机已有该账号，请核对密码');
+      if(old?.into95){
+        const db=loadAccounts(),main=old.into95,master=db[main];
+        if(gen!==epoch||!master||master.into95||db[u]?.into95!==main||db[u]?.receipt95!==old.receipt95)throw Error('合并信息已变化，请刷新');
+        rememberLocal();
+        const b=initialAccountBundle67(main);
+        if(receipts95(b)[ref95(u)]!==old.receipt95)throw Error('主账号合并记录不一致，请先核对主账号');
+        install(main,b,master,remember);
+        const enter=enterAfterAuth;closeAccountModal();field('acct-password').value='';
+        showToast('已进入共享账号「'+main+'」');
+        if(enter&&window.__WSS_TITLE_ACTIVE)triggerDirectStart();return
+      }
       if(cloudProbe)await cloudProbe;
       const ch=await hashPwdStrong(u,p),a={...old,hash:hashPwdSync(u,p),cloudHash:ch,updatedAt:Date.now()};
       if(gen!==epoch)return;
@@ -26699,6 +26725,9 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     }
   }
   window.addEventListener('storage',e=>{
+    if(e.key===STORE_SESSION&&currentUser&&loadSession()?.union95){
+      frozen95=true;changing=true;epoch++;halt94();location.reload();return
+    }
     if(e.key!==STORE_SESSION||!currentUser||loadSession()?.username===currentUser)return;
     clearTimeout(_syncDebounceTimer);clearTimeout(retryTimer);epoch++;
     stopTransfer('其他页面切换了账号，已停止同步');
@@ -26744,6 +26773,114 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   });
   window.addEventListener('wss-entered',()=>{if(transfer?.receiving)stopTransfer('新机开始游戏，已停止同步')});
   window.addEventListener('wss-match',()=>{if(transfer?.receiving)stopTransfer('新机开始游戏，已停止同步')});
+
+  // 账号身份保存在本机。合并编号随主存档同步，不传输副账号密码或支付密码。
+  const archive95=u=>'wss_union95_before::'+normUserKey(u);
+  const ref95=u=>hashPwdSync('wss-union-id',normUserKey(u));
+  const receipts95=b=>b?.profile?.united95||{};
+  function incoming95(u,b,old,acct){
+    if(acct?.into95)throw Error('该账号已并入主账号，请用主账号同步');
+    const next=receipts95(b),revoked=b?.profile?.reverted95||[];
+    if(!Array.isArray(revoked)||revoked.some(v=>typeof v!=='string'||v.length!==32))throw Error('恢复记录格式错误');
+    if(!next||Array.isArray(next)||typeof next!=='object'||Object.entries(next).some(([id,v])=>!/^[a-f0-9]{32}$/.test(id)||typeof v!=='string'||v.length!==32))throw Error('合并凭据格式错误');
+    if(Object.entries(receipts95(old)).some(([id,v])=>next[id]!==v&&!revoked.includes(v))||Object.values(next).some(v=>acct?.undone95?.includes(v)||old?.profile?.reverted95?.includes(v)||revoked.includes(v)))
+      throw Error('存档早于本机合并或恢复记录，已阻止覆盖。请先核对主账号');
+    if(next[ref95(u)])throw Error('合并身份冲突，未覆盖进度')
+  }
+  function ready95(){
+    if(!currentUser||loadSession()?.username!==currentUser||changing||frozen95)throw Error('请先登录要保留的主账号');
+    if(busyGame()||window.Poker89Active?.()||window.Wave89Active?.()||transfer)throw Error('请先退出对局并停止换机连接');
+    if(cloudBusy)throw Error('正在同步，请稍后重试');
+    if(window.Credit89?.stale||!Credit89.check())throw Error('本页存档已过期，请刷新后重试')
+  }
+  const read95=u=>JSON.parse(localStorage.getItem(archive95(u))||'null');
+  function choices95(undo){
+    if(!currentUser)return [];
+    const db=loadAccounts(),data=read95(currentUser);
+    if(undo)return data&&db[data.source]?.into95===currentUser?[data.source]:[];
+    const seen=receipts95({profile:PROFILE});
+    return Object.keys(db).filter(u=>validName(u)&&normUserKey(u)!==normUserKey(currentUser)&&!db[u].into95&&!seen[ref95(u)]&&!Object.values(db).some(v=>v.into95===u))
+  }
+  function donor95(u){
+    const b=loadUserLocalSlot(u);
+    if(!b?.profile)throw Error('未找到副账号存档，请先登录该账号保存一次');
+    return checkBundle({...b,star93:starSave94(u)||b.star93||null})
+  }
+  function guard95(t){
+    ready95();
+    const db=loadAccounts();
+    if(t.owner!==currentUser||t.gen!==epoch||t.day!==getTodayKey()||!choices95(t.undo).includes(t.source)||
+      !db[t.owner]||!db[t.source]||t.aHash!==db[t.owner].hash||t.bHash!==db[t.source].hash||
+      t.aStrong!==db[t.owner].cloudHash||t.bStrong!==db[t.source].cloudHash)
+      throw Error('账号或日期已变化，请重新验证');
+    return db
+  }
+  function assemble95(t){
+    guard95(t);window.__wssFlush95?.();
+    const db=guard95(t),now=checkBundle(captureActiveBundle()),right=donor95(t.source);
+    if(t.undo){
+      const a=read95(t.owner);
+      if(!a||a.source!==t.source||receipts95(now)[ref95(t.source)]!==a.receipt||a.receipt!==db[t.source].receipt95)throw Error('合并记录不一致，已停止恢复');
+      return {left:checkBundle(a.before),right,after:now,receipt:a.receipt}
+    }
+    const l=receipts95(now),r=receipts95(right),id=ref95(t.source);
+    if(l[id]||r[ref95(t.owner)]||Object.keys(r).some(k=>l[k]||Object.keys(db).some(u=>ref95(u)===k)))throw Error('两份存档有共同来源，不能重复合并');
+    if(now.profile.adminMode||right.profile.adminMode)throw Error('请先关闭两个账号的管理员模式');
+    const {bundle,refund}=Unite95.combine(now,right,t.time);
+    bundle.profile.united95={...l,...r,[id]:t.receipt};
+    return {left:now,right,after:checkBundle(bundle),refund}
+  }
+  function previewId95(data){
+    // 行情会自行刷新，持仓、现金、负债和委托均在 profile 内。金库的秒数累积不影响资源预览。
+    const signature=b=>{
+      const p={...b.profile,lastFinanceSettleTs:0};
+      if(p.credit89)p.credit89={...p.credit89,revision:0,remainders:{},ledger:undefined};
+      return stamp({...b,profile:p})
+    };
+    return [data.left,data.right,data.after].map(signature).join('|')
+  }
+  async function prepare95(owner,source,p,q,pin,undo){
+    ready95();
+    const accts=loadAccounts(),a=accts[owner],b=accts[source];
+    if(!a||!b||!choices95(undo).includes(source))throw Error('请选择两个独立的本机账号');
+    const t={owner,source,time:Date.now(),day:getTodayKey(),undo,gen:epoch,aHash:a.hash,bHash:b.hash,aStrong:a.cloudHash,bStrong:b.cloudHash,
+      receipt:Array.from(random(16),v=>v.toString(16).padStart(2,'0')).join('')};
+    if(!await passwordOK(a,owner,p)||!await passwordOK(b,source,q))throw Error('账号密码不匹配，请核对两个账号的密码');
+    const card=donor95(source).profile?.credit89;
+    if(card?.issued&&(!/^\d{6}$/.test(pin)||!card.salt||await Credit89.digest(pin,card.salt)!==card.hash))throw Error('副账号游戏支付密码验证失败');
+    guard95(t);
+    const currentCard=donor95(source).profile?.credit89;
+    if(currentCard?.hash!==card?.hash||currentCard?.issued!==card?.issued)throw Error('副账号金库已变更，请重新核对');
+    const data=assemble95(t);
+    return {...t,...data,fingerprint:previewId95(data)}
+  }
+  function commit95(t){
+    const db=guard95(t),data=assemble95(t),{left,right,after}=data;
+    if(t.fingerprint!==previewId95(data))throw Error('预览后存档已变化，请重新验证并核对资源');
+    const {owner,source,undo}=t;
+    const main={...db[owner]},other={...db[source]};
+    const extra={[linkKey94(source)]:null,[slotKey(source)]:right};
+    if(undo){
+      delete other.into95;delete other.receipt95;
+      left.profile.reverted95=[...new Set([...(after.profile.reverted95||[]),data.receipt])];
+      main.undone95=[...new Set([...(main.undone95||[]),data.receipt])];
+      extra[archive95(owner)]=null;
+      extra['wss_union95_returned::'+normUserKey(owner)]=after;
+      extra[starKey94(owner)]=left.star93||null;
+      extra[linkKey94(owner)]=null;
+      delete main.revision;delete main.synced;delete main.baseline;
+    }else{
+      other.into95=owner;other.receipt95=t.receipt;
+      extra[archive95(owner)]={source,before:left,receipt:t.receipt,time:Date.now()};
+    }
+    const result=undo?left:after;
+    install(owner,result,main,!!loadSession()?.autoLogin,false,false,{source,other,extra});
+    if(undo)halt94();
+    Credit89.reset();schedule();closeAccountModal();
+    showToast(undo?'已恢复合并前的两个独立账号':'合并成功 · 两个登录入口已共享「'+owner+'」的资源')
+  }
+  Unite95.mount({current:()=>currentUser,ready:ready95,list:choices95,
+    hasCard:u=>!!loadUserLocalSlot(u)?.profile?.credit89?.issued,prepare:prepare95,finish:commit95});
 
   const btnTitleAcct = document.getElementById('btn-title-account');
   const btnHdrAcct = document.getElementById('btn-header-account');
@@ -32592,9 +32729,15 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   if (typeof _origSaveProfileV31 === 'function') {
     let _saveRaf = null;
     let _saveDiskTimer = null;
-    const flushDisk = () => {
+    window.__wssFlush95=()=>{
+      if(!_saveDiskTimer)return;
+      clearTimeout(_saveDiskTimer);flushDisk(true)
+    };
+    const flushDisk = (strict=false) => {
       _saveDiskTimer = null;
-      try { if (typeof PROFILE !== 'undefined') localStorage.setItem('wanshisha_profile_v3', JSON.stringify(PROFILE)); } catch (_) {}
+      if(window.__wssCanWrite81?.()===false||Credit89.stale)return;
+      try { if (typeof PROFILE !== 'undefined') localStorage.setItem('wanshisha_profile_v3', JSON.stringify(PROFILE)); }
+      catch (_) {if(strict)throw Error('当前进度保存失败，请检查存储空间');return}
       if (typeof window.__wssScheduleAccountSync === 'function') window.__wssScheduleAccountSync();
       if(!G || G.over)window.__wssJourneySlot?.();
       if (typeof window.scheduleGlobalClaimDotRefresh === 'function') window.scheduleGlobalClaimDotRefresh();

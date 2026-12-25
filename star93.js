@@ -994,7 +994,7 @@ function inspectUnit(m){
 
 function validStar(p){
  const num=(v,n)=>Number.isInteger(v)&&v>=0&&v<n,vec=(x,n,f)=>Array.isArray(x)&&x.length===n&&x.every(f),id=v=>num(v,COUNT);
- if(!p||!vec(p.deck,6,id)||!vec(p.tech,3,v=>num(v,6))||!vec(p.fav,3,f=>Array.isArray(f)&&f.length<=COUNT&&f.every(id))||!num(p.coins,145)||!num(p.best,1e7)||!p.stars||Object.entries(p.stars).some(([i,v])=>!num(+i,48)||!num(v,4)))return false;
+ if(!p||!vec(p.deck,6,id)||!vec(p.tech,3,v=>num(v,6))||!vec(p.fav,3,f=>Array.isArray(f)&&f.length<=COUNT&&f.every(id))||!num(p.coins,Number.MAX_SAFE_INTEGER)||!num(p.best,1e7)||!p.stars||Object.entries(p.stars).some(([i,v])=>!num(+i,48)||!num(v,4)))return false;
  const r=p.run;if(!r)return true;
  if(!num(r.level,48)||!num(r.mode,3)||!id(r.custom)||!vec(r.deck,6,id)||!num(r.chosen,6)||!num(r.wave,1e7)||![1,2,3].includes(r.speed)||!vec(r.perks,9,n=>num(n,1e7))||!['plan','live','won','lost','pick'].includes(r.phase))return false;
  if(![r.life,r.gold,r.time,r.kills,r.cd,r.maxLife,r.timer,r.uid,r.boost].every(Number.isFinite)||!Array.isArray(r.choice)||r.choice.length>3||!r.choice.every(n=>num(n,9)))return false;
