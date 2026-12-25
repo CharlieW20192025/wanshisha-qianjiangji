@@ -1,5 +1,5 @@
 // 万史杀 · 千将纪 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v107-cache';
+const CACHE_NAME = 'wanshisha-v107-pvdc-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -28,7 +28,7 @@ for(const id of ['caocao','liubei','sunquan','guanyu','lishimin','napoleon','yin
 }
 CORE.push(...['inkRun','inkHand','wink','inkWake','scrollReturn','tower','snare','room','wager','match','slam','ripple','peek','realize','grasp','which','other','hands','scoop','origin','window','keeper','sisters','tease','chime','reunion','coinEnd','white2','glassA','thunder2','gold1'].map(k=>'ink/stills90/'+k+'.webp'));
 CORE.push('scene92.css',...Array.from({length:72},(_,i)=>'ink/scene92-'+i+'-s.webp'));
-CORE.push('crossing90.mp4','director90.js','screen90.css','pvCut90.js','ritual90.js','keys90.js','pvGifts90.js','pursuit90.mp4','crane90.mp4','tempest90.mp4','phoenix90.mp4');
+CORE.push('crossing90.mp4','crossing-p1.mp4','crossing-p2.mp4','crossing-p3.mp4','director90.js','screen90.css','pvCut90.js','ritual90.js','keys90.js','pvGifts90.js','pursuit90.mp4','crane90.mp4','tempest90.mp4','phoenix90.mp4');
 CORE.push('market99.js','market99.css');
 CORE.push('cross96.js');
 CORE.push('ink/orbit95.webp','ink/gates95.webp');
@@ -116,7 +116,7 @@ async function prepareArt(){
      const p=req.url.slice(base.length);
      if(!(p.endsWith('.mp4')&&CORE.includes(p))&&!/^ink\/scene92-\d+\.webp$/.test(p))continue;
      if(p.endsWith('.mp4')&&/^wanshisha-v91[.-]/.test(oldName))continue;
-     if((p===MOVIE||p==='crossing90.mp4')&&!/^wanshisha-v(?:100-pv|100-cloud|99-cloud)/.test(oldName))continue;
+     if((p===MOVIE||p==='crossing90.mp4'||p.startsWith('crossing-p'))&&!/^wanshisha-v107-pvdc/.test(oldName))continue;
      try{
        if(await cache.match(req))continue;
        const res=await c.match(req);if(res?.status===200)await cache.put(req,res)

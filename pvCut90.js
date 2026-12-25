@@ -9,104 +9,85 @@ const story=[
   [
    [
     "prologue",
-    206,
-    [
-     5,
-     "娘",
-     "阿禾，第十二响就靠岸！"
-    ],
-    [
-     111,
-     "阿禾",
-     "钟只响了十一下！"
-    ]
+    390,
+    [15,"娘","阿禾，第十二响就靠岸！"],
+    [205,"阿禾","钟只响了十一下！"]
    ],
    [
     "release",
-    189,
-    [
-     7,
-     "阿禾",
-     "小鹤，替我把娘找回来。"
-    ]
+    390,
+    [24,"阿禾","小鹤，替我把娘找回来。"]
    ]
   ]
  ],
  [
-  "追捕",
+  "雨夜追捕",
   "race",
   0,
   [
    [
     "snare",
-    155,
-    [
-     3,
-     "凯特琳",
-     "金克丝，放下它。你被捕了。"
-    ]
+    300,
+    [12,"凯特琳","金克丝，放下它。你被捕了。"]
    ],
    [
     "tiles",
-    144,
-    [
-     0,
-     "金克丝",
-     "来追呀！"
-    ],
-    [
-     68,
-     "凯特琳",
-     "当心！"
-    ]
+    270,
+    [10,"金克丝","来追呀！"],
+    [135,"凯特琳","当心！"]
+   ],
+   [
+    "shard",
+    240,
+    [16,"金克丝","嗯？哪儿来的金粉纸鹤……"]
    ],
    [
     "hear",
-    196,
-    [
-     0,
-     "阿禾",
-     "娘，你听得见吗？"
-    ]
+    330,
+    [16,"阿禾","娘，你听得见吗？"]
+   ],
+   [
+    "turn",
+    210,
+    [14,"凯特琳","你还敢回来？"]
    ]
   ]
  ],
  [
-  "折返",
+  "纸牌为钥",
   "race",
   1,
   [
    [
-    "turn",
-    134,
-    [
-     2,
-     "凯特琳",
-     "你还敢回来？"
-    ]
+    "give",
+    330,
+    [10,"金克丝","听。那孩子还在等钟响。"],
+    [170,"凯特琳","先救人。渡钱在哪？"]
    ],
    [
-    "give",
-    217,
-    [
-     0,
-     "金克丝",
-     "听。那孩子还在等钟响。"
-    ],
-    [
-     112,
-     "凯特琳",
-     "先救人。渡钱在哪？"
-    ]
+    "cuffs",
+    240,
+    [16,"凯特琳","记住，只是暂缓追捕。"]
+   ],
+   [
+    "terms",
+    210,
+    [16,"凯特琳","拿到渡钱，就跟我回警局。"]
+   ],
+   [
+    "smile",
+    180,
+    [14,"金克丝","成交！警官说话算数哦。"]
    ],
    [
     "pry",
-    148,
-    [
-     6,
-     "金克丝",
-     "门里。替我望风，警官。"
-    ]
+    360,
+    [20,"金克丝","门里。替我望风，警官。"]
+   ],
+   [
+    "pryEnding",
+    90,
+    [8,"金克丝","开了——进去！"]
    ]
   ]
  ],
@@ -116,27 +97,87 @@ const story=[
   0,
   [
    [
+    "room",
+    210,
+    [16,"厄运小姐","今晚的筹码，可比金子贵重。"]
+   ],
+   [
+    "wager",
+    180,
+    [14,"金克丝","敢不敢加注，船长？"]
+   ],
+   [
+    "slam",
+    180,
+    [14,"格雷福斯","少废话，亮牌！"]
+   ],
+   [
+    "ripple",
+    240,
+    [18,"崔斯特","有客人不请自来了。"]
+   ],
+   [
+    "peek",
+    270,
+    [18,"金克丝","嘘——看他袖口。"]
+   ],
+   [
+    "realize",
+    240,
+    [16,"格雷福斯","好小子，跟我玩这套？"]
+   ],
+   [
     "grasp",
-    160,
-    [
-     3,
-     "格雷福斯",
-     "别藏了！把孩子的渡钱还来！"
-    ]
+    270,
+    [12,"格雷福斯","别藏了！把孩子的渡钱还来！"]
+   ],
+   [
+    "which",
+    240,
+    [16,"崔斯特","你猜，在左边，还是右边？"]
+   ],
+   [
+    "other",
+    240,
+    [16,"金克丝","两只袖子我都替你翻了！"]
+   ],
+   [
+    "scoop",
+    210,
+    [14,"金克丝","渡钱归我啦！"]
    ],
    [
     "origin",
-    211,
-    [
-     0,
-     "厄运小姐",
-     "拿渡钱敲钟，船才会回来。"
-    ],
-    [
-     127,
-     "金克丝",
-     "我来。"
-    ]
+    330,
+    [14,"厄运小姐","拿渡钱敲钟，船才会回来。"],
+    [195,"金克丝","我来。"]
+   ]
+  ]
+ ],
+ [
+  "姐妹破闸",
+  "race",
+  1,
+  [
+   [
+    "sisters",
+    210,
+    [16,"蔚","妹妹，水闸的门我帮你留着呢。"]
+   ],
+   [
+    "punch",
+    210,
+    [14,"蔚","让开——我来砸开它！"]
+   ],
+   [
+    "snag",
+    210,
+    [16,"凯特琳","钟舌断了，敲不响第十二声！"]
+   ],
+   [
+    "tether",
+    210,
+    [16,"金克丝","没钟舌？那就用渡钱当子弹！"]
    ]
   ]
  ],
@@ -146,60 +187,55 @@ const story=[
   0,
   [
    [
+    "tower",
+    180,
+    [14,"凯特琳","钟就在对面——只有一次机会！"]
+   ],
+   [
     "coinflip",
-    264,
-    [
-     6,
-     "金克丝",
-     "我往上抛，你敢打吗？"
-    ],
-    [
-     140,
-     "凯特琳",
-     "抛稳了。我只开一枪。"
-    ]
+    390,
+    [16,"金克丝","我往上抛，你敢打吗？"],
+    [205,"凯特琳","抛稳了。我只开一枪。"]
    ],
    [
     "chime",
+    450,
+    [14,"金克丝","打它的边，让它撞上钟。"],
+    [175,"凯特琳","等它翻过来……"],
+    [315,"凯特琳","现在！"]
+   ],
+   [
+    "impact",
     330,
-    [
-     6,
-     "金克丝",
-     "打它的边，让它撞上钟。"
-    ],
-    [
-     143,
-     "凯特琳",
-     "等它翻过来……"
-    ],
-    [
-     234,
-     "凯特琳",
-     "现在！"
-    ]
+    [18,"金克丝","正中红心！！"]
    ],
    [
     "strike",
-    114,
-    [
-     50,
-     "阿禾",
-     "十二！"
-    ]
-   ],
+    360,
+    [88,"阿禾","十二！"]
+   ]
+  ]
+ ],
+ [
+  "晨光归渡",
+  "river",
+  1,
+  [
    [
     "reunion",
-    296,
-    [
-     6,
-     "阿禾",
-     "娘！"
-    ],
-    [
-     108,
-     "娘",
-     "这回，娘抓紧了。"
-    ]
+    390,
+    [18,"阿禾","娘！"],
+    [185,"娘","这回，娘抓紧了。"]
+   ],
+   [
+    "coinEnd",
+    270,
+    [18,"金克丝","看吧警官，第十二响准时到了。"]
+   ],
+   [
+    "receiptEnd",
+    360,
+    [14,"蔚","剩下的渡钱，正好请大家吃早茶。"]
    ]
   ]
  ]
@@ -404,86 +440,77 @@ const intro=[
   ]
  ]
 ];
-const parts=[['crossing',0,5]];
+const parts=[
+ ['crossing-p1.mp4',0,3],
+ ['crossing-p2.mp4',3,5],
+ ['crossing-p3.mp4',5,7]
+];
 const fps=60;
 // Only mutations are authored. Every insert inherits off-screen props and positions.
 const seating=Object.freeze({金克丝:'左前',格雷福斯:'左后',崔斯特:'右后',厄运小姐:'右前'});
 const cast=Object.freeze({金克丝:'蓝辫、粉黑手套',格雷福斯:'棕色长外套、红领',崔斯特:'宽檐帽、金边袖口',厄运小姐:'红发、羽饰三角帽'});
 // camera, eye line or subject, prerequisite at cut, state at exit
 const ledger={
-flight_race:["跟拍","追缉",{},{"flight":"追缉"}],
-flight_call:["近景","凯特琳索牌",{flight:"追缉"},{flight:"索牌"}],
-flight_reply:["反打","金克丝应答",{flight:"索牌"},{flight:"应答"}],
-flight_toss:["近景","抛牌",{"flight":"应答"},{"flight":"抛牌"}],
-flight_fall:["插入","坠落",{"flight":"抛牌"},{"flight":"坠落"}],
-flight_water:["俯拍","入书",{"flight":"坠落"},{"flight":"入书"}],
-flight_entry:["全景","开卷",{"flight":"入书"},{"flight":"开卷"}],
-flight_cross:["全景","入境",{"flight":"开卷"},{"flight":"入境"}],
-flight_rescue:["近景","抓稳",{"flight":"入境"},{"flight":"抓稳"}],
-flight_roar:["全景","龙袭",{"flight":"抓稳"},{"flight":"龙袭"}],
-flight_vow:["双人","结盟",{"flight":"龙袭"},{"flight":"结盟"}],
-flight_land:["全景","落桥",{"flight":"结盟"},{"flight":"落桥"}],
-flight_duck:["中景","避袭",{"flight":"落桥"},{"flight":"避袭"}],
-flight_find:["插入","寻牌",{"flight":"避袭"},{"flight":"寻牌"}],
-flight_join:["特写","合印",{"flight":"寻牌"},{"flight":"合印"}],
-flight_sight:["双人","举枪",{"flight":"合印"},{"flight":"举枪"}],
-flight_ready:["中景","倒数",{"flight":"举枪"},{"flight":"倒数"}],
-flight_shoot:["全景","齐射",{"flight":"倒数"},{"flight":"齐射"}],
-flight_hit:["远景","退龙",{"flight":"齐射"},{"flight":"退龙"}],
-flight_rest:["双人","休整",{"flight":"退龙"},{"flight":"休整"}],
-flight_pair:["近景","合书",{"flight":"休整"},{"flight":"合书"}],
-flight_seal:["落版","片名",{"flight":"合书"},{"flight":"片名"}],
+ flight_race:["跟拍","追缉",{},{"flight":"追缉"}],
+ flight_call:["近景","凯特琳索牌",{flight:"追缉"},{flight:"索牌"}],
+ flight_reply:["反打","金克丝应答",{flight:"索牌"},{flight:"应答"}],
+ flight_toss:["近景","抛牌",{"flight":"应答"},{"flight":"抛牌"}],
+ flight_fall:["插入","坠落",{"flight":"抛牌"},{"flight":"坠落"}],
+ flight_water:["俯拍","入书",{"flight":"坠落"},{"flight":"入书"}],
+ flight_entry:["全景","开卷",{"flight":"入书"},{"flight":"开卷"}],
+ flight_cross:["全景","入境",{"flight":"开卷"},{"flight":"入境"}],
+ flight_rescue:["近景","抓稳",{"flight":"入境"},{"flight":"抓稳"}],
+ flight_roar:["全景","龙袭",{"flight":"抓稳"},{"flight":"龙袭"}],
+ flight_vow:["双人","结盟",{"flight":"龙袭"},{"flight":"结盟"}],
+ flight_land:["全景","落桥",{"flight":"结盟"},{"flight":"落桥"}],
+ flight_duck:["中景","避袭",{"flight":"落桥"},{"flight":"避袭"}],
+ flight_find:["插入","寻牌",{"flight":"避袭"},{"flight":"寻牌"}],
+ flight_join:["特写","合印",{"flight":"寻牌"},{"flight":"合印"}],
+ flight_sight:["双人","举枪",{"flight":"合印"},{"flight":"举枪"}],
+ flight_ready:["中景","倒数",{"flight":"举枪"},{"flight":"倒数"}],
+ flight_shoot:["全景","齐射",{"flight":"倒数"},{"flight":"齐射"}],
+ flight_hit:["远景","退龙",{"flight":"齐射"},{"flight":"退龙"}],
+ flight_rest:["双人","休整",{"flight":"退龙"},{"flight":"休整"}],
+ flight_pair:["近景","合书",{"flight":"休整"},{"flight":"合书"}],
+ flight_seal:["落版","片名",{"flight":"合书"},{"flight":"片名"}],
 
- clue:['追视','凯特琳跟踪引信',{}, {pact:'追捕',cuff:'在腰间'}],
- catchHand:['近景','接住金克丝',{pact:'追捕'},{rescue:'接住'}],
- passage:['远景','金克丝向左跑',{rescue:'接住'},{route:'巷口'}],
- shard:['插入','纸翅与靴尖',{route:'巷口'},{shard:'水洼'}],
- hear:['近景','听见求救',{shard:'水洼'},{shard:'金克丝'}],
- turn:['双人','折返',{shard:'金克丝',pact:'追捕'},{route:'橘摊',cuff:'取出'}],
- give:['双人','交出纸翅',{route:'橘摊',shard:'金克丝'},{shard:'共同查验'}],
- cuffs:['插入','收起铐子',{shard:'共同查验',cuff:'取出'},{cuff:'在腰间'}],
- terms:['近景','凯特琳向左',{cuff:'在腰间'},{pact:'提出条件'}],
- smile:['反打','金克丝向右',{pact:'提出条件'},{pact:'暂时联手'}],
- trail:['特写','残翅金粉',{pact:'暂时联手'},{shard:'留证'}],
- grabLine:['近景','握住孩子的手',{pact:'暂时联手'},{pact:'共救阿禾'}],
- chime:['双人','分工射击',{pact:'共救阿禾'},{pact:'交托'}],
- room:['全景','牌桌',{}, {gold:0,hand:'held',birds:0,grip:false,purse:0,place:'扑克馆'}],
- wager:['双人','金克丝向右',{gold:0},{gold:1}],
- match:['中近','船长向左',{gold:1},{gold:2}],
- slam:['双人','格雷福斯向右',{hand:'held'},{hand:'pairOnFelt'}],
- ripple:['插入','杯沿',{hand:'pairOnFelt'},{}],
- peek:['特写','绣口',{birds:0},{birds:1}],
- realize:['反应','格雷福斯右下',{birds:1},{}],
- grasp:['双人','格雷福斯向右',{hand:'pairOnFelt',grip:false},{grip:true}],
- which:['近景','崔斯特左看',{grip:true},{}],
- other:['插入','另一个袖口',{birds:1,grip:true},{birds:2}],
- hands:['双人','松手',{grip:true,birds:2},{grip:false}],
- scoop:['俯拍','桌面',{gold:2},{gold:0,purse:2}],
- uproar:['双人','金克丝向右',{purse:2},{}],
- origin:['双人','船长左下',{purse:2},{token:'船钱'}],
- passenger:['回忆','渡口',{token:'船钱'},{place:'渡口回忆'}],
- quay:['回忆','码头',{place:'渡口回忆'},{}],
- deal:['回桌','崔斯特的手',{grip:false,birds:2},{place:'扑克馆',guide:'破翅纸鹤'}],
- exitSteps:['远景','门外',{guide:'破翅纸鹤'},{place:'桥下'}],
- carry:['中近','阿禾',{guide:'破翅纸鹤'},{ticket:true}],
- unfold:['近景','票背',{ticket:true},{seal:'九州钱庄'}],
- insert:['插入','锁眼',{seal:'九州钱庄'},{time:11}],
- landing:['双人','蔚左，金克丝右',{}, {sisters:'蔚左'}],
- sisters:['近景','金克丝向左',{sisters:'蔚左'},{}],
- punch:['广角','水门',{time:11},{gate:'open'}],
- snag:['特写','钟舌',{gate:'open'},{bell:'broken'}],
- tether:['近景','渡钱',{bell:'broken',purse:2},{purse:1}],
- clapper:['远景','金线落定',{purse:1,time:11},{time:12}],
- reunion:['双人','母女相拥',{time:12},{}],
- receiptEnd:['群像','早餐钱',{purse:1},{}],
- inkRun:['跟拍','封牌',{}, {seal:'手中'}],
- fling:['近景','飞牌',{seal:'手中'},{seal:'落入书中'}],
- scrollLatch:['插入','封印',{seal:'落入书中'},{ink:'游离'}],
- scrollTouch:['插入','合手',{ink:'游离'},{seal:'归位'}],
- inkImpact:['远景','墨龙',{seal:'归位'},{ink:'入画'}],
- scrollReturn:['中景','说书人',{ink:'入画'},{}]
+ prologue:["全景","阿禾在岸，母亲在船",{},{clock:11,boat:"离岸",paper:"阿禾"}],
+ release:["近景","阿禾",{paper:"阿禾"},{paper:"飞往街上"}],
+ snare:["跟拍","屋脊",{paper:"飞往街上"},{paper:"金克丝",pact:"追捕"}],
+ tiles:["双人","失足",{pact:"追捕"},{runner:"停步"}],
+ shard:["插入","纸翅与靴尖",{runner:"停步"},{shard:"水洼"}],
+ hear:["近景","听见求救",{shard:"水洼"},{shard:"金克丝",heard:true}],
+ turn:["双人","折返",{heard:true},{runner:"折返",cuff:"取出"}],
+ give:["近景","交出纸翅",{runner:"折返",shard:"金克丝"},{shard:"共同查验",pact:"救人优先"}],
+ cuffs:["插入","收起铐子",{shard:"共同查验",cuff:"取出"},{cuff:"在腰间"}],
+ terms:["近景","凯特琳向左",{cuff:"在腰间"},{pact:"提出条件"}],
+ smile:["反打","金克丝向右",{pact:"提出条件"},{pact:"暂时联手"}],
+ pry:["特写","挑锁",{pact:"暂时联手"},{lock:"挑开"}],
+ pryEnding:["近景","门开",{lock:"挑开"},{place:"扑克馆"}],
+ room:["全景","牌桌",{place:"扑克馆"},{gold:0,hand:"held",birds:0,grip:false,purse:0}],
+ wager:["双人","金克丝加注",{gold:0},{gold:1}],
+ slam:["双人","格雷福斯亮牌",{hand:"held"},{hand:"pairOnFelt"}],
+ ripple:["插入","杯沿起浪",{hand:"pairOnFelt"},{}],
+ peek:["特写","绣口藏鹤",{birds:0},{birds:1}],
+ realize:["反应","格雷福斯察觉",{birds:1},{}],
+ grasp:["中景","格雷福斯按腕",{hand:"pairOnFelt",grip:false},{grip:true}],
+ which:["近景","崔斯特笑问",{grip:true},{}],
+ other:["插入","另一只袖口",{birds:1,grip:true},{birds:2}],
+ scoop:["俯拍","收走渡钱",{birds:2},{gold:0,purse:2}],
+ origin:["双人","渡钱来历",{purse:2},{token:"船钱",coin:"金克丝"}],
+ sisters:["双人","蔚接应金克丝",{coin:"金克丝"},{sisters:"汇合"}],
+ punch:["广角","轰开水闸",{sisters:"汇合"},{gate:"open"}],
+ snag:["特写","断折钟舌",{gate:"open"},{bell:"broken"}],
+ tether:["特写","红绳系渡钱",{bell:"broken",purse:2},{purse:1,coin:"系线"}],
+ tower:["双人","登临钟楼",{coin:"系线"},{place:"钟楼"}],
+ coinflip:["近景","高抛渡钱",{place:"钟楼",coin:"系线"},{coin:"空中"}],
+ chime:["双人","瞄准铜钟",{coin:"空中"},{coin:"飞向铜钟"}],
+ impact:["特写","飞钱中钟",{coin:"飞向铜钟"},{coin:"撞击"}],
+ strike:["全景","第十二响",{coin:"撞击",clock:11},{clock:12}],
+ reunion:["近景","母女重逢",{clock:12,boat:"离岸"},{boat:"靠岸"}],
+ coinEnd:["近景","晨光纸鹤",{boat:"靠岸"},{crane:"归来"}],
+ receiptEnd:["群像","团圆早茶",{purse:1,crane:"归来"},{dawn:"团圆"}]
 };
-Object.assign(ledger,{"prologue":["全景","阿禾在岸，母亲在船",{},{"clock":11,"boat":"离岸","paper":"阿禾"}],"release":["近景","阿禾",{"paper":"阿禾"},{"paper":"飞往街上"}],"snare":["跟拍","屋脊",{"paper":"飞往街上"},{"paper":"金克丝","pact":"追捕"}],"tiles":["双人","失足",{"pact":"追捕"},{"runner":"停步"}],"hear":["近景","呼救",{"paper":"金克丝","runner":"停步"},{"heard":true}],"turn":["双人","折返",{"heard":true},{"runner":"折返"}],"give":["近景","金翼",{"runner":"折返"},{"pact":"救人优先"}],"pry":["特写","挑锁",{"pact":"救人优先"},{"place":"扑克馆"}],"grasp":["中景","格雷福斯左，崔斯特右",{"place":"扑克馆"},{"grip":true}],"origin":["双人","厄运小姐右，金克丝左",{"grip":true},{"coin":"金克丝"}],"coinflip":["近景","抛向空中",{"coin":"金克丝"},{"coin":"空中"}],"chime":["双人","瞄准渡钱",{"pact":"救人优先","coin":"空中"},{"coin":"飞向铜钟"}],"strike":["特写","撞钟",{"coin":"飞向铜钟","clock":11},{"clock":12}],"reunion":["近景","母女相拥",{"clock":12,"boat":"离岸"},{"boat":"靠岸"}]});
 function compile(chapters){
  let cursor=0,state=Object.freeze({});
  const cuts=[],seen=new Set();
@@ -522,8 +549,8 @@ function compile(chapters){
  return Object.freeze({scenes,frames:cursor,duration:cursor/fps,at,cue,shotAt,cuts:Object.freeze(cuts)})
 }
 const feature=compile(story),short=compile(intro);
-const reels=parts.map(([key,first,end])=>({
- first,end,src:key+'90.mp4?v=100hd4k',start:feature.scenes[first].first/fps,stop:feature.scenes[end-1].end/fps
+const reels=parts.map(([file,first,end])=>({
+ first,end,src:file+'?v=101dc',start:feature.scenes[first].first/fps,stop:feature.scenes[end-1].end/fps
 }));
 return {fps,feature,short,reels,cast,seating}
 })();
