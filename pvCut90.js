@@ -212,7 +212,11 @@ const intro=[
   [
    [
     "flight_race",
-    103,
+    103
+   ],
+   [
+    "flight_call",
+    120,
     [
      3,
      "凯特琳",
@@ -220,17 +224,17 @@ const intro=[
     ]
    ],
    [
-    "flight_leap",
-    88
-   ],
-   [
-    "flight_toss",
-    115,
+    "flight_reply",
+    98,
     [
-     0,
+     3,
      "金克丝",
      "好呀。接稳了！"
     ]
+   ],
+   [
+    "flight_toss",
+    101
    ],
    [
     "flight_fall",
@@ -408,8 +412,9 @@ const cast=Object.freeze({金克丝:'蓝辫、粉黑手套',格雷福斯:'棕色
 // camera, eye line or subject, prerequisite at cut, state at exit
 const ledger={
 flight_race:["跟拍","追缉",{},{"flight":"追缉"}],
-flight_leap:["横移","越栏",{"flight":"追缉"},{"flight":"越栏"}],
-flight_toss:["近景","抛牌",{"flight":"越栏"},{"flight":"抛牌"}],
+flight_call:["近景","凯特琳索牌",{flight:"追缉"},{flight:"索牌"}],
+flight_reply:["反打","金克丝应答",{flight:"索牌"},{flight:"应答"}],
+flight_toss:["近景","抛牌",{"flight":"应答"},{"flight":"抛牌"}],
 flight_fall:["插入","坠落",{"flight":"抛牌"},{"flight":"坠落"}],
 flight_water:["俯拍","入书",{"flight":"坠落"},{"flight":"入书"}],
 flight_entry:["全景","开卷",{"flight":"入书"},{"flight":"开卷"}],

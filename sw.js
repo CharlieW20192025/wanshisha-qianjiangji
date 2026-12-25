@@ -1,5 +1,5 @@
 // 万史杀 · 千将纪 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v93-duet-cache';
+const CACHE_NAME = 'wanshisha-v93-take2-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -33,8 +33,8 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(CACHE_NAME);
   // 沿用未变的图像和字体，重新获取脚本、样式与重剪的影片。
   const available=await caches.keys();
-  const previous=['wanshisha-v93-cache','wanshisha-v92.0.5-cache','wanshisha-v92.0.4-cache','wanshisha-v92.0.3-cache','wanshisha-v92.0.2-cache','wanshisha-v92.0.1-cache','wanshisha-v92.0.0-cache','wanshisha-v91.0.7-cache','wanshisha-v91.0.6-cache','wanshisha-v91.0.4-cache','wanshisha-v91.0.3-cache','wanshisha-v91.0.2-cache','wanshisha-v90.0.6-cache','wanshisha-v90.0.3-cache','wanshisha-v90.0.2-cache','wanshisha-v90.0.1-cache','wanshisha-v90-cache','wanshisha-v89.1.4-cache'].find(k=>available.includes(k));
-  const source=previous&&(previous==='wanshisha-v93-cache'||previous.startsWith('wanshisha-v92.0.'))?await caches.open(previous):null;
+  const previous=['wanshisha-v93-duet-cache','wanshisha-v93-cache','wanshisha-v92.0.5-cache','wanshisha-v92.0.4-cache','wanshisha-v92.0.3-cache','wanshisha-v92.0.2-cache','wanshisha-v92.0.1-cache','wanshisha-v92.0.0-cache','wanshisha-v91.0.7-cache','wanshisha-v91.0.6-cache','wanshisha-v91.0.4-cache','wanshisha-v91.0.3-cache','wanshisha-v91.0.2-cache','wanshisha-v90.0.6-cache','wanshisha-v90.0.3-cache','wanshisha-v90.0.2-cache','wanshisha-v90.0.1-cache','wanshisha-v90-cache','wanshisha-v89.1.4-cache'].find(k=>available.includes(k));
+  const source=previous&&(previous==='wanshisha-v93-duet-cache'||previous==='wanshisha-v93-cache'||previous.startsWith('wanshisha-v92.0.'))?await caches.open(previous):null;
   // Keep the install atomic for core controls. Optional full films are fetched on demand.
   const pending=[...new Set(CORE)].filter(path=>!path.endsWith('.mp4'));
   async function fill(){
@@ -56,10 +56,11 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
   }
   await Promise.all(Array.from({length:8},fill));
   // V92.0.1 reuses only identical V92 media, including manually pinned films.
-  if(source&&(previous==='wanshisha-v93-cache'||previous.startsWith('wanshisha-v92.0.'))){
+  if(source&&(previous==='wanshisha-v93-duet-cache'||previous==='wanshisha-v93-cache'||previous.startsWith('wanshisha-v92.0.'))){
     for(const req of await source.keys()){
       if(!req.url.startsWith(base))continue;
       const asset=req.url.slice(base.length);
+      if(asset===MOVIE)continue;
       if(!(asset.endsWith('.mp4')&&CORE.includes(asset))&&!/^ink\/scene92-\d+\.webp$/.test(asset))continue;
       try{const hit=await source.match(req);if(hit?.status===200)await cache.put(req,hit)}catch{}
     }
