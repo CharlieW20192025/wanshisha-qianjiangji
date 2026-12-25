@@ -1,5 +1,5 @@
 // 万史杀 · 千将纪 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v100-voyage1-cache';
+const CACHE_NAME = 'wanshisha-v100-voyage2-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -62,11 +62,23 @@ async function download951(url){
 }
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(CACHE_NAME);
- const required=[...new Set(CORE)].filter(p=>!artwork(p)&&!p.endsWith('.mp4'));
+ // The first offline launch must show both leads and the whole chibi roster,
+ // even if background artwork preparation has not started yet.
+ const titleArt=new Set(['ink/city.webp','ink/banner94.webp',...Array.from({length:20},(_,i)=>'ink/puppet84-'+i+'.webp')]);
+ const previous=await Promise.all((await caches.keys()).filter(k=>prior(k)&&sameArt(k)).reverse().map(k=>caches.open(k)));
+ const required=[...new Set(CORE)].filter(p=>titleArt.has(p)||!artwork(p)&&!p.endsWith('.mp4'));
  await pool(required,6,async p=>{
    const url=absolute(p);
+   if(titleArt.has(p))for(const old of previous){
+     const hit=await old.match(url);
+     if(hit?.status===200&&hit.headers.get('content-type')?.startsWith('image/')){await cache.put(url,hit);return}
+   }
    for(let n=0;;n++){
-     try{await cache.put(url,await download951(url));break}
+     try{
+       const res=await download951(url);
+       if(titleArt.has(p)&&!res.headers.get('content-type')?.startsWith('image/'))throw Error('封面下载失败 '+p);
+       await cache.put(url,res);break
+     }
      catch(err){if(n>=2)throw err;await new Promise(r=>setTimeout(r,500*(n+1)))}
    }
  });
