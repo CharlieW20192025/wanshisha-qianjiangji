@@ -70,7 +70,8 @@ function metrics(c){
  const credit=Object.values(parts).reduce((v,n)=>v+n,0);
  const diversity=Object.values(parts).filter(v=>v>=50).length;
  const risk=min(1.5,debt/max(1,credit));
- const score=clamp(round(635+diversity*21+min(50,num(guild.profit)/100)+min(40,s.paid/150)-risk*130-(m.crisis?55:0)-min(55,shorts*60/max(1,credit))),300,850);
+ const penalty=min(115,(f.network101?.cycle?.bourse?.deficit?60:0)+(f.network101?.cycle?.housing?.claim?55:0));
+ const score=clamp(round(635-penalty+diversity*21+min(50,num(guild.profit)/100)+min(40,s.paid/150)-risk*130-(m.crisis?55:0)-min(55,shorts*60/max(1,credit))),300,850);
  const grade=score>=760?'AAA':score>=690?'AA':score>=600?'A':score>=520?'B':'C';
  const floatApr=clamp(m.rates+.025+(650-score)*.0001+(m.crisis?.015:0),.042,.18);
  let protectedDebt=0,delta=0;
@@ -141,7 +142,7 @@ function settle(c){
 function termsFor(c,r){
  const debt=ceil(num(c.f.loan?.principal)),left=max(0,debt-r.protectedDebt);
  const cut=left?min(left,amountList[opt(c.ui,'capSize',amountList,2)]):0;
- const limit=r.credit+floor(num(c.other?.industry?.credit)),capRate=min(.18,r.floatApr+.003);
+ const limit=r.credit+floor(num(c.other?.industry?.credit))+floor(num(c.other?.cycle?.credit)),capRate=min(.18,r.floatApr+.003);
  const fee=ceil(cut*.0007);
  const due=ceil(debt*[.25,.5,1][opt(c.ui,'repayPct',[25,50,100],2)]);
  return {debt,limit,cut,capRate,fee,due};
@@ -210,7 +211,7 @@ function render(c){
  const warning=margin<0?'<p>授信缺口 '+fmt(-margin)+'，暂停新增借款。可先还贷，或把现银转入活期。</p>'+btn('stabilize','补存 '+fmt(ceil(-margin*5/3)),p.yuanbao<ceil(-margin*5/3)):'';
  const profile=box('授信构成',line('负债 / 授信上限',fmt(debt)+' / '+fmt(limit))+bar(debt,max(1,limit))+warning+
  line('活期与定存 · 60%',fmt(part.deposit))+line('国债 · 55%',fmt(part.bond))+line('基金 · 弱市 15%，平时 25%',fmt(part.fund))+line('商股 · 弱市 8%，平时 16%',fmt(part.stock))+
- line('持有产业与产业增信',fmt(part.estate+floor(num(c.other?.industry?.credit))))+line('商会盈利与业绩',fmt(part.guild))+line('票据折算',fmt(part.notes))+
+ line('经济账户增信',fmt(num(c.other?.cycle?.credit)))+line('持有产业与产业增信',fmt(part.estate+floor(num(c.other?.industry?.credit))))+line('商会盈利与业绩',fmt(part.guild))+line('票据折算',fmt(part.notes))+
  '<p>持仓分散、商会盈利和按期兑付可加分。高负债、空单和危机会扣分。评级决定贷款加点，AA 以上活期加息。</p>');
  const loans=box('借款与冲抵',
  line('本次借款',select('size',amountList.map((v,i)=>[String(i),fmt(v)]),String(opt(ui,'size',amountList,1))))+
@@ -854,7 +855,8 @@ return {init,merge,metrics,render,act,settle,stress}
  }
  return {init,merge,act,render,settle,metrics:()=>({value:0})}
 })(helpers)};
-const keys=Object.keys(mods),sectors=Object.keys(MARKET_SECTORS),tabs={home:'金融总览',banking:'存贷与债券',markets:'交易与对冲',industry:'产业链',rules:'资金调度',stress:'风险推演',ledger:'资金流水'};
+mods.cycle=Economy104(helpers);
+const keys=Object.keys(mods),sectors=Object.keys(MARKET_SECTORS),tabs={cycle:'经济全景',home:'金融总览',banking:'存贷与债券',markets:'交易与对冲',industry:'产业链',rules:'资金调度',stress:'风险推演',ledger:'资金流水'};
 const mapOf=a=>new Map(a.map(o=>[o.id,o])),stocks=mapOf(ANCIENT_GOODS),funds=mapOf(FINANCE_FUNDS),shops=mapOf(ANCIENT_ESTATES);
 const el=document.createElement('dialog');el.id='clearing101';el.setAttribute('aria-label','九州金融总览');document.body.append(el);
 let owner=null,tab='home',ui={},pending=null,note='',choices={},lastPulse=0,active=false,serial=0;
@@ -870,11 +872,13 @@ function merge(a,b){
 const links=[[0,-3,-2,4,2,4],[2,0,-1,0,1,4],[1,1,0,-1,3,5],[4,-2,-2,0,3,3],[3,2,2,2,0,3],[5,5,-4,2,2,0]];
 function macro(p=PROFILE,crisis=isFinancialCrisisActive(),now=Date.now()){
  const regime=crisis?'crisis':(MACRO_REGIMES[MARKET_META.regimeIdx]?.id||'sideways'),heat={},flow={},s=get(p);
- const rates=({bull:.042,mania:.058,sideways:.035,bear:.029,crash:.022,crisis:.085})[regime]||.035;
+ const raw=({bull:.042,mania:.058,sideways:.035,bear:.029,crash:.022,crisis:.085})[regime]||.035;
+ const weight=s?.cycle?.seq&&s.cycle.auto?1:0;
+ const rates=weight?clip(raw*.60+(s.cycle.e.rate-.025)*.40,.02,.09):raw;
  for(const k of sectors){const pulse=s?.heat?.[k];flow[k]=pulse?pulse.v*Math.exp(-max(0,now-pulse.t)/75000):0;
-  heat[k]=clip((MARKET_META.sectorHeat?.[k]||0)/.035+flow[k],-1,1)}
+  heat[k]=clip((MARKET_META.sectorHeat?.[k]||0)/.035+flow[k]+weight*(s?.cycle?.heat?.[k]||0),-1,1)}
  const drift={};for(const [i,k] of sectors.entries()){
-   drift[k]=clip(flow[k]*.009+links[i].reduce((sum,v,j)=>sum+v*heat[sectors[j]],0)*.00036+(.035-rates)*(k==='finance'?.042:.018),-.011,.011)
+   drift[k]=clip(flow[k]*.009+weight*(s?.cycle?.heat?.[k]||0)*.006+links[i].reduce((sum,v,j)=>sum+v*heat[sectors[j]],0)*.00036+(.035-rates)*(k==='finance'?.042:.018),-.011,.011)
  }
  return {regime,crisis,rates,heat,flow,drift}
 }
@@ -898,16 +902,16 @@ function measures(p=PROFILE,eco=macro(p),now=Date.now()){
  const f=p.finance||{},n=get(p),out={};
  for(const k of keys)out[k]=mods[k].metrics({p,f,s:n?.[k]||mods[k].init(),macro:eco,now,...selection()});
  out.value=keys.reduce((a,k)=>a+round(out[k].value||0),0);
- out.limit=max(0,floor(out.banking.credit+out.industry.credit));return out
+ out.limit=max(0,floor(out.banking.credit+out.industry.credit+out.cycle.credit));return out
 }
 function ctx(p,k,now,tick=false){
  const f=p.finance,n=f.network101||fresh(),eco=macro(p,undefined,now);
- return {p,f,s:n[k],now,tick,macro:eco,ui:(ui[k]??={}),other:measures(p,eco,now),...selection(),
+ return {p,f,s:n[k]||mods[k].init(),now,tick,macro:eco,ui:(ui[k]??={}),other:measures(p,eco,now),...selection(),
  log:(label,delta=0)=>entry(n,k,label,delta,now),impact:(sec,val)=>impulse(f,sec,val,now)}
 }
 function draft(p){
  const f={fixedDeposits:[],funds:{},shorts:{},totalRealizedPnl:0,...structuredClone(p.finance||{})};
- f.network101??=fresh();f.loan??={principal:0,borrowedAt:0};
+ f.network101??=fresh();f.network101.cycle??=mods.cycle.init();f.loan??={principal:0,borrowedAt:0};
  return {...p,finance:f,estates:structuredClone(p.estates||{}),holdings:structuredClone(p.holdings||{})}
 }
 function write(p,ref){
@@ -924,7 +928,7 @@ function write(p,ref){
 function settle(tick=false){
  if(active||!get()||Credit89.stale||window.__wssCanWrite81?.()===false)return false;
  const n=get(),clock=Date.now();
- if(!n.markets.orders.length&&!n.markets.options.some(t=>t.end<=clock)&&!n.industry.orders.some(o=>(o.bill==null?o.due:o.final)<=clock)&&!n.banking.bills.some(t=>t.end<=clock)&&!n.banking.caps.some(t=>t.end<=clock)&&!n.rules.plans.some(t=>!t.paused&&t.next<=clock))return false;
+ if(!mods.cycle.due(n.cycle,clock)&&!n.markets.orders.length&&!n.markets.options.some(t=>t.end<=clock)&&!n.industry.orders.some(o=>(o.bill==null?o.due:o.final)<=clock)&&!n.banking.bills.some(t=>t.end<=clock)&&!n.banking.caps.some(t=>t.end<=clock)&&!n.rules.plans.some(t=>!t.paused&&t.next<=clock))return false;
  active=true;
  try{
   const ref=PROFILE,now=Date.now(),p=draft(ref);let changes=0;
@@ -937,9 +941,10 @@ function settle(tick=false){
  finally{active=false}
  return false
 }
-function simulate(k){
+function simulate(k,commit=false){
  if(owner!==PROFILE||!Credit89.check())throw Error('存档已切换，请重新打开钱庄');
  const p=draft(PROFILE),now=Date.now(),c=ctx(p,tab,now),from=c.other;
+ c.commit=commit;
  const label=mods[tab].act(c,k);
  if(!label)throw Error('无可执行的交易');
  const delta=p.yuanbao-PROFILE.yuanbao;
@@ -951,14 +956,15 @@ function simulate(k){
 function preview(k){
  try{
   const prior=pending;pending=null;
-  const deal=simulate(k);
-  if(prior&&prior.k===k&&prior.label===deal.label&&(!['markets','industry','banking'].includes(tab)||Math.abs(MARKET[selection().goods.id]?.price/prior.spot-1)<=.05&&Math.abs(getFundNav(selection().fund.id)/prior.nav-1)<=.05)&&deal.time-prior.time<=30000&&abs(deal.delta-prior.delta)<=abs(prior.delta)*.05&&prior.cash===PROFILE.yuanbao&&prior.rev===Credit89.read().revision){
-   write(deal.p,owner);note=deal.label;paint();refresh();return
+  if(prior&&settle())return;
+  const deal=simulate(k,!!prior);
+  if(prior&&(tab!=='cycle'||ui.cycle.view!=='bourse'||abs(MARKET[selection().goods.id]?.price/prior.spot-1)<=.05)&&prior.k===k&&prior.label===deal.label&&(!['markets','industry','banking'].includes(tab)||Math.abs(MARKET[selection().goods.id]?.price/prior.spot-1)<=.05&&Math.abs(getFundNav(selection().fund.id)/prior.nav-1)<=.05)&&deal.time-prior.time<=30000&&abs(deal.delta-prior.delta)<=abs(prior.delta)*.05&&prior.cash===PROFILE.yuanbao&&prior.rev===Credit89.read().revision){
+   write(deal.p,owner);note=tab==='cycle'&&k==='advance'?'第 '+deal.p.finance.network101.cycle.e.month+' 期已结算 · 查看「月报与对账」':deal.label;paint();refresh();return
   }
   pending={k,nav:getFundNav(selection().fund.id),label:deal.label,spot:MARKET[selection().goods.id]?.price,delta:deal.delta,cash:PROFILE.yuanbao,time:deal.time,rev:Credit89.read().revision};
   const {label,delta,from,after,p}=deal;
   el.querySelector('.xconfirm').innerHTML='<div><h3>'+(prior?'报价变化，请重新核对':'核对交易')+'</h3><p>'+esc(label)+'</p>'+
-   stats(['现银变动',sign(delta)],['成交后余额',fmt(p.yuanbao)],['授信变化',sign(after.limit-from.limit)],['贷款余额',fmt(p.finance.loan.principal)])+
+   (tab==='cycle'?(k==='advance'?stats(['备付金',fmt(p.finance.network101.cycle.pools.cash)],['经济账户净值',fmt(from.cycle.value)]):stats(['现银变动',sign(delta)],['成交后备付金',fmt(p.finance.network101.cycle.pools.cash)],['授信变化',sign(after.limit-from.limit)],['成交后现银',fmt(p.yuanbao)])):stats(['现银变动',sign(delta)],['成交后余额',fmt(p.yuanbao)],['授信变化',sign(after.limit-from.limit)],['贷款余额',fmt(p.finance.loan.principal)]))+
    '<p>按确认时行情成交。现银变化与预览相差超过 5% 或超过 30 秒会重新报价。</p><div class="xbuttons">'+
    cmd('cancel','返回修改')+cmd('accept','确认执行','xgold')+'</div></div>';
   el.querySelector('.xconfirm').hidden=false;el.querySelector('main').inert=true;el.querySelector('.xconfirm [data-go="accept"]').focus({preventScroll:true})
@@ -985,11 +991,17 @@ function guildResult(f,q,delta){
 }
 function stress(shock){
  if(!get())return 0;
- return ['markets','industry','banking'].reduce((a,k)=>a+(mods[k].stress?.(ctx(PROFILE,k,Date.now()),shock)||0),0)
+ return ['markets','industry','banking','cycle'].reduce((a,k)=>a+(mods[k].stress?.(ctx(PROFILE,k,Date.now()),shock)||0),0)
 }
 function pulse(){
  if(document.hidden||window.__WSS_TITLE_ACTIVE||currentTab==='play'&&typeof G!=='undefined'&&G&&!G.over)return;
- const now=Date.now();if(now-lastPulse>=15000){lastPulse=now;if(settle())refresh()}
+ const now=Date.now();
+ if(el.open&&tab==='cycle'&&!pending){
+  const s=get()?.cycle,t=el.querySelector('[data-countdown]'),b=el.querySelector('[data-do=advance]');
+  if(b)b.disabled=!!s&&now<s.quick;
+  if(t&&s?.auto&&s.next)t.textContent=ceil(max(0,s.next-now)/1000)+' s'
+ }
+ if(now-lastPulse>=15000){lastPulse=now;if(settle())refresh()}
 }
 
 const opt=a=>a.map((n,i)=>[i,n]);
@@ -998,7 +1010,7 @@ function targets(k){
   const port=item.port||0,arr=src.filter(o=>(o.port||0)===port);
   return '<label><small>'+({goods:'关联商股',fund:'关联基金',estate:'经营产业'})[category]+'</small><div>'+select('@'+category,opt(Exchange91.ports),port)+select('#'+category,arr.map(o=>[o.id,o.name.split(' · ').at(-1)]),item.id)+'</div></label>'
  };
- return '<div class="xtargets">'+(k==='industry'?'':pick('goods',ANCIENT_GOODS,g)+pick('fund',FINANCE_FUNDS,f))+(['industry','rules'].includes(k)?pick('estate',ANCIENT_ESTATES,e):'')+'</div>'
+ return '<div class="xtargets">'+(k==='industry'?'':pick('goods',ANCIENT_GOODS,g)+(k==='broker'?'':pick('fund',FINANCE_FUNDS,f)))+(['industry','rules'].includes(k)?pick('estate',ANCIENT_ESTATES,e):'')+'</div>'
 }
 const time=t=>new Date(t).toLocaleString(document.documentElement.lang,{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 function journal(p,all=false){
@@ -1008,9 +1020,9 @@ function journal(p,all=false){
  (all?'<p>保留最近 120 条，金额是本笔现银变动。换仓、收到票据和保单不一定产生现银。显示钱庄业务，不含商城和对局。</p>':cmd('ledger','查阅流水')))
 }
 function distribution(v,m){
- const rows=[['现银',PROFILE.yuanbao,'#ffda92'],['存款',v.fixedVal+PROFILE.deposit,'#5ed6cd'],['商股与空单',v.stockVal+v.shortEquity,'#fb8b70'],['国债基金',v.fundVal,'#889feb'],['票据与期权',m.banking.value+m.markets.value,'#c29df2'],['库存与应收',m.industry.value,'#92c897'],['商会出资',v.guildVal,'#cb8f62']];
+ const rows=[['现银',PROFILE.yuanbao,'#ffda92'],['存款',v.fixedVal+PROFILE.deposit,'#5ed6cd'],['商股与空单',v.stockVal+v.shortEquity,'#fb8b70'],['国债基金',v.fundVal,'#889feb'],['票据与期权',m.banking.value+m.markets.value,'#c29df2'],['库存与应收',m.industry.value,'#92c897'],['经济账户',m.cycle.value,'#6ebcb4'],['商会出资',v.guildVal,'#cb8f62']];
  const total=rows.reduce((a,r)=>a+r[1],0);
- return '<div class="xalloc">'+rows.map(([t,n,col])=>'<i style="flex:'+n+';background:'+col+'"></i>').join('')+'</div>'+rows.map(([t,n,col])=>line('<i style="background:'+col+'"></i>'+t,fmt(n))).join('')+line('减去贷款本金',sign(-money(PROFILE)))
+ return '<div class="xalloc">'+rows.map(([t,n,col])=>'<i style="flex:'+max(0,n)+';background:'+col+'"></i>').join('')+'</div>'+rows.map(([t,n,col])=>line('<i style="background:'+col+'"></i>'+t,fmt(n))).join('')+line('减去贷款本金',sign(-money(PROFILE)))
 }
 function home(){
  const v=values(),m=measures(),b=m.banking,h=getHourlyFinanceRate(),p=PROFILE,d=money(p),n=get()||fresh(),cap=max(0,m.limit-d);
@@ -1051,7 +1063,7 @@ function stressPage(){
 }
 function paint(reset=false){
  const scroll=reset?0:el.scrollTop,x=el.querySelector('nav')?.scrollLeft||0;
- const content=tab==='home'?home():tab==='ledger'?journal(PROFILE,true):tab==='stress'?stressPage():targets(tab)+mods[tab].render(ctx(PROFILE,tab,Date.now()));
+ const content=tab==='cycle'?mods.cycle.render(ctx(PROFILE,'cycle',Date.now()),targets):tab==='home'?home():tab==='ledger'?journal(PROFILE,true):tab==='stress'?stressPage():targets(tab)+mods[tab].render(ctx(PROFILE,tab,Date.now()));
  el.innerHTML='<header><b>九州钱庄</b><span data-cash>现银 '+fmt(PROFILE.yuanbao)+'</span>'+cmd('reload','刷新行情')+cmd('close','✕')+'</header><nav>'+Object.entries(tabs).map(([k,t])=>cmd(k,t,k===tab?'xon':'')).join('')+'</nav><div role="status" class="xnote" '+(!note?'hidden':'')+'>'+esc(note)+'</div><main>'+content+'</main><div class="xconfirm" hidden></div>';
  el.scrollTop=scroll;
  const nav=el.querySelector('nav'),item=nav.querySelector('.xon');nav.scrollLeft=reset?item.offsetLeft-nav.offsetLeft-14:x
@@ -1071,6 +1083,7 @@ el.addEventListener('change',e=>{
   const old=src.find(a=>a.id===choices[key])?.id.replace(/^p\d+_/,'');
   choices[key]=src.find(a=>(a.port||0)===+v&&a.id.replace(/^p\d+_/,'')===old)?.id||src.find(a=>(a.port||0)===+v).id
  }else if(k.startsWith('#'))choices[k.slice(1)]=v;
+ else if(tab==='cycle')(ui.cycle[ui.cycle.view||'cycle']??={})[k]=v;
  else (ui[tab]??={})[k]=v;
  note='';paint()
 });
@@ -1079,6 +1092,7 @@ el.onclick=e=>{
  if(owner!==PROFILE){el.close();return}
  const k=b.dataset.go;
  if(pending){if(k==='cancel'){pending=null;paint()}else if(k==='accept')preview(pending.k);return}
+ if(b.dataset.econ&&tab==='cycle'){ui.cycle.view=b.dataset.econ;note='';paint(true);return}
  if(k==='close'){el.close();return}
  if(k==='guild'){el.close();Guild97.open();return}
  const jump={saving:[2,3],trade:[1,1],estate:[4,5]}[k];

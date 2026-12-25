@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest?v=v90" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=chase-2ae7927b" />
 
-<title>万史杀 · 千将纪 | V106 安卓下载与更新</title>
+<title>万史杀 · 千将纪 | V107 九州万业</title>
 <link rel="preload" href="ink/city.webp" as="image" media="(pointer:fine)" fetchpriority="high">
 <link rel="preload" href="ink/ma89.woff2" as="font" type="font/woff2" crossorigin>
 <!-- 首屏只用内联图形和系统字体。不要等待影片、离线缓存或网络账号。 -->
@@ -161,7 +161,7 @@ body #rename92[open]{background:linear-gradient(140deg,#213348,#0c1629 60%,#271f
     b.onclick=()=>{select(i);renderFinanceView();window.scrollTo(0,0)}
     nav.append(b)
    })
-   nav.insertAdjacentHTML('beforeend','<button class="xentry" onclick="Fin101.open()">金融总览</button><button class="enter97" onclick="Guild97.open()">商会经营</button>');host.prepend(nav);select(financeAt)
+   nav.insertAdjacentHTML('beforeend','<button class="xentry" onclick="Fin101.open(&quot;cycle&quot;)">经济全景</button><button class="enter97" onclick="Guild97.open()">商会经营</button>');host.prepend(nav);select(financeAt)
  }
  function market(){
    if(!nav)return
@@ -216,6 +216,7 @@ body #rename92[open]{background:linear-gradient(140deg,#213348,#0c1629 60%,#271f
  return {count,page,show,label,desktop,market,finance}
 })()</script><link rel="stylesheet" href="unite95.css"><script src="unite95.js?v=sky104"></script><link rel="stylesheet" href="ocean97.css">
 <link rel="stylesheet" href="clearing101.css">
+<link rel="stylesheet" href="economy104.css?v=econ107">
 </head>
 <body class="min-h-screen flex flex-col">
 <script>
@@ -8578,7 +8579,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <nav>
       <button id="btn-title-account"><i id="title-acct-dot"></i><span id="title-acct-label">登录</span></button>
       <button id="btn-title-music-toggle" aria-label="切换音乐"><span id="title-music-ico">♫</span><span id="title-music-label">奏响战歌</span></button>
-      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V106 更新公告</button>
+      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V107 更新公告</button>
       <button id="btn-title-settings">🌐 设置</button>
     </nav>
   </div>
@@ -8733,7 +8734,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="flex items-center justify-between pb-3 border-b border-slate-700/80">
       <div>
         <h3 class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
-        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V106</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
+        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V107</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
         <p id="art951" class="text-xs text-slate-300" hidden></p>
       </div>
       <button id="btn-close-settings" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕ 关闭</button>
@@ -9138,7 +9139,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="wss-stage-bottombar">
         <div class="wss-stage-summary">
           <span class="guofeng-title text-base font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-amber-300 to-rose-300 shrink-0">万史杀 · 千将纪</span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V106 安卓客户端</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V107 九州万业</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万境星途 · 一万场超级活动已开放，进入「万史历」追踪</span>
         </div>
@@ -10552,7 +10553,12 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">当前版本与历史更新。点开版号查看更新内容。</p>
-    <details data-release="V106" open><summary><strong>V106</strong> 安卓 1.0.3 · 双线路更新</summary>
+    <details data-release="V107" open><summary><strong>V107</strong> 九州万业 · 经济月结</summary>
+      <p>进入钱庄，打开「经济全景」。从钱庄转入备付金后，可以经营银行、发行公司债、托管和质押商股，或购置物业、办理按揭。企业可以进口原料、出口收汇，使用外币远期与期货管理风险。</p>
+      <p>房屋、企业财产和出口赊销可投保。灾害引发索赔、再保险和巨灾债减记，企业工资、订单、投资与坏账又会改变就业、房租、汇率、利率及原钱庄行情。</p>
+      <p>每三分钟结算一个经济月，可暂停，离线最多补结十二期。新账户只动用转入资金及已授权托管的资产，资金不足会触发追保、逾期、破产等风险。月报可逐笔查账。</p>
+    </details>
+    <details data-release="V106"><summary><strong>V106</strong> 安卓 1.0.3 · 双线路更新</summary>
       <p>下载页保留固定链接与二维码。安装包与游戏更新可从游戏主页和官方仓库获取。安装包有新版时请按系统提示覆盖安装，游戏内容下载完后重开生效。</p>
     </details>
     <details data-release="V105"><summary><strong>V105</strong> 安卓客户端 · 自动更新</summary>
@@ -29138,7 +29144,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 
     const vals = typeof getFinancePortfolioValues === 'function' ? getFinancePortfolioValues() : { stockVal: 0, shortEquity: 0, fundVal: 0, fixedVal: 0 };
     const parts = [
-      { name: '票据、合约与应收', v: vals.networkVal || 0, c: '#95c995' },
+      { name: '经济账户、票据与合约', v: vals.networkVal || 0, c: '#95c995' },
       { name: '商会出资', v: vals.guildVal || 0, c: '#50b4d3' },
         { name: '现银', v: Math.max(0, PROFILE.yuanbao || 0), c: '#f59e0b' },
       { name: '活期', v: Math.max(0, PROFILE.deposit || 0), c: '#10b981' },
@@ -35874,7 +35880,7 @@ const HandTools = (() => {
       };
     });
     function scheduleChart(){requestAnimationFrame(()=>{if(enabled&&currentTab==='finance')renderFinanceView()})}
-    jump.insertAdjacentHTML('beforeend','<button class="xentry" onclick="Fin101.open()">金融</button><button class="enter97" onclick="Guild97.open()">商会</button>');
+    jump.insertAdjacentHTML('beforeend','<button class="xentry" onclick="Fin101.open(&quot;cycle&quot;)">经济</button><button class="enter97" onclick="Guild97.open()">商会</button>');
     jump.children[financePane].click();
     listen(by('fin-market-list'),'click',e=>{if(e.target.closest('[data-good-id]'))jump.children[2].click()});
     cleanups.push(()=>[...groups,list,trade].forEach(group=>group.classList.remove('phone-away')));
@@ -36136,11 +36142,12 @@ window.League95=(()=>{
 </script>
 <script src="cross96.js"></script>
 <script src="star93.js?v=sky104"></script>
-<script src="clearing101.js"></script>
+<script src="economy104.js?v=econ107"></script>
+<script src="clearing101.js?v=econ107"></script>
 <script src="trade97.js"></script>
 <link rel="stylesheet" href="vista104.css?v=1">
 <script src="puzzle104.js"></script>
 <script src="super104.js"></script>
-<script src="locale97.js"></script>
+<script src="locale97.js?v=econ107"></script>
 </body>
 </html>

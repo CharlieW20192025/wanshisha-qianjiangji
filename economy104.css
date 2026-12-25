@@ -1,0 +1,25 @@
+#clearing101 nav.econNav{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));padding:0;border:0;gap:5px;overflow:visible;background:none}
+#clearing101 nav.econNav button{border-color:#365463;background:#102737;white-space:normal;height:100%;padding:8px 3px;line-height:1.3}
+#clearing101 nav.econNav button.xon{color:#fdead0;background:#493b28;border-color:#c39959}
+#clearing101 .econBand,#clearing101 .ecoLegend{display:flex;gap:6px 15px;align-items:center;flex-wrap:wrap}
+#clearing101 .econBand{border-left:3px solid #dbab67;background:linear-gradient(100deg,#103942,transparent);padding:5px 11px;color:#78e5cc}
+#clearing101 .econBand b{color:#ffe5b5}
+#clearing101 .econBand button{margin-left:auto;padding:4px 10px;min-height:32px}
+#clearing101 .econHero{background:linear-gradient(90deg,#061523fa,#0d2430ca 43%,#09182422 97%),url("ink/city.webp") center 54%/cover;padding:20px 25px;border:1px solid #816a45;border-radius:14px;box-shadow:inset 0 -20px 45px #06182680}
+#clearing101 .econHero>div{max-width:62%;text-shadow:1px 1px 3px #00121f}
+#clearing101 .econHero p{margin:3px 0;color:#d8e7ed}
+#clearing101 .econHero small,#clearing101 .econHero b{color:#ffdfac;font:600 14px/1.5 system-ui}
+#clearing101 .ecoAlerts button{background:#51322c;border-color:#cb7958;color:#ffddbe}
+#clearing101 .ecoLegend{justify-content:center;font-size:12px;margin:2px 0 12px}
+#clearing101 .xbox details{padding:6px 0;border-top:1px solid #324d5b}
+#clearing101 .xbox details summary{color:var(--gold)}
+#clearing101 .xline select{max-width:100%}
+@media(max-width:990px){#clearing101 nav.econNav{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:700px){
+ #clearing101 .econHero{padding:13px;background-position:56% center}
+ #clearing101 .econHero>div{max-width:95%}
+ #clearing101 .econBand{font-size:12px;gap:5px 8px;padding:4px 6px}
+ #clearing101 .econBand button{font-size:11px;padding:4px 6px}
+ #clearing101 nav.econNav button{padding:6px 1px;min-height:39px;font-size:12px}
+}
+@media(max-height:480px){#clearing101{max-height:100dvh}#clearing101 .xconfirm>div{padding:13px}#clearing101 main{gap:8px;padding:9px 12px}#clearing101 header{padding:5px 10px}#clearing101 .xnote{top:47px;max-height:23vh;overflow:auto}}
