@@ -43,7 +43,7 @@
 </style>
 <link rel="stylesheet" href="fair91.css">
 <script src="exchange91.js?v=923"></script>
-<script defer src="arcade91.js"></script>
+<script defer src="arcade91.js?v=orbit95"></script>
 <link href="scene92.css?v=92" rel="stylesheet">
 <style>#rename92{margin:auto;max-width:min(390px,94vw);max-height:90dvh;border:1px solid #c9a05c;border-radius:18px;background:linear-gradient(138deg,#223449,#0b1221 60%,#241e29);color:#fff1cc;box-shadow:0 20px 72px #000a;padding:21px;overflow:auto}
 #rename92::backdrop{background:#020615b8}
@@ -9031,6 +9031,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
               <button type="button" id="open-trial67" class="p67gate">十境战局</button>
               <button id="open-crane" type="button" title="孙宏祥领队，挑战凯特琳、金克丝与乐芙兰">鹤引三境　›</button>
               <button id="gate-star93" type="button" title="星门防线 · 星际塔防">星际塔防</button>
+              <button id="league95" type="button" title="六境联征">六境联征</button>
               <button id="btn-stage-quick-match" type="button" class="px-2.5 py-1 rounded-lg bg-amber-300 hover:bg-amber-200 text-slate-950 font-black text-[11px] shadow shrink-0">⚡ 速战</button>
             </div>
           </div>
@@ -13309,6 +13310,7 @@ function addYuanbao(delta, silent = false) {
 }
 
 function updateTopHud() {
+  window.League95?.refresh();
   window.Vault89?.hud();
   window.W81?.wallet();window.W81?.badge();window.Club82?.appearance();
   WssJourney.refresh();
@@ -19943,6 +19945,8 @@ function finishMatch(humanWon, title) {
   const [winAmt, loseAmt] = rewardTable[G.mode] || [200, 80];
   const gain821=Court821.battle(humanWon);
   if(humanWon&&!G.isTutorial&&!G.journeySurrender&&!G.extraOpts?.festival&&G.mode!=='hotseat'){
+    const report95=!G.custom81?window.League95?.won(G.extraOpts?.crane!=null?4:G.trial67?3:G.mode==='doudizhu'?2:6):'';
+    if(report95)gain821.line+='<div class="battle821">'+report95+'</div>';
     const drop=[Seals86.roll(1,.3),Draw89.roll(PROFILE,1,.6),!G.custom81&&!G.isOnlineMatch&&Relics891.victory(0)].filter(Boolean).join('、');
     if(drop)gain821.line+='<div class="battle821">胜局随礼 · '+drop+'</div>';
   }
@@ -33955,6 +33959,7 @@ return {start,list,combo,best,value,face,suit,suits,label,show,rank,high,shuffle
   if(session.id==='hunt'&&session.result>0&&!stamps.includes(session.dragon))stamps.push(session.dragon);
   const wardrobeRecord=Wardrobe.result(profile().wardrobeRecord,session.result,!spirit&&!session.usedHint,session.msg!=='中途离桌');
   if(session.result>0&&session.msg!=='中途离桌'){
+    const report95=window.League95?.won(2);if(report95)session.msg+=' · '+report95;
     const bonus=Relics891.victory(2);if(bonus)session.msg+=' · '+bonus
    }
    session.perk821=Court821.score({stats,avatar:hid,stamps,wardrobeRecord},session.result,session.msg!=='中途离桌',Honor85.poker(session,hero(hid),spirit))
@@ -34815,7 +34820,7 @@ const HandTools = (() => {
 <script src="forge91.js"></script>
 <script src="arts91.js"></script>
 <script src="weapons89.js?v=91"></script>
-<script src="twins83.js?v=95fx"></script>
+<script src="twins83.js?v=orbit95"></script>
 <script src="guide89.js?v=91"></script>
 <link rel="stylesheet" href="scenery89.css?v=92">
 <script src="celbook89.js?v=891"></script>
@@ -34858,6 +34863,91 @@ body:has(#star93[open]){overflow:hidden!important}
  #lobby-screen #btn-open-battle-drawer>div:last-child>#btn-stage-quick-match{--crest:100% 50%}
 }
 </style>
-<script src="star93.js"></script>
+<style>
+#lobby-screen #btn-open-battle-drawer>div:last-child:has(#league95){grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#lobby-screen #btn-open-battle-drawer>div:last-child:has(#league95)>button{order:0!important;grid-column:auto!important;position:relative;min-width:0;min-height:36px!important;overflow:hidden;isolation:isolate}
+#lobby-screen #btn-open-battle-drawer>div:last-child:has(#league95)>button:is(#gate-star93,#league95){
+ background:linear-gradient(105deg,#061121c9,#15223d33),var(--bg95) center/cover!important;text-shadow:0 1px 3px black,0 0 6px #000;color:#fff3ce!important;border:1px solid #d6b677b5!important;font-size:clamp(10px,1vw,12px)!important;letter-spacing:0!important;box-shadow:inset 0 0 8px #091128}
+#gate-star93{--bg95:url(ink/orbit95.webp)}
+#lobby-screen #btn-open-battle-drawer>div:last-child:has(#league95)>button#gate-star93::after{content:"";position:absolute;display:block!important;pointer-events:none;width:36px;height:36px;top:50%;right:0;transform:translateY(-50%);z-index:-1;opacity:.64;background:url(ink/gates95.webp) right top/200% 200% no-repeat}
+#lobby-screen #btn-open-battle-drawer>div:last-child:has(#league95)>button#gate-star93{text-shadow:0 1px 3px black,0 0 4px #000,0 0 2px #000!important}
+#lobby-screen #btn-open-battle-drawer>div:last-child:has(#league95)>button#league95{--bg95:url(ink/pavilion85.webp);background-position:50% 80%!important}
+#lobby-screen #btn-open-battle-drawer>div:last-child:has(#league95)>button:not(#gate-star93):not(#open-crane)::before{display:none!important}
+#lobby-screen #btn-open-battle-drawer>div:last-child:has(#league95)>button#open-crane::before{display:none!important}
+#lobby-screen #btn-open-battle-drawer>div:last-child:has(#league95)>button#open-poker67{font-size:11px!important;gap:0!important}
+#lobby-screen #btn-open-battle-drawer>div:last-child:has(#league95)>button:is(#gate-star93,#league95):before{display:none!important;content:none!important}
+#lobby-screen #btn-open-battle-drawer>div:last-child:has(#league95)>button.won95{box-shadow:inset 0 -3px #ffe09a!important;border-color:#ffdc82!important}
+#expedition95{margin:auto;width:min(94vw,540px);max-height:90dvh;overflow:auto;padding:16px;border:1px solid #c09b66;border-radius:18px;background:linear-gradient(#071628dd,#0b101efb),url(ink/pavilion85.webp) center/cover;color:#ffe9ba;font-size:14px}
+#expedition95::backdrop{background:#010913bf}
+#expedition95 header,#expedition95 footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#expedition95 header strong{font:700 21px KaiTi,serif}
+#expedition95 section{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#expedition95 button{border-radius:9px;border:1px solid #c9aa766b;padding:9px;background:#112036 center/cover;text-align:left;min-height:40px}
+#expedition95 button b{font:700 17px KaiTi,serif}
+#expedition95 small{display:block;color:#d3e9f9;line-height:1.6}
+#expedition95 p{margin:7px 0;font-size:13px}
+#expedition95 footer{justify-content:start;border-top:1px solid #dab47766;line-height:1.9;color:#d3e9f9}
+#expedition95 footer img{width:52px;height:69px;object-fit:cover;border:1px solid #fdd89c;border-radius:6px}
+#expedition95 footer b{color:#ffe3a3}
+</style>
+<script>
+// 六境联征 · ISO 周一按玩家本地日历结算，胜局与奖励同存档
+window.League95=(()=>{
+ const gates=['gate-ink','gate-tide','open-poker67','open-trial67','open-crane','gate-star93']
+ const names=['简化身份','鹤影潮生','扑克馆','十境战局','鹤引三境','星际塔防']
+ const goals=['赢得一局','胜局或无尽击破首领','正常完赛并获胜','挑战获胜','赢得一境','战役通关或守过无尽第5波']
+ const art=['bg_ev_war','bg_prestige_neon','poker821','bg_lol_demacia','pavilion85','orbit95']
+ const btn=document.getElementById('league95')
+ const dlg=document.createElement('dialog');dlg.id='expedition95';dlg.setAttribute('aria-label','六境联征');document.body.append(dlg)
+ function read(){
+  const date=new Date();date.setDate(date.getDate()-(date.getDay()+6)%7)
+  const week=[date.getFullYear(),date.getMonth()+1,date.getDate()].join('-')
+  const v=PROFILE.league95
+  return v?.week===week?v:{week,mask:0,main:false,extra:false}
+ }
+ const count=d=>gates.filter((_,i)=>d.mask&(1<<i)).length
+ function refresh(){
+  const d=read()
+  btn.title='六境联征 · 本周 '+count(d)+'/6'
+  btn.dataset.total=count(d)
+  gates.forEach((id,i)=>document.getElementById(id)?.classList.toggle('won95',!!(d.mask&(1<<i))))
+ }
+ function won(i){
+  if(window.__wssCanWrite81?.()===false||typeof Credit89!=='undefined'&&Credit89.stale)return ''
+  const d=read(),key=i===6?'main':i===7?'extra':''
+  if(key?d[key]:!gates[i]||d.mask&(1<<i))return ''
+  const n=count(d),items=[]
+  if(key)d[key]=true
+  else{
+   d.mask|=1<<i
+   items.push(Seals86.give(0,1))
+   const m=n+1
+   if(m===2)items.push(Seals86.give(1,0))
+   if(m===4)items.push(Draw89.give(PROFILE,0,2))
+   if(m===6)items.push(Draw89.give(PROFILE,0,0,2))
+  }
+  if(!d.bonus&&d.main&&count(d)>=2){d.bonus=true;items.push(Seals86.give(2,0))}
+  if(!d.festival&&d.extra&&count(d)>=1){d.festival=true;items.push(Draw89.give(PROFILE,2))}
+  PROFILE.league95=d;refresh();saveProfile()
+  return '六境联征 '+count(d)+'/6'+(items.length?' · '+items.join('、'):'')
+ }
+ function open(){
+  const d=read(),n=count(d)
+  dlg.innerHTML='<header><strong>六境联征　'+n+' / 6</strong><button data-close>关闭 ×</button></header>'+
+   '<p>每周一重置 · 各境首胜送换将卡，奖励自动入行囊。</p>'+
+   '<section>'+names.map((s,i)=>'<button data-index="'+i+'" style="background-image:linear-gradient(90deg,#061323f5,#0e152a88),url(ink/'+art[i]+'.webp)"><b>'+s+'  '+(d.mask&(1<<i)?'✓':'›')+'</b><small>'+goals[i]+'</small></button>').join('')+'</section>'+
+   '<div>'+['两境 · 点将卡 ×1','四境 · RTX 5070 Ti ×2','六境 · RTX 5080 ×2'].map((s,j)=>'<p>'+(n>=2*(j+1)?'✓ 已入账　':'◇　')+s+'</p>').join('')+'</div>'+
+   '<footer><img alt=""><p><b></b><br>常规胜局 '+(d.main?'✓':'◇')+' ＋ 两境　点将卡 ×2 '+(d.bonus?'已得':'')+'<br>活动小游戏 '+(d.extra?'✓':'◇')+' ＋ 一境　RTX 5070 ×2 '+(d.festival?'已得':'')+'</p></footer>'
+  const h=ALL_HEROES.find(x=>x.id===PROFILE.showcaseHeroId&&PROFILE.unlockedIds.includes(x.id))||ALL_HEROES.find(x=>PROFILE.unlockedIds.includes(x.id))
+  if(h){dlg.querySelector('img').src=getHeroPortrait(h);dlg.querySelector('footer b').textContent=h.n+' · 联征军令'}
+  dlg.showModal()
+ }
+ dlg.onclick=e=>{const b=e.target.closest('button');if(!b)return;dlg.close();if(b.dataset.index!=null)document.getElementById(gates[b.dataset.index]).click()}
+ btn.onclick=e=>{e.stopPropagation();open()}
+ refresh()
+ return {won,refresh}
+})()
+</script>
+<script src="star93.js?v=orbit95"></script>
 </body>
 </html>

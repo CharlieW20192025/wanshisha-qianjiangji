@@ -188,6 +188,7 @@ function mount(root,state,save){
      if(after.won){
       if(!db.wins[selected]){state.points+=2;mode='首通奖励已入账 · 活动积分 +2'}
       else mode='复练完成';
+      const stamp95=window.League95?.won(7);if(stamp95)mode+=' · '+stamp95;
       db.wins[selected]=Math.min(moves.length,db.wins[selected]||Infinity)
      }else if(after.lost)mode='步数已用完，可撤销或重玩。';
      else if(after.stage!==now.stage)mode='已完成上一印，目标已更新。'
