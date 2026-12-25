@@ -8,7 +8,7 @@ const beats='急雨 双响 三叠 流火 潮汐 守望 乘风 破军 月蚀 天�
 const tempo=['快速单发','间隔 0.3 秒双发','间隔 0.4 秒三发','每次加速，五次重置','强弱交替','静止增幅 60%','移动增幅 50%','首领在场增幅 70%','半血以下加倍','慢速重击'];
 function spec(id,lv=1){
  const a=Math.floor(id/250),b=Math.floor(id/10)%25,c=id%10;
- const cd=+(([3,6,9,6,5,5,5,6,6,10][c]+(b>=10&&b<=18?2:0))*(1-.06*(lv-1))).toFixed(2);
+ const cd=+(([3,6,9,6,5,5,5,6,6,10][c]+(b>=10&&b<=18?2:0))*(1-.06*(lv-1))*.7).toFixed(2);
  return {a,b,c,cd,name:aims[a]+' · '+types[b]+' · '+beats[c],detail:rules[a]+' / '+desc[b]+' / '+tempo[c],power:1+.35*(lv-1)}
 }
 function init(r){

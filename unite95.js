@@ -148,6 +148,11 @@ function combine(first,second,now=Date.now()){
  const u=p.twins83||{},v=q.twins83||{};
  if(p.twins83||q.twins83){
   const t=p.twins83={...v,...u};
+  if(u.relay100||v.relay100){
+   const all=[...(u.relay100?.pages||[]),...(v.relay100?.pages||[]).filter(x=>x.body)];
+   const keys=new Set();
+   t.relay100={pages:all.sort((a,b)=>b.at-a.at).filter(x=>!keys.has(x.key)&&keys.add(x.key)),seen:{...v.relay100?.seen,...u.relay100?.seen}}
+  }
   for(const k of ['ink','tide'])if(u[k]||v[k])t[k]=records(u[k],v[k]);
   for(const k of ['stage','longest','best','waves84'])t[k]=max(u[k],v[k]);
   t.seals84=join(u.seals84,v.seals84,(x,y)=>x|y);
