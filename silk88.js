@@ -110,6 +110,43 @@
    a.restore()
   }
  }
+ // Water planes and lantern reflections in native image coordinates. The camera never moves.
+ const pools92={
+ 0:[.54,.87,.28,.1],2:[.54,.867,.25,.076],3:[.46,.83,.22,.14],4:[.44,.88,.27,.08],5:[.36,.82,.12,.08],
+ 10:[.54,.806,.18,.09],14:[.47,.841,.17,.115],15:[.44,.81,.2,.12],16:[.48,.77,.16,.087],21:[.58,.82,.25,.11],
+ 25:[.49,.87,.28,.09],36:[.52,.812,.18,.112],40:[.766,.87,.091,.065],41:[.59,.723,.19,.095],42:[.68,.836,.17,.071],
+ 43:[.557,.9,.175,.073],45:[.539,.826,.172,.072],46:[.534,.858,.205,.1],47:[.635,.85,.195,.108],
+ 48:[.437,.829,.209,.098],50:[.387,.625,.096,.034],52:[.588,.83,.163,.088],53:[.56,.828,.133,.112],
+ 55:[.551,.829,.17,.118],56:[.581,.87,.133,.061],59:[.576,.865,.22,.063],60:[.473,.748,.12,.06],
+ 63:[.595,.846,.141,.11],68:[.634,.862,.108,.084],69:[.64,.859,.181,.083],71:[.665,.819,.156,.108]
+ };
+ function reflect92(g,stage,variant,t,w,h,a,lite,rand,kind){
+   const plane=pools92[variant];
+   if(!plane||stage.dataset.imported92==='1')return;
+   const [u,v,rx,ry]=plane,sw=Math.max(w,h*16/9),sh=sw*9/16;
+   const cx=w*.5+(u-.5)*sw,cy=h*.5+(v-.5)*sh,r=sw*rx,b=sh*ry;
+   if(cx+r<0||cx-r>w||cy+b<0||cy-b>h)return;
+   g.save();g.translate(cx,cy);
+   const rain=kind==='rain'||kind==='storm';
+   g.lineCap='round';
+   for(let k=0;k<(lite?14:48);k++){
+    const id=k*3+217,z=rand(id)*1.86-.93,f=t*(.87+rand(id+2)*.9)+k*2.1;
+    const x=(rand(id+1)-.5)*r*1.87*Math.sqrt(1-z*z),y=b*z+Math.sin(f*.8)*1.4*a;
+    const pulse=(.5+.5*Math.sin(f))**2;
+    g.globalAlpha=.08+.43*pulse;
+    g.strokeStyle=k%4?'#ffd185':'#87e4ff';
+    if(rain&&k%3===0){
+      const age=f%2/2;g.globalAlpha=.44*(1-age);g.lineWidth=a;
+      g.beginPath();g.ellipse(x,y,(3+age*19)*a,(.75+age*4)*a,0,0,2*Math.PI);g.stroke()
+    }else{
+      const drift=3*Math.cos(f)*a,len=(3+13*rand(k+62)*pulse)*a;
+      g.lineWidth=(.55+.98*pulse)*a;
+      g.beginPath();g.moveTo(x-len+drift,y);
+      g.quadraticCurveTo(x,y+Math.sin(f)*2*a,x+len+drift,y);g.stroke()
+    }
+   }
+   g.restore()
+ }
 // Hand painted weather linked to scene ids; fixed camera and time-based paths.
  function paintLand92(t) {
   const kind=stage.dataset.weather92,variant=Number(stage.dataset.variant92)||0;
@@ -128,14 +165,7 @@
   function line(u,v,x,y,color,width,alpha) {
    g.beginPath();g.moveTo(u,v);g.lineTo(x,y);g.lineWidth=width;g.globalAlpha=alpha;g.strokeStyle=color;g.stroke()
   }
-  // Water sparkles track a narrow vertical reflection. They never move the painting.
-  if(['tides','lantern','rain','mist','crane'].includes(kind)){
-   for(let i=0;i<count;i++){
-    const z=rand(i+54),p=1.4*t+rand(i)*17,k=.5+.5*cos(p);
-    const x=x0+(rand(i+50)-.5)*w*(.15+.6*z)+6*a*sin(p*.76),y=h*(.731+.26*z)+a*1.3*sin(p);
-    line(x,y,x+a*(4+32*z*k),y,main,a*(.6+1.2*z),.055+.3*k*k)
-   }
-  }
+  reflect92(g,stage,variant,t,w,h,a,lite,rand,kind);
   if(kind==='aurora'||kind==='storm'||kind==='neon'){
    for(let j=0;j<(lite?1:3);j++){
     const base=(.15+.095*j)*h,amp=h*.065,c0=kind==='storm'?'#c7a9ff':['#8eedff','#6affda','#b69cff'][j];

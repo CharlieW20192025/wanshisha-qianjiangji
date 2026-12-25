@@ -141,3 +141,16 @@
  #wss-bg-gallery-modal #bg-search-input{width:78px;flex:1 1 78px}
  #wss-bg-gallery-modal .bg-cat-btn{padding:3px 5px!important;white-space:nowrap}
 }
+
+#btn-view92{margin-inline-start:auto;min-height:34px;padding:4px 12px;background:linear-gradient(145deg,#fbebbd,#e1b26c);color:#251a15;border:1px solid #ffedbf;border-radius:10px;font-weight:800;white-space:nowrap;font-size:13px}
+#wss-dream-dock .step92{width:38px;min-height:36px;font:22px/1 system-ui;padding:0!important}
+body.wss-zen-bg #wss-dream-dock{bottom:max(10px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right));gap:5px}
+body.wss-zen-bg #wss-season-stage{touch-action:pan-y}
+@media(max-width:540px){
+ #btn-view92{padding:3px 7px;font-size:12px}
+ #wss-bg-gallery-modal>div>div:first-child h3{letter-spacing:0;font-size:14px}
+ body.wss-zen-bg #wss-dream-dock .wss-dock-pill{white-space:nowrap;padding-inline:6px;font-size:11px;min-height:35px}
+ body.wss-zen-bg #wss-dream-dock .step92{font-size:19px}
+}
+
+body.wss-zen-bg #wss-dream-dock button.step92{display:grid!important;place-items:center;padding:0!important;font:22px/1 system-ui!important;text-align:center}

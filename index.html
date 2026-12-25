@@ -28546,7 +28546,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       next.classList.add('active');prev.classList.remove('active');
       visibleSrc92=imgUrl;visibleId92=bg.id;
       document.getElementById('wss-bg-tint-layer')?.classList.remove('active');
-      Object.assign(stage92.dataset,{season:bg.season||'spring',scene92:bg.id,weather92:bg.weather,variant92:String(bg.variant)});
+      Object.assign(stage92.dataset,{season:bg.season||'spring',scene92:bg.id,imported92:imgUrl===bg.base?'0':'1',weather92:bg.weather,variant92:String(bg.variant)});
       stage92.dispatchEvent(new Event('wssweather'));
     };
     image.onload=()=>image.decode?image.decode().then(reveal,()=>{if(image.naturalWidth)reveal()}):reveal();
@@ -28698,6 +28698,42 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   cat92.after(categories92);
   categories92.options[0].textContent='更多分类';
   categories92.remove(1);
+  const zen92=document.getElementById('btn-zen-bg-toggle'),dock92=document.getElementById('wss-dream-dock');
+  const enjoying92=()=>document.body.classList.contains('wss-zen-bg')&&!document.querySelector('dialog[open]')&&modal.classList.contains('hidden');
+  function step92(dir){
+    if(!enjoying92())return;
+    const pref=getPref(),list=BG_LIST,at=list.findIndex(x=>x.id===pref.activeId);
+    applyThemeBg(list[(at+dir+list.length)%list.length].id,true);
+    restartSlideshowTimer()
+  }
+  const view92=document.createElement('button');view92.id='btn-view92';view92.type='button';
+  view92.textContent='赏景';view92.title='全屏欣赏当前背景 · 左右滑动切换';
+  closeBtn.before(view92);
+  view92.onclick=()=>{
+    closeBtn.click();
+    if(!document.body.classList.contains('wss-zen-bg'))zen92.click();
+    zen92.focus({preventScroll:true})
+  };
+  for(const dir of [-1,1]){
+    const btn=document.createElement('button');btn.className='step92 wss-dock-pill';btn.type='button';
+    btn.setAttribute('aria-label',dir<0?'上一景':'下一景');btn.title=dir<0?'上一景 ←':'下一景 →';btn.textContent=dir<0?'‹':'›';
+    btn.onclick=()=>step92(dir);dock92.insertBefore(btn,zen92)
+  }
+  let touch92=null;
+  document.addEventListener('touchstart',e=>{
+    touch92=(!enjoying92()||e.touches.length!==1||e.target.closest('button,input,select,a,#wss-dream-dock'))?null:e.touches[0]
+  },{passive:true});
+  document.addEventListener('touchcancel',()=>touch92=null,{passive:true});
+  document.addEventListener('touchend',e=>{
+    const from=touch92,to=e.changedTouches[0];touch92=null;
+    if(!from||!to||from.identifier!==to.identifier||e.touches.length)return;
+    const dx=to.clientX-from.clientX;
+    if(Math.abs(dx)>Math.max(50,1.6*Math.abs(from.clientY-to.clientY)))step92(dx<0?1:-1)
+  },{passive:true});
+  document.addEventListener('keydown',e=>{
+    if(!enjoying92()||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+    e.preventDefault();e.stopPropagation();step92(e.key==='ArrowLeft'?-1:1)
+  },true);
   function syncSlideshowControls() {
     interval92.value=String(getPref().interval||'tab');
     const pref = getPref();
