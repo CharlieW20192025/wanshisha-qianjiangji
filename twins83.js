@@ -55,6 +55,11 @@ function reward(win,kills=0){
  const feats=run?(win||mode===2?Honor85.tide({...run,route,scene,vow,job:currentQ().j},mode,fighter):''):win?Honor85.ink(table):'';
  const orders86=valid?[Relics891.victory(run?3:1),Seals86.roll(1,.3),Draw89.roll(PROFILE,1,.6)].filter(Boolean).join('、'):'';
  const league95=valid?window.League95?.won(run?1:0):'';
+ if(valid){
+   const acct=owner==='local'?'guest':owner;
+   if(run)window.SuperArc?.report('tide',{win:true,owner:acct,mode:mode+1,kills,bosses:run.bosses,seconds:Math.floor(run.t),hero:roster[fighter].h.id});
+   else window.SuperArc?.report('ink',{win:true,owner:acct,mode:table.me.role,rounds:table.round,hero:table.me.h.id,kills:table.me.downs})
+ }
  PROFILE.yuanbao+=gold;
  if(rep)addReputation(rep);else saveProfile();
  return (gold?'元宝 +'+gold+'　声望 +'+rep:'本局未获元宝，战绩已记录')+(orders86?'　'+orders86:'')+feats+(league95?'　'+league95:'');

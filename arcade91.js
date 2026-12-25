@@ -137,8 +137,19 @@ function replay(g,moves){
  return {B,stage,won:stage===g.goals.length,lost:moves.length>=g.limit&&stage<g.goals.length}
 }
 
+let openIndex=null;
+function stageName(id){
+ const v=Number(id)-1;
+ return Number.isInteger(v)&&v>=0&&v<1000?titles[Math.floor(v/20)]+' · '+styles[v%20]:''
+}
+function openStage(id){
+ if(!stageName(id))return false;
+ openIndex=Number(id)-1;
+ try{window.openWssCalendar('arcade');return true}
+ finally{openIndex=null}
+}
 function mount(root,state,save){
- let db=state.arcade91??={wins:{},runs:{}},selected=null,page=0,mode=0,only=false,who=window.__WSS_CURRENT_USER;
+ let db=state.arcade91??={wins:{},runs:{}},selected=openIndex,page=Math.floor((openIndex??0)/100),mode=0,only=false,who=window.__WSS_CURRENT_USER;
  const name=id=>titles[Math.floor(id/20)]+' · '+styles[id%20];
  const btn=(op,t,css='',off=false)=>'<button type="button" data-op="'+op+'" class="'+css+'" '+(off?'disabled':'')+'>'+t+'</button>';
  const grid=(B,play,g)=>'<div class="board91">'+B.map((n,i)=>btn('tap'+i,n<0?'·':n,'tone'+n+(g?.[i]>=0?' goal91':''),!play)).join('')+'</div>';
@@ -188,6 +199,7 @@ function mount(root,state,save){
      if(after.won){
       if(!db.wins[selected]){state.points+=2;mode='首通奖励已入账 · 活动积分 +2'}
       else mode='复练完成';
+      window.SuperArc?.report('arcade',{win:true,owner:String(who||'guest'),mode:selected+1,moves:moves.length});
       const stamp95=window.League95?.won(7);if(stamp95)mode+=' · '+stamp95;
       db.wins[selected]=Math.min(moves.length,db.wins[selected]||Infinity)
      }else if(after.lost)mode='步数已用完，可撤销或重玩。';
@@ -210,5 +222,5 @@ function mount(root,state,save){
  };
  render()
 }
-return {mount}
+return {mount,stageName,openStage}
 })();

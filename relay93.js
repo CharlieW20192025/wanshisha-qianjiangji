@@ -24,7 +24,7 @@ function start(n){
  frame.classList.remove('decks93');cards.setAttribute('aria-expanded','false');
  track=(n+4)%4;
  const course=courses[track];
- state={clock:0,index:0,hit:2.9,hearts:3,combo:0,best:0,score:0,jump:-50,shot:-50,fx:-50,tip:'',done:false,pattern:Array.from(course[3]),marks:new Set()};
+ state={owner:String(window.__WSS_CURRENT_USER||'guest'),clock:0,index:0,hit:2.9,hearts:3,combo:0,best:0,score:0,jump:-50,shot:-50,fx:-50,tip:'',done:false,pattern:Array.from(course[3]),marks:new Set()};
  frame.classList.add('relay-on');
  hints.textContent='金鹤、木栏按跃起 · 赤印按射击 · 紫阵两键齐出';
  arrange();$('rrCourse').textContent=course[0];
@@ -66,6 +66,10 @@ function score(){
  if(track===3)r.pattern[(r.index-1)%r.pattern.length]='jhfb'[Math.floor(Math.random()*4)];
  if(!r.hearts||(track!==3&&r.index===r.pattern.length)){
   r.done=true;record[track]=Math.max(record[track]||0,r.score);
+  // Long Night ends at the third miss, so index - 3 counts successful actions.
+  if((r.hearts>0||track===3&&r.index-3>=10)&&r.owner===String(window.__WSS_CURRENT_USER||'guest')){
+   window.SuperArc?.report('relay',{win:true,owner:r.owner,mode:track+1,score:r.score,combo:r.best})
+  }
   try{localStorage.setItem('wss-relay93',JSON.stringify(record))}catch{}
  }
  r.hit+=Math.max(.98,courses[track][2]-(track===3?.012*r.index:0));refresh()
@@ -162,5 +166,18 @@ function arrange(){
 }
 new MutationObserver(arrange).observe(splash,{attributes:true,attributeFilter:['class']});arrange();
 
+window.ArcCover=(id,mode)=>{
+ if(id!=='relay'&&id!=='chase')return false;
+ const n=Number(mode)||1;if(!Number.isInteger(n)||n<1||n>4)return false;
+ if(splash.classList.contains('title-hidden'))$('btn-back-to-title').click();
+ if(!splash.classList.contains('classic-open'))$('pv-mode').click();
+ if(id==='relay')start(n-1);
+ else{
+  if(state)exit();
+  $('chase89').click();
+  document.querySelector('#show89 [data-scene="path'+(n-1)+'"]')?.click()
+ }
+ return true
+};
 return {get running(){return !!state},paint}
 })();

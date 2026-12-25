@@ -175,6 +175,9 @@ function result(){
  try{localStorage.setItem(key,JSON.stringify(save))}catch{}
  kind='result';
  const winPose=won||goal===5&&t>=90;
+ if(winPose&&key==='wss_chase89_'+(window.__WSS_CURRENT_USER||'local')){
+  window.SuperArc?.report('chase',{win:true,owner:String(window.__WSS_CURRENT_USER||'guest'),mode:track+1,score:r.score,combo:r.best,seconds:Math.floor(t)})
+ }
  ui.innerHTML=bar().replace(btn('pause','暂停'),'')+'<div class="routes89"><span class="cheer89" style="background-position:'+ (winPose?'100%':'0%')+' '+(hero?'100%':'33.333%')+'"></span><h2>'+(goal===5?'无尽 · '+Math.floor(t)+' 秒':won?'飞鹤留印':'再赴一程')+'</h2><p>'+feats[goal]+'　'+r.score+' 分</p><p>完美连击 '+r.best+'　星印 '+r.seals+'　合击 '+r.duos+'</p>'+btn('go','再来一场','sel89')+btn('menu','更换路线')+'</div>'
 }
 function race(){

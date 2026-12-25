@@ -125,6 +125,7 @@ function combine(first,second,now=Date.now()){
  p.decks81={...q.decks81,...p.decks81};
  p.scroll821=history(p.scroll821,q.scroll821,80);
  p.journey67=journey(p.journey67,q.journey67);
+ if(p.arc104||q.arc104)p.arc104=window.SuperArc.merge(p.arc104,q.arc104);
  if(q.market99){
   const a=p.market99||{},b=q.market99;
   p.market99={day,earned:join(a.day===day?a.earned:{},b.day===day?b.earned:{},positive),
