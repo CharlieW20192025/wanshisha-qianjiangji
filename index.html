@@ -179,7 +179,7 @@ body #rename92[open]{background:linear-gradient(140deg,#213348,#0c1629 60%,#271f
  }
  function label(){
    const name=display(),login=window.__WSS_CURRENT_USER
-   document.querySelectorAll('[data-alias92]').forEach(el=>el.textContent=name||login||'侠士')
+   document.querySelectorAll('.rename-bar92 [data-alias92]').forEach(el=>el.textContent=name||login||'侠士')
    by('wss-bamboo-counter').dataset.alias92=name
    if(name){
     by('header-username-text').textContent=name;by('title-acct-label').textContent=name
