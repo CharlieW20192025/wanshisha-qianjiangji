@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest?v=v90" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=chase-2ae7927b" />
 
-<title>万史杀 · 千将纪 | V98 账号切换</title>
+<title>万史杀 · 千将纪 | V99 商会经营</title>
 <link rel="preload" href="ink/city.webp" as="image" media="(pointer:fine)" fetchpriority="high">
 <link rel="preload" href="ink/ma89.woff2" as="font" type="font/woff2" crossorigin>
 <!-- 首屏只用内联图形和系统字体。不要等待影片、离线缓存或网络账号。 -->
@@ -161,7 +161,7 @@ body #rename92[open]{background:linear-gradient(140deg,#213348,#0c1629 60%,#271f
     b.onclick=()=>{select(i);renderFinanceView();window.scrollTo(0,0)}
     nav.append(b)
    })
-   host.prepend(nav);select(financeAt)
+   nav.insertAdjacentHTML('beforeend','<button class="enter97" onclick="Guild97.open()">商会经营</button>');host.prepend(nav);select(financeAt)
  }
  function market(){
    if(!nav)return
@@ -214,7 +214,8 @@ body #rename92[open]{background:linear-gradient(140deg,#213348,#0c1629 60%,#271f
  }
  document.addEventListener('DOMContentLoaded',init)
  return {count,page,show,label,desktop,market,finance}
-})()</script><link rel="stylesheet" href="unite95.css"><script src="unite95.js"></script></head>
+})()</script><link rel="stylesheet" href="unite95.css"><script src="unite95.js"></script><link rel="stylesheet" href="ocean97.css">
+</head>
 <body class="min-h-screen flex flex-col">
 <script>
 (()=>{
@@ -8576,8 +8577,8 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <nav>
       <button id="btn-title-account"><i id="title-acct-dot"></i><span id="title-acct-label">登录</span></button>
       <button id="btn-title-music-toggle" aria-label="切换音乐"><span id="title-music-ico">♫</span><span id="title-music-label">奏响战歌</span></button>
-      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V98 更新公告</button>
-      <button id="btn-title-settings">设置</button>
+      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V99 更新公告</button>
+      <button id="btn-title-settings">🌐 设置</button>
     </nav>
   </div>
   <div class="pv-bottom">
@@ -8711,12 +8712,13 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="flex items-center justify-between pb-3 border-b border-slate-700/80">
       <div>
         <h3 class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
-        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V98</strong> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
+        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V99</strong> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
         <p id="art951" class="text-xs text-slate-300" hidden></p>
       </div>
       <button id="btn-close-settings" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕ 关闭</button>
     </div>
     <button type="button" data-open-announcements class="mt-3 px-3 py-2 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-100 text-xs font-bold">公告与更新日志</button>
+    <label class="lang97" translate="no">🌐 Language <select aria-label="Language" id="lang97"></select></label>
     <button type="button" id="keySettings90" onclick="Keys90.open()" class="mt-3 px-3 py-2 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-100 text-xs font-bold">按键设置</button>
     <div class="id96" hidden><span>玩家 ID　<b></b></span><button type="button" data-copy96>复制 ID</button></div>
     <div class="rename-bar92"><span>游戏昵称　<b data-alias92>侠士</b></span><button type="button" data-name92>修改名字</button></div><button hidden id="pv-pack" type="button" style="padding:8px;color:#92e3d3;font-size:12px">下载全部立绘以便离线游玩（约 80 MB）</button>
@@ -9101,7 +9103,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="wss-stage-bottombar">
         <div class="wss-stage-summary">
           <span class="guofeng-title text-base font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-amber-300 to-rose-300 shrink-0">万史杀 · 千将纪</span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V98 账号切换</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V99 商会经营</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万史历与 1,000+ 周期活动就绪 · 点击左侧「万史历」查看今日节气活动</span>
         </div>
@@ -9427,7 +9429,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
             <h2 class="text-lg sm:text-xl font-extrabold text-amber-300">🏯 九州钱庄 · 多因子动态股市与钱庄帝国</h2>
             <span id="fin-macro-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-500/20 border border-amber-400/50 text-amber-200">⚖️ 宏观周期：震荡蓄势</span>
           </div>
-          <p class="text-xs text-slate-400 mt-0.5">24只历史板块股多因子实时博弈（宏观牛熊周期 · 板块轮动 · 妖股/蓝筹/避险分化 · 突发邸报事件），全线支持自由输入数量、快捷比例买卖、融资做空、定活期存款与国债基金！</p>
+          <p class="text-xs text-slate-400 mt-0.5"><button class="enter97" onclick="Guild97.open()">商会经营</button>　<button class="enter97" onclick="Guild97.open(2)">资产体检</button>　<button class="enter97" onclick="Guild97.open(5)">财富管理</button></p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-amber-500/30">
@@ -10508,7 +10510,11 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">按版号从新到旧排列。点开版号查看更新内容。</p>
-    <details data-release="V98" open><summary><strong>V98</strong> 按玩家 ID 切换账号</summary>
+    <details data-release="V99" open><summary><strong>V99</strong> 商会经营与六种语言</summary>
+      <p>商会经营新增十种行业、一百张事件卡和年度委托。</p><p>资产体检可模拟行情冲击，保留现银并优先还贷。</p>
+      <p>支持简体中文、英语、日语、韩语、德语和法语。</p><p>财富管理 · 存单阶梯 · 组合申购 · 存单日历</p>
+    </details>
+    <details data-release="V98"><summary><strong>V98</strong> 按玩家 ID 切换账号</summary>
       <p>两台设备都有同名账号时，按编号分开保存。旧机确认授权后，在新机核对收到的编号和余额，点「切换并同步」。切换不合并资源，原本机账号仍保留。</p>
       <p>确认合并后只留下主账号，原副账号名和编号停用。此前合并留下的登录入口也会移除。最近一次合并可在原设备验证后恢复。</p>
     </details>
@@ -13822,7 +13828,7 @@ function getFinancePortfolioValues() {
     }
     for (const fd of (PROFILE.finance.fixedDeposits || [])) fixedVal += fd.principal;
   }
-  return { stockVal, shortEquity, fundVal, fixedVal, investTotal: stockVal + shortEquity + fundVal };
+  return { stockVal, shortEquity, fundVal, fixedVal, guildVal: window.Guild97?.invested()||0, investTotal: stockVal + shortEquity + fundVal + (window.Guild97?.invested()||0) };
 }
 
 function renderFinanceSummary() {
@@ -28202,7 +28208,8 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 
     const vals = typeof getFinancePortfolioValues === 'function' ? getFinancePortfolioValues() : { stockVal: 0, shortEquity: 0, fundVal: 0, fixedVal: 0 };
     const parts = [
-      { name: '现银', v: Math.max(0, PROFILE.yuanbao || 0), c: '#f59e0b' },
+      { name: '商会出资', v: vals.guildVal || 0, c: '#50b4d3' },
+        { name: '现银', v: Math.max(0, PROFILE.yuanbao || 0), c: '#f59e0b' },
       { name: '活期', v: Math.max(0, PROFILE.deposit || 0), c: '#10b981' },
       { name: '定存', v: Math.max(0, vals.fixedVal || 0), c: '#06b6d4' },
       { name: '商股', v: Math.max(0, (vals.stockVal || 0) + (vals.shortEquity || 0)), c: '#ef4444' },
@@ -34806,6 +34813,7 @@ const HandTools = (() => {
       };
     });
     function scheduleChart(){requestAnimationFrame(()=>{if(enabled&&currentTab==='finance')renderFinanceView()})}
+    jump.insertAdjacentHTML('beforeend','<button class="enter97" onclick="Guild97.open()">商会</button>');
     jump.children[financePane].click();
     listen(by('fin-market-list'),'click',e=>{if(e.target.closest('[data-good-id]'))jump.children[2].click()});
     cleanups.push(()=>[...groups,list,trade].forEach(group=>group.classList.remove('phone-away')));
@@ -35056,5 +35064,7 @@ window.League95=(()=>{
 })()
 </script>
 <script src="star93.js?v=orbit95"></script>
+<script src="trade97.js"></script>
+<script src="locale97.js"></script>
 </body>
 </html>

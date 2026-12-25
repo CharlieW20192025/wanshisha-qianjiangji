@@ -1,0 +1,82 @@
+#guild97{color-scheme:dark;margin:auto;background:radial-gradient(ellipse at top right,#143738,#0b171f 56%);color:#dfebe7;border:1px solid #9c8150;border-radius:18px;padding:0;width:min(1040px,96vw);max-width:100vw;max-height:94dvh;overflow:auto;font:14px/1.55 system-ui,sans-serif;box-shadow:0 22px 70px #000a;overscroll-behavior:contain;scrollbar-width:thin}
+#guild97::backdrop{background:#030811db;backdrop-filter:blur(6px)}
+body:has(#guild97[open]){overflow:hidden}
+#guild97 :is(button,select),.lang97 select,#desk-bank92 .enter97,#phone-finance .enter97,button.enter97{appearance:auto;padding:8px 14px;border:1px solid #42625f;border-radius:9px;background:#183230;color:#dbf6ee;font:600 14px/1.45 system-ui;min-height:39px;cursor:pointer;max-width:100%;transition:background .15s}
+#guild97 button:disabled{opacity:.43;cursor:default}
+#guild97 button:not(:disabled):hover,#guild97 button.on{background:#26594e;border-color:#72e3c1;color:#fff}
+#guild97 button.primary,#desk-bank92 .enter97,#phone-finance .enter97,button.enter97{background:linear-gradient(135deg,#ffe5a9,#d6aa61);color:#21190e;border:1px solid #ffebbc;font-weight:750}
+#guild97 .warn{color:#ffb395;border-color:#ad6142;background:#492922}
+#guild97 .ghead,#guild97 nav,#guild97 .gline,#guild97 .gtools{display:flex;align-items:center;justify-content:space-between;gap:9px}
+#guild97 .ghead{padding:10px 20px;color:#edcc89;letter-spacing:2px;font-size:18px;position:sticky;top:0;background:#0e2229;z-index:4}
+#guild97 nav{padding:0 20px 8px;background:#0e2229;overflow:auto;border-bottom:1px solid #30504c}
+#guild97 nav button{flex:1 0 auto;white-space:nowrap;background:transparent;border-color:transparent}
+#guild97 main{padding:16px 22px 24px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#guild97 .ghero{background:linear-gradient(90deg,#0b191efc,#0c1d22bf 46%,transparent),url("ink/bg_ev_market.webp") center 53%/cover;border-radius:14px;padding:30px;border:1px solid #ae93644d}
+#guild97 h2{font:800 clamp(23px,3.3vw,37px)/1.25 Georgia,serif;color:#ffedc8;margin:8px 0}
+#guild97 h3{font-size:16px;color:#eacb92;font-weight:bold;margin:0 0 9px}
+#guild97 h3:not(:first-child){margin-top:16px}
+#guild97 p{margin:9px 0 13px;color:#b5cbcd}
+#guild97 .ghero p{color:#fff;text-shadow:0 2px 4px #000;max-width:520px}
+#guild97 small{color:#a9c8c4;font-size:12px;display:block}
+#guild97 .gstats,#guild97 .ggrid,#guild97 .gbuttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+#guild97 .gstats{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#guild97 .gstats>div{padding:10px 12px;border-radius:9px;background:#07121880;overflow-wrap:anywhere}
+#guild97 b{font-variant-numeric:tabular-nums;color:#87e1c7}
+#guild97 .gstats b{font-size:18px;color:#ffdc9b}
+#guild97 .gbox{padding:18px;border:1px solid #274248;border-radius:12px;background:linear-gradient(140deg,#152c32,#10212a);min-width:0}
+#guild97 .gbuttons{gap:7px;margin:9px 0;align-items:stretch}
+#guild97 button b{margin-left:8px;white-space:nowrap;color:inherit}
+#guild97 .gline{padding:6px 0;overflow-wrap:anywhere}
+#guild97 .gline b{text-align:right}
+#guild97 .gline span{flex-shrink:0;max-width:55%}
+#guild97 .gtools{position:sticky;top:59px;z-index:3;background:#142a32;box-shadow:0 3px 10px #0004;padding:7px 12px;border-radius:9px}
+#guild97 .gtools span{font-size:12px;color:#9ce3cb}
+#guild97 .gbar{height:4px;background:#314750;border-radius:4px}
+#guild97 .gbar i{display:block;height:100%;background:linear-gradient(90deg,#2e857d,#8fedc6);border-radius:4px}
+#guild97 summary{cursor:pointer;padding:7px 0;border-bottom:1px solid #34515a}
+.lang97{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:#ffdf9f;margin:6px 12px 4px 0}
+.lang97 select{font-size:14px;padding:6px}
+html:not(:lang(zh)) :is(#view-finance,#settings-modal,#account-modal,#game-announcements) :is(button,label,h2,h3,small,p){letter-spacing:normal;overflow-wrap:anywhere}
+html:not(:lang(zh)) :is(#mobile-bottom-nav,#desk-bank92,header) button{letter-spacing:normal!important;line-height:1.16;overflow-wrap:anywhere;white-space:normal}
+html:not(:lang(zh)) #btn-start-game-hero .wss-btn-text{letter-spacing:normal!important}
+#view-finance #phone-finance{overflow-x:auto!important}
+#phone-finance .enter97{min-width:max-content}
+@media(max-width:720px){
+ #guild97{width:100vw;max-height:100dvh;height:100dvh;border-radius:0;border:0;font-size:13px}
+ #guild97 .ggrid{grid-template-columns:minmax(0,1fr)}
+ #guild97 main{padding:10px 10px calc(24px + env(safe-area-inset-bottom));gap:9px}
+ #guild97 .ghero,#guild97 .gbox{padding:13px}
+ #guild97 .ghead,#guild97 nav{padding-inline:10px}
+ #guild97 .gstats>div{padding:7px 5px}
+ #guild97 .gstats b{font-size:15px}
+ #guild97 :is(button,select){padding:7px;font-size:13px}
+ #guild97 .gtools{padding:6px}
+ #guild97 .gtools label{white-space:nowrap}
+ #guild97 .gtools span{line-height:1.22;font-size:11px}
+ #guild97 .gtools button{flex-shrink:0;max-width:40%}
+}
+html:not(:lang(zh)) #title-splash-screen.classic-open .pv-top.compact93 button{letter-spacing:0;font-family:system-ui,sans-serif;font-size:clamp(11px,1vw,16px);padding-inline:clamp(3px,.64vw,14px)!important}
+html:not(:lang(zh)) #title-splash-screen.classic-open .pv-top.compact93 :is(#title-music-label,#sakura81 span){display:none!important}
+html:not(:lang(zh)) #title-splash-screen.classic-open #coverMenu93 #btn-start-game-hero{min-width:58px}
+@media(max-width:940px){
+ html:not(:lang(zh)) #title-splash-screen.classic-open .pv-top.compact93{flex-direction:column;gap:4px}
+ html:not(:lang(zh)) #title-splash-screen.classic-open .pv-top.compact93 :is(#coverMenu93,nav){width:min(100%,540px)}
+ html:not(:lang(zh)) #title-splash-screen.classic-open .pv-top.compact93 button{font-size:clamp(10px,2.8vw,13px);flex:auto;padding-inline:2px!important;white-space:normal;overflow-wrap:anywhere}
+ html:not(:lang(zh)) #title-splash-screen.classic-open #coverMenu93 #btn-start-game-hero{min-width:42px}
+}
+@media(max-width:520px){
+ html:not(:lang(zh)) #guild97 .gstats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html:not(:lang(zh)) #guild97 .gbox .gstats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html:not(:lang(zh)) #guild97 .gstats>div{display:flex;align-items:center;justify-content:space-between;gap:4px}
+}
+@media(min-width:960px){
+ html:not(:lang(zh)) body>header nav button{white-space:nowrap!important;font-size:12px;padding-inline:7px!important}
+ html:not(:lang(zh)) body>header nav{min-width:max-content}
+}
+@media(min-width:960px) and (max-width:1550px){
+ html:not(:lang(zh)) body>header>div:first-child>div:nth-child(2){display:none!important}
+ html:not(:lang(zh)) body>header #top-level-pill span:last-child{display:none}
+}
+@media(min-width:960px) and (max-width:1220px){
+ html:not(:lang(zh)) body>header>div:last-child{flex-wrap:wrap;justify-content:flex-end;flex-shrink:1}
+}
