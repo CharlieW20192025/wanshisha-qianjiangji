@@ -637,3 +637,14 @@ body:has(#twins83[open]){overflow:hidden!important}
 }
 #lobby-screen #btn-open-battle-drawer button:focus-visible,#view-gacha .pull813 button:focus-visible,#twins83 button:focus-visible{outline:2px solid #9efaff;outline-offset:-3px}
 @media(hover:hover){#lobby-screen #btn-open-battle-drawer button:hover,#view-gacha .pull813 button:enabled:hover{filter:brightness(1.22)}}
+
+#twins83 .field .combo[data-rank="blue"]{color:#abfffc;text-shadow:0 2px 3px #081634,0 0 9px #01b6ff}
+#twins83 .field .combo[data-rank="gold"]{color:#ffea98;text-shadow:0 2px 3px #401023,0 0 9px #ec6900}
+#twins83 .field .tip{pointer-events:none}
+#twins83 .field .tip[hidden]{display:none!important}
+#twins83 .field .tech88:enabled{outline:2px solid #93fffa;outline-offset:2px}
+#twins83 .field .ult:enabled{outline:2px solid #ffe59d;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+ #twins83 .field :is(.tech88,.ult):enabled,#twins83 .field .combo:is([data-rank="gold"],[data-rank="blue"]){animation:readyTide94 .36s ease-out}
+ @keyframes readyTide94{0%{scale:.92}48%{scale:1.08}100%{scale:1}}
+}
