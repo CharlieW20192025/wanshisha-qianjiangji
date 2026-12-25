@@ -125,6 +125,12 @@ function combine(first,second,now=Date.now()){
  p.decks81={...q.decks81,...p.decks81};
  p.scroll821=history(p.scroll821,q.scroll821,80);
  p.journey67=journey(p.journey67,q.journey67);
+ if(q.market99){
+  const a=p.market99||{},b=q.market99;
+  p.market99={day,earned:join(a.day===day?a.earned:{},b.day===day?b.earned:{},positive),
+   stock:join(a.stock,b.stock,positive),bin:join(a.bin,b.bin,positive),active:{...b.active,...a.active},
+   orders:[...(a.orders||[]),...(b.orders||[])],log:[...(a.log||[]),...(b.log||[])].slice(0,40)}
+ }
  const x=p.bag||{},y=q.bag||{};
  p.bag={...x,starterGranted:!!(x.starterGranted||y.starterGranted),items:join(x.items,y.items,positive),buffs:sumMap(x.buffs,y.buffs),totalOpened:positive(x.totalOpened,y.totalOpened)};
  if(p.tickets813||q.tickets813){p.bag.items[Club82.id]=positive(p.bag.items[Club82.id],positive(p.tickets813,q.tickets813));delete p.tickets813}

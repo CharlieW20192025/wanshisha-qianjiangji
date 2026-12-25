@@ -91,10 +91,12 @@ function spawn(g,map,item){
 }
 const costUp=u=>Math.round(model(u.k,u.id).cost*(.62+.29*u.level));
 const range=(g,u)=>model(u.k,u.id).range*(1+.075*(u.level-1)+.16*g.perks[1]);
+const net99=(g,k,id,pay=false)=>globalThis.Market99?.discount(g,k,id,model(k,id).cost,pay)??model(k,id).cost;
 function build(g,map,pos){
  const k=g.chosen>=4?1:0,id=g.deck[g.chosen],m=model(k,id),p=map.pads[pos];
- if(!p||g.gold<m.cost||g.units.some(v=>v.pos===pos))return false;
- g.gold-=m.cost;g.units.push({k,id,pos,level:1,spent:m.cost,x:p.x,y:p.y,r:-1.57,cd:.04,count:0,kills:0,last:0,focus:0,stance:-1,damage:0});return true
+ if(!p||g.gold<net99(g,k,id)||g.units.some(v=>v.pos===pos))return false;
+ const price=net99(g,k,id,true);if(g.gold<price)return false;
+ g.gold-=price;g.units.push({k,id,pos,level:1,spent:price,x:p.x,y:p.y,r:-1.57,cd:.04,count:0,kills:0,last:0,focus:0,stance:-1,damage:0});return true
 }
 function upgrade(g,u){
  const v=costUp(u);if(u.level>=5||g.gold<v)return false;
@@ -1077,6 +1079,7 @@ function validStar(p){
 }
 window.__wssValidStar94=validStar;
 
+window.port99=model;
 const gate=document.getElementById('gate-star93');
 if(!gate)return;
 let dlg,root,profile,user,key,g,map,selected,aim=false,paused=false,overlay='',last=0,acc=0,clock=0,raf=0,lastSaved=0,sound,lastTone=0,msgTimer,dirty=true,txn=null;
@@ -1152,7 +1155,7 @@ function mount(){
   if(p.pos<0){selected=null;update();return}
   if(paused){notify('继续作战后即可建造');return}
   if(!build(g,map,p.pos)){notify('晶矿不足，可换用低价单位或回收已有建筑');return}
-  selected=g.units.at(-1);tone(870);fx('wave',selected.x,selected.y,0,0,cyan,55);update();save()
+  selected=g.units.at(-1);if(selected.spent<model(selected.k,selected.id).cost){deck();notify('星港蓝图 · 首建六折')}tone(870);fx('wave',selected.x,selected.y,0,0,cyan,55);update();save()
  });
  dlg.addEventListener('cancel',e=>{e.preventDefault();command(overlay?'back':'pause')});
  dlg.addEventListener('keydown',e=>{
@@ -1178,6 +1181,7 @@ function open(){
 gate.onclick=e=>{e.stopPropagation();open()};gate.onkeydown=e=>e.stopPropagation();
 function begin(run){
  g=run;map=mapFor(g.level);
+ window.Market99?.loadPort(g);
  if(g.mode!==2&&!g.wave)g.aid96=window.Cross96?.captain()?.n||'';
  const screen=$('#space'),ratio=Math.min(2.5,Math.max(1,(tall95.matches?Math.min(innerHeight/1000,innerWidth/540):Math.min(innerWidth/1000,innerHeight/540))*(window.devicePixelRatio||1)));
  screen.width=Math.round(1000*ratio);screen.height=Math.round(540*ratio);layer=sky(map);selected=hover=null;aim=false;effects=[];paused=g.phase==='live';last=acc=0;
@@ -1209,7 +1213,7 @@ const modes=['战役','无尽舰潮','模拟靶场'];
 function deck(){
  $('#deck').innerHTML=g.deck.map((id,i)=>{
   const m=model(i<4?0:1,id);
-  return btn('slot '+i,'<small>'+(i<4?'塔':'舰')+(i+1)+'</small><i>'+m.cost+'</i>'+icon(m)+m.short,'card')
+  return btn('slot '+i,'<small>'+(i<4?'塔':'舰')+(i+1)+'</small><i>'+net99(g,m.k,id)+'</i>'+icon(m)+m.short,'card')
  }).join('');drawIcons($('#deck'))
 }
 function textAt(id,s){const a=$(id);if(a&&a.textContent!==String(s))a.textContent=s}
@@ -1224,7 +1228,7 @@ function hud(){
  write(b,live?(paused?'继续作战':'交战中')+'<span>剩余 '+(g.enemies.length+g.queue.length)+' 艘</span>':'迎击第 '+(g.wave+1)+' 波<span>启动航线  ›</span>');
  b.disabled=live&&!paused;
  textAt('#hint',paused?'已暂停 · 点「继续」返回战场':aim?'点航道释放轨道炮，打击范围内敌军':!g.units.length?'已选 '+chosen().short+' · 点亮蓝色 ＋ 部署，再迎击第一波':live?'击破 '+g.kills+' 艘 · 点击泊位可升级':'点 ＋ 继续部署，点已有单位升级或回收');
- all('.card').forEach((el,i)=>{el.classList.toggle('on',i===g.chosen);el.classList.toggle('poor',g.gold<model(i<4?0:1,g.deck[i]).cost)});
+ all('.card').forEach((el,i)=>{el.classList.toggle('on',i===g.chosen);el.classList.toggle('poor',g.gold<net99(g,i<4?0:1,g.deck[i]))});
  if(selected){textAt('#kills',selected.kills);textAt('#damage',Math.round(selected.damage));const up=$('#info [data-act=up]');if(up)up.disabled=selected.level>=5||g.gold<costUp(selected)}
 }
 function details(m,u=null){
@@ -1326,11 +1330,12 @@ function help(){
 }
 function command(action){
  const [a,s]=action.split(' '),n=Number(s);
- if(overlay==='orders')hide();
+ if(overlay==='orders'&&a!=='market99')hide();
  switch(a){
  case 'exit':save();cancelAnimationFrame(raf);dlg.close();window.dispatchEvent(new Event('wss-star-saved'));layer=null;effects=[];return;
  case 'back':if(['pick','result'].includes(overlay)){notify('请先选择下一步，或存档退出');return}hide();if(['won','lost','pick'].includes(g.phase))finish();return;
- case 'orders':return modal('orders','星门防线 · '+map.name,'<div class="orders95">'+[['details','泊位详情'],['intel','来袭侦察'],['map','星图'],['hangar','星港'],['catalog','配装图鉴'],['tech','科研'],['help','帮助'],['speed','速度 '+g.speed+'×'],['exit','存档退出']].map(([id,name])=>btn(id,name)).join('')+'</div>',true);
+ case 'market99':Market99.open(0,'port');document.getElementById('foundry99').addEventListener('close',()=>{Market99.loadPort(g);deck();update()},{once:true});return;
+ case 'orders':return modal('orders','星门防线 · '+map.name,'<div class="orders95">'+[['market99','万象工坊'],['details','泊位详情'],['intel','来袭侦察'],['map','星图'],['hangar','星港'],['catalog','配装图鉴'],['tech','科研'],['help','帮助'],['speed','速度 '+g.speed+'×'],['exit','存档退出']].map(([id,name])=>btn(id,name)).join('')+'</div>',true);
  case 'map':return atlas();
  case 'level':return start(n,0);
  case 'endless':return start(g.level,1);

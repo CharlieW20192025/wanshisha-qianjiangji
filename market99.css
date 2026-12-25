@@ -1,0 +1,60 @@
+#expedition95 #market99,#bagMarket99{width:100%;padding:10px;border-radius:10px;border:1px solid #ffe09c;color:#fff0c7;background:linear-gradient(110deg,#13172eeb,#643420bc),url(ink/bg_ev_market.webp) center 42%/cover;font-weight:bold}
+#foundry99{box-sizing:border-box;margin:auto;width:min(848px,96vw);max-width:96vw;height:min(680px,94dvh);max-height:94dvh;padding:0;border:1px solid #d4b273;border-radius:20px;color:#f8ecd3;overflow:hidden;background:linear-gradient(#08162da3,#071424f2 34%,#10172bf5),url(ink/bg_ev_market.webp) center/cover;box-shadow:0 24px 72px #000a;letter-spacing:normal;line-height:1.45;font:15px/1.45 system-ui,sans-serif;color-scheme:dark}
+#foundry99[open]{display:flex;flex-flow:column}
+#foundry99::backdrop{background:#030817bc}
+#foundry99 *{box-sizing:border-box;min-width:0}
+#foundry99 :is(button,select,input){font:inherit;line-height:1.3;border:1px solid #a7c4d446;color:#e2effa;border-radius:10px;background:#14263ee6;min-height:42px;padding:7px 10px;cursor:pointer;box-shadow:none;transform:none}
+#foundry99 :is(button,select):hover{border-color:#e7c480}
+#foundry99 button:active{background:#28566a}
+#foundry99 button.lit{color:#38200c;background:linear-gradient(115deg,#ffe7a9,#dba862);border-color:#f3dba0;font-weight:700}
+#foundry99 header,#foundry99 nav,#foundry99 .tools,#foundry99 .pages{display:flex;align-items:center;gap:8px}
+#foundry99 header{padding:14px 20px 8px;background:linear-gradient(90deg,#0e182ee0,transparent)}
+#foundry99 header b,#foundry99 h3{font:bold 24px/1.4 STKaiti,KaiTi,serif;color:#ffe5ab;letter-spacing:.08em}
+#foundry99 header span{font-size:13px;letter-spacing:.2em;color:#98ebe9}
+#foundry99 header button{margin-left:auto}
+#foundry99 nav{padding:6px 20px 10px;border-bottom:1px solid #dfbc7945}
+#foundry99 nav button{flex:1}
+#foundry99 section{padding:14px 20px 16px;overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
+#foundry99 .tools{margin:0 0 9px}
+#foundry99 .tools>*{flex:1}
+#foundry99 .tools input{flex:2}
+#foundry99 .tools #batch{flex:0 0 76px}
+#foundry99 .tools #method{flex:0 0 118px}
+#foundry99 .grid,#foundry99 .stock{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#foundry99 .grid button{display:flex;align-items:center;text-align:left;gap:10px;min-height:66px;background:linear-gradient(120deg,#1d364ceb,#151f32fa);color:#fcdda2}
+#foundry99 .grid .lit{border-color:#ffdd91;background:linear-gradient(110deg,#5e4429,#1e3342)}
+#foundry99 .grid img{width:44px;height:44px;flex-shrink:0;object-fit:cover;border-radius:8px}
+#foundry99 .grid small,#foundry99 .stock small{display:block;margin-top:4px;color:#b5d7e5;font-size:13px}
+#foundry99 .pages{justify-content:center;margin-top:12px;font-size:14px}
+#foundry99 .stock>*{text-align:left;padding:10px;background:#102137c9;border-radius:10px}
+#foundry99 h3{font-size:18px;margin:12px 0}
+#foundry99 p{margin:0 0 12px;color:#cde0f2;overflow-wrap:anywhere}
+#foundry99 .missing{color:#ffb699;margin:12px 0}
+#foundry99 article{max-width:540px;margin:12px auto;border:1px solid #dfbc7985;padding:18px;border-radius:15px;background:linear-gradient(115deg,#132e41,#10182c)}
+#foundry99 article>div:not(.tools){border-top:1px solid #b1c2d52b;padding:9px 0}
+#foundry99 footer:not(:empty){padding:8px 14px;color:#a1f4dd;background:#16334b;text-align:center}
+@media(max-width:620px),(max-height:505px){
+ #foundry99{font-size:13px;height:96dvh;max-height:96dvh;border-radius:12px}
+ #foundry99 header,#foundry99 nav,#foundry99 section{padding:6px 9px;gap:5px}
+ #foundry99 header b{font-size:19px}
+ #foundry99 .tools{gap:5px;margin-bottom:6px}
+ #foundry99 :is(button,input,select){padding:5px;min-height:39px}
+ #foundry99 .grid,#foundry99 .stock{gap:5px}
+ #foundry99 .grid button{gap:5px;min-height:66px}
+ #foundry99 .grid small{font-size:11px}
+ #foundry99 .grid img{width:28px;height:32px}
+ #foundry99 article{padding:9px;margin:0 auto}
+}
+@media(max-width:425px){#foundry99 .grid img{display:none}#foundry99 .grid button{padding:7px}#foundry99 .tools #batch{flex-basis:60px}}
+@media(max-height:505px){#foundry99 header{padding:2px 10px;position:absolute;right:0;top:2px}#foundry99 header :is(b,span){display:none}#foundry99 nav{padding-right:78px}#foundry99 .grid button{min-height:55px}#foundry99 .grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:360px) and (max-width:425px){#foundry99 .grid img{display:block;width:30px;height:32px}#foundry99 .grid button{padding:6px;min-height:82px}}
+#foundry99 .grid b,#foundry99 .stock b{font:600 14px/1.35 system-ui,sans-serif}
+#foundry99 .grid button small{font-family:system-ui,sans-serif}
+#foundry99 .grid button span{flex:1}
+#foundry99 .grid button{overflow-wrap:anywhere}
+#foundry99 .intro{font:13px/1.35 system-ui,sans-serif;color:#aedce9;margin-bottom:8px}
+#foundry99 .tools select{max-width:100%;text-overflow:ellipsis}
+#foundry99 .grid .m99icon{display:grid;place-items:center;width:42px;height:42px;flex-shrink:0;font-style:normal}
+#foundry99 .m99icon>*{display:grid!important;place-items:center;width:100%!important;height:100%!important;max-width:100%;margin:0!important}
+@media(max-width:620px){#foundry99 .grid .m99icon{width:29px;height:29px}}
+@media(max-width:359px){#foundry99 .grid .m99icon{display:none}}

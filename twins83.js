@@ -866,7 +866,7 @@ function preview(){
  (mode===0?`<div class="brief84">${button('board',`<small>委托榜　${grades84[q.rank]} · № ${String(q.id+1).padStart(3,'0')}　${data().records89?.[q.id]?'✓ 已完成':doneQ(q)?'旧版 ✓':''}</small><h2>${q.title}</h2><b>选任务 ›</b>`,'land wide')}</div>`:
  button('map',`<small>战场 ${pad(scene+1)} / 30　·　切换 ›</small><h2>${scenes[scene]}</h2><small>${terrain92.layouts[scene][3]} · ${zoneRules[e]}</small>`,'land wide'))+
  (mode===1?`<div class="row tabs vows">${vows.map((s,i)=>button('vow:'+i,s+((d.seals84?.[scene]||0)&(1<<i)?'✓':''),i===vow?'on':'')).join('')}</div>`:'')+
- `<p>${objective()}</p><small class="desc84">${!mode?hints89[q.key]+' · '+hints89[q.aux]+' 胜 +'+[8,13,18][q.rank]+' 元宝':mode===1?vow?'挑战通关 +18 元宝':'通关 +12 元宝，解锁下一境':`每位首领 +4 元宝 · 最高击败 ${d.waves84||0} 位`}　·　${paths[route][0]}</small>${savedButton89()}${button('shop89','复活卡 × '+stock89()+'　补给 ›','stock89')}${button('start','出 战　›','gold wide',!f)}`;
+ `<p>${objective()}</p><small class="desc84">${!mode?hints89[q.key]+' · '+hints89[q.aux]+' 胜 +'+[8,13,18][q.rank]+' 元宝':mode===1?vow?'挑战通关 +18 元宝':'通关 +12 元宝，解锁下一境':`每位首领 +4 元宝 · 最高击败 ${d.waves84||0} 位`}　·　${paths[route][0]}</small>${savedButton89()}${button('shop89','复活卡 × '+stock89()+'　补给 / 工坊 ›','stock89')}${button('start','出 战　›','gold wide',!f)}`;
  $('.land').style.setProperty('--land',bg(scene));
  if(f){preload94(fighter,scene);animate84($('.actor84 canvas'),-1)}
  hints87(root);
@@ -906,6 +906,7 @@ function lifePanel89(down,msg=''){
  lifeQuote89={owner:PROFILE,down,day:getTodayKey(),price:Thursday86.price(28800)};
  modal('<div class="life89">復</div><h2>'+(down?'重燃战意':'复活卡补给')+'</h2><p>持有 '+count+' 张 · '+(down?'本局剩余 '+(3-n)+' 次':'每局最多 3 次')+'。复起时恢复 60% 生命，清除身边敌弹，获得 3 秒保护。委托续战沿用已用次数。</p><small>元宝 '+PROFILE.yuanbao.toLocaleString()+' · '+Thursday86.tag()+'</small><p>'+msg+'</p>'+
  (down?button('revive89','消耗一张 · 继续战斗','gold wide',!count):'')+
+  (down?'':button('market99','万象工坊 · 预习秘术','wide'))+
  button('lifeBuy89','购入 1 张 · '+lifeQuote89.price.toLocaleString()+' 元宝','wide',PROFILE.yuanbao<lifeQuote89.price)+
  button(down?'fall89':'dismiss',down?'放弃复活 · 结算':'返回','wide'),'lifePanel89')
 }
@@ -938,6 +939,7 @@ function tideClick(a,n){
  case 'arts91':if(run?.paused&&!run.done&&(sheet?.classList.contains('training91')||sheet?.querySelector('[data-do="resume"]')))modal(Arts91.panel(run,n,button),'training91');break;
  case 'learn91':if(run?.paused&&sheet?.classList.contains('training91')){Arts91.train(run,n);modal(Arts91.panel(run,Math.floor(n/10),button),'training91')}break;
  case 'back91':if(run?.paused&&sheet?.classList.contains('training91')){run.paused=false;pause()}break;
+ case 'market99':Market99.open(0,'art');document.getElementById('foundry99').addEventListener('close',()=>lifePanel89(false),{once:true});break;
  case 'shop89':lifePanel89(false);break;
  case 'lifeBuy89':buyLife89();break;
  case 'revive89':revive89();break;
@@ -1181,6 +1183,7 @@ function start(saved=null){
   run.baseSlots91=Math.max(base,run.arms.length-Math.floor(run.level/20))
  }
  Arts91.init(run);
+ if(!saved)window.Market99?.study(run);
  const prior89=PROFILE.rebirth89?.[mission];if(saved&&prior89?.[0]===run.stamp89)run.revived89=Math.max(run.revived89,prior89[1]);
  root.innerHTML=`<div class="field s${decor}" style="--land:${bg(scene)};--tint:${scene>=16?'#35153565':'#091b3338'}">
  <canvas aria-label="拖动移动，自动战斗"></canvas><div class="hud"><div class="row">${portrait(f.h)}<div class="space"><b id="countdown"></b><div class="meter"><i></i></div><div class="meter xp"><i></i></div></div>${button('pause','Ⅱ','pause')}</div><div class="track87"><span></span><em></em></div><div class="arms89"></div><div class="goal"></div><div class="boss84" hidden></div><div class="combo"></div></div>
