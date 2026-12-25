@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1119">
+<meta name="description" content="万史杀 · 千将纪 安卓轻量版 APK 下载。使用手机自带浏览器安装，查看更新说明与账号同步方式。">
+<title>万史杀 · 千将纪｜下载游戏</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preload" as="font" type="font/woff" href="title.woff" crossorigin>
+<style>
+@font-face{font-family:Wss;src:url("title.woff") format("woff");font-display:swap}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:dark;--cream:#fff0cf;--gold:#efc482;--muted:#bcc3ce;--dim:#9ea9ba;--line:rgba(248,207,151,.24)}
+html{background:#0b111b;color:var(--cream);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-text-size-adjust:100%}
+body,h1,h2,p,ol,figure{margin:0}
+body{background:radial-gradient(ellipse at top right,#3c2920,transparent 70%)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;padding:0;background:none}
+a,button,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #fddea6;outline-offset:4px}
+a:hover,button:hover,summary:hover{color:#ffdaa3}
+svg{height:1.25em;width:1.25em;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{width:min(90%,1100px);margin:auto;position:relative}
+.mast{position:relative;background:#0b111b;isolation:isolate}
+.mast:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,#080e18e8,transparent 36%,transparent 55%,#0b111b 100%),linear-gradient(95deg,#0a0f1dda,transparent 64%),url("bg_ev_war.webp") 54% 51%/cover}
+nav,.brand,.link,.meta,.topline,.actions,.panelFoot,.cardhead,.copy,.ios,.aside{display:flex;align-items:center}
+nav{justify-content:space-between;padding:24px 0 20px;padding-top:max(24px,env(safe-area-inset-top));border-bottom:1px solid var(--line)}
+.brand{gap:12px;font-weight:bold;font-size:1.1rem;letter-spacing:.055em;text-shadow:1px 1px 4px #000}
+.brand img{border-radius:22%;border:1px solid #f5c682;width:40px;height:40px}
+.link{gap:.55em;font-size:.92rem;color:#fff1d7;padding:8px 0}
+.hero{display:flex;align-items:center;min-height:510px;min-height:clamp(460px,62vh,670px);gap:5%;justify-content:space-between;padding:52px 0 66px}
+.wordmark{text-align:center;flex:1;filter:drop-shadow(0 4px 12px #050910c9)}
+h1{font:normal clamp(100px,11.4vw,150px)/1 Wss,serif;letter-spacing:.01em}
+h1 span{display:block}
+.title{color:#ffe2a4}
+.subtitle{font-size:.43em;letter-spacing:.25em;text-indent:.25em;display:flex;align-items:center;justify-content:center;gap:.36em;margin:.19em auto 0}
+.subtitle:before,.subtitle:after{content:"";width:1.88em;height:1px;background:linear-gradient(to right,transparent,#f7c783)}
+.subtitle:after{transform:rotate(180deg)}
+@supports(-webkit-background-clip:text){.title{background:linear-gradient(#fff9e1 4%,#ffefbc 46%,#edb773 85%,#c58240);-webkit-background-clip:text;color:transparent}}
+.kicker{font-size:.88rem;letter-spacing:.5em;margin:24px auto 0;padding-left:.5em;color:#f7e3c8;text-shadow:0 1px 6px #17151a}
+.panel{width:min(49%,466px);background:linear-gradient(120deg,rgba(34,38,48,.97),rgba(12,19,29,.96) 86%);border:1px solid #c1955c;border-radius:16px;padding:29px 30px 19px;box-shadow:inset 0 0 40px #bd793607,0 22px 62px #030b1980}
+.topline,.panelFoot{justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.topline{color:var(--gold);letter-spacing:.08em;font-size:.86rem;font-weight:600}
+#edition{letter-spacing:0;color:var(--muted);font-weight:400}
+h2{font-size:1.55rem;line-height:1.35;font-weight:700;letter-spacing:.05em}
+.panel h2{margin-top:8px}
+.meta{color:var(--muted);font-size:.9rem;gap:.6em;flex-wrap:wrap;margin-top:6px}
+.notice{padding:12px 16px;border-left:3px solid var(--gold);background:#492f1f91;margin:16px 0 0;font-size:.94rem}
+.actions{align-items:stretch;gap:20px;margin:24px 0 18px}
+.buttons{flex:1;display:flex;flex-direction:column;justify-content:center}
+.download,.secondary{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;border-radius:9px;min-height:55px}
+.download{font-size:1.13rem;color:#301b0a;background:linear-gradient(110deg,#ffe8ad,#efb768);border:1px solid #ffe8b9;box-shadow:0 5px 22px #e2a45321}
+.download:hover{color:#271300;background:#ffe3a5}
+.download svg{stroke-width:2}
+.secondary{min-height:45px;color:var(--cream);font-size:.94rem;background:#fff1d306;border:1px solid var(--line);margin-top:10px}
+figure{align-self:center;text-align:center;color:#cfced0;font-size:.79rem}
+figure img{display:block;border-radius:5px;width:104px;height:104px}
+figcaption{margin-top:5px}
+.panelFoot{border-top:1px solid var(--line);padding-top:12px;font-size:.9rem}
+.panelFoot a,.copy{min-height:38px;color:#f2d3a6}
+.copy{gap:.48em;padding:0 2px}
+.panelFoot a:hover,.copy:hover{color:white}
+#copied{display:block;font-size:.88rem;overflow-wrap:anywhere;color:#edd09f;user-select:all}
+.info{background:#0b111b;padding:0 0 max(24px,env(safe-area-inset-bottom))}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:19px 0 29px;gap:32px;border-bottom:1px solid var(--line)}
+.cards h2{font-size:1.1rem}
+.cardhead{gap:10px}
+.cardhead>svg{color:var(--gold);width:22px;height:22px}
+.cards p,.verify p{color:var(--muted);font-size:.93rem;margin-top:8px}
+details{font-size:.91rem;border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:14px 0;display:flex;align-items:center;justify-content:space-between;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";color:var(--gold);font-size:1.25rem;line-height:1}
+details[open] summary:after{content:"−"}
+.more{padding:0 0 18px;color:#c5cdd8}
+.more a{text-decoration:underline;color:var(--gold)}
+.verify code{display:block;color:#ead6b1;font-size:.9rem;padding-top:6px;overflow-wrap:anywhere;word-break:break-all;user-select:all}
+footer{font-size:.8rem;margin-top:24px;color:var(--dim);display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
+@media (max-width:940px){
+  .wrap{width:92%}.panel{width:440px;padding:21px 22px 14px}.actions{gap:12px}
+  h1{font-size:10vw}.kicker{letter-spacing:.3em}
+  .cards{gap:20px}
+}
+@media (max-width:790px){
+  .wrap{width:min(91.5%,500px)}.mast:before{background:linear-gradient(to bottom,#09101bd4,transparent 26%,#080e1840 45%,#0b111b 94%),url("bg_ev_war.webp") 61% 15%/cover}
+  .hero{display:block;min-height:0;padding:0 0 8px}
+  nav{padding:13px 0;padding-top:max(13px,env(safe-area-inset-top))}.brand{font-size:1rem;gap:8px}.brand img{width:35px;height:35px}
+  .wordmark{padding:32px 0 33px}
+  h1{font-size:clamp(82px,24vw,109px);filter:drop-shadow(1px 2px 4px #21130c)}
+  .kicker{display:none}.panel{width:100%;padding:20px 21px 13px}
+  .panel h2{font-size:1.4rem}
+  figure{display:none}.actions{display:block;margin:18px 0 14px}.download{min-height:53px}
+  .secondary{min-height:43px}.panelFoot{padding-top:8px}
+  .cards{display:block;padding:6px 0}.cards article{padding:14px 3px}.cards p{margin-top:4px}
+  footer{margin-top:16px}
+}
+@media (max-width:360px){
+ .wrap{width:92%}.wordmark{padding:20px 0 22px}.panel{padding:16px 14px 10px}.brand{font-size:.92rem}.link{font-size:.88rem}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="mast">
+<div class="wrap">
+<nav aria-label="游戏导航">
+<a class="brand" href="https://charliew20192025.github.io/wanshisha-qianjiangji/"><img src="icon-192.png" width="40" height="40" alt="">万史杀 · 千将纪</a>
+<a class="link" href="https://charliew20192025.github.io/wanshisha-qianjiangji/">进入网页版 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4L9 15M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a>
+</nav>
+<div class="hero">
+<div class="wordmark">
+<h1><span class="title">万史杀</span><span class="subtitle">千将纪</span></h1>
+<p class="kicker">历史策略卡牌</p>
+</div>
+<section class="panel" aria-labelledby="panelTitle">
+<div class="topline"><span id="os">安卓轻量版</span><span id="edition"></span></div>
+<h2 id="panelTitle">下载游戏</h2>
+<p class="meta" id="hint">用手机自带浏览器即可下载，无需 Chrome。</p>
+<p class="notice" id="wechat" hidden>请点右上角菜单，选择「在浏览器中打开」。也可以复制下方链接，粘贴到手机自带浏览器。</p>
+<div class="actions">
+<div class="buttons">
+<a class="download" id="apk" href="Wanshisha.apk" download="Wanshisha.apk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span id="cta">下载安卓 APK</span></a>
+<a class="secondary" id="mirror" href="https://wanshisha-app.sincereion1.chatgpt.site/">切换到备用下载页</a>
+</div>
+<figure><img id="qr" src="qr-main.svg" alt="手机扫描二维码打开下载页" width="104" height="104"><figcaption>手机扫码下载</figcaption></figure>
+</div>
+<div class="panelFoot">
+<a href="#ios" id="appleLink">iPhone / iPad 安装</a>
+<button id="copy" type="button" class="copy" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg><span id="copyLabel">复制分享链接</span></button>
+</div>
+<output id="copied" aria-live="polite"></output>
+</section>
+</div>
+</div>
+</div>
+<div class="info">
+<div class="wrap">
+<div class="cards">
+<article><div class="cardhead"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2M9 5h6"/></svg><h2>首次安装</h2></div><p>需要 Android 7 或更高版本及新版系统 WebView。打开下载的 APK，按系统提示确认安装。</p></article>
+<article><div class="cardhead"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-5v5h5M4 14a8 8 0 0 0 14 4l3-3m0 5v-5h-5"/></svg><h2>后续更新</h2></div><p>联网时自动检查游戏更新，下载完成后重新进入生效。安装包有新版时，按提示覆盖安装同签名版本，无需卸载。</p></article>
+<article><div class="cardhead"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18a4 4 0 1 1-.6-8 7 7 0 0 1 13.4 1.5A3.3 3.3 0 0 1 18 18h-2M12 21V11m-4 4 4-4 4 4"/></svg><h2>接续原有进度</h2></div><p>先确认原设备已同步云档，再用原来的 16 位玩家 ID 和密码登录 App。请保留原设备存档，直到新设备进度一致。</p></article>
+</div>
+<details id="ios">
+<summary>iPhone 和 iPad 如何安装？</summary>
+<div class="more">请用 Safari 打开<a href="https://charliew20192025.github.io/wanshisha-qianjiangji/">游戏网页版</a>，点「分享」，选择「添加到主屏幕」。苹果设备使用网页版，无需下载安卓 APK。</div>
+</details>
+<details>
+<summary>轻量版断网后能玩吗？</summary>
+<div class="more">轻量版自带核心游戏，其他图片联网后逐步缓存。建议首次打开时连接 Wi-Fi。高清 PV 和跨设备云同步需要联网。</div>
+</details>
+<details class="verify">
+<summary>安装包版本与文件校验</summary>
+<div class="more">
+<div id="build">安卓安装包 · Wanshisha.apk</div>
+<p id="digestText">若当前网络无法获取校验信息，请稍后重试或切换下载页。</p>
+<code id="digest"></code>
+</div>
+</details>
+<footer><span>万史杀 · 千将纪</span><span id="channel">主下载页</span></footer>
+</div>
+</div>
+</main>
+<script>
+(function(){
+  'use strict';
+  function el(id){return document.getElementById(id)}
+  var main='https://charliew20192025.github.io/wanshisha-qianjiangji/download/';
+  var mirror='https://wanshisha-app.sincereion1.chatgpt.site/';
+  var game='https://charliew20192025.github.io/wanshisha-qianjiangji/';
+  var backup=location.hostname==='wanshisha-app.sincereion1.chatgpt.site';
+  var here=backup?mirror:main;
+  var ua=navigator.userAgent||'';
+  var ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(backup){
+    el('mirror').href=main;
+    el('mirror').textContent='切换到主下载页';
+    el('channel').textContent='备用下载页';
+    el('qr').src='qr-alt.svg'
+  }
+  function revealApple(){
+    el('ios').open=true
+  }
+  el('appleLink').onclick=revealApple;
+  if(location.hash==='#ios')revealApple();
+  if(ios){
+    el('os').textContent='iPhone / iPad';
+    el('panelTitle').textContent='添加到主屏幕';
+    el('hint').textContent='请用 Safari 进入游戏网页，点「分享」，选择「添加到主屏幕」。';
+    el('apk').href=game;el('apk').removeAttribute('download');
+    el('apk').querySelector('svg').remove();
+    el('cta').textContent='打开网页版';
+    el('mirror').href='./Wanshisha.apk';el('mirror').textContent='另存安卓 APK';
+    el('appleLink').href=backup?main:mirror;el('appleLink').textContent=backup?'主下载页':'备用下载页';
+    el('appleLink').onclick=null;
+    revealApple()
+  }
+  el('wechat').hidden=!/MicroMessenger|\bQQ\/|QQTheme|QQConnect|Qzone/i.test(ua);
+  el('copy').hidden=false;
+  el('copy').onclick=function(){
+    var copied=function(){
+      el('copied').textContent='';el('copyLabel').textContent='已复制链接';
+      setTimeout(function(){el('copyLabel').textContent='复制分享链接'},2200);
+    };
+    var fallback=function(){
+      var field=document.createElement('textarea');
+      field.style.cssText='position:fixed;left:0;top:0;opacity:0';
+      field.value=here;field.readOnly=true;document.body.appendChild(field);
+      try{field.select();field.setSelectionRange(0,here.length);if(document.execCommand('copy')){copied();return}}catch(e){}
+      finally{document.body.removeChild(field)}
+      el('copyLabel').textContent='长按下方链接复制';el('copied').textContent=here;
+    };
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(here).then(copied,fallback);return}
+    }catch(e){}
+    fallback()
+  };
+  if(!window.fetch)return;
+  fetch('./version.json',{cache:'no-store',credentials:'omit'}).then(function(r){
+    if(!r.ok)throw Error('version');return r.json()
+  }).then(function(v){
+    if(!v||!v.versionName||!(Number(v.size)>0))return;
+    var version='v'+String(v.versionName).replace(/^v/i,'');
+    var size=(Number(v.size)/1048576).toFixed(1)+' MB';
+    if(!ios)el('edition').textContent=version+'　·　'+size;
+    el('build').textContent='安卓轻量版 '+version+'　·　'+size+(v.gameVersion?'　·　内置游戏 '+v.gameVersion:'');
+    if(/^[a-f0-9]{64}$/i.test(v.sha256)){
+      el('digestText').textContent='安装包 SHA-256';
+      el('digest').textContent=v.sha256
+    }
+    var file=new URL(v.url||'Wanshisha.apk',location.href);
+    if(file.origin===location.origin&&file.pathname===new URL('./Wanshisha.apk',location.href).pathname){
+      if(v.versionCode)file.searchParams.set('v',String(v.versionCode));
+      (ios?el('mirror'):el('apk')).href=file.href
+    }
+  }).catch(function(){})
+})()
+</script>
+</body>
+</html>
