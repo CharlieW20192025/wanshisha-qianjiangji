@@ -1,5 +1,5 @@
 // 万史杀 · 千将纪 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v108-cache';
+const CACHE_NAME = 'wanshisha-v108-pv22-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -116,7 +116,8 @@ async function prepareArt(){
      const p=req.url.slice(base.length);
      if(!(p.endsWith('.mp4')&&CORE.includes(p))&&!/^ink\/scene92-\d+\.webp$/.test(p))continue;
      if(p.endsWith('.mp4')&&/^wanshisha-v91[.-]/.test(oldName))continue;
-     if((p===MOVIE||p==='crossing90.mp4'||p.startsWith('crossing-p'))&&!/^wanshisha-v(?:107-pvdc|108-cache)/.test(oldName))continue;
+     if(p===MOVIE&&!/^wanshisha-v108-pv22/.test(oldName))continue;
+     if((p==='crossing90.mp4'||p.startsWith('crossing-p'))&&!/^wanshisha-v(?:107-pvdc|108)/.test(oldName))continue;
      try{
        if(await cache.match(req))continue;
        const res=await c.match(req);if(res?.status===200)await cache.put(req,res)
