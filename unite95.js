@@ -149,6 +149,16 @@ function combine(first,second,now=Date.now()){
  const u=p.twins83||{},v=q.twins83||{};
  if(p.twins83||q.twins83){
   const t=p.twins83={...v,...u};
+  if(u.book109||v.book109){
+   const a=u.book109||{},b=v.book109||{};
+   const j=t.book109={...b,...a,found:unique(a.found,b.found),masters:unique(a.masters,b.masters),
+    best:max(a.best,b.best),bestChain:max(a.bestChain,b.bestChain),clears:positive(a.clears,b.clears),stars:join(a.stars,b.stars,max)};
+   const seen109=new Set();
+   j.runs=[...list(a.runs),...list(b.runs)].filter(x=>x&&Number.isFinite(x.at)).sort((x,y)=>y.at-x.at).filter(x=>{
+    const id=[x.at,x.seed,x.hero].join('-');if(seen109.has(id))return false;seen109.add(id);return true
+   }).slice(0,12);
+   if(b.daily&&(!a.daily||b.daily.day>a.daily.day||b.daily.day===a.daily.day&&b.daily.points>a.daily.points))j.daily=b.daily
+  }
   if(u.relay100||v.relay100){
    const all=[...(u.relay100?.pages||[]),...(v.relay100?.pages||[]).filter(x=>x.body)];
    const keys=new Set();
