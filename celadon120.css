@@ -496,3 +496,26 @@
   :root body #lobby-screen .wss-rail-btn .wss-rail-dot{right:2px!important}
  }
 }
+
+@layer wss-ink{
+:root body #topGem81{--plate123:url(ink/scene92-33-s.webp)!important}
+:root body #topCredit89 button{--plate123:url(ink/scene92-34-s.webp)!important}
+:root body #inbox81{--plate123:url(ink/scene92-35-s.webp)!important}
+:root body #btn-global-claim-all{--plate123:url(ink/scene92-36-s.webp)!important}
+:root body #btn-toolbox-more{--plate123:url(ink/scene92-37-s.webp)!important}
+:root body #btn-header-account{--plate123:url(ink/scene92-38-s.webp)!important}
+:root body .wss-bamboo-fav-btn{--plate123:url(ink/scene92-39-s.webp)!important}
+:root body #btn-mnav-more{--plate123:url(ink/scene92-40-s.webp)!important}
+:root body .tiny89{--plate123:url(ink/scene92-41-s.webp)!important}
+:root body button[title*="开卡"]{--plate123:url(ink/scene92-42-s.webp)!important}
+:root body :is(.nav-btn,.mnav-btn):not(.wss-pop-item):nth-of-type(1){--plate123:url(ink/scene92-49-s.webp)!important}
+:root body :is(.nav-btn,.mnav-btn):not(.wss-pop-item):nth-of-type(2){--plate123:url(ink/scene92-50-s.webp)!important}
+:root body :is(.nav-btn,.mnav-btn):not(.wss-pop-item):nth-of-type(3){--plate123:url(ink/scene92-51-s.webp)!important}
+:root body :is(.nav-btn,.mnav-btn):not(.wss-pop-item):nth-of-type(4){--plate123:url(ink/scene92-52-s.webp)!important}
+:root body :is(.nav-btn,.mnav-btn):not(.wss-pop-item):nth-of-type(5){--plate123:url(ink/scene92-53-s.webp)!important}
+:root body :is(.nav-btn,.mnav-btn):not(.wss-pop-item):nth-of-type(6){--plate123:url(ink/scene92-54-s.webp)!important}
+:root body :is(.nav-btn,.mnav-btn):not(.wss-pop-item):nth-of-type(7){--plate123:url(ink/scene92-55-s.webp)!important}
+:root body :is(.nav-btn,.mnav-btn):not(.wss-pop-item):nth-of-type(8){--plate123:url(ink/scene92-56-s.webp)!important}
+:root body :is(.nav-btn,.mnav-btn):not(.wss-pop-item):nth-of-type(9){--plate123:url(ink/scene92-57-s.webp)!important}
+:root body :is(.nav-btn,.mnav-btn):not(.wss-pop-item):nth-of-type(10){--plate123:url(ink/scene92-58-s.webp)!important}
+}
