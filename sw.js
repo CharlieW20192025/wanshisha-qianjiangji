@@ -1,5 +1,5 @@
 // 万界狂想曲 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v125-meridian1c-cache';
+const CACHE_NAME = 'wanshisha-v125.1-meridian1-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -102,7 +102,7 @@ const inputRevision={
 };
 const tacticRevision={
  "index.html": "杏坛宗师",
- "manifest.webmanifest": "V125 鹤引三境",
+ "manifest.webmanifest": "V125.1 鹤引三境",
  "crane-edge.css": ".sparLayout121",
  "crane-core.js": "function crossfire121(",
  "crane-edge.js": "function recap121(",
@@ -112,10 +112,10 @@ const tacticRevision={
  "rift-sim110.js": "function siege121(",
  "rift-view110.js": "function warnings122(",
  "rift110.js": "const assault121",
- "locale120.js": "V125 鹤引三境",
+ "locale120.js": "V125.1 鹤引三境",
  "school-data119.js": "双环预示追击"
 };
-const tideAssets={'twins83.js':'function showKit121(','twins83.css':'.pauseBody121','exchange91.js':'Layout121?.market(','locale120.js':'V125 鹤引三境','guide89.js':'切换化简版','school-data119.js':'守关将接战','locale97.js':'万妖夜渡','index.html':'V125 鹤引三境','manifest.webmanifest':'V125 鹤引三境'};
+const tideAssets={'twins83.js':'function showKit121(','twins83.css':'.pauseBody121','exchange91.js':'Layout121?.market(','locale120.js':'V125.1 鹤引三境','guide89.js':'切换化简版','school-data119.js':'守关将接战','locale97.js':'万妖夜渡','index.html':'V125.1 鹤引三境','manifest.webmanifest':'V125.1 鹤引三境'};
 async function download951(url){
  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),30000);
  try{
@@ -124,6 +124,8 @@ async function download951(url){
    if(url.endsWith('.html')||url.endsWith('.js')||url.endsWith('.css')||url.endsWith('/manifest.webmanifest')){
      const code=await res.clone().text();
      const markers={'guide89.js':'WssScholar119',"companion119.js":"WssSide119=api","scholar119.js":"WssScholar119=api","union119.js":"WssUnion119=api","sync-view119.js":"WssSyncView119=","school-data119.js":"WssCourses119=","school119.js":"WssSchool119=","connect119.js":"WssRooms119=","sync-view119.css":"#pair119","school119.css":"#learnAwards119","mobile119.css":"#room-qr119",'worlds.css':'.worlds-sign','world-art.js':'const WssAlbums=','world-gallery.js':'const WorldGallery=','world-gallery.css':'#worldGallery','spectrum110.js':'const TablePaint110=','card-show.js':'function battleLandscape(root)','poker-wardrobe.js':'--bx110','regular110.css':'#turn110',"crane-edge.js":"WssScholar119",'crane-core.js':'root.CraneCombat',"crane-vault.js":"WssSide119",'crane-view.js':'window.CraneView','crane-entry.css':'#gate-edge','crane-edge.css':'.viewClip','ferry110.js':'window.Ferry110=', 'ferry110.css':'.weekRows', 'riverTales.js':'RiverTales','trailHints.js':'window.TrailHints=', 'voyage110.js':'Voyage110','chronicle110.js':'window.Atlas110=', 'event110.css':'.fleet110','baigong113.js':'BG113','treasury113.js':'Treasury113','atlas-bag113.js':'AtlasBag113','locks113.js':'Locks113','roads-bag113.js':'RoadBag113','bag-ui113.js':'BagUI113','bag-ui113.css':'.bg-object','loot822.js':'AtlasBag113','draw89.js':'Treasury113','relics891.js':'Treasury113','shan-battle113.css': '#sb113', 'shan-map113.css': '.sm113', 'shan113.css': '#gate-shan113', 'shan-battle113.js': 'ShanBattle113', 'shan-map113.js': 'ShanMap113', 'shan-rule113.js': 'ShanRule113', 'shan-time113.js': 'ShanTime113', 'shan-world113.js': 'ShanWorld113', 'shan113.js': 'gate-shan113','lantern-art.js':'window.LanternArt=', 'lantern-play.js':'window.LanternPlay=', 'lantern-foyer.js':'give(moved?target:who,g.n)', 'lantern-foyer.css':'#lfGive[data-tab=gifts]', "lantern-kit.js":"resetAccount()", 'lantern-menu.js':'window.LanternMenu=', 'lantern-garden.js':'window.LanternGarden=', 'lantern-rules.js':'function initRace(','rift-sim110.js':'root.RiftSim=api','rift-view110.js':'window.RiftView=', 'rift110.js':'window.Rift110=','wishes.js':'function registerWin(', 'wishes.css':'wishCheckout','market99.js':'wishDelivery','credit89.js':'Wishes.matches','cross96.js':'recipes:()=>rare.map','trade97.js':'Wishes?.fight','cinema109.js':'premiere109','cinema109.css':'#screen109','pvCut90.js':'meridian1','economy104.css':'.econNav','economy104.js':'window.Economy104=', 'clearing101.js':'mods.cycle=Economy104','locale97.js':'资产与时钟','star93.js':'openRift()','super104.js':'function consolation(', 'puzzle104.js':'window.Sky104=', 'vista104.css':'#arc104-open',"arcade91.js":"practice119",'relay93.js':'LanternPlay?.open(id,n-1)','prologue89.js':"LanternPlay?.open('chase')",'twins83.js':'function previewHand109(', 'twins83.css':'.route109','unite95.js':'s.frontier110','arts91.js':'*.7).toFixed(2)','motion84.js':'resHD101','keys90.js':'鹤刃行','silk88.js':'#ritual90,#star93'};
+     const marker125={'shan-map113.js':'terrain125.webp','twins83.js':'touch125','card-drag.js':'makeFlight','card-show.js':'dragBrush','shanhai/ui.js':'sea-drag-card'}[url.slice(base.length)];
+     if(marker125&&!code.includes(marker125))throw Error('移动端组件尚未就绪 '+url);
      const fresh120={"arcade91.js":"searchStage121","world-gallery.js":"galleryText121","world-gallery.css":"--focus120","twins83.js":"w.count%5===0","school-data119.js":"trialSteps","union119.js":"bgPref.galleryStars","celadon120.css":"V123.4 配图","locale120.js":"输入 16 位玩家 ID 和密码，登录时会自动读取最新云档。","locale97.js":"WssLex120","school119.js":"matches120(","school119.css":"data-complete="}[url.slice(base.length)];
      if(fresh120&&!code.includes(fresh120))throw Error("版本尚未就绪 "+url);
      const marker=markers[url.slice(base.length)];
@@ -143,7 +145,7 @@ async function download951(url){
    if(['market99.js','cross96.js','twins83.js'].includes(url.slice(base.length))&&!code.includes('Treasury113'))throw Error('行囊组件尚未就绪 '+url);
      if(url.endsWith('/index.html')&&(!code.includes('--folio-image124')||!code.includes('cards1125(129)')||!code.includes('accountHint122')||!code.includes('celadon120.css')||!code.includes('btn-settings-home')||!code.includes('BagUI113.install()')))throw Error('行囊入口尚未就绪 '+url);
      if((url.endsWith('/silk88.js')&&(!code.includes('skyPaint1181')||!code.includes('function nightRiver(t)')||!code.includes('function silk(j,t,col)')))||(marker&&!code.includes(marker))||!code.trim()||(!url.endsWith('.html')&&/^\s*(?:<!doctype html|<html)/i.test(code))||
-        (url.endsWith('/index.html')&&(!code.includes('heyin-duet.mp4?v=meridian1')||!code.includes('enterHall1181')||!code.includes('worlds1125')||!code.includes('chase-shot1125')||!code.includes('ink/worlds-title.webp')||!code.includes('ferry110.js?v=river110')||!code.includes('companion119.js')||!code.includes('lantern-play.js')||!code.includes('rift110.js?v=rift112.1')||!code.includes('wishes.js?v=hire2')||!code.includes('crane-edge.js')||!code.includes('shan113.js')||!code.includes('cinema109.js?v=meridian1')||!code.includes('function listen101()')||!code.includes('id="apk-native104"')||!code.includes('function enterAuto()')||!code.includes('twins83.js?v=roads1111')||!code.includes('id="settings-version" class="text-amber-200">V'+CACHE_NAME.match(/-v([\d.]+)/)[1]+'</strong>'))))throw Error('版本尚未就绪 '+url);
+        (url.endsWith('/index.html')&&(!code.includes('heyin-duet.mp4?v=meridian1')||!code.includes('enterHall1181')||!code.includes('worlds1125')||!code.includes('chase-shot1125')||!code.includes('ink/worlds-title.webp')||!code.includes('ferry110.js?v=river110')||!code.includes('companion119.js')||!code.includes('lantern-play.js')||!code.includes('rift110.js?v=rift112.1')||!code.includes('wishes.js?v=hire2')||!code.includes('crane-edge.js')||!code.includes('shan113.js')||!code.includes('cinema109.js?v=meridian1')||!code.includes('function listen101()')||!code.includes('id="apk-native104"')||!code.includes('function enterAuto()')||!code.includes('twins83.js?v=125')||!code.includes('card-drag.js?v=125')||!code.includes('s.canDrop=(c,cmd)=>')||!code.includes('id="settings-version" class="text-amber-200">V'+CACHE_NAME.match(/-v([\d.]+)/)[1]+'</strong>'))))throw Error('版本尚未就绪 '+url);
    }
    return res
  }finally{clearTimeout(timer)}
@@ -152,7 +154,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(CACHE_NAME);
  // The first offline launch must show both leads and the whole chibi roster,
  // even if background artwork preparation has not started yet.
- const titleArt=new Set([...volumes120.filter(p=>p.endsWith("-mini.webp")||p.endsWith("/court.webp")),...lobbyArt1181,...WORLD_ART,...LAUNCH_ICONS,...['jinx-run','jinx-kiss','jinx-slide','jinx-leap','cait-fire','cait-run','cait-leap','shot'].map(n=>'ink/'+n+'.webp'),...CORE.filter(p=>/^ink\/(?:back110-|print110-|mat110-0\.|table110\.|cel110-0\.)/.test(p)),...edgeArt,...deltaArt,...lampArt,...INK.filter(p=>/^ink\/(cait|jinx)-/.test(p)),...riftArt,...shanArt,'ink/city.webp','ink/banner94.webp',...Array.from({length:20},(_,i)=>'ink/puppet84-'+i+'.webp')]);
+ const titleArt=new Set(['ink/terrain125.webp',...volumes120.filter(p=>p.endsWith("-mini.webp")||p.endsWith("/court.webp")),...lobbyArt1181,...WORLD_ART,...LAUNCH_ICONS,...['jinx-run','jinx-kiss','jinx-slide','jinx-leap','cait-fire','cait-run','cait-leap','shot'].map(n=>'ink/'+n+'.webp'),...CORE.filter(p=>/^ink\/(?:back110-|print110-|mat110-0\.|table110\.|cel110-0\.)/.test(p)),...edgeArt,...deltaArt,...lampArt,...INK.filter(p=>/^ink\/(cait|jinx)-/.test(p)),...riftArt,...shanArt,'ink/city.webp','ink/banner94.webp',...Array.from({length:20},(_,i)=>'ink/puppet84-'+i+'.webp')]);
  const previous=await Promise.all((await caches.keys()).filter(k=>prior(k)&&sameArt(k)).reverse().map(k=>caches.open(k)));
  const required=[...new Set(CORE)].filter(p=>inkFonts.includes(p)||titleArt.has(p)||!artwork(p)&&!p.endsWith('.mp4'));
  await pool(required,6,async p=>{
