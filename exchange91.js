@@ -75,7 +75,7 @@ function page(kind,items,p,market,sectors,styles,render,sector='all'){
    f[e.target.dataset.field]=e.target.value.trim().toLowerCase();f.page=0;render()
   };
   host.oninput=e=>{if(e.target.type==='search'&&!e.isComposing)set(e)};
-  host.onchange=set;
+  host.onchange=e=>{if(e.target.type!=='search')set(e)};
   host.onclick=e=>{
    const el=e.target.closest('button');if(!el||el.disabled)return;
    const d=el.dataset;
@@ -126,6 +126,7 @@ function page(kind,items,p,market,sectors,styles,render,sector='all'){
  const pages=Math.max(1,Math.ceil(arr.length/size));f.page=Math.min(pages-1,Math.max(f.page,0));
  host.querySelector('[data-own]').setAttribute('aria-pressed',String(f.held));
  host.querySelector('[data-note]').textContent=arr.length?arr.length+' 项　'+(f.page+1)+' / '+pages:'暂无匹配，请重置筛选';
+ window.Layout121?.market(host,f.page+1,pages,page=>{f.page=page-1;render()});
  host.querySelector('[data-prev]').disabled=!f.page;
  host.querySelector('[data-next]').disabled=f.page===pages-1;
  return arr.slice(f.page*size,(f.page+1)*size)

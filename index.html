@@ -68,10 +68,10 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
 <meta name="application-name" content="万界狂想曲" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=stars-57a60d00" />
 <link rel="icon" type="image/x-icon" href="app_5a.ico?v=stars-57a60d00" />
-<link rel="manifest" href="manifest.webmanifest?v=122" />
+<link rel="manifest" href="manifest.webmanifest?v=122.2" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=stars-57a60d00" />
 
-<title>万界狂想曲 | V122.1 见招拆招</title>
+<title>万界狂想曲 | V122.2 见招拆招</title>
 <link rel="preload" href="festival/gifts.webp" as="image" fetchpriority="high">
 <script>if(location.protocol!=='file:')for(const i of [1,0])document.write('<link rel="preload" href="ink/puppet84-'+i+'.webp" as="image" fetchpriority="high">')</script>
 <link rel="preload" href="ink/worlds-title.webp" as="image" fetchpriority="high">
@@ -153,7 +153,7 @@ body #wss-entry-portal.active{display:grid;place-items:center;z-index:2147483600
 #wss-boot .wait1181 button+button{color:#b6f8ff;border-color:#6dcede}
 </style>
 <link rel="stylesheet" href="fair91.css">
-<script src="exchange91.js?v=923"></script>
+<script src="exchange91.js?v=923&layout=122.2"></script>
 <script defer src="arcade91.js?v=school121"></script>
 <link href="scene92.css?v=92" rel="stylesheet">
 <style>#rename92{margin:auto;max-width:min(390px,94vw);max-height:90dvh;border:1px solid #c9a05c;border-radius:18px;background:linear-gradient(138deg,#223449,#0b1221 60%,#241e29);color:#fff1cc;box-shadow:0 20px 72px #000a;padding:21px;overflow:auto}
@@ -230,8 +230,8 @@ body #rename92[open]{background:linear-gradient(140deg,#213348,#0c1629 60%,#271f
  const rows=(size,pad,max)=>Math.min(max,Math.max(1,Math.floor((innerHeight-pad)/size)))
  const cols=()=>innerWidth>=1280?4:3
  function count(key){
-  if(!desktop())return ({hero:24,ach:36,stock:24})[key]||Infinity
-  return {hero:cols()*rows(412,334,3),ach:3*rows(155,384,5),cards:4*rows(149,344,6),owned:(innerWidth>=1024?5:4)*rows(381,284,4),rep:cols()*rows(314,314,4),stock:2*rows(62,355,12)}[key]
+  if(!desktop())return window.Layout121?.pageCount(key)||({hero:24,ach:36,stock:24})[key]||Infinity
+  return {skills:12,hero:cols()*rows(412,334,3),ach:3*rows(155,384,5),cards:4*rows(149,344,6),owned:(innerWidth>=1024?5:4)*rows(381,284,4),rep:cols()*rows(314,314,4),stock:2*rows(62,355,12)}[key]
  }
  function page(key,id,list,draw){
    let n=count(key),grid=by(id),el=by('pages92-'+key)
@@ -248,13 +248,14 @@ body #rename92[open]{background:linear-gradient(140deg,#213348,#0c1629 60%,#271f
    const [back,info,next]=el.children
    info.textContent=(at/n+1)+' / '+Math.ceil(list.length/n)+'　共 '+list.length+' 项'
    back.disabled=!at;next.disabled=at+n>=list.length
-   const move=d=>{pageState.set(key,{at:at+d*n,signature});draw();if(scrollY>0)window.scrollTo(0,0)}
+   const move=d=>{pageState.set(key,{at:at+d*n,signature});draw();if(scrollY>0)window.scrollTo(0,0);if(!desktop()&&grid)grid.scrollTop=0}
    back.onclick=()=>move(-1);next.onclick=()=>move(1)
+  window.Layout121?.pager(info,at/n+1,Math.ceil(list.length/n),v=>move(v-1-at/n))
    return list.slice(at,at+n)
  }
  let financeAt=1,panels,nav
  function finance(){
-   if(!desktop()){
+   if(!desktop()&&matchMedia(by('phone-battle')?.media||'not all').matches){
     nav?.remove();nav=null;panels?.forEach(e=>e.removeAttribute('data-bank-away'));panels=null;return
    }
    if(nav)return
@@ -320,6 +321,7 @@ body #rename92[open]{background:linear-gradient(140deg,#213348,#0c1629 60%,#271f
        if(typeof currentTab==='undefined')return
        const draw={heroes:renderCompendium,cards:renderCardCodex,owned:window.renderOwnedHeroesTab,achievements:renderAchievementsView,reputation:renderReputationView}
        draw[currentTab]?.()
+   if(currentTab==='finance')renderFinanceView()
      },140)
    })
  }
@@ -8884,7 +8886,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
 @media(prefers-reduced-motion:no-preference){body:not(.perf-eco) #shop82[open] .holo82 .gpu82{--fan82:fanTurn82}}
 
 </style>
-<link rel="stylesheet" href="twins83.css?v=roads110&tide=120.1">
+<link rel="stylesheet" href="twins83.css?v=roads110&tide=120.1&layout=122.2">
 <style>
 /* 背景随场景换色，只移动已经绘好的光层。 */
 @media(prefers-reduced-motion:no-preference){
@@ -9039,7 +9041,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <nav>
       <button id="btn-title-account"><i id="title-acct-dot"></i><span id="title-acct-label">登录</span></button>
       <button id="btn-title-music-toggle" aria-label="切换音乐"><span id="title-music-ico">♫</span><span id="title-music-label">奏响战歌</span></button>
-      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V122.1 更新公告</button>
+      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V122.2 更新公告</button>
       <button id="btn-title-settings" aria-keyshortcuts="Escape" title="设置">设置</button>
     </nav>
   </div>
@@ -9123,7 +9125,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     </style>
     <style>#net100 #live101{font-size:14px;color:#89e8cd;flex:1 0 100%;margin:5px 0;line-height:1.45}#net100 #live101[data-state="hold"]{color:#ffd492}#net100 #live101[hidden]{display:none}</style>
 
-    <div class="edition121" id="edition-account121"><span>游戏版本</span> <strong translate="no">V122.1</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
+    <div class="edition121" id="edition-account121"><span>游戏版本</span> <strong translate="no">V122.2</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
 <details id="tools100"><summary>备用工具 · 直连换机、离线备份与注销</summary>
     <section hidden id="backups119"><p id="backupInfo119" role="status"></p>
 <button type="button" id="saveLocal119" hidden>保存合并前本机档</button>
@@ -9218,7 +9220,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="flex items-center justify-between pb-3 border-b border-slate-700/80">
       <div>
         <h3 id="settings-heading" class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
-        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V122.1</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
+        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V122.2</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
         <p id="art951" class="text-xs text-slate-300" hidden></p>
       </div>
       <div class="desk-home-actions">
@@ -9694,7 +9696,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="wss-stage-bottombar">
         <div class="wss-stage-summary">
           <span class="worlds-bar"><img class="worlds-sign" src="ink/worlds-small.webp" width="486" height="162" alt="万界狂想曲" translate="no" draggable="false"></span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V122.1 见招拆招</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V122.2 见招拆招</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万境星途 · 一万场超级活动已开放，进入「万史历」追踪</span>
         </div>
@@ -11126,8 +11128,13 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">当前版本与历史更新。点开版号查看更新内容。</p>
-    <div class="edition121" id="edition-news121"><span>游戏版本</span> <strong translate="no">V122.1</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
-    <details data-release="V122.1" open><summary><strong>V122.1</strong> 见招拆招 · 鹤刃行</summary><div class="release-note">
+    <div class="edition121" id="edition-news121"><span>游戏版本</span> <strong translate="no">V122.2</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
+    <details data-release="V122.2" open><summary><strong>V122.2</strong> 界面调整与操作修复</summary><div class="release-note">
+<p>群英谱、牌谱、功勋和声望改用短分页。手机上点页码可以直接跳页，点武将卡可看完整技能。</p>
+<p>设置分为常用、声音、画面和影片。规则按章节查看，钱庄按业务切换，武将详情的关闭和选将按钮常驻。</p>
+<p>鹤影潮生横屏分栏选将。续战和战册移到顶栏，暂停时可以展开战斗提示。修复搜索后首次点按失效和部分技能无法检索的问题。</p>
+</div></details>
+    <details data-release="V122.1"><summary><strong>V122.1</strong> 见招拆招 · 鹤刃行</summary><div class="release-note">
       <p>从更新页进入后可以正常注册。跨设备登录、换机和资源核对已补全五种外语提示。安卓 1.1.9 内置本版。</p>
 <p>在鹤刃行首页点「拆招」，从六种小兵、三位守将中选一位。可单挑、练合阵，修罗起可单练守将的残血绝式。不会覆盖正式续战。</p>
 <p>绯刃截退路，鹰弓预判横移，玄盾保护后排。六阵敌军从初行到绝境依次为 81、100、132、171 人，守将另计。</p>
@@ -13346,7 +13353,7 @@ function initPwaSupport() {
     if (!document.querySelector('link[rel="manifest"]')) {
       const link = document.createElement('link');
       link.rel = 'manifest';
-      link.href = 'manifest.webmanifest?v=122';
+      link.href = 'manifest.webmanifest?v=122.2';
       document.head.appendChild(link);
     }
     // Register Service Worker on HTTPS/localhost so mobile Chrome/Edge enables native "Download Shortcut / Install App"
@@ -16402,7 +16409,8 @@ function renderAchievementsView() {
   if (achPage > totalPages) achPage = totalPages;
   const slice = filtered.slice((achPage - 1) * Desk92.count('ach'), achPage * Desk92.count('ach'));
   const pi = document.getElementById('ach-page-info');
-  if (pi) pi.textContent = `第 ${achPage} / ${totalPages} 页 (匹配 ${filtered.length} 项)`;
+  if (pi) pi.textContent = Desk92.desktop()?`第 ${achPage} / ${totalPages} 页 (匹配 ${filtered.length} 项)`:`${achPage} / ${totalPages} · ${filtered.length} 项`;
+  window.Layout121?.pager(pi,achPage,totalPages,v=>{achPage=v;renderAchievementsView()});
 
   grid.innerHTML = slice.map(a => {
     const val = Math.min(a.target, Math.max(0, Math.floor(a.getVal(PROFILE) || 0)));
@@ -25273,6 +25281,7 @@ function renderCompendium() {
   const slice = filtered.slice((compPage - 1) * Desk92.count('hero'), compPage * Desk92.count('hero'));
   document.getElementById('compendium-count').textContent = `匹配 ${filtered.length} / ${ALL_HEROES.length} 位`;
   document.getElementById('page-indicator').textContent = `第 ${compPage} / ${totalPages} 页`;
+  window.Layout121?.pager(document.getElementById('page-indicator'),compPage,totalPages,v=>{compPage=v;renderCompendium()});
 
   const grid = document.getElementById('compendium-grid');
   grid.innerHTML = slice.map(h => {
@@ -25296,10 +25305,15 @@ function renderCompendium() {
           <span class="text-slate-400">#${h.id} · ${f.name} · <strong class="text-rose-300">${h.hp >= 11 ? `🔥${h.hp}血反噬` : `❤️${h.hp}血`}</strong></span>
           <span class="text-emerald-400 font-bold">⚖️ 100分</span>
         </div>
+        <div class="compactSkills121">${h.s.map(s=>'<span>'+String(s.n).replaceAll('&','&amp;').replaceAll('<','&lt;')+'</span>').join('')}<b>详情 ›</b></div>
       </div>
     `;
   }).join('');
-  grid.querySelectorAll('[data-comp-id]').forEach(el => el.addEventListener('click', () => openHeroModal(parseInt(el.dataset.compId, 10))));
+  grid.querySelectorAll('[data-comp-id]').forEach(el=>{
+    el.addEventListener('click',()=>openHeroModal(parseInt(el.dataset.compId,10)));
+    el.tabIndex=0;el.setAttribute('role','button');
+    el.onkeydown=e=>{if(e.target===el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();el.click()}}
+  });
 }
 
 function openHeroModal(hid) {
@@ -25894,7 +25908,9 @@ function switchTab(tab) {
   if (tab === 'reputation') renderReputationView();
   if (tab === 'online') { WssRoom.heroes(); populateHotseatSelect('p1-hero-select', '', '孙宏祥'); populateHotseatSelect('p2-hero-select', '', '亚索'); }
   if (tab === 'heroes') renderCompendium();
+  if (tab === 'cards') renderCardCodex();
   if (tab === 'rules') renderRulesSkillGrid();
+  window.Layout121?.show(tab,changed);
   if(changed&&!WssMotion.reduced()&&!WssMotion.eco())requestAnimationFrame(()=>{
     if(currentTab!==tab)return;
     const active=document.getElementById('view-'+tab);
@@ -26742,8 +26758,7 @@ window.addEventListener('DOMContentLoaded', () => {
   WssRoom.bind();
   // Compendium & Card Codex
   ['hero-search','hero-faction-filter','hero-own-filter','hero-hp-filter','hero-arch-filter'].forEach(id => {
-    document.getElementById(id).addEventListener('input', () => { compPage = 1; renderCompendium(); });
-    document.getElementById(id).addEventListener('change', () => { compPage = 1; renderCompendium(); });
+    document.getElementById(id).addEventListener(id==='hero-search'?'input':'change', () => { compPage = 1; renderCompendium(); });
   });
   document.getElementById('btn-prev-page').addEventListener('click', () => { if (compPage > 1) { compPage--; renderCompendium(); } });
   document.getElementById('btn-next-page').addEventListener('click', () => { compPage++; renderCompendium(); });
@@ -26790,12 +26805,18 @@ window.addEventListener('DOMContentLoaded', () => {
     const grid = document.getElementById('rules-skill-grid');
     if (!grid) return;
     const q = (query || (document.getElementById('rules-skill-search') ? document.getElementById('rules-skill-search').value : '')).trim().toLowerCase();
-    const list = SKILL_TYPES.filter(st => !q || st.name.toLowerCase().includes(q) || st.cat.toLowerCase().includes(q) || st.rule.toLowerCase().includes(q));
-    grid.innerHTML = list.map(st => `
+    const list = SKILL_TYPES.filter(st => !q || [st.name,st.cat,st.rule].some(s=>s&&s.toLowerCase().includes(q)));
+    const shown=Desk92.page('skills','rules-skill-grid',list,()=>{
+      renderRulesSkillGrid();
+      const nav=document.getElementById('pages92-skills'),panel=document.getElementById('rchap-skills50');
+      if(nav&&panel)panel.scrollTop+=nav.getBoundingClientRect().top-panel.getBoundingClientRect().top;
+    });
+    if(!shown.length){grid.textContent='没有匹配的技能';return}
+    grid.innerHTML = shown.map(st => `
       <div class="rounded-xl bg-slate-900/85 border border-slate-700/80 p-3 space-y-1.5">
         <div class="flex items-center justify-between gap-2">
           <span class="px-2 py-0.5 rounded text-xs font-extrabold text-white" style="background:${st.color}">${st.name}</span>
-          <span class="text-[10px] text-slate-400">${st.tier} · ${st.cat}</span>
+          <span class="text-[10px] text-slate-400">${[st.tier,st.cat].filter(Boolean).join(' · ')}</span>
         </div>
         <p class="text-[11px] text-slate-300 leading-relaxed">${st.rule}</p>
       </div>
@@ -38510,7 +38531,7 @@ const HandTools = (() => {
 <script src="arts91.js?v=voyage1"></script>
 <script src="weapons89.js?v=91"></script>
 <link rel="stylesheet" href="market99.css?v=river110"><script src="market99.js?v=river110"></script>
-<script src="twins83.js?v=roads1111&items=2-quill121&ops=120&tide=120.1&tactics=122"></script>
+<script src="twins83.js?v=roads1111&items=2-quill121&ops=120&tide=120.1&tactics=122&layout=122.2"></script>
 <script src="guide89.js?v=119&tide=120.1"></script>
 <link rel="stylesheet" href="scenery89.css?v=92">
 <script src="celbook89.js?v=891"></script>
@@ -38661,7 +38682,7 @@ window.League95=(()=>{
 <script src="puzzle104.js?v=river110"></script>
 <link rel="stylesheet" href="wishes.css?v=hire2"><script src="wishes.js?v=hire2"></script>
 <script src="super104.js?v=river110-quill1181"></script>
-<script src="locale120.js?v=121&tactics=122&accounts=1"></script>
+<script src="locale120.js?v=121&tactics=122&accounts=1&layout=122.2"></script>
 <script src="locale97.js?v=121"></script>
 <script src="cinema109.js?v=quay114-quill1181"></script>
 <link rel="stylesheet" href="shan-map113.css">
@@ -38867,6 +38888,536 @@ window.League95=(()=>{
  el.value=root.dataset.type120||"mixed";
  el.onchange=()=>{root.dataset.type120=el.value;try{localStorage.setItem("wss_type120",el.value)}catch{}};
 })();
+</script>
+<style id="layout121">
+/* 小屏分页共用同一个剩余空间。所有结果都由原有查询函数提供。 */
+.menu121,#deckStats121,.duel121,.compactSkills121{display:none}
+:where(#pageJump121,#deckInfo121){position:fixed;inset:0;margin:auto;max-width:min(92vw,440px);max-height:88dvh;color:#fff1c7;border:1px solid #a48754;background:linear-gradient(135deg,#142c3c,#0a1327);box-shadow:0 18px 64px #0008;padding:16px;border-radius:12px 21px}
+:is(#pageJump121,#deckInfo121)::backdrop{background:#030b1bc9}
+#pageJump121 form{display:grid;grid-template-columns:1fr auto;align-items:center;gap:11px;width:min(276px,77vw)}
+#pageJump121 :is(form>label,form>div){grid-column:1/-1}
+#pageJump121 input{background:#0c1a30;border:1px solid #557783;padding:9px;border-radius:7px;font-size:16px;width:100%;min-width:0}
+:is(#pageJump121,#deckInfo121) button,.seg121 button,#deckStats121{background:#14283c;color:#daebef;border:1px solid #426575;border-radius:8px;min-height:34px;padding:4px 10px;font-weight:650;font-size:13px;cursor:pointer}
+#pageJump121 form>div,#deckInfo121 header{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#pageJump121 button{flex:1}
+#pageJump121 button[type=submit],.seg121 button[aria-pressed=true]{background:linear-gradient(115deg,#ffedb0,#e7ad5d);color:#291c0d;border-color:#ffe4a4}
+#deckInfo121 header{margin-bottom:12px}
+#deckInfo121 ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0;list-style:none;padding:0}
+#deckInfo121 li{font-size:14px;padding:8px;background:#223950;color:#e2f9f7;border-radius:5px;overflow-wrap:anywhere}
+.seg121{gap:5px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg121 button{min-width:0;overflow-wrap:anywhere;touch-action:manipulation}
+:is(.seg121,.menu121,#deckStats121,.pageLink121):focus-visible,.seg121 button:focus-visible{outline:2px solid #8ef1df;outline-offset:1px}
+html.portable121 body>main>section:is(#view-cards,#view-heroes,#view-owned,#view-reputation,#view-achievements,#view-rules,#view-online):not(.hidden){
+ display:flex!important;flex-direction:column!important;box-sizing:border-box;min-height:0!important;height:var(--space121)!important;max-height:var(--space121)!important;
+ min-width:0!important;gap:6px;flex:none!important;margin-block:0!important;padding:6px!important;overflow:visible!important
+}
+html.portable121 body>main>section:is(#view-cards,#view-heroes,#view-owned,#view-reputation,#view-achievements,#view-rules,#view-online)>*{margin:0!important;min-width:0;flex-shrink:0}
+html.portable121 body>main>section>:is(#card-codex-grid,#compendium-grid,#owned-heroes-grid,#rep-projects-grid,#ach-grid,.rchap-panel),html.portable121 body>main>#view-online>.grid,html.portable121 body>main>#view-rules>details.current121{
+ flex:1 1 0!important;min-height:0!important;min-width:0;max-height:none!important;overflow-y:auto!important;overflow-x:hidden;overscroll-behavior:contain;align-content:start!important;gap:6px!important;grid-auto-rows:max-content;scroll-padding:4px;padding:2px!important;scrollbar-width:thin;scrollbar-color:#56988e88 transparent
+}
+html.portable121 body>main>section>:is(#card-codex-grid,#compendium-grid,#owned-heroes-grid,#rep-projects-grid,#ach-grid)>*{min-width:0;overflow-wrap:anywhere}
+html.portable121 body>main>section>:is(#card-codex-grid,#compendium-grid,#rep-projects-grid,#ach-grid){grid-template-columns:repeat(auto-fit,minmax(min(100%,246px),1fr))!important}
+html.portable121 body>main>section>:is(.pages92,div:has(>#page-indicator),div:has(>#ach-page-info)){display:flex;align-items:center;justify-content:center;order:10;gap:6px;max-width:100%;padding:0!important;min-height:34px;background:#091827ed;border:1px solid #98b6be40;border-radius:9px}
+html.portable121 body>main>section>:is(.pages92,div:has(>#page-indicator),div:has(>#ach-page-info)) button{flex:0 1 auto;min-width:0;min-height:32px!important;line-height:1.15;font-size:12px;padding:3px 10px!important}
+html.portable121 body #page-indicator,html.portable121 body #ach-page-info,html.portable121 .pages92 span{font:600 12px/1.3 system-ui;display:flex;align-items:center;justify-content:center;text-align:center;color:#f6d58c;min-width:0;min-height:32px;overflow-wrap:anywhere}
+html.portable121 .pageLink121{cursor:pointer;gap:4px}
+html.portable121 .pageLink121:after{content:'⌄';color:#f3d695}
+html.portable121 body main :is(#view-cards,#view-achievements,#view-reputation,#view-rules)>.imperial-panel{padding:7px!important;border-radius:9px 15px!important}
+html.portable121 body main :is(#view-cards,#view-achievements,#view-reputation,#view-rules)>.imperial-panel>*{margin:0!important;min-width:0}
+html.portable121 body main :is(#view-cards,#view-achievements,#view-reputation,#view-rules)>.imperial-panel :is(select,input:not([type=checkbox])){border-radius:7px;min-height:34px;max-width:100%;min-width:0!important;width:100%!important;text-overflow:ellipsis;padding:4px 7px!important;font:500 13px/1.3 system-ui!important;background:#0e2033;border:1px solid #507384;color:#edf6ff}
+html.portable121 body main .menu121,html.portable121 body main #deckStats121{display:block;min-width:0}
+html.portable121 body main :is(#view-cards,#view-achievements,#view-reputation,#view-rules)>.imperial-panel select.menu121{color:#ffe1a2;border-color:#957242;background:#33291b}
+html.portable121 body main :is(#ach-cat-tabs,#card-cat-filters,#rep-cat-tabs,#rules-chapter-tabs):has(button),html.portable121 body main #view-cards #atlas-summary{display:none!important}
+html.portable121 body main #view-cards>.imperial-panel{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr) minmax(0,1fr);gap:5px;align-items:center}
+html.portable121 body main #view-cards>.imperial-panel>div:nth-child(-n+2){display:contents!important}
+html.portable121 body main #view-cards>.imperial-panel>div:first-child>div{display:none}
+html.portable121 body main #view-cards #card-search{grid-area:1/2/2/4}
+html.portable121 body main #card-cat-filters121{grid-area:1/1/2/2}
+html.portable121 body main #view-cards #atlas-mode{grid-area:2/1/3/3}
+html.portable121 body main #view-cards #atlasEdit81{grid-area:2/3;padding:3px 0!important;font-size:12px;min-height:33px;white-space:normal}
+html.portable121 body main #deckStats121{grid-area:3/3;font-size:12px;padding:3px 0}
+html.portable121 body main #view-cards label:has(#atlas-fresh){grid-area:3/1/4/3;display:flex;align-items:center;gap:6px;padding:4px 3px;min-height:32px}
+html.portable121 body main #view-cards #atlas-fresh{width:16px;height:16px;accent-color:#fbd383}
+html.portable121 #compendium-grid .hero-art-card>div:nth-child(2){display:none!important}
+html.portable121 #compendium-grid .hero-art-card .compactSkills121{display:flex;gap:4px;flex-wrap:wrap;color:#a5e7e0;font-size:12px;line-height:1.5;order:2}
+html.portable121 #compendium-grid .hero-art-card .compactSkills121 span{border:1px solid #5d8c944d;border-radius:4px;padding:1px 5px;background:#0e393f94}
+html.portable121 #compendium-grid .hero-art-card .compactSkills121 b{align-self:center;margin-left:auto;color:#f3d694}
+html.portable121 #compendium-grid .hero-art-card{padding:9px!important;gap:6px!important}
+html.portable121 #compendium-grid .hero-art-card .portrait-frame{width:50px!important;height:62px!important}
+html.portable121 #compendium-grid .hero-art-card>div:nth-child(3){margin:0!important;padding-top:4px!important}
+html.portable121 body main #view-achievements>.imperial-panel,html.portable121 body main #view-reputation>.imperial-panel{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:5px}
+html.portable121 body main #view-achievements>.imperial-panel>div:first-child,
+html.portable121 body main #view-achievements>.imperial-panel>div:first-child>div:last-child,
+html.portable121 body main #view-achievements>.imperial-panel>div:last-child,
+html.portable121 body main #view-achievements>.imperial-panel>div:last-child>div:last-child,
+html.portable121 body main #view-reputation>.imperial-panel>div:last-child{display:contents!important}
+html.portable121 body main #view-achievements>.imperial-panel>div:first-child>div:first-child,
+html.portable121 body main #view-reputation>.imperial-panel>div:first-child>div:first-child{display:none!important}
+html.portable121 body main #view-achievements>.imperial-panel>div:first-child>div:last-child>div{display:block!important;grid-column:1;grid-row:1;padding:4px!important;font-size:11px;line-height:1.3}
+html.portable121 #view-achievements #btn-ach-claim-all{grid-column:2;grid-row:1;min-height:34px;padding:5px 2px!important;font-size:12px!important;white-space:normal}
+html.portable121 #view-achievements #ach-search{grid-column:2;grid-row:4}
+html.portable121 #view-achievements #ach-status-filter{grid-column:1;grid-row:4}
+html.portable121 body main #view-achievements>.imperial-panel>.grid{grid-column:1/-1;grid-row:2;display:grid!important;gap:4px;grid-template-columns:repeat(4,minmax(0,1fr))}
+html.portable121 body main #view-achievements>.imperial-panel>.grid>div{padding:4px 1px!important;text-align:center;min-width:0;line-height:1.2;overflow-wrap:anywhere}
+html.portable121 body main #view-achievements>.imperial-panel>.grid>div>div{font-size:11px!important;line-height:1.42;margin:0}
+html.portable121 body main #view-achievements>.imperial-panel>.grid>div>div+div{font-size:12px!important}
+html.portable121 body main #view-reputation>.imperial-panel>div:nth-child(-n+2){grid-column:1/-1;line-height:1.25}
+html.portable121 body main #view-reputation>.imperial-panel>div:first-child>div:last-child{display:flex!important;gap:4px;width:100%;align-items:stretch}
+html.portable121 body main #view-reputation>.imperial-panel>div:first-child>div:last-child>div{padding:4px!important;flex:1 1 auto;text-align:center;font-size:11px;min-width:0}
+html.portable121 #view-reputation #rep-projects-grid>div{padding:10px!important}
+@media(min-width:545px) and (orientation:landscape){
+ html.portable121 body main #view-cards>.imperial-panel{grid-template-columns:minmax(0,1.15fr) minmax(0,1.35fr) minmax(0,.85fr) minmax(0,1fr)}
+ html.portable121 body main #view-cards #atlas-mode{grid-area:2/1/3/3}
+ html.portable121 body main #view-cards #atlasEdit81{grid-area:1/4}
+ html.portable121 body main #deckStats121{grid-area:2/4}
+ html.portable121 body main #view-cards label:has(#atlas-fresh){grid-area:2/3;font-size:11px}
+ html.portable121 body main #view-achievements>.imperial-panel{grid-template-columns:repeat(3,minmax(0,1fr))}
+ html.portable121 body main #view-achievements>.imperial-panel>.grid{display:none!important}
+ html.portable121 body main #view-achievements>.imperial-panel>div:first-child>div:last-child>div{grid-area:1/1}
+ html.portable121 body main #view-achievements #btn-ach-claim-all{grid-area:2/1}
+ html.portable121 #view-achievements #ach-status-filter{grid-area:2/2}
+ html.portable121 #view-achievements #ach-search{grid-area:2/3}
+ html.portable121 body main #view-reputation>.imperial-panel{grid-template-columns:minmax(0,1fr) minmax(0,.94fr)}
+ html.portable121 body main #view-reputation>.imperial-panel>div:first-child{grid-area:1/1}
+ html.portable121 body main #view-reputation>.imperial-panel>div:nth-child(2){grid-area:1/2}
+}
+@media(max-width:350px) and (orientation:portrait){
+ html.portable121 body main #view-achievements>.imperial-panel>div:first-child>div:last-child>div>span:first-child{display:none}
+ html.portable121 body main #view-heroes>div:first-child,html.portable121 body main #view-owned>div:first-child{padding:5px!important;gap:3px}
+ html.portable121 body #lobby-screen .wss-v29-grid{gap:3px!important}
+ html.portable121 body #lobby-screen .wss-bamboo-stage{min-height:76px!important}
+}
+
+
+/* 章节、联机与设置。切换时仅替换正文，导航保持可见。 */
+html.portable121 body #view-rules>.imperial-panel{order:-1;display:grid;gap:5px}
+html.portable121 body #view-rules>.imperial-panel>div:first-child{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+html.portable121 body #view-rules>.imperial-panel>div:first-child>div{display:none}
+html.portable121 body #view-rules>.imperial-panel button:is(.lab-entry112,#btn-rules-launch-tut){min-height:34px;white-space:normal;min-width:0;box-sizing:border-box;line-height:1.22;font:600 12px/1.35 system-ui;padding:5px 2px!important;letter-spacing:0}
+html.portable121 body #view-rules #btn-rules-launch-tut{grid-column:1/-1}
+html.portable121 body #view-rules>details:not(.current121),html.portable121 body #view-rules.extra121>.rchap-panel,html.portable121 body #view-rules>details.current121>summary{display:none!important}
+html.portable121 body>main>#view-rules>details.current121{padding:12px!important}
+html.portable121 #view-rules .rchap-panel>*,html.portable121 #view-rules #atlas{min-width:0!important;max-width:100%;overflow-wrap:anywhere}
+html.portable121 #view-rules .rchap-panel :is(#atlas-list,#rules-skill-grid,#atlas nav){overflow:visible!important;max-height:none!important;flex-wrap:wrap!important}
+html.portable121 body #view-online .duel121{display:grid}
+html.portable121 body #view-online>.grid{display:block!important;padding:0!important}
+html.portable121 body #view-online:not(.local121)>.grid>:not(#duel),html.portable121 body #view-online.local121 #duel{display:none!important}
+html.portable121 body #view-online>.grid>.imperial-panel{margin:0!important;padding:12px!important}
+html.portable121 body #view-online :is(select,input){min-width:0!important;max-width:100%!important}
+html.portable121 body #view-online #duel :is(.duel-tools,.duel-head) {min-width:0}
+@media(max-height:530px) and (orientation:landscape){
+ html.portable121 body #view-rules>.imperial-panel{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px}
+ html.portable121 body #view-rules>.imperial-panel>div:first-child{display:contents}
+ html.portable121 body #view-rules #btn-rules-launch-tut{grid-area:2/1}
+ html.portable121 body #view-rules #chapter121{grid-area:2/2}
+ html.portable121 body #view-online>.grid>.imperial-panel>:not(:first-child){margin-top:6px!important}
+ html.portable121 body #view-online>.grid>.imperial-panel:not(#duel)>.space-y-3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ html.portable121 body #view-online>.grid>.imperial-panel:not(#duel)>.space-y-3>div{margin:0!important;min-width:0;padding:6px!important}
+ html.portable121 body #view-online>.grid>.imperial-panel:not(#duel)>.space-y-3>div>div{flex-wrap:wrap}
+ html.portable121 body #view-online #duel .duel-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:5px}
+ html.portable121 body #view-online #duel .duel-tools>*{min-width:0;margin:0!important}
+ html.portable121 body #view-online #duel .duel-tools #room-invite:not(.hidden){grid-column:1/-1}
+}
+body #settings-modal>div:has(>.prefsBody121){display:flex;flex-direction:column;gap:10px;width:min(94vw,580px)!important;max-width:94vw!important;max-height:min(94dvh,calc(100dvh - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))!important;overflow:visible!important;padding:14px!important}
+body #settings-modal .prefs121{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:none;margin:0}
+body #settings-modal .prefsBody121{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;line-height:1.55;padding:2px}
+body #settings-modal .prefsBody121[data-tab="0"]>[data-pref121]:not([data-pref121="0"]),body #settings-modal .prefsBody121[data-tab="1"]>[data-pref121]:not([data-pref121="1"]),body #settings-modal .prefsBody121[data-tab="2"]>[data-pref121]:not([data-pref121="2"]),body #settings-modal .prefsBody121[data-tab="3"]>[data-pref121]:not([data-pref121="3"]){display:none!important}
+body #settings-modal .prefsBody121>[data-pref121]{margin:4px 0!important;max-width:100%;min-width:0}
+body #settings-modal .prefsBody121>:is(button,.lang97){margin-inline-end:6px!important}
+body #settings-modal .prefsBody121 #local-music-list{max-height:none!important;overflow:visible!important}
+body #settings-modal .prefsBody121 :is(button,label){white-space:normal;overflow-wrap:anywhere}
+body #settings-modal .prefsBody121 input[type=range]{max-width:100%}
+body #settings-modal :is(.prefsTop121,.prefsFoot121){position:static!important;flex:none;background:none;margin:0!important;padding:0!important;gap:5px}
+body #settings-modal .prefsFoot121{padding-top:8px!important}
+body #settings-modal .prefsTop121 #settings-heading{font-size:16px;line-height:1.25}
+body #settings-modal :is(.prefsFoot121,.desk-home-actions) button{white-space:normal;min-height:34px;font-size:12px;line-height:1.25;padding:5px 8px!important}
+@media (max-width:420px),(max-height:475px){
+ body #settings-modal>div:has(>.prefsBody121){padding:9px!important;gap:6px}
+ body #settings-modal #settings-heading{font-size:13px!important}
+ body #settings-modal .prefsTop121>div:first-child>div{font-size:11px;margin-top:1px!important}
+ body #settings-modal .prefs121 button{padding:4px 3px;font-size:12px}
+ body #settings-modal .desk-home-actions kbd{display:none}
+ body #settings-modal .prefsBody121 button{min-width:0;padding:5px!important}
+ body #settings-modal .prefsBody121 [data-pref121="1"]>div:first-child{flex-wrap:wrap;gap:5px}
+}
+@media (orientation:landscape) and (max-height:530px) and (min-width:530px){
+ body #settings-modal>div:has(>.prefsBody121){width:min(96vw,940px)!important;display:grid;grid-template-columns:minmax(90px,17%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+ body #settings-modal .prefsTop121{grid-column:1/-1}
+ body #settings-modal .prefsTop121>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+ body #settings-modal .prefs121{grid-template-columns:1fr;grid-area:2/1/4/2;align-content:center}
+ body #settings-modal .prefsBody121{grid-area:2/2}
+ body #settings-modal .prefsFoot121{grid-area:3/2;padding-top:4px!important}
+}
+@media(max-width:380px) and (orientation:portrait){
+ html.portable121 body #phone-finance{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px;padding:3px}
+ html.portable121 body #phone-finance>button{font-size:11px;min-height:32px!important;height:auto!important;padding:4px 1px!important;line-height:1.25!important;white-space:normal!important;margin:0!important}
+ html.portable121 body #phone-finance>button.enter97{grid-column:span 2}
+}
+
+
+html.portable121 body main #view-cards #atlas-mode{width:100%!important;max-width:100%!important}
+@media(min-width:701px) and (max-width:767px){
+ html.fullBoard121 body:has(#view-play:not(.hidden) #lobby-screen:not(.hidden)){padding-bottom:0!important}
+ html.fullBoard121 body:not(.wss-zen-bg) #view-play #lobby-screen.wss-v29-stage:not(.hidden){min-height:0!important;height:var(--space121);padding:7px 10px!important}
+ html.fullBoard121 body #lobby-screen .wss-v29-grid{min-height:0!important;gap:6px!important;justify-content:center}
+ html.fullBoard121 body #lobby-screen .wss-hero-showcase-wrap{width:min(95%,485px)!important}
+ html.fullBoard121 body #lobby-screen #wss-bamboo-stage{height:clamp(110px,calc(var(--space121) - 535px),330px)!important;min-height:0!important}
+ html.fullBoard121 body #lobby-screen .wss-right-staircase{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:6px!important}
+ html.fullBoard121 body #lobby-screen :is(#btn-open-battle-drawer,.wss-stair-pair){grid-column:1/-1}
+ html.fullBoard121 body #lobby-screen :is(.wss-stair-mini,.wss-stair-card){min-height:46px!important;height:auto!important;padding:5px 9px!important}
+ html.fullBoard121 body #lobby-screen .wss-stair-card>div:last-child{display:none}
+}
+@media(min-width:768px) and (max-height:824px){
+ html.fullBoard121 body #lobby-screen .wss-left-rail{height:min(100%,calc(var(--space121) - 88px))!important;min-height:0;display:grid;grid-template-rows:repeat(7,minmax(0,1fr));gap:5px}
+ html.fullBoard121 body #lobby-screen .wss-left-rail .wss-rail-btn{min-height:0!important;padding-block:3px!important}
+}
+@media(max-width:700px) and (orientation:portrait){
+ html.portable121 body:not(.wss-zen-bg) #view-play #lobby-screen.wss-v29-stage:not(.hidden){height:var(--space121)!important;max-height:var(--space121)!important;flex:none!important}
+ html.portable121 body:not(.wss-zen-bg) #lobby-screen .wss-v29-grid{height:100%!important;min-height:0!important}
+ html.portable121 body:not(.wss-zen-bg) #lobby-screen .wss-hero-stage{flex:0 1 auto;min-height:0}
+ html.portable121 body:not(.wss-zen-bg) #lobby-screen .wss-hero-showcase-wrap{display:flex;flex-flow:column nowrap;align-items:center;justify-content:center;min-height:0;max-height:100%;height:100%}
+ html.portable121 body:not(.wss-zen-bg) #lobby-screen .wss-hero-showcase-wrap>#wss-bamboo-stage{flex:0 1 auto;min-height:76px!important;width:100%}
+ html.portable121 body:not(.wss-zen-bg) #lobby-screen .wss-hero-showcase-wrap>:is(.wss-showcase-actions,#wss-bamboo-counter){flex:none;max-width:100%}
+ html.portable121 body:not(.wss-zen-bg) #lobby-screen .wss-right-staircase{flex:none}
+ html.portable121:not(:lang(zh)) body #view-play #lobby-screen{padding-block:3px!important}
+ html.portable121:not(:lang(zh)) body #lobby-screen .wss-v29-grid{gap:3px!important}
+}
+@media(max-width:700px) and (orientation:landscape){
+ html.portable121:not(:lang(zh)) body header .nav-btn{font-size:11px!important;white-space:nowrap!important;padding:3px!important}
+}
+/* 已在可用高度中扣除了导航和安全区。部分旧版仍在页面底部额外预留一行。 */
+html.portable121 body:has(>main>section:is(#view-cards,#view-heroes,#view-owned,#view-reputation,#view-achievements,#view-rules,#view-online,#view-finance):not(.hidden)){padding-bottom:0!important}
+@layer wss-ink {
+ html.portable121 body>main>section:is(#view-rules,#view-online):not(.hidden){padding:6px!important;scroll-padding-bottom:6px}
+ html.portable121 body :is(#view-rules,#view-online) :is(button,select,input,summary){scroll-margin-block:7px}
+}
+/* 规则与三个补充专题共享章节区。桌面保留可见的章节按钮。 */
+html:not(.portable121) body>main>#view-rules:not(.hidden){
+ display:flex!important;flex-direction:column;gap:8px;padding:8px 14px!important;min-height:0!important;box-sizing:border-box;
+ height:var(--space121)!important;max-height:var(--space121)!important
+}
+html:not(.portable121) body #view-rules>*{min-width:0;min-height:0;margin:0!important}
+html:not(.portable121) body #view-rules>.imperial-panel{order:-1;flex:none;padding:9px 12px!important}
+html:not(.portable121) body #view-rules>.imperial-panel>div:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px}
+html:not(.portable121) body #view-rules>.imperial-panel>div:first-child :is(h2,button){font-size:clamp(12px,1.14vw,16px);line-height:1.25;white-space:normal;letter-spacing:0}
+html:not(.portable121) body #view-rules>.imperial-panel>div:first-child p{display:none}
+html:not(.portable121) body #view-rules>.imperial-panel>div:first-child button{min-height:35px;padding:5px 10px!important;max-width:33vw}
+html:not(.portable121) #view-rules #rules-chapter-tabs{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:8px 0 0!important;overflow:visible}
+html:not(.portable121) #view-rules #rules-chapter-tabs button{font:600 12px/1.28 system-ui;padding:4px!important;border-radius:7px;min-width:0;white-space:normal;overflow-wrap:anywhere;min-height:33px}
+html:not(.portable121) #view-rules #rules-chapter-tabs .ruleTab121{color:#b8f8ec;background:#113a46;border:1px solid #497578}
+html:not(.portable121) #view-rules #rules-chapter-tabs .ruleTab121[aria-pressed=true]{background:#ffcd7c;color:#322111}
+html:not(.portable121) #view-rules.extra121 #rules-chapter-tabs :is(button[data-rchap]){background:#202c44;color:#d6d9de}
+html:not(.portable121) body>main>#view-rules>:is(.rchap-panel,details.current121){flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;align-content:start;padding-right:5px}
+html:not(.portable121) body #view-rules :is(#rules-skill-grid,#atlas-list){max-height:none!important;overflow:visible!important}
+html:not(.portable121) body #view-rules>details:not(.current121),html:not(.portable121) body #view-rules.extra121>.rchap-panel,html:not(.portable121) body #view-rules>details.current121>summary{display:none!important}
+@media(min-width:960px) and (max-width:1140px){
+ html:not(.portable121) body #view-rules>.imperial-panel>div:first-child{grid-template-columns:auto auto minmax(0,1fr)}
+ html:not(.portable121) body #view-rules>.imperial-panel>div:first-child>div:first-child{display:none}
+ html:not(.portable121) body #view-rules>.imperial-panel>div:first-child button{max-width:100%}
+}
+/* 中等宽度复用钱庄分区，不重复挂载手机或桌面导航。 */
+html.portable121 body>main>#view-finance:not(.hidden){height:var(--space121)!important;max-height:var(--space121)!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain;padding:6px!important;scrollbar-width:thin;box-sizing:border-box}
+html.portable121 body #view-finance #desk-bank92{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0}
+html.portable121 body #view-finance #desk-bank92 button{font-size:13px;padding:4px!important;min-width:0;white-space:normal;line-height:1.22}
+html.portable121 body #view-finance #desk-bank92 button:first-child{grid-column:span 2}
+html.portable121 body #view-finance #fin-market-list{overflow:visible!important;max-height:none!important;padding-right:0!important}
+html.portable121 body #view-finance :is(.imperial-panel,.grid,.filters91){min-width:0!important;max-width:100%!important}
+html.portable121 body #view-finance :is(input,select){min-width:0!important;max-width:100%!important}
+html.portable121 body #view-finance>:is(#desk-bank92,#phone-finance){position:sticky;top:-6px;z-index:7;background:#102039;white-space:normal}
+html.portable121 body #view-finance .imperial-panel{overflow:visible!important;max-height:none!important}
+html.portable121 body #view-finance #fin-market-list>[data-good-id]{min-width:0}
+/* 行情保留常用查询。展开后仍使用原交易系统的输入框和汇总。 */
+html:not(.portable121) body #bank91-stock .stockMore121{display:none!important}
+html:not(.portable121) body .pageLink121{cursor:pointer;text-underline-offset:3px;text-decoration:underline dotted #deb56e}
+html.portable121 body #view-finance #bank91-stock .filters91{display:grid!important;grid-template-columns:auto minmax(72px,1fr) auto auto;gap:4px;align-items:stretch}
+html.portable121 body #view-finance #bank91-stock .filters91 :is(input,select,button){min-width:0!important;width:100%;padding:5px 6px!important;font-size:12px;line-height:1.22;white-space:normal;min-height:33px;letter-spacing:0}
+html.portable121 body #view-finance #bank91-stock .filters91 [data-clear]{grid-area:1/3;grid-column:3!important}
+html.portable121 body #view-finance #bank91-stock .filters91 .stockMore121{grid-area:1/4;color:#ffe0a0;border-color:#96784d}
+html.portable121 body #view-finance #bank91-stock .stockMore121.filtered121:after{content:' •';color:#60ffdf}
+html.portable121 body #view-finance #bank91-stock:not(.expanded121) :is(select[data-field],[data-totals]){display:none!important}
+html.portable121 body #view-finance #bank91-stock.expanded121 .filters91{grid-template-columns:repeat(4,minmax(0,1fr))}
+html.portable121 body #view-finance #bank91-stock.expanded121 .filters91 [data-field=q]{grid-area:2/1/3/5}
+html.portable121 body #view-finance #bank91-stock.expanded121 .filters91 [data-own]{grid-area:1/1/2/3}
+html.portable121 body #view-finance .pager91{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px;align-items:center}
+html.portable121 body #view-finance .pager91 [data-note]{display:flex;justify-content:center;align-items:center;font-size:12px;line-height:1.3;text-align:center;overflow-wrap:anywhere;min-height:32px}
+html.portable121 body #view-finance .pager91 button{min-height:33px!important;padding:4px 7px!important;font-size:12px;line-height:1.2;white-space:normal}
+@media(max-height:520px) and (orientation:landscape){
+ html.portable121 body #view-finance .imperial-panel:has(>#bank91-stock){padding:5px!important}
+ html.portable121 body #view-finance .imperial-panel:has(>#bank91-stock:not(.expanded121))>div:first-child>span,
+ html.portable121 body #view-finance .imperial-panel:has(>#bank91-stock:not(.expanded121))>.xlink{display:none!important}
+ html.portable121 body #view-finance #bank91-stock{padding:4px!important;margin-top:4px!important}
+ html.portable121 body #view-finance #bank91-stock .pager91{margin-top:4px!important}
+ html.portable121 body #view-finance #bank91-stock:not(.expanded121) .filters91 .stockMore121{min-width:110px}
+ html.portable121 body #view-finance #fin-market-list{margin-top:5px!important}
+ html.portable121 body #view-finance #fin-sector-tabs{min-width:0;width:100%}
+}
+html.portable121 body #view-finance #fin-loan-amt{flex:1 1 126px;min-width:98px!important}
+html.portable121 body #view-finance :is(#fin-fixed-amt,#fin-amount){min-width:96px!important}
+@media(max-width:405px){
+ html.portable121 body #view-finance div:has(>#fin-loan-amt){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ html.portable121 body #view-finance #fin-loan-amt{grid-column:1/-1;width:100%;min-height:35px}
+ html.portable121 body #view-finance div:has(>#fin-loan-amt)>button{padding:4px 2px!important;min-height:35px;line-height:1.2}
+}
+html:not(.portable121) body>main>#view-finance:not(.hidden){max-height:var(--space121);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+html:not(.portable121) body #view-finance #desk-bank92{position:sticky;top:0;z-index:6;background:#102137}
+#view-rules #pages92-skills{display:flex;position:sticky;top:0;z-index:3;align-items:center;justify-content:center;gap:5px;border-radius:9px;padding:3px;background:#0d2033;border:1px solid #b79c6044}
+#view-rules #pages92-skills button{padding:4px 9px;min-height:32px;min-width:0;line-height:1.2;font-size:12px}
+#view-rules #pages92-skills span{font-size:12px;text-align:center;line-height:1.26}
+/* 详情页只允许正文滚动，关闭、招募与选将保持可见。 */
+body #hero-modal>div:first-child,body #opp-detail-modal>div:first-child{
+ display:flex!important;flex-direction:column;min-height:0!important;max-height:min(93dvh,calc(100dvh - 22px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))!important;
+ padding:12px!important;gap:7px;overflow:visible!important
+}
+body #hero-modal #hero-modal-body,body #opp-detail-modal #opp-detail-body{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;padding:2px 5px 2px 2px;overflow-wrap:anywhere}
+body :is(#hero-modal,#opp-detail-modal)>div:first-child>div:last-child{margin:0!important;display:flex;gap:6px;flex-wrap:wrap;flex:none;position:static;padding-top:6px!important}
+body :is(#hero-modal,#opp-detail-modal)>div:first-child>div:last-child button{min-height:34px;max-width:100%;padding:5px 9px!important;letter-spacing:0;white-space:normal;overflow-wrap:anywhere}
+body #hero-modal #hero-modal-body>div:first-child{gap:9px;margin-bottom:7px}
+@media(max-height:500px) and (orientation:landscape){
+ body #hero-modal #hero-modal-body>div:first-child>.portrait-frame{width:70px!important;height:92px!important}
+ body #hero-modal>div:first-child,body #opp-detail-modal>div:first-child{padding:8px!important;gap:4px;max-width:min(94vw,900px)!important}
+ body :is(#hero-modal,#opp-detail-modal)>div:first-child>div:last-child{padding-top:4px!important}
+}
+@media(min-width:960px) and (max-height:744px){
+ html.fullBoard121 body #battle-screen #player-dashboard{padding-block:4px!important}
+ html.fullBoard121 body #battle-screen #player-dashboard>div:first-child{display:grid;grid-template-columns:minmax(192px,23%) minmax(128px,17%) minmax(0,1fr);gap:5px;align-items:center;padding-bottom:3px}
+ html.fullBoard121 body #battle-screen #player-dashboard>div:first-child>div:last-child{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 6px;align-items:center;min-width:0}
+ html.fullBoard121 body #battle-screen #player-skills-bar{grid-area:1/1/2/3;justify-content:flex-end;gap:3px}
+ html.fullBoard121 body #battle-screen #deskBrief81{grid-area:2/1}
+ html.fullBoard121 body #battle-screen #player-controls{grid-area:2/2;justify-content:flex-end;flex-wrap:wrap;gap:4px}
+ html.fullBoard121 body #battle-screen :is(#player-skills-bar button,#player-controls button,#deskBrief81){padding:4px 7px!important;line-height:1.25;min-height:28px;white-space:normal}
+ html.fullBoard121 body #battle-screen #player-dashboard>div+div{margin-top:3px}
+ html.fullBoard121 body #battle-screen #player-equips{gap:4px;font-size:11px}
+ html.fullBoard121 body #battle-screen #player-hand{min-height:108px!important}
+ html.fullBoard121 body #battle-screen #battle-center-grid{min-height:116px!important}
+ html.fullBoard121 body #battle-screen #table-play-zone{min-height:116px}
+ html.fullBoard121 body #battle-screen #table-played-cards{min-height:76px}
+}
+/* 平板有常驻底栏，牌桌高度以实际剩余空间为准。手牌多时允许自然横向查看。 */
+html.fullBoard121 body:has(#view-play:not(.hidden) #battle-screen:not(.hidden)){padding-bottom:0!important}
+html.fullBoard121 body #view-play #battle-screen:not(.hidden){min-height:var(--space121,calc(100dvh - 51px))!important}
+@media(min-width:701px) and (max-width:1023px){
+ html.fullBoard121 body #battle-screen #player-hand{gap:5px!important}
+ html.fullBoard121 body #battle-screen #player-hand>.wss-card{flex-shrink:1!important;min-width:85px!important}
+}
+@media(max-height:660px) and (min-width:960px){
+ html:not(.portable121) body main #view-owned,html:not(.portable121) body main #view-finance{padding-block:4px!important}
+ html:not(.portable121) body main #view-owned>*+*{margin-top:5px!important}
+}
+@media(max-height:530px) and (orientation:landscape){
+ body #settings-modal .prefsBody121[data-tab="0"]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;gap:3px}
+ body #settings-modal .prefsBody121[data-tab="0"]>[data-pref121="0"]{margin:0!important;min-width:0;max-width:none;min-height:32px;padding:3px 5px!important;line-height:1.2}
+ body #settings-modal .prefsBody121[data-tab="0"]>label.lang97{grid-column:span 3;display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12px}
+ body #settings-modal .prefsBody121[data-tab="0"]>label.lang97.type120{grid-column:1/-1}
+ body #settings-modal .prefsBody121[data-tab="0"]>label.lang97 select{min-height:32px;height:32px;line-height:1.1;padding:2px 5px!important}
+ body #settings-modal .prefsBody121[data-tab="0"] .rename-bar92{grid-column:span 2;font-size:12px}
+ body #settings-modal .prefsBody121[data-tab="0"]>div:has(#btn-settings-account){grid-column:1/-1}
+}
+@media(max-height:435px) and (orientation:landscape){
+ html.portable121 body #view-gacha .hall813 .pull813>button{font-size:12px!important;line-height:1.28!important;letter-spacing:0!important;min-width:0;padding:3px 1px!important;text-align:center;white-space:normal!important;overflow-wrap:anywhere}
+ html.portable121 body #view-gacha .hall813 .pull813>button small{letter-spacing:0!important;line-height:1.24!important}
+ html.portable121 body #view-gacha .hall813 .pull813{gap:3px!important}
+}
+@media(max-height:615px) and (orientation:portrait){
+ html.portable121 body #lobby-screen #wss-bamboo-stage{height:clamp(76px,calc(var(--screen,100dvh) - 478px - var(--top,0px) - var(--bottom,0px)),125px)!important;min-height:76px!important}
+ html.portable121 body #lobby-screen .wss-v29-grid{gap:3px!important}
+}
+@media(max-height:350px) and (orientation:landscape){
+ body #settings-modal>div:has(>.prefsBody121){gap:4px!important;padding:7px!important}
+ body #settings-modal .prefsBody121>[data-pref121]{margin:2px 0!important}
+ html.portable121 body main #view-gacha{padding-block:1px!important}
+}
+
+</style>
+<script>
+/* 万妖夜渡 · 轻屏布局。保持原来的筛选、选将、结算入口和键盘事件。 */
+window.Layout121=(()=>{
+ const by=id=>document.getElementById(id),root=document.documentElement;
+ const compact=()=>!Desk92.desktop();
+ const lists=['compendium-grid','owned-heroes-grid','card-codex-grid','ach-grid','rep-projects-grid'];
+ let frame=0;
+ function fit(){
+  frame=0;
+  const mobile=compact(),head=document.querySelector('body>header'),nav=by('mobile-bottom-nav');
+  root.classList.toggle('portable121',mobile);
+  root.classList.toggle('fullBoard121',!matchMedia(by('phone-battle')?.media||'not all').matches);
+  const foot=nav?.offsetHeight||0;
+  const height=Math.ceil(head?.getBoundingClientRect().height||0)+foot;
+  const space='calc(var(--screen,100dvh) - '+height+'px - var(--top,0px)'+(foot?'':' - var(--bottom,0px)')+')';
+  if(root.style.getPropertyValue('--space121')!==space)root.style.setProperty('--space121',space)
+ }
+ function resize(){if(!frame)frame=requestAnimationFrame(fit)}
+ function pageCount(key){
+  if(key==='skills')return innerWidth<600?5:8;
+  if(key==='stock')return innerWidth<560?8:innerWidth<760?10:12;
+  const tablet=innerWidth>=700&&innerHeight>=620;
+  return (tablet?{cards:12,hero:12,ach:10,rep:8,owned:9}:{cards:6,hero:8,ach:6,rep:6,owned:6})[key]||Infinity
+ }
+ const jump=document.createElement('dialog');
+ jump.id='pageJump121';jump.setAttribute('aria-labelledby','jumpCaption121');
+ jump.innerHTML='<form><label id="jumpCaption121" for="jumpInput121">跳到第几页</label><input id="jumpInput121" type="number" step="1" min="1" required inputmode="numeric"><small></small><div><button type="button">取消</button><button type="submit">前往</button></div></form>';
+ document.body.append(jump);
+ const field=jump.querySelector('input'),form=jump.querySelector('form');
+ jump.querySelector('button').onclick=()=>jump.close();
+ function pager(el,now,total,go){
+  if(!el)return;
+  if(total<2){
+   el.removeAttribute('tabindex');el.removeAttribute('role');el.removeAttribute('aria-label');el.classList.remove('pageLink121');el.onclick=el.onkeydown=null;return
+  }
+  el.classList.add('pageLink121');el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','跳转页码 '+now+' / '+total);
+  el.onclick=()=>{
+   field.max=total;field.value=now;jump.querySelector('small').textContent='1 – '+total;
+   form.onsubmit=ev=>{ev.preventDefault();const v=field.valueAsNumber;if(Number.isInteger(v)&&v>0&&v<=total){jump.close();go(v)}};
+   jump.showModal();field.focus({preventScroll:true});field.select()
+  };
+  el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}}
+ }
+ function market(host,now,total,move){
+  pager(host.querySelector('[data-note]'),now,total,move);
+  if(host.id!=='bank91-stock')return;
+  let more=host.querySelector('.stockMore121');
+  if(!more){
+   more=document.createElement('button');more.type='button';more.className='stockMore121';
+   more.textContent='筛选与统计';more.setAttribute('aria-expanded','false');
+   more.onclick=ev=>{
+    ev.stopPropagation();
+    const open=host.classList.toggle('expanded121');
+    more.setAttribute('aria-expanded',String(open));more.textContent=open?'收起筛选':'筛选与统计';
+    if(!open)by('view-finance').scrollTop=0
+   };
+   host.querySelector('.filters91').append(more)
+  }
+  more.classList.toggle('filtered121',Array.from(host.querySelectorAll('select[data-field]')).some(el=>!!el.value))
+ }
+ // 窄屏菜单只负责导航，分类、统计、隐藏条件仍交由原来的按钮维护。
+ function selectBox(id,label){
+  const sel=document.createElement('select');sel.id=id;sel.className='menu121';sel.setAttribute('aria-label',label);return sel
+ }
+ function options(sel,values,selected){
+  const sig=JSON.stringify(values);
+  if(sel._labels121!==sig){
+   const nodes=values.map(([v,label])=>new Option(label,v));
+   sel.replaceChildren(...nodes);sel._labels121=sig
+  }
+  if(!values.some(([v])=>v===selected))selected=values[0]?.[0]||'';
+  if(sel.value!==selected)sel.value=selected
+ }
+ const categories=[];
+ function category(id,key,label,read){
+  const bar=by(id);if(!bar)return;
+  const sel=selectBox(id+'121',label);
+  bar.before(sel);
+  const buttons=()=>Array.from(bar.querySelectorAll('button'));
+  const sync=()=>options(sel,buttons().map(b=>[b.dataset[key],b.textContent.trim()]),read());
+  sel.onchange=()=>{buttons().find(b=>b.dataset[key]===sel.value)?.click();sync()};
+  new MutationObserver(sync).observe(bar,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});
+  sync();categories.push(sync)
+ }
+ category('card-cat-filters','ccat','卡牌类别',()=>typeof cardFilterCat==='string'?cardFilterCat:'all');
+ category('ach-cat-tabs','achCat','成就分类',()=>typeof achCatFilter==='string'?achCatFilter:'all');
+ category('rep-cat-tabs','repCat','工程分类',()=>typeof repCatFilter==='string'?repCatFilter:'all');
+ const cards=by('atlas-summary'),counts=document.createElement('button');counts.type='button';counts.id='deckStats121';counts.textContent='牌堆组成';
+ cards.after(counts);
+ const deck=document.createElement('dialog');deck.id='deckInfo121';deck.setAttribute('aria-labelledby','deckTitle121');
+ deck.innerHTML='<header><strong id="deckTitle121">牌堆组成</strong><button type="button">关闭</button></header><ul></ul>';
+ document.body.append(deck);deck.querySelector('button').onclick=()=>deck.close();
+ counts.onclick=()=>{
+  const lines=cards.textContent.split(/\s*·\s*/).filter(Boolean);
+  deck.querySelector('ul').replaceChildren(...lines.map(x=>{const el=document.createElement('li');el.textContent=x;return el}));
+  deck.showModal()
+ };
+ function rules(){
+  const view=by('view-rules'),bar=by('rules-chapter-tabs'),sel=selectBox('chapter121','选择章节');
+  const extras=Array.from(view.querySelectorAll(':scope>details')),btns=Array.from(bar.querySelectorAll('button[data-rchap]'));
+  const content=Array.from(view.querySelectorAll(':scope>.rchap-panel'));
+  const topics=extras.map((d,i)=>{
+   const b=document.createElement('button');b.type='button';b.className='ruleTab121';
+   b.textContent=d.querySelector('summary').textContent.trim();
+   b.onclick=()=>choose(i);bar.append(b);return b
+  });
+  const update=()=>{
+   const active=content.find(p=>!p.classList.contains('hidden'));
+   const special=extras.findIndex(d=>d.classList.contains('current121'));
+   topics.forEach((b,i)=>b.setAttribute('aria-pressed',String(special===i)));
+   options(sel,[...btns.map(b=>[b.dataset.rchap,b.textContent.trim()]),...extras.map((d,i)=>['guide'+i,d.querySelector('summary').textContent.trim()])],
+    special>=0?'guide'+special:active?.id.replace('rchap-',''))
+  };
+  const choose=i=>{
+   view.classList.toggle('extra121',i>=0);
+   extras.forEach((d,j)=>{d.classList.toggle('current121',i===j);if(i===j){d.open=true;d.scrollTop=0}});
+   for(const panel of content)panel.scrollTop=0;
+   update()
+  };
+  sel.onchange=()=>{
+   if(sel.value.startsWith('guide'))choose(Number(sel.value.slice(5)));
+   else btns.find(b=>b.dataset.rchap===sel.value)?.click()
+  };
+  bar.before(sel);
+  bar.addEventListener('click',e=>{if(e.target.closest('[data-rchap]')){choose(-1);queueMicrotask(update)}});
+  update();
+  return update
+ }
+ const chapters=rules();
+ function segments(labels,css,fn){
+  const n=document.createElement('div');n.className='seg121 '+css;n.setAttribute('role','group');
+  const choose=i=>{for(const [j,b] of Array.from(n.children).entries())b.setAttribute('aria-pressed',String(j===i));fn(i)};
+  labels.forEach((title,i)=>{const b=document.createElement('button');b.type='button';b.textContent=title;b.onclick=()=>choose(i);n.append(b)});
+  choose(0);return n
+ }
+ function duel(){
+  const view=by('view-online'),grid=view.querySelector(':scope>.grid');
+  const n=segments(['好友对战','双人同屏'],'duel121',i=>{view.classList.toggle('local121',i===1);grid.scrollTop=0});
+  grid.before(n)
+ }
+ duel();
+ function prefs(){
+  const box=by('settings-modal').firstElementChild;
+  const items=Array.from(box.children);
+  let top=items[0],bottom=items.find(x=>x.contains(by('btn-settings-done')));
+  if(!bottom||top===bottom)return;
+  top.classList.add('prefsTop121');bottom.classList.add('prefsFoot121');
+  const panel=document.createElement('div');panel.className='prefsBody121';
+  const direct=el=>items.find(x=>x===el||x.contains(el));
+  const groups=[[],[direct(by('btn-mode-loop'))],[direct(by('btn-perf-eco'))],[by('pv-pack'),box.querySelector('.pv-dl-box100')]];
+  const n=segments(['常用','声音','画面','影片'],'prefs121',i=>{panel.dataset.tab=i;panel.scrollTop=0});
+  top.after(n,panel);
+  for(const item of items){
+   if(item===top||item===bottom)continue;
+   let i=groups.findIndex(g=>g.includes(item));item.dataset.pref121=Math.max(0,i);panel.append(item)
+  }
+  new MutationObserver(()=>{if(!by('settings-modal').classList.contains('hidden'))n.firstElementChild.click()})
+   .observe(by('settings-modal'),{attributes:true,attributeFilter:['class']})
+ }
+ function show(tab,changed){
+  resize();if(!compact()&&tab!=='rules')return;
+  if(tab==='rules')chapters();
+  for(const sync of categories)sync();
+  if(!changed)return;
+  const view=by('view-'+tab);
+  if(!view)return;
+  view.scrollTop=0;
+  if(tab==='online')view.querySelector('.duel121 button')?.click();
+  view.querySelectorAll(':scope>.rchap-panel,:scope>.current121').forEach(n=>n.scrollTop=0);
+  for(const id of lists){const g=by(id);if(g&&view.contains(g))g.scrollTop=0}
+ }
+ window.addEventListener('resize',resize,{passive:true});
+ // 平板原先没有手机的列表重绘回顶逻辑。
+ const mobileMedia=matchMedia(by('phone-battle')?.media||'not all');
+ const resetList=new MutationObserver(entries=>{
+  if(!compact()||mobileMedia.matches)return;
+  for(const entry of entries)entry.target.scrollTop=0
+ });
+ for(const id of lists){const el=by(id);if(el)resetList.observe(el,{childList:true})}
+ if(window.ResizeObserver){
+  const observer=new ResizeObserver(resize);
+  for(const item of [document.querySelector('body>header'),by('mobile-bottom-nav')])if(item)observer.observe(item)
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{prefs();fit()},{once:true});
+ else{prefs();fit()}
+ fit();
+ return {pageCount,pager,market,show}
+})();
+
+
 </script>
 </body>
 </html>

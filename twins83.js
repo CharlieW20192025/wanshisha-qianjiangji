@@ -1710,7 +1710,7 @@ function tideHome(){
  const d=data();
  if(mode===0)scene=currentQ().land;
  if(Array.isArray(d.look)){decor=styles[d.look[0]]?d.look[0]:0;outfit=outfits[d.look[1]]?d.look[1]:0;route=paths[d.look[2]]?d.look[2]:0}
- root.innerHTML=head('鹤影潮生',button('styleMenu','行装')+button('atlas','图鉴'))+`<div class="wrap">${relayTab100()}
+ root.innerHTML=head('鹤影潮生',relayTab100()+button('styleMenu','行装')+button('atlas','图鉴'))+`<div class="wrap">
  <div class="lead land94-${mode}"><div><small>贰　/　水墨生存</small><h1>鹤影潮生<span class="titleMark100">九渡</span></h1><p>任务 ${Object.keys(d.records84||{}).length}/540　·　闯关 ${d.stage||0}/30　·　无尽 ${time(d.longest||0)}　·　九渡 ${d.book109?.best||0}/9</p></div></div>
  <div class="split"><div><div class="row tabs modes94">${modes.map((m,i)=>button('mode:'+i,WSSLand88.icon([21,24,23,20][i])+m,mode===i?'on':'')).join('')}</div>
  ${divineDeck()}<div class="row label"><b>选择英雄</b><small class="pc87">20 人 · 自由试用</small>${button('jConfig','风浪 · '+Journey109.name()+' ›','degree109')}${tideChoiceBar(!!d.simpleTide)}</div><div class="heroes cast">${roster.map(({h,i})=>button('fighter:'+i,`${portrait(h)}<b>${esc(h.n.replace('(符文)',''))}</b>`,i===fighter?'on':'',!allowed(h))).join('')}</div></div>
@@ -1753,9 +1753,15 @@ function previewPose(n){
  $('.motion84 .actorStage+.label b').textContent=n===8?'秘技 · '+secrets99[fighter][0]:n>=9?WSSMotion84.poses[n]:WSSMotion84.actionNames[fighter];
  animate84($('.actorStage'),n)
 }
+function showKit121(){
+ if(run||!roster[fighter])return;
+ const f=roster[fighter],k=kit88();
+ const lines=Array.from($('#go83').querySelectorAll(':scope>p,:scope>.desc84,.land small')).map(el=>'<p>'+esc(el.textContent)+'</p>').join('');
+ modal('<div class="row label"><h2>'+esc(f.h.n)+'</h2>'+button('dismiss','返回选将')+'</div><small>生命 '+f.hp+'　移速 '+f.speed+'　攻击 '+f.dmg+'</small><p><b>'+esc(k[0])+'</b>　'+esc(k[1])+'</p>'+skillsInfo88(true)+'<p>迎战 · '+esc(openings87[f.i][0])+'　前两轮随英雄变化</p>'+lines,'kitSheet121');
+}
 function preview(){
  const f=roster[fighter],e=zone(scene),q=currentQ(),d=data();
- $('#go83').innerHTML=(!f?'<p>请先解除封将</p>':`<div class="heroInfo" style="--aura100:${f.color}"><div class="portraitTide100" aria-hidden="true">${portrait(f.h)}</div>${button('motions','<canvas width="300" height="284"></canvas><small>动作预览</small>','actor84')}<div><h2>${esc(f.h.n)}</h2><small>生命 ${f.hp}　移速 ${f.speed}　攻击 ${f.dmg}</small><p>${kit88()[0]} · ${kit88()[1]}</p><small>迎战 · ${openings87[f.i][0]}　前两轮随英雄变化</small></div></div>${skillsInfo88()}`)+
+ $('#go83').innerHTML=(!f?'<p>请先解除封将</p>':`<div class="heroInfo" style="--aura100:${f.color}"><div class="portraitTide100" aria-hidden="true">${portrait(f.h)}</div>${button('motions','<canvas width="300" height="284"></canvas><small>动作预览</small>','actor84')}<div><h2>${esc(f.h.n)}</h2><small>生命 ${f.hp}　移速 ${f.speed}　攻击 ${f.dmg}</small><p>${kit88()[0]} · ${kit88()[1]}</p><small>迎战 · ${openings87[f.i][0]}　前两轮随英雄变化</small></div></div>${skillsInfo88()}${button('kit121','<b>招式与目标 ›</b><span>'+[kit88()[2],kit88()[5],secrets99[fighter][0]].map(esc).join(' · ')+'</span>','kit121')}`)+
  (mode===3?Journey109.previewInfo():(mode===0?`<div class="brief84">${button('board',`<small>委托榜　${grades84[q.rank]} · № ${String(q.id+1).padStart(3,'0')}　${data().records89?.[q.id]?'✓ 已完成':doneQ(q)?'旧版 ✓':''}</small><h2>${q.title}</h2><b>选任务 ›</b>`,'land wide')}</div>`:
  button('map',`<small>战场 ${pad(scene+1)} / 30　·　切换 ›</small><h2>${scenes[scene]}</h2><small>${terrain92.layouts[scene][3]} · ${zoneRules[e]}</small>`,'land wide'))+
  (mode===1?`<div class="row tabs vows">${vows.map((s,i)=>button('vow:'+i,s+((d.seals84?.[scene]||0)&(1<<i)?'✓':''),i===vow?'on':'')).join('')}</div>`:'')+
@@ -1829,6 +1835,7 @@ function tideClick(a,n){
  if(a[0]==='j'&&a!=='journal100')return Journey109.command(a,n);
  switch(a){
  case 'tideStyle':changeTideStyle(n===1);break;
+ case 'kit121':showKit121();break;
  case 'divineInfo':if(!run)divineGuide();break;
  case 'divine':if(!run&&divineArts[n]&&owner===account()){PROFILE.twins83??={};PROFILE.twins83.divine=n;saveProfile();$('.skyline99').outerHTML=divineDeck()}break;
  case 'secret':secret99();break;
@@ -2089,7 +2096,7 @@ function updateBadge100(){
 function relayTab100(){
  const pages=available100(),v=pages[0];
  if(!v)return '';
- return '<section class="relayTide100">'+button('return100',portrait(roster[v.fighter].h)+'<span><b>续战 · '+esc(roster[v.fighter].h.n)+'　'+round100(v)+'</b><small>'+modes[v.mode]+' · '+esc(title100(v))+'　<i data-sync100>'+esc(status100(v))+'</i></small></span>','',!allowed(roster[v.fighter].h))+button('journal100','战册 ›')+'</section>'
+ return '<section class="relayTide100">'+button('return100',portrait(roster[v.fighter].h)+'<b class="short121">续战</b><span><b>续战 · '+esc(roster[v.fighter].h.n)+'　'+round100(v)+'</b><small>'+modes[v.mode]+' · '+esc(title100(v))+'　<i data-sync100>'+esc(status100(v))+'</i></small></span>','',!allowed(roster[v.fighter].h))+button('journal100','战册 ›')+'</section>'
 }
 function journal100(){
  const pages=available100();
@@ -2516,10 +2523,10 @@ function resume(){
 function freeze(){releaseTide();run.paused=true;window.Credit89?.sample();run.stick=null;keys.clear();cancelAnimationFrame(frame)}
 function pause(){
  const r=run;if(!r||r.paused)return;
- freeze();if(!r.lab89)checkpoint89(r,true);modal(`<small>${modes[mode]}　/　${scenes[scene]}　·　${time(r.t)}</small>${r.lab89?'':'<div data-sync100>'+esc(status100(relayPages100()[0]))+'</div>'}<h2>第 ${r.round87||1} ${mode===0?'波':'轮'} · ${r.round87?waveAt87(r.round87)[0]:'集结中'}</h2>${tideChoiceBar(r.simpleTide)}${tideHistory(r)}${Journey109.atPause(r)}<p>等级 ${r.level}　经验 ${Math.floor(r.xp)} / ${r.need}　进阶 ${r.asc89.length} 次<br>下个门槛 · ${5*(1+Math.floor(r.level/5))} 级${Math.floor(r.level/5)%2?'大幅提升并进阶':'中幅提升'}</p><p>${objective()}　·　${zoneRules[zone(scene)]}</p>${mode===0?`<small>${taskText(currentQ(),true)} · 已夺 ${r.flags89} 旗 · 已破 ${r.bosses} 位首领<br>${hints89[currentQ().key]} · ${hints89[currentQ().aux]}<br>每波自动保存，暂停时记录当前战场。放弃或阵亡清除本局存档。</small>`:''}${legend92}${skillsInfo88(true)}<small>${paths[route][0]} · ${styles[decor]}　${r.gifts.map(i=>gifts[i][0]).join(' / ')}</small>
+ freeze();if(!r.lab89)checkpoint89(r,true);modal(`<small>${modes[mode]}　/　${scenes[scene]}　·　${time(r.t)}</small>${r.lab89?'':'<div data-sync100>'+esc(status100(relayPages100()[0]))+'</div>'}<h2>第 ${r.round87||1} ${mode===0?'波':'轮'} · ${r.round87?waveAt87(r.round87)[0]:'集结中'}</h2>${tideChoiceBar(r.simpleTide)}<div class="pauseBody121">${tideHistory(r)}${Journey109.atPause(r)}<p>等级 ${r.level}　经验 ${Math.floor(r.xp)} / ${r.need}　进阶 ${r.asc89.length} 次<br>下个门槛 · ${5*(1+Math.floor(r.level/5))} 级${Math.floor(r.level/5)%2?'大幅提升并进阶':'中幅提升'}</p><p>${objective()}　·　${zoneRules[zone(scene)]}</p>${mode===0?`<small>${taskText(currentQ(),true)} · 已夺 ${r.flags89} 旗 · 已破 ${r.bosses} 位首领<br>${hints89[currentQ().key]} · ${hints89[currentQ().aux]}<br>每波自动保存，暂停时记录当前战场。放弃或阵亡清除本局存档。</small>`:''}<details class="pauseFold121"><summary>招式与战斗提示</summary>${legend92}${skillsInfo88(true)}</details><details class="pauseFold121"><summary>武器与战斗属性</summary><small>${paths[route][0]} · ${styles[decor]}　${r.gifts.map(i=>gifts[i][0]).join(' / ')}</small>
  <p>${r.relic891?'奇物 · '+r.relic891+'　':''}复活 ${r.revived89}/3 · 武器 ${r.arms.length} / ${Weapons89.cap(r)}　${r.arms.map(w=>`<span class="arm94">${Weapons89.icon(w)}${w.name}</span>`).join('')}</p><small>闪身冷却 ${dashCooldown89(r).toFixed(1)} 秒　${r.asc89.map(i=>paths89[i][0]).join(' · ')}</small><p>伤害 ×${r.power.toFixed(2)}　攻速 ×${r.rate.toFixed(2)}　拾取 ${r.range}</p>
- ${report99(r)}${button('arts91:'+Math.floor((r.learn91[0]?.id||0)/10),'千机术 · '+r.points91+' 点可用 · 已学 '+r.learn91.length+'/8','wide gold')}
- <div class="row exits94">${!r.lab89?button('suspend89','稍后续战'):''}${button(mode===2?'quit':'home',mode===2?'撤离结算':'放弃本局')}${button('resume','继续战斗','gold')}</div>`);
+ ${report99(r)}</details>${button('arts91:'+Math.floor((r.learn91[0]?.id||0)/10),'千机术 · '+r.points91+' 点可用 · 已学 '+r.learn91.length+'/8','wide gold')}
+ </div><div class="row exits94">${!r.lab89?button('suspend89','稍后续战'):''}${button(mode===2?'quit':'home',mode===2?'撤离结算':'放弃本局')}${button('resume','继续战斗','gold')}</div>`);
 }
 function finish(win,exit=false,noRevive=false){
  const r=run;if(r.done)return;

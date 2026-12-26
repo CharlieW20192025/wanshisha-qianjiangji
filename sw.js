@@ -1,5 +1,5 @@
 // 万界狂想曲 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v122.1-cache';
+const CACHE_NAME = 'wanshisha-v122.2-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -97,7 +97,7 @@ const inputRevision={
 };
 const tacticRevision={
  "index.html": "杏坛宗师",
- "manifest.webmanifest": "V122.1 见招拆招",
+ "manifest.webmanifest": "V122.2 见招拆招",
  "crane-edge.css": ".sparLayout121",
  "crane-core.js": "function crossfire121(",
  "crane-edge.js": "function recap121(",
@@ -107,10 +107,10 @@ const tacticRevision={
  "rift-sim110.js": "function siege121(",
  "rift-view110.js": "function warnings122(",
  "rift110.js": "const assault121",
- "locale120.js": "V122.1 见招拆招",
+ "locale120.js": "V122.2 见招拆招",
  "school-data119.js": "双环预示追击"
 };
-const tideAssets={'twins83.js':'function tideAutoRise(','twins83.css':'.tideChoice','guide89.js':'切换化简版','school-data119.js':'守关将接战','locale97.js':'万妖夜渡','index.html':'V122.1 见招拆招','manifest.webmanifest':'V122.1 见招拆招'};
+const tideAssets={'twins83.js':'function showKit121(','twins83.css':'.pauseBody121','exchange91.js':'Layout121?.market(','locale120.js':'V122.2 见招拆招','guide89.js':'切换化简版','school-data119.js':'守关将接战','locale97.js':'万妖夜渡','index.html':'V122.2 见招拆招','manifest.webmanifest':'V122.2 见招拆招'};
 async function download951(url){
  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),30000);
  try{
@@ -126,6 +126,8 @@ async function download951(url){
      if(tactical&&!code.includes(tactical))throw Error('战术更新尚未就绪 '+url);
      const tideMarker=tideAssets[url.slice(base.length)];
      if(tideMarker&&!code.includes(tideMarker))throw Error('鹤影潮生更新尚未就绪 '+url);
+     const oldTide={'twins83.js':'function tideAutoRise(','twins83.css':'.tideChoice','index.html':'id="layout121"'}[url.slice(base.length)];
+     if(oldTide&&!code.includes(oldTide))throw Error('布局组件尚未就绪 '+url);
      const controlMarker=inputRevision[url.slice(base.length)];
      if(controlMarker&&!code.includes(controlMarker))throw Error("战斗组件尚未就绪 "+url);
      const inkMarker=inkPrograms[url.slice(base.length)];

@@ -2378,11 +2378,48 @@ function format(s,i,lookup){
 }
 const short={"简化身份":["Roles","簡易正体","역할","Rollen","Rôles"],"鹤影潮生":["Tides","鶴影潮生","학영","Flut","Marées"],"扑克馆":["Cards","カード","포커","Karten","Cartes"],"十境战局":["Trials","十境戦","십경전","10 Tests","Défis"],"鹤引三境":["Crane","鶴の三境","삼경","Kranich","Grue"],"星际塔防":["Defence","星間防衛","방어","Abwehr","Défense"],"联征工坊":["Co-op","連征工房","공방","Labor","Atelier"],"万史山河":["Realms","万史山河","천하","Reiche","Terres"],"模式学堂":["School","学堂","학당","Schule","École"],"鹤刃行":["Blade","鶴刃行","학검","Klinge","Lame"],"山海劫":["Voyage","山海劫","산해","Reise","Voyage"],"万史历":["Events","行事","행사","Feste","Défis"],"功勋":["Merit","勲功","공훈","Ruhm","Gloire"],"画廊":["Art","画廊","화랑","Kunst","Art"],"行囊":["Bag","行囊","가방","Beutel","Sac"],"天牢":["Bans","天牢","감옥","Bann","Bans"],"联机":["Online","通信","대전","Online","En ligne"],"速战":["Play","速戦","속전","Los","Jouer"],"牌局对战":["Battle","対戦","대전","Duell","Duel"],"钦点主将":["Hero","指名","지명","Wahl","Héros"],"今日行旅":["Trip","旅","여정","Reise","Route"],"签到":["Daily","出席","출석","Tag","Jour"],"兑换":["Shop","交換","교환","Markt","Lots"]};
 const narrow=window.matchMedia?.('(max-width:1180px),(max-height:640px)');
+const layoutLabels121={"任务":["Quests","任務","임무","Ziele","Quêtes"],"闯关":["Stages","攻略","돌파","Stufen","Étapes"],"无尽":["Endless","無限","무한","Endlos","Infini"],"九渡":["Fords","九渡","구도","Furten","Gués"],"招式录 ›":["Arts ›","技録 ›","무공 ›","Kunst ›","Arts ›"],"万剑归宗":["Blades","万剣","만검","Klinge","Lames"],"九霄雷引":["Storm","雷引","낙뢰","Blitz","Foudre"],"赤莲天火":["Flame","天火","화염","Feuer","Feu"],"原阵":["Classic","原陣","기본","Klassik","Base"],"战册 ›":["Saves ›","記録 ›","기록 ›","Archiv ›","Carnet ›"],"动作预览":["View","動作","동작","Blick","Voir"],"选任务 ›":["Select ›","選ぶ ›","선택 ›","Wahl ›","Choix ›"],"手选版":["Manual","手動","수동","Manuell","Manuel"],"化简版":["Auto","自動","자동","Auto","Auto"],"出 战　›":["Fight ›","出陣 ›","전투 ›","Kampf ›","Jouer ›"],"行装":["Gear","装備","장비","Set","Équip."],"图鉴":["Codex","図鑑","도감","Kodex","Codex"],"玩法":["Rules","遊び方","규칙","Regeln","Règles"],"‹ 大厅":["‹ Hall","‹ 戻る","‹ 로비","‹ Halle","‹ Hall"],"上一页":["Prev","前へ","이전","Zurück","Préc."],"下一页":["Next","次へ","다음","Weiter","Suiv."],"续战":["Go on","再開","계속","Weiter","Suite"],"武将":["Heroes","武将","장수","Helden","Héros"],"钱庄":["Bank","銀行","은행","Bank","Banque"],"招募":["Draw","募集","모집","Zug","Tirage"],"对战":["Play","対戦","대전","Spiel","Jeu"],"群英":["Hero list","図鑑","도감","Buch","Codex"],"更多":["More","他","더보기","Mehr","Plus"],"天机招募":["Recruit","募集","모집","Ziehung","Tirage"],"群英谱":["Codex","図鑑","도감","Kodex","Codex"],"九州钱庄":["Bank","銀行","은행","Bank","Banque"],"我的武将":["My heroes","所持武将","내 장수","Helden","Héros"]};
 const compact=(raw,i,p)=>{
  if(!narrow?.matches)return '';
- const t=raw.trim();if(!Object.hasOwn(short,t))return '';
+ const t=raw.trim();
+ if(p.closest('#twins83.tide .wrap,#twins83.tide .bar,body>header .nav-btn,.pages92,.pager91,.wss-right-staircase,#btn-prev-page,#btn-next-page,#btn-ach-prev,#btn-ach-next')){
+  if(Object.hasOwn(layoutLabels121,t))return raw.replace(t,()=>layoutLabels121[t][i]);
+  if(p.classList.contains('stock89')&&/^复活卡/.test(t)){
+   const count=t.match(/[\d,]+/)?.[0]||'0';
+   return ['Revives','復活','부활','Leben','Vies'][i]+' × '+count+' · '+['Shop','店','상점','Laden','Bout.'][i]+' ›'
+  }
+ }
+ if(!Object.hasOwn(short,t))return '';
  if(!p.closest('.modeRail119,.modes120,.wss-rail-btn,.wss-showcase-actions,#btn-stage-quick-match,#btn-cal-tab-home,#btn-cal-tab-shop,#btn-cal-tab-calendar,#btn-open-battle-drawer .guofeng-title'))return '';
  return raw.replace(t,()=>short[t][i])
 };
+Object.assign(dict,{
+"界面调整与操作修复":["Layout and control fixes", "画面と操作の改善", "화면 및 조작 개선", "Ansicht und Bedienung", "Affichage et commandes"],
+"跳到第几页":["Go to page", "ページへ移動", "페이지 이동", "Gehe zu Seite", "Aller à la page"],
+"前往":["Go", "移動", "이동", "Los", "Aller"],
+"卡牌类别":["Card type", "カード種別", "카드 유형", "Kartentyp", "Type de carte"],
+"筛选与统计":["Filters", "絞り込み", "필터", "Filter", "Filtres"],
+"收起筛选":["Close", "閉じる", "닫기", "Schließen", "Fermer"],
+"成就分类":["Achievement category", "実績の種類", "업적 분류", "Erfolgskategorie", "Type de succès"],
+"工程分类":["Project type", "事業の種類", "사업 분류", "Projektart", "Type de projet"],
+"牌堆组成":["Deck mix", "山札の内訳", "덱 구성", "Deckinhalt", "Paquet"],
+"选择章节":["Chapter", "章を選択", "장 선택", "Kapitel", "Chapitre"],
+"双人同屏":["Pass & play", "交代プレイ", "한 기기 대전", "Zu zweit", "À deux"],
+"常用":["General", "基本", "기본", "Allgemein", "Général"],
+"声音":["Audio", "サウンド", "소리", "Ton", "Son"],
+"画面":["Video", "画面", "화면", "Bild", "Écran"],
+"影片":["Films", "映像", "영상", "Filme", "Films"],
+"详情 ›":["Details ›", "詳細 ›", "상세 ›", "Details ›", "Détails ›"],
+"招式与目标 ›":["Moves & goals ›", "技と目標 ›", "기술 및 목표 ›", "Züge & Ziele ›", "Actions et buts ›"],
+"招式与战斗提示":["Moves and tips", "技と戦い方", "기술과 전투 팁", "Manöver und Tipps", "Actions et conseils"],
+"武器与战斗属性":["Weapons and stats", "武器と能力値", "무기와 능력치", "Waffen und Werte", "Armes et stats"],
+"返回选将":["Back", "戻る", "돌아가기", "Zurück", "Retour"],
+"没有匹配的技能":["No matching skills", "該当するスキルなし", "일치하는 스킬 없음", "Keine passenden Fähigkeiten", "Aucune compétence trouvée"],
+"群英谱、牌谱、功勋和声望改用短分页。手机上点页码可以直接跳页，点武将卡可看完整技能。":["Browse heroes, cards, achievements and projects in short pages. On mobile, tap the page number to jump or a hero card to read all skills.", "武将、カード、実績、名声は短いページに分割しました。スマホではページ番号で移動し、武将カードで全スキルを確認できます。", "영웅, 카드, 업적, 명성 목록을 짧은 페이지로 나눴습니다. 모바일에서 쪽 번호로 이동하고 영웅 카드를 눌러 모든 기술을 볼 수 있습니다.", "Kürzere Seiten für Helden, Karten, Erfolge und Projekte. Auf dem Handy führt die Seitenzahl direkt zur gewünschten Seite. Eine Heldenkarte zeigt alle Fähigkeiten.", "Les listes sont réparties en pages plus courtes. Sur mobile, touchez le numéro de page pour changer de page ou un héros pour voir ses compétences."],
+"设置分为常用、声音、画面和影片。规则按章节查看，钱庄按业务切换，武将详情的关闭和选将按钮常驻。":["Settings are grouped by topic. Pick a chapter in Rules or a service in the bank. Hero controls stay in view.", "設定を4つに分類。ルールは章別、銀行は業務別に表示します。武将詳細の操作ボタンは常に表示されます。", "설정을 네 가지로 분류했습니다. 규칙은 장별로, 은행은 업무별로 전환합니다. 영웅 상세 버튼은 화면에 유지됩니다.", "Die Einstellungen sind in vier Bereiche aufgeteilt. Wähle ein Regelkapitel oder einen Bankbereich. In den Heldendetails bleiben die Tasten sichtbar.", "Les réglages sont regroupés par thème, les règles par chapitre et la banque par service. Les boutons du héros restent visibles."],
+"鹤影潮生横屏分栏选将。续战和战册移到顶栏，暂停时可以展开战斗提示。修复搜索后首次点按失效和部分技能无法检索的问题。":["Crane Tide uses two columns in landscape. Resume or review saves from the top bar. Expand tips on pause. Fixed taps after searching and missing skill results.", "鶴影の潮の横画面は2列表示に。上部で再開や記録の確認ができ、一時停止中にヒントを開けます。検索直後のタップとスキル検索の不具合も修正。", "가로 화면에서 영웅 선택을 두 열로 배치했습니다. 위쪽에서 이어하기와 기록을 열고 일시 정지 중에 팁을 펼칠 수 있습니다. 검색 후 첫 터치와 스킬 검색 오류를 수정했습니다.", "Kranichflut zeigt die Auswahl im Querformat zweispaltig. Spielstände sind oben und Tipps im Pausenmenü. Der erste Tipp nach der Suche und die Fähigkeitensuche funktionieren wieder.", "En paysage, le choix du héros se fait sur deux colonnes. La reprise et les sauvegardes sont en haut, les conseils dans la pause. Correction du premier appui après une recherche et des résultats manquants."],
+"V122.2 见招拆招":["V122.2 Read and Counter", "V122.2 見切りと返し", "V122.2 간파와 반격", "V122.2 Lesen und kontern", "V122.2 Lire et riposter"],
+"V122.2 更新公告":["V122.2 release notes", "V122.2 更新内容", "V122.2 업데이트", "Neues in V122.2", "Notes V122.2"]
+});
 return Object.freeze({dict,format,compact,narrow});
 })();
