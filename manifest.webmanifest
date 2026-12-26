@@ -1,7 +1,7 @@
 {
   "name": "万界狂想曲",
   "short_name": "万界狂想曲",
-  "description": "V112.3 星轨初鸣 · 古今群英，异界同台。收集武将，与好友对弈，探索剧情、征程和双城追逐。",
+  "description": "V112.4 灯河流光 · 古今群英，异界同台。收集武将，与好友对弈，探索剧情、征程和双城追逐。",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

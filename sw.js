@@ -1,5 +1,5 @@
 // 万界狂想曲 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v112.3-cache';
+const CACHE_NAME = 'wanshisha-v112.4-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -61,7 +61,7 @@ async function download951(url){
      const code=await res.clone().text();
      const markers={'worlds.css':'.worlds-sign','rift-sim110.js':'root.RiftSim=api','rift-view110.js':'window.RiftView=', 'rift110.js':'window.Rift110=','wishes.js':'window.Wishes=', 'wishes.css':'#wishbook','market99.js':'wishDelivery','credit89.js':'Wishes.matches','cross96.js':'recipes:()=>rare.map','trade97.js':'Wishes?.fight','cinema109.js':'premiere109','cinema109.css':'#screen109','pvCut90.js':'v=pv112','economy104.css':'.econNav','economy104.js':'window.Economy104=', 'clearing101.js':'mods.cycle=Economy104','locale97.js':'资产与时钟','star93.js':'openRift()','super104.js':'function consolation(', 'puzzle104.js':'window.Sky104=', 'vista104.css':'#arc104-open','arcade91.js':'openStage(id)','relay93.js':'window.ArcCover','prologue89.js':'fullMovie109','twins83.js':'function stamp112(', 'twins83.css':'.paper112','unite95.js':'s.frontier110','arts91.js':'*.7).toFixed(2)','motion84.js':'resHD101','keys90.js':'KeyC 落笔或收笔','silk88.js':'#ritual90,#star93'};
      const marker=markers[url.slice(base.length)];
-     if((marker&&!code.includes(marker))||!code.trim()||(!url.endsWith('.html')&&/^\s*(?:<!doctype html|<html)/i.test(code))||
+     if((url.endsWith('/silk88.js')&&!code.includes('function nightRiver(t)'))||(marker&&!code.includes(marker))||!code.trim()||(!url.endsWith('.html')&&/^\s*(?:<!doctype html|<html)/i.test(code))||
         (url.endsWith('/index.html')&&(!code.includes('ink/worlds-title.webp')||!code.includes('rift110.js?v=rift112.1')||!code.includes('wishes.js')||!code.includes('cinema109.js?v=1')||!code.includes('function listen101()')||!code.includes('id="apk-native104"')||!code.includes('function enterAuto()')||!code.includes('twins83.js?v=ink1122')||!code.includes('id="settings-version" class="text-amber-200">V'+CACHE_NAME.match(/-v([\d.]+)/)[1]+'</strong>'))))throw Error('版本尚未就绪 '+url);
    }
    return res
