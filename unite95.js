@@ -182,12 +182,19 @@ function combine(first,second,now=Date.now()){
   if(u.book109||v.book109){
    const a=u.book109||{},b=v.book109||{};
    const j=t.book109={...b,...a,found:unique(a.found,b.found),masters:unique(a.masters,b.masters),
-    best:max(a.best,b.best),bestChain:max(a.bestChain,b.bestChain),clears:positive(a.clears,b.clears),stars:join(a.stars,b.stars,max)};
+    best:max(a.best,b.best),bestChain:max(a.bestChain,b.bestChain),furthest112:max(a.furthest112,b.furthest112),clears:positive(a.clears,b.clears),stars:join(a.stars,b.stars,max)};
    const seen109=new Set();
    j.runs=[...list(a.runs),...list(b.runs)].filter(x=>x&&Number.isFinite(x.at)).sort((x,y)=>y.at-x.at).filter(x=>{
     const id=[x.at,x.seed,x.hero].join('-');if(seen109.has(id))return false;seen109.add(id);return true
    }).slice(0,12);
    if(b.daily&&(!a.daily||b.daily.day>a.daily.day||b.daily.day===a.daily.day&&b.daily.points>a.daily.points))j.daily=b.daily
+  }
+  if(u.ink112||v.ink112){
+   const a=u.ink112||{},b=v.ink112||{},old=new Set();
+   const db=t.ink112={...b,...a,stamps112:(a.stamps112|b.stamps112)&126,top:max(a.top,b.top),count:positive(a.count,b.count),paired:positive(a.paired,b.paired),paper:join(a.paper,b.paper,max)};
+   db.days=unique(a.days,b.days).filter(Number.isSafeInteger).sort((x,y)=>y-x).slice(0,180);
+   db.rows=[...list(a.rows),...list(b.rows)].filter(e=>Number.isFinite(e?.at)&&typeof e.code==='string'&&e.code.length===98).sort((x,y)=>y.at-x.at).filter(e=>!old.has(e.code)&&old.add(e.code)).slice(0,8);
+   if(b.paperDay&&(!a.paperDay||b.paperDay.day>a.paperDay.day||b.paperDay.day===a.paperDay.day&&b.paperDay.stars>a.paperDay.stars))db.paperDay=b.paperDay
   }
   if(u.relay100||v.relay100){
    const all=[...(u.relay100?.pages||[]),...(v.relay100?.pages||[]).filter(x=>x.body)];
