@@ -1,9 +1,9 @@
-/* 万史杀 · 双卷 */
+/* 万界狂想曲 · 双卷 */
 (()=>{
 'use strict';
 
 const root=document.createElement('dialog');
-root.id='twins83';root.setAttribute('aria-label','万史杀 · 双卷');document.body.append(root);
+root.id='twins83';root.setAttribute('aria-label','万界狂想曲 · 双卷');document.body.append(root);
 const $=sel=>root.querySelector(sel);
 root.addEventListener('error',e=>{
  const img=e.target;

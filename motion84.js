@@ -1,4 +1,4 @@
-/* 千将纪 · 双十英姿  |  动作控制，坐标与上传的双人立绘一致 */
+/* 万界狂想曲 · 双十英姿  |  动作控制，坐标与上传的双人立绘一致 */
 window.WSSMotion84=(()=>{'use strict';
 
 const bones=window.WSSBones84,images=[],tau=Math.PI*2;

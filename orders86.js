@@ -101,7 +101,7 @@ function refresh(kind){
 }
 function view(k,title,body){
  screen=k;owner=owns();back=null;
- dlg.innerHTML='<header><div><small>万史杀　/　'+mode()+'</small><h2>'+title+'</h2></div><button data-o="close" aria-label="关闭">关闭 ×</button></header>'+body+'<div id="notice86" role="status"></div>';
+ dlg.innerHTML='<header><div><small>万界狂想曲　/　'+mode()+'</small><h2>'+title+'</h2></div><button data-o="close" aria-label="关闭">关闭 ×</button></header>'+body+'<div id="notice86" role="status"></div>';
  if(!dlg.open)dlg.showModal()
 }
 function supply(){

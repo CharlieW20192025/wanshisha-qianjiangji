@@ -87,7 +87,7 @@ const Court821=(()=>{
   function cover(tab){
     if(tab==='cards')return '';
     const club=tab==='poker',t=club?tag((live('pokerV')?1:0)+(live('pokerS')?2:0)):tag(tier());
-    return '<div class="silk821 '+(club?'crane821':'')+'"><div><small>'+(club?'群英扑克馆':'万史杀 · 千将纪')+'</small><h3>'+(club?'牌馆会籍':'天机会员')+'</h3><b>'+(t?'已开通 '+t:club?'独立会籍 · 仅用元宝':'1 钻月享 150 抽')+'</b></div></div>'+(club?deckOptions():'');
+    return '<div class="silk821 '+(club?'crane821':'')+'"><div><small>'+(club?'群英扑克馆':'万界狂想曲')+'</small><h3>'+(club?'牌馆会籍':'天机会员')+'</h3><b>'+(t?'已开通 '+t:club?'独立会籍 · 仅用元宝':'1 钻月享 150 抽')+'</b></div></div>'+(club?deckOptions():'');
   }
   function perks(p){
     if(p.hands){

@@ -14,7 +14,7 @@ function card(c,id=c.skin,big=false,back=false){
  const a=[8,12,6,16,5][k];
  return '<span class="card89 mat'+m+' motif'+k+'" style="--art89:url(ink/'+'card89-'+Math.floor(theme/10)+'.webp);--metal:'+colors[m]+';--tone:'+inks[m]+';--crop:'+((theme%2?85:11)+k*1.5)+'% '+(.6+Math.floor(theme%10/2)*24.7)+'%;--tilt:'+((theme%8)*12)+'deg">'+
  '<svg viewBox="-76 -76 152 152" aria-hidden="true"><circle r="70"/><circle r="65" stroke-dasharray="2 4"/>'+Array.from({length:a},(_,j)=>'<path transform="rotate('+360*j/a+')" d="'+d+'"/>').join('')+'<circle r="10" fill="currentColor"/></svg>'+
- (back?'<span class="stripe89"></span><small>万史杀 · 仅限游戏内使用<br>不具备真实金融功能</small>':'<b>凌霄　/　'+themes[theme]+'</b><i></i><strong>'+(big?n:'WSS　·　'+String(id+1).padStart(4,'0'))+'</strong><small>'+mats[m]+' '+marks[k]+'　✦　'+s.quality+'</small>')+'</span>'
+ (back?'<span class="stripe89"></span><small>万界狂想曲 · 仅限游戏内使用<br>不具备真实金融功能</small>':'<b>凌霄　/　'+themes[theme]+'</b><i></i><strong>'+(big?n:'WSS　·　'+String(id+1).padStart(4,'0'))+'</strong><small>'+mats[m]+' '+marks[k]+'　✦　'+s.quality+'</small>')+'</span>'
 }
 return {skin,card,owned,themes,ranks}
 })();

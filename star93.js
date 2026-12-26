@@ -1,4 +1,4 @@
-/* 万史杀 · 星门防线 | 48 星区关卡、镜像航线与无尽舰潮 */
+/* 万界狂想曲 · 星门防线 | 48 星区关卡、镜像航线与无尽舰潮 */
 (()=>{
 'use strict';
 const COUNT=10368,PI=Math.PI,TAU=PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,k)=>a+(b-a)*k;

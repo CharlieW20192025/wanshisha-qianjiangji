@@ -1,0 +1,94 @@
+/* 万界狂想曲 · 星空画卷。这里只布置界面，沿用原有角色、碰撞区和输入处理。 */
+.worlds-sign{display:block;width:100%;height:auto;max-width:100%;object-fit:contain;pointer-events:none;user-select:none;line-height:1.25;color:#ffe5a1}
+#title-splash-screen.classic-open{--worlds-scene:url('ink/worlds-sky.webp');--worlds-width:min(47vw,69vh,835px);--worlds-y:27%;--worlds-caption:clamp(14px,min(1.58vw,2.52vh),28px)}
+body #title-splash-screen.classic-open .wss-cover-frame .wss-cover-art{
+ inset:0!important;width:100%!important;height:100%!important;
+ background-image:var(--worlds-scene)!important;background-size:cover!important;background-position:50% 47%!important;
+ transform:none!important;opacity:1!important;filter:none!important
+}
+body #title-splash-screen.classic-open .wss-cover-frame .wss-cover-scrim{
+ background:linear-gradient(180deg,#02082288,transparent 20%,transparent 48%,#00052729 71%,#0507296b),radial-gradient(ellipse at center 31%,#07103333,transparent 55%)!important;opacity:1!important
+}
+body #title-splash-screen.classic-open .chase-brand{
+ position:absolute;top:var(--worlds-y)!important;left:50%;width:var(--worlds-width)!important;max-width:none;transform:translate(-50%,-50%)!important;
+ display:grid;justify-items:center;text-align:center;gap:clamp(3px,.75vh,12px);pointer-events:none;isolation:isolate
+}
+body #title-splash-screen.classic-open .chase-brand:before{
+ content:"";inset:-12% -8% -17%;transform:none;width:auto;height:auto;border:0;clip-path:none;mask-image:none;
+ background:radial-gradient(ellipse,#0d06368f,transparent 71%);z-index:-1
+}
+body #title-splash-screen.classic-open .chase-brand:after{content:none}
+html body #title-splash-screen.classic-open .chase-brand .wss-cover-title{
+ display:block;width:100%;margin:0!important;padding:0!important;line-height:1;transform:none!important;letter-spacing:0;
+ filter:drop-shadow(0 2px 1px #05062bbf) drop-shadow(0 5px 12px #170b41aa)!important
+}
+body #title-splash-screen.classic-open .wss-cover-title .worlds-sign{width:100%;aspect-ratio:3/1;height:auto}
+body #title-splash-screen.classic-open .chase-brand .wss-cover-sub{
+ display:flex;align-items:center;justify-content:center;font-family:"Ma Shan Zheng","STKaiti","KaiTi",serif;
+ color:#fff3d1!important;font-size:var(--worlds-caption)!important;line-height:1.18;letter-spacing:.14em;
+ text-indent:.14em;gap:.57em;margin:0!important;padding:.08em .48em;border:0;text-shadow:0 1px 3px #00062b,0 2px 6px #00041d,0 0 12px #09021a!important;
+ background:linear-gradient(90deg,transparent,#070c35b3 23%,#1b123d99 76%,transparent);white-space:nowrap
+}
+body #title-splash-screen.classic-open .chase-brand .wss-cover-sub i{font:.86em/1 Georgia;color:#ffd576;filter:drop-shadow(0 0 5px #ffa63d)}
+body #title-splash-screen.classic-open .chase-brand .wss-cover-sub:before,
+body #title-splash-screen.classic-open .chase-brand .wss-cover-sub:after{width:2.8em;background:linear-gradient(to right,transparent,#6aeafc 58%,#ffefb4)}
+body #title-splash-screen.classic-open .chase-brand .wss-cover-sub:after{background:linear-gradient(to right,transparent,#ff62bb 58%,#ffefb4)}
+body #title-splash-screen .pv-logo h1{width:clamp(84px,min(17vw,31vh),214px);transform:none;letter-spacing:normal;flex-shrink:0}
+body #title-splash-screen.classic-open .pv-top.compact93 :is(#coverMenu93,nav){
+ background:linear-gradient(120deg,#091339e8,#151536cf)!important;border-color:#c6d4ff5e!important;
+ box-shadow:0 6px 18px #05082a71,inset 0 1px #cae9ff0d!important
+}
+body #title-splash-screen.classic-open .pv-top.compact93 :is(#coverMenu93,nav) button:not(#btn-start-game-hero){
+ color:#edf5ff!important;border-color:#9dcbf82e!important;background:linear-gradient(140deg,#84cdff15,#737be708)!important
+}
+body #title-splash-screen.classic-open .pv-top.compact93 :is(#coverMenu93,nav) button:is(#relayStart,#pv-mode,#epic89,#chase89):not(#btn-start-game-hero){
+ background:linear-gradient(120deg,#11568094,#21366999)!important;color:#fff1cb!important;border-color:#71dcff47!important
+}
+body #title-splash-screen.classic-open .pv-top.compact93 :is(#coverMenu93,nav) button:not(#btn-start-game-hero):is(:focus-visible,:hover){
+ background:#274a80f5!important;border-color:#92dbffad!important;color:#fff!important
+}
+body #title-splash-screen.classic-open .classic-center #btn-start-game-hero{
+ color:#471932!important;background:linear-gradient(168deg,#fff7d7 2%,#ffda87 41%,#ffb351 87%,#f09b4b)!important;
+ border:1px solid #fff6c5!important;border-radius:9px 24px!important;
+ box-shadow:inset 0 0 0 3px #9d5121a6,inset 0 0 0 4px #fff3bd,0 3px 0 #6e2a36,0 7px 23px #06042ccb,0 0 20px #ffb44b42!important
+}
+body #title-splash-screen.classic-open .classic-center #btn-start-game-hero .wss-btn-text{color:#452039!important;text-shadow:0 1px 0 #fffbcb!important}
+body #title-splash-screen.classic-open #premiere109{
+ color:#fff0c9!important;border:1px solid #f9cb8e!important;
+ background:linear-gradient(110deg,#0a254d,#151640 50%,#42193f)!important;box-shadow:inset 0 0 0 2px #080d2b,0 4px 11px #010727ad!important
+}
+body #title-splash-screen.classic-open #premiere109:hover{border-color:#fff3d5!important;filter:brightness(1.25)}
+body #title-splash-screen.classic-open .wss-chase-runway{background:linear-gradient(96deg,#0276a2e8,#081a4aed 31%,#191042f0 67%,#af0756de)!important;border-color:#f5daa8d4!important}
+body #title-splash-screen.classic-open .wss-chase-runway-grid{opacity:.56}
+:is(.worlds-head,.worlds-bar,.worlds-install){display:inline-flex;align-items:center;justify-content:flex-start;flex:none;vertical-align:middle}
+.worlds-head{width:112px}.worlds-bar{width:92px}.worlds-install{width:128px}
+.worlds-badge{width:34px;height:34px;border:1px solid #eed8a38c;border-radius:22%;object-fit:cover;display:block}
+#account-modal #acct-modal-title{line-height:1.18}
+body #account-modal #acct-modal-sub{color:#f0f3ff!important;text-shadow:0 1px 3px #020212}
+body #account-modal .worlds-account{display:block;width:clamp(104px,15vw,148px);flex:none;margin:0 0 3px;filter:drop-shadow(0 2px 3px #080520cc)}
+body #account-modal .worlds-account img{height:auto}
+@media(max-height:700px) and (orientation:landscape){body #account-modal .worlds-account{display:none}}
+@media(orientation:portrait){
+ #title-splash-screen.classic-open{--worlds-scene:url('ink/worlds-tall.webp');--worlds-width:min(91vw,47vh,640px);--worlds-y:30.9%;--worlds-caption:clamp(13px,min(4.3vw,2.1vh),24px)}
+ body #title-splash-screen.classic-open .wss-cover-frame .wss-cover-art{background-position:50% 32%!important}
+ body #title-splash-screen.classic-open .chase-brand .wss-cover-sub:before,
+ body #title-splash-screen.classic-open .chase-brand .wss-cover-sub:after{width:1.6em}
+}
+@media(min-aspect-ratio:1/1) and (max-aspect-ratio:7/5){
+ #title-splash-screen.classic-open{--worlds-width:min(61vw,64vh);--worlds-y:29%}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #title-splash-screen.classic-open{--worlds-width:min(50vw,79vh);--worlds-y:34.5%;--worlds-caption:clamp(11px,3.1vh,16px)}
+ body #title-splash-screen.classic-open .chase-brand{gap:2px}
+}
+@media(orientation:landscape) and (max-height:445px) and (max-width:760px){
+ #title-splash-screen.classic-open{--worlds-y:39%;--worlds-width:min(46vw,70vh)}
+ body #title-splash-screen.classic-open .chase-brand .wss-cover-sub{display:none}
+}
+@media(orientation:portrait) and (max-height:645px){
+ #title-splash-screen.classic-open{--worlds-width:min(83vw,44vh);--worlds-y:31%}
+}
+@media(max-height:320px){
+ body #title-splash-screen.classic-open .chase-brand .wss-cover-sub{display:none}
+}
+@media(prefers-reduced-motion:reduce){.worlds-sign{animation:none!important}}

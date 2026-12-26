@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0c1119">
-<meta name="description" content="万史杀 · 千将纪 安卓轻量版 APK 下载。使用手机自带浏览器安装，查看更新说明与账号同步方式。">
-<title>万史杀 · 千将纪｜下载游戏</title>
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="preload" as="font" type="font/woff" href="title.woff" crossorigin>
+<meta name="theme-color" content="#090d22">
+<meta name="description" content="万界狂想曲 安卓轻量版 APK 下载。使用手机自带浏览器安装，查看更新说明与账号同步方式。">
+<title>万界狂想曲｜下载游戏</title>
+<link rel="icon" type="image/png" href="icon-192.png?v=stars-57a60d00">
+<link rel="preload" as="image" href="worlds-title.webp" fetchpriority="high">
 <style>
 @font-face{font-family:Wss;src:url("title.woff") format("woff");font-display:swap}
 *{box-sizing:border-box}
@@ -99,6 +99,32 @@ footer{font-size:.8rem;margin-top:24px;color:var(--dim);display:flex;gap:12px;ju
 @media (max-width:360px){
  .wrap{width:92%}.wordmark{padding:20px 0 22px}.panel{padding:16px 14px 10px}.brand{font-size:.92rem}.link{font-size:.88rem}
 }
+/* 万界狂想曲 */
+:root{--cream:#fff4d9;--gold:#ffdb94;--line:#9daaea44;--muted:#c6d5f0;--dim:#9eaed1}
+html,body,.mast,.info{background:#060d22}
+.mast:before{background:linear-gradient(180deg,#03081ac9,transparent 35%,#040c211f 62%,#060d22 100%),url("worlds-sky.webp") center 51%/cover}
+.mast:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#06103724,#07042245 52%,#09032c69)}
+.brand{letter-spacing:.1em;font-weight:700}
+.wordmark{min-width:0;padding-block:2.2rem}
+h1{font-size:clamp(38px,7vw,100px);line-height:1.08}
+h1 img{display:block;width:100%;height:auto;margin:auto;filter:drop-shadow(0 4px 9px #160f46)}
+.kicker{margin:12px auto 0;font-size:clamp(14px,1.2vw,20px);font-weight:600;letter-spacing:.23em;color:#fff4cf;line-height:2;background:linear-gradient(90deg,transparent,#0b103693 27%,#20123991 72%,transparent)}
+.panel{border:1px solid #c7bcfaa6;border-radius:22px 5px;background:linear-gradient(130deg,#101b42fc,#091430f5 65%,#231335f5);box-shadow:0 13px 60px #01041699,inset 0 1px #f4d8ff29}
+.topline{color:#a9e5ff}
+.download{background:linear-gradient(130deg,#fff4c7,#ffd486,#ffad64);box-shadow:0 6px 20px #d08b4822;color:#401938}
+.secondary{background:#628cff0b;border-color:#94b6fd52}
+.panelFoot,.cards,details{border-color:var(--line)}
+.notice{background:#531c406b}
+.verify code{word-break:break-all}
+@media(max-width:790px){
+ .mast:before{background:linear-gradient(180deg,#040a1bb5,transparent 25%,#080f2857 50%,#060d22 99%),url("worlds-tall.webp") center 37%/cover}
+ .wordmark{padding:clamp(28px,7vh,60px) 0 26px}
+ .wordmark h1{max-width:430px;margin:0 auto}
+ .kicker{display:block;font-size:13px;line-height:1.75;letter-spacing:.16em}
+ .brand{font-size:.98rem}
+}
+@media(max-height:670px) and (max-width:790px){.wordmark{padding:17px 0 18px}.wordmark h1{width:78%}.kicker{display:none}}
+
 </style>
 </head>
 <body>
@@ -106,13 +132,13 @@ footer{font-size:.8rem;margin-top:24px;color:var(--dim);display:flex;gap:12px;ju
 <div class="mast">
 <div class="wrap">
 <nav aria-label="游戏导航">
-<a class="brand" href="https://charliew20192025.github.io/wanshisha-qianjiangji/"><img src="icon-192.png" width="40" height="40" alt="">万史杀 · 千将纪</a>
+<a class="brand" href="https://charliew20192025.github.io/wanshisha-qianjiangji/"><img src="icon-192.png?v=stars-57a60d00" width="40" height="40" alt="">万界狂想曲</a>
 <a class="link" href="https://charliew20192025.github.io/wanshisha-qianjiangji/">进入网页版 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4L9 15M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg></a>
 </nav>
 <div class="hero">
 <div class="wordmark">
-<h1><span class="title">万史杀</span><span class="subtitle">千将纪</span></h1>
-<p class="kicker">历史策略卡牌</p>
+<h1 aria-label="万界狂想曲" translate="no"><img src="worlds-title.webp" width="1300" height="433" alt="万界狂想曲" fetchpriority="high"></h1>
+<p class="kicker">古今群英　✦　异界同台</p>
 </div>
 <section class="panel" aria-labelledby="panelTitle">
 <div class="topline"><span id="os">安卓轻量版</span><span id="edition"></span></div>
@@ -121,7 +147,7 @@ footer{font-size:.8rem;margin-top:24px;color:var(--dim);display:flex;gap:12px;ju
 <p class="notice" id="wechat" hidden>请点右上角菜单，选择「在浏览器中打开」。也可以复制下方链接，粘贴到手机自带浏览器。</p>
 <div class="actions">
 <div class="buttons">
-<a class="download" id="apk" href="Wanshisha.apk" download="Wanshisha.apk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span id="cta">下载安卓 APK</span></a>
+<a class="download" id="apk" href="Wanshisha.apk" download="万界狂想曲.apk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span id="cta">下载安卓 APK</span></a>
 <a class="secondary" id="mirror" href="https://raw.githubusercontent.com/CharlieW20192025/wanshisha-qianjiangji/main/download/Wanshisha.apk">备用直链下载 APK</a>
 </div>
 <figure><img id="qr" src="qr-main.svg" alt="手机扫描二维码打开下载页" width="104" height="104"><figcaption>手机扫码下载</figcaption></figure>
@@ -153,12 +179,12 @@ footer{font-size:.8rem;margin-top:24px;color:var(--dim);display:flex;gap:12px;ju
 <details class="verify">
 <summary>安装包版本与文件校验</summary>
 <div class="more">
-<div id="build">安卓安装包 · Wanshisha.apk</div>
+<div id="build">安卓安装包 · 万界狂想曲.apk</div>
 <p id="digestText">若当前网络无法获取校验信息，请稍后重试或切换下载页。</p>
 <code id="digest"></code>
 </div>
 </details>
-<footer><span>万史杀 · 千将纪</span><span id="channel">主下载页</span></footer>
+<footer><span>万界狂想曲</span><span id="channel">主下载页</span></footer>
 </div>
 </div>
 </main>
@@ -184,7 +210,7 @@ footer{font-size:.8rem;margin-top:24px;color:var(--dim);display:flex;gap:12px;ju
     el('apk').href=game;el('apk').removeAttribute('download');
     el('apk').querySelector('svg').remove();
     el('cta').textContent='打开网页版';
-    el('mirror').href='./Wanshisha.apk';el('mirror').textContent='另存安卓 APK';
+    el('mirror').href='./Wanshisha.apk';el('mirror').download='万界狂想曲.apk';el('mirror').textContent='另存安卓 APK';
     el('appleLink').href=mirror;el('appleLink').textContent='备用安卓直链';
     el('appleLink').onclick=null;
     revealApple()

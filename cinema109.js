@@ -112,7 +112,7 @@ const node=document.createElement('dialog');node.id='screen109';node.setAttribut
 const marks={back:'M20 12H4m7-7-7 7 7 7',close:'M6 6l12 12M6 18 18 6',frame:'M8 5H4v4m12-4h4v4M4 15v4h4m12-4v4h-4M8 12h8',play:'M7 4v16l13-8z',pause:'M8 5v14m8-14v14',save:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',left:'M6 6v12m12-12-9 6 9 6z',right:'M18 6v12M6 6l9 6-9 6z',next:'M4 12h16m-7-7 7 7-7 7',star:'M12 3l3 6 6 1-4.5 4.4 1 6.3L12 18l-5.5 2.7 1-6.3L3 10l6-1z'};
 const icon=k=>'<svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+marks[k]+'"/></svg>';
 const button=(act,label,body,css='')=>'<button type="button" class="'+css+'" data-cine="'+act+'" title="'+label+'" aria-label="'+label+'">'+body+'</button>';
-node.innerHTML='<div class="shell109"><header><div><b>双片影院</b><small>万史杀　/　千将纪</small></div><div>'+button('shelf','我的收藏',icon('star')+'<span>我的收藏</span>')+button('exit','关闭影院',icon('close'))+'</div></header><main></main></div>';
+node.innerHTML='<div class="shell109"><header><div><b>双片影院</b><small>万界狂想曲</small></div><div>'+button('shelf','我的收藏',icon('star')+'<span>我的收藏</span>')+button('exit','关闭影院',icon('close'))+'</div></header><main></main></div>';
 document.body.append(node);
 node.addEventListener('close',()=>{launch.focus({preventScroll:true})});
 const find=k=>node.querySelector(k),main=find('main');

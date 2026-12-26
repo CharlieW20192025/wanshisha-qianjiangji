@@ -1,4 +1,4 @@
-/* 千将纪 V95 · 合并时只读取两个已验证的独立存档。汇总和预览使用同一份计算结果。 */
+/* 万界狂想曲 V95 · 合并时只读取两个已验证的独立存档。汇总和预览使用同一份计算结果。 */
 window.Unite95=(()=>{
 'use strict';
 const fail=s=>{throw Error(s)};
@@ -244,7 +244,7 @@ function columns(b){
 function mount(ops){
  const dlg=document.createElement('dialog');dlg.id='union95';dlg.setAttribute('aria-labelledby','unionTitle95');
  dlg.innerHTML=`<section class="u95">
-  <header><div><span>千将纪　/　账号管理</span><h2 id="unionTitle95">合并账号</h2></div><button type="button" id="dismiss95" aria-label="关闭合并窗口">关闭 ×</button></header>
+  <header><div><span>万界狂想曲　/　账号管理</span><h2 id="unionTitle95">合并账号</h2></div><button type="button" id="dismiss95" aria-label="关闭合并窗口">关闭 ×</button></header>
   <div class="mode95"><button id="joinTab95" type="button">合并资源</button><button type="button" id="undoTab95">恢复合并前存档</button></div>
   <form id="verify95" autocomplete="off">
    <div class="owners95">

@@ -221,7 +221,7 @@ window.Director90=(()=>{
   const a=e.target?.closest?.('a.pvSave8[download]');
   if(!a)return;
   e.preventDefault();e.stopPropagation();
-  const url=a.getAttribute('href'),name=a.getAttribute('download')||'wanshisha-pv-1080p.mp4';
+  const url=a.getAttribute('href'),name=a.getAttribute('download')||'万界狂想曲-序章-1080p.mp4';
   saveVideo(url,name,a)
  },true);
  return {watch,stop,stream,release,focus,handoff,subtitle,gallery,saveVideo}
