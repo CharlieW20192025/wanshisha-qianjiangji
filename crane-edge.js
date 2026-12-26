@@ -366,7 +366,9 @@ function fight(newRoom=false,resuming=false){
   if(readyLeft128>0){
     first128=true;readyUntil128=lockTill=clock+readyLeft128;readyLeft128=0;
     $('#hud').insertAdjacentHTML('beforeend','<div id="ready128" role="status" style="position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);pointer-events:none;display:grid;justify-items:center;min-width:9em;padding:.38em 2em;background:linear-gradient(90deg,transparent,#061829ee 25%,#061829ee 75%,transparent);color:#ffe3a4;text-shadow:0 2px 6px #000"><b style="font:700 clamp(32px,8vmin,70px)/1 Georgia"></b><span style="letter-spacing:.23em">准备出阵</span></div>');
-    countdown128(clock)
+        const playerX130=painter.portrait?1-s.p.y/C.H:s.p.x/C.W;
+    $('#ready128').style.left=playerX130<.485?'76%':'24%';
+    countdown128(clock);
   }else if(resuming)ping('准备继续',600);
   animate();
 }

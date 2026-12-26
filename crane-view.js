@@ -532,7 +532,9 @@ class Painter{
     this.upright(p.x,y,c=>{
       circle(c,0,4,33,'#040e19a9',null,1,.4);
       glow(c,0,1,46,status,.38,.45);
-      circle(c,0,3,27,null,'#82ffe0',2.2,.45);
+      circle(c,0,3,36,null,'#161226',9,.48);
+      circle(c,0,3,36,null,'#ffdd66',5,.48);
+      circle(c,0,3,28,null,'#fff9cd',2,.48);
       if(p.guard||p.immune>0||p.attack?.art||p.perfect){
         const col=p.guard?'#95fff5':p.immune?'#ffe6ba':'#ffe18e';
         glow(c,0,-29,63,col,.41);
@@ -553,9 +555,6 @@ class Painter{
         }
       }
       if(p.guard)badge(c,0,-93,'架',ice);
-      else if(s.echo||s.mirror||p.hp<p.max*.35){
-        c.fillStyle=ice;c.beginPath();c.moveTo(0,-83);c.lineTo(-6,-91);c.lineTo(6,-91);c.fill();
-      }
     });
     const a=Number.isFinite(this.aim)?this.aim:p.dir;
     c.save();c.translate(p.x,p.y);c.rotate(a);c.fillStyle=white;
@@ -712,6 +711,27 @@ class Painter{
       });
     }
   }
+  playerPin130(p){
+    const up=this.portrait?p.x:p.y,side=this.portrait?H-p.y:p.x;
+    const sidePin=up<185||p.guard||p.charge;
+    const dir=side>(this.portrait?H:W)/2?-1:1;
+    this.upright(p.x,p.y,c=>{
+      c.translate(sidePin?dir*56:0,sidePin?-49:-106);
+      c.beginPath();
+      c.moveTo(-20,-19);c.lineTo(20,-19);c.lineTo(20,12);
+      if(!sidePin)c.lineTo(0,30);
+      c.lineTo(-20,12);c.closePath();
+      c.fillStyle='#ffdf72';c.strokeStyle='#170e19';c.lineWidth=7;c.stroke();c.fill();
+      c.strokeStyle='#fff7cf';c.lineWidth=2;c.stroke();
+      if(sidePin){
+        c.beginPath();c.moveTo(-dir*18,-12);c.lineTo(-dir*33,-3);c.lineTo(-dir*18,6);
+        c.strokeStyle='#241324';c.lineWidth=4;c.stroke();c.fill()
+      }
+      c.fillStyle='#23142a';c.font='900 26px "Microsoft YaHei",sans-serif';
+      c.textAlign='center';c.textBaseline='middle';c.fillText('我',0,-2);
+    })
+  }
+
   draw(s,aim){
     const c=this.c,w=this.canvas.width,h=this.canvas.height;
     c.setTransform(w/(this.portrait?H:W),0,0,h/(this.portrait?W:H),0,0);
@@ -726,6 +746,7 @@ class Painter{
     if(s.echo)this.phantom(s,s.echo);
     this.actor(s);
     this.effects(s);
+    this.playerPin130(s.p);
     for(const b of s.shots)arrow(c,b);
     for(const z of s.zones){
       if(z.ghost||z.lesson||z.life<=13&&!z.good&&z.shape==='disc'){
