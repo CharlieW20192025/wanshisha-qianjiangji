@@ -14,35 +14,51 @@
 <link rel="manifest" href="manifest.webmanifest?v=stars-57a60d00" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=stars-57a60d00" />
 
-<title>万界狂想曲 | V112.4 灯河流光</title>
+<title>万界狂想曲 | V112.5 万界同庆</title>
 <link rel="preload" href="ink/worlds-title.webp" as="image" fetchpriority="high">
 <link rel="preload" href="ink/worlds-sky.webp" as="image" media="(orientation:landscape)" fetchpriority="high">
 <link rel="preload" href="ink/worlds-tall.webp" as="image" media="(orientation:portrait)" fetchpriority="high">
 <link rel="preload" href="ink/ma89.woff2" as="font" type="font/woff2" crossorigin>
 <!-- 首屏只用内联图形和系统字体。不要等待影片、离线缓存或网络账号。 -->
 <style id="wss-boot-style">
-#wss-boot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;overflow:hidden;pointer-events:none;user-select:none;background:radial-gradient(ellipse at 50% 39%,#164051 0,transparent 55%),linear-gradient(#080d28,#132960 58%,#090c2c);color:#ffdfa3;font:16px/1.4 "STKaiti","KaiTi","Songti SC","SimSun",serif;transition:opacity .24s ease-out}
+#wss-boot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;overflow:hidden;pointer-events:none;user-select:none;background:radial-gradient(ellipse at 50% 40%,#193965 0,#080f2b 52%,#03071a);color:#ffe3ad;font:16px/1.4 system-ui,"Microsoft YaHei",sans-serif;transition:opacity .48s ease-in}
+#wss-boot:before{content:"";position:absolute;inset:0;background:linear-gradient(#060a28aa,#08133813 63%,#07102988),radial-gradient(ellipse at center,#080c25f5 6%,#0a143bdf 34%,#12134453 67%,#070c1d33),url(ink/worlds-sky.webp) center 50%/cover}
+#wss-boot:after{content:"";position:absolute;inset:clamp(8px,2.25vmin,24px);background:linear-gradient(90deg,#fbd68b,transparent 29%,#f4ce7e8f 48%,#f4ce7e8f 52%,transparent 71%,#fbd68b) top/100% 1px no-repeat,linear-gradient(90deg,#fbd68b,transparent 29%,#f4ce7e88 50%,transparent 71%,#fbd68b) bottom/100% 1px no-repeat;border-inline:1px solid #efc98655;clip-path:polygon(0 0,100% 0,100% 15%,99% 15%,99% 85%,100% 85%,100% 100%,0 100%,0 85%,1% 85%,1% 15%,0 15%)}
+#wss-boot .sky1125{position:absolute;inset:0}
+.sky1125 i{position:absolute;width:clamp(4px,.85vmin,9px);aspect-ratio:1;animation:rise1125 4s ease-in-out infinite;animation-delay:calc(-.49s * var(--n));background:#fff1bb;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.sky1125 i:nth-child(3n){background:#76ebff;width:1.4vmin}
+.sky1125 i:nth-child(4n){background:#ff80d1;animation-duration:6s}
+.bootMark1125{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:min(82vw,61dvh,540px);text-align:center;transition:transform .55s cubic-bezier(.32,.03,.36,.98),opacity .46s}
+#wss-boot .starMap,#wss-entry-portal .starMap{display:block;overflow:visible;width:min(54vw,40dvh,378px);height:auto;aspect-ratio:1;background:radial-gradient(circle,#ff8a5844,#4e66ea21 44%,transparent 71%)}
+.bootTitle1125{display:block;width:100%;height:auto;aspect-ratio:3;filter:drop-shadow(0 4px 9px #040519);margin:1.5dvh 0 2dvh}
+#wss-boot .spin1125,#wss-entry-portal.active .spin1125{transform-origin:160px 160px;animation:wheel1125 27s linear infinite}
+#wss-boot .comet1125,#wss-entry-portal.active .comet1125{animation:shoot1125 2.5s linear infinite;filter:drop-shadow(0 0 4px #3dbbff)}
+#wss-boot .rose1125,#wss-entry-portal.active .rose1125{animation-direction:reverse;animation-duration:3.4s;filter:drop-shadow(0 0 4px #ff4894)}
+#wss-boot .paperBird1125,#wss-entry-portal.active .paperBird1125{transform-origin:160px 160px;animation:float1125 2s ease-in-out infinite;filter:drop-shadow(0 3px 9px #fc8b3c77)}
+#wss-boot .nearWing1125,#wss-entry-portal.active .nearWing1125{transform-origin:160px 202px;animation:wings1125 1.55s ease-in-out infinite}
+#wss-boot .farWing1125,#wss-entry-portal.active .farWing1125{transform-origin:165px 189px;animation:wings1125 1.55s -.1s ease-in-out infinite}
+#wss-boot .stages1125{display:flex;align-items:center;gap:5px;width:91%;height:12px}
+.stages1125 i{display:block;flex:1;height:3px;background:linear-gradient(90deg,#ff97b9,#ffde9f);position:relative;box-shadow:0 0 8px #ff92b199;transition:background .15s}
+.stages1125 i:first-child{background:linear-gradient(90deg,#49c6f8,#cefafd)}
+.stages1125 i:nth-child(2){background:linear-gradient(90deg,#cefbff,#ffb2ef)}
+.stages1125 i:nth-child(3){background:linear-gradient(90deg,#ffb2ef,#ff97b9)}
+.stages1125 i:after{content:"";position:absolute;right:-2px;top:-1px;width:5px;height:5px;transform:rotate(45deg);background:#fff4c8;box-shadow:0 0 10px 2px #ffd086}
+.stages1125[aria-valuenow="1"] i:nth-child(n+2),.stages1125[aria-valuenow="2"] i:nth-child(n+3),.stages1125[aria-valuenow="3"] i:nth-child(n+4){background:#777fa069;box-shadow:none;opacity:.45}
+.step1125{width:91%;display:flex;justify-content:space-between;align-items:center;gap:7px;margin-top:8px;letter-spacing:.1em;font-size:clamp(12px,1.75vmin,17px);color:#fff1d7;text-shadow:0 1px 3px #000}
+.step1125 em{font:600 .94em/1.3 Georgia,serif;color:#ffe098;letter-spacing:.12em;white-space:nowrap}
 #wss-boot.leaving{opacity:0}
-#wss-boot svg{display:block;overflow:visible}
-#wss-boot .mountains{position:absolute;width:100%;height:100%;inset:0}
-#wss-boot .mark{position:relative;text-align:center;display:grid;justify-items:center;font-size:clamp(30px,min(5vw,8vh),78px)}
-#wss-boot .compass{width:3.35em;height:3.35em;margin-bottom:.32em}
-#wss-boot .orbit{transform-origin:120px 120px;animation:wssOrbit 20s linear infinite}
-#wss-boot .light{animation:wssGlint 1.7s ease-in-out infinite alternate}
-#wss-boot .title{width:min(78vw,53vh,460px);display:flex;align-items:center;font-weight:900;letter-spacing:.1em;line-height:1.1;text-shadow:0 3px 0 #593437,0 0 28px #f8bf5d55;color:#ffebc2}
-#wss-boot .title img{display:block;width:100%;height:auto;aspect-ratio:3;filter:drop-shadow(0 3px 9px #050821)}
-#wss-boot .track{position:relative;display:flex;gap:6px;width:5.6em;margin:.63em 0 .32em}
-#wss-boot .track:before,#wss-boot .track:after{position:absolute;top:-2px;left:-14px;content:"";width:6px;height:6px;border:1px solid #efcb84;transform:rotate(45deg)}
-#wss-boot .track:after{left:auto;right:-14px}
-#wss-boot .track div{height:3px;flex:1;background:#63808566;overflow:hidden;position:relative}
-#wss-boot .track div:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#53e5ff,#fff1ab,#ff6fc3)}
-#wss-boot .track .boot-current:after{animation:wssStream 1.35s ease-in-out infinite}
-#wss-boot .boot-current~div:after{display:none}
-#wss-boot .caption{font-size:clamp(15px,.28em,21px);letter-spacing:.24em;padding-left:.24em;color:#ffe6b1;text-shadow:0 2px 3px #03101e}
-@keyframes wssOrbit{to{transform:rotate(360deg)}}
-@keyframes wssStream{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
-@keyframes wssGlint{from{opacity:.3}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){#wss-boot,#wss-boot *,#wss-boot .track div:after{animation:none;transition:none}}
+#wss-boot.leaving .bootMark1125{transform:scale(1.26) translateY(-2vh);opacity:0}
+body #wss-entry-portal{display:none}
+body #wss-entry-portal.active{display:grid;place-items:center;z-index:2147483600;overflow:hidden;animation:through1125 .97s cubic-bezier(.2,.55,.42,1) both;background:radial-gradient(circle,#0a1949 9%,#10295cec 22%,#13245391 42%,#120f3200 70%)}
+@keyframes wheel1125{to{transform:rotate(360deg)}}
+@keyframes shoot1125{to{stroke-dashoffset:-100}}
+@keyframes float1125{0%,100%{transform:translateY(4px) rotate(-4deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+@keyframes wings1125{0%,100%{transform:scaleY(1) skewX(0)}50%{transform:scaleY(.44) skewX(-14deg)}}
+@keyframes rise1125{0%{opacity:0;transform:translateY(3vh) scale(.6)}48%{opacity:1;transform:translateY(-2vh) scale(1.2)}100%{opacity:0;transform:translateY(-10vh) scale(.4)}}
+@keyframes through1125{0%{opacity:0;transform:scale(.33) rotate(-19deg)}29%{opacity:1;transform:scale(.92) rotate(0)}68%{opacity:1;transform:scale(1.09)}100%{opacity:0;transform:scale(2.6) rotate(15deg)}}
+@media(orientation:portrait){#wss-boot:before{background:linear-gradient(#05071d99,#12183c77,#030727bc),radial-gradient(ellipse,#060f2ac9,transparent 65%),url(ink/worlds-tall.webp) center 32%/cover}}
+@media(max-height:435px){.bootMark1125{width:min(285px,65vh)}.step1125{letter-spacing:.025em;margin-top:3px;font-size:11px}.bootTitle1125{margin-block:1vh}}
+@media(prefers-reduced-motion:reduce){#wss-boot,#wss-boot *,#wss-entry-portal.active,#wss-entry-portal.active *{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="fair91.css">
 <script src="exchange91.js?v=923"></script>
@@ -251,83 +267,125 @@ body #clearing101 select{font-size:16px;min-height:42px}
 @media(max-height:500px) and (orientation:landscape){body #clearing101 header{position:static}body #clearing101 .xnote{top:0}body #account-modal>div:first-child{max-width:94vw!important}body #account-modal #acct-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}body #account-modal #acct-form>*{min-width:0}body #account-modal #acct-form>:nth-child(n+3){grid-column:1/-1}}
 </style><link rel="stylesheet" href="cinema109.css?v=1">
 <link rel="stylesheet" href="worlds.css?v=stars-57a60d00">
+<style id="mail-style1125">
+/* 万界同庆 · 礼笺与收件箱分别滚动，收取按钮常驻。 */
+body dialog#mail81.panel81[open]{width:992px;height:min(748px,93dvh);overflow:hidden;background-color:#08182c}
+#mail81 #notice822:not(:empty){line-height:1.5;max-height:4em;overflow:auto;padding:7px 12px;scrollbar-width:thin}
+#mail81 .letterGrid81{display:grid;grid-template-columns:clamp(184px,24vw,253px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);flex:1;overflow:hidden}
+#mail81 .letterGrid81>section{display:flex;flex-direction:column;min-height:0;overflow:hidden;position:relative}
+#mail81 .letterGrid81>section>.letterScroll1125{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#mail81 #letters81{gap:6px;padding:9px 10px;overflow:auto;flex-direction:column;scrollbar-width:thin;background:linear-gradient(140deg,#0b1c31d9,#061327ea);border-right:1px solid #bc97573a}
+#mail81 #letters81 button{display:block;flex:none;line-height:1.45;font-size:14px;border-radius:4px 11px;background:#10233a94;border:1px solid #7498b535;padding:10px 13px}
+#mail81 #letters81 button small{color:#a9bcd1;font:12px/1.5 system-ui;margin-top:3px}
+#mail81 #letters81 button[data-due=true] small{color:#ffd287}
+#mail81 #letters81 button[data-due=true] small:before{display:inline-block;content:"";width:6px;height:6px;border-radius:50%;background:#ffb658;box-shadow:0 0 7px #ffa143;margin-right:6px;vertical-align:2px}
+#mail81 #letters81 button[aria-pressed=true]{color:#fff2ca;border-color:#f4c77e9e;background:linear-gradient(106deg,#71303e,#361d38);box-shadow:inset 3px 0 #ffcf7a}
+#mail81 #letters81 button[aria-pressed=true] small{color:#ffe0aa}
+#mail81 #letterHero81{padding:23px 25px 20px;border-bottom:1px solid #ebc69261;color:#fff2c6;text-shadow:0 2px 6px #04122d}
+#mail81 #letterHero81[data-season=stars]{background:linear-gradient(95deg,#08142afb,#0e1b3bbb 42%,#0e193831),url("ink/worlds-sky.webp") center 51%/cover}
+#mail81 #letterHero81 h2{font-size:clamp(19px,2vw,27px);line-height:1.3;letter-spacing:.08em;font-family:"Ma Shan Zheng",KaiTi,serif}
+#mail81 #date81{font-size:12px;margin-top:7px;color:#f3e7d4}
+#mail81 #body81{line-height:1.7;font-size:14px;color:#e4ecf8}
+#mail81 .paper81{padding:16px 24px 20px}
+#mail81 #gift81:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,186px),1fr));gap:7px;margin:15px 0 0}
+#mail81 #gift81 b{display:flex;align-items:center;gap:5px;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;line-height:1.4;overflow-wrap:anywhere;padding:5px 9px;min-height:39px;background:linear-gradient(105deg,#153352b8,#172d4099);border-color:#93c9fc33;border-radius:4px 10px}
+#mail81 #gift81 b.money1125{color:#ffdd8e;background:linear-gradient(105deg,#643726aa,#362b2a66);border-color:#eabc7d5e}
+#mail81 #gift81 b.money1125.rep1125{color:#a0f3d4;background:#12403e85;border-color:#61bcb54a}
+#mail81 #gift81 b.money1125.gem1125{color:#b3ecff;background:#143859bf;border-color:#77bffb55}
+#mail81 #gift81 b :is(.art822,.gpu89,.gem891,.seal813){flex:none;width:32px;min-width:0;max-width:32px;max-height:32px;margin:0}
+#mail81 .take1125{flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 23px;border-top:1px solid #dbbd822e;background:#081829f7}
+#mail81 .take1125 #claim81{margin:0;flex:none;min-width:144px}
+#mail81 .take1125 #status81{font:13px/1.5 system-ui;color:#bfd6e3}
+#mail81 #claim81:disabled{opacity:1;color:#b4dfd0;border-color:#507f80;background:#102e38}
+@media(max-width:680px) and (orientation:portrait),(max-width:509px){
+ #mail81 .letterGrid81{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ #mail81 #letters81{flex-direction:row;padding:6px;gap:6px}
+ #mail81 #letters81 button{min-width:0;width:156px;padding:6px 9px;font-size:13px}
+ #mail81 #letters81 button span{display:inline-block;max-width:91%;vertical-align:middle;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+ #mail81 #letters81 button small{margin-top:2px;font-size:11px}
+}
+@media(max-width:780px),(max-height:540px){
+ body dialog#mail81.panel81[open]{height:97dvh}
+ #mail81 #letterHero81{padding:12px 15px}
+ #mail81 #letterHero81 h2{font-size:20px;letter-spacing:.03em}
+ #mail81 #date81{margin-top:3px}
+ #mail81 .letterGrid81 .paper81{padding:12px}
+ #mail81 #body81{font-size:13px;line-height:1.62}
+ #mail81 #gift81:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:10px}
+ #mail81 #gift81 b{font-size:12px;gap:4px;min-height:37px;padding:4px 6px}
+ #mail81 .take1125{padding:6px 9px;gap:6px}
+ #mail81 .take1125 #claim81{min-width:104px;font-size:13px;padding:6px 10px}
+ #mail81 .take1125 #status81{font-size:11px}
+}
+@media(max-height:455px){
+ #mail81 .head81{padding:4px 10px}
+ #mail81 .take1125 #claim81{min-height:35px}
+ #mail81 #notice822:not(:empty){max-height:3em;padding:3px 8px}
+ #mail81 #letterHero81{padding-block:8px}
+}
+#mail81 #inside1125{margin:14px 0 0;padding:11px 14px;background:#0f273a;border-left:2px solid #e1be72;font:13px/1.8 system-ui;color:#d7eee9}
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 <script>
 (()=>{
-  if(!matchMedia('(pointer:fine)').matches)return;
+  // 用同一枚纸鹤星盘衔接冷启动与入场。阶段由实际脚本和封面素材就绪驱动。
   const veil=document.createElement('div');
   veil.id='wss-boot';
-  veil.innerHTML=`
-    <svg class="mountains" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="boot-mist" x2="0" y2="1"><stop stop-color="#47828c"/><stop offset="1" stop-color="#12273a"/></linearGradient>
-        <linearGradient id="boot-ink" x2="0" y2="1"><stop stop-color="#14283a"/><stop offset="1" stop-color="#050b18"/></linearGradient>
-        <path id="boot-star" d="M-7 0Q0 -1 0 -10Q1 0 7 0Q0 1 0 10Q-1 0 -7 0" fill="#ffdb90"/>
-        <g id="boot-range">
-          <path d="M0 277l67 66 32 13 96 130 29 -9 36 23 91 -88 46 53 15 33 14 -8 60 82 35 4 113 118L0 780Z" fill="url(#boot-mist)" opacity=".38"/>
-          <path d="M0 484l63 -43 38 -55 69 126 67 52 31 -5 15 28 70 14 117 76 201 97H0Z" fill="#112639"/>
-          <path d="M0 598L93 544 143 619 193 645 247 598 311 683 404 703 462 751 834 842V910H0Z" fill="url(#boot-ink)"/>
-          <path d="M0 598L93 544 143 619 193 645 247 598 311 683 404 703 462 751 607 787M31 551l69 -54 23 28 33 8 24 31M262 499l88 -87 14 26 -21 -9 -36 51" fill="none" stroke="#ddae69" opacity=".56"/>
-          <path d="M0 457Q75 541 292 556T409 593Q365 597 385 578T601 574M0 693Q54 661 155 700T362 740T642 800" stroke="#d2b476" fill="none" opacity=".48"/>
-        </g>
-      </defs>
-      <use href="#boot-range"/><use href="#boot-range" transform="translate(1600 49) scale(-1 .95)"/>
-      <g fill="none" stroke="#f7cb78" opacity=".32"><path d="M35 68H70V34H1530V68H1565V832H1530V866H70V832H35Z"/><path d="M45 45H1555V855H45Z"/></g>
-      <g class="light"><use href="#boot-star" x="280" y="167"/><use href="#boot-star" x="547" y="313"/><use href="#boot-star" x="1209" y="224"/><use href="#boot-star" x="1396" y="112"/><use href="#boot-star" x="1147" y="472"/><use href="#boot-star" x="442" y="551"/></g>
-    </svg>
-    <div class="mark">
-      <svg class="compass" viewBox="0 0 240 240" aria-hidden="true">
-        <defs>
-          <linearGradient id="boot-gold" x2="0" y2="1"><stop stop-color="#fff5c2"/><stop offset=".6" stop-color="#f4ba64"/><stop offset="1" stop-color="#ce6846"/></linearGradient>
-          <radialGradient id="boot-flare"><stop stop-color="#ffbe53" stop-opacity=".57"/><stop offset="1" stop-color="#fec858" stop-opacity="0"/></radialGradient>
-          <path id="boot-roof" d="M-45 0Q-23 2 0 -16Q23 2 45 0L33 6H-33Z"/>
-        </defs>
-        <circle class="light" fill="url(#boot-flare)" cx="120" cy="120" r="159"/>
-        <circle fill="url(#boot-gold)" cx="120" cy="120" r="77"/>
-        <g stroke="#f4ce82" fill="none">
-          <circle cx="120" cy="120" r="86"/><circle cx="120" cy="120" r="105" opacity=".55"/>
-          <g class="orbit">
-            <circle cx="120" cy="120" r="94" stroke-width="5" stroke-dasharray="1 7.203"/>
-            <circle cx="120" cy="120" r="105" stroke-width="2" stroke-dasharray="113 51.93"/>
-            <path fill="#ffeab2" d="M120 1l5 14 -5 8 -5 -8Z M120 239l5 -14 -5 -8 -5 8Z M1 120l14 5 8 -5 -8 -5Z M239 120l-14 5 -8 -5 8 5Z"/>
-            <use href="#boot-star" x="46" y="46"/><use href="#boot-star" x="194" y="194"/>
-          </g>
-        </g>
-        <g fill="#102032" transform="translate(120 99)">
-          <path d="M0 -40L4 -12H-4Z M-16 4H16V22H-16Z M-23 26H23V48H-23Z M-30 50H30V70H-30Z"/>
-          <use href="#boot-roof" transform="scale(.72 1)"/><use href="#boot-roof" y="23"/><use href="#boot-roof" transform="translate(0 46) scale(1.33 1)"/>
-          <path fill="#ffe2a0" d="M-10 7h3v6h-3zM7 7h3v6H7zM-16 30h4v6h-4zM12 30h4v6h-4zM-5 66V55q5 -7 10 0v11Z"/>
-        </g>
-        <path fill="#102032" d="M50 149l28 13 19 -5 27 6 20 -6 22 5 23 -11Q120 250 50 149"/>
-        <path d="M21 139Q-8 131 41 131H96M144 114H212Q241 113 227 104T211 110M42 161H104M119 170H191M107 177H140M115 183H129" fill="none" stroke="#fff0b1" stroke-width="1.6"/>
-        <path d="M61 104q4 -2 9 3q1 -7 10 -8M72 83q7 0 10 4q4 -7 12 -7" stroke="#8a4c2b" fill="none" stroke-width="2"/>
-      </svg>
-      <div class="title" aria-label="万界狂想曲"><img class="worlds-sign" src="ink/worlds-small.webp" width="486" height="162" alt="万界狂想曲" translate="no" draggable="false"></div>
-      <div class="track" aria-hidden="true"><div class="boot-current"></div><div></div><div></div></div>
-      <div class="caption" role="status">正在展开万界画卷</div>
-    </div>`;
-  const caption=veil.querySelector('.caption');
+  const quiet=matchMedia('(prefers-reduced-motion:reduce)');
+  const stars=Array.from({length:46},(_,i)=>'<i style="left:'+((13+73*i)%101)+'%;top:'+((9+41*i)%99)+'%;--n:'+i+'"></i>').join('');
+  const pins=Array.from({length:12},(_,i)=>'<path transform="rotate('+i*30+' 160 160)" d="M160 23l3 8-3 10-3-10Z"/>').join('');
+  const clock='<svg class="starMap" viewBox="0 0 320 320" aria-hidden="true">'+
+    '<g stroke="#ffdb8f" fill="none"><circle cx="160" cy="160" r="139" opacity=".46"/><circle cx="160" cy="160" r="121" opacity=".75"/>'+
+    '<circle cx="160" cy="160" r="129" stroke-dasharray="1.3 5.45" stroke-width="5"/><circle cx="160" cy="160" r="109" stroke-dasharray="3 6" opacity=".56"/>'+
+    '<g class="spin1125"><circle cx="160" cy="160" r="147" stroke-dasharray="8 14 83 49" stroke-width="2"/><g fill="#ffd884">'+pins+'</g></g></g>'+
+    '<g transform="rotate(-16 160 160)"><ellipse cx="160" cy="160" rx="221" ry="65" fill="none" stroke="#8bd9ff" opacity=".36"/>'+
+    '<ellipse class="comet1125" cx="160" cy="160" rx="221" ry="65" pathLength="100" stroke="#8dffff" stroke-width="2.6" stroke-dasharray="1 1 16 82" stroke-linecap="round" fill="none"/></g>'+
+    '<g transform="rotate(21 160 160)"><ellipse cx="160" cy="160" rx="203" ry="53" fill="none" stroke="#ff8bc2" opacity=".4"/>'+
+    '<ellipse class="comet1125 rose1125" cx="160" cy="160" rx="203" ry="53" pathLength="100" stroke="#ff7dbe" stroke-width="2.6" stroke-dasharray="1 1 19 79" stroke-linecap="round" fill="none"/></g>'+
+    '<g class="paperBird1125" stroke-linejoin="round" stroke-width=".9">'+
+    '<g class="farWing1125" stroke="#ffcf67"><path fill="#d86431" d="M139 189 185 60 184 199Z"/><path fill="#ffcc5e" d="M139 189 185 60 158 184Z"/></g>'+
+    '<path fill="#fcad39" stroke="#fff4b9" d="M157 204 33 120 146 161 201 166 254 101 282 117 253 114 194 199 164 216Z"/>'+
+    '<path fill="#fff3bb" d="M33 120 146 161 173 187Z M201 166 254 101 239 130 187 201Z"/>'+
+    '<path fill="#ff8135" d="m33 120 111 59 20 37Z M254 101 282 117 253 114Z"/>'+
+    '<path fill="#ffcb52" stroke="#fff6d7" d="M119 173 216 154 164 216Z"/><path fill="#db5724" d="M164 216 179 173 216 154Z"/>'+
+    '<g class="nearWing1125" stroke="#ffe295"><path fill="#ffb53b" d="M118 187 60 64 178 178 164 216Z"/><path fill="#fff5c4" d="M60 64 147 148 164 216Z"/><path fill="#ed7526" d="M60 64 164 216 118 187Z"/><path fill="#ffe184" d="M147 148 178 178 164 216Z"/></g>'+
+    '<path fill="#dd4c38" d="M249 110 254 101 264 107Z"/></g></svg>';
+  veil.innerHTML='<div class="sky1125" aria-hidden="true">'+stars+'</div><div class="bootMark1125">'+clock+
+    '<img class="bootTitle1125" src="ink/worlds-small.webp" alt="万界狂想曲" width="486" height="162" fetchpriority="high">'+
+    '<div class="stages1125" role="progressbar" aria-label="游戏加载" aria-valuemin="0" aria-valuemax="4" aria-valuenow="1"><i></i><i></i><i></i><i></i></div>'+
+    '<div class="step1125"><span role="status">正在展开万界画卷</span><em>01 / 04</em></div></div>';
+  const track=veil.querySelector('.stages1125');
+  let step=1;
   veil.advance=label=>{
-    const current=veil.querySelector('.boot-current');
-    current.classList.remove('boot-current');
-    current.nextElementSibling?.classList.add('boot-current');
-    caption.textContent=label;
+    step=Math.min(4,step+1);
+    track.setAttribute('aria-valuenow',String(step));
+    veil.querySelector('[role=status]').textContent=label;
+    veil.querySelector('em').textContent='0'+step+' / 04';
   };
   document.body.append(veil);
+  let gone=false;
   const remove=()=>{
-    veil.remove();
-    clearTimeout(fallback);
-    window.removeEventListener('pagehide',remove);
+    gone=true;veil.remove();clearTimeout(fallback);window.removeEventListener('pagehide',remove)
   };
   const fallback=setTimeout(remove,15000);
   window.addEventListener('pagehide',remove);
   window.addEventListener('DOMContentLoaded',()=>{
-    if(!veil.isConnected)return;
-    if(document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches)return remove();
-    veil.advance('画卷已就绪');
-    veil.classList.add('leaving');
-    setTimeout(remove,260);
+    const portal=document.getElementById('wss-entry-portal');
+    if(portal)portal.innerHTML=clock;
+    if(gone)return;
+    if(document.hidden||quiet.matches||document.documentElement.classList.contains('wss-still'))return remove();
+    const done=()=>{
+      if(gone||veil.classList.contains('leaving'))return;
+      veil.advance('万界已就绪');
+      requestAnimationFrame(()=>{veil.classList.add('leaving');setTimeout(remove,560)});
+    };
+    if(!document.querySelector('#title-splash-screen.classic-open'))return done();
+    const art=new Image();
+    art.src='ink/worlds-'+(matchMedia('(orientation:portrait)').matches?'tall':'sky')+'.webp';
+    const title=document.querySelector('.chase-brand img');
+    Promise.all([art,title].map(img=>img?.decode?.().catch(()=>{}))).then(done,done);
+    setTimeout(done,1350);
   },{once:true});
 })();
 </script>
@@ -8591,7 +8649,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <span class="chase-card"><img src="portraits/h_2176.webp" alt=""><b>金克丝</b></span>
     </button>
     <div class="wss-cover-ui">
-      <div class="classic-end"><button type="button" id="chase89">✧　双城追逐</button><button type="button" id="epic89" aria-haspopup="dialog" aria-controls="show89">第十二响 ▷</button></div>
+      <div class="classic-end"><button type="button" id="chase89">双城追逐</button><button type="button" id="epic89" aria-haspopup="dialog" aria-controls="show89">第十二响</button></div>
       <div class="classic-center">
         <div class="chase-brand">
           <h1 class="wss-cover-title" translate="no" aria-label="万界狂想曲"><img class="worlds-sign" src="ink/worlds-title.webp" width="1300" height="433" alt="万界狂想曲" translate="no" draggable="false"></h1>
@@ -8614,8 +8672,8 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <nav>
       <button id="btn-title-account"><i id="title-acct-dot"></i><span id="title-acct-label">登录</span></button>
       <button id="btn-title-music-toggle" aria-label="切换音乐"><span id="title-music-ico">♫</span><span id="title-music-label">奏响战歌</span></button>
-      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V112.4 更新公告</button>
-      <button id="btn-title-settings">🌐 设置</button>
+      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V112.5 更新公告</button>
+      <button id="btn-title-settings" title="设置">设置</button>
     </nav>
   </div>
   <div class="pv-bottom">
@@ -8770,7 +8828,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="flex items-center justify-between pb-3 border-b border-slate-700/80">
       <div>
         <h3 class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
-        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V112.4</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
+        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V112.5</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
         <p id="art951" class="text-xs text-slate-300" hidden></p>
       </div>
       <button id="btn-close-settings" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕ 关闭</button>
@@ -9174,7 +9232,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="wss-stage-bottombar">
         <div class="wss-stage-summary">
           <span class="worlds-bar"><img class="worlds-sign" src="ink/worlds-small.webp" width="486" height="162" alt="万界狂想曲" translate="no" draggable="false"></span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V112.4 灯河流光</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V112.5 万界同庆</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万境星途 · 一万场超级活动已开放，进入「万史历」追踪</span>
         </div>
@@ -10568,9 +10626,9 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
  <div class="head81"><h2 id="mailTitle81">邮箱</h2><button id="read822">一键已读</button><button id="claim822" class="gold81">一键领取</button><button aria-label="关闭邮箱" onclick="this.closest('dialog').close()">✕</button></div>
  <output id="notice822" aria-live="polite"></output>
  <div class="letterGrid81"><nav id="letters81" aria-label="收件箱"></nav>
- <section><div id="letterHero81"><h2 id="subject81"></h2><p id="date81"></p></div>
- <div class="paper81"><p id="body81"></p><div id="gift81"></div>
- <p id="status81" role="status"></p><button id="claim81" class="gold81"></button></div>
+  <section><div class="letterScroll1125"><div id="letterHero81"><h2 id="subject81"></h2><p id="date81"></p></div>
+ <div class="paper81"><p id="body81"></p><div id="gift81"></div><p id="inside1125" hidden></p></div></div>
+  <div class="take1125"><p id="status81" role="status"></p><button id="claim81" class="gold81"></button></div>
  </section></div>
 </dialog>
 
@@ -10592,7 +10650,13 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">当前版本与历史更新。点开版号查看更新内容。</p>
-    <details data-release="V112.4" open><summary><strong>V112.4</strong> 灯河流光 · 开场动效</summary><div class="release-note"><p>月光穿过星轨，桥灯依次亮起。远山的瀑布流入水雾，河面随风漾开，映出灯笼与钟楼的光。</p><p>横屏和竖屏分别对齐水岸与灯火。飞鹤、飘樱、流光和双城追逐都保留。樱花可以单独开关，设置中的「减少动态效果」仍然生效。</p></div></details>
+    <details data-release="V112.5" open><summary><strong>V112.5</strong> 万界同庆 · 十节有礼</summary><div class="release-note">
+    <p>金鹤衔星入画。启动时星盘随进度点亮，封面重现白鹤、三色流光、落樱和水面星芒。点中央金羽按钮进入游戏，四枚垂饰可直接开启序章、影片和挑战。切到原版追逐，连点两人触发合击，居中的按钮会自动让开。</p>
+    <p>进大厅打开邮箱，收下永久补偿。四款 RTX 各 1,536 张、2,888,888 元宝、28,888 声望、9 钻石，另有点将卡、换将卡、至臻宝箱、玲珑匣和金翎扇。</p>
+    <button id="mail-jump1125" type="button" hidden>领取万界同庆补偿</button>
+    <p>十个节日各有专属节物。每件能拆出五种不同的道具，已收藏的节物同样生效。信中可预览具体内容。每份节礼含 288,888 元宝、2,888 声望，另有 3 至 9 钻和专属附件。正月初一至初五，每日红包各送一套不同的物品。</p>
+    <p>此前已领的版本补偿和仍在有效期的节礼可补领新增部分。点「一键领取」即可收齐。补偿永久保留，节日邮件按北京时间发放，保留 30 天。</p></div></details>
+    <details data-release="V112.4"><summary><strong>V112.4</strong> 灯河流光 · 开场动效</summary><div class="release-note"><p>月光穿过星轨，桥灯依次亮起。远山的瀑布流入水雾，河面随风漾开，映出灯笼与钟楼的光。</p><p>横屏和竖屏分别对齐水岸与灯火。飞鹤、飘樱、流光和双城追逐都保留。樱花可以单独开关，设置中的「减少动态效果」仍然生效。</p></div></details>
     <details data-release="V112.3"><summary><strong>V112.3</strong> 星轨初鸣 · 万界狂想曲</summary><div class="release-note"><p>金纸鹤飞过灯火水城，古今群英在此相逢。游戏更名为《万界狂想曲》，开场与安装图标同步焕新。点击金克丝或凯特琳，试试两人的合击。</p><p>原账号、存档和对战规则保留。安卓玩家可以从「设置 → 下载 App」获取同签名更新，直接覆盖安装即可。</p></div></details>
     <details data-release="wish"><summary><strong>心愿簿</strong>　征程录 · 自选武将与备战</summary><p>任务页点心愿簿。选定一名武将和一件备战物资，跨玩法一起积累。换目标或中断登录都保留进度，领取后只扣对应一项。任务与成就的部分随机随礼改为自选进度，旧物可按需转入。</p></details>
     <details data-release="V112.2"><summary><strong>V112.2</strong> 鹤影潮生 · 鹤迹回潮</summary><div class="release-note"><p>先去「鹤影潮生 → 鹤迹 → 试阵」，在纸上围住金灯，松手封口，把过关的一笔带进实战。六册共 36 题，每天另有同题。留影页可交换阵谱，沿用图号与朋友比试。</p><p>实战点「落笔」或按 C，走出弧线再收笔。圈敌、截箭、聚玉、夺旗，等金鹤画完再让两阵相交。七种墨法随战绩解锁，今日鹤信胜负都能留印。在「砚藏」用试阵星数和鹤信解锁六种笔迹外观，不加战力。</p><p>20 位英雄各有两册兵书，后期可精研或兼修。敌军会根据你的打法布六种旗阵。在九渡打过第三位首领后，可收兵或挑战八种回潮险约。失守也保留九渡基础赏金。</p><p>近战整圈攻击削减外圈伤害。补强寒箭穿透、暮鸦汲取和薄血英雄的反击，让远处掉落的部分初期经验自动飞来。</p></div></details>
@@ -11161,12 +11225,15 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     button.addEventListener('click', () => {
       if (announcements.open) return;
       announcements.querySelector('details').open=true;
+      const giftLink=document.getElementById('mail-jump1125');
+      giftLink.hidden=!document.getElementById('title-splash-screen').classList.contains('title-hidden');
+      if(!giftLink.hidden)giftLink.textContent=PROFILE.mail81?.worlds1125?.claimed?'查看万界同庆回执':'领取万界同庆补偿';
       const jump92=document.getElementById('mail-jump92');
       jump92.hidden=!document.getElementById('title-splash-screen').classList.contains('title-hidden');
-      if(!jump92.hidden)jump92.textContent=PROFILE.mail81?.comp92scene?.claimed?'查看已领补偿':'打开邮箱领取';
+      if(!jump92.hidden)jump92.textContent=PROFILE.mail81?.comp92scene?.plus1125?'查看已领补偿':'打开邮箱领取';
       const jump91=document.getElementById('mail-jump91');
       jump91.hidden=!document.getElementById('title-splash-screen').classList.contains('title-hidden');
-      if(!jump91.hidden)jump91.textContent=PROFILE.mail81?.comp91?.claimed?'查看已领补偿':'打开邮箱领取';
+      if(!jump91.hidden)jump91.textContent=PROFILE.mail81?.comp91?.plus1125?'查看已领补偿':'打开邮箱领取';
       announcements.showModal();
       announcements.querySelector('.release-list').scrollTop=0;
     });
@@ -14636,6 +14703,24 @@ const Gifts813=(()=>{
     ['万圣节','夜游南瓜灯','南瓜灯亮，糖果已备。带上这盏小灯，去赴一场奇趣夜宴吧！','夜'],
     ['圣诞节','雪夜银铃','松枝缀雪，银铃轻响。愿你与亲友共享冬夜暖意，收下这一年的美好回响。','雪']
   ];
+  // 与行囊共用固定编号。前十行为节物拆礼与随信物品，末五行为每日红包，最后一项按三的倍数抽取。
+  const festivalPacks=[
+    {theme:'星盘启岁',inside:[[10300,2],[5903,6],[3515,12],[6086,3],[497,4]],mail:[[3214,4],[10285,256],[738,20]]}, // 元旦 · 星罗仪、星轨秘匙、星轨砂、星辉盲盒、紫微帝星符、星轨魔盒、RTX 5070 Ti、巨擘星魄
+    {theme:'万户迎春',inside:[[10303,2],[10281,18],[3209,5],[4604,6],[2965,10]],mail:[[2241,4],[10282,24],[6163,20]]}, // 春节 · 金翎扇、庆典烟花、祥瑞福包、朱雀门钥、女帝凤羽、御赐宝匣、点将卡、卧龙星屑
+    {theme:'兰亭寄远',inside:[[10293,3],[2381,6],[4408,3],[1591,12],[5527,10]],mail:[[5792,5],[2091,12],[2384,16]]}, // 清明 · 飞羽书、兰亭竹匙、清明上河卷、春露精华、诗圣墨魂、春风礼箱、春风化雨符、书院玉匙
+    {theme:'百炼天工',inside:[[10301,3],[3197,18],[5081,15],[2255,4],[1549,3]],mail:[[6107,6],[10284,512],[2019,20]]}, // 劳动节 · 玲珑匣、天机齿轮、玄铁矿石、海克斯宝箱、天工开物印、玄铁战利箱、RTX 5070、大师手稿
+    {theme:'龙舟竞渡',inside:[[10288,4],[3643,6],[10280,12],[2343,10],[5940,5]],mail:[[33,6],[10283,48],[2349,20]]}, // 端午 · 鸣阵鼓、赤壁水钥、琼浆玉液、三国英魂、青龙腾云符、夏荷宝匣、换将卡、航海魂晶
+    {theme:'月下共酌',inside:[[10291,3],[138,6],[3142,3],[3350,6],[3608,10]],mail:[[4194,5],[1273,30],[9044,20]]}, // 中秋 · 流光漏、月阁玉匙、太白醉月壶、秋桂秘匙、词宗玉魄、秋枫金盒、秋枫霜叶、剑仙魂晶
+    {theme:'锦绣山河',inside:[[10295,2],[3148,4],[9042,10],[1116,6],[6245,5]],mail:[[7396,6],[10286,192],[1701,20]]}, // 国庆 · 山海图、千里江山轴、武圣残片、凌霄殿匙、战无不胜符、群英集结箱、RTX 5080、先秦战魂
+    {theme:'花笺双约',inside:[[10294,3],[10277,22],[7492,8],[3187,18],[653,4]],mail:[[1936,6],[10278,22],[4592,20]]}, // 情人节 · 风云帖、玫瑰花束、樱林灵匙、云锦丝线、凤羽礼匣、樱魂玉匣、卡布奇诺、艾欧灵魄
+    {theme:'南瓜夜游',inside:[[10302,3],[10276,16],[1397,10],[310,15],[5918,6]],mail:[[5140,5],[2331,20],[785,12]]}, // 万圣节 · 紫微骰、黄金蛋、虚空灵核、黑曜石片、秘境深匙、紫曜宝匣、神将残魂、霓虹电匙
+    {theme:'雪夜守望',inside:[[10289,4],[10287,6],[1619,5],[494,6],[954,18]],mail:[[7377,6],[10275,128],[3955,20]]}, // 圣诞节 · 玄甲镜、复活卡、冰霜秘箱、冬雪凝神符、冬雪寒晶、圣光贡箱、RTX 5090、极冰魂屑
+    {theme:'朱雀报春',inside:[[10296,4],[1290,4],[5864,10],[5588,6],[1260,9]]}, // 初一 · 朱雀印、赤金秘匣、唐将金屑、春露秘匙、朱砂印泥
+    {theme:'青龙行舟',inside:[[10298,4],[7063,4],[1385,10],[5899,6],[9585,9]]}, // 初二 · 青龙印、青花瓷匣、宋将青魄、烟雨舟匙、青花钴料
+    {theme:'白虎点兵',inside:[[10297,4],[4805,4],[4241,10],[1733,6],[304,9]]}, // 初三 · 白虎印、封侯贡箱、霸王魂片、黑铁堡钥、仙山剑铁
+    {theme:'玄武藏珍',inside:[[10299,4],[9306,4],[1062,10],[5594,6],[4450,9]]}, // 初四 · 玄武印、白玉乾坤箱、汉将星魄、玄黄秘匙、白玉原石
+    {theme:'破阵开市',inside:[[10292,4],[4830,4],[5556,10],[9427,6],[9562,9]]}, // 初五 · 破阵檄、钱庄金库箱、沙皇金魄、金库总匙、赤金砂砾
+  ];
   const official={
     // 国办发明电〔2026〕10号 https://www.forestry.gov.cn/lyj/1/szxx/20261105/695102.html
     2027:[[1,1,3],[2,5,9],[4,3,3],[5,1,5],[6,9,1],[9,15,1],[10,1,7]]
@@ -14710,10 +14795,13 @@ const Gifts813=(()=>{
       if(!a||y<2026)return [];
       const [m,d,days]=a, date=iso(Date.UTC(y,m-1,d));
       if(date<since)return [];
-      const [title,name,note]=holidays[i],gems=Math.ceil(days/2),gold=gems*6888;
-      const basis=i>=7?'国际节日 · 一份节礼':(official[y]?'放假':'法定假期')+days+'天 · '+gems+' 份节礼';
-      return [{id:'fest813-'+y+'-'+i,title:title+'来信',date,season:['winter','spring','summer','autumn'][Math.floor(m%12/3)],from:'赤坂 朔',gems,gold,items:{[base+i+1]:1,...(special(y,i)?{[Club82.id]:30}:{})},
-        text:'亲爱的主公，\n'+note+'\n\n'+basis+'。随信附上「'+name+'」，领取后可在行囊中拆开。'+(special(y,i)?'\n另附 30 张 RTX 5090，不占元宝购买额度，领取后可在行囊中查看。':''),basis,festival:title}];
+const [title,name,note]=holidays[i],n=Math.ceil(days/2),star=special(y,i);
+      const plan=festivalPacks[i],basis=i>=7?'国际节日 · 一份节礼':(official[y]?'放假':'法定假期')+days+'天 · '+n+' 份节礼';
+      const items=Object.fromEntries(plan.mail.map(([id,qty],j)=>[id,qty*n*(j===1&&star?2:1)]));
+      items[base+i+1]=2+n;
+      return [{id:'fest813-'+y+'-'+i,title:title+' · '+plan.theme,date,season:['winter','spring','summer','autumn'][Math.floor(m%12/3)],from:'赤坂 朔',
+        gems:Math.min(9,2*n+1),gold:288888*n,rep:2888*n,items,index1125:i,units1125:n,star1125:star,theme1125:plan.theme,
+        text:'亲爱的主公，\n'+note+'\n\n'+basis+'。'+(star?'今年的特别赠礼已翻倍。':'')+'「'+name+'」可以留作纪念，也可以在行囊里拆开，每件都能拿到下方列出的五种道具。',basis,festival:title}];
     }).sort((a,b)=>b.date.localeCompare(a.date));
     const spring=rows.find(l=>l.festival==='春节');
     if(spring){
@@ -14722,9 +14810,11 @@ const Gifts813=(()=>{
       const wishes=['新岁开门，愿你旗开得胜，喜气盈门。','相聚是福，愿你与家人围坐，笑语常伴。','愿你放下旧岁烦忧，得几日清闲，与好友痛快对弈。','愿新岁遇良将、逢知己，前路有人并肩。','今日迎财，愿你福气满满，手中常有好牌。'];
       wishes.forEach((wish,j)=>{
         const name='初'+'一二三四五'[j];
+        const plan=festivalPacks[10+j];
         rows.push({id:'hongbao813-'+y+'-'+(j+1),red:true,season:'red',date:iso(Date.parse(date)+day*j),
-          title:name+'红包',festival:'新春红包',from:'赤坂 朔',
-          text:'主公，正月'+name+'吉祥！\n\n'+wish+'\n\n初一至初五，每日一封。拆开必得钻石，另有随机元宝与道具。此红包与春节节礼可分别领取。'});
+          title:name+'红包 · '+plan.theme,festival:'新春红包',from:'赤坂 朔',rep:1288,
+          items:Object.fromEntries(plan.inside.slice(0,4)),lucky1125:plan.inside[4][0],
+          text:'主公，正月'+name+'吉祥！\n\n'+wish+'\n\n初一至初五，每天一套不同的礼物。前四件数量固定，末件材料随机开出三至六组，每组三枚，刚好可以精炼。'});
       });
       rows.sort((a,b)=>b.date.localeCompare(a.date));
     }
@@ -14747,12 +14837,18 @@ const Gifts813=(()=>{
   const quantities=[[1,2],[1,3],[2,3],[2,4],[3,5],[4,6]];
   const items=[];
   function add(name,rank,kind,mark,holiday){
-    const unit=holiday?88:[4,8,14,26,48,80][rank];
+    if(holiday){
+      const plan=festivalPacks[items.length];
+      items.push({id:base+items.length+1,name,q:grades[rank],era:holiday,cat:'relic',catName:'节日限定典藏',icon:mark,mark,
+        contents1125:Object.fromEntries(plan.inside),theme1125:plan.theme,verb:'拆开节物',sell:88,power:1,source:holiday+' · 节日邮件'});
+      return;
+    }
+    const unit=[4,8,14,26,48,80][rank];
     const ranges=kind===0?[unit*4,0,0]:kind===1?[0,unit,0]:kind===2?[0,0,unit*3]:[unit*2,Math.ceil(unit/2),unit];
     const desc=ranges.map((n,i)=>n?n+'–'+2*n+' '+['元宝','声望','经验'][i]:'').filter(Boolean).join('、');
-    items.push({id:base+items.length+1,name,q:grades[rank],era:holiday||'天机随礼',cat:holiday?'relic':'chest',
-      catName:holiday?'节日限定典藏':'天机随礼',icon:mark,mark,ranges,verb:'拆开礼物',sell:unit,power:1,
-      source:holiday?holiday+' · 节日邮件':'天机阁 · 随机赠礼',desc:(holiday?holiday+'限定，可收藏。':'')+'每件拆开随机获得 '+desc+'。'});
+    items.push({id:base+items.length+1,name,q:grades[rank],era:'天机随礼',cat:'chest',
+      catName:'天机随礼',icon:mark,mark,ranges,verb:'拆开礼物',sell:unit,power:1,
+      source:'天机阁 · 随机赠礼',desc:'每件拆开随机获得 '+desc+'。'});
   }
   holidays.forEach(([h,n,,mark])=>add(n,4,3,mark,h));
   names.forEach((n,r)=>kinds.forEach((k,i)=>add(n+k,r,i,['金','勋','策','锦'][i])));
@@ -14806,9 +14902,9 @@ const Gifts813=(()=>{
     });
     return '<div class="odds813"><div><b>奖档</b><span>主奖</span><strong>概率</strong><em>额外随礼</em></div>'+rows.join('')+'</div><p>每抽另得 15 经验。随礼与奖档同品质，数量在表内等概率抽取，不含钻石。单抽 90% 赠活动道具（八类等概率），10% 赠天机随礼（四款等概率），另有 20% 加赠互动道具 1 件、20% 加赠军令 1 张（两种等概率，二者互斥）。未获额外道具的抽次有 18% 加赠一张低档 RTX（5070／Ti／5080 比例 59／29／12）。十连随机排序，八类各一份，另加随机一类和天机随礼各一份，再随机选两张牌各赠 1 件互动道具（六选二，不重复），再加赠点将卡和换将卡各 1 张。</p><h3>抽中武将后的品质概率</h3><div class="quality813">'+GACHA_HERO_QUALITY_ODDS.map(o=>'<span>'+o.name+' '+pct(o)+'</span>').join('')+'</div><p>出将后重置进度，第 128 抽必出武将并赠至臻随礼。对应品质已集齐时改选相近的非至臻品质，只剩至臻时未中转为 1,800 经验，全图鉴时折为 1,800 经验。每抽消耗 1 张 RTX 5090，每天不限抽。元宝每天限购 20 张，3 钻石可换 66 张。以上为常规规则，掌印开启的选项以控制台为准。</p>';
   }
-  function redPacket(){
-    const item=items[rand(holidays.length,items.length-1)];
-    return {gold:rand(1888,8888),gems:Math.random()<.1?2:1,loot:{[item.id]:rand(1,5)}};
+  function redPacket(letter){
+    const id=letter?.lucky1125||festivalPacks[10].inside[4][0];
+    return {gold:rand(88888,288888),gems:rand(3,6),loot:{[id]:rand(3,6)*3}};
   }
   return {redPacket,base,items,rank,roll,quantities,bagWith,previous,retro,compensate,caption,table,year,due,today,on,monthly,emblem};
 })();
@@ -16184,7 +16280,57 @@ const W81=window.W81=(()=>{
   ];
   const receipt=l=>PROFILE.mail81?.[l.id]||{};
   const hasGift=l=>!!(l.credit||l.gems||l.red||l.gold||l.items||l.legacy);
-  const pending=l=>hasGift(l)?!receipt(l).claimed:!receipt(l).read;
+// 万界同庆。额外奖励与原礼共用邮件 ID；旧领取日期、红包结果及各版特殊回执原样保留。
+  const plusDay1125=l=>l.topUp1125?receipt(l).plus1125:receipt(l).claimed;
+  const count1125=(...packs)=>{
+    const all={};
+    for(const p of packs)for(const [id,n] of Object.entries(p||{})){
+      all[id]=(all[id]||0)+n;
+      if(!all[id])delete all[id];
+    }
+    return all;
+  };
+  const premium1125=(seed,n)=>({[WSS_ITEMS.exactBox('prestige',seed).id]:n});
+  const rare1125=(index,n)=>({[Relics891.item(index).id]:n});
+  const cards1125=n=>({...Draw89.pack(n,n,n),[Club82.id]:n});
+  const gap1125=(full,paid)=>Object.fromEntries(Object.entries(full)
+    .map(([id,n])=>[id,n-(paid[id]||0)]).filter(([,n])=>n>0));
+  function jubilant1125(){
+    return {id:'worlds1125',date:'2026-12-26',title:'万界同庆 · 更新补偿',season:'stars',comp:true,full1125:true,
+      text:'主公，万界的灯都亮了。\n\n这次随信送上四款 RTX 各 1,536 张，共 6,144 张。再带上军令去点将，或去奇物阁打开玲珑匣，选一份正合心意的补给。\n\n历次版本补偿与节礼也添了新礼。领过的信只需补领差额，点「一键领取」就能一起收下。',
+      gold:2888888,rep:28888,gems:9,
+      items:{...cards1125(1536),...Seals86.pack(88,168),...premium1125(1125,12),...rare1125(13,8),...rare1125(15,3)}};
+  }
+  function enrich1125(m){
+    const past=receipt(m);
+    const prior=!!past.claimed&&(!past.plus1125||past.topUp1125===true);
+    const top=(bonus,note)=>({...m,red:false,credit:0,topUp1125:true,
+      text:'主公，你在 '+past.claimed+' 已收下原礼。此次只补发下列新增奖励，原领取记录保留。'+(note?'\n\n'+note:''),...bonus});
+if(m.festival){
+      if(prior){
+        const paid=count1125(Draw89.pack(3,2,1),past.bonus86?Seals86.pack(1,2):{});
+        if(m.red){
+          const stash=count1125(m.items,{[m.lucky1125]:9});
+          return top({gold:Math.max(0,88888-(past.gold||0)),gems:Math.max(0,3-(past.gems||0)),rep:m.rep,
+            items:gap1125(stash,count1125(paid,past.loot))},'原红包结果保留，新增道具按当日清单补发。');
+        }
+        const n=m.units1125;
+        paid[Gifts813.base+m.index1125+1]=1;
+        if(m.star1125)paid[Club82.id]=30;
+        return top({gold:m.gold-6888*n,rep:m.rep,gems:m.gems-n,items:gap1125(m.items,paid)},
+          '原来的节物也可以拆出新内容。去行囊查看「'+m.theme1125+'」的五件套。');
+      }
+      return {...m,full1125:true};
+    }
+    // 仅加赠原先标注为永久更新补偿的邮件，退款、签到、历史抽奖补发按原规则结算。
+    const extra={gold:88888,rep:888,gems:1,items:{[Club82.id]:32,...Seals86.pack(2,4),...premium1125(825,1),...rare1125(13,1)}};
+    if(prior)return top(extra,'这份加赠与「万界同庆」可以同时领取。');
+    const old822=m.id==='comp822'?count1125(Draw89.pack(3,2,1),Seals86.pack(1,2)):{};
+    return {...m,full1125:true,gold:(m.gold||0)+extra.gold,rep:(m.rep||0)+extra.rep,gems:(m.gems||0)+extra.gems,
+      items:count1125(m.items,old822,extra.items),
+      text:'本次加赠已并入附件，原礼与加赠一次领齐。下方为当时的来信。\n\n'+m.text};
+  }
+  const pending=l=>hasGift(l)?!plusDay1125(l):!receipt(l).read;
   const comp88e={id:'comp88e',title:'V88 山海补偿',date:'2026-12-23',from:'赤坂 朔',season:'winter',comp:true,items:{[Club82.id]:200},
     text:'主公，山海地志开卷！随信送上 200 张 RTX 5090，领取后可在天机阁招募。每份存档限领一次，长期有效，不占购买额度。此前领取过怪潮补偿仍可领取。'};
   const update88e={id:'update88e',title:'V88 山海地志与百将入卷',date:'2026-12-23',from:'赤坂 朔',season:'spring',
@@ -16261,8 +16407,11 @@ const W81=window.W81=(()=>{
     const film92={id:'comp92scene',title:'V92 · 七十二景更新补偿',date:'2026-12-25',season:'winter',comp:true,
       items:{...Draw89.pack(128,128,128),[Club82.id]:128},
       text:'主公，\n\n新画卷已经挂进大厅。随信送上 RTX 5070、5070 Ti、5080、5090 各 128 张，共 512 张。领取后可在行囊按型号查看。\n\n此信永久有效，每份存档限领一次。祝主公开卷有喜！'};
-    return [comp100pv,notice100pv,film92,supply91,film91,{id:'notice91',date:'2026-12-25',title:'V91 更新公告 · 千机万戏',season:'winter',text:'主公，请在邮箱「V91 百埠开市礼」领取本次补偿。四款显卡各 128 张，已领取的存档沿用原回执。\n\n【九州钱庄】百埠共 2,400 只股票、800 只基金及债券、1,200 项产业。手机点「持仓」，电脑点「我的持仓」，可按股票类型、板块和多空方向查看。授信总额为活期余额与定期本金合计的 60%，扣除已借本金后即为可借额度。\n\n【千戏馆】从活动日历进入，50 种棋盘玩法搭配 20 套赛制，每场首通获得 2 活动积分。支持续玩、撤销和指路。\n\n【鹤影潮生】新增 1,000 件神兵与 5,000 种自动术式。3 级起每 3 级技能三选一，可留点，暂停后补学。每 20 级扩一个武器栏。怪潮与游兵增多，每 20 波敌军跃升，注意预警。'}, movieGift90,drawGift90,news,gift,...Credit89.letters(),comp88e,update88e,comp88c,update88d,update88c,comp88b,update88b,comp88,update88,comp87,update87,comp86,update86,welcome,...[...Gifts813.due(),...stamps].sort((a,b)=>b.date.localeCompare(a.date))].concat(retro?[retro]:[],update822,update821,letters,update813).filter(m=>{const end=expiry891(m);return !end||k<end}).map(m=>{
+    const festive=Gifts813.due();
+    return [...(window.WSS_ITEMS?[jubilant1125()]:[]),...festive,comp100pv,notice100pv,film92,supply91,film91,{id:'notice91',date:'2026-12-25',title:'V91 更新公告 · 千机万戏',season:'winter',text:'主公，请在邮箱「V91 百埠开市礼」领取本次补偿。四款显卡各 128 张，已领取的存档沿用原回执。\n\n【九州钱庄】百埠共 2,400 只股票、800 只基金及债券、1,200 项产业。手机点「持仓」，电脑点「我的持仓」，可按股票类型、板块和多空方向查看。授信总额为活期余额与定期本金合计的 60%，扣除已借本金后即为可借额度。\n\n【千戏馆】从活动日历进入，50 种棋盘玩法搭配 20 套赛制，每场首通获得 2 活动积分。支持续玩、撤销和指路。\n\n【鹤影潮生】新增 1,000 件神兵与 5,000 种自动术式。3 级起每 3 级技能三选一，可留点，暂停后补学。每 20 级扩一个武器栏。怪潮与游兵增多，每 20 波敌军跃升，注意预警。'}, movieGift90,drawGift90,news,gift,...Credit89.letters(),comp88e,update88e,comp88c,update88d,update88c,comp88b,update88b,comp88,update88,comp87,update87,comp86,update86,welcome,...[...stamps].sort((a,b)=>b.date.localeCompare(a.date))].concat(retro?[retro]:[],update822,update821,letters,update813).filter(m=>{const end=expiry891(m);return !end||(m.festival?Gifts813.today():k)<end}).map(m=>{
       m={...m,from:"赤坂 朔（あかさか さく）"};
+      if(m.full1125)return m;
+      if(window.WSS_ITEMS&&(m.festival||m.comp))return enrich1125(m);
       if(!['comp100pv','comp92scene','gift91film','comp91','comp90motion','comp90draw','comp891','comp89','refund89'].includes(m.id)&&hasGift(m)&&!receipt(m).claimed)m.bonus89=Draw89.pack(3,2,1);
       if(["comp100pv","comp92scene","gift91film","comp91","comp90motion","comp90draw","comp891","comp89","refund89","orders86","comp88e","comp88c","comp88b","comp88","comp87","comp86"].includes(m.id)||!hasGift(m)||receipt(m).claimed&&!receipt(m).bonus86)return m;
       return {...m,bonus86:Seals86.pack(1,2)}
@@ -16275,7 +16424,7 @@ const W81=window.W81=(()=>{
     });
   }
   function mail(input){
-    shown=mailList();
+    shown=mailList().sort((a,b)=>Number(hasGift(b)&&pending(b))-Number(hasGift(a)&&pending(a)));
     const id=typeof input==='string'?input:input?.id;
     const l=shown.find(m=>m.id===id)||shown.find(m=>hasGift(m)&&pending(m))||shown.find(pending)||shown[0];
     owner813=PROFILE;selected=l;
@@ -16284,24 +16433,36 @@ const W81=window.W81=(()=>{
     $('notice822').textContent='';
     $('read822').disabled=!shown.some(m=>!receipt(m).read);
     $('claim822').disabled=!shown.some(m=>hasGift(m)&&pending(m));
-    $('letters81').innerHTML=shown.map((m,i)=>'<button data-letter="'+i+'" data-key="'+m.id+'" aria-pressed="'+(m===l)+'"><span>'+m.title+'</span><small>'+(forever891(m)?'永久　':expiry891(m).slice(5)+' 到期　')+(hasGift(m)?pending(m)?'待领取':'已领取':pending(m)?'未读':'已读')+'</small></button>').join('');
+    $('letters81').innerHTML=shown.map((m,i)=>'<button data-letter="'+i+'" data-due="'+(hasGift(m)&&pending(m))+'" data-key="'+m.id+'" aria-pressed="'+(m===l)+'"><span>'+m.title+'</span><small>'+(forever891(m)?'永久　':expiry891(m).slice(5)+' 到期　')+(hasGift(m)?m.topUp1125?pending(m)?'待补领':'已补领':pending(m)?'待领取':'已领取':pending(m)?'未读':'已读')+'</small></button>').join('');
     $('subject81').textContent=l.title;$('date81').textContent=l.from+(l.date?'　·　'+l.date:'');
     $('letterHero81').dataset.season=l.season||'spring';
-    $('body81').textContent=l.text;$('gift81').hidden=!gift;
-    const loot=l.items||old.loot;
+const taken=plusDay1125(l);
+    $('body81').textContent=l.text;
+    $('gift81').hidden=!gift;
+    const loot=count1125(l.items,l.red||l.legacy?old.loot:null,l.bonus89,l.bonus86);
     const gold=l.red?Number(old.gold):l.gold,gems=l.red?Number(old.gems):l.gems;
-    $('gift81').innerHTML=l.red&&!old.claimed?'<b>钻石 × 1–2</b><b>元宝 × 1,888–8,888</b><b>随机道具 × 1–5</b>':(gold?'<b>元宝 × '+gold.toLocaleString()+'</b>':'')+(l.rep?'<b>声望 × '+l.rep+'</b>':'')+(gems?'<b>钻石 × '+gems+'</b>':'')+(loot?Gifts813.caption(loot):l.legacy?'<b>随机随礼 × '+Gifts813.previous().total+' 份</b>':'');
-    if(l.bonus89)$('gift81').innerHTML+=Gifts813.caption(l.bonus89);
-    if(l.credit)$('gift81').innerHTML+='<b>信用额度 × '+Credit89.fmt(l.credit)+'</b>';
-    if(l.bonus86)$('gift81').innerHTML+=Gifts813.caption(l.bonus86);
-    const btn=$('claim81');btn.disabled=!!old.claimed;
-    btn.textContent=gift?(old.claimed?'已领取 · '+old.claimed:l.red?'拆开新春红包':l.legacy?'领取补发随礼':l.festival?'领取节礼':l.month?'领取签到礼':l.comp?'领取更新补偿':l.id==='orders86'?'领取战前礼包':l.id==='launch20261223'?'领取上线大礼':'领取附件'):l.id==='deck81'?'打开万象牌谱':'查看更新公告';
-    $('status81').textContent=forever891(l)?'每份存档限领一次 · 永久保留':expiry891(l)+' 零时自动删除'+(gift&&!old.claimed?' · 未领取附件同时失效':'');
+    const coin=(name,n,cls='')=>n?'<b class="money1125 '+cls+'">'+name+' × '+n.toLocaleString('zh-CN')+'</b>':'';
+    let money=coin('元宝',gold)+coin('声望',l.rep,'rep1125')+coin('钻石',gems,'gem1125');
+    let preview='';
+    if(l.red&&!taken){
+      money=coin('元宝','88,888–288,888')+money+coin('钻石','3–6','gem1125');
+      preview='<b>'+WSS_ITEMS.get(l.lucky1125).name+' × 9 / 12 / 15 / 18</b>';
+    }
+    if(l.legacy&&!taken)preview='<b>随机随礼 × '+Gifts813.previous().total+' 份</b>';
+    if(l.credit)preview+='<b>信用额度 × '+Credit89.fmt(l.credit)+'</b>';
+    $('gift81').innerHTML=money+Gifts813.caption(loot)+preview;
+    const inside=$('inside1125');
+    inside.hidden=l.index1125==null;
+    inside.textContent=inside.hidden?'':WSS_ITEMS.get(Gifts813.base+l.index1125+1).desc;
+    const btn=$('claim81');btn.disabled=!!taken;
+    btn.textContent=gift?(taken?(l.topUp1125?'已补领 · ':'已领取 · ')+taken:l.topUp1125?'补领新增奖励':l.red?'拆开新春红包':l.legacy?'领取补发随礼':l.festival?'领取节礼':l.month?'领取签到礼':l.comp?'领取更新补偿':l.id==='orders86'?'领取战前礼包':l.id==='launch20261223'?'领取上线大礼':'领取附件'):l.id==='deck81'?'打开万象牌谱':'查看更新公告';
+    $('status81').textContent=forever891(l)?'每份存档限领一次 · 永久保留':expiry891(l)+(l.festival?' 北京时间':'')+'零时到期'+(gift&&!taken?' · 请及时领取':'');
     badge();if(!box.open)box.showModal();
     const active=$('letters81').querySelector('[aria-pressed=true]');
     if(active)active.scrollIntoView({block:'nearest',inline:'nearest'});
-    box.querySelector('.letterGrid81>section').scrollTop=0;
+    box.querySelector('.letterScroll1125').scrollTop=0;
   }
+  $('mail-jump1125').onclick=()=>{ $('game-announcements').close();mail('worlds1125') };
   $('mail-jump92').onclick=()=>{ $('game-announcements').close();mail('comp92scene') };
   $('mail-jump91').onclick=()=>{ $('game-announcements').close();mail('comp91') };
   $('letters81').onclick=e=>{const b=e.target.closest('button');if(b)mail(shown[+b.dataset.letter])};
@@ -16309,7 +16470,7 @@ const W81=window.W81=(()=>{
     const l=selected;
     if(!box.open||!l||PROFILE!==owner813||!mailList().some(m=>m.id===l.id)){box.close();return}
     if(!hasGift(l)){box.close();if(l.id==='deck81')switchTab('cards');else $('btn-title-announcements').click();return}
-    if(receipt(l).claimed)return;
+    if(plusDay1125(l))return;
     collect822([l]);
   };
   $('read822').onclick=()=>{
@@ -16327,17 +16488,18 @@ const W81=window.W81=(()=>{
   // 同一次领取只提交一次存档，保留每个红包的独立结果及每封信的钻石流水。
   function collect822(list){
     if(owner813!==PROFILE)return;
-    const valid891=new Set(mailList().map(m=>m.id));
-    list=list.filter(m=>valid891.has(m.id));
+    // 在提交时重新取得当前存档的有效邮件，避免跨日过期或旧界面重复结算。
+    const valid891=new Map(mailList().map(m=>[m.id,m]));
+    list=[...new Set(list.map(m=>m.id))].map(id=>valid891.get(id)).filter(m=>m&&hasGift(m)&&pending(m));
     const patch={mail81:{...PROFILE.mail81}},loot={},day=getTodayKey();
     let count=0,gold=0,rep=0,gems=0;
     for(const l of list){
-      if(patch.mail81[l.id]?.claimed)continue;
-      const packet=l.red?Gifts813.redPacket():null,prize=packet||l;
-      const items=l.legacy?Gifts813.compensate():prize.loot||l.items;
+      const packet=l.red?Gifts813.redPacket(l):null,prize=packet||l;
+      const items=l.legacy?Gifts813.compensate():count1125(l.items,packet?.loot);
       if(l.bonus89)for(const [k,n] of Object.entries(l.bonus89))loot[k]=(loot[k]||0)+n;
       if(l.bonus86)for(const [k,n] of Object.entries(l.bonus86))loot[k]=(loot[k]||0)+n;
-      patch.mail81[l.id]={read:true,claimed:day,...(l.id==='comp91'?{qty91:128}:{}),bonus86:!!l.bonus86,...(packet||(l.legacy?{loot:items}:{}))};
+      patch.mail81[l.id]=l.topUp1125?{...receipt(l),read:true,plus1125:day,topUp1125:true}:
+        {read:true,claimed:day,...(l.full1125?{plus1125:day}:{}),...(l.id==='comp91'?{qty91:128}:{}),bonus86:!!l.bonus86,...(packet||(l.legacy?{loot:items}:{}))};
       count++;gold+=prize.gold||0;rep+=l.rep||0;
       for(const [k,n] of Object.entries(items||{}))loot[k]=(loot[k]||0)+n;
       if(prize.credit)Credit89.reward(patch,prize.credit,l.title);
@@ -31116,6 +31278,10 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if(nid>Club82.id)return Loot822.prop(nid-Club82.id-1);
     if(nid>BASE_ITEMS){
       const it=Gifts813.items[nid-BASE_ITEMS-1],rm=RARITY_MAP[it.q];
+      if(it.contents1125){
+        const desc='「'+it.theme1125+'」每件拆出 '+Object.entries(it.contents1125).map(([k,n])=>getItem(k).name+' × '+n).join('、')+'。五种全得，也可保留收藏。';
+        return {...it,desc,qName:rm.name,qColor:rm.color};
+      }
       return {...it,qName:rm.name,qColor:rm.color};
     }
     const idx = nid - 1;
@@ -31269,7 +31435,17 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if (owned <= 0) return;
 
     let msg = '';
-    if(it.ranges){
+    if(it.contents1125){
+      const useN=Math.min(owned,Math.max(1,Math.trunc(count)||1));
+      const entries=Object.entries(it.contents1125);
+      if(!Number.isSafeInteger(useN)||entries.some(([k,n])=>!getItem(k)||!Number.isSafeInteger(n*useN)||n<=0))return;
+      const drops=Object.fromEntries(entries.map(([k,n])=>[k,n*useN]));
+      const next=Gifts813.bagWith({[id]:-useN,...drops});
+      if(!next.items[id])delete next.items[id];
+      next.totalOpened=(next.totalOpened||0)+useN;
+      if(!W81.persist({bag:next})){showToast('拆礼未保存，节物仍在行囊里');return}
+      msg=it.name+' ×'+useN+'　'+entries.map(([k,n])=>getItem(k).name+' ×'+(n*useN)).join('、');
+    } else if(it.ranges){
       const useN=Math.min(owned,Math.max(1,Math.floor(count)));
       const totals=it.ranges.map(n=>{
         let v=0;
@@ -33289,28 +33465,52 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     ctx.lineTo(0,-h*.18);ctx.lineTo(-w*.45,-h*.62);ctx.closePath();ctx.fill();
     ctx.strokeStyle='#ffcc55';ctx.beginPath();ctx.ellipse(0,-2,w*1.65,5*s,0,0,Math.PI*2);ctx.stroke();ctx.restore()
   }
+// 合击沿用原追逐时钟，独立绘制到封面上层。收起居中的入口，给跑道上的角色留足空间。
+  const shot1125=document.createElement('canvas'),film1125=shot1125.getContext('2d');
+  shot1125.id='chase-shot1125';shot1125.hidden=true;shot1125.setAttribute('aria-hidden','true');
+  splash.appendChild(shot1125);
+  function endShot1125(){
+    if(shot1125.hidden)return;
+    shot1125.hidden=true;
+    splash.removeAttribute('data-chase-burst');
+  }
+  function cancelShot1125(){
+    endShot1125();duoAt=barrierHit=chainAt=-10;chain=0;
+  }
   function inkBurst(j,c,quiet){
     const d=t-duoAt,hit=t-barrierHit,combo=d<1.36;
-    if(combo||hit<.93){
-      const a=combo?d:hit,life=combo?1.36:.93;
-      const mix=Math.min(1,a*8,(life-a)*6),m=W*.5,y=H*.33;
-      const scale=Math.min(W*.39,H*.76),h=scale*.38,art=inkAssets.shot;
-      ctx.save();ctx.globalAlpha=Math.max(0,mix);ctx.translate(m,y);
-      if(combo&&art.naturalWidth&&!quiet){
-        ctx.save();ctx.beginPath();ctx.moveTo(-scale*.57,-h*.34);ctx.lineTo(scale*.62,-h*.66);
-        ctx.lineTo(scale*.45,h*.48);ctx.lineTo(-scale*.64,h*.65);ctx.closePath();
-        ctx.strokeStyle='#ffe79e';ctx.lineWidth=6;ctx.stroke();ctx.clip();
-        const z=scale*(1.52-.16*mix);
-        ctx.drawImage(art,-z*.5,-z*.274,z,z*.563);ctx.restore();ctx.translate(0,h*.54);
-      }
-      ctx.font='bold '+Math.max(18,Math.min(scale*.122,38))+'px STXingkai,KaiTi,serif';
-      ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#091528';ctx.fillStyle='#ffe2a2';
-      const msg=combo?'并肩合击':'击破！';
-      ctx.strokeText(msg,0,0);ctx.fillText(msg,0,0);ctx.restore()
+    if(!combo&&hit>=.93)return endShot1125();
+    const a=combo?d:hit,life=combo?1.36:.93;
+    const mix=Math.max(0,Math.min(1,a*8,(life-a)*6)),art=inkAssets.shot;
+    const ctx=film1125;
+    if(!ctx)return;
+    if(shot1125.hidden){
+      shot1125.hidden=false;
+      splash.setAttribute('data-chase-burst','');
+      const width=quiet?768:Math.min(1536,Math.max(768,Math.round(Math.min(innerWidth*.94,innerHeight*.92)*lastDpr)));
+      if(shot1125.width!==width){shot1125.width=width;shot1125.height=Math.round(width*.5)}
     }
+    const scale=766,h=scale*.421;
+    const still=quiet||still100.matches;
+    ctx.setTransform(shot1125.width/1000,0,0,shot1125.height/500,0,0);
+    ctx.clearRect(0,0,1000,500);ctx.save();ctx.translate(503,217);
+    ctx.globalAlpha=still?1:mix;
+    if(combo&&art?.naturalWidth){
+      ctx.save();ctx.beginPath();ctx.moveTo(-scale*.57,-h*.44);ctx.lineTo(scale*.62,-h*.626);
+      ctx.lineTo(scale*.505,h*.412);ctx.lineTo(-scale*.62,h*.60);ctx.closePath();
+      ctx.lineJoin='round';ctx.strokeStyle='#07112d';ctx.lineWidth=17;ctx.stroke();
+      ctx.strokeStyle='#ffda83';ctx.lineWidth=10;ctx.stroke();ctx.clip();
+      const z=scale*(still?1.32:1.48-.16*mix);
+      ctx.drawImage(art,-z*.5,-z*.274,z,z*.563);ctx.restore();ctx.translate(0,h*.655);
+    }
+    ctx.font='900 68px Chiling,STXingkai,KaiTi,serif';
+    ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=14;ctx.strokeStyle='#07102b';
+    const gold=ctx.createLinearGradient(0,-60,0,4);
+    gold.addColorStop(0,'#fffef7');gold.addColorStop(.58,'#fff4bc');gold.addColorStop(1,'#ffb64d');
+    ctx.fillStyle=gold;
+    const msg=combo?'并肩合击':'击破！';
+    ctx.strokeText(msg,0,0);ctx.fillText(msg,0,0);ctx.restore()
   }
-
-
   // Load Cleaned 6-Slot Spine2D Atlases
   const jinxAtlas = new Image();
 
@@ -33786,6 +33986,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   let classic100=false,coverTime100=0,duelTime100=-100,side100=0,auto100=2;
   if(window.ResizeObserver)new ResizeObserver(()=>{if(chaseActive())ensureCanvasSize()}).observe(canvas);
   swap100.onclick=()=>{
+    cancelShot1125();
     classic100=!classic100;swap100.textContent=classic100?'Q 版封面':'原版追逐';
     if(classic100)prepInk();else freeInk();
     lastTs=performance.now();paintedAt=0
@@ -33903,7 +34104,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   function syncChase(){
     splash.querySelector('.wss-cover-frame').classList.toggle('chase-paused',!chaseActive());
     if(!chaseActive()){
-      freeInk();cancelAnimationFrame(ticket);ticket=0;
+      cancelShot1125();freeInk();cancelAnimationFrame(ticket);ticket=0;
     }else if(!ticket){
       if(classic100||window.CoverRelay?.running)prepInk();ensureCanvasSize();lastTs=performance.now();
       ticket=requestAnimationFrame(frame);
@@ -33912,7 +34113,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   let paintedAt=0;
   function frame(now) {
     ticket=0;
-    if(!chaseActive())return;
+    if(!chaseActive()){cancelShot1125();return}
     ticket=requestAnimationFrame(frame);
     const lite=document.documentElement.classList.contains('w66-dry')||document.documentElement.classList.contains('w66-quiet');
     const frameBudget=!classic100&&still100.matches&&coverTime100-duelTime100>3&&!window.CoverRelay?.running?240:lite?41:(W<940 || matchMedia('(pointer:coarse)').matches ? 32:15);
@@ -33923,6 +34124,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     smoothDt = smoothDt * 0.72 + rawDt * 0.28;
     const dt = smoothDt;
     if(window.CoverRelay?.running){
+      if(!shot1125.hidden||chain)cancelShot1125();
       userJinxKissTimer=0;userCaitSnipeState=null;
       if(!inkAssets.shot)prepInk();window.CoverRelay.paint(ctx,W,H,rawDt,inkActor);return
     }
@@ -36214,10 +36416,10 @@ const HandTools = (() => {
    const columns=Math.max(1,Math.round(Math.sqrt(n*W/Math.max(1,H))));
    const rows=Math.ceil(n/columns),size=Math.min(1.13,Math.max(.94,Math.min(W,H)/680));
    drops=Array.from({length:n},(_,i)=>{
-     const z=i%9===0?.94+rand()*.25:i%3===1?.18+rand()*.26:.48+rand()*.35;
+     const z=i%7===0?1.06+rand()*.23:i%3===1?.18+rand()*.26:.48+rand()*.35;
      return {x:W*(i%columns+rand())/columns,y:H*((i*.61803398875+rand()/rows)%1),
        z,phase:rand()*tau,spin:(.66+rand())*(i%2?1:-1),sway:12+rand()*29,
-       speed:19+z*42,sprite:sprites[(i+Math.floor(i/3))%3],r:(6+16*z)*size};
+       speed:19+z*42,sprite:sprites[(i+Math.floor(i/3))%3],r:(6+18*z)*size};
    });
  }
  function paint(ms){
@@ -36249,7 +36451,7 @@ const HandTools = (() => {
      const x=scale*d.r*(.23+.77*Math.abs(Math.cos(f*1.55))),y=scale*d.r;
      const central=Math.abs(d.x-W*.5)<W*.3,band=d.y/H;
      const alpha=relay?.25:central&&band<.44?.65:band>.65?.76:1;
-     g.globalAlpha=(.5+.38*d.z)*alpha;
+     g.globalAlpha=Math.min(.98,.54+.365*d.z)*alpha;
      g.setTransform(x*cos,x*sin,-y*sin,y*cos,scale*d.x,scale*d.y);
      g.drawImage(d.sprite,-.44,-.5,.88,1)
    }
@@ -36307,7 +36509,7 @@ const HandTools = (() => {
 <link rel="stylesheet" href="orders86.css">
 <dialog id="orders86" aria-label="战前军令"></dialog>
 <script src="orders86.js"></script>
-<script src="silk88.js?v=river1124"></script>
+<script src="silk88.js?v=stars1125"></script>
 <script src="folio89.js?v=923"></script>
 <script src="scenery89.js?v=92"></script>
 <style>
@@ -36435,5 +36637,154 @@ window.League95=(()=>{
 <script src="super104.js?v=wish1"></script>
 <script src="locale97.js?v=econ107"></script>
 <script src="cinema109.js?v=1"></script>
+<style id="sky-controls1125">
+/* 万界同庆。保留现有按钮节点与手势，入口按主玩法和常用操作分组。 */
+#title-splash-screen #chase-shot1125{display:none}
+#title-splash-screen.classic-open[data-chase-burst] #chase-shot1125:not([hidden]){
+ display:block;position:absolute;z-index:200;left:50%;top:34.5%;transform:translate(-50%,-50%);width:min(94vw,89dvh,910px);height:auto;
+ filter:drop-shadow(0 5px 8px #050627aa);pointer-events:none
+}
+#title-splash-screen.classic-open[data-chase-burst] :is(.chase-brand,#premiere109,#btn-start-game-hero,.chase-deck){
+ visibility:hidden!important;pointer-events:none!important
+}
+#title-splash-screen.classic-open[data-chase-burst] #petals81{opacity:.21!important}
+@media(orientation:portrait){
+ #title-splash-screen.classic-open[data-chase-burst] #chase-shot1125:not([hidden]){top:40%;width:min(96vw,81dvh,880px)}
+}
+@media(orientation:landscape) and (max-height:470px){
+ #title-splash-screen.classic-open[data-chase-burst] #chase-shot1125:not([hidden]){top:36%;width:77dvh}
+}
+:root body #title-splash-screen.classic-open .pv-top.compact93{
+ --size:clamp(34px,3.24vw,48px);--pad:clamp(4px,.62vw,12px);
+ inset-block-start:env(safe-area-inset-top);padding-top:0!important;align-items:flex-start;justify-content:space-between;
+ left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));pointer-events:none;gap:8px
+}
+:root body #title-splash-screen.classic-open .pv-top.compact93 :is(#coverMenu93,nav){
+ background:none!important;padding:0!important;border:0!important;box-shadow:none!important;gap:var(--pad);pointer-events:none;width:auto;flex:none;overflow:visible
+}
+:root body #title-splash-screen.classic-open .pv-top.compact93 nav{margin-top:clamp(8px,1.6vh,18px)}
+:root body #title-splash-screen.classic-open .pv-top.compact93 :is(#coverMenu93,nav) button:not(#btn-start-game-hero){
+ position:relative;isolation:isolate;pointer-events:auto;flex:none;font:600 clamp(12px,1vw,16px)/1.2 "Microsoft YaHei","PingFang SC",system-ui,sans-serif!important;
+ gap:5px;letter-spacing:.02em!important;border:1px solid #b3ddff78!important;color:#ecf6ff!important;
+ background:linear-gradient(160deg,#183c68f5,#0b1936fa 60%,#252348f5)!important;
+ height:var(--size);min-height:0;min-width:var(--size);padding-inline:clamp(8px,.9vw,15px)!important;border-radius:60px!important;
+ box-shadow:inset 0 2px #d8f4ff15,inset 0 -2px #020c2591,0 3px 9px #010d2978!important;
+ transition:filter .13s ease,translate .16s ease
+}
+:root body #title-splash-screen.classic-open .pv-top.compact93 #coverMenu93 button:is(#relayStart,#pv-mode,#epic89,#chase89):not(#btn-start-game-hero){
+ flex-direction:column;gap:4px;background:linear-gradient(180deg,#040d23ef,var(--banner) 74%,#081738f7)!important;
+ height:clamp(64px,9vh,89px);width:clamp(70px,6vw,98px);padding:5px 1px 9px!important;color:#fff4d6!important;
+ border-radius:0 0 45% 45% / 0 0 14px 14px!important;border:1px solid #f9d29396!important;border-top:0!important;
+ box-shadow:inset 0 -3px 0 #0a1736,inset 0 -4px 0 #e5b765b5,0 4px 10px #03062480!important
+}
+:root body #title-splash-screen.classic-open .compact93 :is(#coverMenu93,nav) button:is(#pv-mode,#relayStart,#chase89,#epic89,#deck93,#btn-title-account,#btn-title-settings,#btn-title-announcements):before{
+ content:""!important;display:block!important;position:static!important;background:var(--symbol) center/contain no-repeat!important;
+ flex:none;width:1.36em;height:1.36em;border:0!important;clip-path:none!important;margin:0!important;filter:drop-shadow(0 0 5px var(--shine,#6ebdff6b));transform:none!important
+}
+:root body #title-splash-screen.classic-open .pv-top.compact93 #coverMenu93 button:is(#pv-mode,#relayStart,#chase89,#epic89):before{width:clamp(23px,3.72vh,36px);height:clamp(23px,3.72vh,36px)}
+:root body #title-splash-screen.classic-open .pv-top.compact93 nav :is(#btn-title-music-toggle,#sakura81){
+ width:var(--size);padding:0!important;border-radius:50%!important;gap:0
+}
+:root body #title-splash-screen.classic-open .pv-top.compact93 nav #sakura81[aria-pressed=true]{background:radial-gradient(ellipse at top,#923658,#2d1639)!important;border-color:#ffa5c8bb!important}
+:root body #title-splash-screen.classic-open .compact93 #sakura81 svg{width:56%;height:56%}
+:root body #title-splash-screen.classic-open .compact93 :is(#sakura81 span,#title-music-label,#title-acct-dot){display:none!important}
+:root body #title-splash-screen.classic-open .compact93 #title-music-ico{font:700 19px/1 Georgia;color:#a4f8ff}
+:root body #title-splash-screen.classic-open .compact93 #title-acct-label{max-width:7em;overflow:hidden;text-overflow:ellipsis}
+:root body #title-splash-screen.classic-open .compact93 button:is(:hover,:focus-visible){filter:brightness(1.26);translate:0 2px}
+:root body #title-splash-screen.classic-open .compact93 button:active{filter:brightness(1.46);translate:0 3px}
+:root body #title-splash-screen.classic-open .pv-top.compact93 #coverMenu93 #btn-start-game-hero{
+ position:fixed!important;inset:48dvh auto auto 50%!important;transform:translate(-50%,-50%)!important;pointer-events:auto;isolation:isolate;
+ width:clamp(216px,22.5vw,328px)!important;min-width:0!important;height:clamp(53px,7.8dvh,76px)!important;
+ max-height:none!important;min-height:0!important;font-size:clamp(21px,2.3vw,30px)!important;z-index:20!important;
+ border:1px solid #ffffcd!important;overflow:visible!important;clip-path:none!important;border-radius:99px!important;
+ background:linear-gradient(108deg,#ae5724,#ffd072 13%,#fff0ac 46%,#ffcd66 74%,#dc7432)!important;
+ box-shadow:inset 0 0 0 3px #a85320,inset 0 0 0 4px #fff9d1,inset 0 -7px 10px #84312a72,0 3px 0 #63253b,0 6px 14px #081337c4,0 0 26px #ffae4966!important
+}
+:root body #title-splash-screen.classic-open .pv-top.compact93 #coverMenu93 #btn-start-game-hero :is(.wss-btn-sheen,.wss-btn-seal){display:none!important}
+:root body #title-splash-screen.classic-open .pv-top.compact93 #coverMenu93 #btn-start-game-hero .wss-btn-text{
+ display:block;font:900 1.045em/1.3 Chiling,"STKaiti","KaiTi",serif!important;-webkit-text-stroke:.025em;
+ color:#54221a!important;letter-spacing:.14em!important;text-indent:.14em;text-shadow:0 1px 0 #fff4a9!important;transform:none!important
+}
+:root body #title-splash-screen.classic-open .pv-top.compact93 #coverMenu93 #btn-start-game-hero:before,
+:root body #title-splash-screen.classic-open .pv-top.compact93 #coverMenu93 #btn-start-game-hero:after{
+ position:absolute!important;display:block!important;content:""!important;inset:50% auto auto -11%!important;
+ width:28%!important;height:106%!important;background:var(--wing1125) center/contain no-repeat!important;pointer-events:none!important;
+ border:0!important;box-shadow:none!important;clip-path:none!important;filter:drop-shadow(0 2px 3px #6a352aab)!important;
+ transform:translateY(-50%)!important;animation:none!important
+}
+:root body #title-splash-screen.classic-open .pv-top.compact93 #coverMenu93 #btn-start-game-hero:after{
+ inset:50% -11% auto auto!important;transform:translateY(-50%) scaleX(-1)!important
+}
+:root body #title-splash-screen.classic-open .chase-brand:after{
+ content:"";z-index:-2;position:absolute;top:43%;left:50%;width:72%;height:auto;aspect-ratio:1;border:2px dotted #ffe392a1;
+ border-radius:50%;transform:translate(-50%,-50%);mask-image:linear-gradient(transparent 21%,#000 42%,#000 58%,transparent 79%)
+}
+:root body #title-splash-screen.classic-open :is(#premiere109,.wss-cover-frame:not(.relay-on) .swapCover100){
+ background:linear-gradient(135deg,#143758f2,#111733f8 54%,#4b2247f2)!important;color:#ffebbf!important;
+ border:1px solid #f7d091b5!important;border-radius:50px!important;box-shadow:0 3px 9px #04072783,inset 0 0 0 2px #060d24!important;
+ font:600 clamp(12px,1.1vw,16px)/1 "Microsoft YaHei",system-ui,sans-serif;letter-spacing:.09em
+}
+:root body #title-splash-screen.classic-open .wss-cover-frame:not(.relay-on) .swapCover100{padding:9px 15px;min-height:35px}
+:root body #title-splash-screen.classic-open .swapCover100:before{content:"⇄";margin-right:5px;color:#78edff}
+@media(max-width:1090px),(max-height:550px){
+ :root body #title-splash-screen.classic-open .pv-top.compact93{--size:35px;--pad:5px}
+ :root body #title-splash-screen.classic-open .pv-top.compact93 #coverMenu93 button:is(#pv-mode,#relayStart,#chase89,#epic89):not(#btn-start-game-hero){
+  width:66px;height:58px;font-size:12px!important;gap:3px;padding:4px 0 7px!important
+ }
+ :root body #title-splash-screen.classic-open .pv-top.compact93 nav:is(nav,#coverMenu93) button:not(#btn-start-game-hero){font-size:12px!important;padding-inline:8px!important}
+ :root body #title-splash-screen.classic-open .pv-top.compact93 #title-acct-label{max-width:4.5em}
+}
+@media(orientation:landscape) and (max-height:609px){
+ :root body #title-splash-screen.classic-open{--worlds-y:28%;--worlds-width:min(41vw,67dvh)}
+ :root body #title-splash-screen.classic-open .pv-top.compact93{flex-direction:row;--size:34px;--pad:4px}
+ :root body #title-splash-screen.classic-open .chase-brand .wss-cover-sub{display:none}
+ :root body #title-splash-screen.classic-open .pv-top.compact93 #coverMenu93 #btn-start-game-hero{
+  top:48.8dvh!important;width:clamp(150px,47dvh,223px)!important;height:clamp(36px,11.8dvh,49px)!important;font-size:clamp(16px,5dvh,23px)!important
+ }
+ :root body #title-splash-screen.classic-open #premiere109{
+  top:auto!important;left:max(10px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));transform:none;min-width:0;
+  padding:5px 12px;min-height:35px;font-size:12px
+ }
+}
+@media(max-width:815px) and (orientation:landscape){
+ :root body #title-splash-screen.classic-open .pv-top.compact93{flex-flow:row nowrap;--size:32px;--pad:3px;left:max(5px,env(safe-area-inset-left));right:max(5px,env(safe-area-inset-right))}
+ :root body #title-splash-screen.classic-open .pv-top.compact93 nav:is(nav,#coverMenu93) :is(#btn-title-settings,#deck93,#btn-title-announcements):not(#btn-start-game-hero){
+  font-size:0!important;padding:0!important;gap:0;width:var(--size)
+ }
+ :root body #title-splash-screen.classic-open .pv-top.compact93 nav:is(nav,#coverMenu93) :is(#btn-title-settings,#deck93,#btn-title-announcements):before{width:17px;height:17px}
+ :root body #title-splash-screen.classic-open .pv-top.compact93 #coverMenu93 button:is(#pv-mode,#relayStart,#chase89,#epic89):not(#btn-start-game-hero){width:clamp(50px,9.5vw,66px);font-size:11px!important}
+}
+@media(orientation:portrait),(max-width:515px){
+ :root body #title-splash-screen.classic-open .pv-top.compact93{--size:33px;--pad:4px;flex-flow:column nowrap;align-items:center;gap:5px;left:3px;right:3px}
+ :root body #title-splash-screen.classic-open .pv-top.compact93 nav{margin:0;width:auto}
+ :root body #title-splash-screen.classic-open .pv-top.compact93 nav:is(nav,#coverMenu93) button:not(#btn-start-game-hero){padding-inline:6px!important;gap:3px;font-size:clamp(10px,3.05vw,13px)!important}
+ :root body #title-splash-screen.classic-open .pv-top.compact93 nav:is(nav,#coverMenu93) :is(#btn-title-settings,#deck93):not(#btn-start-game-hero){font-size:0!important;width:var(--size);padding:0!important;gap:0}
+ :root body #title-splash-screen.classic-open .pv-top.compact93 nav:is(nav,#coverMenu93) :is(#btn-title-settings,#deck93):before{width:18px;height:18px}
+ :root body #title-splash-screen.classic-open .pv-top.compact93 #title-acct-label{max-width:3.25em}
+ :root body #title-splash-screen.classic-open .pv-top.compact93 #coverMenu93 button:is(#pv-mode,#relayStart,#chase89,#epic89):not(#btn-start-game-hero){width:min(21vw,89px);height:clamp(48px,7.6dvh,68px)}
+ :root body #title-splash-screen.classic-open .pv-top.compact93 #coverMenu93 #btn-start-game-hero{width:min(57vw,261px)!important;font-size:clamp(20px,6vw,25px)!important;height:clamp(45px,6.8dvh,64px)!important}
+}
+@media(orientation:portrait) and (max-height:685px){
+ :root body #title-splash-screen.classic-open{--worlds-y:32.1%;--worlds-width:min(82vw,43dvh)}
+ :root body #title-splash-screen.classic-open .chase-brand .wss-cover-sub{display:none}
+ :root body #title-splash-screen.classic-open #premiere109{top:calc(50% + 26px)}
+}
+:root body #title-splash-screen.classic-open .pv-top.compact93 nav:is(nav,#coverMenu93) button:is(#btn-title-music-toggle,#sakura81):not(#btn-start-game-hero){padding:0!important;gap:0}
+:root body #title-splash-screen.classic-open .pv-top.compact93 nav:is(nav,#coverMenu93) #sakura81[aria-pressed=true]:not(#btn-start-game-hero){background:radial-gradient(ellipse at top,#923658,#2d1639)!important;border-color:#ffa5c8bb!important}
+:root body #title-splash-screen.classic-open .pv-top.compact93 #sakura81 svg{width:20px!important;height:20px!important}
+@media(orientation:landscape) and (max-height:350px) and (max-width:710px){
+ :root body #title-splash-screen.classic-open{--worlds-y:30.2%;--worlds-width:min(39vw,65dvh)}
+ :root body #title-splash-screen.classic-open .pv-top.compact93 #coverMenu93 button:is(#pv-mode,#relayStart,#chase89,#epic89):not(#btn-start-game-hero){height:49px;gap:1px}
+}
+#title-splash-screen{--wing1125:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2081%2064%22%20fill%3D%22none%22%20stroke%3D%22%23ffe6a9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.9%22%3E%3Cpath%20d%3D%22M73%2032Q30%2028%203%204q1%2015%2029%2026L12%2026q6%2012%2028%2014l-13%203q7%209%2024%204l-3%208%2024-15Z%22%20fill%3D%22%23ffcb6c%22%20stroke%3D%22%23933e24%22%2F%3E%0A%3Cpath%20d%3D%22M62%2035Q19%2027%203%204q29%2018%2065%2024ZM14%2027l47%2011-18%201Z%22%20fill%3D%22%23fff6bf%22%20stroke%3D%22%23ffe398%22%2F%3E%3Cpath%20fill%3D%22%23893c32%22%20stroke%3D%22%23fffaaf%22%20d%3D%22M62%2017q1%2011%2014%2017-13%204-14%2016-3-12-17-16%2013-5%2017-17Z%22%2F%3E%3Cpath%20d%3D%22M62%2025l7%209-7%208-8-8Z%22%20fill%3D%22%23ff6791%22%20stroke%3D%22%23ffcb91%22%2F%3E%3Cpath%20d%3D%22M62%2025v9h-8Z%22%20fill%3D%22%23fffbd8%22%20stroke%3D%22none%22%2F%3E%3C%2Fsvg%3E")}
+#title-splash-screen #pv-mode{--banner:#0b596b;--shine:#8efbff75;--symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20stroke%3D%22%238efbff%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.9%22%3E%3Cpath%20d%3D%22M3%2011h26v15a2%202%200%200%201-2%202H5a2%202%200%200%201-2-2zM3%2011%202%206l25-4%201%205L3%2011ZM7%205.4l4%204.3m5-5.9%204%204.3%22%2F%3E%3Cpath%20fill%3D%22%23fff2ba%22%20stroke%3D%22none%22%20d%3D%22M13%2014l9%205.5-9%205Z%22%2F%3E%3C%2Fsvg%3E")}
+#title-splash-screen #epic89{--banner:#503979;--shine:#e1c2ff75;--symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20stroke%3D%22%23e1c2ff%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.9%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2213.5%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2210.5%22%20stroke-width%3D%22.8%22%2F%3E%3Cpath%20d%3D%22M16%202v5m0%2018v5M2%2016h5m18%200h5M7%207l2%202m14%2014%202%202M7%2025l2-2M23%209l2-2%22%2F%3E%3Cpath%20d%3D%22M16%206v10l-5-4%22%20stroke%3D%22%23ffdf8d%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%221.7%22%20fill%3D%22%23fff3c1%22%2F%3E%3C%2Fsvg%3E")}
+#title-splash-screen #chase89{--banner:#802653;--shine:#ff9cca75;--symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20stroke%3D%22%23ff9cca%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.9%22%3E%3Cpath%20fill%3D%22%23ff6aaa%22%20stroke%3D%22%23ffdc9c%22%20d%3D%22M21%202%206%2018h9l-4%2012%2016-18h-9Z%22%2F%3E%3Cpath%20d%3D%22m3%2011%206-6m-6%209L14%203M19%2029l10-11m-4%2010%204-5%22%20stroke%3D%22%2397f4ff%22%2F%3E%3C%2Fsvg%3E")}
+#title-splash-screen #relayStart{--banner:#754223;--shine:#ffda8e75;--symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20stroke%3D%22%23ffda8e%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.9%22%3E%3Cpath%20d%3D%22M2%2012l10%203-4-12%2013%2013%206-8%204%203-4-.4-8%2013-6-3-3%207%201-9Z%22%20fill%3D%22%23ffd682%22%2F%3E%3Cpath%20d%3D%22m12%2015%207%209L8%203m13%2013-4%202-6%201-9-7%22%20stroke%3D%22%23ac5327%22%20stroke-width%3D%221.3%22%2F%3E%3Cpath%20d%3D%22m14%209%206-6-1%2011%22%20fill%3D%22%23fff0a4%22%2F%3E%3C%2Fsvg%3E")}
+#title-splash-screen #deck93{--banner:#172856;--shine:#ffdf9e75;--symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20stroke%3D%22%23ffdf9e%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.9%22%3E%3Crect%20x%3D%229%22%20y%3D%225%22%20width%3D%2218%22%20height%3D%2224%22%20rx%3D%223%22%20transform%3D%22rotate%2810%2018%2017%29%22%2F%3E%3Cpath%20d%3D%22M6%2025%202%207l8-3%22%2F%3E%3Cpath%20fill%3D%22%23ffd393%22%20d%3D%22m19%2010%203%207-5%206-3-7Z%22%2F%3E%3C%2Fsvg%3E")}
+#title-splash-screen #btn-title-account{--banner:#172856;--shine:#a6eaff75;--symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20stroke%3D%22%23a6eaff%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.9%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2210%22%20r%3D%227%22%2F%3E%3Cpath%20d%3D%22M3%2029c1-14%2025-14%2026%200Z%22%2F%3E%3C%2Fsvg%3E")}
+#title-splash-screen #btn-title-settings{--banner:#172856;--shine:#cfe9ff75;--symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20stroke%3D%22%23cfe9ff%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.9%22%3E%3Cpath%20d%3D%22m12%206%201-4h6l1%204%203%202%204-1%203%205-3%203v3l3%203-3%205-4-1-3%202-1%203h-6l-1-3-3-2-4%201-3-5%203-3v-3l-3-3%203-5%204%201Z%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%225.5%22%2F%3E%3C%2Fsvg%3E")}
+#title-splash-screen #btn-title-announcements{--banner:#172856;--shine:#ffe2a575;--symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20stroke%3D%22%23ffe2a5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.9%22%3E%3Cpath%20d%3D%22M3%2012h6L23%205v22L9%2020H3zM9%2012v8l3%209H7l-2-9m22-4h4m-4-5%203-3m-3%2013%203%203%22%2F%3E%3C%2Fsvg%3E")}
+</style>
 </body>
 </html>

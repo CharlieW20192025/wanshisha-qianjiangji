@@ -42,27 +42,32 @@
  }
  // 三束随风起伏的绸带，每束使用相同曲线绘制金边、细丝与沿线游走的星芒。
  function silk(j,t,col){
-  const dir=j%2?-1:1,b=coverOn?[.49,.62,.37][j]:[.38,.58,.23][j];
+  const dir=j%2?-1:1,b=coverOn?[.47,.625,.365][j]:[.38,.58,.23][j];
   const range=h*(coverOn?.085:.12),wind=t*(.81+j*.08)+j*3.8;
   const y=(u,k)=>h*b+range*(sin(u*5.4+wind)*.68+cos(u*9-t*.72+j)*.28+sin(u*2.5-t*.52)*.39)+k*(7+9*sin(wind+u*7))*Math.min(1.25,w/730);
   const x=u=>w*(dir===1?u:1-u);
-  const center=(t*(.18+j*.014)+j*.37)%1.54-.27;
+  const center=coverOn?(t*(.137+j*.009)+[.92,.56,.31][j])%1.24-.12:(t*(.18+j*.014)+j*.37)%1.54-.27;
   const n=lite?32:62;
   const grad=g.createLinearGradient(x(0),0,x(1),0);
   for(let i=0;i<=12;i++){
    const u=i/12,p=Math.exp(-((u-center)**2)*20);
    grad.addColorStop(u,col+Math.round(38+214*p).toString(16).padStart(2,'0'))
   }
-  g.globalAlpha=j===2?.24:.35;g.fillStyle=grad;g.beginPath();
+  g.globalAlpha=coverOn?(j===1?.24:.44):j===2?.24:.35;g.fillStyle=grad;g.beginPath();
   for(let i=0;i<=n;i++)g.lineTo(x(i/n),y(i/n,1));
   for(let i=n;i>=0;i--)g.lineTo(x(i/n),y(i/n,-1));
   g.fill();
   for(const k of [-1,0,1]){
-   g.globalAlpha=k?.69:.35;g.lineWidth=k===-1?1.9:.85;g.strokeStyle=grad;g.beginPath();
+   g.globalAlpha=coverOn?(k?.81:.52):k?.69:.35;g.lineWidth=k===-1?1.9:.85;g.strokeStyle=grad;g.beginPath();
    for(let i=0;i<=n;i++)g.lineTo(x(i/n),y(i/n,k));
    g.stroke()
   }
-  halo(x(center),y(center,0),.22*w,.115*h,col,.46);
+  halo(x(center),y(center,0),.22*w,.115*h,col,coverOn?.62:.46);
+  if(coverOn){
+   const u=x(center),v=y(center,-1),p=sin(4*t+j)**2;
+   halo(u,v,w*.123,2.8+p*1.5,col,.92);
+   glint(u,v,8+3*p,ivory,.98);
+  }
   for(let i=0;i<12;i++){
    const u=center-i*.009;
    glint(x(u),y(u,-1)+sin(i*8+t*4)*i*.9,i===0?8:1.2+1.5*cos(t*4+i)**2,col,.95-i*.072)
@@ -356,6 +361,12 @@
     g.fillStyle=col;g.globalAlpha=.08+.74*p;g.fillRect(u-len,y,len*2,1+1.4*z);
    }
   }
+  // 水面远处的三色星光。与倒影共用河岸剪裁路径。
+  for(let j=0;j<(lite?24:42);j++){
+   const x=(.5+.46*sin(j*31.4+j*7.5)+.031*sin(2*t+j))*d.W,y=a.top+(.12+(j%9)*.058)*a.extent;
+   g.fillStyle=tones.title[j%3];g.globalAlpha=.14+.46*sin(t*2.2+j*8)**4;
+   g.fillRect(x,y,(6+42*sin(j*42+t*2)**2)*d.W/1050,1.9)
+  }
   // 水上的涟漪逐圈扩散，岸边与桥面不会被覆盖。
   g.lineCap='round';
   for(let i=0;i<(lite?3:8);i++){
@@ -464,11 +475,14 @@ function cascade(t,fall,id){
   }
   g.restore();
   }
-  for(let j=0;j<(lite?1:3);j++)silk(j,t,colors[j]);
+  for(let j=0;j<(!coverOn&&lite?1:3);j++)silk(j,t,colors[j]);
   const birds=(t*.086+.42)%1.55-.15;
-  for(let j=0;j<(lite?2:5);j++){
-   const size=Math.min(1.14,w/890+.17)*(1-j*.112),x=birds*w-j*size*79;
-   const y=h*((coverOn?.455:.27)-.073*sin(x/w*4.1-.34)+.023*sin(t*1.5+j*.3))+(j%2?1:-1)*j*size*12;
+  // 两列错开的鹤群，越过画外再回绕。窄屏和省电档也保留两翼和三道光。
+  for(let j=0;j<(lite?(coverOn?4:2):5);j++){
+   const size=coverOn?Math.min(1.23,w/810+.18)*(1-j*.092):Math.min(1.14,w/890+.17)*(1-j*.112);
+   const x=coverOn?((t*.079+.91-[0,.109,.57,.668,.769][j])%1.22-.11)*w:birds*w-j*size*79;
+   const y=coverOn?h*(.412-.06*sin(x/w*4.1-.34)+.022*sin(t*1.5+j*.3))+(j%2?1:-1)*size*(j+1)*6:
+    h*(.27-.073*sin(x/w*4.1-.34)+.023*sin(t*1.5+j*.3))+(j%2?1:-1)*j*size*12;
    halo(x,y,64*size,40*size,colors[2],.48);
    g.globalAlpha=.97-j*.074;g.globalCompositeOperation='source-over';crane(x,y,size,t*4.45-j*.62);g.globalCompositeOperation='lighter'
   }
