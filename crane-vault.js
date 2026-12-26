@@ -19,28 +19,44 @@ const stats127=['气血','伤害','减伤','初气','破势','身法'],slots127=
 const clans127=['青岚','烬羽','玄岩','鸣泉','碎玉','逐风','金乌','霜月','雷泽','流霞'];
 const old127=clans127.slice();
 for(const prefix of ['凛冬','炎阳','玉衡','孤月','寒山','鸣雷','流火','沧海','天命'])for(const name of old127)clans127.push(prefix+name);
+const names133=clans127.slice(),titles133='星河 云海 昆仑 天枢 雪岭 龙渊 朱雀 白虎 青龙 玄武 拂晓 暮川 浮光 无垢 霓虹 星垂 明镜 赤霄 夜雨 天火 九歌 北冥 金陵 风雷 百川 望舒 灵犀 瑶池 东华 破晓 锦鳞 长安 烛照 幽荧 归墟 太初 蓬莱 长风 天阙 玉京 龙门 紫微 凤鸣 逐日 白泽 麒麟 天机 苍穹 太虚'.split(' ');
+for(const t of titles133)for(const n of names133)clans127.push(t+'·'+n);
+const quality=['凡品','精良','稀有','史诗','传说'],rates=[60,25,10,4,1],tier=id=>Math.floor(id/6000);
+function roll133(g){
+ const v=Math.random()*100,q=v<60?0:v<85?1:v<95?2:v<99?3:4;
+ const base=q*6000,start=Math.floor(Math.random()*6000);
+ for(let i=0;i<6000;i++){
+  const id=base+(start+i)%6000;
+  if(!(g.rank[id]>=10))return id
+ }
+ return -1
+}
 const cap127=[600,600,300,250,600,250],unit127=[3,1,1,3,2,1];
 const vec127=(a,n,limit)=>Array.from({length:n},(_,i)=>Math.min(limit,count(a?.[i])));
 function growth127(x={}){
  x=x||{};
- const xp=Math.min(count(x.xp),10000000),rank=vec127(x.rank,600,10);
+ const xp=Math.min(count(x.xp),10000000),rank={};
+ for(const id of Object.keys(x.rank||{})){
+   const n=count(x.rank[id]);
+   if(n&&Number.isInteger(+id)&&+id>=0&&+id<30000&&String(+id)===id)rank[id]=Math.min(n,10)
+ }
  let left=Math.min(2600,6+xp);
  const pts=vec127(x.pts,6,600).map((v,i)=>{let n=Math.min(left,v,cap127[i]);left-=n;return n});
- const wear=Array.from({length:6},(_,i)=>{let j=x.wear?.[i];return Number.isInteger(j)&&j>=0&&j<600&&j%6===i&&rank[j]?j:-1});
+ const wear=Array.from({length:6},(_,i)=>{let j=x.wear?.[i];return Number.isInteger(j)&&j>=0&&j<30000&&j%6===i&&rank[j]?j:-1});
  return {job:Math.min(15,count(x.job)),xp,rank,pts,wear,progress:vec127(x.progress,10,1000000),enabled:x.enabled!==false,auto:x.auto!==false}
 }
 function build127(g,mask=0){
- const v=g.pts.slice(),sets=Array(100).fill(0);
+ const v=g.pts.slice(),sets={};
  for(const j of g.wear)if(j>=0){
-  const k=Math.floor(j/6),r=g.rank[j];sets[k]++;
-  v[j%6]+=r;v[k%6]+=Math.ceil(r/2);const m=Math.floor(k/10);if(m)v[(k+m+1)%6]+=1+m%3
+  const k=Math.floor(j/6),r=g.rank[j];sets[k]=(sets[k]||0)+1;
+  v[j%6]+=r+2*tier(j);v[k%6]+=Math.ceil(r/2);const m=Math.floor(k/10);if(m)v[(k+m+1)%6]+=1+m%3
  }
- sets.forEach((n,k)=>{for(let t=1;t<=n/2;t++)v[(k+t-1+Math.floor(k/10))%6]+=t*3});
- return {v:v.map((n,i)=>Math.round((Math.min(n,[60,60,30,25,60,25][i])+Math.max(0,n-[60,60,30,25,60,25][i])/[3,3,7,6,3,7][i])*unit127[i])),sets,mask}
+ Object.keys(sets).forEach(key=>{const k=+key,n=sets[key];for(let t=1;t<=n/2;t++)v[(k+t-1+Math.floor(k/10))%6]+=t*3});
+ return {v:v.map((n,i)=>Math.min([810,270,78,230,540,70][i],Math.round((Math.min(n,[60,60,30,25,60,25][i])+Math.max(0,n-[60,60,30,25,60,25][i])/[3,3,7,6,3,7][i])*unit127[i]))),sets,mask}
 }
 function equip127(d,s,mask=0){
  if(s.practice||s.spar121||s.mode===1||s.build127||!d.growth.enabled)return;
- const b=s.build127=build127(d.growth,mask&15);b.job=d.growth.job;
+ const b=s.build127=build127(d.growth,mask&63);b.job=d.growth.job;
  s.p.hp+=b.v[0];s.p.max+=b.v[0];s.p.qi=Math.min(100,s.p.qi+b.v[3])
 }
 const goals127=[
@@ -62,15 +78,14 @@ function earn127(d,s){
  }
  const loot=[];
  for(let i=0;i<(win?4:1)+medals;i++){
-  let j=((s.seed>>>0)+17*g.xp+13*i)%600;
-  for(let t=0;t<600&&g.rank[j]>=10;t++)j=(j+1)%600;
-  if(g.rank[j]>=10)break;
-  g.rank[j]++;loot.push(j);
+  const j=roll133(g);
+  if(j<0)continue;
+  g.rank[j]=(g.rank[j]||0)+1;loot.push(j);
   if(g.wear[j%6]<0)g.wear[j%6]=j
  }
  s.reward127={gain,loot,medals}
 }
-const Forge={goals:goals127,level:level127,stats:stats127,slots:slots127,clans:clans127,caps:cap127,units:unit127,build:build127,equip:equip127,clean:growth127};
+const Forge={quality,rates,tier,roll133,goals:goals127,level:level127,stats:stats127,slots:slots127,clans:clans127,caps:cap127,units:unit127,build:build127,equip:equip127,clean:growth127};
 
 function blank(){
   return {growth:growth127({pts:[1,1,1,1,1,1]}),version:1,tick:0,weapon:0,diff:0,simple:true,mode:0,seal:0,sound:true,hints:true,still:false,lesson:false,

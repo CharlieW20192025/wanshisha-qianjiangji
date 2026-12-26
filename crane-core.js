@@ -113,7 +113,20 @@ const BOOKS=[
 const has=(s,id)=>s.books.includes(id);
 const countSet=(s,k)=>s.books.reduce((n,id)=>n+(BOOKS[id].set===k),0);
 const pair=(s,k)=>countSet(s,k)>=2;
-const guardTime=s=>DIFFICULTY[s.diff].parry+(has(s,7)?6:0);
+const guardTime=s=>DIFFICULTY[s.diff].parry+3+(has(s,7)?6:0)+[0,9,18,36][((s.build127?.mask||0)>>4)&3];
+const mix133=[
+ [0,1,'裂甲','普攻削势 +25%'],[0,2,'风火','闪后 1.5 秒普攻 +18%'],[0,3,'燃心','普攻回气 +3'],
+ [1,2,'回风','招架补一次闪身'],[1,3,'金露','每阵前五次招架回血 5'],[2,3,'踏莲','极闪回气 +15']
+];
+function tones133(s){
+ const n=SETS.map((_,k)=>countSet(s,k)),m=n.filter(Boolean).length,a=[];
+ n.forEach((v,k)=>{if(v>=2)a.push([SETS[k].name+'·'+v,['普攻及绝技 +'+(18+5*(v-2))+'%','反击削势 +'+(40+16*(v-2)),'闪后 1.5 秒增伤 '+(35+7*(v-2))+'%','入阵回血 '+(12+6*(v-2))][k]])});
+ for(const [i,j,name,desc] of mix133)if(n[i]&&n[j])a.push([name,desc]);
+ if(m>=3)a.push(['三才','绝技返气 15']);
+ if(m===4)a.push(['四象','每阵首次受伤减半']);
+ return a
+}
+const breadth133=s=>SETS.reduce((m,_,k)=>m+(countSet(s,k)>0),0);
 const maxDash=s=>has(s,12)?3:2;
 const dashCd=s=>has(s,13)?51:76;
 const maxStages=s=>s.mode===3?Infinity:s.mode===2?3:9;
@@ -291,8 +304,8 @@ function enter(s){
   Object.assign(p,{ink:Math.max(45,p.ink??100),swap:0,x:isBoss(s.stage)?294:W*.5,y:342,vx:0,vy:0,dir:0,face:1,walk:0,
     dash:maxDash(s),dashClock:0,evading:0,immune:0,exposed:0,guard:0,guardCd:0,
     attack:null,lock:0,chain:0,link:0,streak:0,draw121:0,qi:clamp(p.qi,0,100),charge:0,shotHeld:false,
-    bonus:0,perfect:false,perfectDash:false,dashHit:[],combo:0,queued:null,hit:0,lastHit:0});
-  if(pair(s,3))heal(s,12);
+    volley133:0,bonus:0,perfect:false,perfectDash:false,dashHit:[],combo:0,queued:null,hit:0,lastHit:0});
+  if(pair(s,3))heal(s,12+6*(countSet(s,3)-2));
   if(!s.cleared&&s.seal===3){p.qi=100;p.max=96;p.hp=Math.min(p.max,p.hp)}
   if(s.practice){s.goal=at(738,328);s.next=-1}
 }
@@ -799,8 +812,14 @@ function strike(s,e,dmg,poise,source,impact={}){
   if(has(s,1)&&e.burn>0)dmg*=1.40;
   if(has(s,4)&&e.hp/e.max<.45)dmg*=1.55;
   if(source==='art'&&has(s,22))dmg*=1.38;
-  if(pair(s,0)&&(own||source==='art'))dmg*=1.18;
-  if(pair(s,2)&&p.bonus>0)dmg*=1.35;
+  const fire=countSet(s,0),wind=countSet(s,2);
+  if(fire>=2&&(own||source==='art'))dmg*=1.18+.05*(fire-2);
+  if(wind>=2&&p.bonus>0)dmg*=1.35+.07*(wind-2);
+  if(own&&fire){
+    if(countSet(s,1))poise*=1.25;
+    if(wind&&p.bonus>0)dmg*=1.18;
+    if(countSet(s,3))qi(s,3)
+  }
   if(s.field===2&&s.mark!=null&&e.id!==s.mark)dmg*=.5;
   if((own&&has(s,0))||((source==='art'||own&&impact.fin)&&has(s,1)))e.burn=120;
   if(own||echo||source==='art'||source==='counter'){
@@ -887,6 +906,10 @@ function deflect(s,e,obj){
   preserveDraw121(s);
   if(s.observe121)s.observe121.parry=Math.min(2,s.observe121.parry+1);
   s.stats.parries++;if(s.build127?.job===9){heal(s,6)}s.stats.score+=60;s.roomParry++;
+  if(countSet(s,1)){
+    if(countSet(s,2)&&p.dash<maxDash(s)){p.dash++;if(p.dash===maxDash(s))p.dashClock=0;pop(s,p,'回风','#75efcf')}
+    if(countSet(s,3)&&s.roomParry<=5)heal(s,5)
+  }
   qi(s,24+(has(s,11)?32:0));ink(s,28);
   s.freeze=4;effect(s,'clash',p);pop(s,p,'弹反','#ffecac');
   if(e){
@@ -904,7 +927,7 @@ function deflect(s,e,obj){
   if(has(s,6))friendly(s,disc(p,194),78,48,'counter');
   if(e&&e.hp>0&&!obj.projectile){
     e.stun=Math.max(e.stun,e.type>5?19:34);e.move=null;
-    strike(s,e,53,68+(pair(s,1)?40:0),'counter',{fin:true});
+    strike(s,e,53,68+(pair(s,1)?40+16*(countSet(s,1)-2):0),'counter',{fin:true});
   }
   if(s.practice===true&&s.step===2){
     s.step=3;p.dash=maxDash(s);s.lessonDelay=48;
@@ -918,23 +941,25 @@ function hurt(s,damage,e,parryable,name,obj={}){
       preserveDraw121(s);
       if(s.observe121)s.observe121.evade=Math.min(2,s.observe121.evade+1);
       p.perfectDash=true;s.stats.evades++;if(s.build127?.job===10){qi(s,25)}s.stats.score+=52;crack(s,6);
-      qi(s,20);ink(s,22);p.immune=Math.max(p.immune,16);s.freeze=2;
+      qi(s,20+(countSet(s,2)&&countSet(s,3)?15:0));ink(s,22);p.immune=Math.max(p.immune,16);s.freeze=2;
       effect(s,'perfect',p);pop(s,p,'掠影','#a4fffc');
       if(has(s,16)){qi(s,18);for(const f of s.enemies)if(distance(f,p)<370)f.slow=Math.max(180,f.slow||0)}
       if(has(s,17))p.perfect=true;
     }
     return false;
   }
-  if(p.guard>0&&parryable){deflect(s,e,obj);return true}
+  if(p.guard>0){deflect(s,e,obj);p.volley133=13;return true}
+  if(p.volley133>0&&obj.projectile)return true
   if(p.immune>0)return false;
-  if(parryable&&s.echo?.guard&&distance(ghostAt(s.echo),p)<125){
+  if(s.echo?.guard&&distance(ghostAt(s.echo),p)<125){
     s.echo.guard=0;effect(s,'clash',p);p.immune=10;return true;
   }
   if(s.practice){
-    pop(s,p,s.practice===true?(s.step===2?'亮金时按招架':'红圈要闪'):'受击','#ffb89b');
+    pop(s,p,s.practice===true?(s.step===2?'亮金时按招架':'本课练习闪身'):'受击','#ffb89b');
     p.immune=19;return false;
   }
   let n=damage*DIFFICULTY[s.diff].damage*(s.mode===3?Math.min(3,1+s.cleared*.04):1);
+  if(!s.roomHits&&breadth133(s)===4){n*=.5;pop(s,p,'四象','#8ed8ff')}
   if(has(s,19)&&s.roomHits<2)n*=.5;
   if(s.build127?.mask&1)return false;
   if(s.build127?.job===6&&s.roomHits<2)n*=.6;
@@ -1033,6 +1058,7 @@ function ultimate(s,aim){
   cancel(p);p.guard=0;p.evading=0;
   p.dir=choose(s,aim);p.immune=32;p.qi=(has(s,22)?30:0)+Math.floor(Math.max(0,(s.build127?.v[3]||0)-75)/5);p.lock=23;p.fervor=180;
   p.attack={age:0,end:23,art:true,sent:true};
+  if(breadth133(s)>=3)qi(s,15);
   s.stats.arts++;if(s.build127?.job===7){qi(s,25)}s.freeze=4;remember(s,3,p.dir);
   effect(s,'ultimate',p,{a:p.dir,w});const a=p.dir;
   if(w===0){
@@ -1071,7 +1097,7 @@ function dodge(s,c){
     s.step=4;s.zones=[];p.qi=100;
   }
 }
-// 仍须玩家亲自按防御。只对已显示、即将命中自己的不可招架招式借用闪身。
+// 红招预警只作提示，招架不消耗闪身。
 function redAlert(s){
   if(s.p.dash<=0||s.p.evading)return false;
   const imminent=z=>z&&!z.good&&!z.cancelled&&z.parryable===false&&z.life>0&&z.life<=14&&inside(z,s.p);
@@ -1079,7 +1105,7 @@ function redAlert(s){
 }
 function controls(s,c){
   const p=s.p,school=s.practice===true;
-  for(const key of ['hit','swap','immune','bonus','guard','guardCd','lock','link','combo','fervor'])
+  for(const key of ['volley133','hit','swap','immune','bonus','guard','guardCd','lock','link','combo','fervor'])
     if(p[key]>0)p[key]--;
   if(!p.combo)p.streak=0;
   if(p.dash<maxDash(s)&&++p.dashClock>=dashCd(s)){p.dash++;p.dashClock=0}
@@ -1089,7 +1115,7 @@ function controls(s,c){
   if(p.queued&&--p.queued.life<=0)p.queued=null;
   if(c.cycle)nextCard(s);
   if(c.echo&&(!school||s.step>=5))callGhost(s,c.aim);
-  if((c.dash||c.defend&&redAlert(s))&&(!school||s.step>=3))dodge(s,c);
+  if(c.dash&&(!school||s.step>=3))dodge(s,c);
   else if((c.guard||c.defend)&&p.guardCd===0&&!p.evading&&(!school||s.step>=2)){
     cancel(p);p.guard=guardTime(s);p.guardCd=has(s,7)?28:43;
     p.dir=choose(s,c.aim);remember(s,1,p.dir);effect(s,'ward',p);
@@ -1801,7 +1827,7 @@ function readyMove131(s,c,dt){
   if(Math.abs(x)>.07)p.face=x>0?1:-1;
   return true
 }
-return {readyMove131,JOBS129,W,H,LEN,WEAPONS,DIFFICULTY,MODES,BOOKS,SETS,SEALS,FIELDS,FOES,STAGES,LESSON,
+return {mix133,tones133,readyMove131,JOBS129,W,H,LEN,WEAPONS,DIFFICULTY,MODES,BOOKS,SETS,SEALS,FIELDS,FOES,STAGES,LESSON,
   create,spar121,step,redAlert,troops,orderHint121,captain121,pick,reroll,validRun,cut,describe,sample,validClip,ghostAt,currentClip,nextCard,fieldFor,WARD_TEXT,
   seedFor,inside,pose,score,chapter,isBoss,maxStages,maxDash,dashCd,guardTime,countSet,pair,choose,
   at,offset,angle,distance,delta,clamp};

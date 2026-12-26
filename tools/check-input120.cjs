@@ -67,7 +67,7 @@ function crane(){
  for(const override of [{parryable:true},{life:15},{good:true},{cancelled:true},{x:p.x+50}]){
   s.zones[0]={...z,...override};assert(!C.redAlert(s))
  }
- s.zones[0]=z;C.step(s,{defend:true});assert(s.p.evading>0);
+ s.zones[0]=z;C.step(s,{defend:true});assert(s.p.guard>0&&!s.p.evading);
  const safe=C.create({seed:3});C.step(safe,{defend:true});assert(safe.p.guard>0&&!safe.p.evading);
  for(let weapon=0;weapon<5;weapon++){
   const a=C.create({weapon,practice:'dojo'});

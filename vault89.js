@@ -85,8 +85,8 @@ function render(k,p){
  if(k==='bank'){
  html=head+'<div class="buttons89">'+['gems','gold'].map((x,i)=>btn('type:'+x,i?'元宝':'钻石',x===type?'primary89':'')).join('')+'</div><div class="packs89">'+C.config[type].map((pair,i)=>{
  const o=C.charge(type,i,c);
- return btn('recharge:'+i,'<i class="'+type+'89"></i>'+(o.bonus?'<em>月首充 +'+o.bonus+'</em>':'')+'<strong>'+num(o.qty)+(i>=0&&type==='gems'?' 钻石':' 元宝')+'</strong><span>'+pair[0]+' CNY</span>')
- }).join('')+'</div><p>纯游戏模拟，消耗虚拟额度。钻石各档每月首充加赠 50%，向上取整。首充每月一日重置。</p>'
+ return btn('recharge:'+i,'<i class="'+type+'89"></i>'+(o.bonus?'<em>双倍 · 送 '+o.bonus+' 钻</em>':type==='gems'?'<em>本月已用</em>':'')+'<strong>'+num(o.qty+o.bonus)+(i>=0&&type==='gems'?' 钻石':' 元宝')+'</strong><span>'+pair[0]+' CNY</span>')
+ }).join('')+'</div><p>纯游戏模拟，消耗虚拟额度。钻石每档每月首充双倍，每月一日重置。元宝不参与。</p>'
  }else if(k==='skins'){
  html='<div class="buttons89">'+btn('prev','‹')+'<select id="themes89" aria-label="卡面主题">'+S.themes.map((n,i)=>'<option '+(theme===i?'selected':'')+' value="'+i+'">'+(i+1)+' / 40 · '+n+'</option>').join('')+'</select>'+btn('next','›')+'<small>已解锁 '+(100+c.skins.length)+' / 1000</small></div><div class="gallery89">'+Array.from({length:25},(_,i)=>{
  const id=theme*25+i,s=S.skin(id);return btn('view:'+id,S.card(c,id)+'<span>'+(c.issued&&id===c.skin?'装备中':S.owned(c,id)?'已解锁':num(s.price)+' 元宝'+(s.tier>=4?' / 1钻':''))+'</span>')
@@ -145,7 +145,7 @@ async function pay(){
  }else{
   c.balance-=q.total;C.trace(c,q.label,-q.total);
   if(q.type==='gems'){
-   patch.diamonds=(PROFILE.diamonds||0)+q.qty+q.bonus;patch.source81='金库充值';c.first[q.i]=q.month
+   patch.diamonds=(PROFILE.diamonds||0)+q.qty+q.bonus;patch.source81='金库充值';(c.first??={})[q.i]=q.month
   }else patch.yuanbao=PROFILE.yuanbao+q.qty
  }
  if(!saved(patch))return;

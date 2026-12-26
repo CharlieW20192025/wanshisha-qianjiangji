@@ -34,7 +34,7 @@ function mount(){
   document.body.appendChild(dlg);
   const host=document.createElement('div');host.id='edge-root';dlg.appendChild(host);
   root=host.attachShadow({mode:'open'});$=sel=>root.querySelector(sel);
-  root.innerHTML=(window.WssLetter?.shadow||'')+'<link rel="stylesheet" href="crane-edge.css?v=126"><div class="world" id="world">'+
+  root.innerHTML=(window.WssLetter?.shadow||'')+'<link rel="stylesheet" href="crane-edge.css?v=128.1"><div class="world" id="world">'+
     '<div id="match" hidden><div class="board"><canvas id="battle" width="1120" height="630" aria-label="鹤刃行战场"></canvas></div><div id="hud"></div><div id="inputs"></div></div>'+
     '<main id="page"></main><div id="toast" role="status" hidden></div><div id="badge" hidden></div></div>';
   canvas=$('#battle');arena=$('#match');layer=$('#page');notice=$('#toast');
@@ -107,7 +107,7 @@ function loseFocus(){
 function open(from){
   if(!dlg)mount();
   if(dlg.open)return;
-  mask127=0;page131=0;owned131=false;slot127=0;tab127=0;entry=from;owner=profile();
+  mask127=0;filter133=-1;page131=0;owned131=false;slot127=0;tab127=0;entry=from;owner=profile();
   let storage=null;try{storage=localStorage}catch{}
   vault=S.open(storage,owner);data=vault.d;audio.enabled=data.sound;audio.wake();
   touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&innerWidth<1080;
@@ -153,11 +153,12 @@ const shapes131=[
 ];
 function icon131(id){
  if(id<0)return '';
- const k=Math.floor(id/6),h=(k%10)*36+Math.floor(k/10)*11,j=id%6,t=Math.floor(k/10);
+ const k=Math.floor(id/6),h=(k%10)*36+Math.floor(k/10)*11,j=id%6,t=Math.floor(k/10)%10,q=S.Forge.tier(id),color=colors133[q];
  const rays=Array.from({length:5+t},(_,i)=>'<path transform="rotate('+360*i/(5+t)+' 36 36)" d="M36 1L38 9 36 13 34 9Z"/>').join('');
- return '<svg class="gear131" aria-hidden="true" viewBox="0 0 72 72"><circle cx="36" cy="36" r="34" fill="hsl('+h+' 49% 16%)" stroke="#e5c381"/><g fill="hsl('+h+' 94% 78%)">'+rays+'</g><path d="'+shapes131[j]+'" fill="hsl('+h+' 62% 38%)" stroke="#231622" stroke-width="5" stroke-linejoin="round"/><path d="'+shapes131[j]+'" fill="hsl('+h+' 62% 38%)" stroke="#ffe1a0" stroke-width="2" stroke-linejoin="round"/><path d="M36 27L43 36 36 45 29 36Z" fill="hsl('+((h+55)%360)+' 96% 65%)" stroke="#fff4ca" stroke-width="2"/><path d="M36 29L36 36 31 36Z" fill="#fff"/></svg>'
+ return '<svg class="gear131" aria-hidden="true" viewBox="0 0 72 72"><circle cx="36" cy="36" r="34" fill="hsl('+h+' 49% 16%)" stroke="'+color+'" stroke-width="3"/><g fill="hsl('+h+' 94% 78%)">'+rays+'</g><path d="'+shapes131[j]+'" fill="hsl('+h+' 62% 38%)" stroke="#231622" stroke-width="5" stroke-linejoin="round"/><path d="'+shapes131[j]+'" fill="hsl('+h+' 62% 38%)" stroke="#ffe1a0" stroke-width="2" stroke-linejoin="round"/><path d="M36 27L43 36 36 45 29 36Z" stroke-linejoin="round" transform="rotate('+((k*37)%90)+' 36 36)" fill="hsl('+((h+55)%360)+' 96% 65%)" stroke="#fff4ca" stroke-width="2"/><path d="M36 29L36 36 31 36Z" fill="#fff"/></svg>'
 }
 
+let filter133=-1;const colors133=["#d7e1e5","#68f5bb","#69caff","#e6a1ff","#ffcb63"];
 let mask127=0,slot127=0,tab127=0;
 const gearName=j=>j<0?'空置':S.Forge.clans[Math.floor(j/6)]+S.Forge.slots[j%6];
 function workshop127(tab=tab127,keep=false){
@@ -168,14 +169,15 @@ function workshop127(tab=tab127,keep=false){
  const tabs=['修行配点','装备库','秘籍','百炼'].map((n,i)=>opt('tab127:'+i,n,i===tab)).join('');
  const lines=F.stats.map((n,i)=>'<div class="row127"><strong>'+n+'</strong><span>'+g.pts[i]+' / '+F.caps[i]+'</span>'+btn('minus127:'+i,'−','',g.pts[i]?'':'disabled')+btn('plus127:'+i,'＋','',left&&g.pts[i]<F.caps[i]?'':'disabled')+'<b>+'+b.v[i]+([0,3].includes(i)?'':'%')+'</b></div>').join('');
  let body;
- if(!tab)body='<div class="line">每次 '+[1,10,50,100].map(n=>opt('step131:'+n,n+' 点',step131===n)).join('')+'</div><p>可分配 '+left+' 点　·　累计修行 '+g.xp+'　·　末列含装备与套装加成</p><div class="grid127">'+lines+'</div><div class="line">'+opt('auto127','自动分配 '+(g.auto?'开':'关'),g.auto)+btn('reset127','免费洗点')+btn('balance127','均匀分配')+'</div><p>初始 6 点。正式落败至少 +1，获胜至少 +6，每过两阵额外 +1，最多分配 2600 点。超过原上限后每点收益递减，初气溢出每 5 点转为 1 点绝技回气。自动分配只处理新获得的点数。原始模式仍能积累奖励。</p>';
+ if(!tab)body='<div class="line">每次 '+[1,10,50,100].map(n=>opt('step131:'+n,n+' 点',step131===n)).join('')+'</div><p>可分配 <b id="left133">'+left+'</b> 点　·　累计修行 '+g.xp+'　·　末列含装备与套装加成</p><div class="grid127">'+lines+'</div><div class="line">'+opt('auto127','自动分配 '+(g.auto?'开':'关'),g.auto)+btn('reset127','免费洗点')+btn('balance127','均匀分配')+'</div><p>初始 6 点。正式落败至少 +1，获胜至少 +6，每过两阵额外 +1，最多分配 2600 点。超过原上限后每点收益递减，初气溢出每 5 点转为 1 点绝技回气。自动分配只处理新获得的点数。原始模式仍能积累奖励。</p>';
  else if(tab===1){
  const j=slot127;
- const ids=F.clans.map((_,k)=>k*6+j).filter(id=>!owned131||g.rank[id]);
+ const ids=[];
+ for(let id=j;id<30000;id+=6)if((filter133<0||F.tier(id)===filter133)&&(!owned131||g.rank[id]))ids.push(id);
  const pages=Math.max(1,Math.ceil(ids.length/10));page131=Math.min(pages-1,page131);
- body='<div class="grid127 slots131">'+F.slots.map((n,i)=>opt('slot127:'+i,icon131(g.wear[i])+n+' · '+gearName(g.wear[i]),j===i)).join('')+'</div><div class="line">'+btn('off127','卸下此位')+opt('owned131','只看已获得',owned131)+btn('prev131','‹','',page131?'':'disabled')+'<b>'+(page131+1)+' / '+pages+'</b>'+btn('next131','›','',page131+1<pages?'':'disabled')+'</div><p>已收集 '+g.rank.filter(Boolean).length+' / 600　落败 1 件，胜利 4 件。同款升阶，最高十阶。</p><div class="grid127">'+(ids.length?ids.slice(page131*10,page131*10+10).map(id=>{
- const k=Math.floor(id/6),r=g.rank[id],n=b.sets[k],m=Math.floor(k/10),a=k%6,c=(a+m+1)%6;
- return opt('wear127:'+id,icon131(id)+'<b>'+gearName(id)+' · '+(g.wear[j]===id?'已装备 ':'')+(r?r+' 阶':'未获得')+'</b><small>'+F.stats[j]+' +'+(r||1)+'　'+F.stats[a]+' +'+Math.ceil((r||1)/2)+(m?'　'+F.stats[c]+' +'+(1+m%3):'')+'</small><small>'+n+'/6 件 · 2 / 4 / 6 件强化 '+[0,1,2].map(t=>F.stats[(k+t+m)%6]).join('、')+'</small>',g.wear[j]===id,'item127 card131',r?'':'disabled')
+ body='<div class="grid127 slots131">'+F.slots.map((n,i)=>opt('slot127:'+i,icon131(g.wear[i])+n+' · '+gearName(g.wear[i]),j===i)).join('')+'</div><div class="line">'+opt('grade127:0','全部',filter133===-1)+F.quality.map((name,k)=>opt('grade127:'+(k+1),'<span style="color:'+colors133[k]+';text-shadow:0 1px 3px #000">'+name+' '+F.rates[k]+'%</span>',filter133===k)).join('')+'</div><div class="line">'+btn('off127','卸下此位')+opt('owned131','只看已获得',owned131)+btn('prev131','‹','',page131?'':'disabled')+'<b>'+(page131+1)+' / '+pages+'</b>'+btn('next131','›','',page131+1<pages?'':'disabled')+'</div><p>已收集 '+Object.keys(g.rank).length+' / 30000　每档主属性多 2 点，同品质全满则该次不掉落。落败 1 件，胜利 4 件。同款升阶，最高十阶。</p><div class="grid127">'+(ids.length?ids.slice(page131*10,page131*10+10).map(id=>{
+ const k=Math.floor(id/6),r=g.rank[id],n=b.sets[k]||0,m=Math.floor(k/10),a=k%6,c=(a+m+1)%6;
+ return opt('wear127:'+id,icon131(id)+'<b><span style="color:'+colors133[F.tier(id)]+'">'+F.quality[F.tier(id)]+'</span> '+gearName(id)+' · '+(g.wear[j]===id?'已装备 ':'')+(r?r+' 阶':'未获得')+'</b><small>'+F.stats[j]+' +'+((r||1)+2*F.tier(id))+'　'+F.stats[a]+' +'+Math.ceil((r||1)/2)+(m?'　'+F.stats[c]+' +'+(1+m%3):'')+'</small><small>'+n+'/6 件 · 2 / 4 / 6 件强化 '+[0,1,2].map(t=>F.stats[(k+t+m)%6]).join('、')+'</small>',g.wear[j]===id,'item127 card131',r?'':'disabled')
  }).join(''):'<p>此部位尚无装备，完成正式对局即可收集。</p>')+'</div><p>装备数值为属性点，未获得展示一阶预览。每套凑齐 2 / 4 / 6 件时分别额外增加 3 / 6 / 9 点。</p>'
 
  }else if(tab===3){
@@ -184,7 +186,7 @@ function workshop127(tab=tab127,keep=false){
    const t=levels[i],goal=step*(t+1)*(t+2)/2;
    return '<div class="item127" style="padding:12px"><b>'+name+' · '+t+' / 10 阶</b><progress style="width:100%;accent-color:#e0b771" value="'+(t===10?goal:g.progress[i])+'" max="'+goal+'"></progress><small>累计 '+g.progress[i]+(t===10?' · 已圆满':'　下一阶 '+goal)+'</small></div>'
   }).join('')+'</div>'
- }else body='<p>仅限本次打开鹤刃行。秘籍局不写战绩、不掉落、不占用续战。原始属性与每日同图禁用秘籍。</p><div class="grid127">'+['金钟罩 · 免伤','破军 · 十倍伤害','气墨无限','连续闪身'].map((n,i)=>opt('cheat127:'+i,n,mask127&(1<<i),'',g.enabled&&data.mode!==1?'':'disabled')).join('')+'</div><div class="line">'+btn('clear127','全部关闭')+'</div>';
+ }else body='<p>仅限本次打开鹤刃行。秘籍局不写战绩、不掉落、不占用续战。原始属性与每日同图禁用秘籍。</p><div class="grid127">'+['金钟罩 · 免伤','破军 · 十倍伤害','气墨无限','连续闪身'].map((n,i)=>opt('cheat127:'+i,n,mask127&(1<<i),'',g.enabled&&data.mode!==1?'':'disabled')).join('')+'</div><h3>招架窗口 · 额外延长</h3><div class="grid127">'+['标准','+0.15 秒','+0.30 秒','+0.60 秒'].map((n,i)=>opt('window127:'+i,n,(mask127>>4)===i,'',g.enabled&&data.mode!==1?'':'disabled')).join('')+'</div><div class="line">'+btn('clear127','全部关闭')+'</div>';
  page('forge127',frame('修行阁','<div class="line">'+tabs+'</div><div class="bar127">'+opt('enable127','使用属性加成 · '+(g.enabled?'开':'关'),g.enabled)+'<strong>'+tag+'</strong></div>'+body+'<p>下局生效，续战保留开局配置。关闭加成将停用配点、装备和秘籍，保留收藏。教学、拆招和演武不结算。</p>',btn('home','完成','go'),'wide'),home);
  if(y)$('.scroll').scrollTop=y
 }
@@ -202,14 +204,34 @@ function edit127(a,i){
  case 'step131':step131=i;break;
  case 'prev131':page131=Math.max(0,page131-1);break;
  case 'next131':page131++;break;
+ case 'grade127':filter133=i-1;page131=0;break;
  case 'owned131':owned131=!owned131;page131=0;break;
  case 'slot127':page131=0;slot127=i;break;
  case 'wear127':if(g.rank[i]&&i%6===slot127)g.wear[slot127]=i;break;
  case 'off127':g.wear[slot127]=-1;break;
  case 'cheat127':if(g.enabled&&data.mode!==1)mask127^=1<<i;break;
+ case 'window127':if(g.enabled&&data.mode!==1&&i>=0&&i<=3)mask127=(mask127&15)|(i<<4);break;
  case 'clear127':mask127=0;break;
  }
- persist();workshop127(tab127,true)
+ persist();
+ if(!tab127&&$('#left133')&&['auto127','plus127','minus127','step131','balance127','reset127'].includes(a)){
+   const b=F.build(g),put=(el,t)=>{if(el.textContent!==String(t))el.textContent=t};
+   left=Math.min(2600,6+g.xp)-g.pts.reduce((a,n)=>a+n,0);
+   put($('#left133'),left);
+   root.querySelectorAll('.row127').forEach((row,k)=>{
+     put(row.querySelector('span'),g.pts[k]+' / '+F.caps[k]);
+     put(row.querySelector('b'),'+'+b.v[k]+([0,3].includes(k)?'':'%'));
+     const [minus,plus]=row.querySelectorAll('button');
+     minus.disabled=!g.pts[k];plus.disabled=!left||g.pts[k]>=F.caps[k]
+   });
+   for(const el of root.querySelectorAll('[data-a^="step131:"],[data-a="auto127"]')){
+     const auto=el.dataset.a==='auto127',on=auto?g.auto:step131===Number(el.dataset.a.split(':')[1]);
+     if(auto)put(el,'自动分配 '+(on?'开':'关'));
+     el.classList.toggle('on',on);el.setAttribute('aria-pressed',String(on))
+   }
+   return
+ }
+ workshop127(tab127,true)
 }
 
 function home(){
@@ -231,9 +253,31 @@ function home(){
     '<div class="bottom"><span>'+(owner?'当前账号':'访客')+' · 本机记录</span><i></i><span>'+source+'</span><i></i><span>印记 '+medal.filter(m=>m.won).length+' / '+medal.length+'</span></div>',exit);
   layout();
 }
+const emblems132=[
+'M11 33L17 45 32 51 47 45 53 33Q42 40 32 30Q22 40 11 33Z M32 30V13 M26 19L32 12 38 19',
+'M15 12Q52 13 51 49L15 12 M15 47L48 14 M38 14H49V25 M14 39L14 48 24 48',
+'M12 33L13 23Q15 17 22 21L23 15 32 16 34 13 43 16 43 22 51 23 50 37 43 44 43 51 21 51 21 44Z M22 21V30 M32 16V28 M43 22V31 M14 33L33 31 38 37 25 41 M21 45H43',
+'M14 45Q36 38 47 10Q56 31 25 49L14 45Z M15 36L29 51 M20 44L12 52',
+'M34 11Q12 34 43 48Q13 52 14 31Q16 16 34 11Z M42 17L45 25 53 28 45 31 42 39 39 31 31 28 39 25Z',
+'M25 12H39V25H52V39H39V52H25V39H12V25H25Z M17 31L24 31 28 36 35 26 39 32H47',
+'M32 9L51 18 48 38Q45 48 32 54Q19 48 16 38L13 18Z M32 15V46 M19 23L32 29 45 23 M20 33L32 39 44 33',
+'M33 10H48L35 26H50L22 55 28 36H15Z',
+'M45 9L54 18 34 39 25 30Z M26 31Q14 30 13 45L9 51Q34 51 33 38Z M38 17L46 25 M24 40L18 46',
+'M32 8L40 21 35 37 29 37 24 21Z M15 34L32 39 49 34 M32 39V53 M26 50H38 M13 17L20 25 M51 17L44 25',
+'M11 22Q19 28 35 18Q49 9 51 19Q54 27 42 26 M13 32Q23 36 40 30 M16 41Q27 45 43 37Q55 34 50 46Q46 52 36 48',
+'M12 18L25 11 39 16 31 27 40 33 28 40 31 52 16 40Z M42 16L52 20 47 40 37 49 35 42 45 34 38 27Z',
+'M32 45Q13 39 10 16L26 25 19 11Q36 22 32 45Q28 22 45 11L38 25 54 16Q51 39 32 45Z M32 45L25 52 M32 45L39 52',
+'M12 14L28 20 44 46 M52 14L36 20 20 46 M14 36L28 47 M36 47L50 36 M16 51L23 44 M48 51L41 44',
+'M11 39L25 25 35 35 51 18 M39 18H51V30 M12 48L25 36 35 46 51 31',
+'M9 46L22 25 28 31 37 13 55 46Z M17 34L23 35 28 31 34 36 41 28 48 34 M16 51H48'];
+function emblem132(i){
+ const col=['#b7c9d5','#78efdc','#ffb374','#ff7659','#d5a4ff','#82ffb2','#86d7ff','#ffdc6d','#a2eced','#ff97ab','#9beaff','#ff986c','#f8e3a6','#ff9288','#96f2d0','#efc682'][i];
+ return '<svg role="img" aria-label="'+C.JOBS129[i][0]+'" class="profession132" viewBox="0 0 64 64"><path d="M32 2L58 16V47L32 62 6 47V16Z" fill="#091d30" stroke="'+col+'" stroke-width="2"/><path d="M32 6L54 19V45L32 58 10 45V19Z" fill="'+col+'" opacity=".14"/><path d="'+emblems132[i]+'" fill="'+col+'" fill-opacity=".36" stroke="'+col+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+}
+
 function jobs129(){
  const g=data.growth;
- page('forge127',frame('江湖职业','<p>五种兵器均可搭配。切换免费，下局生效。'+(data.mode===1||!g.enabled?'当前为原始属性，职业暂停生效。':'练习与每日同图不触发职业。')+'</p><div class="grid127">'+C.JOBS129.map(([name,desc],i)=>opt('job129:'+i,'<b>'+(g.job===i?'◆ ':'')+name+'</b><small>'+desc+'</small>',g.job===i,'item127')).join('')+'</div>',btn('loadout','完成','go'),'wide'),loadout)
+ page('forge127',frame('江湖职业','<p>五种兵器均可搭配。切换免费，下局生效。'+(data.mode===1||!g.enabled?'当前为原始属性，职业暂停生效。':'练习与每日同图不触发职业。')+'</p><div class="grid127">'+C.JOBS129.map(([name,desc],i)=>opt('job129:'+i,emblem132(i)+'<b>'+(g.job===i?'◆ ':'')+name+'</b><small>'+desc+'</small>',g.job===i,'item127 job132')).join('')+'</div>',btn('loadout','完成','go'),'wide'),loadout)
 }
 function loadout(){
   const daily=data.mode===1;
@@ -248,7 +292,7 @@ function loadout(){
   page('loadout',frame('点兵试刃','<div class="loadcols"><section><h3>角色与兵器</h3><div class="arms">'+weaponButtons+
     '</div><p class="weaponinfo">'+w.note+'<br><b>'+w.art+'</b>　'+w.fin+'</p><h3>战帖</h3><div class="switch">'+modes+'</div><p>'+MODES[data.mode].note+
     '</p><h3>难度 <small>'+(daily?'每日一战固定侠客':data.mode===2?'三将连战':data.mode===3?'层数越高，敌阵越密':C.troops(d)+' 名守军 · 六阵，不含首领与悬赏')+'</small></h3><div class="switch levels">'+groups+'</div><p class="levelNote">'+DIFFICULTY[d].desc+'</p></section><section>'+
-    '<div class="line">'+btn('jobs129','职业 · '+C.JOBS129[data.growth.job][0]+'　更换 ›','secondary')+'</div><p>'+(daily||!data.growth.enabled?'原始属性 · 职业暂停':C.JOBS129[data.growth.job][1])+'</p><h3>随身印</h3><div class="switch">'+sp+'</div><p>'+now[1]+'</p><h3>出战影谱 <small>'+(!daily?deck.length:0)+' / 3</small></h3>'+
+    '<div class="line">'+btn('jobs129',emblem132(data.growth.job)+'职业 · '+C.JOBS129[data.growth.job][0]+'　更换 ›','secondary')+'</div><p>'+(daily||!data.growth.enabled?'原始属性 · 职业暂停':C.JOBS129[data.growth.job][1])+'</p><h3>随身印</h3><div class="switch">'+sp+'</div><p>'+now[1]+'</p><h3>出战影谱 <small>'+(!daily?deck.length:0)+' / 3</small></h3>'+
     '<div class="rack">'+(daily?'<p>今日使用双鹤印与实录，所有人从空白影谱开始。</p>':
      deck.length?deck.map((c,i)=>'<span>'+roleIcon(c.w)+'<b>'+(i+1)+'　'+C.describe(c).name+'</b></span>').join(''):'<p>空栏使用实录。出招后召唤，影子会复演你最近三秒的动作。</p>')+'</div>'+
     '<div class="line">'+btn('vault','装配影谱')+btn('dojo','去演武场')+btn('spar','拆招对练','secondary')+simpleOption()+'</div>'+
@@ -259,7 +303,7 @@ let sparChoice121;
 const sparIntel121=[
  ['截步刺 · 绊马扫 · 藏锋斩','后退容易被突刺追上。见金线可架，若刚弹反过，留意贴身的红色扫腿。'],
  ['崩弦退 · 落雁 · 追星矢 · 剪翼箭','横跑会被预判，站定会招来落箭。等箭道亮起再转向，贴身后防它后撤。'],
- ['回身踏 · 横江撞 · 贯阵','红色冲撞要横移，金色冲撞可以弹反。擦身后别急着追，先看有没有余震。'],
+ ['回身踏 · 横江撞 · 贯阵','红金冲撞都能弹反，也可横移。擦身后别急着追，先看有没有余震。'],
  ['离魂环 · 断桥符 · 散萤','看到空心环先收步。断桥符会封住前路，亮招后折返再切近身。'],
  ['震盾 · 拦锋 · 旋盾','它会挡在后排身前。用影子夹击，绕背或招架金招，别一直砍盾面。'],
  ['回身月 · 斜影袭 · 断后镰','隐身时它会从侧翼追上来。斜影袭锁定后再转向，落地后的横扫可以架。'],
@@ -347,12 +391,13 @@ async function prepare(practice,resume,seed,previous){
       deck:daily&&!practice?[]:S.current(data),rival:mode===3?rival:null,seal:daily?0:data.seal});
     if(!practice){S.Forge.equip(data,s,mask127);if(!s.build127?.mask){data.visits++;data.run=s;saveFight()}}
   }
-  readyLeft128=3000;
+  grace132=remain132=0;readyLeft128=3000;
   painter=new V.Painter(canvas,img);
   layout();hud();
   if(s.phase==='pick')pickPage();
   else fight(!resume,resume);
 }
+let grace132=0,remain132=0;
 let readyLeft128=0,readyUntil128=0,first128=false;
 function countdown128(now){
  const left=Math.min(3,Math.max(0,Math.ceil((readyUntil128-now)/1000)));
@@ -377,14 +422,14 @@ function fight(newRoom=false,resuming=false){
       ping((s.build127?.mask?'秘籍 · ':s.build127?'成长 · ':'原始 · ')+place+'　·　'+(s.build127?.job?C.JOBS129[s.build127.job][0]:chapter),1460);
       if(C.isBoss(s.stage)||s.stage!==0&&data.hints)ping(note,3100);
       if(s.field)ping(FIELDS[s.field].join(' · '),2700);
-      if(s.stage===0&&!data.lesson&&data.hints)ping(data.simple?(touch?'按住「攻」出招 · 红招临身按「架」可闪':'按住左键出招 · 右键架金招，红招临身时改闪'):'金招可架，红圈要闪。墨满后按'+(touch?'「影」':keyName('KeyE'))+'唤影。',4200);
+      if(s.stage===0&&!data.lesson&&data.hints)ping(data.simple?(touch?'按住「攻」出招 · 按「架」可挡所有攻击':'按住左键出招 · 右键可架红招与弹幕'):'金招、红圈和弹幕都能架。墨满后按'+(touch?'「影」':keyName('KeyE'))+'唤影。',4200);
     }
   }
 
   s.pending=null;s.p.queued=null;
   if(resuming&&s.p.shotHeld){s.p.shotHeld=false;s.p.charge=0}
   hud();layout();updateHud(true);painter.draw(s);
-  clock=performance.now();acc=0;lockTill=resuming?clock+620:clock;
+  clock=performance.now();acc=0;lockTill=clock;grace132=0;
   readyUntil128=0;
   if(readyLeft128>0){
     first128=true;readyUntil128=lockTill=clock+readyLeft128;readyLeft128=0;
@@ -392,7 +437,10 @@ function fight(newRoom=false,resuming=false){
         const playerX130=painter.portrait?1-s.p.y/C.H:s.p.x/C.W;
     $('#ready128').style.left=playerX130<.485?'76%':'24%';
     countdown128(clock);
-  }else if(resuming)ping('准备继续',600);
+  }else if(resuming&&remain132>0){
+    grace132=clock+remain132;remain132=0;
+    $('#hud').insertAdjacentHTML('beforeend','<span id="grace132">敌招暂缓 · 可走位</span>')
+  }
   animate();
 }
 function ping(msg,ms=1500){queue.push([msg,ms])}
@@ -426,6 +474,13 @@ function tick(now){
       anim=requestAnimationFrame(tick);return
     }
     readyUntil128=0;pressed={};acc=0;anim=requestAnimationFrame(tick);return
+  }
+  if(grace132){
+    if(now<grace132){
+      if(C.readyMove131(s,control(),dt))painter.draw(s);
+      anim=requestAnimationFrame(tick);return
+    }
+    grace132=0;$('#grace132')?.remove();pressed={};acc=0;anim=requestAnimationFrame(tick);return
   }
   if(now>=lockTill)acc+=dt;
   while(acc>=1000/60&&s.phase==='fight'){
@@ -462,7 +517,7 @@ const moves=[
 ];
 function hud(){
   const w=WEAPONS[s.weapon];
-  $('#hud').innerHTML='<div class="upper"><div class="condition">'+roleIcon(s.weapon)+'<div class="health">'+
+  $('#hud').innerHTML='<div class="upper"><div class="condition">'+roleIcon(s.weapon)+(s.build127?.job?emblem132(s.build127.job):'')+'<div class="health">'+
     '<div class="hpbar"><em></em><b id="hp"></b></div><div class="gauges"><div class="qibar"><em></em></div><div class="inkbar"><em></em></div></div></div></div>'+
     '<div class="centerhud"><div id="centerText"></div><div id="lord" hidden><div class="bossbar"><em></em></div><div class="stance"><em></em></div></div></div>'+
     '<div class="hudright"><span class="counter"><b id="score"></b><small id="timer"></small></span>'+
@@ -528,7 +583,7 @@ function updateHud(){
     }act.classList.toggle('ready',power>=1);act.classList.toggle('cool',power<1&&id!=='attack');
     act.style.setProperty('--fill',Math.round(360*power)+'deg');change(act.querySelector('span'),label);
   }
-  const slipping=data.simple&&C.redAlert(s);
+  const slipping=false;
   change($('#guard b'),slipping?'闪':'架');
   $('#guard').classList.toggle('evade',slipping);
   if(slipping)change($('#guard span'),'');
@@ -694,13 +749,28 @@ function release(id,cancelled){
 }
 function up(e){if(e.pointerType!=='mouse')release(e.pointerId,e.type!=='pointerup')}
 
+function preview133(id){
+ const next={books:s.books.slice(-7).concat(id)},old=C.tones133(s),now=C.tones133(next);
+ const added=now.filter(([a])=>!old.some(([b])=>a===b));
+ const removed=old.filter(([a])=>!now.some(([b])=>a===b));
+ const k=BOOKS[id].set;
+ return (added.map(([a,b])=>a+' · '+b).join('　')||(C.countSet(next,k)<2?'同门两本 · '+SETS[k].effect:'组合不变'))+
+ (removed.length?'　失去 '+removed.map(x=>x[0]).join('、'):'')
+}
 function pause(){
   if(!s||s.phase!=='fight')return;
-  readyLeft128=Math.max(0,readyUntil128-performance.now());readyUntil128=0;
+  if(screen==='fight'){
+    readyLeft128=Math.max(0,readyUntil128-performance.now());readyUntil128=0;
+    if(grace132){remain132=Math.max(0,grace132-performance.now());grace132=0}
+    else if(!readyLeft128){
+      const allow=s.resumeTick132==null||s.elapsed-s.resumeTick132>=60;
+      remain132=allow?500:0;if(allow)s.resumeTick132=s.elapsed
+    }
+  }
   saveFight();
   const w=WEAPONS[s.weapon],note=(s.practice||s.spar121)?'练习不计入战绩，也不会替换正式续战。':STAGES[s.stage][2];
   page('pause',frame('暂息片刻','<p class="eyebrow">'+(s.practice?'':DIFFICULTY[s.diff].name+' · ')+stageTitle(s)+'　'+w.name+'　'+time(s.elapsed)+'</p>'+
-    '<h3>'+w.art+'</h3><p>'+w.fin+'</p><p>'+note+'</p>'+(s.order121?'<p>'+C.orderHint121(s)+'　·　破阵 '+(s.stats.ordersBroken||0)+' 次</p>':'')+'<p>'+(s.books.map(bookName).join('　')||'尚未取得武诀')+'</p>'+
+    '<h3>'+w.art+'</h3><p>'+w.fin+'</p><p>'+note+'</p>'+(s.order121?'<p>'+C.orderHint121(s)+'　·　破阵 '+(s.stats.ordersBroken||0)+' 次</p>':'')+'<p>'+(s.books.map(bookName).join('　')||'尚未取得武诀')+'</p><p>招架窗口 '+(C.guardTime(s)/60).toFixed(2)+' 秒</p>'+C.tones133(s).map(([n,t])=>'<div><b>'+n+'</b> · '+t+'</div>').join('')+
     '<div class="line">'+btn('unpause','继续','go','data-focus')+btn('cut','截取影谱')+simpleOption()+btn('settings','操作设置')+btn('help','招式谱')+
     (s.spar121?btn('sparBack','换对手'):btn('leave',s.build127?.mask?'退出秘籍局':s.practice?'结束练习':'保存离开'))+'</div>',volume(),'narrow'),()=>fight(false,true),true);
 }
@@ -715,7 +785,7 @@ function simpleOption(){
 function settings(){
   page('settings',frame('操作设置','<div class="line">'+simpleOption()+volume()+opt('toggle:still','减少动效 '+(data.still?'开':'关'),data.still)+
     opt('toggle:hints','战斗提示 '+(data.hints?'开':'关'),data.hints)+btn('keys','修改按键')+
-    '</div><p>简易操作 · 按住普攻可连续出招，听风弓满弦即射，沈砚秋仍由你松手。按右键或点「架」，脚下红招即将命中时会改用一次闪身。'+key('KeyK')+' 始终招架，'+key('Space')+' 始终闪身。</p><p>沿用本篇音效总开关。减少动效会关闭震屏、飘叶和火花，保留攻击预警。</p><p>本机记录按当前账号区分。封面访客独立留档，切换账号后不混用。影谱可以用招式码带走。</p>',
+    '</div><p>简易操作 · 按住普攻可连续出招，听风弓满弦即射，沈砚秋仍由你松手。按右键或点「架」，可以招架所有伤害，不消耗闪身。'+key('KeyK')+' 始终招架，'+key('Space')+' 始终闪身。</p><p>沿用本篇音效总开关。减少动效会关闭震屏、飘叶和火花，保留攻击预警。</p><p>本机记录按当前账号区分。封面访客独立留档，切换账号后不混用。影谱可以用招式码带走。</p>',
     '','narrow'),s?pause:home,!!s);
 }
 function help(){
@@ -723,7 +793,7 @@ function help(){
   const items=[
     ['走位',keys()+' 或方向键','左手拖动。移动不出招，脚下白点是自己的判定位置。'],
     ['普攻',keyName('KeyJ')+' 或左键','键盘自动锁敌，鼠标朝指针攻击。手机点「攻」，按住拖动可瞄准。简易操作下，按住近战普攻可连段，听风弓满弦连射，沈砚秋仍需松手。'+w.note],
-    ['招架',keyName('KeyK')+' 或右键','金色范围收拢、敌箭将至时按下。成功反击、回气、蓄墨，飞矢会弹回。红招无法招架。简易操作下，脚下红招临近命中时，右键或「架」会改用一次闪身。'],
+    ['招架',keyName('KeyK')+' 或右键','金色范围收拢、敌箭将至时按下。成功反击、回气、蓄墨，飞矢会弹回。红圈、弹幕与机关都可架。成功后约 0.22 秒内连续弹回飞矢。'],
     ['闪身',keyName('Space'),'沿移动方向闪避。最后一瞬躲开可触发极限闪避。次数会逐个恢复。'],
     ['绝技',keyName('KeyQ'),'命中蓄气，金条满后可放「'+w.art+'」。'+w.fin],
     ['唤影与易位',keyName('KeyE'),'墨满后按「影」复演三秒招式，再按一次与影子交换位置。双方在 0.22 秒内命中同一名敌人会触发合璧。'],
@@ -731,7 +801,7 @@ function help(){
     ['换谱',keyName('KeyR'),'点击战场上的卷轴轮换已装备的影谱与实录。实录优先复演刚打出的招式，最近三秒无进攻时使用本阵精彩片段。'],
     ['留招','暂停或过阵','截取最近 20 秒内任意三秒，或直接取精彩片段。影谱只记录招式时机和走位，可跨兵器携带。'],
     ['破势','敌人下方金条','打空架势条，敌人会短暂停手并受到额外伤害。首领的护印持续最多 16 秒，提前击碎会造成重创。'],
-    ['武诀','过阵三选一','同门两本激活组合。可放弃武诀改为疗伤。签下悬赏，下一阵会增加一名敌人和机关，打赢再回 25 血并多一次重抽。'],
+    ['武诀','过阵三选一','同门两本起合鸣，每多一本加强一次，最多六本。混搭每两门各触发一组联动。可放弃武诀改为疗伤。签下悬赏，下一阵会增加一名敌人和机关，打赢再回 25 血并多一次重抽。'],
     ['援军与朱印','先断后排','清到最后一名时，若拖得太久，下一波会提前入阵。「锐」印敌人血厚、架势高，出手更快。留意箭手预判，等预警出现再转向。'],
     ['拆招','拉开再回头','绯刃会追刺，鹰弓受压会震退，铁角会横撞截路。持续横跑会引来预判，等对方亮招再转向。'],
     ['拆阵','绕盾切后排','玄盾会回援弓手和狐祝，影镰绕侧。狐祝的空心环可留在中间。连续招架后要提防红色扫击，留一次闪身。'],
@@ -746,7 +816,7 @@ function help(){
   const prev=s?pause:home;
   page('help',frame('招式谱','<div class="rules">'+items.map(([a,b,c])=>'<article><h3>'+a+' <small>'+b+'</small></h3><p>'+c+'</p></article>').join('')+
     '</div><h3>破阵图鉴</h3><div class="bestiary">'+FOES.map((f,i)=>'<article><canvas data-enemy="'+i+'" width="160" height="156"></canvas><div><b>'+f.name+'</b><p>'+f.note+'</p></div></article>').join('')+'</div>'+
-    '<h3>武诀组合</h3><div class="rules">'+SETS.map((set,i)=>'<article><h3 style="color:'+set.ink+'">'+set.name+'</h3><p>'+set.effect+'</p><p>'+BOOKS.filter(b=>b.set===i).map(b=>b.name).join(' · ')+'</p></article>').join('')+'</div>',btn('settings','设置'),'wide'),prev,!!s);
+    '<h3>跨门合鸣</h3><p>每门至少一本即可，所有组合同时生效。三门绝技返气 15，四门每阵首次受伤减半。</p>'+C.mix133.map(([i,j,n,t])=>'<p>'+SETS[i].name+' × '+SETS[j].name+' · '+n+'　'+t+'</p>').join('')+'<h3>同门合鸣 · 两本起，每多一本追加下列增益</h3><div class="rules">'+SETS.map((set,i)=>'<article><h3 style="color:'+set.ink+'">'+set.name+'</h3><p>'+set.effect+'，每本再加 '+['5%','16 点','7%','6 点'][i]+'</p><p>'+BOOKS.filter(b=>b.set===i).map(b=>b.name).join(' · ')+'</p></article>').join('')+'</div>',btn('settings','设置'),'wide'),prev,!!s);
   V.preload(['guard','shadow','lords']).then(assets=>{
     for(const c of root.querySelectorAll('[data-enemy]'))V.foe(c.getContext('2d'),assets,+c.dataset.enemy,0,80,145,111,1);
   }).catch(()=>{});
@@ -765,7 +835,7 @@ function pickPage(keep=false){
   const books=s.choices.map((id,i)=>{
     const b=BOOKS[id],set=SETS[b.set],n=C.countSet(s,b.set);
     return btn('choose:'+id,'<small>'+key('Digit'+(i+1))+' '+set.name+'</small>'+ico(8+b.set)+'<strong>'+b.name+
-      '</strong><p>'+b.text+'</p><em>'+(n===1?'合鸣 · '+set.effect:n===0?'同门两本 · '+set.effect:'已合鸣 · '+set.effect)+'</em>','book','style="--ink:'+set.ink+'"');
+      '</strong><p>'+b.text+'</p><em>'+preview133(id)+'</em>','book','style="--ink:'+set.ink+'"');
   }).join('');
   const route=s.draft===1?'<div class="contract">'+opt('risk',risk?'✓ 接下悬赏':'加签悬赏',risk)+
     '<span><b>'+STAGES[next][0]+' · '+f[0]+'</b>　'+f[1]+'<small>悬赏加一名敌人，胜后额外回 25 血、重抽 +1</small></span></div>':'';
@@ -786,10 +856,10 @@ function finishPage(){
   else S.finish(data,s);
   const saved=persist();
   const gift=saved&&s.practice===true?(window.__WSS_CURRENT_USER?window.WssScholar119?.settle({},true):{note:localStorage.getItem('wss_guest_edge_reward119')?'本机访客首通已登记，每个账号可登录后通关一次领取。':'访客首通礼已保留，登录后到「模式学堂 → 奖簿」即可领取。'}):null;
-  const reward=s.build127?.mask?'秘籍局 · 无奖励与战绩':s.reward127?(saved?'':'仅本次有效 · ')+(s.reward127.medals?'百炼 +'+s.reward127.medals+' 阶 · ':'')+'修行 +'+s.reward127.gain+'　'+s.reward127.loot.map(j=>gearName(j)+' '+data.growth.rank[j]+'阶').join(' · '):'';
+  const reward=s.build127?.mask?'秘籍局 · 无奖励与战绩':s.reward127?(saved?'':'仅本次有效 · ')+(s.reward127.medals?'百炼 +'+s.reward127.medals+' 阶 · ':'')+'修行 +'+s.reward127.gain+'　'+s.reward127.loot.map(j=>icon131(j)+S.Forge.quality[S.Forge.tier(j)]+' '+gearName(j)+' '+data.growth.rank[j]+'阶').join(' · '):'';
   const note=s.practice?'招架与闪身都能蓄墨。来试试把刚才的连招刻成自己的第一份影谱。':
     won?'山河记得每一步。把这局最好的三秒，留给下一次相逢。':
-    '最后一击来自「'+s.cause+'」。'+(s.order121?.final?'金招可架，红招要躲。守将残血时，击破架势能中断绝式。':s.order121?'优先攻击带金环的阵主。破势或招架金线能破阵。':STAGES[s.stage][2]);
+    '最后一击来自「'+s.cause+'」。'+(s.order121?.final?'金招红招皆可架。守将残血时，击破架势能中断绝式。':s.order121?'优先攻击带金环的阵主。破势或招架金线能破阵。':STAGES[s.stage][2]);
   $('#world').style.setProperty('--end125','url("ink/crane-edge/'+['maple','snow','ember'][C.chapter(s.stage)]+'.webp")');
   page('end',frame(outcome(),'<div class="result"><div class="mark">'+(s.practice?'试刃教学':modeTag(s)+'　'+WEAPONS[s.weapon].name)+'</div>'+
     '<strong>'+(s.practice?'七式皆通':sc(C.score(s))+' 分')+'</strong>'+(reward?'<p style="color:#ffdc91">'+reward+'</p>':'')+'<p>'+note+'</p>'+(s.stats.ordersCast?'<p>破阵 '+(s.stats.ordersBroken||0)+' 次　·　见招 '+s.stats.ordersCast+' 式</p>':'')+(gift?.note?'<p>'+gift.note+'</p>':'')+stats(s)+
@@ -894,7 +964,7 @@ function act(text){
       case 'leave':return saveAndHome();
       case 'pause':return pause();
       case 'unpause':return fight(false,true);
-      case 'cycle':if(readyUntil128)return;C.nextCard(s);return updateHud();
+      case 'cycle':if(grace132||readyUntil128)return;C.nextCard(s);return updateHud();
       case 'jobs129':return jobs129();
       case 'job129':if(C.JOBS129[i]){data.growth.job=i;persist();return loadout()}return;
       case 'loadout':return loadout();

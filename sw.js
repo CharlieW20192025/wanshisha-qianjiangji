@@ -1,5 +1,5 @@
 // 万界狂想曲 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v128-meridian1-cache';
+const CACHE_NAME = 'wanshisha-v128.1-meridian1-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -102,7 +102,7 @@ const inputRevision={
 };
 const tacticRevision={
  "index.html": "杏坛宗师",
- "manifest.webmanifest": "V128 鹤引三境",
+ "manifest.webmanifest": "V128.1 鹤引三境",
  "crane-edge.css": ".sparLayout121",
  "crane-core.js": "function crossfire121(",
  "crane-edge.js": "function recap121(",
@@ -112,10 +112,10 @@ const tacticRevision={
  "rift-sim110.js": "function siege121(",
  "rift-view110.js": "function warnings122(",
  "rift110.js": "const assault121",
- "locale120.js": "V128 鹤引三境",
+ "locale120.js": "V128.1 鹤引三境",
  "school-data119.js": "双环预示追击"
 };
-const tideAssets={'twins83.js':'function showKit121(','twins83.css':'.pauseBody121','exchange91.js':'Layout121?.market(','locale120.js':'V128 鹤引三境','guide89.js':'切换化简版','school-data119.js':'守关将接战','locale97.js':'万妖夜渡','index.html':'V128 鹤引三境','manifest.webmanifest':'V128 鹤引三境'};
+const tideAssets={'twins83.js':'function showKit121(','twins83.css':'.pauseBody121','exchange91.js':'Layout121?.market(','locale120.js':'V128.1 鹤引三境','guide89.js':'切换化简版','school-data119.js':'守关将接战','locale97.js':'万妖夜渡','index.html':'V128.1 鹤引三境','manifest.webmanifest':'V128.1 鹤引三境'};
 async function download951(url){
  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),30000);
  try{
@@ -124,7 +124,7 @@ async function download951(url){
    if(url.endsWith('.html')||url.endsWith('.js')||url.endsWith('.css')||url.endsWith('/manifest.webmanifest')){
      const code=await res.clone().text();
      const markers={'guide89.js':'WssScholar119',"companion119.js":"WssSide119=api","scholar119.js":"WssScholar119=api","union119.js":"WssUnion119=api","sync-view119.js":"WssSyncView119=","school-data119.js":"WssCourses119=","school119.js":"WssSchool119=","connect119.js":"WssRooms119=","sync-view119.css":"#pair119","school119.css":"#learnAwards119","mobile119.css":"#room-qr119",'worlds.css':'.worlds-sign','world-art.js':'const WssAlbums=','world-gallery.js':'const WorldGallery=','world-gallery.css':'#worldGallery','spectrum110.js':'const TablePaint110=','card-show.js':'function battleLandscape(root)','poker-wardrobe.js':'--bx110','regular110.css':'#turn110',"crane-edge.js":"WssScholar119",'crane-core.js':'root.CraneCombat',"crane-vault.js":"WssSide119",'crane-view.js':'window.CraneView','crane-entry.css':'#gate-edge','crane-edge.css':'.viewClip','ferry110.js':'window.Ferry110=', 'ferry110.css':'.weekRows', 'riverTales.js':'RiverTales','trailHints.js':'window.TrailHints=', 'voyage110.js':'Voyage110','chronicle110.js':'window.Atlas110=', 'event110.css':'.fleet110','baigong113.js':'BG113','treasury113.js':'Treasury113','atlas-bag113.js':'AtlasBag113','locks113.js':'Locks113','roads-bag113.js':'RoadBag113','bag-ui113.js':'BagUI113','bag-ui113.css':'.bg-object','loot822.js':'AtlasBag113','draw89.js':'Treasury113','relics891.js':'Treasury113','shan-battle113.css': '#sb113', 'shan-map113.css': '.sm113', 'shan113.css': '#gate-shan113', 'shan-battle113.js': 'ShanBattle113', 'shan-map113.js': 'ShanMap113', 'shan-rule113.js': 'ShanRule113', 'shan-time113.js': 'ShanTime113', 'shan-world113.js': 'ShanWorld113', 'shan113.js': 'gate-shan113','lantern-art.js':'window.LanternArt=', 'lantern-play.js':'window.LanternPlay=', 'lantern-foyer.js':'give(moved?target:who,g.n)', 'lantern-foyer.css':'#lfGive[data-tab=gifts]', "lantern-kit.js":"resetAccount()", 'lantern-menu.js':'window.LanternMenu=', 'lantern-garden.js':'window.LanternGarden=', 'lantern-rules.js':'function initRace(','rift-sim110.js':'root.RiftSim=api','rift-view110.js':'window.RiftView=', 'rift110.js':'window.Rift110=','wishes.js':'function registerWin(', 'wishes.css':'wishCheckout','market99.js':'wishDelivery','credit89.js':'Wishes.matches','cross96.js':'recipes:()=>rare.map','trade97.js':'Wishes?.fight','cinema109.js':'premiere109','cinema109.css':'#screen109','pvCut90.js':'meridian1','economy104.css':'.econNav','economy104.js':'window.Economy104=', 'clearing101.js':'mods.cycle=Economy104','locale97.js':'资产与时钟','star93.js':'openRift()','super104.js':'function consolation(', 'puzzle104.js':'window.Sky104=', 'vista104.css':'#arc104-open',"arcade91.js":"practice119",'relay93.js':'LanternPlay?.open(id,n-1)','prologue89.js':"LanternPlay?.open('chase')",'twins83.js':'function previewHand109(', 'twins83.css':'.route109','unite95.js':'s.frontier110','arts91.js':'*.7).toFixed(2)','motion84.js':'resHD101','keys90.js':'鹤刃行','silk88.js':'#ritual90,#star93'};
-     const marker125={'crane-view.js':'playerPin130','crane-edge.js':'readyMove131','crane-vault.js':'vec127(x.rank,600','crane-core.js':'readyMove131','crane-edge.css':'.card131','union119.js':'a.growth||b.growth','shan-map113.js':'terrain125.webp','twins83.js':'touch125','card-drag.js':'makeFlight','card-show.js':'dragBrush','shanhai/ui.js':'sea-drag-card'}[url.slice(base.length)];
+     const marker125={'credit89.js':'!==month?qty:0','vault89.js':'每档每月首充双倍','guide89.js':'每档每月首充双倍','crane-view.js':'playerPin130','crane-edge.js':'preview133','crane-vault.js':'mask&63','crane-core.js':'mix133','crane-edge.css':'.profession132','union119.js':'a.growth||b.growth','shan-map113.js':'terrain125.webp','twins83.js':'touch125','card-drag.js':'makeFlight','card-show.js':'dragBrush','shanhai/ui.js':'sea-drag-card'}[url.slice(base.length)];
      if(marker125&&!code.includes(marker125))throw Error('移动端组件尚未就绪 '+url);
      const fresh120={"arcade91.js":"searchStage121","world-gallery.js":"galleryText121","world-gallery.css":"--focus120","twins83.js":"w.count%5===0","school-data119.js":"trialSteps","union119.js":"bgPref.galleryStars","celadon120.css":"V123.4 配图","locale120.js":"输入 16 位玩家 ID 和密码，登录时会自动读取最新云档。","locale97.js":"WssLex120","school119.js":"matches120(","school119.css":"data-complete="}[url.slice(base.length)];
      if(fresh120&&!code.includes(fresh120))throw Error("版本尚未就绪 "+url);

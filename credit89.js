@@ -63,7 +63,7 @@ async function digest(pin,s){
 function random(){return Array.from(crypto.getRandomValues(new Uint16Array(4)),n=>String(n%10000).padStart(4,'0')).join('')}
 function charge(type,i,c=read()){
  const [cost,qty]=config[type][i],month=getTodayKey().slice(0,7);
- const bonus=type==='gems'&&c.first[i]!==month?Math.ceil(qty/2):0;
+ const bonus=type==='gems'&&c.first?.[i]!==month?qty:0;
  return {label:(type==='gems'?'钻石':'元宝')+' × '+num(qty+bonus),type,i,month,bonus,qty,total:cost*1000}
 }
 // 同一存档的其他窗口发生金库变更时，旧页面不再提交过期订单。
