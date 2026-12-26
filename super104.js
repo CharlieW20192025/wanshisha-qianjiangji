@@ -108,6 +108,7 @@ function recordWin(k,result){
  if(first)notice.push(halls[k][0]+'日常达成');
  if(k==='sky'){
   if(!valid(result.mode)||!same()||$('#sky').hidden||selected!==result.mode)return '';
+  if(!first&&(flags(s,result.mode)&SKY))return '本关已通关 · 练习不重复发奖';
   next=mutate(s,result.mode,flags(s,result.mode)|SKY)
  }else if(id){
   const r=route(id),mask=flags(s,id),st=status(r,mask);
@@ -118,16 +119,26 @@ function recordWin(k,result){
    notice.push('超级活动 '+pad(id)+' · '+(after.ready?'可领奖':after.won+'/'+r.need))
   }
  }
- if(!first&&s===next)return '';
- const patch={arc104:next};
+ const patch={};
+ const earned=window.Wishes?.fight(patch,k,result);
+ if(earned)notice.push(earned);
+ if(!first&&s===next&&!earned)return '';
+ if(s!==next)patch.arc104=next;
  if(k==='sky'&&!(flags(s,result.mode)&SKY))patch.yuanbao=(PROFILE.yuanbao||0)+60;
  if(first){
   const jq={...q,day:{...day,counts:{...day.counts,[key]:1}}};
   WssJourney.arcScore(jq);patch.journey67=jq
  }
  if(!W81.persist(patch,true))return '活动进度未保存，请检查存储与账号';
- WssJourney.refresh();refresh();
+ WssJourney.refresh();refresh();window.Wishes?.refresh();
  return notice.join('　')
+}
+function consolation(k,result){
+ if(!['main','trial','crane','ink','tide','star'].includes(k)||result?.win!==false||result.owner!==actor())return '';
+ const patch={},msg=window.Wishes?.fight(patch,k,result);
+ if(!msg)return '';
+ if(!W81.persist(patch,true))return '惜败进度未保存，请检查存储与账号';
+ window.Wishes?.refresh();toast(msg);return msg
 }
 function report(k,result){
  try{
@@ -145,7 +156,11 @@ function toast(msg){
 }
 function play(t){
  const k=t.hall,m=t.mode;
- if(k==='sky'){open();puzzle();return}
+ if(k==='sky'){
+  const s=read();let n=1;
+  while(n<=N&&(flags(s,n)&SKY))n++;
+  open(n<=N?n:1);puzzle();return
+ }
  if(dlg?.open)dlg.close();
  document.getElementById('btn-close-calendar')?.click();
  if(k==='star'&&m)return window.ArcTower(m);
@@ -376,7 +391,7 @@ function draw(){
  d.innerHTML=`<div class="hero" style="--art:${art(k)}">
  <div>${act('browse','‹ 活动库','browseBtn')} <small>超级活动　/　${pad(selected)}　　${name}</small></div>
  <h2>${r.title}</h2><p><b>${rule}</b>　${tip}</p>
- <div class="rewards">元宝 ＋${r.gold}　·　活动积分 ＋${r.points}</div>
+ <div class="rewards">元宝 ＋${r.gold}　·　活动积分 ＋${r.points}　·　心愿与备战各 ＋${r.need*4}</div>
  </div>
  <div class="dock"><div><b>${st.paid?'已领取':st.ready?'全部达成':'进度 '+st.won+' / '+r.need}</b><small>${st.paid?'可继续挑战星轨':'只记录追踪后的胜局，切换保留进度'}</small></div>
  ${st.ready?act('claim',st.paid?'已领取':'领取奖励','gold',st.paid):act('track',s.active===selected?'正在追踪':'追踪活动','gold',s.active===selected)}</div>
@@ -401,15 +416,17 @@ function claim(){
  if(!same()||!st.ready||st.paid)return;
  const v=mutate(s,id,mask|PAID),e=PROFILE.events||{points:200};
  if(v.active===id)v.active=0;
- if(!W81.persist({arc104:v,events:{...e,points:(Number(e.points)||0)+r.points},yuanbao:(PROFILE.yuanbao||0)+r.gold}))return tell('保存失败，奖励仍可领取');
- refresh();filter(id);tell('奖励已入账　元宝 +'+r.gold+'　活动积分 +'+r.points)
+ const patch={arc104:v,events:{...e,points:(Number(e.points)||0)+r.points},yuanbao:(PROFILE.yuanbao||0)+r.gold};
+ const msg=Wishes.advance(patch,'超级活动 '+pad(id),r.need*4,r.need*4);
+ if(!W81.persist(patch))return tell('保存失败，奖励仍可领取');
+ refresh();filter(id);tell('奖励已入账　元宝 +'+r.gold+'　活动积分 +'+r.points+'　'+msg)
 }
 function puzzle(){
  if(!valid(selected))return;
  const id=selected,n=++token;
  $('section').hidden=true;$('#sky').hidden=false;
  $('#skytitle').textContent='星轨 '+pad(id);
- $('#skystate').textContent=flags(read(),id)&SKY?'已通关 · 练习':'首通 ＋60 元宝';
+ $('#skystate').textContent=flags(read(),id)&SKY?(!WssJourney.state().day.counts.arc104_sky?'已通关 · 可完成今日首胜':'已通关 · 练习不重复发奖'):'首通 ＋60 元宝';
  Sky104.mount($('#puzzle'),id,()=>{
   if(n!==token||!same())return;
   const first=!(flags(read(),id)&SKY);
@@ -420,5 +437,5 @@ function puzzle(){
 }
 document.getElementById('arc104-open').onclick=()=>{document.getElementById('btn-close-calendar')?.click();open()};
 document.addEventListener('DOMContentLoaded',refresh);
-return {open,reset,merge,daily,report:(k,r)=>k==='sky'?'':report(k,r),refresh,route,status,play,total:N}
+return {open,reset,merge,daily,consolation,report:(k,r)=>k==='sky'?'':report(k,r),refresh,route,status,play,total:N}
 })();

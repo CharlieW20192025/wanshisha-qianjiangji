@@ -32,7 +32,7 @@ const account=()=>String(window.__WSS_CURRENT_USER||'local'),data=()=>PROFILE.tw
 let owner,book,table,run,timer,frame,sheet,launchTicket94=0;
 window.testWave89=()=>!!(root.open&&book==='tide'&&run?.lab89);
 window.Wave89Active=()=>!!(root.open&&book==='tide'&&run&&!run.paused&&!run.done&&owner===account()&&!run.lab89);
-function reward(win,kills=0){
+function reward(win,kills=0,exit=false){
  if(run?.lab89)return '掌印试炼 · 不计入成绩与奖励';
  if(owner!==account())return '账号已切换，本局未入账';
  Journey109.book(run,win);
@@ -56,14 +56,24 @@ function reward(win,kills=0){
  const feats=run?(mode!==3&&(win||mode===2)?Honor85.tide({...run,route,scene,vow,job:currentQ().j},mode,fighter):''):win?Honor85.ink(table):'';
  const orders86=valid?[Relics891.victory(run?3:1),Seals86.roll(1,.3),Draw89.roll(PROFILE,1,.6)].filter(Boolean).join('、'):'';
  const league95=valid?window.League95?.won(run?1:0):'';
- if(valid){
-   const acct=owner==='local'?'guest':owner;
-   if(run)window.SuperArc?.report('tide',{win:true,owner:acct,mode:mode+1,kills,bosses:run.bosses,seconds:Math.floor(run.t),hero:roster[fighter].h.id});
-   else window.SuperArc?.report('ink',{win:true,owner:acct,mode:table.me.role,rounds:table.round,hero:table.me.h.id,kills:table.me.downs})
+ const acct=owner==='local'?'guest':owner;
+ let prize='';
+ if(run){
+   const info={win:!!valid,owner:acct,mode:mode+1,kills,bosses:run.bosses,seconds:Math.floor(run.t),hero:roster[fighter].h.id,
+     heat:run.road109?.heat||0,depth:run.road109?.depth||0};
+   if(valid)prize=window.SuperArc?.report('tide',info);
+   // 武器自动射击，战斗时长和击败数之外还要确认玩家操作过。
+   else if(!exit&&run.t>=30&&kills>=5&&(run.moveSeconds>=3||run.dashes+run.casts88+run.usage99+run.ult>=2)){
+     prize=window.SuperArc?.consolation?.('tide',info)
+   }
+ }else{
+   const info={win,owner:acct,mode:table.me.role,rounds:table.round,hero:table.me.h.id,kills:table.me.downs};
+   if(win)prize=window.SuperArc?.report('ink',info);
+   else if(table.round>=2&&table.me.cardsPlayed>=2)prize=window.SuperArc?.consolation?.('ink',info)
  }
  PROFILE.yuanbao+=gold;
  if(rep)addReputation(rep);else saveProfile();
- return (gold?'元宝 +'+gold+'　声望 +'+rep:'本局未获元宝，战绩已记录')+(orders86?'　'+orders86:'')+feats+(league95?'　'+league95:'');
+ return (gold?'元宝 +'+gold+'　声望 +'+rep:prize?'战绩已记录':'本局未获元宝，战绩已记录')+(prize?'<br>'+esc(prize):'')+(orders86?'　'+orders86:'')+feats+(league95?'　'+league95:'');
 }
 function head(title,extra=''){
  const s=data()[book]||{};
@@ -205,6 +215,7 @@ function play(i,t){
  if(s.done||c==null||!usable(p,c)||((c===0||c===5)&&(!t?.hp||t===p||c===5&&!t.hand.length)))return;
  p.hand.splice(i,1);s.pick=-1;
  let msg=p.name+' → '+(t?t.name+' · ':'')+cards[c][0];
+ if(p===s.me)p.cardsPlayed=(p.cardsPlayed||0)+1;
  p.types[c]=true;if(c===2)p.heals++;if(c===4)p.draws++;
  if(c===5&&p.red!==t.red)p.breaks++;
  if(t===s.lord)p.threat+=3;
@@ -2205,7 +2216,7 @@ function finish(win,exit=false,noRevive=false){
  const r=run;if(r.done)return;
  if(!win&&!exit&&!noRevive&&!r.failed&&r.hp<=0&&!r.lab89&&r.revived89<3){r.waiting89=true;freeze();forget89();lifePanel89(true);return}
  r.done=true;freeze();forget89();
- const prize=reward(win,r.kills);
+ const prize=reward(win,r.kills,exit);
  modal(`<small>${modes[mode]}　/　${scenes[scene]}</small><h1>${win?'破阵凯旋':exit?'平安撤离':r.failed||'卷尽归来'}</h1><canvas class="final84" width="320" height="260"></canvas>${mode===0?'<small>'+grades84[r.rank]+' · '+taskText(currentQ(),true)+' · 夺旗 '+r.flags89+'/'+currentQ().flags+' · 已抵御 '+r.cleared89+'/'+currentQ().waves+' 波</small>':''}<div class="recordTide100"><span>击败<b>${r.kills}</b></span><span>最高连斩<b>${r.high||0}</b></span><span>首领<b>${r.bosses}</b></span></div><small>${time(r.t)}　·　第 ${r.round87} ${mode===0?'波':'轮'}　·　等级 ${r.level}</small><p>战技 ${r.casts88} 次　·　绝技 ${r.ult} 次　·　技能直接伤害 ${Math.round(r.direct88)}（${(r.direct88/Math.max(1,r.total88)*100).toFixed(1)}%）</p>${report99(r)}${Journey109.report(r)}<b>${prize}</b><p>最高击败 ${data().best||0}　/　无尽纪录 ${time(data().longest||0)}</p><div class="row">${button('home','返回选将')}${button('start','再来一局')} ${mode===0?button('again84','换任务','gold'):win&&mode===1&&scene<29?button('next','下一关','gold'):''}</div>`);
  animate84($('.final84'),win||exit?7:6);
 }
@@ -3000,6 +3011,7 @@ function tick(dt){
  const dy=r.stick?.dy??(pressed('KeyS','ArrowDown')-pressed('KeyW','ArrowUp'));
  const mag=Math.min(1,Math.hypot(dx,dy));if(mag>.07)r.dir=Math.atan2(dy,dx);
  r.moving=mag>.07;
+ if(r.moving&&!(r.moveSeconds>=3))r.moveSeconds=(r.moveSeconds||0)+dt;
  // Blend joints independently from movement and collision. Never delay aim.
  const velocity=r.moving?mag:0;
  r.stride89=(r.stride89||0)+(velocity-(r.stride89||0))*(1-Math.exp(-dt*(r.moving?14:10)));

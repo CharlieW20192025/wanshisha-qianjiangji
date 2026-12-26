@@ -100,9 +100,10 @@ function scout(s,P){
  s.note?.(note);return s.scout99=note
 }
 function study(r){
- if(r.lab89||r.art99||r.learn91.length)return;
+ // art99 是天威的数字下标，工坊秘术必须独立记录。
+ if(r.lab89||r.marketArt99||r.learn91.length)return;
  const p=peek('art');if(!p||!spend('art',p))return;
- r.points91++;Arts91.train(r,p.n);r.art99=p.name
+ r.points91++;Arts91.train(r,p.n);r.marketArt99=p.name
 }
 function loadPort(g){
  if(g.mode===2||g.wave||g.units.length||g.phase!=='plan'||g.paid99)return;
@@ -339,5 +340,24 @@ dlg.onchange=e=>{
 dlg.oninput=e=>{if(e.target.type==='search'){term=e.target.value;rows=null;page=0;list()}};
 dlg.onkeydown=e=>e.stopPropagation();
 dlg.onclose=()=>{pending=null;owner=null;dlg.innerHTML=''};
-return {open,deal,scout,study,loadPort,discount,earn,audit,peek}
+// 心愿沿用工坊商品目录和实际携带栏。
+function wishDelivery(k,n,units=1){
+ if(!Object.hasOwn(books,k)||!Number.isInteger(units)||units<1||units>10)return;
+ const p=product(k,n);if(!p)return;
+ const m=read(),patch={market99:m};let message='已收入行囊。';
+ if(p.id){
+  if(!valid(qty(p.id)+units))return;
+  patch.bag=Gifts813.bagWith({[p.id]:units})
+ }else if(k==='badge'){
+  const stock=PROFILE.seals96?.stock||0;if(!valid(stock+units))return;
+  patch.seals96={...PROFILE.seals96,stock:stock+units};message='可去武将战印铸印。'
+ }else{
+  const key=code(k,p),count=(m.stock[key]||0)+units;if(!valid(count))return;
+  m.stock[key]=count;
+  if(!m.active[k])m.active[k]=key;
+  message=m.active[k]===key?'已携带，下局满足条件时生效。':'已入库，保留原携带。可在万象工坊切换。'
+ }
+ record(m,'心愿备战 · '+p.name+' ×'+units);return {patch,message}
+}
+return {open,deal,scout,study,loadPort,discount,earn,audit,peek,wishProduct:product,wishCount:k=>sizes()[k],wishDelivery}
 })();

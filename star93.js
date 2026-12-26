@@ -2181,10 +2181,19 @@ function frame(now){
    if(g.phase==='live'){
     tick(g,map,1/30,fx);
     if(g.phase!=='live'){
-      if(account()===user&&((g.mode===0&&g.phase==='won'&&!g.settled)||(g.mode===1&&g.wave===5&&g.phase==='plan'))){
-       window.SuperArc?.report('star',{win:true,owner:user==='guest'?'guest':user.slice(5),mode:g.level+1,wave:g.wave,kills:g.kills,endless:g.mode===1})
+      // 只在战斗结束的这一帧结算，读取存档和重开战报不会再发奖。
+      let prize='';
+      if(account()===user&&g.mode!==2){
+       const endless=g.mode===1;
+       const info={owner:user==='guest'?'guest':user.slice(5),mode:g.level+1,wave:g.wave,kills:g.kills,endless,
+        sector:map.sector,totalWaves:map.waves,seconds:Math.floor(g.time)};
+       if((!endless&&g.phase==='won'&&!g.settled)||(endless&&g.wave===5&&g.phase==='plan')){
+        prize=window.SuperArc?.report('star',{...info,win:true})
+       }else if(g.phase==='lost'&&(!endless||g.wave<=5)&&g.wave>=3&&g.kills>=8&&g.time>=20){
+        prize=window.SuperArc?.consolation?.('star',{...info,win:false})
+       }
       }
-      finish();acc=0;break
+      finish(prize);acc=0;break
     }
    }
   }
@@ -2248,7 +2257,7 @@ function modal(id,title,body,narrow=false,locked=false){
 function hide(){
  overlay='';$('#veil').hidden=true;$('main').inert=false;$('.panel').innerHTML='';dirty=true;last=0;wake93()
 }
-function finish(){
+function finish(prize=''){
  aim=false;selected=null;update();
  let report95=''
  if(account()===user&&window.__wssCanWrite81?.()!==false&&((g.mode===0&&g.phase==='won'&&!g.settled)||(g.mode===1&&g.wave===5&&g.phase==='plan')))report95=window.League95?.won(5)||''
@@ -2262,8 +2271,9 @@ function finish(){
   }
   modal('result',win?'星门守住了　'+'★'.repeat(n):'星门失守',
    '<div class="stack"><p>'+map.name+' · 守住 '+(win?g.wave:g.wave-1)+' 波，累计击破 '+g.kills+' 艘。</p><p>'+(win?'本次获得 '+g.reward+' 枚科研星章。保留至少半数耐久可得两星，满耐久三星。':'试着在折返处部署群伤，搭配霜束减速，集中升级主要火力。')+'</p>'+
-   (report95?'<p>'+report95+'</p>':'')+
+   (prize?'<p class="prize"></p>':'')+(report95?'<p>'+report95+'</p>':'')+
    (win&&g.level<47?btn('next','前往下一关','gold large'):'')+btn('again','重新挑战')+btn('map','返回星图')+'</div>',true,true)
+  if(prize)$('.panel .prize').textContent=prize;
  }else notify(report95||'第 '+g.wave+' 波已清除 · 晶矿到账');
  save()
 }

@@ -157,11 +157,11 @@ window.WarSeal96=(()=>{
  }
  const dlg=document.createElement('dialog');dlg.id='seal96';document.body.append(dlg)
  const el=q=>dlg.querySelector(q)
- function open(item=null){
+ function open(item=null,selected=null){
   const ownerProfile=PROFILE,heroes=ALL_HEROES.filter(h=>PROFILE.unlockedIds.includes(h.id))
   if(!heroes.length)return
   const allowed=()=>ownerProfile===PROFILE&&!Credit89.stale&&window.__wssCanWrite81?.()!==false
-  let id=heroes.find(h=>h.id===PROFILE.showcaseHeroId)?.id??heroes[0].id
+  let id=heroes.find(h=>h.id===(selected??PROFILE.showcaseHeroId))?.id??heroes[0].id
   dlg.innerHTML='<header>武将战印 <button id="end96">返回 ×</button></header><p>仅单机常规单挑、五人、八人局。每将可收藏多枚，装备一枚，每局触发一次。换装下局生效。</p><input placeholder="搜已拥有武将" aria-label="搜索武将"><select id="hero96" aria-label="选择武将"></select><article><img alt=""><div></div></article><select id="recipe96" aria-label="已收藏与专属配方"></select><label>触发时机<select id="if96"></select></label><label>战印效果<select id="then96"></select></label><p id="result96"></p><button id="forge96"></button><button id="off96">卸下</button><p id="msg96" role="status"></p><small>各模式每日首次达成联征条件、完成活动可得印材。行囊中礼盒、印信、材料等也可直接炼成一枚战印。已经学会的配方免费切换。</small>'
   const who=el('#hero96'),a=el('#if96'),b=el('#then96'),msg=el('#msg96')
   triggers.forEach((x,i)=>a.add(new Option(x,i)));effects.forEach((x,i)=>b.add(new Option(x,i)))
@@ -214,5 +214,5 @@ window.WarSeal96=(()=>{
   el('#forge96').onclick=()=>equip(false);el('#off96').onclick=()=>equip(true);el('#end96').onclick=()=>dlg.close()
   filter();dlg.showModal()
  }
- return {earn,open,can,bind,fire,guard,cap:p=>owner(p)?G.seal96.cap||0:0}
+ return {earn,open,can,bind,fire,guard,recipes:()=>rare.map((text,i)=>({id:108+i,name:text.split(' · ')[0]})),cap:p=>owner(p)?G.seal96.cap||0:0}
 })();

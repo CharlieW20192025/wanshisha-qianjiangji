@@ -1,5 +1,5 @@
 // 万史杀 · 千将纪 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v112-cache';
+const CACHE_NAME = 'wanshisha-v112-wishes-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -31,7 +31,7 @@ CORE.push('scene92.css',...Array.from({length:72},(_,i)=>'ink/scene92-'+i+'-s.we
 CORE.push('ink/double109.mp4','ink/heyin109.mp4','ink/crossing109.mp4');
 CORE.push('cinema109.js','cinema109.css','twelfth109.mp4','ink/double109.webp','ink/heyin109.webp','ink/crossing109.webp','ink/strip109.webp');
 CORE.push('crossing90.mp4','crossing-p1.mp4','crossing-p2.mp4','crossing-p3.mp4','director90.js','screen90.css','pvCut90.js','ritual90.js','keys90.js','pvGifts90.js','pursuit90.mp4','crane90.mp4','tempest90.mp4','phoenix90.mp4');
-CORE.push('market99.js','market99.css');
+CORE.push('market99.js','market99.css','wishes.js','wishes.css');
 CORE.push('cross96.js');
 CORE.push('ink/orbit95.webp','ink/gates95.webp');
 CORE.push('ink/tide-fx94-0.webp','ink/tide-fx94-1.webp','star93.js','unite95.css','unite95.js','ink/floor94.webp','ink/banner94.webp','ink/theatre94.webp');
@@ -56,10 +56,10 @@ async function download951(url){
    if(res.status!==200||res.redirected)throw Error('下载失败 '+url);
    if(url.endsWith('.html')||url.endsWith('.js')||url.endsWith('.css')){
      const code=await res.clone().text();
-     const markers={'cinema109.js':'premiere109','cinema109.css':'#screen109','pvCut90.js':'v=pv112','economy104.css':'.econNav','economy104.js':'window.Economy104=', 'clearing101.js':'mods.cycle=Economy104','locale97.js':'资产与时钟','star93.js':'SuperArc?.report','super104.js':'window.SuperArc=', 'puzzle104.js':'window.Sky104=', 'vista104.css':'#arc104-open','arcade91.js':'openStage(id)','relay93.js':'window.ArcCover','prologue89.js':'fullMovie109','twins83.js':'function previewHand109(', 'twins83.css':'.route109','unite95.js':'u.book109','arts91.js':'*.7).toFixed(2)','motion84.js':'resHD101','keys90.js':'Digit4 九渡','silk88.js':'#ritual90,#star93'};
+     const markers={'wishes.js':'window.Wishes=', 'wishes.css':'#wishbook','market99.js':'wishDelivery','credit89.js':'Wishes.matches','cross96.js':'recipes:()=>rare.map','trade97.js':'Wishes?.fight','cinema109.js':'premiere109','cinema109.css':'#screen109','pvCut90.js':'v=pv112','economy104.css':'.econNav','economy104.js':'window.Economy104=', 'clearing101.js':'mods.cycle=Economy104','locale97.js':'资产与时钟','star93.js':'SuperArc?.report','super104.js':'function consolation(', 'puzzle104.js':'window.Sky104=', 'vista104.css':'#arc104-open','arcade91.js':'openStage(id)','relay93.js':'window.ArcCover','prologue89.js':'fullMovie109','twins83.js':'function previewHand109(', 'twins83.css':'.route109','unite95.js':'u.book109','arts91.js':'*.7).toFixed(2)','motion84.js':'resHD101','keys90.js':'Digit4 九渡','silk88.js':'#ritual90,#star93'};
      const marker=markers[url.slice(base.length)];
      if((marker&&!code.includes(marker))||!code.trim()||(!url.endsWith('.html')&&/^\s*(?:<!doctype html|<html)/i.test(code))||
-        (url.endsWith('/index.html')&&(!code.includes('cinema109.js?v=1')||!code.includes('function listen101()')||!code.includes('id="apk-native104"')||!code.includes('function enterAuto()')||!code.includes('twins83.js?v=roads1111')||!code.includes('id="settings-version" class="text-amber-200">V'+CACHE_NAME.match(/-v([\d.]+)/)[1]+'</strong>'))))throw Error('版本尚未就绪 '+url);
+        (url.endsWith('/index.html')&&(!code.includes('wishes.js')||!code.includes('cinema109.js?v=1')||!code.includes('function listen101()')||!code.includes('id="apk-native104"')||!code.includes('function enterAuto()')||!code.includes('twins83.js?v=roads1111')||!code.includes('id="settings-version" class="text-amber-200">V'+CACHE_NAME.match(/-v([\d.]+)/)[1]+'</strong>'))))throw Error('版本尚未就绪 '+url);
    }
    return res
  }finally{clearTimeout(timer)}

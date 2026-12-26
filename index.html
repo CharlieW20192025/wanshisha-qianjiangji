@@ -8531,11 +8531,12 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     </div>
     <div id="journey-scroll">
       <div id="journey-guide" hidden>
-        <b>每日任务</b>　按设备本地时间零点刷新。小游戏页收录十二项独立日常，共用活跃和一键领取。常规六项全部达标再得 0.580 额度，未开卡则暂存。活跃宝箱附赠 RTX 5070，80 与 100 档另有 5080。完成即加活跃，未领取的每日奖励随刷新过期。点宝箱预览或领取。每天可更换 1 项未完成的轮换任务，保留当天已有进度。<br>
+        <b>每日任务</b>　按设备本地时间零点刷新。小游戏页收录十二项独立日常，共用活跃和一键领取。常规六项全部达标再得 0.580 额度，未开卡则暂存。任务、晋阶和活跃宝箱推进心愿与备战，20 / 50 / 80 / 100 档各推进 1 / 2 / 3 / 6。打开上方心愿簿自选永久武将及下局物资。完成即加活跃，未领取的每日奖励随刷新过期。点宝箱预览或领取。每天可更换 1 项未完成的轮换任务，保留当天已有进度。<br>
         <b>成长任务</b>　累计目标按 1、3、6、10、15… 倍递增，过去的战绩也计入。出牌、重铸、谋略和响应即时记录，场次与胜负按结算统计，主动投降不计完成场次。亲手屠龙、三境胜场与百点活跃自本版起记录。<br>
         <b>晋阶</b>　首级需 120 经验，升级后保留余量。升到第 2、21、81 级起，下一级需求分别按每级增加 32、48、80 经验。升级自动发放元宝和声望，每 5 级另有晋阶礼。<br>
         <b>一键领取</b>　领取两个分页和晋阶礼的全部可领奖励，宝箱送入行囊。
       </div>
+      <button type="button" id="journey-wishes"></button>
       <div id="journey-track"></div>
       <div id="journey-list"></div>
     </div>
@@ -10584,6 +10585,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">当前版本与历史更新。点开版号查看更新内容。</p>
+    <details data-release="wish"><summary><strong>心愿簿</strong>　征程录 · 自选武将与备战</summary><p>任务页点心愿簿。选定一名武将和一件备战物资，跨玩法一起积累。换目标或中断登录都保留进度，领取后只扣对应一项。任务与成就的部分随机随礼改为自选进度，旧物可按需转入。</p></details>
     <details data-release="V112" open><summary><strong>V112</strong> 双城映卷 · 追逐精修</summary><p>序章调整两人的眼神与眯眼时机，补回交火时的三帧彩色动作。双片影院可暂停逐帧查看。</p></details>
     <details data-release="V111.1"><summary><strong>V111.1</strong> 九渡 · 同图挑战</summary><p>「鹤影潮生」选「九渡」，点「风浪」，可用今日同图或输入六位图号预览开局三件遗珍。四档难度起手一致，无间开局独有的诅咒会提前标出。试试图号 378214，首渡可以在锻炉、奇遇与血契之间选择。</p><p>已开始的战局仍沿用存档里的选项。修复设置版本、更新公告与离线缓存版本不同步的问题。</p></details>
     <details data-release="V111"><summary><strong>V111</strong> 双城映卷 · 双片影院</summary><p>点封面「双片影院」观看 49 秒特别剪辑《双城映卷》。选择「击钟挑战」，在纸鹤、渡钱等 12 处光环收拢时点击或按空格，满分 1200。进入「剧情寻物」寻找八条线索。点「我的收藏」可保存自己的纪念票根。</p><p>正片支持双片连映、选场、台词跳转、字幕开关、逐帧查看、速度控制、单场循环和 1080p 剧照导出。</p></details>
@@ -13028,7 +13030,7 @@ const WssJourney=(()=>{
         else if(r.id.startsWith('d-'))d.paid[r.k]=true;
         else{
           const item=chestFor(r.key);
-          if(!window.WSS_ITEMS.grant(item.id,1,true))throw Error('行囊不可用');
+          PROFILE.bag=Gifts813.bagWith({[item.id]:1});
           loot.push(r.quality);d.boxes[r.n]=true
         }
         xp+=r.xp;gold+=r.gold;rep+=r.rep||0;count++;
@@ -13036,10 +13038,11 @@ const WssJourney=(()=>{
       lv=wssApplyExp(xp);
       const rank=model().rank;
       if(rank.ready&&(id==='rank'||id==='all')){
-        q.levelPaid=wssPack(rank.tier);gold+=rank.gold;rep+=rank.rep;count++;
+        q.levelPaid=wssPack(rank.tier);gold+=rank.gold;rep+=rank.rep;count++;pending.push(rank);
       }
       accountFull(q);const dc=pending.filter(r=>r.points).length;
-      const wonder891=Relics891.drop('day',count);gift86=(wonder891?wonder891+'、':'')+Seals86.roll(count+dc)+'、'+Draw89.give(PROFILE,count+dc,dc,pending.filter(r=>r.k==='wins'||r.id==='b-100'||r.id==='b-80').length);PROFILE.bag=Gifts813.bagWith({[Club82.id+1+Math.floor(Math.random()*6)]:count});gift86+='、互动道具 ×'+count;
+      const wonder891=Relics891.drop('day',count);
+      gift86=[Wishes.tasks(pending),wonder891,Seals86.roll(count+dc)].filter(Boolean).join('、');
       PROFILE.yuanbao=Math.min(Number.MAX_VALUE,(PROFILE.yuanbao||0)+gold);
       PROFILE.reputation=Math.min(Number.MAX_VALUE,(PROFILE.reputation||0)+rep);
       PROFILE.reputationTotalEarned=Math.min(Number.MAX_VALUE,(PROFILE.reputationTotalEarned||0)+rep);
@@ -13089,14 +13092,14 @@ const WssJourney=(()=>{
         (canSwap?'<button class="j-swap" data-swap="'+r.k+'" aria-label="换掉'+r.name+'" title="换一项，每日一次">'+icon('swap')+'</button>':'')+
         '</div><p>'+r.text+'</p><div class="j-progress"><span><i style="width:'+pct+'%"></i></span><b>'+fmt(isDay?Math.min(r.cur,r.target):r.cur)+' / '+fmt(r.target)+'</b></div></div>'+
         '<button class="j-do" '+(r.ready?'data-get="'+r.id+'"':r.paid||isEnd()?'disabled':'data-go="'+r.k+'"')+'>'+goal+'</button>'+
-        '<div class="j-pay"><span>'+(isDay?'军令×2 · 互动×1 · 5070×2 · Ti×1'+(r.k==='wins'?' · 5080×1':''):'军令 · 互动 · 5070 各1')+'</span><span>经验 +'+fmt(r.xp)+'</span><span>元宝 +'+fmt(r.gold)+'</span>'+(r.rep?'<span>声望 +'+fmt(r.rep)+'</span>':'')+'</div></article>'
+        '<div class="j-pay"><span>'+('军令×'+(isDay?2:1)+' · 双进度 +'+Wishes.taskValue(r))+'</span><span>经验 +'+fmt(r.xp)+'</span><span>元宝 +'+fmt(r.gold)+'</span>'+(r.rep?'<span>声望 +'+fmt(r.rep)+'</span>':'')+'</div></article>'
     }).join('')
   }
   function isEnd(){return !document.getElementById('gameover-modal').classList.contains('hidden')}
   let hallTab=false;
   function paint(){
     if(!open)return;
-    const m=model(),{q,d,rank}=m;dayShown=d.date;owner=PROFILE;
+    const m=model(),{q,d,rank}=m;dayShown=d.date;owner=PROFILE;window.Wishes?.refresh();
     const need=getNextLevelExp(),level=fmt(PROFILE.level),title=getLevelTitle();
     const percent=wssPct(PROFILE.exp,need);
     $('lv').textContent=level;$('lv').style.fontSize=level.length>10?'12px':level.length>5?'18px':'';
@@ -13104,7 +13107,7 @@ const WssJourney=(()=>{
     $('xp').textContent=fmt(PROFILE.exp)+' / '+fmt(need)+' 经验';
     $('bar').style.width=percent+'%';
     $('remain').textContent='距下一级还需 '+fmt(wssNatural(need)-wssNatural(PROFILE.exp))+' 经验';
-    $('levelgift').innerHTML='<div>'+icon('gift')+'</div><section><strong>'+(rank.ready?'晋阶礼 × '+fmt(rank.due):'Lv.'+fmt(rank.goal)+' 晋阶礼')+'</strong><small>元宝 +'+fmt(rank.gold)+'　声望 +'+fmt(rank.rep)+'</small></section>'+(rank.ready?'<button class="j-gold" data-get="rank">领取</button>':'');
+    $('levelgift').innerHTML='<div>'+icon('gift')+'</div><section><strong>'+(rank.ready?'晋阶礼 × '+fmt(rank.due):'Lv.'+fmt(rank.goal)+' 晋阶礼')+'</strong><small>元宝 +'+fmt(rank.gold)+'　声望 +'+fmt(rank.rep)+'　双进度 +'+Wishes.taskValue(rank)+'</small></section>'+(rank.ready?'<button class="j-gold" data-get="rank">领取</button>':'');
     $('day').innerHTML='每日任务'+badge(m.dailyReady);$('career').innerHTML='成长任务'+badge(m.careerReady);
     for(const key of ['day','career'])$(key).setAttribute('aria-pressed',String(tab===key));
     $('clock').hidden=tab!=='day';$('infinite').hidden=tab==='day';
@@ -13130,7 +13133,7 @@ const WssJourney=(()=>{
     const btn=$('open');if(!btn||(!open&&G&&!G.over&&document.body.classList.contains('in-battle-mode')))return;
     const m=model();$('dot').textContent=String(m.count);$('dot').hidden=!m.count;
     $('brief').textContent='活跃 '+m.score+' / 100';
-    btn.title='每日任务与成长任务，'+m.count+' 项可领';
+    btn.title='心愿簿、每日任务与成长任务，'+m.count+' 项可领';window.Wishes?.refresh();
     if(isEnd()&&$('result'))$('result').textContent='征程录　·　今日活跃 '+m.score+' / 100　·　'+(m.count?m.count+' 项可领':'查看任务')+'　›';
     if(open&&(owner!==PROFILE||dayShown!==m.d.date))paint()
   }
@@ -13147,6 +13150,7 @@ const WssJourney=(()=>{
     if(focusBack?.isConnected)focusBack.focus({preventScroll:true})
   }
   function bind(){
+    $('wishes').onclick=()=>Wishes.open();
     $('open').onclick=()=>show();$('result').onclick=()=>show();$('close').onclick=hide;
     $('modal').addEventListener('click',e=>{
       if(e.target===$('modal')){hide();return}
@@ -13157,7 +13161,7 @@ const WssJourney=(()=>{
       if(get)collect(get);
       else if(peek){
         const r=model().chests.find(x=>x.id===peek);if(!r)return;
-        notify((r.paid?'已领取　':'活跃达到 '+r.n+'　')+r.quality+'宝箱 ×1　经验 +'+r.xp+'　元宝 +'+r.gold)
+        notify((r.paid?'已领取　':'活跃达到 '+r.n+'　')+r.quality+'宝箱 ×1　经验 +'+r.xp+'　元宝 +'+r.gold+'　心愿与备战各 +'+Wishes.taskValue(r))
       }else if(change)swap(change);
       else if(go){
         if(isEnd())return;
@@ -13171,7 +13175,7 @@ const WssJourney=(()=>{
     $('help').onclick=()=>{help=!help;$('guide').hidden=!help;$('scroll').scrollTop=0;$('help').setAttribute('aria-expanded',String(help))};
     for(const k of ['day','career'])$(k).onclick=()=>{tab=k;help=false;$('help').setAttribute('aria-expanded','false');paint();$('scroll').scrollTop=0};
     document.addEventListener('keydown',e=>{
-      if(!open)return;
+      if(!open||document.getElementById('wishbook')?.open)return;
       if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();hide()}
       if(e.key==='Tab'){
         const a=[...$('modal').querySelectorAll('button:not(:disabled)')].filter(x=>x.offsetWidth);
@@ -13187,7 +13191,7 @@ const WssJourney=(()=>{
   function arcScore(q){
     if(!q.day.full&&dailyScore(dayRows(q))>=100){q.day.full=true;q.fullDays=clean(q.fullDays)+1}
   }
-  return {state,model,record,settled,dragon,refresh,show,collect,arcScore}
+  return {state,model,record,settled,dragon,refresh,show,hide,collect,arcScore}
 })();
 
 function addReputation(delta) {
@@ -14889,6 +14893,7 @@ const Club82=window.Club82=(()=>{
     const patch={bag:Gifts813.bagWith({[box]:1,...Draw89.pack(3,2,1),...Seals86.pack(1,2),[Club82.id]:1,[Club82.id+1+Math.floor(Math.random()*6)]:2}),events:{...st,signedDays:{...st.signedDays,[key]:true},points:st.points+150},
       yuanbao:PROFILE.yuanbao+360,reputation:(PROFILE.reputation||0)+50,reputationTotalEarned:(PROFILE.reputationTotalEarned||0)+50};
     const {bonus}=benefits(patch,null,true);
+    Wishes.advance(patch,'万史历 · 签到',1,1);
     if(!W81.persist(patch)){showToast('签到未保存，请检查存储后重试');return null}
     $('stage-bag-dot')?.classList.remove('hidden');
     return {total:describe({gold:360+bonus.gold,rep:50+bonus.rep,pts:150+bonus.pts,boxes:bonus.boxes})};
@@ -15591,11 +15596,12 @@ function updateAchievementNavDot() {
 }
 
 function claimAchievement(achId, silent = false) {
+  if(Credit89.stale||window.__wssCanWrite81?.()===false)return false;
   const ach = ACHIEVEMENTS_CATALOG.find(a => a.id === achId);
   if (!ach || isAchievementClaimed(achId) || !isAchievementDone(ach)) return false;
   if (!PROFILE.achievements) PROFILE.achievements = { claimed: {}, forcedDone: {} };
   PROFILE.achievements.claimed[achId] = true;
-  const orderGift=[Seals86.roll(),Draw89.roll(PROFILE),Relics891.drop('feat')].filter(Boolean).join('、');
+  const orderGift=[Wishes.advance(PROFILE,'成就 · '+ach.name,2,2),Seals86.roll(),Relics891.drop('feat')].filter(Boolean).join('、');
   addYuanbao(ach.rewardGold, true);
   addReputation(ach.rewardRep);
   grantExp(ach.rewardExp, '成就领取');
@@ -15608,6 +15614,7 @@ function claimAchievement(achId, silent = false) {
 }
 
 function claimAllAchievements() {
+  if(Credit89.stale||window.__wssCanWrite81?.()===false)return;
   let cnt = 0, gSum = 0, eSum = 0, rSum = 0;
   if (!PROFILE.achievements) PROFILE.achievements = { claimed: {}, forcedDone: {} };
   for (const a of eligible85()) {
@@ -15617,7 +15624,7 @@ function claimAllAchievements() {
     }
   }
   if (cnt === 0) { showToast('当前暂无可领取的成就奖励'); return; }
-  const ordersGift=[Seals86.roll(cnt),Draw89.roll(PROFILE,cnt),Relics891.drop('feat',cnt)].filter(Boolean).join('、');
+  const ordersGift=[Wishes.advance(PROFILE,'成就 ×'+cnt,2*cnt,2*cnt),Seals86.roll(cnt),Relics891.drop('feat',cnt)].filter(Boolean).join('、');
   addYuanbao(gSum, true);
   addReputation(rSum);
   grantExp(eSum, '一键领成就');
@@ -15704,7 +15711,7 @@ function renderAchievementsView() {
           <div class="w-full h-1.5 rounded-full bg-slate-950 overflow-hidden"><div class="h-full ${done ? 'bg-emerald-400' : 'bg-amber-400'}" style="width:${pct}%"></div></div>
           <div class="flex items-center justify-between text-[10px] text-slate-400">
             <span>进度：${done ? a.target.toLocaleString() : val.toLocaleString()} / ${a.target.toLocaleString()}</span>
-            <span class="text-amber-300/90">+${a.rewardGold}元宝 · +${a.rewardExp}EXP · +${a.rewardRep}望 · 随机军令 ×1</span>
+            <span class="text-amber-300/90">+${a.rewardGold}元宝 · +${a.rewardExp}EXP · +${a.rewardRep}望 · 军令 ×1 · 双进度 +2</span>
           </div>
         </div>
         ${done && !clm ? `<button type="button" data-claim-ach="${a.id}" class="w-full py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">🎁 领取成就奖励</button>` : ''}
@@ -15963,11 +15970,14 @@ const W81=window.W81=(()=>{
       patch.ledger81=[...log.slice(-23),{day:getTodayKey(),name:patch.source81||'上线大礼',delta:patch.diamonds-balance(),after:patch.diamonds}];
     }
     delete patch.source81;
+    const campaignProgress=patch.shan113&&window.Wishes?.campaign(patch);
     try{
       localStorage.setItem('wanshisha_profile_v3',JSON.stringify({...PROFILE,...patch}));
     }catch{return false}
     Object.assign(PROFILE,patch);
-    window.__wssJourneySlot?.();if(!deferHud)updateTopHud();return true;
+    window.__wssJourneySlot?.();if(!deferHud)updateTopHud();
+    if(campaignProgress)window.Wishes.confirmCampaign(campaignProgress);
+    return true;
   }
   const studio=$('studio81'),box=$('mail81'),atlas=$('atlas-mode');
   const options=()=>Object.entries(modes).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
@@ -20176,10 +20186,13 @@ function finishMatch(humanWon, title) {
   const modeBonusExp = { '8p': 65, 'boss': 60, '5p': 45, 'guozhan': 45, 'doudizhu': 35, '3p': 30, '1v1': 25, 'hotseat': 25, 'endless': (G.streak || 0) * 28 }[G.mode] || 25;
   const roleBonusExp = (humanWon && (hRole === '主公' || hRole === '内奸')) ? 40 : 0;
   const feats85=Honor85.battle(G,humanWon,humanP);
-  if(humanWon&&!G.isTutorial&&!G.journeySurrender&&!G.custom81&&!G.extraOpts?.festival&&G.mode!=='hotseat'&&G.arcOwner===String(window.__WSS_CURRENT_USER||'guest')){
+  let wishResult='';
+  if(!G.isOnlineMatch&&!G.isTutorial&&!G.journeySurrender&&!G.custom81&&!G.extraOpts?.festival&&G.mode!=='hotseat'&&G.arcOwner===String(window.__WSS_CURRENT_USER||'guest')){
     const gate=G.extraOpts?.crane!=null?'crane':G.trial67?'trial':G.mode==='doudizhu'?'poker':'main';
     const mode=gate==='crane'?Number(G.extraOpts.crane)+1:G.trial67?.id||G.mode;
-    window.SuperArc?.report(gate,{win:true,owner:G.arcOwner,mode,kills:hKills,damage:hDmg,rounds:G.round,hero:humanP?.hero?.id,role:hRole});
+    const result={win:!!humanWon,owner:G.arcOwner,mode,kills:hKills,damage:hDmg,rounds:G.round,hero:humanP?.hero?.id,role:hRole};
+    if(humanWon)wishResult=window.SuperArc?.report(gate,result);
+    else if(hDmg>0||hKills>0||G.round>=3)wishResult=window.SuperArc?.consolation(gate,result);
   }
   const reward=G.mode==='doudizhu'?Honor85.delta(humanWon,G.rate85||1):G.extraOpts?.festival?0:G.trial67||G.extraOpts?.crane!=null?(humanWon?18:0):Court821.plus(baseReward,gain821.pct);
   const baseExp = (humanWon ? 140 : 65) + hKills * 35 + hDmg * 6 + Math.min(15, G.round || 1) * 10 + modeBonusExp + roleBonusExp;
@@ -20227,6 +20240,7 @@ function finishMatch(humanWon, title) {
         <span class="text-cyan-300 font-extrabold">+${expGain.toLocaleString()} EXP</span>
       </div>
       ${feats85?'<div class="feat85">'+feats85+'</div>':''}
+      ${wishResult?'<div class="battle821">'+wishResult+'</div>':''}
       ${noPay85?'':gain821.line}
       <div class="text-[11px] text-slate-300" ${noPay85?'hidden':''}>基础经验：${humanWon?'胜场+140':'参与+65'} · 击杀(${hKills})+${hKills*35} · 输出(${hDmg})+${hDmg*6} · 回合+${Math.min(15,G.round||1)*10} · 模式/身份+${modeBonusExp+roleBonusExp}</div>
       <div class="flex items-center gap-2 text-[11px]">
@@ -23223,6 +23237,7 @@ function openHeroModal(hid) {
       buyBtn.textContent = '🔒 需先达成前置条件';
     }
   }
+  if(!unl&&!ust.canFreeClaim)window.Wishes?.linkHero(h);
   pickBtn.classList.toggle('hidden', !unl);
   pickBtn.textContent=HeroPrison.banned(hid)?'已封禁 · 前往天牢':'⚔️ 选此将出战';
   document.getElementById('hero-modal').classList.remove('hidden');
@@ -26340,7 +26355,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   }
   function refreshGame(){
     loadProfile();initMarket();updateTopHud();
-    W81.accountChanged();window.SuperArc?.reset();
+    W81.accountChanged();window.SuperArc?.reset();window.Wishes?.close();
     if(currentTab==='cards')renderCardCodex();
     if(typeof renderLobby==='function')renderLobby();
     if(currentTab==='heroes')renderCompendium();
@@ -31505,6 +31520,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
         ` : `<div class="text-center py-2 text-[11px] text-slate-400 bg-slate-900/60 rounded-xl border border-slate-800">尚未持有此道具，可通过参与万史历活动、秘境或开箱获取</div>`}
       </div>`;
 
+    window.Wishes?.linkBag(detailEl,it,qty);
     document.getElementById('bagMarket99')?.addEventListener('click',()=>{Market99.open(Number(it.id));document.getElementById('foundry99').addEventListener('close',()=>renderBagUI(),{once:true})});
     document.getElementById('bagSeal96')?.addEventListener('click',()=>{WarSeal96.open(it);document.getElementById('seal96').addEventListener('close',()=>renderBagUI(),{once:true})});
     document.getElementById('visit891')?.addEventListener('click',()=>Relics891.open(it.relic891));
@@ -31779,7 +31795,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
             <button id="btn-cal-next-month" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-amber-400/35 text-xs font-bold text-amber-200">下月 ▶</button>
             <button id="btn-cal-today" type="button" class="px-2 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-[11px] font-bold text-slate-200">今日</button>
           </div>
-          <button id="btn-cal-signin" type="button" class="shimmer-btn px-4 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs shadow">✨ 今日签到领厚礼</button>
+          <button id="btn-cal-signin" type="button" class="shimmer-btn px-4 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs shadow">今日签到 · 双进度 +1</button>
         </div>
 
         <button id="calPass82" type="button">查看会员与周月卡权益 ›</button>
@@ -32355,7 +32371,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const first=!db.cleared[ev.id];db.cleared[ev.id]=true;
     const seal96=[window.WarSeal96?.earn(7),window.Market99?.earn(7)].filter(Boolean).join(' · ');if(seal96)s.note+=' · '+seal96;
     s.note+=Honor85.festival(q);
-    if(current(q))window.SuperArc?.report('festival',{win:true,owner:String(q.owner||'guest'),mode:ev.id,kind:ev.kind});
+    if(current(q))s.note+=' '+(window.SuperArc?.report('festival',{win:true,owner:String(q.owner||'guest'),mode:ev.id,kind:ev.kind,first})||'');
     if(first||ev.cycleKey&&q.round<5)s.note+=' '+[Seals86.roll(),Draw89.roll(PROFILE),Relics891.drop('event')].filter(Boolean).join('、')+'。';
     delete db.runs[keyOf(ev)];
     const stampTotal=Object.keys(db.cleared).filter(id=>Math.floor((id-1)%96/6)===ev.land).length;
@@ -32551,7 +32567,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const extra=Club82.dayBonus();
     document.getElementById('calPass82').textContent=extra?(signedToday?'已加赠 ':'签到加赠 ')+extra+' ›':'查看会员与周月卡权益 ›';
     if (signBtn) {
-      signBtn.textContent = signedToday ? '✅ 今日已签到' : '✨ 今日签到领厚礼';
+      signBtn.textContent = signedToday ? '✅ 今日已签到' : '今日签到 · 双进度 +1';
       signBtn.disabled = signedToday;
       signBtn.classList.toggle('opacity-60', signedToday);
     }
@@ -32574,7 +32590,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
         return `
           <button type="button" data-cal-mile="${mk}" data-mile-days="${ms.days}" data-mile-gold="${ms.gold}" data-mile-q="${ms.q}"
             class="px-2 py-1.5 rounded-xl border text-center transition ${claimed ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-300' : ready ? 'bg-amber-500/25 border-amber-300 text-amber-100 animate-pulse' : 'bg-slate-900/70 border-slate-700 text-slate-400'}">
-            <div class="text-[10px] font-black">${ms.label}</div><small>军令 ×6</small>
+            <div class="text-[10px] font-black">${ms.label}</div><small>双进度 +${ms.days}</small>
             <div class="text-[9px] mt-0.5">${claimed ? '已领取' : ready ? '点击领奖!' : `+${ms.gold}元宝`}</div>
           </button>`;
       }).join('');
@@ -32587,13 +32603,13 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
             if (typeof showToast === 'function') showToast(`本月累计签到满 ${req} 天即可领取（当前 ${monthSigned} 天）`);
             return;
           }
-          st.milestoneClaimed[mk] = true;
-          Seals86.give(2,4);Draw89.give(PROFILE,3,2,1);
-          const g = Number(b.dataset.mileGold);
-          if (typeof PROFILE !== 'undefined' && PROFILE) PROFILE.yuanbao = Math.round((PROFILE.yuanbao || 0) + g);
-          if (window.WSS_ITEMS) window.WSS_ITEMS.grant(window.WSS_ITEMS.pickRandomId(b.dataset.mileQ, 'chest'), 1, true);
-          if (typeof saveProfile === 'function') saveProfile();
-          if (typeof showToast === 'function') showToast(`🎊 领取 ${req} 日累签大奖：+${g.toLocaleString()} 元宝 + 专属珍稀宝箱、点将卡 ×2、换将卡 ×4！`);
+          if(PROFILE.events!==st||Credit89.stale||window.__wssCanWrite81?.()===false)return;
+          const g=Number(b.dataset.mileGold),box=WSS_ITEMS.pickRandomId(b.dataset.mileQ,'chest');
+          const patch={events:{...st,milestoneClaimed:{...st.milestoneClaimed,[mk]:true}},yuanbao:(PROFILE.yuanbao||0)+g,
+            bag:Gifts813.bagWith({[box]:1,...Seals86.pack(2,4)})};
+          const msg=Wishes.advance(patch,'万史历 · '+req+' 日累签',req,req);
+          if(!W81.persist(patch))return showToast('保存失败，奖励仍可领取');
+          showToast('累签 '+req+' 天 · '+msg+' · 元宝 +'+g+'、宝箱、点将卡 ×2、换将卡 ×4');
           renderCalendarPane();
         });
       });
@@ -32938,7 +32954,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       const dot = document.getElementById('stage-cal-dot');
       if (dot) dot.classList.add('hidden');
       const count=Object.keys(PROFILE.events.signedDays).filter(k=>k.startsWith(todayK.slice(0,8))&&PROFILE.events.signedDays[k]).length;
-      if(typeof showToast==='function')showToast('签到成功 · '+paid82.total+'、史诗宝箱、点将卡 ×1、换将卡 ×2、RTX 5090 ×1、互动道具 ×2'+([10,20,30].includes(count)?' · 累签礼已寄入邮箱':''));
+      if(typeof showToast==='function')showToast('签到成功 · '+paid82.total+'、史诗宝箱、点将卡 ×1、换将卡 ×2、RTX 5090 ×1、互动道具 ×2、心愿与备战各 +1'+([10,20,30].includes(count)?' · 累签礼已寄入邮箱':''));
       renderCalendarPane();
     });
   }
@@ -35356,7 +35372,7 @@ return {start,list,combo,best,value,face,suit,suits,label,show,rank,high,shuffle
   if(session.id==='hunt'&&session.result>0&&!stamps.includes(session.dragon))stamps.push(session.dragon);
   const wardrobeRecord=Wardrobe.result(profile().wardrobeRecord,session.result,!spirit&&!session.usedHint,session.msg!=='中途离桌');
   if(session.result>0&&session.msg!=='中途离桌'){
-    window.SuperArc?.report('poker',{win:true,owner:owner==='local'?'guest':owner,mode:session.g.id,hero:hid,spirit,moves:session.moves85?.length||0});
+    const wish=window.SuperArc?.report('poker',{win:true,owner:owner==='local'?'guest':owner,mode:session.g.id,hero:hid,spirit,moves:session.moves85?.length||0});if(wish)session.msg+=' · '+wish;
     const report95=window.League95?.won(2);if(report95)session.msg+=' · '+report95;
     const bonus=Relics891.victory(2);if(bonus)session.msg+=' · '+bonus
    }
@@ -36371,7 +36387,8 @@ window.League95=(()=>{
 <script src="trade97.js"></script>
 <link rel="stylesheet" href="vista104.css?v=1">
 <script src="puzzle104.js"></script>
-<script src="super104.js"></script>
+<link rel="stylesheet" href="wishes.css"><script src="wishes.js"></script>
+<script src="super104.js?v=wish1"></script>
 <script src="locale97.js?v=econ107"></script>
 <script src="cinema109.js?v=1"></script>
 </body>

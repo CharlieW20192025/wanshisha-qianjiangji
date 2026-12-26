@@ -157,7 +157,7 @@ function mount(root,state,save){
   const total=Object.keys(db.wins).length;
   if(selected===null){
    const cards=Array.from({length:100},(_,j)=>page*100+j).filter(id=>!only||!db.wins[id]);
-   root.innerHTML='<div class="top91"><strong>千戏馆　'+total+' / 1000</strong>'+btn('filter',only?'显示全部':'只看未通关')+btn('daily','今日推荐','gold91')+'</div><p>50 种棋盘玩法，每种 20 套赛制。每场首次通关获得 2 活动积分，离开自动记步。</p><div class="top91">'+groups.map((s,i)=>btn('page'+i,s,page===i?'gold91':'')).join('')+'</div><div class="cards91">'+cards.map(id=>btn('open'+id,'<small>第 '+(id+1)+' 场 · '+(db.wins[id]?'✓ '+db.wins[id]+' 步':db.runs[id]?.length?'续玩':'未过')+'</small>'+name(id)+'<small>'+missions[id%20]+'</small>',db.wins[id]?'won91':'')).join('')+'</div>';
+   root.innerHTML='<div class="top91"><strong>千戏馆　'+total+' / 1000</strong>'+btn('filter',only?'显示全部':'只看未通关')+btn('daily','今日推荐','gold91')+'</div><p>50 种棋盘玩法，每种 20 套赛制。首通得 2 活动积分。解开棋盘推进心愿与备战，重玩也计入。离开自动记步。</p><div class="top91">'+groups.map((s,i)=>btn('page'+i,s,page===i?'gold91':'')).join('')+'</div><div class="cards91">'+cards.map(id=>btn('open'+id,'<small>第 '+(id+1)+' 场 · '+(db.wins[id]?'✓ '+db.wins[id]+' 步':db.runs[id]?.length?'续玩':'未过')+'</small>'+name(id)+'<small>'+missions[id%20]+'</small>',db.wins[id]?'won91':'')).join('')+'</div>';
    root.scrollTop=0;return
   }
   const g=game(selected),moves=db.runs[selected]||[],{B,stage,won,lost}=replay(g,moves);
@@ -185,7 +185,7 @@ function mount(root,state,save){
   if(selected!==null){
    const g=game(selected),moves=db.runs[selected]??=[];
    if(op==='retry')moves.length=0;
-   if(op==='undo')moves.pop();
+   if(op==='undo'&&!replay(g,moves).won)moves.pop();
    const now=replay(g,moves);
    if(op==='hint'){
     const j=moves.findIndex((x,i)=>g.path[i]!==x);
@@ -199,7 +199,8 @@ function mount(root,state,save){
      if(after.won){
       if(!db.wins[selected]){state.points+=2;mode='首通奖励已入账 · 活动积分 +2'}
       else mode='复练完成';
-      window.SuperArc?.report('arcade',{win:true,owner:String(who||'guest'),mode:selected+1,moves:moves.length});
+      const notice=window.SuperArc?.report('arcade',{win:true,owner:String(who||'guest'),mode:selected+1,moves:moves.length});
+      if(notice)mode+=' · '+notice;
       const stamp95=window.League95?.won(7);if(stamp95)mode+=' · '+stamp95;
       db.wins[selected]=Math.min(moves.length,db.wins[selected]||Infinity)
      }else if(after.lost)mode='步数已用完，可撤销或重玩。';

@@ -75,7 +75,10 @@ function check(){
 }
 window.addEventListener('storage',e=>{
  if(e.key!=='wanshisha_profile_v3'||!e.newValue)return;
- try{const v=JSON.parse(e.newValue);if((v.credit89?.revision||0)!==read().revision)stale=true}catch{}
+ try{const v=JSON.parse(e.newValue);if(window.Wishes&&!Wishes.matches(v)){
+  if(!stale&&typeof showToast==='function')showToast('其他页面已更新存档，请刷新此页后继续');
+  stale=true
+ }else if((v.credit89?.revision||0)!==read().revision)stale=true}catch{}
 });
 let epoch=0,active=false,last=0,previous='',timer,owner,delta=0,release,front=false;
 function mode(){

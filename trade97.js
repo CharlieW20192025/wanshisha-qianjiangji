@@ -255,6 +255,7 @@ function act(k){
   b.runs=b.runs.filter(t=>t.id!==q.id);
   b.profit+=delta;b.games++;b.wins+=+win;
   if(win)b.badges=uniq([...b.badges,q.job*10+q.goal]);
+  if(win&&q.stake>0)note=window.Wishes?.fight(patch,'guild',{win:true,owner:String(window.__WSS_CURRENT_USER||'guest')})||'';
   b.log.unshift({job:q.job,goal:q.goal,stake:q.stake,win,delta,t:Date.now()});b.log.length=min(b.log.length,60);
   f.totalRealizedPnl=(f.totalRealizedPnl||0)+delta;
  }else{
