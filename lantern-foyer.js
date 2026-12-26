@@ -540,7 +540,11 @@ function paint(c,w,v,rawDt,lite,dpr){
  glow(c,...pp,petSize*.76,gold,.41);
  drawGift(c,8+b.pet,...pp,petSize*(1+.046*sin(t*3.7)),.08*sin(t*3));
  if(held?.idx===4&&drag)drawGift(c,held.n<4?held.n:held.n+8,held.x,held.y,max(55,h*.31),.16*sin(t*6));
- particles(c,dt);c.restore()
+ particles(c,dt);c.restore();
+ const boot=document.getElementById('wss-boot');
+ if(boot&&[api.load(b.hero[0]),api.load(b.hero[1]),K.art('gifts')].every(img=>img.complete&&img.naturalWidth)){
+  boot.coverPaint1181?.(b.hero.join(','),w,v)
+ }
 }
 return {paint,get active(){return !!held||clock-lastEvent<2.95||!chat.hidden||sparkles.length>0}};
 })();

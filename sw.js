@@ -1,5 +1,5 @@
 // 万界狂想曲 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v118.1-cache';
+const CACHE_NAME = 'wanshisha-v118.2-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -58,6 +58,8 @@ CORE.push('world-art.js','world-gallery.js','world-gallery.css',...["ink/realms/
 const inkPrograms={"arcade91.js":"Credit89?.watch?.(","card-show.js":"WssLetter.face","chronicle110.js":"Credit89?.watch?.(","cinema109.js":"WssLetter.face","crane-edge.js":"Credit89?.watch?.(","crane-view.js":"WssLetter.face","credit89.css":".clock89-grid","credit89.js":"function mergeTime(","event110.css":"Chiling,WanjieInk,","ferry110.js":"Credit89?.watch?.(","lantern-art.js":"WssLetter.face","lantern-garden.js":"Credit89?.watch?.(","lantern-play.js":"Credit89?.watch?.(","reel93.js":"WssLetter.face","rift-view110.js":"WssLetter.face","rift110.js":"WssLetter?.shadow","shan-map113.js":"WssLetter.face","shan113.js":"Credit89?.watch?.(","shanhai/ui.js":"Credit89?.watch?.(","stage892.js":"WssLetter.face","star93.js":"Credit89?.watch?.(","super104.js":"Credit89?.watch?.(","terrain88.js":"WssLetter.face","twins83.js":"Credit89?.watch?.(","unite95.js":"Credit89.mergeTime(","vault89.js":"function clockHTML()","index.html":"id=\"wss-ink-type\""};
 const inkFonts=['ink/ma89.woff2','ink/wanjie-ink.woff2'];
 CORE.push(...inkFonts,'ink/WanjieInk-OFL.txt');
+const lobbyArt1181=['ink/scene92-40.webp', 'ink/bg_ev_war.webp', 'ink/crane-edge/cover.webp', 'shanhai/art/voyage.webp', 'ink/sigils891.webp', 'ink/bg_prestige_neon.webp', 'ink/poker821.webp', 'ink/bg_lol_demacia.webp', 'ink/pavilion85.webp', 'ink/frontier110/overture.webp', 'ink/gates95.webp', 'ink/bg_ev_expedition.webp', 'ink/venues89.webp', 'ink/card89-0.webp', 'portraits/napoleon.webp', 'portraits/yasuo.webp', 'portraits/h_204.webp', 'portraits/h_1174.webp', 'portraits/yingzheng.webp'];
+CORE.push(...lobbyArt1181);
 const base=self.registration.scope;
 const absolute=p=>new URL(p,base).href;
 // 主程序、界面字体和首屏关键图一起就绪，其余插画可稍后重试。
@@ -83,11 +85,11 @@ async function download951(url){
      const marker=markers[url.slice(base.length)];
      const inkMarker=inkPrograms[url.slice(base.length)];
      if(inkMarker&&!code.includes(inkMarker))throw Error('界面更新尚未就绪 '+url);
-     if(url.endsWith('/lantern-foyer.js')&&!code.includes('双人合击与送鹤'))throw Error('灯会尚未就绪');
+     if(url.endsWith('/lantern-foyer.js')&&(!code.includes('双人合击与送鹤')||!code.includes('coverPaint1181')))throw Error('灯会尚未就绪');
    if(['market99.js','cross96.js','twins83.js'].includes(url.slice(base.length))&&!code.includes('Treasury113'))throw Error('行囊组件尚未就绪 '+url);
      if(url.endsWith('/index.html')&&!code.includes('BagUI113.install()'))throw Error('行囊入口尚未就绪 '+url);
-     if((url.endsWith('/silk88.js')&&(!code.includes('function nightRiver(t)')||!code.includes('function silk(j,t,col)')))||(marker&&!code.includes(marker))||!code.trim()||(!url.endsWith('.html')&&/^\s*(?:<!doctype html|<html)/i.test(code))||
-        (url.endsWith('/index.html')&&(!code.includes('heyin-duet.mp4?v=quay114')||!code.includes('worlds1125')||!code.includes('chase-shot1125')||!code.includes('ink/worlds-title.webp')||!code.includes('ferry110.js?v=river110')||!code.includes('lantern-play.js')||!code.includes('rift110.js?v=rift112.1')||!code.includes('wishes.js?v=hire2')||!code.includes('crane-edge.js')||!code.includes('shan113.js')||!code.includes('cinema109.js?v=quay114')||!code.includes('function listen101()')||!code.includes('id="apk-native104"')||!code.includes('function enterAuto()')||!code.includes('twins83.js?v=roads1111')||!code.includes('id="settings-version" class="text-amber-200">V'+CACHE_NAME.match(/-v([\d.]+)/)[1]+'</strong>'))))throw Error('版本尚未就绪 '+url);
+     if((url.endsWith('/silk88.js')&&(!code.includes('skyPaint1181')||!code.includes('function nightRiver(t)')||!code.includes('function silk(j,t,col)')))||(marker&&!code.includes(marker))||!code.trim()||(!url.endsWith('.html')&&/^\s*(?:<!doctype html|<html)/i.test(code))||
+        (url.endsWith('/index.html')&&(!code.includes('heyin-duet.mp4?v=quay114')||!code.includes('enterHall1181')||!code.includes('worlds1125')||!code.includes('chase-shot1125')||!code.includes('ink/worlds-title.webp')||!code.includes('ferry110.js?v=river110')||!code.includes('lantern-play.js')||!code.includes('rift110.js?v=rift112.1')||!code.includes('wishes.js?v=hire2')||!code.includes('crane-edge.js')||!code.includes('shan113.js')||!code.includes('cinema109.js?v=quay114')||!code.includes('function listen101()')||!code.includes('id="apk-native104"')||!code.includes('function enterAuto()')||!code.includes('twins83.js?v=roads1111')||!code.includes('id="settings-version" class="text-amber-200">V'+CACHE_NAME.match(/-v([\d.]+)/)[1]+'</strong>'))))throw Error('版本尚未就绪 '+url);
    }
    return res
  }finally{clearTimeout(timer)}
@@ -96,7 +98,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(CACHE_NAME);
  // The first offline launch must show both leads and the whole chibi roster,
  // even if background artwork preparation has not started yet.
- const titleArt=new Set([...WORLD_ART,...LAUNCH_ICONS,...['jinx-run','jinx-kiss','jinx-slide','jinx-leap','cait-fire','cait-run','cait-leap','shot'].map(n=>'ink/'+n+'.webp'),...CORE.filter(p=>/^ink\/(?:back110-|print110-|mat110-0\.|table110\.|cel110-0\.)/.test(p)),...edgeArt,...deltaArt,...lampArt,...INK.filter(p=>/^ink\/(cait|jinx)-/.test(p)),...riftArt,...shanArt,'ink/city.webp','ink/banner94.webp',...Array.from({length:20},(_,i)=>'ink/puppet84-'+i+'.webp')]);
+ const titleArt=new Set([...lobbyArt1181,...WORLD_ART,...LAUNCH_ICONS,...['jinx-run','jinx-kiss','jinx-slide','jinx-leap','cait-fire','cait-run','cait-leap','shot'].map(n=>'ink/'+n+'.webp'),...CORE.filter(p=>/^ink\/(?:back110-|print110-|mat110-0\.|table110\.|cel110-0\.)/.test(p)),...edgeArt,...deltaArt,...lampArt,...INK.filter(p=>/^ink\/(cait|jinx)-/.test(p)),...riftArt,...shanArt,'ink/city.webp','ink/banner94.webp',...Array.from({length:20},(_,i)=>'ink/puppet84-'+i+'.webp')]);
  const previous=await Promise.all((await caches.keys()).filter(k=>prior(k)&&sameArt(k)).reverse().map(k=>caches.open(k)));
  const required=[...new Set(CORE)].filter(p=>inkFonts.includes(p)||titleArt.has(p)||!artwork(p)&&!p.endsWith('.mp4'));
  await pool(required,6,async p=>{

@@ -14,7 +14,9 @@
 <link rel="manifest" href="manifest.webmanifest?v=stars-57a60d00-quill1181" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=stars-57a60d00" />
 
-<title>万界狂想曲 | V118.1 青词权相</title>
+<title>万界狂想曲 | V118.2 金鹤迎宾</title>
+<link rel="preload" href="festival/gifts.webp" as="image" fetchpriority="high">
+<script>if(location.protocol!=='file:')for(const i of [1,0])document.write('<link rel="preload" href="ink/puppet84-'+i+'.webp" as="image" fetchpriority="high">')</script>
 <link rel="preload" href="ink/worlds-title.webp" as="image" fetchpriority="high">
 <link rel="preload" href="ink/worlds-sky.webp" as="image" media="(orientation:landscape)" fetchpriority="high">
 <link rel="preload" href="ink/worlds-tall.webp" as="image" media="(orientation:portrait)" fetchpriority="high">
@@ -86,6 +88,11 @@ body #wss-entry-portal.active{display:grid;place-items:center;z-index:2147483600
 @media(orientation:portrait){#wss-boot:before{background:linear-gradient(#05071d99,#12183c77,#030727bc),radial-gradient(ellipse,#060f2ac9,transparent 65%),url(ink/worlds-tall.webp) center 32%/cover}}
 @media(max-height:435px){.bootMark1125{width:min(285px,65vh)}.step1125{letter-spacing:.025em;margin-top:3px;font-size:11px}.bootTitle1125{margin-block:1vh}}
 @media(prefers-reduced-motion:reduce){#wss-boot,#wss-boot *,#wss-entry-portal.active,#wss-entry-portal.active *{animation:none!important;transition:none!important}}
+#wss-boot{pointer-events:auto;touch-action:manipulation}
+#wss-boot:after{pointer-events:none}
+#wss-boot .wait1181:not([hidden]){display:flex;gap:12px;margin-top:2vh}
+#wss-boot .wait1181 button{background:#111e44;border:1px solid #eac081;border-radius:22px;padding:6px 13px;font:600 clamp(12px,1.7vmin,17px)/1.5 system-ui;color:#ffe4ac}
+#wss-boot .wait1181 button+button{color:#b6f8ff;border-color:#6dcede}
 </style>
 <link rel="stylesheet" href="fair91.css">
 <script src="exchange91.js?v=923"></script>
@@ -482,30 +489,124 @@ body dialog#mail81.panel81[open]{width:992px;height:min(748px,93dvh);overflow:hi
     veil.querySelector('[role=status]').textContent=label;
     veil.querySelector('em').textContent='0'+step+' / 04';
   };
-  document.body.append(veil);
-  let gone=false;
-  const remove=()=>{
-    gone=true;veil.remove();clearTimeout(fallback);window.removeEventListener('pagehide',remove)
+document.body.append(veil);
+  const by=id=>document.getElementById(id);
+  const controls=document.createElement('div');
+  controls.className='wait1181';controls.hidden=true;
+  controls.innerHTML='<button type="button">重新加载</button><button type="button" hidden>先进入游戏</button>';
+  veil.querySelector('.bootMark1125').append(controls);
+  controls.firstElementChild.onclick=()=>location.reload();
+  const note=veil.querySelector('[role=status]');
+  const show=label=>{if(note.textContent!==label)note.textContent=label};
+  const slow=()=>{controls.hidden=false};
+  let alarm=setTimeout(slow,9000),epoch=0,painted='',sky='',phase='cover';
+  // 只跟踪首屏用到的图片，首映影片、画集和离线下载在后台继续。
+  const images=new Map(),decoded=new WeakMap();
+  function picture(url){
+    if(!images.has(url)){const img=new Image();img.fetchPriority='high';img.src=url;images.set(url,img)}
+    return images.get(url)
+  }
+  function ready(img,optional=false){
+    if(!img?.complete)return false;
+    if(!img.naturalWidth)return optional;
+    if(!img.decode)return true;
+    const src=img.currentSrc||img.src;
+    let state=decoded.get(img);
+    if(state?.src===src)return state.ok;
+    state={src,ok:false};decoded.set(img,state);
+    img.decode().then(()=>state.ok=true,()=>{state.ok=optional||!!(img.complete&&img.naturalWidth)});
+    return false
+  }
+  const visible=el=>{
+    if(!el)return false;
+    const r=el.getBoundingClientRect();
+    return r.width>0&&r.height>0&&r.right>0&&r.bottom>0&&r.top<innerHeight&&r.left<innerWidth&&getComputedStyle(el).visibility==='visible'
   };
-  const fallback=setTimeout(remove,15000);
-  window.addEventListener('pagehide',remove);
-  window.addEventListener('DOMContentLoaded',()=>{
-    const portal=document.getElementById('wss-entry-portal');
-    if(portal)portal.innerHTML=clock;
-    if(gone)return;
-    if(document.hidden||quiet.matches||document.documentElement.classList.contains('wss-still'))return remove();
-    const done=()=>{
-      if(gone||veil.classList.contains('leaving'))return;
-      veil.advance('万界已就绪');
-      requestAnimationFrame(()=>{veil.classList.add('leaving');setTimeout(remove,560)});
+  const hit=el=>{
+    if(!visible(el)||el.disabled)return false;
+    const r=el.getBoundingClientRect();
+    return el.contains(document.elementsFromPoint(r.x+r.width/2,r.y+r.height/2).find(e=>!veil.contains(e))||null)
+  };
+  const landscape=()=>matchMedia('(orientation:portrait)').matches?'tall':'sky';
+  const textReady=()=>!document.fonts||document.fonts.status==='loaded';
+  const still=()=>quiet.matches||document.documentElement.classList.contains('wss-still')||typeof WssMotion!=='undefined'&&WssMotion.reduced();
+  veil.coverPaint1181=(pair,w,h)=>{painted=pair+'|'+w+'x'+h};
+  veil.skyPaint1181=(w,h)=>{sky=w+'x'+h};
+  function cover(){
+    const art=document.querySelector('.wss-cover-art'),title=document.querySelector('.chase-brand img');
+    const url='ink/worlds-'+landscape()+'.webp';
+    const start=by('btn-start-game-hero');
+    if(!ready(picture(url))||!visible(art)||!getComputedStyle(art).backgroundImage.includes(url)||!visible(title)||!ready(title)){
+      show('正在铺开山水与题字');return
+    }
+    const cv=by('wss-chase-vfx-canvas'),pair=window.LanternKit?.book().hero.join(',');
+    if(!visible(cv)||!by('lanternFoyer')||painted!==pair+'|'+Math.max(280,cv.clientWidth)+'x'+cv.clientHeight){
+      show('正在迎接双城搭档');return
+    }
+    if(!still()&&sky!==innerWidth+'x'+innerHeight){show('正在点亮灯河');return}
+    if(!start?.closest('.compact93')||!by('sakura81')||!hit(start)||!textReady()){
+      show('正在准备开始按钮');return
+    }
+    return url+painted
+  }
+  function hall(){
+    const stage=by('wss-season-stage'),layer=stage?.querySelector('.wss-custom-bg-layer.active');
+    const lobby=by('lobby-screen'),play=by('btn-open-battle-drawer');
+    if(!stage?.dataset.wait1181||stage.dataset.scene92!==stage.dataset.wait1181||!layer||+getComputedStyle(layer).opacity<.98){
+      show('正在展开大厅画卷');return
+    }
+    if(step===2)veil.advance('正在布置大厅');
+    if(!visible(lobby)||+getComputedStyle(lobby).opacity<.98||!play?.offsetWidth)return;
+    if(visible(play)&&!hit(play)&&!document.querySelector('dialog[open]'))return;
+    const icons=[...lobby.querySelectorAll('img')].filter(e=>e.src&&visible(e));
+    if(visible(by('wss-bamboo-stage'))&&!lobby.querySelector('.wss-bamboo-slip.is-active img')||!icons.map(img=>ready(img,true)).every(Boolean)){
+      show('正在绘制武将像');return
+    }
+    const art=[...lobby.querySelectorAll('button,[role=button]')].filter(visible)
+      .flatMap(el=>[...getComputedStyle(el).backgroundImage.matchAll(/url\("([^"]+\.webp)"\)/g)].map(m=>m[1]));
+    if(!art.map(url=>ready(picture(url),true)).every(Boolean)||!textReady()){show('正在绘制大厅入口');return}
+    return stage.dataset.scene92+'|'+icons.map(e=>e.currentSrc).join(',')
+  }
+  function waitForPaint(check,label){
+    const current=++epoch;
+    let last='',frames=0;
+    const finish=ok=>{
+      if(epoch!==current)return;
+      ++epoch;clearTimeout(alarm);controls.hidden=true;
+      if(ok)veil.advance(label);
+      const remove=()=>{
+        if(epoch!==current+1)return;
+        veil.remove();images.clear();
+        if(phase==='cover')window.dispatchEvent(new Event('wss-cover-ready'))
+      };
+      if(still()||!ok)return remove();
+      veil.classList.add('leaving');
+      setTimeout(remove,540)
     };
-    if(!document.querySelector('#title-splash-screen.classic-open'))return done();
-    const art=new Image();
-    art.src='ink/worlds-'+(matchMedia('(orientation:portrait)').matches?'tall':'sky')+'.webp';
-    const title=document.querySelector('.chase-brand img');
-    Promise.all([art,title].map(img=>img?.decode?.().catch(()=>{}))).then(done,done);
-    setTimeout(done,1350);
+    controls.lastElementChild.onclick=()=>finish(false);
+    function tick(){
+      if(epoch!==current)return;
+      if(document.hidden){frames=0;requestAnimationFrame(tick);return}
+      controls.lastElementChild.hidden=false;
+      const key=check(),size=key&&key+'|'+innerWidth+'x'+innerHeight;
+      frames=size&&size===last?frames+1:0;last=size;
+      if(frames>=2)return finish(true);
+      requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  }
+  window.addEventListener('DOMContentLoaded',()=>{
+    if(phase==='cover')waitForPaint(cover,'万界已就绪')
   },{once:true});
+  window.enterHall1181=swap=>{
+    phase='hall';++epoch;clearTimeout(alarm);alarm=setTimeout(slow,9000);
+    veil.classList.remove('leaving');controls.hidden=true;step=0;
+    veil.advance('正在前往大厅');document.body.append(veil);
+    requestAnimationFrame(()=>{
+      swap();veil.advance('正在展开大厅画卷');
+      waitForPaint(hall,'大厅已就绪')
+    })
+  }
 })();
 </script>
 <style>/* Tailwind CSS v3.4.17 | MIT License | https://tailwindcss.com */
@@ -8809,7 +8910,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <nav>
       <button id="btn-title-account"><i id="title-acct-dot"></i><span id="title-acct-label">登录</span></button>
       <button id="btn-title-music-toggle" aria-label="切换音乐"><span id="title-music-ico">♫</span><span id="title-music-label">奏响战歌</span></button>
-      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V118.1 更新公告</button>
+      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V118.2 更新公告</button>
       <button id="btn-title-settings" title="设置">设置</button>
     </nav>
   </div>
@@ -8965,7 +9066,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="flex items-center justify-between pb-3 border-b border-slate-700/80">
       <div>
         <h3 class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
-        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V118.1</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
+        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V118.2</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
         <p id="art951" class="text-xs text-slate-300" hidden></p>
       </div>
       <button id="btn-close-settings" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕ 关闭</button>
@@ -9372,7 +9473,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="wss-stage-bottombar">
         <div class="wss-stage-summary">
           <span class="worlds-bar"><img class="worlds-sign" src="ink/worlds-small.webp" width="486" height="162" alt="万界狂想曲" translate="no" draggable="false"></span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V118.1 青词权相</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V118.2 金鹤迎宾</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万境星途 · 一万场超级活动已开放，进入「万史历」追踪</span>
         </div>
@@ -10803,7 +10904,8 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">当前版本与历史更新。点开版号查看更新内容。</p>
-    <details data-release="V118.1" open><summary><strong>V118.1</strong> 青词权相 · 游玩时长与全界面题字</summary><div class="release-note">
+    <details data-release="V118.2" open><summary><strong>V118.2</strong> 金鹤迎宾 · 画成再入场</summary><p>纸鹤等到山水、题字、双城搭档和开始按钮就绪才会退场。进入大厅时也会等当前画卷和武将像，网络慢时可查看进度、重新加载或先进入游戏。</p><p>本版包含 V113 至 V118.1 的山河、灯会、行囊、鹤刃行、画集、千将重衡和青词权相。记得去邮箱领取万界同庆补偿，十个节日也换上了各自的专属礼物。</p></details>
+    <details data-release="V118.1"><summary><strong>V118.1</strong> 青词权相 · 游玩时长与全界面题字</summary><div class="release-note">
       <p><b>严嵩升为至臻典藏</b>　体力 8，保留「青词落墨」「明修暗渡」「洞守」「博纳」。重铸可为「票拟专权」充能 25 点，夺牌、取谋略并穿甲。代价是「台谏交章」留下不可驱散的弹章，下次自己准备前，首次受到他人伤害时多受 1 点且穿甲。已拥有的严嵩直接升级。</p>
       <p><b>额度明细</b>　从 VIP 中心查看实玩时长、当前玩法与每分钟额度。塔防、一纸风云、追逐、千戏馆、星轨联灯等分别计时。切换玩法保留零头，按轮折算的牌局不重复计在线时长。</p>
       <p><b>统一题字</b>　大厅、图鉴、对局、独立玩法、地图与弹窗共用手写字形。补全武将姓名中的生僻字。离线包内置字体。</p>
@@ -27451,15 +27553,8 @@ const tutBtn1 = document.getElementById('btn-start-tutorial');
       else if (localAudioEl.paused) localAudioEl.play().catch(function(){});
     }
 
-    const portal = document.getElementById('wss-entry-portal');
-    if (portal) {
-      portal.classList.remove('active');
-      void portal.offsetWidth;
-      portal.classList.add('active');
-      setTimeout(() => portal.classList.remove('active'), 1000);
-    }
     splash.classList.add('title-exiting');
-    setTimeout(() => {
+    window.enterHall1181(() => {
       splash.classList.add('title-hidden');
       window.__WSS_TITLE_ACTIVE = false;
       window.dispatchEvent(new Event('wss-entered'));
@@ -27467,7 +27562,7 @@ const tutBtn1 = document.getElementById('btn-start-tutorial');
       if (lobby) {
         WssMotion.enter(lobby);
       }
-    }, WssMotion.reduced()?0:780);
+    });
   }
 
   function returnToTitleScreen() {
@@ -29258,12 +29353,12 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const id=validPid96(n)?n:currentUser&&(!typed||typed===currentUser)?loadAccounts()[currentUser]?.pid96:null;
     download100(id,field('acct-password').value,field('acct-remember').checked).catch(e=>showAcctErr(e.message))
   };
-  if(downloadEntry100)setTimeout(()=>{
+  if(downloadEntry100)window.addEventListener('wss-cover-ready',()=>{
     openAccountModal(true);
     field('acct-username').value='';
     field('acct-username').focus({preventScroll:true});
     showAcctStatus('输入 16 位玩家 ID 和密码，登录时会自动读取最新云档。')
-  },350);
+  },{once:true});
 
   // 免密进入也先核对云档。只有经过本次核对的会话才能从封面进入。
   let autoEntering=false,autoWorker=null,lastLocalWrite=0;
@@ -32256,6 +32351,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   const stage92=document.getElementById('wss-season-stage');
   async function load92(bg,imgUrl,failed=false){
     const serial=++switchSerial92;
+    stage92.dataset.wait1181=bg.id;
     if(visibleSrc92===imgUrl&&visibleId92===bg.id&&stage92.dataset.quality!=='thumb')return;
     let direct;
     try{direct=failed?imgUrl:await WorldGallery.media(bg)}catch{direct=imgUrl}
@@ -32287,6 +32383,14 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       if(!low&&customBgMap[bg.id]&&imgUrl!==bg.base){load92(bg,bg.base,true);return}
       if(!low&&bg.thumb&&imgUrl!==bg.thumb){low=true;img.src=bg.thumb;return}
       if(bg.oldBase&&imgUrl!==bg.oldBase){load92(bg,bg.oldBase,true);return}
+      // 未缓存的自选画卷先用已载入的封面，保留选择以便联网重试。
+      if(!stage92.querySelector('.wss-custom-bg-layer.active')){
+        const fallback=document.getElementById('wss-bg-crossfade-a');
+        fallback.style.backgroundImage='url(ink/worlds-'+(matchMedia('(orientation:portrait)').matches?'tall':'sky')+'.webp)';
+        fallback.classList.add('active');activeLayerFlip=false;
+      }
+      stage92.dataset.wait1181=stage92.dataset.scene92||'fallback';
+      if(!stage92.dataset.scene92)stage92.dataset.scene92='fallback';
       if(typeof showToast==='function')showToast('未缓存此画卷，联网后将自动重试');
     };
     img.src=direct
@@ -37689,7 +37793,7 @@ const HandTools = (() => {
 <link rel="stylesheet" href="orders86.css">
 <dialog id="orders86" aria-label="战前军令"></dialog>
 <script src="orders86.js"></script>
-<script src="silk88.js?v=stars1125"></script>
+<script src="silk88.js?v=stars1181"></script>
 <script src="folio89.js?v=923"></script>
 <script src="scenery89.js?v=92"></script>
 <style>
@@ -37838,7 +37942,7 @@ window.League95=(()=>{
 <script src="lantern-menu.js?v=1"></script>
 <script src="lantern-play.js?v=2-quill1181"></script>
 <script src="lantern-garden.js?v=1-quill1181"></script>
-<script src="lantern-foyer.js?v=118"></script>
+<script src="lantern-foyer.js?v=1181"></script>
 <link rel="stylesheet" href="bag-ui113.css?v=1">
 <link rel="stylesheet" href="shanhai/gate.css"><script src="shanhai/cards.js"></script><script src="shanhai/world.js"></script><script src="shanhai/lore.js"></script><script src="shanhai/battle.js"></script><script src="shanhai/run.js"></script><script src="shanhai/ui.js?v=quill1181"></script>
 <link rel="stylesheet" href="crane-entry.css">

@@ -666,7 +666,11 @@ function cascade(t,fall,id){
    recovery92=slow=0;lite=false;resize()
   }
   time+=last?Math.min(.115,gap/1000):0;last=ms;
-  if(overlay)illuminate();else draw();paintCost92=paintCost92*.87+.13*(performance.now()-start92)
+  if(overlay)illuminate();else{
+   draw();
+   if(coverOn&&w&&h)document.getElementById('wss-boot')?.skyPaint1181?.(innerWidth,innerHeight)
+  }
+  paintCost92=paintCost92*.87+.13*(performance.now()-start92)
  }
  function resize(){
   if(overlay){
