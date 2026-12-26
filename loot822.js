@@ -29,10 +29,7 @@ const Loot822=(()=>{
     if(it.cat==='social')return sprite('B',it.id-Club82.id-1);
     const k=it.id-Gifts813.base-1;
     if(k>=0)return k<10?sprite('B',k+6):k<26?sprite('C',k-10):sprite('D',k-26);
-    const c=cats.indexOf(it.cat),noun=it.name.split('·').pop();
-    const v=/紫|玉玺|虎头|烈火|火焰|冰晶/.test(noun)?2:/蓝|冰|冬雪|瓷|龙纹|凤|金钥/.test(noun)?1:/赤金|红|玉钥|青铜|鼎|虎符/.test(noun)?0:
-      ((it.id-1)%40+Math.floor((it.id-1)/320)+tiers.indexOf(it.q))%3;
-    return v===2?sprite('D',8+c):sprite('A',2*c+v);
+    return AtlasBag113.art(it);
   }
   // 只存编号。第一次抽取时按原目录的品质规则分桶，避免创建上万件完整道具。
   let pools;

@@ -121,3 +121,44 @@
 #wishbook .wishSources button:after{background:linear-gradient(105deg,#021522f2,#092333bc 58%,#0b202889)}
 #wishbook .wishQty small{overflow-wrap:anywhere}
 @media (max-width:520px){#wishbook .wide button{font-size:13px;padding-inline:5px}}
+
+#wishbook .wishQuote,#wishbook .wishCheckout{background:linear-gradient(120deg,#3a332680,#121f29);border:1px solid #ddb47161;border-radius:9px;padding:12px;line-height:1.6;font-size:13px}
+#wishbook .wishQuote small{color:#d4c5a2}
+#wishbook .wishBill,#wishbook .wishOrigin,#wishbook .wishReq,#wishbook .wishRateHead{display:flex;align-items:center;justify-content:space-between;gap:7px}
+#wishbook .wishBill{justify-content:flex-start;color:#a0e9d4}
+#wishbook .wishBill strong{font-size:12px;border:1px solid #dec18586;border-radius:4px;color:#fee4a8;padding:0 7px;background:#66411a4a}
+#wishbook .wishBill del{color:#b4bcb7}
+#wishbook .wishAmount{font-size:19px;color:#ffdf94;font-weight:800;font-variant-numeric:tabular-nums}
+#wishbook .wishOrigin{margin:6px 0;padding-top:6px;border-top:1px solid var(--line)}
+#wishbook .wishOrigin span{order:-1;font-size:12px}
+#wishbook .wishReq{color:#e1e7e3;margin:3px 0}
+#wishbook .met,#wishbook .wishRecord span.met{color:var(--jade)}
+#wishbook .wishRecord summary{color:#f8db9d;cursor:pointer;padding-top:5px}
+#wishbook .wishRecord div{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#wishbook .wishRecord span{font-size:12px;color:#cff0e1}
+#wishbook .wishQuote button.trace{padding:4px 7px;white-space:nowrap;color:#ffdf94;min-height:32px;font-size:12px}
+#wishbook .wishGoal p{flex:0}
+#wishbook .wishN{margin-top:auto}
+#wishbook .wishRateHead{margin:6px 0;font-size:13px;color:#e5d3b2;justify-content:flex-start}
+#wishbook .wishRateHead button{white-space:nowrap;color:#ffdc94;background:#54412f63;border-color:#ddb47777}
+#wishbook .wishRateRow{display:grid;grid-template-columns:1.35fr .95fr .9fr 1.2fr .65fr;align-items:center;text-align:center;font:600 14px/1.4 system-ui;margin:4px 0;min-height:36px;width:100%;padding:2px 7px}
+#wishbook .wishRateRow span:first-child{text-align:left;color:var(--light)}
+#wishbook button.wishRateRow span:last-child{color:var(--jade)}
+#wishbook .wishRateRow i{font-style:normal;display:inline-block;width:1.5em;color:#b7d4ce;font-size:11px}
+#wishbook .wishRateRow:nth-of-type(n+8){background:linear-gradient(100deg,#58462366,#0f2130)}
+#wishbook .wishCheckout{margin:15px auto;max-width:490px;padding:22px}
+#wishbook .wishCheckout p{margin:13px 0}
+#wishbook .wishCheckout .solid{flex:1.8}
+#wishbook .wishGoal.kit .wishN{margin-top:8px}
+#wishbook .wishPair{align-items:start}
+@media(max-width:540px){
+ #wishbook .wishRateRow{font-size:11px;padding:2px;grid-template-columns:1.48fr 1fr .85fr 1.3fr .55fr}
+ #wishbook .wishRateRow i{font-size:9px}
+ #wishbook .wishRateHead{font-size:12px}
+ #wishbook .wishRateHead button{padding-inline:8px}
+ #wishbook .wishCheckout{padding:14px}
+ #wishbook .wishQuote{padding:9px}
+ #wishbook .wishAmount{font-size:17px}
+ #wishbook .wishTop>div{min-width:0}
+ #wishbook .wishOrigin span{overflow-wrap:anywhere}
+}

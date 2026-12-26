@@ -92,7 +92,7 @@ function advance(from,to){
  if(next!==r.ranges){r.ranges=next;r.changed=true;flush()}
 }
 function bind(film){
- const beginMovie=()=>begin('intro','duet2',film.duration,t=>{film.currentTime=t});
+ const beginMovie=()=>begin('intro','quay114',film.duration,t=>{film.currentTime=t});
  const read=()=>{
   const r=record;
   if(!owned(r)||r.id!=='intro')return;

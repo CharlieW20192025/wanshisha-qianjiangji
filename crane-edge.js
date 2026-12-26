@@ -1,0 +1,717 @@
+/* 鹤刃行 · 本篇直达和大厅入口共用同一套操作、战斗与本机记录。 */
+(()=>{
+'use strict';
+const C=window.CraneCombat,V=window.CraneView,S=window.CraneVault;
+const {WEAPONS,MODES,DIFFICULTY,STAGES,BOOKS,SETS,SEALS,FIELDS,FOES}=C;
+const cover=document.getElementById('edge-cover'),lobby=document.getElementById('gate-edge');
+const audio=new V.Foley();
+let dlg,root,$,layer,arena,notice,canvas,img={},painter,owner,account,vault,data,entry;
+let s=null,screen='',subBack=null,clock=0,acc=0,anim=0,preview=null,lastSave=0,token=0;
+let pad=null,mouse=null,mouseFocus=false,touch=false,pressed={},held=new Set(),cursors=new Map(),aimStick=null;
+let queue=[],nextAlert=0,timer=0,recording=0,loading=false,lastHud=0,duel=0,lockTill=0;
+const profile=()=>window.__WSS_CURRENT_USER||'';
+const time=n=>String(Math.floor(n/3600)).padStart(2,'0')+':'+String(Math.floor(n/60)%60).padStart(2,'0');
+const ico=n=>'<i class="icon" aria-hidden="true" style="--x:'+n%4*100/3+'%;--y:'+Math.floor(n/4)*100/3+'%"></i>';
+const sc=n=>Number(n||0).toLocaleString('zh-CN');
+const roleIcon=i=>i<3?ico(i):'<i class="rolepic role'+i+'"></i>';
+const btn=(action,text,cl='',attrs='')=>'<button type="button" data-a="'+action+'" class="'+cl+'" '+attrs+'>'+text+'</button>';
+const opt=(a,t,on,cl='',attrs='')=>btn(a,t,cl+(on?' on':''),'aria-pressed="'+!!on+'" '+attrs);
+const tag=(t,cl='')=>'<span class="tag '+cl+'">'+t+'</span>';
+const keyName=k=>window.Keys90?.name?.('edge',k)||({Space:'空格',Escape:'Esc',ArrowLeft:'←',ArrowRight:'→'}[k]||k.replace(/^(Key|Digit)/,''));
+const key=k=>'<kbd>'+keyName(k)+'</kbd>';
+const keys=()=>['KeyW','KeyA','KeyS','KeyD'].map(keyName).join('');
+const title=n=>'<span class="seal">'+n+'</span>';
+const bookName=id=>'<b style="color:'+SETS[BOOKS[id].set].ink+'">'+BOOKS[id].name+'</b>';
+const modeTag=(g)=>MODES[g.mode].name+' · '+DIFFICULTY[g.diff].name;
+const stageTitle=g=>g.practice?(g.practice===true?'试刃教学':'演武场'):g.mode===3?'第 '+(g.cleared+1)+' 层':(g.cleared+1)+' / '+C.maxStages(g)+'　'+STAGES[g.stage][0];
+const volume=()=>btn('sound','音效 '+(data.sound?'开':'关'),'quiet','aria-pressed="'+data.sound+'"');
+function mount(){
+  dlg=document.createElement('dialog');dlg.id='crane-edge';dlg.setAttribute('aria-label','鹤刃行 · 单机动作闯关');
+  document.body.appendChild(dlg);
+  const host=document.createElement('div');host.id='edge-root';dlg.appendChild(host);
+  root=host.attachShadow({mode:'open'});$=sel=>root.querySelector(sel);
+  root.innerHTML='<link rel="stylesheet" href="crane-edge.css"><div class="world" id="world">'+
+    '<div id="match" hidden><div class="board"><canvas id="battle" width="1120" height="630" aria-label="鹤刃行战场"></canvas></div><div id="hud"></div><div id="inputs"></div></div>'+
+    '<main id="page"></main><div id="toast" role="status" hidden></div><div id="badge" hidden></div></div>';
+  canvas=$('#battle');arena=$('#match');layer=$('#page');notice=$('#toast');
+  root.addEventListener('click',click);root.addEventListener('contextmenu',e=>e.preventDefault());
+  root.addEventListener('pointerdown',down);root.addEventListener('pointermove',move);
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])root.addEventListener(ev,up);
+  root.addEventListener('input',e=>{
+    if(e.target.id==='cutTime'&&preview){
+      preview.auto=false;preview.end=+e.target.value;preview.t=0;preview.clip=C.cut(s,preview.end);
+      updateCut();
+    }
+  });
+  dlg.addEventListener('cancel',e=>{e.preventDefault();back()});
+  dlg.addEventListener('close',shutdown);
+  window.addEventListener('keydown',keyDown,true);
+  window.addEventListener('keyup',keyUp,true);
+  window.addEventListener('resize',layout);
+  window.visualViewport?.addEventListener('resize',layout);
+  window.addEventListener('blur',loseFocus);
+  window.addEventListener('pagehide',loseFocus);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)loseFocus()});
+  window.addEventListener('storage',e=>{if(dlg.open&&vault?.k===e.key){loseFocus();persist()}});
+}
+function showToast(text,ms=2450){
+  clearTimeout(timer);notice.textContent=text;notice.hidden=false;
+  if(ms)timer=setTimeout(()=>notice.hidden=true,ms);
+}
+function persist(){
+  if(!data||!dlg?.open)return;
+  if(profile()!==owner||window.__wssCanWrite81?.()===false||window.Credit89?.stale){
+    showToast('账号正在切换，已暂停写入本机记录。',0);return false;
+  }
+  const warn=vault.write();
+  if(warn){showToast(warn,0);return false}
+  return true;
+}
+function saveFight(){
+  if(!s||s.practice||!['fight','pick'].includes(s.phase))return;
+  S.tally(data,s);data.run=s;lastSave=performance.now();return persist();
+}
+function stopInput(){
+  if(pad&&$('#stick'))$('#stick').removeAttribute('style');
+  for(const el of root.querySelectorAll('.held'))el.classList.remove('held');
+  held.clear();cursors.clear();pressed={};pad=null;mouse=null;aimStick=null;mouseFocus=false;
+}
+function shutdown(){
+  if(!data)return;
+  token++;cancelAnimationFrame(anim);anim=0;stopInput();
+  clearTimeout(timer);loading=false;
+  if(s&&!s.practice&&['fight','pick'].includes(s.phase)&&profile()===owner&&window.__wssCanWrite81?.()!==false&&!window.Credit89?.stale){
+    S.tally(data,s);data.run=s;vault.write();
+  }
+  layer.replaceChildren();$('#inputs').replaceChildren();$('#hud').replaceChildren();arena.hidden=true;
+  s=null;data=null;preview=null;screen='';painter=null;
+  entry?.focus({preventScroll:true});
+}
+function exit(){
+  if(screen==='fight'&&!s.practice){pause();return}
+  if(!arena.hidden)saveFight();
+  dlg.close();
+}
+function loseFocus(){
+  if(!dlg?.open)return;
+  stopInput();
+  if(screen==='fight')pause();
+}
+function open(from){
+  if(!dlg)mount();
+  if(dlg.open)return;
+  entry=from;owner=profile();
+  let storage=null;try{storage=localStorage}catch{}
+  vault=S.open(storage,owner);data=vault.d;audio.enabled=data.sound;audio.wake();
+  touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&innerWidth<1080;
+  notice.hidden=true;$('#badge').hidden=true;
+  dlg.showModal();layout();home();
+  if(vault.warning)showToast(vault.warning,0);
+  const id=++token;
+  V.preload().then(all=>{if(token===id)img=all}).catch(()=>{});
+}
+for(const el of [cover,lobby])if(el){
+  el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();open(el)});
+  el.addEventListener('keydown',e=>{if(e.code==='Enter'||e.code==='Space')e.stopPropagation()});
+}
+function page(name,markup,backFn=null,over=false){
+  stopInput();cancelAnimationFrame(anim);anim=0;preview=null;subBack=backFn;
+  screen=name;layer.hidden=false;layer.className=name;arena.hidden=!over;
+  $('#world').dataset.screen=name;
+  layer.innerHTML=markup;layer.scrollTop=0;
+  $('#badge').hidden=true;
+  const first=$('[data-focus]')||$('#page button:not(:disabled)');
+  first?.focus({preventScroll:true});
+}
+function heading(caption,extra='',action='back'){
+  return '<header>'+btn(action,'<span class="arr">‹</span> '+(action==='exit'?(entry===cover?'封面':'大厅'):'返回'),'quiet back')+
+    '<h2>'+caption+'</h2><div class="right">'+extra+'</div></header>';
+}
+function frame(caption,main,extra='',cls=''){
+  return '<section class="sheet '+cls+'">'+heading(caption,extra)+'<div class="scroll">'+main+'</div></section>';
+}
+function confirmBox(caption,text,yes,no,accept='确定'){
+  account=yes;
+  page('confirm','<section class="ask">'+title('令')+'<h2>'+caption+'</h2><p>'+text+
+    '</p><div class="line">'+btn('back','取消')+btn('accept',accept,'go')+'</div></section>',no,!arena.hidden);
+}
+function home(){
+  s=null;duel=0;loading=false;
+  const run=data.run,w=WEAPONS[data.weapon],mode=MODES[data.mode];
+  const medal=S.medals(data),best=data.best[data.mode+'-'+data.weapon+'-'+(data.mode===1?1:data.diff)];
+  const source=data.mode===1?'每日同图 · '+S.day().slice(4,6)+' 月 '+S.day().slice(6)+' 日':data.mode===3?'已抵达 '+data.tower+' 层':best?'最高 '+sc(best.score)+' 分':'三关九阵';
+  const top=heading('',volume()+btn('help','招式谱','quiet')+btn('records','战绩','quiet'),'exit');
+  const flowers=Array.from({length:10},(_,i)=>'<i style="--i:'+i+'"></i>').join('');
+  const resume=run?btn('resume',ico(12)+'<span>续战 · '+(run.phase==='pick'?'选取武诀':stageTitle(run))+'</span>','go resume','data-focus'):'';
+  const play=btn('start',run?'新开一局':'即刻出阵 <span class="arrow">›</span>',run?'secondary':'go',run?'':'data-focus');
+  page('home',top+'<div class="motif" aria-hidden="true">'+flowers+'</div><div class="hero">'+
+    '<div class="mark"><i></i> 万界狂想曲　·　江湖异闻 <i></i></div>'+
+    '<h1><span class="calligraphy">鹤刃行</span>'+title('独行')+'</h1><p class="verse">把三秒连招刻进影谱，与过去的自己并肩出刀。</p>'+
+    '<div class="entryset">'+
+    btn('loadout',roleIcon(data.weapon)+'<strong>'+w.name+'</strong><span>'+mode.name+'　·　'+DIFFICULTY[data.mode===1?1:data.diff].name+'</span><b>选人 ›</b>','build')+
+    '<div class="begin">'+resume+play+(!run?btn('lesson','试刃教学','secondary'):'')+'</div>'+
+    '<nav>'+btn('vault',ico(12)+'影谱阁')+btn('dojo',ico(4)+'演武场')+btn('loadout',ico(7)+'角色选择')+(run?btn('lesson','教学'):'')+'</nav></div></div>'+
+    '<div class="bottom"><span>'+(owner?'当前账号':'访客')+' · 本机记录</span><i></i><span>'+source+'</span><i></i><span>印记 '+medal.filter(m=>m.won).length+' / '+medal.length+'</span></div>',exit);
+  layout();
+}
+function loadout(){
+  const daily=data.mode===1;
+  const w=WEAPONS[data.weapon],d=daily?1:data.diff;
+  const weaponButtons=WEAPONS.map((v,i)=>opt('weapon:'+i,'<i class="rolepic role'+i+'"></i><b>'+v.name+'</b><small>'+v.kind+'</small>',data.weapon===i,'arm')).join('');
+  const modes=MODES.map((m,i)=>opt('mode:'+i,m.name,data.mode===i)).join('');
+  const groups=DIFFICULTY.map((m,i)=>opt('diff:'+i,m.name,d===i,'',daily?'disabled':'')).join('');
+  const seal=daily?0:data.seal;
+  const now=SEALS[seal];
+  const sp=SEALS.map(([n],i)=>opt('seal:'+i,(S.seals(data)[i]?'':'◇ ')+n,seal===i,'',daily?'disabled':'')).join('');
+  const deck=S.current(data);
+  page('loadout',frame('点兵试刃','<div class="loadcols"><section><h3>角色与兵器</h3><div class="arms">'+weaponButtons+
+    '</div><p class="weaponinfo">'+w.note+'<br><b>'+w.art+'</b>　'+w.fin+'</p><h3>战帖</h3><div class="switch">'+modes+'</div><p>'+MODES[data.mode].note+
+    '</p><div class="switch">'+groups+'</div><p>'+DIFFICULTY[d].desc+'</p></section><section>'+
+    '<h3>随身印</h3><div class="switch">'+sp+'</div><p>'+now[1]+'</p><h3>出战影谱 <small>'+(!daily?deck.length:0)+' / 3</small></h3>'+
+    '<div class="rack">'+(daily?'<p>今日使用双鹤印与实录，所有人从空白影谱开始。</p>':
+     deck.length?deck.map((c,i)=>'<span>'+roleIcon(c.w)+'<b>'+(i+1)+'　'+C.describe(c).name+'</b></span>').join(''):'<p>空栏使用实录。出招后召唤，影子会复演你最近三秒的动作。</p>')+'</div>'+
+    '<div class="line">'+btn('vault','装配影谱')+btn('dojo','去演武场')+'</div>'+
+    '<p>选择当局生效，续战沿用原配置。</p></section></div>',
+    btn('start',data.run?'新开一局':'出阵','go'),'wide'),home);
+}
+function launch(practice=false,resume=false,seed=0,previous=null){
+  if(loading)return;
+  if(!practice&&!resume&&data.run&&!previous){
+    confirmBox('替换续战记录？','当前还在「'+STAGES[data.run.stage][0]+'」。新开一局会替换这次续战，已收录的影谱会保留。',()=>prepare(false,false,seed,null),home,'新开一局');
+    return;
+  }
+  prepare(practice,resume,seed,previous);
+}
+async function prepare(practice,resume,seed,previous){
+  const id=++token;
+  loading=true;
+  if(!img.maple){
+    page('loading','<div class="ask"><h2>正在铺开武卷</h2><div class="loadbar"></div>'+btn('cancelLoad','返回')+'</div>',()=>{token++;home()});
+    try{img=await V.preload()}
+    catch(err){
+      if(id!==token)return;
+      loading=false;
+      page('confirm','<div class="ask"><h2>战场尚未备齐</h2><p>'+err.message+'</p><div class="line">'+btn('home','返回')+btn('retry-load','重新载入','go')+'</div></div>',home);
+      account=()=>prepare(practice,resume,seed,previous);return;
+    }
+  }
+  if(id!==token||!dlg.open)return;
+  loading=false;
+  if(resume)s=data.run;
+  else{
+    const mode=previous?.mode??(duel?3:data.mode),daily=mode===1;
+    const random=seed||(daily?+S.day():1+Math.floor(Math.random()*2147483646));
+    const rival=data.library.find(c=>c.id===(duel||data.rival))?.clip;
+    s=C.create({weapon:previous?.weapon??data.weapon,diff:previous?.diff??data.diff,mode,seed:random,practice,
+      deck:daily&&!practice?[]:S.current(data),rival:mode===3?rival:null,seal:daily?0:data.seal});
+    if(!practice){data.visits++;data.run=s;saveFight()}
+  }
+  painter=new V.Painter(canvas,img);
+  layout();hud();
+  if(s.phase==='pick')pickPage();
+  else fight(!resume,resume);
+}
+function fight(newRoom=false,resuming=false){
+  stopInput();preview=null;screen='fight';subBack=null;layer.hidden=true;layer.replaceChildren();arena.hidden=false;
+  $('#world').dataset.screen='fight';notice.hidden=!vault.warning;queue=[];nextAlert=0;
+  if(newRoom){
+    painter.fx=[];painter.bits=[];
+    if(!s.practice){
+      const [place,chapter,note]=STAGES[s.stage];
+      ping(place+'　·　'+chapter,1460);
+      if(C.isBoss(s.stage)||s.stage!==0&&data.hints)ping(note,3100);
+      if(s.field)ping(FIELDS[s.field].join(' · '),2700);
+      if(s.stage===0&&!data.lesson&&data.hints)ping('金招可架，红圈要闪。墨满后按'+(touch?'「影」':keyName('KeyE'))+'唤影。',4200);
+    }
+  }
+
+  s.pending=null;s.p.queued=null;
+  if(resuming&&s.p.shotHeld){s.p.shotHeld=false;s.p.charge=0}
+  hud();layout();updateHud(true);painter.draw(s);
+  clock=performance.now();acc=0;lockTill=resuming?clock+620:clock;
+  if(resuming)ping('准备继续',600);
+  animate();
+}
+function ping(msg,ms=1500){queue.push([msg,ms])}
+function animate(){
+  cancelAnimationFrame(anim);
+  if(screen==='fight'||preview)anim=requestAnimationFrame(tick);
+}
+function tick(now){
+  anim=0;
+  if(!dlg?.open)return;
+  const dt=Math.max(0,Math.min(115,now-clock));clock=now;
+  if(preview&&screen!=='fight'){
+    if(!preview.paused)preview.t=(preview.t+dt*.06)%C.LEN;
+    if(preview.clip)V.preview($('#clip'),img,preview.clip,preview.t,preview.enemy);
+    if($('#needle'))$('#needle').style.left=preview.t/C.LEN*100+'%';
+    anim=requestAnimationFrame(tick);return;
+  }
+  if(screen!=='fight')return;
+  if(profile()!==owner){pause();showToast('已切换账号，请退出后重进。',0);return}
+  if(now>=lockTill)acc+=dt;
+  while(acc>=1000/60&&s.phase==='fight'){
+    const c=control();
+    C.step(s,c);acc-=1000/60;
+    painter.consume(s,s.events);events(s.events);
+  }
+  painter.tick(dt*.001);painter.draw(s,look());
+  if(s.phase!=='fight'){
+    if(s.phase==='pick'){saveFight();pickPage()}
+    else finishPage();
+    return;
+  }
+  if(now-lastHud>39)updateHud();
+  if(!s.practice&&now-lastSave>8500)saveFight();
+  anim=requestAnimationFrame(tick);
+}
+function events(items){
+  for(const e of items){
+    audio.play(e.type);
+    if(e.type==='warning'||e.type==='ultimate'||e.type==='clash'&&s.practice){
+      let text=e.type==='warning'?e.text:e.type==='ultimate'?WEAPONS[s.weapon].art:'招架成功';
+      queue.length=0;nextAlert=0;ping(text,e.type==='warning'?1720:780);
+    }
+    if(e.type==='wave'&&e.current>1)ping('第 '+e.current+' 波',810);
+    if(e.type==='ready'&&s.practice!==true&&data.hints)ping('气满 · '+(touch?'绝技':keyName('KeyQ'))+' 可用',1100);
+  }
+}
+
+const moves=[
+  ['attack','KeyJ',4,'攻','普攻'],['guard','KeyK',5,'架','招架'],['dash','Space',6,'闪','闪身'],
+  ['art','KeyQ',7,'绝','绝技'],['echo','KeyE',3,'影','唤影']
+];
+function hud(){
+  const w=WEAPONS[s.weapon];
+  $('#hud').innerHTML='<div class="upper"><div class="condition">'+roleIcon(s.weapon)+'<div class="health">'+
+    '<div class="hpbar"><em></em><b id="hp"></b></div><div class="gauges"><div class="qibar"><em></em></div><div class="inkbar"><em></em></div></div></div></div>'+
+    '<div class="centerhud"><div id="centerText"></div><div id="lord" hidden><div class="bossbar"><em></em></div><div class="stance"><em></em></div></div></div>'+
+    '<div class="hudright"><span class="counter"><b id="score"></b><small id="timer"></small></span>'+
+    btn('pause','<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>','pauseBtn','aria-label="暂停"')+'</div></div>'+
+    '<div id="alert" hidden></div><div id="lesson" hidden></div><div id="chain" hidden></div>'+
+    '<div id="stamp" hidden></div><div id="lower">'+btn('cycle',ico(12)+'<span></span>','cycle','title="轮换影谱"')+
+    '<div class="footnote"></div></div>';
+  $('#inputs').innerHTML='<div id="movefield"><div id="stick"><i></i></div></div><div class="actions">'+
+    moves.map(([id,k,i,a,desc])=>'<button type="button" data-pad="'+id+'" id="'+id+'" aria-label="'+desc+'" class="act">'+ico(i)+
+    '<b>'+a+'</b><span></span><small>'+key(k)+desc+'</small></button>').join('')+'</div>';
+  $('.footnote').innerHTML=s.practice==='dojo'?'演武场　气墨无限 · 暂停后截取影谱':
+    key('KeyW')+key('KeyA')+key('KeyS')+key('KeyD')+' 走位　'+w.name+'　'+key('KeyP')+' 暂停';
+  $('#pause')?.blur();canvas.tabIndex=-1;canvas.focus({preventScroll:true});
+}
+function change(el,value){if(el&&el.textContent!==String(value))el.textContent=value}
+function fill(q,r){$(q+' em').style.width=C.clamp(r,0,1)*100+'%'}
+function updateHud(){
+  const p=s.p,now=performance.now();lastHud=now;
+  change($('#hp'),p.hp+' / '+p.max);
+  fill('.hpbar',p.hp/p.max);fill('.qibar',p.qi/100);fill('.inkbar',p.ink/100);
+  $('.condition').classList.toggle('low',p.hp<=p.max*.3);
+  change($('#score'),sc(C.score(s)));change($('#timer'),time(s.elapsed));
+  const boss=s.enemies.find(e=>e.type>=6),center=$('#centerText');
+  $('#lord').hidden=!boss;
+  if(boss){
+    change(center,FOES[boss.type].name+'　'+(boss.break?'破势':boss.move?.name||Math.ceil(100*boss.hp/boss.max)+'%'));
+    fill('.bossbar',boss.hp/boss.max);fill('.stance',boss.poise/FOES[boss.type].poise);
+  }else{
+    change(center,stageTitle(s)+(s.practice?'':('　'+Math.max(1,s.wave+1)+'/'+s.waves.length+' 波')));
+  }
+  $('#stamp').hidden=!s.ward;
+  if(s.ward)change($('#stamp'),'护印　'+C.WARD_TEXT[s.ward.type-6]+'　'+(2-s.ward.left)+'/2');
+  if(now>=nextAlert){
+    const item=queue.shift();$('#alert').hidden=!item||s.practice===true;
+    if(item){change($('#alert'),item[0]);nextAlert=now+item[1]}
+  }
+  $('#lesson').hidden=s.practice!==true;
+  if(s.practice===true){
+    const [a,b]=C.LESSON[s.step];
+    const code=[keys(),keyName('KeyJ'),keyName('KeyK'),keyName('Space'),keyName('KeyQ'),keyName('KeyE'),keyName('KeyE')][s.step];
+    const hand=['左摇杆','攻','架','闪','绝','影','换'][s.step];
+    const msg=(s.step+1)+' / 7　'+a+' · '+(touch?hand:code)+'　'+b+(s.step===1?'　'+Math.min(3,s.stats.hits)+'/3':'');
+    change($('#lesson'),msg);
+  }
+  const counter=$('#chain');counter.hidden=p.streak<3;
+  if(!counter.hidden)change(counter,p.streak+' 连击');
+  const pack=s.deck[s.slot],live=!!(s.highlight||s.moves.some(m=>m[1]===0||m[1]===3));
+  const slot=pack?C.describe(pack).name:'实录';
+  const card=$('.cycle');
+  change(card.querySelector('span'),(s.deck.length&&!touch?keyName('KeyR')+' · ':'')+slot+(s.deck.length?' ⇄':''));
+  card.disabled=!s.deck.length;
+  const powers={
+    attack:[Math.max(0,1-p.lock/25),p.charge?Math.round(p.charge*2.5)+'%':''],
+    guard:[1-p.guardCd/(s.books.includes(7)?32:43),p.guardCd?(p.guardCd/60).toFixed(1):''],
+    dash:[p.dash?1:p.dashClock/C.dashCd(s),String(p.dash)],
+    art:[p.qi/100,p.qi===100?'':Math.floor(p.qi)+'%'],
+    echo:[s.echo?(s.echo.swapped?0:1):p.ink/100,s.echo?(s.echo.swapped?'':Math.max(0,(180-s.echo.time)/60).toFixed(1)):p.ink<100?Math.floor(p.ink)+'%':!pack&&!live?'出招':'']
+  };
+  for(const [id,[power,label]] of Object.entries(powers)){
+    const act=$('#'+id);act.classList.toggle('ready',power>=1);act.classList.toggle('cool',power<1&&id!=='attack');
+    act.style.setProperty('--fill',Math.round(360*power)+'deg');change(act.querySelector('span'),label);
+  }
+  change($('#echo b'),s.echo&&!s.echo.swapped?'换':'影');
+  const behind=touch&&p.x>785&&p.y>360&&!painter.portrait;
+  $('.actions').classList.toggle('clear',behind);
+}
+function layout(){
+  if(!dlg?.open)return;
+  const w=innerWidth,h=innerHeight,portrait=w<h*.91;
+  const world=$('#world');
+  world.classList.toggle('portrait',portrait);world.classList.toggle('touch',touch);
+  world.classList.toggle('still',data.still||!!window.__WSS_PERF_ECO||document.documentElement.classList.contains('wss-still'));
+  if(!painter)return;
+  painter.eco=!!window.__WSS_PERF_ECO;
+  painter.reduced=data.still||matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('wss-still');
+  const board=$('.board');
+  let cw,ch;
+  if(portrait){
+    const safeH=h-(touch?Math.min(215,Math.max(152,h*.234)):94);
+    cw=Math.min(w,safeH*9/16);ch=cw*16/9;
+  }else{
+    cw=Math.min(w,h*16/9);ch=cw*9/16;
+  }
+  board.style.width=cw+'px';board.style.height=ch+'px';
+  board.style.top=portrait?Math.max(44,(h-ch-(touch?Math.min(161,h*.19):56))*.5)+'px':(h-ch)*.5+'px';
+  const ratio=Math.min(painter.eco?1.08:2,(devicePixelRatio||1)*cw/(portrait?C.H:C.W));
+  painter.size(portrait,ratio);
+  if(s) {
+    arena.style.setProperty('--land','url("ink/crane-edge/'+['maple','snow','ember'][C.chapter(s.stage)]+'.webp")');
+    painter.draw(s);
+  }
+}
+function worldPoint(x,y){
+  const r=canvas.getBoundingClientRect(),nx=(x-r.left)/r.width,ny=(y-r.top)/r.height;
+  return painter.portrait?{x:ny*C.W,y:(1-nx)*C.H}:{x:nx*C.W,y:ny*C.H};
+}
+function look(){
+  if(aimStick!=null)return aimStick;
+  if(mouse&&mouseFocus){
+    const target=worldPoint(mouse.x,mouse.y);
+    if(C.distance(s.p,target)>8)return C.angle(s.p,target);
+  }
+}
+function control(){
+  const on=(a,b)=>Number(held.has(a)||held.has(b));
+  let x=on('KeyD','ArrowRight')-on('KeyA','ArrowLeft')+(pad?.dx||0);
+  let y=on('KeyS','ArrowDown')-on('KeyW','ArrowUp')+(pad?.dy||0);
+  if(painter.portrait)[x,y]=[y,-x];
+  const c={...pressed,x,y,held:held.has('KeyJ')||Array.from(cursors.values()).some(v=>v.type==='attack'),aim:look()};
+  pressed={};return c;
+}
+function keyDown(e){
+  if(!dlg?.open||document.querySelector('#keys90[open]')||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+  const typing=e.composedPath()[0]?.matches?.('input,textarea,select,[contenteditable=true]');
+  const k=window.Keys90?.translate?.('edge',e.code)??e.code;
+  if(k==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)back();return}
+  if(typing||e.code==='Tab'||!k)return;
+  if(screen==='fight'){
+    e.stopImmediatePropagation();
+    const a=moves.find(row=>row[1]===k);
+    if(!a&&!['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowRight','ArrowLeft','KeyP','KeyR','Space'].includes(k))return;
+    e.preventDefault();if(e.repeat||held.has(k))return;
+    held.add(k);
+    if(k==='KeyP'){pause();return}
+    if(k==='KeyR')pressed.cycle=true;
+    if(a){
+      if(k==='KeyJ')mouseFocus=false;
+      pressed[a[0]]=true;$('#'+a[0]).classList.add('held');
+    }
+  }else if(!e.repeat){
+    let action;
+    if(screen==='pause'&&k==='KeyP')action='unpause';
+    if(screen==='pick'&&/^Digit[123]$/.test(k))action='choose:'+s.choices[+k.slice(-1)-1];
+    if(screen==='pick'&&k==='KeyR')action='reroll';
+    if(screen==='home'&&k==='Enter'&&!root.activeElement?.matches('button:not([data-focus])'))action=data.run?'resume':'start';
+    if(action){e.preventDefault();e.stopImmediatePropagation();act(action)}
+  }
+}
+function keyUp(e){
+  if(!dlg?.open)return;
+  const k=window.Keys90?.translate?.('edge',e.code)??e.code;
+  held.delete(k);const a=moves.find(row=>row[1]===k);
+  if(a)$('#'+a[0])?.classList.remove('held');
+}
+function down(e){
+  if(screen!=='fight'||e.target.closest('[data-a]'))return;
+  const act=e.target.closest('[data-pad]');
+  const x=e.clientX,y=e.clientY;
+  if(e.pointerType!=='mouse'&&!touch){touch=true;layout()}
+  let type=act?.dataset.pad;
+  const touchInput=e.pointerType!=='mouse';
+  if(!type&&touchInput&&!pad&&(e.target.closest('#movefield')||x<innerWidth*.46)){
+    type='stick';pad={id:e.pointerId,x,y,dx:0,dy:0};
+    const st=$('#stick');st.style.left=x+'px';st.style.top=y+'px';
+  }
+  if(!type&&(!touchInput||e.target===canvas))type=e.button===2?'guard':'attack';
+  if(!type||e.button>0&&e.button!==2)return;
+  e.preventDefault();e.stopPropagation();
+  try{e.target.setPointerCapture(e.pointerId)}catch{}
+  if(touchInput)mouseFocus=false;
+  if(!act&&type!=='stick'){mouse={x,y};mouseFocus=true}
+  if(type!=='stick'){pressed[type]=true;$('#'+type)?.classList.add('held')}
+  cursors.set(e.pointerId,{type,x,y,pad:!!act});
+}
+function move(e){
+  if(screen!=='fight')return;
+  const id=e.pointerId,x=e.clientX,y=e.clientY;
+  const point=cursors.get(id);
+  if(pad?.id===id){
+    const dx=x-pad.x,dy=y-pad.y;
+    const d=Math.max(30,Math.hypot(dx,dy));
+    pad.dx=dx/d;pad.dy=dy/d;
+    $('#stick').style.setProperty('--dx',pad.dx*28+'px');
+    $('#stick').style.setProperty('--dy',pad.dy*28+'px');
+  }else if(point?.pad&&point.type==='attack'){
+    const dx=x-point.x,dy=y-point.y;
+    aimStick=Math.hypot(dx,dy)>12?(painter.portrait?Math.atan2(-dx,dy):Math.atan2(dy,dx)):null;
+  }else if(e.pointerType==='mouse'||point?.type==='attack'){
+    mouse={x,y};mouseFocus=true;
+  }
+}
+function up(e){
+  const point=cursors.get(e.pointerId);if(!point)return;
+  cursors.delete(e.pointerId);
+  if(pad?.id===e.pointerId){pad=null;$('#stick')?.removeAttribute('style')}
+  if(point.type==='attack'){
+    if(aimStick!=null&&s?.p.shotHeld){
+      const o=C.offset(s.p,aimStick,123),r=canvas.getBoundingClientRect();
+      const x=painter.portrait?1-o.y/C.H:o.x/C.W,y=painter.portrait?o.x/C.W:o.y/C.H;
+      mouse={x:r.left+x*r.width,y:r.top+y*r.height};mouseFocus=true;
+    }
+    aimStick=null;
+  }
+  $('#'+point.type)?.classList.remove('held');
+}
+
+function pause(){
+  if(!s||s.phase!=='fight')return;
+  saveFight();
+  const w=WEAPONS[s.weapon],note=s.practice?'练习不计入战绩，也不会替换正式续战。':STAGES[s.stage][2];
+  page('pause',frame('暂息片刻','<p class="eyebrow">'+stageTitle(s)+'　'+w.name+'　'+time(s.elapsed)+'</p>'+
+    '<h3>'+w.art+'</h3><p>'+w.fin+'</p><p>'+note+'</p><p>'+(s.books.map(bookName).join('　')||'尚未取得武诀')+'</p>'+
+    '<div class="line">'+btn('unpause','继续','go','data-focus')+btn('cut','截取影谱')+btn('help','招式谱')+btn('settings','操作设置')+
+    btn('leave',s.practice?'结束练习':'保存离开')+'</div>',volume(),'narrow'),()=>fight(false,true),true);
+}
+function settings(){
+  page('settings',frame('操作设置','<div class="line">'+volume()+opt('toggle:still','减少动效 '+(data.still?'开':'关'),data.still)+
+    opt('toggle:hints','战斗提示 '+(data.hints?'开':'关'),data.hints)+btn('keys','修改按键')+
+    '</div><p>沿用本篇音效总开关。减少动效会关闭震屏、飘叶和火花，保留攻击预警。</p><p>本机记录按当前账号区分。封面访客独立留档，切换账号后不混用。影谱可以用招式码带走。</p>',
+    '','narrow'),s?pause:home,!!s);
+}
+function help(){
+  const w=WEAPONS[s?.weapon??data.weapon];
+  const items=[
+    ['走位',keys()+' 或方向键','左手拖动。移动不出招，脚下白点是自己的判定位置。'],
+    ['普攻',keyName('KeyJ')+' 或左键','键盘单击自动朝向最近敌人，鼠标左键朝指针攻击。手机点「攻」，按住弓并拖动可瞄准。'+w.note],
+    ['招架',keyName('KeyK')+' 或右键','金色范围收拢、敌箭将至时按下。成功反击、回气、蓄墨，飞矢会弹回。红纹招式无法招架。'],
+    ['闪身',keyName('Space'),'沿移动方向闪避。最后一瞬躲开可触发极限闪避。次数会逐个恢复。'],
+    ['绝技',keyName('KeyQ'),'命中蓄气，金条满后可放「'+w.art+'」。'+w.fin],
+    ['唤影与易位',keyName('KeyE'),'墨满后按「影」复演三秒招式，再按一次与影子交换位置。双方在 0.22 秒内命中同一名敌人会触发合璧。'],
+    ['借景出招','击打发光物件','兵刃、飞箭或影子都能触发。击碎酒坛补 32 气和 22 墨，擂鼓削去全场敌人 62 点架势，撞钟反射飞矢并缓敌，打翻火盆可引燃附近敌人。每件每阵仅一次。'],
+    ['换谱',keyName('KeyR'),'点击战场上的卷轴轮换已装备的影谱与实录。实录优先复演刚打出的招式，最近三秒无进攻时使用本阵精彩片段。'],
+    ['留招','暂停或过阵','截取最近 20 秒内任意三秒，或直接取精彩片段。影谱只记录招式时机和走位，可跨兵器携带。'],
+    ['破势','敌人下方金条','打空架势条，敌人会短暂停手并受到额外伤害。首领的护印持续最多 16 秒，提前击碎会造成重创。'],
+    ['武诀','过阵三选一','同门两本激活组合。可放弃武诀改为疗伤。签下悬赏，下一阵会增加一名敌人和机关，打赢再回 25 血并多一次重抽。'],
+    ['问影塔','无尽挑战','可指定一份影谱让敌方复演，未指定时取你本局的出招。看到紫边金线时招架，直接击碎敌影。'],
+    ['暂息',keyName('KeyP')+' / Esc','离开页面自动暂停。正式战斗可保存续战。练习与本篇货币、胜场互不影响。']
+  ];
+  const prev=s?pause:home;
+  page('help',frame('招式谱','<div class="rules">'+items.map(([a,b,c])=>'<article><h3>'+a+' <small>'+b+'</small></h3><p>'+c+'</p></article>').join('')+
+    '</div><h3>破阵图鉴</h3><div class="bestiary">'+FOES.map((f,i)=>'<article><canvas data-enemy="'+i+'" width="160" height="156"></canvas><div><b>'+f.name+'</b><p>'+f.note+'</p></div></article>').join('')+'</div>'+
+    '<h3>武诀组合</h3><div class="rules">'+SETS.map((set,i)=>'<article><h3 style="color:'+set.ink+'">'+set.name+'</h3><p>'+set.effect+'</p><p>'+BOOKS.filter(b=>b.set===i).map(b=>b.name).join(' · ')+'</p></article>').join('')+'</div>',btn('settings','设置'),'wide'),prev,!!s);
+  V.preload(['guard','shadow','lords']).then(assets=>{
+    for(const c of root.querySelectorAll('[data-enemy]'))V.foe(c.getContext('2d'),assets,+c.dataset.enemy,0,80,145,111,1);
+  }).catch(()=>{});
+}
+function stats(g){
+  const a=g.stats;
+  return '<div class="stats">'+[[a.kills,'击破'],[a.parries,'招架'],[a.evades,'极闪'],[a.links,'合璧'],[a.swaps,'易位'],[a.streak,'最高连击']].map(([n,t])=>'<span><b>'+n+'</b>'+t+'</span>').join('')+'</div>';
+}
+let risk=false;
+function pickPage(keep=false){
+  if(!keep)risk=false;
+  const next=s.mode===2?s.cleared*3+2:s.cleared%9;
+  const h=s.p.hp+'/'+s.p.max;
+  const f=FIELDS[C.fieldFor(s,s.cleared,risk)];
+  const lead=s.mode===2&&s.draft===2?'连战可取两本 · 其一':'择一部武诀';
+  const books=s.choices.map((id,i)=>{
+    const b=BOOKS[id],set=SETS[b.set],n=C.countSet(s,b.set);
+    return btn('choose:'+id,'<small>'+key('Digit'+(i+1))+' '+set.name+'</small>'+ico(8+b.set)+'<strong>'+b.name+
+      '</strong><p>'+b.text+'</p><em>'+(n===1?'合鸣 · '+set.effect:n===0?'同门两本 · '+set.effect:'已合鸣 · '+set.effect)+'</em>','book','style="--ink:'+set.ink+'"');
+  }).join('');
+  const route=s.draft===1?'<div class="contract">'+opt('risk',risk?'✓ 接下悬赏':'加签悬赏',risk)+
+    '<span><b>'+STAGES[next][0]+' · '+f[0]+'</b>　'+f[1]+'<small>悬赏加一名敌人，胜后额外回 25 血、重抽 +1</small></span></div>':'';
+  page('pick',frame(lead,'<div class="runline"><span>'+STAGES[s.stage][0]+' 已过　'+(s.roomHits?'受击 '+s.roomHits+' 次':'无伤')+'　气血 '+h+'</span>'+
+    '<span>'+(s.books.length===8?'新诀将替换 '+bookName(s.books[0]):s.books.map(bookName).join('　'))+'</span></div>'+
+    '<div class="books">'+books+'</div>'+route+'<div class="line">'+
+    btn('reroll',ico(14)+'重抽 '+s.rolls,'',s.rolls?'':'disabled')+btn('choose:-1',ico(13)+'弃选回血 40','',s.p.hp<s.p.max?'':'disabled')+
+    btn('cut','截取影谱')+btn('leave','保存离开')+'</div>','第 '+s.cleared+' 阵','wide'),saveAndHome,true);
+  lockTill=performance.now()+200;
+}
+function saveAndHome(){saveFight();home()}
+function outcome(){
+  return s.practice?'试刃有成':s.phase==='won'?'三印归一':s.mode===3?'止于第 '+(s.cleared+1)+' 层':'折戟'+STAGES[s.stage][0];
+}
+function finishPage(){
+  const won=s.phase==='won';
+  if(s.practice===true)data.lesson=true;
+  else S.finish(data,s);
+  persist();
+  const note=s.practice?'招架与闪身都能蓄墨。来试试把刚才的连招刻成自己的第一份影谱。':
+    won?'山河记得每一步。把这局最好的三秒，留给下一次相逢。':
+    '最后一击来自「'+s.cause+'」。'+STAGES[s.stage][2];
+  page('end',frame(outcome(),'<div class="result"><div class="mark">'+(s.practice?'试刃教学':modeTag(s)+'　'+WEAPONS[s.weapon].name)+'</div>'+
+    '<strong>'+(s.practice?'七式皆通':sc(C.score(s))+' 分')+'</strong><p>'+note+'</p>'+stats(s)+
+    '<div class="line">'+btn(s.practice?'start':'again',s.practice?'正式出阵':'再战同图','go','data-focus')+btn('cut','截取影谱')+
+    (!s.practice?btn('newRun','另起一局'):'')+btn('home','回到山门')+'</div></div>',time(s.elapsed),'narrow'),home,true);
+  lockTill=performance.now()+320;
+}
+function records(){
+  const ms=S.medals(data),tot=ms.filter(m=>m.won).length;
+  const recent=data.recent.map(m=>'<li><b>'+WEAPONS[m.w].name+'</b> '+MODES[m.mode].name+' · '+DIFFICULTY[m.d].name+
+    '<span>'+(m.win?'通关':'过 '+m.stage+' 阵')+'　'+time(m.time)+'　'+sc(m.score)+' 分</span></li>').join('');
+  const day=data.daily&&String(data.daily.seed)===S.day()?data.daily:null;
+  page('records',frame('行迹与印记','<p class="summary">闯阵 '+data.visits+' 局　最高 '+data.peak+' 连击　问影塔 '+data.tower+' 层　今日同图 '+(day?sc(day.score)+' 分':'未挑战')+'</p>'+
+    '<div class="medals">'+ms.map((m,i)=>'<article class="'+(m.won?'earned':'')+'">'+ico([3,12,7,6,5,1,11,8,0,10,12,9,5,2,4][i])+
+    '<div><b>'+m.name+'</b> <small>'+Math.min(m.goal,m.n)+' / '+m.goal+'</small><p>'+m.desc+'</p></div></article>').join('')+'</div>'+
+    '<h3>最近十战</h3><ol>'+(recent||'完成正式对局后会留下一笔战绩。')+'</ol>','已获 '+tot+' / '+ms.length,'wide'),home);
+}
+function clipBox(){
+  return '<div class="viewClip"><canvas id="clip" width="800" height="340"></canvas><div id="needle"></div></div><div class="playline">'+
+    btn('playclip','暂停演示')+'<span id="caption"></span></div>';
+}
+function playClip(clip,extra={}){
+  preview={clip,t:0,paused:false,...extra};clock=performance.now();
+  if(clip)change($('#caption'),C.describe(clip).label);
+  if(img.blade)animate();
+  else V.preload(['blade','pike','bow','powder','marshal']).then(a=>{Object.assign(img,a);animate()}).catch(()=>showToast('未能载入动作图集'));
+}
+function cutPage(){
+  const auto=s.highlight||C.cut(s);
+  if(!auto){showToast('先用普攻或绝技出招，再来截取。');return}
+  const from=screen==='pick'?()=>pickPage(true):screen==='end'?finishPage:pause;
+  const earliest=s.track[0][0];
+  page('cut',frame('一式成谱',clipBox()+
+    '<div class="line"><span id="clipAt"></span><input type="range" aria-label="选择三秒片段的结束时间" id="cutTime" min="'+Math.min(earliest+179,s.roomTime)+'" max="'+s.roomTime+'" value="'+s.roomTime+'"></div>'+
+    '<p>拖动滑块回看最近 20 秒，取所选时间之前的三秒。精彩片段会从整阵里挑选，供你随时回看。</p>'+
+    '<div class="line">'+btn('highlight','精彩片段')+btn('last','最后三秒')+btn('keep','收入影谱阁','go')+'</div>',
+    data.library.length+' / 12','narrow'),from,true);
+  playClip(auto,{auto:true,end:s.roomTime});updateCut();
+}
+function updateCut(){
+  const clip=preview.clip;
+  change($('#clipAt'),preview.auto?'精选':(preview.end/60).toFixed(1)+' 秒');
+  change($('#caption'),clip?C.describe(clip).name+'　'+C.describe(clip).label:'这三秒内没有进攻');
+  $('[data-a="keep"]').disabled=!clip;
+  if(!clip)$('#clip').getContext('2d').clearRect(0,0,800,340);
+}
+let chosen=0;
+function library(id=chosen){
+  let item=data.library.find(c=>c.id===id)||data.library[0];
+  chosen=item?.id||0;
+  const rack=data.library.map(({id,clip,external})=>{
+    const slot=data.deck.indexOf(id);
+    return opt('select:'+id,roleIcon(clip.w)+'<span>'+C.describe(clip).name+' <small>#'+id+'</small></span>'+
+      '<b>'+(slot>=0?'栏'+(slot+1):'')+(data.rival===id?' 敌':external?' 传':'')+'</b>',id===chosen,'clipbtn');
+  }).join('');
+  const equipped=data.deck.includes(chosen);
+  const header='<p class="summary">出战时依次轮换三份影谱，也能切回实录。指定敌谱后，问影塔会复演这份连招。</p>';
+  const body=item?'<div class="shelves"><section class="list">'+rack+'</section><section>'+clipBox()+
+    '<div class="line">'+btn('equip',equipped?'卸下此谱':'装入影栏','go')+btn('rival',data.rival===chosen?'撤下敌谱':'设为敌谱')+btn('duel','挑战此影')+
+    btn('export','传谱码')+btn('remove','移出')+'</div></section></div>':
+    '<div class="empty">'+ico(12)+'<h3>第一式，由你来写。</h3><p>演武场气墨无限。连打几招，暂停并选择「截取影谱」。</p>'+btn('dojo','去演武场','go')+'</div>';
+  page('vault',frame('影谱阁',header+body+'<div class="line">'+btn('import','导入传谱码')+
+    (data.last?btn('lastSave','收入上次精彩片段'):'')+btn('loadout','出战配置')+'</div>',data.library.length+' / 12','wide'),home);
+  if(item)playClip(item.clip,{enemy:data.rival===chosen});
+}
+function transfer(out){
+  const item=data.library.find(c=>c.id===chosen);
+  page('transfer',frame(out?'传授此式':'收录影谱','<p>'+(out?'复制整段传谱码，另一台设备可以在影谱阁导入，自己使用或设为对手。码中只包含兵器、动作与时机。':'请粘贴从 HE1- 开始的完整传谱码。导入后可先预览，再选择装备或挑战。')+'</p>'+
+    '<textarea aria-label="传谱码" spellcheck="false" '+(out?'readonly':'')+'></textarea><div class="line">'+
+    btn(out?'copy':'read',out?'复制传谱码':'导入并预览','go')+btn('back','返回')+'</div>','','narrow'),()=>library());
+  if(out)$('textarea').value=S.encode(item.clip);
+}
+
+function click(e){
+  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+  e.preventDefault();e.stopPropagation();
+  audio.wake();audio.play('pick');act(b.dataset.a);
+}
+function act(text){
+  const [a,t]=text.split(':'),i=Number(t);
+  try{
+    switch(a){
+      case 'back':return back();
+      case 'exit':return exit();
+      case 'accept':return account();
+      case 'cancelLoad':token++;return home();
+      case 'retry-load':return account();
+      case 'home':return home();
+      case 'start':return launch();
+      case 'resume':return launch(false,true);
+      case 'lesson':return launch(true);
+      case 'dojo':return launch('dojo');
+      case 'leave':return saveAndHome();
+      case 'pause':return pause();
+      case 'unpause':return fight(false,true);
+      case 'cycle':C.nextCard(s);return updateHud();
+      case 'loadout':return loadout();
+      case 'weapon':data.weapon=i;persist();return loadout();
+      case 'diff':data.diff=i;persist();return loadout();
+      case 'mode':data.mode=i;persist();return loadout();
+      case 'seal':
+        if(!S.seals(data)[i])return showToast(SEALS[i][2]+'解锁。'+SEALS[i][1],3400);
+        data.seal=i;persist();return loadout();
+      case 'help':return help();
+      case 'settings':return settings();
+      case 'toggle':data[t]=!data[t];persist();layout();return settings();
+      case 'keys':return window.Keys90?.open('edge');
+      case 'records':return records();
+      case 'sound':
+        data.sound=!data.sound;audio.enabled=data.sound;persist();audio.wake();
+        change($('[data-a="sound"]'),'音效 '+(data.sound?'开':'关'));$('[data-a="sound"]').setAttribute('aria-pressed',data.sound);return;
+      case 'risk':risk=!risk;return pickPage(true);
+      case 'reroll':if(C.reroll(s)){saveFight();pickPage(true)}return;
+      case 'choose':
+        if(performance.now()<lockTill||!C.pick(s,i,risk))return;
+        saveFight();return s.phase==='pick'?pickPage():fight(true);
+      case 'again':case 'newRun':
+        if(performance.now()<lockTill)return;
+        return launch(false,false,a==='again'?s.seed:0,s);
+      case 'vault':return library();
+      case 'select':return library(i);
+      case 'cut':return cutPage();
+      case 'playclip':preview.paused=!preview.paused;return change($('[data-a="playclip"]'),preview.paused?'继续演示':'暂停演示');
+      case 'highlight':case 'last':
+        preview.t=0;preview.auto=a==='highlight';preview.end=s.roomTime;$('#cutTime').value=s.roomTime;
+        preview.clip=preview.auto?s.highlight||C.cut(s):C.cut(s);return updateCut();
+      case 'keep':{
+        const id=S.add(data,preview.clip);
+        if(persist())showToast('已收入影谱阁 #'+id+(data.deck.includes(id)?' · 下局自动装备':' · 可在影谱阁装备'));
+        return back();
+      }
+      case 'lastSave':chosen=S.add(data,data.last);persist();return library();
+      case 'equip':
+        if(data.deck.includes(chosen))data.deck=data.deck.filter(v=>v!==chosen);
+        else if(data.deck.length<3)data.deck.push(chosen);
+        else return showToast('三份已满，请先卸下其中一份。');
+        persist();return library();
+      case 'rival':data.rival=data.rival===chosen?0:chosen;persist();return library();
+      case 'duel':duel=chosen;return launch();
+      case 'remove':
+        return confirmBox('移出这份影谱？','此操作无法撤销。你可以先复制传谱码留作备份。',()=>{
+          S.remove(data,chosen);persist();library();
+        },()=>library(),'移出');
+      case 'export':return transfer(true);
+      case 'import':return transfer(false);
+      case 'copy':{
+        const field=$('textarea');field.focus();field.select();
+        let done=false;try{done=document.execCommand('copy')}catch{}
+        if(done)showToast('传谱码已复制');
+        else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(field.value).then(()=>showToast('传谱码已复制'),()=>showToast('已选中传谱码，请复制'));
+        else showToast('已选中传谱码，请复制');
+        return;
+      }
+      case 'read':chosen=S.add(data,S.decode($('textarea').value),true);persist();return library();
+    }
+  }catch(e){showToast(e.message||'本次操作未完成')}
+}
+function back(){if(screen==='fight')pause();else if(subBack)subBack();else home()}
+})();

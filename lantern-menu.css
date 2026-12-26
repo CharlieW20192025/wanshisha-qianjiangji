@@ -1,0 +1,316 @@
+/* 独立选路层。对话框和影院共用，不改动放映工具栏。 */
+body #show89.lampArcade[open]>section:has(>.lampMenu){
+ background:none!important;pointer-events:auto!important;touch-action:pan-y;overflow:hidden;display:block;inset:0;padding:0;margin:0
+}
+body #show89.lampArcade[open]>section>.lampMenu{
+ --lm-gold:#ffe4ad;--lm-ink:#081728;--lm-pad:clamp(14px,3.6vw,88px);--lm-gap:clamp(12px,2.5vmin,30px);
+ --lm-type:Chiling,"STKaiti","KaiTi",serif;
+ position:absolute;inset:0;isolation:isolate;overflow:hidden;pointer-events:auto;touch-action:pan-y;user-select:none;
+ background:#071329;color:#fff3dc;font:500 clamp(14px,1.7vmin,19px)/1.45 "Microsoft YaHei UI",system-ui,sans-serif;
+ text-align:left;letter-spacing:0;text-shadow:none;-webkit-tap-highlight-color:transparent
+}
+#show89.lampArcade .lampMenu *{box-sizing:border-box}
+#show89.lampArcade .lampMenu :is(p,b,small){margin:0;line-height:inherit}
+#show89.lampArcade .lampMenu .lfIcon{display:inline-block;flex:none;width:1.22em;height:1.22em;pointer-events:none;vertical-align:middle}
+#show89.lampArcade .lampMenu .lfToken{display:inline-block;width:2.1em;height:2.1em;flex:none;pointer-events:none;background-repeat:no-repeat;vertical-align:middle;filter:drop-shadow(0 3px 4px #02091394)}
+body dialog#show89.lampArcade[open] section .lampMenu button{
+ position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 1 auto;gap:.4em;
+ color:#ffedcf;border:1px solid #fed58a63;border-radius:7px 14px;background:linear-gradient(150deg,#17354ad9,#081628ec);
+ box-shadow:0 3px 12px #020d1d50,inset 0 1px #fff1cc12;pointer-events:auto;cursor:pointer;
+ font:650 1em/1.2 "Microsoft YaHei UI",system-ui,sans-serif!important;letter-spacing:0;
+ padding:.48em .88em;min-height:2.8em;min-width:0;white-space:nowrap;touch-action:manipulation;
+ transition:transform .17s,border-color .17s,color .17s,filter .17s;outline-offset:3px
+}
+body dialog#show89.lampArcade[open] section .lampMenu :is(button,select):disabled{cursor:default;opacity:.65}
+body dialog#show89.lampArcade[open] section .lampMenu :is(button,select):focus-visible{outline:2px solid #fff7c7;outline-offset:2px;z-index:4}
+@media(hover:hover){
+ body dialog#show89.lampArcade[open] section .lampMenu button:not(:disabled):hover{border-color:#ffeabc;filter:brightness(1.14);transform:translateY(-2px)}
+}
+body dialog#show89.lampArcade[open] section .lampMenu button:not(:disabled):active{transform:scale(.966)}
+#show89.lampArcade .lampMenu .lmSky{
+ position:absolute;inset:0;z-index:-2;
+ background:linear-gradient(to bottom,#031229b5,transparent 28%,transparent 49%,#010e24e3 99%),
+   linear-gradient(95deg,#04112811 15%,transparent 50%,#0012237a 92%),var(--lm-image) var(--lm-focus) 48%/cover no-repeat;
+}
+#show89.lampArcade .lampMenu .lmWrap{
+ width:100%;max-width:2100px;height:100%;margin:auto;display:grid;grid-template-rows:auto minmax(0,1fr);
+ padding:max(2.8vh,env(safe-area-inset-top)) max(var(--lm-pad),env(safe-area-inset-right)) max(4.8vh,env(safe-area-inset-bottom)) max(var(--lm-pad),env(safe-area-inset-left));
+ row-gap:clamp(8px,2.8vh,38px)
+}
+#show89.lampArcade .lampMenu .lmNav,#show89.lampArcade .lampMenu .lmTools,#show89.lampArcade .lampMenu .lmHeading,#show89.lampArcade .lampMenu .lmTotal{display:flex;align-items:center;white-space:nowrap}
+#show89.lampArcade .lampMenu .lmNav{gap:1.55em;min-width:0}
+#show89.lampArcade .lampMenu .lmTools{margin-left:auto;gap:.6em}
+#show89.lampArcade .lampMenu .lmHeading{gap:.24em;font:normal clamp(27px,4.7vmin,58px)/1 var(--lm-type);letter-spacing:.09em;color:#fff1cd;text-shadow:0 2px 5px #020510}
+#show89.lampArcade .lampMenu .lmHeading .lfToken{width:1.17em;height:1.17em}
+#show89.lampArcade .lampMenu .lmTotal{border-left:1px solid #ffdfae83;gap:.4em;padding-left:1.3em;color:#f4e1cd;text-shadow:0 1px 4px #010514}
+#show89.lampArcade .lampMenu .lmTotal b{color:#ffda82;font-size:1.3em}
+#show89.lampArcade .lampMenu .lmMain{
+ display:grid;grid-template-columns:minmax(0,1.5fr) minmax(min(390px,43%),.97fr);gap:clamp(26px,5vw,120px);min-height:0
+}
+#show89.lampArcade .lampMenu .lmLeft{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0;position:relative;gap:var(--lm-gap)}
+#show89.lampArcade .lampMenu .lmSpot{isolation:isolate;position:relative;display:flex;align-items:flex-end;min-width:0;min-height:0}
+#show89.lampArcade .lampMenu .lmIntro{
+ position:relative;padding:1.2em .3em .65em;width:100%;pointer-events:none;text-shadow:0 2px 6px #000,0 0 12px #00122e;
+ display:flex;flex-direction:column;align-items:flex-start
+}
+#show89.lampArcade .lampMenu .lmIntro:before{content:"";position:absolute;z-index:-1;inset:-1.5em 5% -1em -15%;background:radial-gradient(ellipse at 26% 58%,#03142de9,#05132e7d 43%,transparent 70%)}
+#show89.lampArcade .lampMenu .lmKicker{display:flex;align-items:center;gap:1em;color:#fff0c2;font-size:1.05em;letter-spacing:.24em;font-weight:700}
+#show89.lampArcade .lampMenu .lmKicker:before{content:"";width:.72em;height:.72em;transform:rotate(45deg);border:1px solid #fff4ce;box-shadow:inset 0 0 0 2px #3e291f;background:var(--lm-tint)}
+#show89.lampArcade .lampMenu .lmTitle{
+ color:#fff2ce;letter-spacing:.08em;font:normal min(6.25vw,11vh)/1.12 var(--lm-type);
+ margin:.16em 0 .13em -.04em;transform:skew(-5deg);text-shadow:0 3px #69331b,1px 5px 7px #030b21,0 0 23px #210900ac
+}
+#show89.lampArcade .lampMenu .lmPerk{display:inline-flex;align-items:center;gap:.45em;font-size:1.02em;color:var(--lm-tint);font-weight:700;letter-spacing:.075em}
+#show89.lampArcade .lampMenu .lmPerk .lfToken{height:1.7em;width:1.7em}
+#show89.lampArcade .lampMenu .lmDesc{color:#ecf6ff;font-weight:500;padding-top:.5em;white-space:normal}
+#show89.lampArcade .lampMenu .lmFloater{width:min(54%,46vh);aspect-ratio:1;position:absolute;right:1%;top:45%;transform:translateY(-55%);z-index:-2;pointer-events:none}
+#show89.lampArcade .lampMenu .lmFloater .lmArt{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 8px 14px #030e27a1);animation:lmArrive .46s cubic-bezier(.22,.87,.27,1.11) both,lmBreathe 4.5s ease-in-out .45s infinite}
+#show89.lampArcade .lampMenu .lmFloater i:first-child{
+ position:absolute;inset:7%;border-radius:50%;background:radial-gradient(ellipse,#ffe7ad70,transparent 70%);
+ border:1px solid #fff5dd98;outline:2px dashed #ffdfb4a9;outline-offset:6px;box-shadow:0 0 26px var(--lm-tint),inset 0 0 22px var(--lm-tint);
+ animation:lmTurn 32s linear infinite
+}
+#show89.lampArcade .lampMenu .lmFloater i:first-child:before,#show89.lampArcade .lampMenu .lmFloater i:first-child:after{position:absolute;content:"";width:6%;height:6%;background:#fff4c1;transform:rotate(45deg);left:47%;top:-3%;box-shadow:0 0 18px var(--lm-tint)}
+#show89.lampArcade .lampMenu .lmFloater i:first-child:after{top:97%}
+@keyframes lmTurn{to{transform:rotate(360deg)}}
+@keyframes lmArrive{from{transform:translate(4%,-1%) scale(.92) rotate(4deg)}to{transform:none}}
+@keyframes lmBreathe{0%,100%{translate:0 0}50%{translate:0 -3.2%}}
+#show89.lampArcade .lampMenu .lmPath{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.76em;align-items:center;padding:3px}
+#show89.lampArcade .lampMenu.lmRelay .lmPath{grid-template-columns:auto repeat(4,minmax(0,1fr)) auto;gap:.51em}
+body dialog#show89.lampArcade[open] section .lampMenu .lmFlip{padding:.2em;width:2.1em;min-height:3.4em}
+body dialog#show89.lampArcade[open] section .lampMenu .lmCard{
+ padding:.65em .1em;min-height:0;height:clamp(72px,16.5vh,210px);align-items:flex-end;
+ background:linear-gradient(0deg,#03142bf9 5%,#02102678 40%,transparent 76%),var(--lm-thumb) 63% 35%/cover no-repeat;
+ border:1px solid #b1bec995;border-radius:7px 19px;box-shadow:inset 0 0 0 3px #0b1a2a80,0 4px 15px #040c1b81;
+ color:#e8e8e8;filter:saturate(.79)
+}
+#show89.lampArcade .lampMenu .lmCard span{font:normal clamp(16px,2.1vw,34px)/1.15 var(--lm-type);letter-spacing:.04em;text-shadow:0 2px 4px #04132f}
+#show89.lampArcade .lampMenu .lmCard b{
+ position:absolute;left:.42em;top:.42em;font:normal 1em var(--lm-type);color:#fff6dd;
+ padding:.12em .24em;border:1px solid #fff6ddb0;border-radius:4px;background:#28131ebb
+}
+#show89.lampArcade .lampMenu .lmCard .lfIcon{display:none;position:absolute;top:-5px;right:-5px;background:#ffdfa1;color:#5d2814;width:1.55em;height:1.55em;stroke-width:3;padding:2px;border-radius:50%}
+body dialog#show89.lampArcade[open] section .lampMenu .lmCard[aria-pressed=true]{
+ border-color:#ffefc7;color:#ffedaf;
+ filter:saturate(1.18);box-shadow:0 0 0 2px #f5c462,0 0 22px #f3b44985,inset 0 0 0 3px #3725178c
+}
+#show89.lampArcade .lampMenu .lmCard[aria-pressed=true] .lfIcon{display:block}
+#show89.lampArcade .lampMenu .lmSheet{
+ align-self:center;max-height:100%;min-height:0;min-width:0;display:flex;flex-direction:column;
+ color:#fff0d4;background:radial-gradient(ellipse at 80% 0%,#14384be6,transparent 65%),linear-gradient(130deg,#081424f2,#081124f5);
+ border:1px solid #f6d292ac;border-radius:13px 29px;box-shadow:0 9px 34px #020b1c72,inset 0 0 0 4px #081325,inset 0 0 0 5px #b8925a6e;
+ padding:clamp(18px,3.7vmin,44px);gap:var(--lm-gap);overflow:auto;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#d8aa69 #0d1a2b
+}
+#show89.lampArcade .lampMenu .lmTabs{display:flex;align-items:stretch;border-bottom:1px solid #b6d3e14a}
+body dialog#show89.lampArcade[open] section .lampMenu .lmTabs button{
+ flex:1;min-height:2.7em;margin-bottom:-1px;padding:.32em .36em;background:none;box-shadow:none;border:none;
+ border-radius:0;border-bottom:2px solid transparent;color:#a5b7c7
+}
+body dialog#show89.lampArcade[open] section .lampMenu .lmTabs button[aria-pressed=true]{background:linear-gradient(0deg,#ffcf782c,transparent);color:#ffdd93;border-color:#ffcd76}
+#show89.lampArcade .lampMenu .lmBody{display:flex;gap:clamp(10px,2.1vmin,23px);flex-direction:column}
+#show89.lampArcade .lampMenu .lmSelects{display:grid;grid-template-columns:1fr 1fr;gap:.77em}
+#show89.lampArcade .lampMenu .lmChoice{display:flex;align-items:center;position:relative;background:linear-gradient(115deg,#142a42,#101c2c);border:1px solid #a4bdcd52;border-radius:6px 12px;min-width:0}
+#show89.lampArcade .lampMenu .lmChoice:last-child{grid-column:1/-1}
+#show89.lampArcade .lampMenu .lmChoice>span{position:absolute;left:.74em;color:#a6c4d9;font-weight:550;font-size:.87em;pointer-events:none}
+#show89.lampArcade .lampMenu .lmChoice .lfIcon{position:absolute;right:.47em;transform:rotate(90deg);width:.91em;height:.91em;color:#f8dc9c}
+body dialog#show89.lampArcade[open] section .lampMenu .lmChoice select{
+ display:block;appearance:none;margin:0;border:none;background:none;box-shadow:none;border-radius:inherit;color:#fff4de;
+ font:640 1em/1.3 "Microsoft YaHei UI",system-ui,sans-serif;letter-spacing:0;padding:.55em 1.75em .55em 2.85em;min-height:3.15em;
+ text-align:right;width:100%;min-width:0;pointer-events:auto;cursor:pointer;text-overflow:ellipsis
+}
+body dialog#show89.lampArcade[open] section .lampMenu .lmChoice option{background:#10223a;color:#fff}
+#show89.lampArcade .lampMenu .lmCharms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55em}
+body dialog#show89.lampArcade[open] section .lampMenu .lmCharm{display:flex;flex-direction:column;gap:.42em;padding:.67em .18em;color:#c0d8e0;border-color:#a9d1f041;background:#102339}
+body dialog#show89.lampArcade[open] section .lampMenu .lmCharm[aria-pressed=true]{background:linear-gradient(120deg,#6d4628,#302638);color:#ffd590;border-color:#ffd384;box-shadow:inset 0 0 11px #ffc36e27}
+#show89.lampArcade .lampMenu .lmCharm .lfToken{width:clamp(33px,5.2vmin,66px);height:clamp(33px,5.2vmin,66px)}
+#show89.lampArcade .lampMenu .lmBuff{font-size:.92em;color:#ffdf9c;margin-top:-.35em}
+#show89.lampArcade .lampMenu .lmFacts{display:flex;align-items:center;justify-content:space-between;gap:.5em;flex-wrap:wrap}
+body dialog#show89.lampArcade[open] section .lampMenu .lmToggle{
+ display:flex;align-items:center;border:0;min-height:2.2em;padding:0;background:none;box-shadow:none;color:#c1d6e9
+}
+#show89.lampArcade .lampMenu .lmToggle i{display:flex;align-items:center;width:2.3em;height:1.28em;border-radius:2em;padding:.12em;background:#506175}
+#show89.lampArcade .lampMenu .lmToggle i:after{content:"";width:.99em;height:.99em;border-radius:100%;background:#eef0f0}
+#show89.lampArcade .lampMenu .lmToggle[aria-pressed=true] i{background:#1d947d;justify-content:flex-end}
+#show89.lampArcade .lampMenu .lmBest{font-size:.95em;white-space:nowrap;color:#b6c8d9}
+#show89.lampArcade .lampMenu .lmBest b{color:#ffde8f;font-size:1.23em;font-variant-numeric:tabular-nums}
+#show89.lampArcade .lampMenu .lmHow{line-height:1.62;font-size:.96em;color:#c8deec;min-height:3.24em}
+body dialog#show89.lampArcade[open] section .lampMenu .lmGo{
+ display:flex;gap:1.03em;margin:0;width:100%;min-height:clamp(48px,7.4vmin,86px);background:linear-gradient(118deg,#ffdb8d,#fff1b5 48%,#efad56);
+ border:1px solid #ffefc4;color:#432511;border-radius:8px 21px;
+ box-shadow:0 4px 0 #844318,0 6px 14px #02081387,inset 0 0 0 3px #fff6d890,inset 0 0 0 4px #9852198a;
+}
+#show89.lampArcade .lampMenu .lmGo span{font:normal clamp(24px,3.9vmin,46px)/1 var(--lm-type);letter-spacing:.12em}
+#show89.lampArcade .lampMenu .lmGo small{padding:.27em .6em;color:#674021;font-size:1em;background:#945b2519;border-radius:6px}
+#show89.lampArcade .lampMenu .lmGo .lfIcon{position:absolute;right:5%;width:1.5em;height:1.5em}
+#show89.lampArcade .lampMenu .lmBeats{display:flex;flex-direction:column;gap:.8em;color:#fff3d8;font-weight:700}
+#show89.lampArcade .lampMenu .lmBeats div+div{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(transparent 47%,#dfc89370 49%,#dfc89370 51%,transparent 53%)}
+#show89.lampArcade .lampMenu .lmBeats span{display:grid;place-items:center;width:2.38em;height:2.38em;border-radius:50%;background:#322533;border:1px solid currentColor;color:#ffdf90;font:normal 1.23em var(--lm-type)}
+#show89.lampArcade .lampMenu .lmBeats .lmBeatb{color:#eeb6ff;background:#361853}
+#show89.lampArcade .lampMenu .lmBeats :is(.lmBeatf,.lmBeatr){color:#ffabaa;background:#491e31}
+#show89.lampArcade .lampMenu .lmStep{display:grid;gap:.55em}
+#show89.lampArcade .lampMenu .lmStep>div{display:flex;align-items:center;gap:.7em;padding:.56em .67em;border-radius:5px 12px;border:1px solid #6ba4c341;background:#14304a85}
+#show89.lampArcade .lampMenu .lmStep b{margin-left:auto;color:#97e5ee}
+#show89.lampArcade .lampMenu .lmStep .lmDot{display:block;position:relative;flex:none;width:2.1em;height:2.1em}
+#show89.lampArcade .lampMenu .lmStep .lmDot:after{content:"✦";position:absolute;inset:9%;display:grid;place-items:center;border-radius:50%;border:2px solid #fff4b7;box-shadow:0 0 9px currentColor;color:#fff4b7;background:#cf284c;font-size:1em}
+#show89.lampArcade .lampMenu .lmStep .lmPurple:after{background:#813cce}
+@media(max-width:1099px){
+ body #show89.lampArcade[open]>section>.lampMenu{--lm-pad:2.6vw;--lm-gap:1.45vmin;font-size:clamp(13px,1.4vw,15px)}
+ #show89.lampArcade .lampMenu .lmSheet{padding:clamp(15px,2.8vmin,22px)}
+ #show89.lampArcade .lampMenu .lmMain{grid-template-columns:minmax(0,1.18fr) minmax(min(340px,49%),1fr);gap:2.8vw}
+ #show89.lampArcade .lampMenu .lmNav{gap:1em}
+ #show89.lampArcade .lampMenu .lmTools{gap:.4em}
+ #show89.lampArcade .lampMenu .lmPath{gap:.5em}
+ #show89.lampArcade .lampMenu .lmPerk{letter-spacing:0}
+ #show89.lampArcade .lampMenu .lmBody{gap:clamp(7px,1.7vmin,14px)}
+ body dialog#show89.lampArcade[open] section .lampMenu .lmTools button{padding:.45em .54em}
+ #show89.lampArcade .lampMenu .lmFloater{top:36%;width:min(52%,39vh)}
+ #show89.lampArcade .lampMenu .lmChoice>span{left:.52em}
+ body dialog#show89.lampArcade[open] section .lampMenu .lmChoice select{padding-left:2.45em;padding-right:1.65em}
+ #show89.lampArcade .lampMenu .lmCharm .lfToken{width:2.5em;height:2.5em}
+}
+@media(max-width:840px),(max-height:500px){
+ #show89.lampArcade .lampMenu .lmTools span,#show89.lampArcade .lampMenu .lmBack span{display:none}
+ body dialog#show89.lampArcade[open] section .lampMenu :is(.lmTools button,.lmBack){padding:.35em;min-width:2.85em;min-height:2.85em}
+ #show89.lampArcade .lampMenu .lmHeading .lfToken{display:none}
+ #show89.lampArcade .lampMenu .lmTotal{padding-left:.78em}
+ #show89.lampArcade .lampMenu .lmDesc{font-size:.95em}
+ #show89.lampArcade .lampMenu .lmPerk{font-size:1em}
+}
+@media(max-height:670px) and (min-aspect-ratio:11/10){
+ body #show89.lampArcade[open]>section>.lampMenu{--lm-pad:2.65vw;--lm-gap:1.35vh;font-size:clamp(12px,2.4vh,14px)}
+ #show89.lampArcade .lampMenu .lmWrap{padding-top:max(2vh,env(safe-area-inset-top));padding-bottom:max(2.7vh,env(safe-area-inset-bottom));row-gap:1.5vh}
+ #show89.lampArcade .lampMenu .lmMain{gap:3.3vw;grid-template-columns:minmax(0,1.36fr) minmax(min(338px,49%),1fr)}
+ #show89.lampArcade .lampMenu .lmSheet{padding:clamp(11px,2.95vh,20px) clamp(14px,2.1vw,28px)}
+ #show89.lampArcade .lampMenu .lmBody{gap:clamp(6px,1.29vh,11px)}
+ #show89.lampArcade .lampMenu .lmSelects{gap:.5em}
+ body dialog#show89.lampArcade[open] section .lampMenu .lmChoice select{min-height:clamp(34px,7vh,44px);padding-block:.4em}
+ #show89.lampArcade .lampMenu .lmCharm .lfToken{width:clamp(24px,6vh,35px);height:clamp(24px,6vh,35px)}
+ body dialog#show89.lampArcade[open] section .lampMenu .lmCharm{padding:.36em .16em}
+ body dialog#show89.lampArcade[open] section .lampMenu .lmTabs button{min-height:2.5em}
+ body dialog#show89.lampArcade[open] section .lampMenu .lmGo{min-height:clamp(38px,9.5vh,52px);padding:.25em .46em}
+ #show89.lampArcade .lampMenu .lmHow{min-height:0;line-height:1.45}
+ #show89.lampArcade .lampMenu .lmTitle{font-size:min(6vw,11.1vh)}
+ #show89.lampArcade .lampMenu .lmFloater{top:39%;right:1%;width:min(50%,45vh)}
+ #show89.lampArcade .lampMenu .lmIntro{padding:0}
+ #show89.lampArcade .lampMenu .lmStep{gap:.41em}
+ #show89.lampArcade .lampMenu .lmStep>div{padding:.3em .7em}
+ #show89.lampArcade .lampMenu .lmBeats{gap:.45em}
+}
+@media(max-height:480px) and (min-aspect-ratio:11/10){
+ body #show89.lampArcade[open]>section>.lampMenu{--lm-pad:2.1vw;--lm-gap:1.25vh;font-size:12px}
+ #show89.lampArcade .lampMenu .lmMain{gap:2.3vw;grid-template-columns:minmax(0,1fr) minmax(min(313px,51%),.85fr)}
+ #show89.lampArcade .lampMenu .lmBody{gap:1.25vh}
+ #show89.lampArcade .lampMenu .lmSelects{gap:.42em}
+ body dialog#show89.lampArcade[open] section .lampMenu .lmCharm{flex-direction:row;gap:.3em;min-height:33px;padding:.28em .12em}
+ #show89.lampArcade .lampMenu .lmCharm .lfToken{height:1.85em;width:1.85em}
+ #show89.lampArcade .lampMenu .lmBuff{margin-top:0}
+ body dialog#show89.lampArcade[open] section .lampMenu .lmCard{height:clamp(54px,17.6vh,92px)}
+ #show89.lampArcade .lampMenu .lmFloater{top:41%;right:1%;width:min(47%,42vh)}
+ #show89.lampArcade .lampMenu .lmKicker{font-size:.94em;letter-spacing:.14em}
+ #show89.lampArcade .lampMenu .lmPerk{font-size:.95em}
+ #show89.lampArcade .lampMenu .lmBeats{flex-direction:row;align-items:center;justify-content:space-between}
+ #show89.lampArcade .lampMenu .lmBeats div+div{flex:1;margin-left:.45em}
+ #show89.lampArcade .lampMenu .lmBeats span{width:2.15em;height:2.15em;font-size:1.1em}
+ #show89.lampArcade .lampMenu .lmStep .lfToken{width:1.65em;height:1.65em}
+ #show89.lampArcade .lampMenu .lmStep .lmDot{width:1.65em;height:1.65em}
+ #show89.lampArcade .lampMenu .lmStep>div{padding:.36em .7em}
+}
+@media(max-height:365px) and (min-aspect-ratio:11/10){
+ body #show89.lampArcade[open]>section>.lampMenu{--lm-gap:3px}
+ #show89.lampArcade .lampMenu .lmWrap{padding-top:max(5px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom));row-gap:4px}
+ #show89.lampArcade .lampMenu .lmBody{gap:3px}
+ #show89.lampArcade .lampMenu .lmSheet{padding:9px 12px 12px}
+ #show89.lampArcade .lampMenu .lmHow{font-size:11px;line-height:1.25}
+ body dialog#show89.lampArcade[open] section .lampMenu .lmChoice select{min-height:29px;padding-block:0}
+ #show89.lampArcade .lampMenu .lmDesc{display:none}
+ #show89.lampArcade .lampMenu .lmBeats div:first-child{display:none}
+}
+@media(max-aspect-ratio:1099/1000){
+ body #show89.lampArcade[open]>section>.lampMenu{--lm-pad:clamp(10px,3.4vw,35px);--lm-gap:clamp(6px,1.45vh,20px);font-size:clamp(12px,3.42vw,17px)}
+ #show89.lampArcade .lampMenu .lmWrap{padding-top:max(1.7vh,env(safe-area-inset-top));padding-bottom:max(2vh,env(safe-area-inset-bottom));row-gap:var(--lm-gap)}
+ #show89.lampArcade .lampMenu .lmNav{gap:.73em;justify-content:space-between}
+ #show89.lampArcade .lampMenu .lmHeading{font-size:clamp(22px,6.7vw,38px);letter-spacing:.04em}
+ #show89.lampArcade .lampMenu .lmTotal{font-size:.89em;gap:.22em;padding-left:.65em}
+ #show89.lampArcade .lampMenu .lmMain{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto;gap:var(--lm-gap);max-width:760px;width:100%;justify-self:center}
+ #show89.lampArcade .lampMenu .lmLeft{gap:1.1vh}
+ #show89.lampArcade .lampMenu .lmSheet{width:100%;padding:clamp(12px,2.15vh,24px) clamp(13px,3.5vw,28px);gap:1.4vh}
+ #show89.lampArcade .lampMenu .lmBody{gap:clamp(7px,1.22vh,17px)}
+ #show89.lampArcade .lampMenu .lmSelects{gap:.55em}
+ #show89.lampArcade .lampMenu .lmCharm .lfToken{width:2.12em;height:2.12em}
+ body dialog#show89.lampArcade[open] section .lampMenu .lmCharm{min-height:3.05em;flex-direction:row;gap:.35em;padding:.27em .2em}
+ #show89.lampArcade .lampMenu .lmHow{font-size:.95em;min-height:0;line-height:1.46}
+ #show89.lampArcade .lampMenu .lmIntro{padding:0 .2em}
+ #show89.lampArcade .lampMenu .lmTitle{font-size:min(11.5vw,6.9vh)}
+ #show89.lampArcade .lampMenu .lmPerk{letter-spacing:0;font-size:.97em}
+ #show89.lampArcade .lampMenu .lmKicker{font-size:.94em;letter-spacing:.16em}
+ #show89.lampArcade .lampMenu .lmDesc{padding-top:.3em;font-size:.94em}
+ #show89.lampArcade .lampMenu .lmFloater{width:min(44%,23.5vh);top:41%;right:1%;transform:translateY(-49%)}
+ body dialog#show89.lampArcade[open] section .lampMenu .lmCard{height:clamp(62px,10.4vh,132px);border-radius:5px 13px}
+ #show89.lampArcade .lampMenu .lmCard span{font-size:clamp(15px,4.3vw,27px)}
+ #show89.lampArcade .lampMenu .lmPath{gap:.56em}
+ #show89.lampArcade .lampMenu.lmRelay .lmPath{gap:.41em;grid-template-columns:repeat(4,minmax(0,1fr))}
+ body dialog#show89.lampArcade[open] section .lampMenu .lmFlip{display:none}
+ #show89.lampArcade .lampMenu .lmSky{background-position:0 0,0 0,var(--lm-focus) 0%;background-size:100% 100%,100% 100%,auto 65%}
+ #show89.lampArcade .lampMenu .lmBeats{flex-direction:row;align-items:center}
+ #show89.lampArcade .lampMenu .lmBeats div+div{flex:1}
+ #show89.lampArcade .lampMenu .lmBeats span{font-size:1.07em}
+}
+@media(max-aspect-ratio:1099/1000) and (max-height:740px), (max-aspect-ratio:1099/1000) and (min-width:610px){
+ body #show89.lampArcade[open]>section>.lampMenu{--lm-gap:1.08vh;font-size:clamp(12px,1.87vh,17px)}
+ #show89.lampArcade .lampMenu .lmSheet{padding:1.8vh 3.5vw 2.15vh;gap:1.05vh}
+ #show89.lampArcade .lampMenu .lmBody{gap:1vh}
+ #show89.lampArcade .lampMenu .lmSelects{gap:.44em;grid-template-columns:1fr 1fr}
+ #show89.lampArcade .lampMenu .lmDesc{display:none}
+ #show89.lampArcade .lampMenu .lmTitle{font-size:min(10vw,6vh)}
+ body dialog#show89.lampArcade[open] section .lampMenu .lmGo{min-height:6.5vh;padding:.36em .6em}
+ body dialog#show89.lampArcade[open] section .lampMenu .lmTabs button{min-height:2.45em}
+ body dialog#show89.lampArcade[open] section .lampMenu .lmChoice select{min-height:2.75em}
+ #show89.lampArcade .lampMenu .lmBest b{font-size:1.05em}
+ #show89.lampArcade .lampMenu .lmStep>div{padding:.31em .55em}
+ #show89.lampArcade .lampMenu .lmFloater{width:min(42%,21vh);top:44%}
+}
+@media(max-aspect-ratio:1099/1000) and (max-height:610px){
+ #show89.lampArcade .lampMenu .lmSheet{padding:10px 13px 13px;gap:4px}
+ #show89.lampArcade .lampMenu .lmBody{gap:4px}
+ #show89.lampArcade .lampMenu .lmFloater{width:min(39%,21vh)}
+ #show89.lampArcade .lampMenu .lmHow{font-size:11px}
+ body dialog#show89.lampArcade[open] section .lampMenu .lmChoice select{min-height:2.55em}
+ body dialog#show89.lampArcade[open] section .lampMenu .lmCard{height:10.1vh}
+}
+@media(max-width:365px){
+ #show89.lampArcade .lampMenu .lmTotal{display:none}
+ #show89.lampArcade .lampMenu .lmCharm .lfToken{width:1.68em;height:1.68em}
+ #show89.lampArcade .lampMenu .lmCard span{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ #show89.lampArcade .lampMenu *,#show89.lampArcade .lampMenu *:after{animation:none!important;transition:none!important}
+}
+html:is(.w66-dry,.w66-quiet) #show89.lampArcade .lampMenu .lmFloater i{animation:none}
+@media(min-width:1100px) and (min-height:741px){
+ body #show89.lampArcade[open]>section>.lampMenu{font-size:clamp(15px,1.9vmin,21px)}
+}
+@media(max-width:520px){
+ #show89.lampArcade .lampMenu .lmNav{gap:.42em}
+ #show89.lampArcade .lampMenu .lmTools{gap:.33em}
+ #show89.lampArcade .lampMenu .lmHeading{font-size:clamp(21px,6.1vw,30px)}
+ #show89.lampArcade .lampMenu .lmTotal{font-size:.85em;padding-left:.54em}
+ body dialog#show89.lampArcade[open] section .lampMenu :is(.lmTools button,.lmBack){min-width:clamp(32px,9vw,44px);min-height:clamp(36px,9.5vw,44px)}
+}
+@media(max-aspect-ratio:1099/1000){
+ #show89.lampArcade .lampMenu .lmSky:after{position:absolute;inset:0;content:"";background:linear-gradient(180deg,transparent 43%,#071329 65%)}
+}
+@media(max-width:700px) and (min-aspect-ratio:11/10){
+ #show89.lampArcade .lampMenu.lmRelay .lmPath{gap:.41em;grid-template-columns:repeat(4,minmax(0,1fr))}
+ body dialog#show89.lampArcade[open] section .lampMenu .lmFlip{display:none}
+ #show89.lampArcade .lampMenu .lmCard span{font-size:clamp(11px,2.08vw,15px);letter-spacing:0}
+ #show89.lampArcade .lampMenu .lmChoice>span{font-size:.82em}
+ body dialog#show89.lampArcade[open] section .lampMenu .lmChoice select{padding-right:1.2em;padding-left:2.22em}
+ #show89.lampArcade .lampMenu .lmChoice .lfIcon{right:.2em}
+}
+@media(min-aspect-ratio:11/10) and (max-height:335px){
+ #show89.lampArcade .lampMenu .lmSheet{padding:8px 10px 11px}
+ #show89.lampArcade .lampMenu .lmBody{gap:2px}
+ #show89.lampArcade .lampMenu .lmSelects{gap:.28em}
+ body dialog#show89.lampArcade[open] section .lampMenu .lmToggle{min-height:1.95em}
+ body dialog#show89.lampArcade[open] section .lampMenu .lmGo{min-height:35px}
+}

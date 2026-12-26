@@ -1,0 +1,127 @@
+/* 万史山河 · 舆图组件。用于弹窗中的任意尺寸地图视口。 */
+.sm113 {
+ position:relative;width:100%;height:100%;overflow:hidden;overflow:clip;
+ touch-action:none;overscroll-behavior:contain;contain:layout paint style;
+ user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;
+ background-color:#071b29;
+ background-image:radial-gradient(ellipse at 50% 45%,#2e6670 0,#0b2a3b 62%,#05131f 100%);
+ outline:none;isolation:isolate;
+}
+.sm113::after{
+ position:absolute;content:"";inset:0;box-shadow:inset 0 0 25px #07121d73,inset 0 0 2px #ffeac682;
+ pointer-events:none;z-index:4;
+}
+.sm113 .sm113-plane{
+ position:absolute;left:0;top:0;width:1920px;height:1240px;transform-origin:0 0;
+ transform:translate3d(0,0,0);will-change:transform;
+ box-shadow:0 1px 14px #020c14,0 0 0 2px #9f8b61,0 0 0 7px #0e2533,0 0 0 8px #b09259;
+}
+.sm113 canvas:is(.sm113-terrain,.sm113-roads){
+ position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+ object-fit:fill;display:block;pointer-events:none;
+}
+.sm113 .sm113-plane button.sm113-city{
+ --tag:#c7ab72;--edge:#c7a66b;--main:#061d25;--text:#fdf4db;
+ position:absolute;appearance:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+ box-sizing:border-box;transform:translate(-50%,-50%) scale(var(--sm-pin,1));transform-origin:center;
+ width:max-content;height:auto;min-height:0;max-height:none;min-width:44px;max-width:none;
+ margin:0;padding:0!important;background:none!important;border:none!important;outline:0;
+ border-radius:0!important;box-shadow:none!important;text-shadow:none;letter-spacing:0;text-align:center;
+ line-height:1;color:var(--faction);font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+ cursor:pointer;overflow:visible;isolation:isolate;touch-action:none;z-index:1;
+ -webkit-tap-highlight-color:transparent;transition:none!important;
+}
+.sm113 .sm113-plane button.sm113-city::before,.sm113 .sm113-plane button.sm113-city::after {display:none!important}
+.sm113 .sm113-city>*{pointer-events:none}
+.sm113 .sm113-city .sm113-fort{
+ color:var(--faction);display:block;width:52px;height:38px;margin:0 auto -3px;
+ overflow:visible;filter:drop-shadow(1px 3px 1px #061516a8);
+}
+.sm113 .sm113-city.sm113-cap .sm113-fort{width:69px;height:50px}
+.sm113 .sm113-city .sm113-face{
+ position:relative;display:flex;align-items:center;justify-content:center;gap:5px;
+ width:max-content;min-height:26px;padding:2px 8px 2px 3px;isolation:isolate;
+ border:1px solid var(--edge);
+ border-radius:4px 9px 4px 8px;
+ color:var(--text);background:linear-gradient(0deg,#0002,#fff1),var(--main);
+ box-shadow:0 3px 6px #07191890,inset 0 0 0 1px #18383a70,0 0 0 1px #122925;
+ white-space:nowrap;line-height:1;box-sizing:border-box;
+}
+.sm113 .sm113-city.sm113-cap .sm113-face{
+ border-color:#ffdd88;box-shadow:0 0 0 1px #392e1f,0 0 0 2px #d4b376,0 4px 8px #0c221ec7
+}
+.sm113 .sm113-city .sm113-banner{
+ flex:none;display:grid;place-items:center;
+ background:var(--faction);color:#0c2225;border-radius:2px 5px 2px 5px;
+ font:bold 14px/1 "Microsoft YaHei","PingFang SC",sans-serif;
+ height:21px;width:21px;box-shadow:inset 0 1px #ffffff8c;
+}
+.sm113 .sm113-city .sm113-name{
+ color:var(--text);font-size:16px;font-weight:700;line-height:1;letter-spacing:0;
+}
+.sm113 .sm113-cap .sm113-name{font-size:18px;color:#ffe7a0}
+.sm113 .sm113-city .sm113-army{
+ color:var(--faction);font:700 14px/1 Arial,sans-serif;
+ letter-spacing:0;font-variant-numeric:tabular-nums;
+}
+.sm113 .sm113-city.sm113-home .sm113-face{border-color:var(--faction)}
+.sm113 .sm113-city.sm113-home .sm113-face::after{
+ content:"";position:absolute;left:44%;right:44%;bottom:-6px;
+ border-top:5px solid var(--faction);border-left:5px solid transparent;border-right:5px solid transparent;
+}
+.sm113 .sm113-city .sm113-disc{
+ display:none;position:absolute;top:25%;left:50%;width:76px;height:53px;
+ transform:translate(-50%,-25%);z-index:-1;
+ border-radius:100%;color:var(--tag);
+ background:radial-gradient(ellipse,#092f38a6 0%,#152b31a6 41%,#fff3c354 68%,transparent 70%);
+ box-shadow:0 0 0 2px currentColor,0 0 0 4px #0f272f87,0 2px 18px currentColor;
+}
+.sm113 .sm113-plane button.sm113-city.sm113-next{--edge:#ffde93}
+.sm113 .sm113-plane button.sm113-city.sm113-ok{--edge:#ffe489;--tag:#ffde76;z-index:2}
+.sm113 .sm113-city.sm113-ok .sm113-disc{display:block;width:58px;height:39px}
+.sm113 .sm113-city.sm113-ok .sm113-face{box-shadow:0 0 0 2px #ffdc84,0 0 9px #fbc463a0}
+.sm113 .sm113-plane button.sm113-city.sm113-selected{--edge:#fff2c5;--tag:#ffdf77;--main:#69381b;z-index:4}
+.sm113 .sm113-plane button.sm113-city.sm113-target{--edge:#fff3c9;--tag:#ff7659;--main:#892f22;z-index:3}
+.sm113 .sm113-city:is(.sm113-selected,.sm113-target,:focus-visible) .sm113-disc{
+ display:block;width:95px;height:69px;
+}
+.sm113 .sm113-city:is(.sm113-selected,.sm113-target,:focus-visible) .sm113-face{
+ box-shadow:0 0 0 2px var(--tag),0 0 0 3px #172123,0 4px 18px var(--tag)
+}
+.sm113 .sm113-city:is(.sm113-selected,.sm113-target) .sm113-disc::after{
+ content:"";display:block;position:absolute;left:calc(50% - 9px);top:-19px;
+ width:18px;height:15px;clip-path:polygon(50% 100%,0 0,50% 20%,100% 0);background:currentColor;
+}
+.sm113.sm113-pan,.sm113.sm113-pan .sm113-city{cursor:grabbing!important}
+@media(hover:hover){
+ .sm113:not(.sm113-pan) .sm113-plane button.sm113-city:hover{z-index:6;filter:brightness(1.26)}
+ .sm113:not(.sm113-pan) .sm113-city:hover .sm113-face{box-shadow:0 0 0 2px #ffe6a8,0 0 11px #ffe9b7aa}
+}
+.sm113[data-zoom=mid] .sm113-city .sm113-fort{width:33px;height:24px;margin-bottom:-4px}
+.sm113[data-zoom=mid] .sm113-city.sm113-cap .sm113-fort{width:47px;height:34px}
+.sm113[data-zoom=mid] .sm113-city .sm113-face{gap:3px;min-height:21px;padding:2px 4px 2px 2px}
+.sm113[data-zoom=mid] .sm113-city .sm113-banner{font-size:12px;width:17px;height:17px}
+.sm113[data-zoom=mid] .sm113-city .sm113-name{font-family:"Microsoft YaHei",sans-serif;font-size:13px}
+.sm113[data-zoom=mid] .sm113-city .sm113-army{font-size:13px}
+.sm113[data-zoom=mid] .sm113-city .sm113-disc{width:52px;height:39px}
+.sm113:is([data-zoom=small],[data-zoom=mini]) .sm113-city .sm113-fort,
+.sm113:is([data-zoom=small],[data-zoom=mini]) .sm113-city :is(.sm113-army,.sm113-banner){display:none}
+.sm113:is([data-zoom=small],[data-zoom=mini]) .sm113-city .sm113-face{
+ gap:0;padding:3px;min-height:19px;
+ border:1px solid var(--faction);border-radius:3px;
+}
+.sm113:is([data-zoom=small],[data-zoom=mini]) .sm113-city .sm113-name{
+ color:var(--faction);font:700 13px/1 "Microsoft YaHei",sans-serif;
+}
+.sm113:is([data-zoom=small],[data-zoom=mini]) .sm113-city.sm113-cap .sm113-fort{display:block;width:30px;height:22px}
+.sm113:is([data-zoom=small],[data-zoom=mini]) .sm113-city .sm113-disc{width:43px;height:34px;top:24%}
+.sm113:is([data-zoom=small],[data-zoom=mini]) .sm113-plane button.sm113-city{min-width:0;padding:4px!important}
+.sm113[data-zoom=mini] .sm113-city:not(.sm113-cap,.sm113-selected,.sm113-target) .sm113-face{
+ min-height:0;width:12px;height:12px;padding:0;border-radius:50%;background:var(--faction);
+ border:2px solid #0f2d33;box-shadow:0 0 0 1px #f2e1a89c
+}
+.sm113[data-zoom=mini] .sm113-city:not(.sm113-cap,.sm113-selected,.sm113-target) .sm113-name{display:none}
+.sm113[data-zoom=mini] .sm113-city:not(.sm113-selected,.sm113-target) .sm113-disc{width:15px;height:15px;top:35%}
+.sm113[data-zoom=mini] .sm113-city.sm113-cap .sm113-fort{display:none}
+
+.sm113 .sm113-plane button.sm113-city.sm113-home.sm113-target{--tag:#8cffec;--main:#0c5552}

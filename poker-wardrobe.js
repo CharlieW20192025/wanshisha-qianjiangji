@@ -81,7 +81,7 @@ const PokerWardrobe = (() => {
   }
   function css(skin) {
     const x=(skin.family%5)*25,y=skin.family<5?0:100;
-    return '--p-ink:'+skin.ink+';--p-foil:'+skin.foil+';--p-ground:'+skin.ground+';--p-hue:'+skin.hue+'deg;--p-x:'+x+'%;--p-y:'+y+'%';
+    return '--p-ink:'+skin.ink+';--p-foil:'+skin.foil+';--p-ground:'+skin.ground+';--p-hue:'+skin.hue+'deg;--p-x:'+x+'%;--p-y:'+y+'%;--back110:url(ink/back110-'+Math.floor(skin.id/10)+'.webp);--bx110:'+skin.form*25+'%;--by110:'+skin.family%2*100+'%';
   }
   function mark(skin) {
     return '<span class="p78-medal" aria-hidden="true"></span><span class="p78-seal" aria-hidden="true">'+skin.seal+'</span>';

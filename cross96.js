@@ -101,12 +101,12 @@ window.WarSeal96=(()=>{
  const describe=x=>x>=108?rare[x-108]:triggers[Math.floor(x/9)]+' · '+effects[x%9]
  const tint=c=>c.color==='red'||['♥','♦'].includes(c.suit)
  const slash=d=>d?.eff==='slash'||d?.eff?.endsWith('_slash')
- function earn(i){
+ function earn(i,target=PROFILE){
   if(window.__wssCanWrite81?.()===false||Credit89.stale)return ''
   const s=state(),day=getTodayKey(),bit=1<<i,used=s.day===day?s.used|0:0
   if(used&bit)return ''
-  PROFILE.seals96={...s,used:used|bit,day,stock:(s.stock||0)+1}
-  saveProfile();return '武将印材 +1'
+  target.seals96={...s,used:used|bit,day,stock:(s.stock||0)+1}
+  if(target===PROFILE)saveProfile();return '武将印材 +1'
  }
  function bind(g){
   if(!Cross96.eligible(g))return
@@ -199,6 +199,7 @@ window.WarSeal96=(()=>{
    const s=state(),next={...s,heroes:{...s.heroes}},v=next.heroes[id]={...read(id)},patch={seals96:next}
    if(!off&&!known()){
     if(item){
+     if(window.Treasury113?.locked(item.id)){msg.textContent='这件道具已保护，请先在行囊解锁';return}
      if(!can(item)||code()>=108&&code()!==special(item)||!(PROFILE.bag?.items?.[item.id]>0)||!confirm('消耗「'+item.name+'」1 件铸成战印？不会同时获得原道具奖励。'))return
      patch.bag=Gifts813.bagWith({[item.id]:-1});if(!patch.bag.items[item.id])delete patch.bag.items[item.id]
     }else if(s.stock>0&&code()<108)next.stock--

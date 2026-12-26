@@ -1,5 +1,5 @@
 // 万界狂想曲 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v112.5-cache';
+const CACHE_NAME = 'wanshisha-v118-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -30,14 +30,31 @@ for(const id of ['caocao','liubei','sunquan','guanyu','lishimin','napoleon','yin
 CORE.push(...['inkRun','inkHand','wink','inkWake','scrollReturn','tower','snare','room','wager','match','slam','ripple','peek','realize','grasp','which','other','hands','scoop','origin','window','keeper','sisters','tease','chime','reunion','coinEnd','white2','glassA','thunder2','gold1'].map(k=>'ink/stills90/'+k+'.webp'));
 CORE.push('scene92.css',...Array.from({length:72},(_,i)=>'ink/scene92-'+i+'-s.webp'));
 CORE.push('ink/double109.mp4','ink/heyin109.mp4','ink/crossing109.mp4');
-CORE.push('cinema109.js','cinema109.css','twelfth109.mp4','ink/double109.webp','ink/heyin109.webp','ink/crossing109.webp','ink/strip109.webp');
+CORE.push('ink/strip114.webp','ink/heyin114.webp','cinema109.js','cinema109.css','twelfth109.mp4','ink/double109.webp','ink/heyin109.webp','ink/crossing109.webp','ink/strip109.webp');
 CORE.push('crossing90.mp4','crossing-p1.mp4','crossing-p2.mp4','crossing-p3.mp4','director90.js','screen90.css','pvCut90.js','ritual90.js','keys90.js','pvGifts90.js','pursuit90.mp4','crane90.mp4','tempest90.mp4','phoenix90.mp4');
 CORE.push('market99.js','market99.css','wishes.js','wishes.css');
 CORE.push('cross96.js');
+CORE.push('regular110.css','ink/table110.webp',...Array.from({length:5},(_,i)=>'ink/back110-'+i+'.webp'),...Array.from({length:16},(_,i)=>'ink/print110-'+i+'.webp'));
 CORE.push('ink/orbit95.webp','ink/gates95.webp');
 const riftArt=["ink/frontier110/adversaries.webp", "ink/frontier110/armory.webp", "ink/frontier110/arsenal.webp", "ink/frontier110/badlands.webp", "ink/frontier110/blasts.webp", "ink/frontier110/chapterfour.webp", "ink/frontier110/chapterone.webp", "ink/frontier110/chapters.webp", "ink/frontier110/chapterthree.webp", "ink/frontier110/chaptertwo.webp", "ink/frontier110/citadel.webp", "ink/frontier110/fieldkit.webp", "ink/frontier110/foundry.webp", "ink/frontier110/geology.webp", "ink/frontier110/glacial.webp", "ink/frontier110/guns.webp", "ink/frontier110/hostiles.webp", "ink/frontier110/ice.webp", "ink/frontier110/infantry.webp", "ink/frontier110/invaders.webp", "ink/frontier110/jungle.webp", "ink/frontier110/officers.webp", "ink/frontier110/orchid.webp", "ink/frontier110/overture.webp", "ink/frontier110/powers.webp", "ink/frontier110/props.webp", "ink/frontier110/riftfloor.webp", "ink/frontier110/skyline.webp", "ink/frontier110/species.webp", "ink/frontier110/taskforce.webp"];
 CORE.push('rift-sim110.js','rift-view110.js','rift110.js',...riftArt);
 CORE.push('ink/tide-fx94-0.webp','ink/tide-fx94-1.webp','star93.js','unite95.css','unite95.js','ink/floor94.webp','ink/banner94.webp','ink/theatre94.webp');
+// 鹤影潮生会轮换预览全部二十位武将，离线预热只补首张动作表，启动不等待。
+CORE.push('ink/scene92-40.webp','ink/acting89/34.webp','ink/acting89/45.webp',
+ ...[1,4,...Array.from({length:18},(_,i)=>10+i)].map(i=>'ink/acting89/'+i+'.webp'));
+const shanArt=['ink/ink821.webp', 'ink/bg_ev_war.webp', 'ink/bg_ev_expedition.webp', 'ink/field891.webp', 'ink/relics891.webp', 'ink/bg_classical.webp', 'ink/map892.webp', 'ink/roofs892.webp', 'ink/dragon821.webp', 'ink/gate892.webp', 'ink/city.webp'];
+CORE.push(...['shan-map113.css', 'shan-battle113.css', 'shan113.css', 'shan-map113.js', 'shan-world113.js', 'shan-battle113.js', 'shan-rule113.js','shan-time113.js', 'shan113.js'],...shanArt);
+const lampArt=["festival/beasts.webp","festival/clock.webp","festival/fair.webp","festival/gifts.webp","festival/harbor.webp","festival/lantern.webp","festival/night.webp","festival/platform.webp","festival/terrace.webp","festival/traps.webp"];
+CORE.push(...["lantern-art.js","lantern-foyer.css","lantern-foyer.js","lantern-garden.css","lantern-garden.js","lantern-kit.js","lantern-menu.css","lantern-menu.js","lantern-play.css","lantern-play.js","lantern-rules.js"],...lampArt);
+CORE.push('baigong113.js','atlas-bag113.js','treasury113.js','locks113.js','roads-bag113.js','bag-ui113.js','bag-ui113.css',...Array.from({length:18},(_,i)=>'ink/baigong/'+i+'.webp'));
+CORE.push(...["shanhai/battle.js","shanhai/cards.js","shanhai/gate.css","shanhai/lore.js","shanhai/ma89.woff2","shanhai/MaShanZheng-OFL.txt","shanhai/run.js","shanhai/sea.css","shanhai/ui.js","shanhai/world.js","shanhai/art/card0.webp","shanhai/art/card1.webp","shanhai/art/card10.webp","shanhai/art/card11.webp","shanhai/art/card2.webp","shanhai/art/card3.webp","shanhai/art/card4.webp","shanhai/art/card5.webp","shanhai/art/card6.webp","shanhai/art/card7.webp","shanhai/art/card8.webp","shanhai/art/card9.webp","shanhai/art/crew1.webp","shanhai/art/crew2.webp","shanhai/art/duet.webp","shanhai/art/foe0.webp","shanhai/art/foe1.webp","shanhai/art/foe10.webp","shanhai/art/foe11.webp","shanhai/art/foe12.webp","shanhai/art/foe13.webp","shanhai/art/foe14.webp","shanhai/art/foe2.webp","shanhai/art/foe3.webp","shanhai/art/foe4.webp","shanhai/art/foe5.webp","shanhai/art/foe6.webp","shanhai/art/foe7.webp","shanhai/art/foe8.webp","shanhai/art/foe9.webp","shanhai/art/sea0.webp","shanhai/art/sea1.webp","shanhai/art/sea10.webp","shanhai/art/sea11.webp","shanhai/art/sea2.webp","shanhai/art/sea3.webp","shanhai/art/sea4.webp","shanhai/art/sea5.webp","shanhai/art/sea6.webp","shanhai/art/sea7.webp","shanhai/art/sea8.webp","shanhai/art/sea9.webp","shanhai/art/treasure0.webp","shanhai/art/treasure1.webp","shanhai/art/treasure2.webp","shanhai/art/treasure3.webp","shanhai/art/treasure4.webp","shanhai/art/treasure5.webp","shanhai/art/voyage.webp"]);
+const deltaArt=["ink/delta110/atlas-s.webp","ink/delta110/atlas.webp","ink/delta110/bazaar-s.webp","ink/delta110/bazaar.webp","ink/delta110/fleet.webp","ink/delta110/heron-s.webp","ink/delta110/heron.webp","ink/delta110/insignia.webp","ink/delta110/letters-s.webp","ink/delta110/letters.webp","ink/delta110/midnight-s.webp","ink/delta110/midnight.webp","ink/delta110/morning-s.webp","ink/delta110/morning.webp","ink/delta110/orrery-s.webp","ink/delta110/orrery.webp","ink/delta110/pass-s.webp","ink/delta110/pass.webp","ink/delta110/pieces.webp","ink/delta110/plaza.webp","ink/delta110/storm-s.webp","ink/delta110/storm.webp","ink/delta110/tiger-s.webp","ink/delta110/tiger.webp","ink/delta110/water.webp"];
+CORE.push('chronicle110.js','voyage110.js','riverTales.js','trailHints.js','ferry110.js','ferry110.css','event110.css',...deltaArt,
+ ...Array.from({length:72},(_,i)=>'ink/scene92-'+i+'.webp'));
+const edgeArt=['cover','maple','snow','ember','blade','pike','bow','guard','shadow','lords','seals','relics','powder','marshal'].map(k=>'ink/crane-edge/'+k+'.webp');
+CORE.push('crane-entry.css','crane-edge.css','crane-core.js','crane-view.js','crane-vault.js','crane-edge.js',...edgeArt);
+CORE.push('spectrum110.js',...["ink/cel110-0.webp","ink/cel110-1.webp","ink/cel110-2.webp","ink/cel110-3.webp","ink/cel110-4.webp","ink/cel110-5.webp","ink/cel110-6.webp","ink/cel110-7.webp","ink/cel110-8.webp","ink/cel110-9.webp","ink/cel110-10.webp","ink/cel110-11.webp","ink/cel110-12.webp","ink/cel110-13.webp","ink/cel110-14.webp","ink/cel110-15.webp","ink/cel110-16.webp","ink/cel110-17.webp","ink/cel110-18.webp","ink/cel110-19.webp","ink/cel110-20.webp","ink/cel110-21.webp","ink/cel110-22.webp","ink/cel110-23.webp","ink/cel110-24.webp","ink/cel110-25.webp","ink/cel110-26.webp","ink/cel110-27.webp","ink/cel110-28.webp","ink/cel110-29.webp","ink/cel110-30.webp","ink/cel110-31.webp","ink/cel110-32.webp","ink/cel110-33.webp","ink/cel110-34.webp","ink/cel110-35.webp","ink/cel110-36.webp","ink/cel110-37.webp","ink/cel110-38.webp","ink/cel110-39.webp","ink/cel110-40.webp","ink/cel110-41.webp","ink/cel110-42.webp","ink/cel110-43.webp","ink/cel110-44.webp","ink/cel110-45.webp","ink/cel110-46.webp","ink/cel110-47.webp","ink/cel110-48.webp","ink/cel110-49.webp","ink/cel110-50.webp","ink/cel110-51.webp","ink/cel110-52.webp","ink/cel110-53.webp","ink/cel110-54.webp","ink/cel110-55.webp","ink/cel110-56.webp","ink/cel110-57.webp","ink/cel110-58.webp","ink/cel110-59.webp","ink/cel110-60.webp","ink/cel110-61.webp","ink/cel110-62.webp","ink/cel110-63.webp","ink/cel110-64.webp","ink/cel110-65.webp","ink/cel110-66.webp","ink/cel110-67.webp","ink/cel110-68.webp","ink/cel110-69.webp","ink/cel110-70.webp","ink/cel110-71.webp","ink/cel110-72.webp","ink/cel110-73.webp","ink/cel110-74.webp","ink/cel110-75.webp","ink/cel110-76.webp","ink/cel110-77.webp","ink/cel110-78.webp","ink/cel110-79.webp","ink/cel110-80.webp","ink/cel110-81.webp","ink/mat110-0.webp","ink/mat110-1.webp","ink/mat110-2.webp","ink/mat110-3.webp","ink/mat110-4.webp","ink/mat110-5.webp","ink/mat110-6.webp","ink/mat110-7.webp","ink/mat110-8.webp","ink/mat110-9.webp","ink/mat110-10.webp","ink/mat110-11.webp","ink/mat110-12.webp","ink/mat110-13.webp","ink/mat110-14.webp","ink/mat110-15.webp","ink/mat110-16.webp","ink/mat110-17.webp","ink/mat110-18.webp","ink/mat110-19.webp","ink/mat110-20.webp","ink/mat110-21.webp","ink/mat110-22.webp","ink/mat110-23.webp","ink/mat110-24.webp","ink/mat110-25.webp","ink/mat110-26.webp","ink/mat110-27.webp","ink/mat110-28.webp","ink/mat110-29.webp","ink/mat110-30.webp","ink/mat110-31.webp","ink/mat110-32.webp","ink/mat110-33.webp","ink/mat110-34.webp","ink/mat110-35.webp","ink/mat110-36.webp","ink/mat110-37.webp","ink/mat110-38.webp","ink/mat110-39.webp","ink/mat110-40.webp","ink/mat110-41.webp","ink/mat110-42.webp","ink/mat110-43.webp","ink/mat110-44.webp","ink/mat110-45.webp","ink/mat110-46.webp","ink/mat110-47.webp","ink/mat110-48.webp","ink/mat110-49.webp"]);
+CORE.push('world-art.js','world-gallery.js','world-gallery.css',...["ink/realms/vol01.webp","ink/realms/vol02.webp","ink/realms/vol03.webp","ink/realms/vol04.webp","ink/realms/vol05.webp","ink/realms/vol06.webp","ink/realms/vol07.webp","ink/realms/vol08.webp","ink/realms/vol09.webp","ink/realms/vol10.webp","ink/realms/vol11.webp","ink/realms/vol12.webp","ink/realms/vol13.webp","ink/realms/vol14.webp","ink/realms/vol15.webp","ink/realms/vol16.webp","ink/realms/vol17.webp","ink/realms/vol18.webp","ink/realms/vol19.webp","ink/realms/vol20.webp","ink/realms/vol21.webp","ink/realms/vol22.webp","ink/realms/vol23.webp","ink/realms/vol24.webp","ink/realms/vol25.webp","ink/realms/vol26.webp","ink/realms/vol27.webp","ink/realms/vol28.webp","ink/realms/vol29.webp","ink/realms/vol30.webp","ink/realms/vol31.webp","ink/realms/vol32.webp","ink/realms/vol33.webp","ink/realms/vol34.webp","ink/realms/vol35.webp","ink/realms/vol36.webp","ink/realms/vol37.webp","ink/realms/vol38.webp","ink/realms/vol39.webp","ink/realms/vol40.webp"]);
 const base=self.registration.scope;
 const absolute=p=>new URL(p,base).href;
 // 只等待主程序。图像和字体可独立重试，一张插画超时不应让旧版长期接管首页。
@@ -59,10 +76,13 @@ async function download951(url){
    if(res.status!==200||res.redirected)throw Error('下载失败 '+url);
    if(url.endsWith('.html')||url.endsWith('.js')||url.endsWith('.css')){
      const code=await res.clone().text();
-     const markers={'worlds.css':'.worlds-sign','rift-sim110.js':'root.RiftSim=api','rift-view110.js':'window.RiftView=', 'rift110.js':'window.Rift110=','wishes.js':'window.Wishes=', 'wishes.css':'#wishbook','market99.js':'wishDelivery','credit89.js':'Wishes.matches','cross96.js':'recipes:()=>rare.map','trade97.js':'Wishes?.fight','cinema109.js':'premiere109','cinema109.css':'#screen109','pvCut90.js':'v=pv112','economy104.css':'.econNav','economy104.js':'window.Economy104=', 'clearing101.js':'mods.cycle=Economy104','locale97.js':'资产与时钟','star93.js':'openRift()','super104.js':'function consolation(', 'puzzle104.js':'window.Sky104=', 'vista104.css':'#arc104-open','arcade91.js':'openStage(id)','relay93.js':'window.ArcCover','prologue89.js':'fullMovie109','twins83.js':'function stamp112(', 'twins83.css':'.paper112','unite95.js':'s.frontier110','arts91.js':'*.7).toFixed(2)','motion84.js':'resHD101','keys90.js':'KeyC 落笔或收笔','silk88.js':'#ritual90,#star93'};
+     const markers={'worlds.css':'.worlds-sign','world-art.js':'const WssAlbums=','world-gallery.js':'const WorldGallery=','world-gallery.css':'#worldGallery','spectrum110.js':'const TablePaint110=','card-show.js':'function battleLandscape(root)','poker-wardrobe.js':'--bx110','regular110.css':'#turn110','crane-edge.js':'window.CraneCombat','crane-core.js':'root.CraneCombat','crane-vault.js':'root.CraneVault','crane-view.js':'window.CraneView','crane-entry.css':'#gate-edge','crane-edge.css':'.viewClip','ferry110.js':'window.Ferry110=', 'ferry110.css':'.weekRows', 'riverTales.js':'RiverTales','trailHints.js':'window.TrailHints=', 'voyage110.js':'Voyage110','chronicle110.js':'window.Atlas110=', 'event110.css':'.fleet110','baigong113.js':'BG113','treasury113.js':'Treasury113','atlas-bag113.js':'AtlasBag113','locks113.js':'Locks113','roads-bag113.js':'RoadBag113','bag-ui113.js':'BagUI113','bag-ui113.css':'.bg-object','loot822.js':'AtlasBag113','draw89.js':'Treasury113','relics891.js':'Treasury113','shan-battle113.css': '#sb113', 'shan-map113.css': '.sm113', 'shan113.css': '#gate-shan113', 'shan-battle113.js': 'ShanBattle113', 'shan-map113.js': 'ShanMap113', 'shan-rule113.js': 'ShanRule113', 'shan-time113.js': 'ShanTime113', 'shan-world113.js': 'ShanWorld113', 'shan113.js': 'gate-shan113','lantern-art.js':'window.LanternArt=', 'lantern-play.js':'window.LanternPlay=', 'lantern-foyer.js':'give(moved?target:who,g.n)', 'lantern-foyer.css':'#lfGive[data-tab=gifts]', 'lantern-kit.js':'window.LanternKit=', 'lantern-menu.js':'window.LanternMenu=', 'lantern-garden.js':'window.LanternGarden=', 'lantern-rules.js':'function initRace(','rift-sim110.js':'root.RiftSim=api','rift-view110.js':'window.RiftView=', 'rift110.js':'window.Rift110=','wishes.js':'function registerWin(', 'wishes.css':'wishCheckout','market99.js':'wishDelivery','credit89.js':'Wishes.matches','cross96.js':'recipes:()=>rare.map','trade97.js':'Wishes?.fight','cinema109.js':'premiere109','cinema109.css':'#screen109','pvCut90.js':'quay114_lastFerry','economy104.css':'.econNav','economy104.js':'window.Economy104=', 'clearing101.js':'mods.cycle=Economy104','locale97.js':'资产与时钟','star93.js':'openRift()','super104.js':'function consolation(', 'puzzle104.js':'window.Sky104=', 'vista104.css':'#arc104-open','arcade91.js':'openStage(id)','relay93.js':'LanternPlay?.open(id,n-1)','prologue89.js':"LanternPlay?.open('chase')",'twins83.js':'function previewHand109(', 'twins83.css':'.route109','unite95.js':'s.frontier110','arts91.js':'*.7).toFixed(2)','motion84.js':'resHD101','keys90.js':'鹤刃行','silk88.js':'#ritual90,#star93'};
      const marker=markers[url.slice(base.length)];
-     if((url.endsWith('/silk88.js')&&(!code.includes('function nightRiver(t)')||!code.includes('两列错开的鹤群')))||(marker&&!code.includes(marker))||!code.trim()||(!url.endsWith('.html')&&/^\s*(?:<!doctype html|<html)/i.test(code))||
-        (url.endsWith('/index.html')&&(!code.includes('worlds1125')||!code.includes('ink/worlds-title.webp')||!code.includes('rift110.js?v=rift112.1')||!code.includes('wishes.js')||!code.includes('cinema109.js?v=1')||!code.includes('function listen101()')||!code.includes('id="apk-native104"')||!code.includes('function enterAuto()')||!code.includes('twins83.js?v=ink1122')||!code.includes('id="settings-version" class="text-amber-200">V'+CACHE_NAME.match(/-v([\d.]+)/)[1]+'</strong>'))))throw Error('版本尚未就绪 '+url);
+     if(url.endsWith('/lantern-foyer.js')&&!code.includes('双人合击与送鹤'))throw Error('灯会尚未就绪');
+   if(['market99.js','cross96.js','twins83.js'].includes(url.slice(base.length))&&!code.includes('Treasury113'))throw Error('行囊组件尚未就绪 '+url);
+     if(url.endsWith('/index.html')&&!code.includes('BagUI113.install()'))throw Error('行囊入口尚未就绪 '+url);
+     if((url.endsWith('/silk88.js')&&(!code.includes('function nightRiver(t)')||!code.includes('function silk(j,t,col)')))||(marker&&!code.includes(marker))||!code.trim()||(!url.endsWith('.html')&&/^\s*(?:<!doctype html|<html)/i.test(code))||
+        (url.endsWith('/index.html')&&(!code.includes('heyin-duet.mp4?v=quay114')||!code.includes('worlds1125')||!code.includes('chase-shot1125')||!code.includes('ink/worlds-title.webp')||!code.includes('ferry110.js?v=river110')||!code.includes('lantern-play.js')||!code.includes('rift110.js?v=rift112.1')||!code.includes('wishes.js?v=hire2')||!code.includes('crane-edge.js')||!code.includes('shan113.js')||!code.includes('cinema109.js?v=quay114')||!code.includes('function listen101()')||!code.includes('id="apk-native104"')||!code.includes('function enterAuto()')||!code.includes('twins83.js?v=roads1111')||!code.includes('id="settings-version" class="text-amber-200">V'+CACHE_NAME.match(/-v([\d.]+)/)[1]+'</strong>'))))throw Error('版本尚未就绪 '+url);
    }
    return res
  }finally{clearTimeout(timer)}
@@ -71,7 +91,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(CACHE_NAME);
  // The first offline launch must show both leads and the whole chibi roster,
  // even if background artwork preparation has not started yet.
- const titleArt=new Set([...WORLD_ART,...LAUNCH_ICONS,...['jinx-run','jinx-kiss','jinx-slide','jinx-leap','cait-fire','cait-run','cait-leap','shot'].map(n=>'ink/'+n+'.webp'),...riftArt,'ink/city.webp','ink/banner94.webp',...Array.from({length:20},(_,i)=>'ink/puppet84-'+i+'.webp')]);
+ const titleArt=new Set([...WORLD_ART,...LAUNCH_ICONS,...['jinx-run','jinx-kiss','jinx-slide','jinx-leap','cait-fire','cait-run','cait-leap','shot'].map(n=>'ink/'+n+'.webp'),...CORE.filter(p=>/^ink\/(?:back110-|print110-|mat110-0\.|table110\.|cel110-0\.)/.test(p)),...edgeArt,...deltaArt,...lampArt,...INK.filter(p=>/^ink\/(cait|jinx)-/.test(p)),...riftArt,...shanArt,'ink/city.webp','ink/banner94.webp',...Array.from({length:20},(_,i)=>'ink/puppet84-'+i+'.webp')]);
  const previous=await Promise.all((await caches.keys()).filter(k=>prior(k)&&sameArt(k)).reverse().map(k=>caches.open(k)));
  const required=[...new Set(CORE)].filter(p=>titleArt.has(p)||!artwork(p)&&!p.endsWith('.mp4'));
  await pool(required,6,async p=>{
@@ -108,7 +128,7 @@ async function prepareArt(){
    const url=absolute(p);
    try{
      if(await cache.match(url))return;
-     const res=(!LAUNCH_ICONS.includes(p)&&await saved(url))||await download951(url);
+     const res=(!LAUNCH_ICONS.includes(p)&&p!=='ink/heyin109.webp'&&await saved(url))||await download951(url);
      if(p.endsWith('.webp')&&!res.headers.get('content-type')?.startsWith('image/'))throw Error();
      await cache.put(url,res)
    }catch{errors++}
@@ -121,7 +141,8 @@ async function prepareArt(){
      const p=req.url.slice(base.length);
      if(!(p.endsWith('.mp4')&&CORE.includes(p))&&!/^ink\/scene92-\d+\.webp$/.test(p))continue;
      if(p.endsWith('.mp4')&&/^wanshisha-v91[.-]/.test(oldName))continue;
-     if((p===MOVIE||p==='crossing90.mp4'||p.startsWith('crossing-p'))&&!/^wanshisha-v112-cache$/.test(oldName))continue;
+     if(p===MOVIE||p==='ink/heyin109.mp4')continue;
+     if((p==='crossing90.mp4'||p.startsWith('crossing-p'))&&!/^wanshisha-v(?:112(?:\.1|-wishes)?|113(?:-wishes)?|114-lantern)-cache$/.test(oldName))continue;
      try{
        if(await cache.match(req))continue;
        const res=await c.match(req);if(res?.status===200)await cache.put(req,res)
@@ -214,6 +235,20 @@ self.addEventListener('fetch',e=>{
   }
   if(r.method!=='GET'||!r.url.startsWith(base))return;
   const path=r.url.slice(base.length).split('?')[0]||'index.html';
+  if(/^ink\/realms\/\d{4}\.webp$/.test(path)){
+    e.respondWith((async()=>{
+      let db;const key=absolute(path);
+      try{
+        db=await caches.open('wanshisha-realms-v1');
+        const hit=await db.match(key);if(hit)return hit
+      }catch{}
+      const res=await fetch(r);
+      if(db&&res.status===200&&res.headers.get('content-type')?.startsWith('image/')){
+        try{await db.put(key,res.clone())}catch{}
+      }
+      return res
+    })());return;
+  }
   if(CORE.includes(path))e.respondWith(core(path,r));
   else if(/^ink\/(?:scene92-\d+|acting89\/\d+|cels90\/[a-zA-Z0-9_-]+)\.webp$/.test(path))e.respondWith((async()=>{
     const c=await caches.open(CACHE_NAME),key=absolute(path),hit=await c.match(key);

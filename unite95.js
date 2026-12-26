@@ -155,6 +155,8 @@ function combine(first,second,now=Date.now()){
   const x=p.seals96||{},y=q.seals96;
   p.seals96={...y,...x,day,used:(x.day===day?x.used:0)|(y.day===day?y.used:0),stock:positive(x.stock,y.stock),heroes:join(x.heroes,y.heroes,(u,v)=>({...v,...u,list:unique(u.list,v.list)}))}
  }
+ if(p.tales110||q.tales110)p.tales110=Ferry110.merge(p.tales110,q.tales110);
+ if(p.voyage110||q.voyage110)p.voyage110=Atlas110.merge(p.voyage110,q.voyage110);
  if(p.arc104||q.arc104)p.arc104=window.SuperArc.merge(p.arc104,q.arc104);
  if(q.market99){
   const a=p.market99||{},b=q.market99;
@@ -170,6 +172,10 @@ function combine(first,second,now=Date.now()){
  if(p.events||q.events){
   p.events={...f,...e,points:positive(e.points,f.points),progress:top(e.progress,f.progress)};
   for(const k of ['signedDays','milestoneClaimed','claimed'])p.events[k]=flags(e[k],f[k]);
+  if(e.expeditions||f.expeditions){
+   const a=e.expeditions||{},b=f.expeditions||{};
+   p.events.expeditions={...b,...a,cleared:flags(a.cleared,b.cleared),runs:{...b.runs,...a.runs},bests:top(a.bests,b.bests),rounds:top(a.rounds,b.rounds)}
+  }
   if(e.arcade91||f.arcade91)p.events.arcade91={wins:join(e.arcade91?.wins,f.arcade91?.wins,(x,y)=>Math.min(x,y)),runs:{...f.arcade91?.runs,...e.arcade91?.runs}}
  }
  const r=p.pavilion67||{},s=q.pavilion67||{};
@@ -182,19 +188,12 @@ function combine(first,second,now=Date.now()){
   if(u.book109||v.book109){
    const a=u.book109||{},b=v.book109||{};
    const j=t.book109={...b,...a,found:unique(a.found,b.found),masters:unique(a.masters,b.masters),
-    best:max(a.best,b.best),bestChain:max(a.bestChain,b.bestChain),furthest112:max(a.furthest112,b.furthest112),clears:positive(a.clears,b.clears),stars:join(a.stars,b.stars,max)};
+    best:max(a.best,b.best),bestChain:max(a.bestChain,b.bestChain),clears:positive(a.clears,b.clears),stars:join(a.stars,b.stars,max)};
    const seen109=new Set();
    j.runs=[...list(a.runs),...list(b.runs)].filter(x=>x&&Number.isFinite(x.at)).sort((x,y)=>y.at-x.at).filter(x=>{
     const id=[x.at,x.seed,x.hero].join('-');if(seen109.has(id))return false;seen109.add(id);return true
    }).slice(0,12);
    if(b.daily&&(!a.daily||b.daily.day>a.daily.day||b.daily.day===a.daily.day&&b.daily.points>a.daily.points))j.daily=b.daily
-  }
-  if(u.ink112||v.ink112){
-   const a=u.ink112||{},b=v.ink112||{},old=new Set();
-   const db=t.ink112={...b,...a,stamps112:(a.stamps112|b.stamps112)&126,top:max(a.top,b.top),count:positive(a.count,b.count),paired:positive(a.paired,b.paired),paper:join(a.paper,b.paper,max)};
-   db.days=unique(a.days,b.days).filter(Number.isSafeInteger).sort((x,y)=>y-x).slice(0,180);
-   db.rows=[...list(a.rows),...list(b.rows)].filter(e=>Number.isFinite(e?.at)&&typeof e.code==='string'&&e.code.length===98).sort((x,y)=>y.at-x.at).filter(e=>!old.has(e.code)&&old.add(e.code)).slice(0,8);
-   if(b.paperDay&&(!a.paperDay||b.paperDay.day>a.paperDay.day||b.paperDay.day===a.paperDay.day&&b.paperDay.stars>a.paperDay.stars))db.paperDay=b.paperDay
   }
   if(u.relay100||v.relay100){
    const all=[...(u.relay100?.pages||[]),...(v.relay100?.pages||[]).filter(x=>x.body)];

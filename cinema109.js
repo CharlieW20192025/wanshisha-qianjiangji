@@ -11,14 +11,14 @@ function trailer109(){
 }
 const titles=[
  {name:'双城映卷',tag:'特别剪辑',src:'twelfth109.mp4',poster:'double109',note:'纸鹤越过两座城。追逐中的两个人，同时伸出了手。',time:trailer109(),thumb:0},
- {name:'鹤引三境',tag:'序章',src:'heyin-duet.mp4',poster:'heyin109',note:'一张封牌落进古书。追逐中的两人翻过书页，发现桥上还有人。',time:short,thumb:7},
+ {name:'鹤引三境',tag:'序章',src:'heyin-duet.mp4',poster:'heyin109',note:'一只纸鹤落在追兵脚下。末班船已经离岸，两个对手只剩一次机会让它回头。',time:short,thumb:7},
  {name:'第十二响',tag:'剧场版',src:'crossing90.mp4',poster:'crossing109',note:'第十一声钟响后，渡船越过小镇。阿禾把一句话，折进了一只纸鹤。',time:feature,thumb:12}
 ];
 const questions=[
- [1,216,'凯特琳让金克丝还什么？',['渡钱','封牌','怀表'],1,'桥上的追逐，起于那张封牌。'],
- [1,906,'落进书里时，凯特琳喊她抓住什么？',['书页','帽檐','锁链'],0,'金克丝抓紧了书页，两人一起入画。'],
- [1,1246,'金克丝问为什么不抓她，凯特琳怎么答？',['一起回警局','先救桥上的人','去找渡钱'],1,'桥上有人，两人决定联手。'],
- [1,1930,'凯特琳刚数到一，金克丝喊了几？',['二','一','三'],2,'她跳过了二。落日那一幕，她又提起了这件事。'],
+ [1,188,'女孩托起什么去追船？',['纸鹤','灯笼','铜钱'],0,'她张开双手，纸鹤迎着雨飞了出去。'],
+ [1,478,'谁俯身捡起了纸鹤？',['阿禾','金克丝','凯特琳'],1,'粉色指甲的手从水洼拾起了信。'],
+ [1,810,'渡船听什么信号？',['口哨','鼓点','钟声'],2,'雨声盖住了呼喊，得让河那头听见钟声。'],
+ [1,1188,'钟响后，渡船做了什么？',['继续远行','回头接人','停在桥下'],1,'船靠了岸，母女终于抱在一起。'],
  [2,765,'阿禾让谁替她找回母亲？',['纸鹤','船夫','警官'],0,'她朝着河面放飞了纸鹤。'],
  [2,2625,'凯特琳答应的条件是什么？',['销毁案卷','暂缓追捕','交出徽章'],1,'只是暂缓。拿到渡钱后还要回警局。'],
  [2,6140,'厄运小姐说怎样才能让船回来？',['点燃河灯','再开一次闸','拿渡钱敲钟'],2,'渡钱后来成了代替钟舌的弹丸。'],
@@ -162,7 +162,7 @@ function makeTicket109(){
 }
 function sceneStrip(id,active=-1){
  const book=titles[id];
- return book.time.scenes.map((sc,i)=>'<button data-cine="cue" data-frame="'+sc.first+'" class="cell109" aria-pressed="'+(active===sc.id)+'"><i style="background-position:50% '+(book.thumb+i)*100/18+'%"></i><span>'+sc.title+'</span><time>'+timecode(sc.first/fps)+'</time></button>').join('')
+ return book.time.scenes.map((sc,i)=>'<button data-cine="cue" data-frame="'+sc.first+'" class="cell109" aria-pressed="'+(active===sc.id)+'"><i style="'+(id===1?'background-image:url(ink/strip114.webp);background-size:100% 500%;background-position:50% '+i*25+'%':'background-position:50% '+(book.thumb+i)*100/18+'%')+'"></i><span>'+sc.title+'</span><time>'+timecode(sc.first/fps)+'</time></button>').join('')
 }
 function browse(i=choice){
  release();mode='browse';choice=i;film=titles[i];node.dataset.mode=mode;
@@ -175,8 +175,8 @@ function browse(i=choice){
  '<div class="rail109"><h3>选场</h3><span>'+film.time.scenes.length+' 场</span>'+button('quest','剧情寻物','剧情寻物　'+Object.keys(store.wins).length+' / 8')+'</div><div class="cells109">'+sceneStrip(i)+'</div>'+
   '<div class="info109"><span>'+(i?film.time.cuts.length+' 镜　·　'+film.time.scenes.reduce((n,c)=>n+c.lines.length,0)+' 句对白':'光圈缩到金圈时点击，也可以按空格击钟。')+'</span>'+
   (i?button('lines','从台词选片段','对白索引'):'')+
-  (i?'<a href="'+film.src.replace('.mp4',i===1?'-cn.mp4':'-film.mp4')+'?v=pv112" download="'+film.name+'-中字版.mp4">'+icon('save')+'中字版</a>':'')+
-  '<a href="'+film.src+'?v=pv112" download="'+film.name+'.mp4">'+icon('save')+(i?'无字版':'下载短片')+'</a></div>'+
+  (i?'<a href="'+film.src.replace('.mp4',i===1?'-cn.mp4':'-film.mp4')+'?v=quay114" download="'+film.name+'-中字版.mp4">'+icon('save')+'中字版</a>':'')+
+  '<a href="'+film.src+'?v=quay114" download="'+film.name+'.mp4">'+icon('save')+(i?'无字版':'下载短片')+'</a></div>'+
   '<div class="cue109" hidden></div>';
   const words=find('.cue109');
   film.time.scenes.forEach(scene=>scene.lines?.forEach(l=>{
@@ -189,7 +189,7 @@ function browse(i=choice){
    const preview=document.createElement('video');
    preview.className='preview109';preview.muted=true;preview.autoplay=true;preview.loop=true;preview.playsInline=true;preview.setAttribute('aria-hidden','true');
    preview.onplaying=()=>preview.classList.add('roll109');
-   preview.src='ink/'+film.poster+'.mp4?v=109';
+   preview.src='ink/'+film.poster+'.mp4?v=quay114';
    cover.prepend(preview);preview.play().catch(()=>{})
  }
  main.scrollTop=0
@@ -224,7 +224,7 @@ function shelf(){
    if(pic){const can=document.createElement('canvas');can.width=288;can.height=162;can.getContext('2d').drawImage(v,0,0,288,162);pic.style.backgroundImage='url('+can.toDataURL('image/jpeg',.88)+')'}
    next()
   };
-  v.src=titles[id].src+'?v=pv112'
+  v.src=titles[id].src+'?v=quay114'
  }
 }
 function askQuestion(id){
@@ -367,7 +367,7 @@ function start(i,frame=0,kind='single',paused=false){
    case 'carry':ask=null;find('.puzzle109').hidden=true;resume();break
   }
  };
- v.src=film.src+'?v=pv112';
+ v.src=film.src+'?v=quay114';
  if(!paused)resume()
 }
 node.addEventListener('click',e=>{
@@ -430,6 +430,11 @@ launch.onclick=e=>{
  if(node.open)return;
  keyAtOpen=storageKey();const saved=read(),savedProfile=window.__WSS_CURRENT_USER&&typeof PROFILE!=='undefined'?PROFILE.cinema109:null;
  store={stills:[],resume:{},wins:{},cc:true,...saved};
+ if(store.edition114!=='quay'){
+  store.resume={...store.resume,1:0};
+  store.stills=(store.stills||[]).filter(x=>x[0]!==1);
+  store.edition114='quay';put()
+ }
  if(savedProfile){
   store.wins={...savedProfile.wins,...store.wins};store.record=Math.max(savedProfile.record||0,store.record||0);
   if(Array.isArray(savedProfile.stills))store.stills=savedProfile.stills

@@ -1,0 +1,1193 @@
+/* 山河行旅 · 黛青、铜金、朱印。所有选择器限定在万史历，不改变战局和封面。 */
+@font-face{font-family:Yun110;src:url(ink/ma89.woff2) format('woff2');font-display:swap}
+body #wss-calendar-modal{
+ --title110:Yun110,'STKaiti','KaiTi',serif;--face110:'Microsoft YaHei UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif;
+ --ink110:#081d23;--line110:rgba(227,203,143,.34);--ivory110:#fff3d5;--gold110:#ffdc94;--jade110:#87e7cc;--gray110:#c1d1ce;
+ --pad110:clamp(16px,2.4vw,38px);--radius110:11px;
+ background:radial-gradient(ellipse at 52% 50%,#082428de,#030b12fa)!important;
+ padding:0;overscroll-behavior:contain;color:#f5f0e4;font:15px/1.5 var(--face110);text-align:left
+}
+#wss-calendar-modal [hidden],#wss-calendar-modal.sailing110 #wss-cal-shell,#wss-calendar-modal #wss-cal-shell>.hidden{display:none!important}
+#wss-calendar-modal :where(*,::after,::before){box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#607a73 #0a2026}
+#wss-calendar-modal .painting110{position:absolute;inset:0;display:block;overflow:hidden;background-size:cover;background-position:center;z-index:0;pointer-events:none}
+#wss-calendar-modal .painting110 img{width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 48%;display:block}
+#wss-calendar-modal .mark110{display:inline-block;vertical-align:-.18em;width:1.28em;height:1.28em;flex:none}
+#wss-calendar-modal :is(button,select){touch-action:manipulation;cursor:pointer}
+#wss-calendar-modal :is(button,input,select):focus-visible{outline:2px solid #fff6a1!important;outline-offset:-3px}
+#wss-calendar-modal :is(button,select):disabled{cursor:default}
+#wss-calendar-modal :is(input,select,button){min-width:0}
+#wss-calendar-modal :is(input,select){user-select:auto}
+#wss-calendar-modal #wss-cal-shell,#wss-calendar-modal #sailing110,#wss-calendar-modal #festival-stage{
+ isolation:isolate;position:relative;overflow:hidden;min-height:0;width:min(1430px,97vw)!important;max-width:100vw!important;height:min(936px,95dvh)!important;max-height:100dvh!important;
+ border:1px solid #bb9c66!important;border-radius:var(--radius110)!important;
+ background:linear-gradient(125deg,#102c30,#071921 80%)!important;
+ box-shadow:0 22px 86px #000c,inset 0 0 0 3px #111f2388!important;color:#f5f0e4;font:15px/1.5 var(--face110)
+}
+#wss-calendar-modal #wss-cal-shell:before,#wss-calendar-modal #wss-cal-shell:after{content:none!important}
+#wss-calendar-modal #wss-cal-shell>div:first-child,#wss-calendar-modal .voyageBar110,#wss-calendar-modal #festival-stage>header{
+ position:relative;display:flex;align-items:center;justify-content:space-between;flex:none;gap:12px;
+ margin:0;padding:0 var(--pad110);min-height:64px;border:0;border-bottom:1px solid #bda06778;
+ background:radial-gradient(ellipse at 10% 0,#29524f77,transparent 70%),linear-gradient(100deg,#103639,#0b242a 33%,#0a1b24)!important;
+ box-shadow:0 3px 15px #00131a44;z-index:3
+}
+#wss-calendar-modal #wss-cal-shell>div:first-child>div:first-child>div{gap:18px;display:flex;align-items:center}
+#wss-calendar-modal #cal-season-poem,#wss-calendar-modal #cal-season-badge{display:none}
+#wss-calendar-modal #cal-season-title{font:30px/1 var(--title110);letter-spacing:.04em;color:var(--ivory110);white-space:nowrap;display:flex;align-items:center;gap:12px;margin:0}
+#wss-calendar-modal #cal-season-title:before{content:'历';font:22px/1.2 var(--title110);box-shadow:inset 0 0 0 2px #a54632,inset 0 0 0 3px #ffdf9e99;outline:1px solid #d17754;display:grid;place-items:center;width:30px;height:34px;background:#a33b2f;border-radius:3px;transform:rotate(-5deg)}
+#wss-calendar-modal #cal-event-pts-pill{font:600 13px/1.4 var(--face110);color:#f3d59e;padding:3px 9px;border:1px solid #d9bd804d;background:#06171970;border-radius:4px;font-variant-numeric:tabular-nums}
+#wss-calendar-modal #wss-cal-shell>div:first-child>div:nth-child(2){display:flex;width:auto;align-items:center;align-self:stretch;gap:3px;overflow:visible;flex-wrap:nowrap}
+#wss-calendar-modal #wss-cal-shell :is(.cal-main-tab,#arc104-open,#btn-close-calendar){
+ position:relative;display:flex;align-items:center;justify-content:center;margin:0;background:none;border:0;box-shadow:none;color:#ccdad5;white-space:nowrap;border-radius:0;
+ font:600 15px/1.2 var(--face110)!important;padding:0 clamp(9px,1.22vw,21px);height:100%;min-height:36px
+}
+#wss-calendar-modal #wss-cal-shell #arc104-open{color:#f2cd86}
+#wss-calendar-modal #arc104-open:before{display:none!important}
+#wss-calendar-modal #wss-cal-shell #btn-close-calendar{border:1px solid #a9b3a46b;border-radius:50%;width:36px;height:36px;margin-left:14px;flex:none;padding:0}
+#wss-calendar-modal #wss-cal-shell .cal-main-tab[aria-selected=true]{background:linear-gradient(0deg,#caa76528,transparent);color:var(--gold110);box-shadow:inset 0 -2px 0 #edc27d}
+#wss-calendar-modal .cal-main-tab[aria-selected=true]:before{content:'';position:absolute;bottom:-2px;left:calc(50% - 4px);width:8px;height:8px;transform:rotate(45deg);border:1px solid #fff3c4;background-color:#c29152}
+#wss-calendar-modal [data-alert]:not([data-alert=""]):after{content:'';width:7px;height:7px;border-radius:50%;position:absolute;top:24%;right:5px;background:#ff7954;box-shadow:0 0 8px #ff7a4a}
+#wss-calendar-modal :is(#cal-pane-home,#sailing110) button:not(:disabled){transition:box-shadow .22s,background-color .18s,border-color .2s}
+#wss-calendar-modal :is(#cal-pane-home,#cal-pane-archive,#cal-pane-arcade,#cal-pane-events,#cal-pane-calendar,#cal-pane-shop){overscroll-behavior:contain;min-height:0}
+#wss-calendar-modal #cal-pane-home{overflow:auto}
+.home110{height:100%;display:grid;grid-template-rows:minmax(245px,1.3fr) minmax(245px,1fr);min-height:520px}
+.vista110{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center}
+.vista110:after,.leg110:after,.ports110 button:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0}
+.vista110:after{background:linear-gradient(90deg,#031519f7 0,#081a2091 29%,transparent 66%),linear-gradient(0deg,#0a2026,transparent 32%)}
+.vista110 .painting110 img{object-position:50% 57%}
+.vista110 .mist110{position:absolute;pointer-events:none;inset:15% 0 0;background:radial-gradient(ellipse at 68% 100%,#fff6d149,transparent 57%)}
+#wss-calendar-modal:not(.eco110) .vista110 .painting110 img{animation:roll110 24s ease-in-out alternate infinite}
+@keyframes roll110{to{transform:scale(1.068) translate3d(-.4%,-.5%,0)}}
+.journeyTitle110{position:relative;z-index:1;max-width:51%;padding-left:4.4%;pointer-events:none}
+.rubric110,.ribbon110{display:flex;align-items:center;gap:11px;color:var(--gold110);font-size:14px;font-weight:600;letter-spacing:.1em}
+.rubric110 i,.stamp110{font-style:normal;color:#ffedcb;background:#963d2d;border:1px solid #e09b71;box-shadow:inset 0 0 0 2px #772d21;border-radius:3px;padding:3px 10px;letter-spacing:.18em}
+.rubric110 s{width:18px;height:1px;background:currentColor}
+#wss-calendar-modal .journeyTitle110 h2{font:clamp(48px,min(6vw,10vh),92px)/1.18 var(--title110);letter-spacing:.03em;margin:16px 0 13px;color:#fff7df;text-shadow:0 5px 16px #021013c4;display:flex;align-items:center;gap:16px}
+.journeyTitle110 h2 span{font:16px var(--title110);writing-mode:vertical-rl;letter-spacing:.2em;border:1px solid #ebc78e;box-shadow:0 0 0 2px #491716;background:#832e26;color:#ffe8b1;padding:5px 3px 3px;border-radius:3px;transform:rotate(3deg)}
+.journeyTitle110 p{max-width:27em;color:#fcf7ec;font-size:clamp(14px,1.18vw,17px);text-shadow:0 1px 3px #001219,0 2px 10px #001219;line-height:1.75;letter-spacing:.04em}
+.ribbon110{margin-top:19px;font-size:14px;letter-spacing:.035em}
+.ribbon110 .mark110{width:22px;height:22px}
+.openBook110{position:absolute;top:6%;right:3%;z-index:1;display:flex;gap:8px;align-items:center;font:600 14px/1.2 var(--face110);background:#071e24c9;box-shadow:inset 0 0 0 2px #142626,0 2px 12px #08172c50;border:1px solid #dfbf85;border-radius:5px;color:#ffefc9;padding:10px 15px}
+.trail110{position:absolute;right:7%;width:39%;height:27%;bottom:17%;z-index:1;pointer-events:none}
+.trail110>svg{position:absolute;inset:0;width:100%;height:100%}
+.stop110{position:absolute;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-26px);gap:8px}
+.stop110:nth-child(2){left:6%;top:65%}.stop110:nth-child(3){left:50%;top:39%}.stop110:nth-child(4){left:94%;top:20%}
+.stop110 b{background:#061a20e0;color:#e4e1ce;padding:3px 11px;border-radius:3px;border:1px solid #ecce9580;white-space:nowrap;font-size:13px}
+.emblem110{position:relative;width:50px;height:50px;display:grid;place-items:center;border-radius:50%;border:2px solid #e9d4a2;color:#e8daba;background:radial-gradient(#345058,#0d2128);box-shadow:inset 0 0 0 3px #0b2223,inset 0 0 0 4px #d8b981ad,0 2px 9px #00121b9e;font-size:19px}
+.emblem110:before,.emblem110:after{content:'';position:absolute;left:calc(50% - 4px);top:-5px;width:8px;height:8px;background:#efc680;transform:rotate(45deg);border:1px solid #fff5cf}
+.emblem110:after{top:auto;bottom:-5px}
+.now110 .emblem110{background:radial-gradient(#d3793d,#85311e);box-shadow:0 0 0 6px #f4ce7444,inset 0 0 0 3px #893925,inset 0 0 0 4px #f8dc9b,0 0 28px #ffd974;color:#fff2c9}
+.arrived110 .emblem110{background:radial-gradient(#3b9380,#0a302e);color:#a9ffe2}
+
+.dock110{display:grid;grid-template-columns:minmax(0,1fr) minmax(236px,23%);gap:clamp(18px,2.4vw,42px);padding:clamp(8px,1.6vh,18px) 3.4% clamp(14px,3.6vh,38px);background:radial-gradient(at 22% 35%,#18444788,transparent 58%),linear-gradient(#0a2026,#07171e)}
+.journeySteps110{display:grid;gap:14px;grid-template-rows:auto 1fr;min-width:0}
+.journeyHead110,.ledgerTop110{display:flex;align-items:center;gap:16px;color:var(--gray110)}
+#wss-calendar-modal .journeyHead110 h3,#wss-calendar-modal .ledgerTop110 h2{color:#faeaca;letter-spacing:.03em;font:clamp(25px,2.35vw,36px)/1.15 var(--title110);margin:0;white-space:nowrap}
+.journeyHead110>span{font-size:14px}
+.journeyHead110>div{display:flex;align-items:center;margin-left:auto;gap:6px}
+.ticket110{display:inline-flex;align-items:center;gap:6px;color:var(--jade110);font-size:13px;background:#20786822;border:1px solid #61beaa55;padding:4px 9px;border-radius:4px;white-space:nowrap}
+.tripCards110{display:grid;grid-template-columns:1fr 1fr;gap:16px;min-width:0}
+.leg110,.ports110 button{position:relative;isolation:isolate;display:flex;flex-direction:column;overflow:hidden;justify-content:space-between;align-items:stretch;text-align:left;border-radius:7px;background:#19343a;border:1px solid #b8b08585;color:#ffefc8}
+.leg110:after{background:linear-gradient(90deg,#061820ed,#07172966 73%,transparent),linear-gradient(0deg,#04141cbe,transparent 70%)}
+.legCopy110{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:clamp(5px,1vh,13px);padding:12px 6%;flex:1;text-shadow:0 2px 6px #000b}
+.legCopy110 small,.ports110 button small{font-size:13px;color:var(--gold110)}
+.legCopy110 strong{font:clamp(24px,min(2.7vw,4.6vh),42px)/1.18 var(--title110);color:#fff5db;letter-spacing:.04em}
+.legCopy110 span{color:#f3f6ee;font-size:14px;line-height:1.55}
+.gear110{position:relative;display:flex;align-items:center;gap:8px;z-index:1;padding:0 6%;height:clamp(42px,6.3vh,62px);min-height:37px;background:#0b302fe8;border-top:1px solid #efc77073;color:#c6dfd9;font-size:13px}
+.gear110 b{color:#f5d28c;letter-spacing:.05em;font-size:15px}
+.gear110 svg:first-child{color:var(--gold110);font-size:17px}
+.gear110 svg:last-child{margin-left:auto;color:#f0d092;font-size:17px}
+.leg110:nth-child(even) .gear110{background:#182c40e8}
+.harbor110{flex-direction:row;align-items:center}
+.harbor110 .legCopy110{padding-inline:4%}
+.pilot110,.primary110{color:#432510!important;background:linear-gradient(105deg,#ffedbc,#edb864)!important;border:1px solid #ffe6a8!important;box-shadow:inset 0 0 0 2px #c6843a80,0 3px 10px #070c0f66;border-radius:5px;display:inline-flex;gap:12px;align-items:center;justify-content:center;position:relative;z-index:1;font-weight:700}
+.pilot110{padding:12px 22px;margin-right:4%}
+.side110{display:grid;grid-template-rows:repeat(3,1fr);align-self:stretch;border-block:1px solid var(--line110)}
+.side110 button{display:flex;align-items:center;gap:15px;text-align:left;padding:0 8px;border-bottom:1px solid #9babab38;color:var(--gold110)}
+.side110 button:last-child{border-bottom:0}
+.side110 span{display:flex;flex-direction:column;gap:3px}
+.side110 button b{font-size:16px;color:#fff0d0}
+.side110 button small{font-size:13px;color:#a4c4c3}
+.side110 button>svg:first-child{font-size:23px}
+.side110 button>svg:last-child{margin-left:auto;color:#dec089}
+.side110 button.has110{background:linear-gradient(90deg,#89352272,transparent)}
+.stars110{display:inline-flex;gap:3px;line-height:1;color:#758a90}
+.stars110 i{font-style:normal}
+.stars110 .lit110{color:var(--gold110);filter:drop-shadow(0 1px 4px #ffa72e99)}
+.stars110 .lit110 svg{fill:currentColor}
+.ledger110{padding:0 var(--pad110) var(--pad110);background:linear-gradient(#061621ae,#0e282cda),url(ink/ink821.webp) center/cover;min-height:100%}
+.ledgerTop110{padding:20px 0;justify-content:space-between}
+.ledgerTop110 p{margin-top:5px;font-size:14px}
+.ledgerTop110>span{color:var(--gold110);font-size:15px;white-space:nowrap;margin-left:auto}
+.ledgerTop110 button,.voyageBar110 button,.wheel110 button,.report110 button,.chart110 button{border:1px solid #d1c29266;border-radius:5px;background:#143138;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;min-height:38px;font-size:14px;white-space:nowrap;color:#fff1cd}
+.ports110{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.ports110 button{aspect-ratio:1.7;justify-content:end;padding:5% 6%;gap:5px}
+.ports110 button:after{background:linear-gradient(0deg,#040f16ed,#07131f66 58%,transparent)}
+.ports110 button>:not(picture){z-index:1;text-shadow:0 1px 8px #000}
+.ports110 button small{color:#fff7eb}
+.ports110 button strong{font:clamp(24px,2.4vw,36px)/1 var(--title110);color:#fff1cd}
+.ports110 button.inked110{border-color:#ffd47c}
+.ports110 button>span{font-size:13px;display:flex;justify-content:space-between;align-items:center;color:#ffe5a7}
+@media (hover:hover){
+ #wss-calendar-modal #wss-cal-shell :is(.cal-main-tab,#arc104-open,#btn-close-calendar):hover,.side110 button:hover{color:#ffdf9f;background-color:#fbca7312}
+ #wss-calendar-modal :is(.leg110,.openBook110,.ports110 button,.ledgerTop110 button,.voyageBar110 button,.wheel110 button,.report110 button,.chart110 button):enabled:hover{border-color:#ffe1a1;box-shadow:0 0 18px #d9b67035}
+ #wss-calendar-modal:not(.eco110) :is(.leg110,.ports110 button,.fcard) .painting110 img{transition:transform .55s}
+ #wss-calendar-modal:not(.eco110) :is(.leg110,.ports110 button,.fcard):hover .painting110 img{transform:scale(1.05)}
+}
+
+@media(max-width:1110px){
+ #wss-calendar-modal #wss-cal-shell :is(.cal-main-tab,#arc104-open,#btn-close-calendar){font-size:14px!important;padding:0 10px}
+ #wss-calendar-modal #wss-cal-shell>div:first-child{min-height:55px;padding:0 16px}
+ #wss-calendar-modal #wss-cal-shell>div:first-child>div:first-child>div{gap:10px}
+ #wss-calendar-modal #cal-season-title{font-size:25px;gap:7px}
+ .dock110{gap:17px;padding-inline:2.3%;grid-template-columns:minmax(0,1fr) 213px}
+ .side110 button{gap:10px}.gear110{gap:5px;font-size:12px}
+ .legCopy110 span{font-size:13px}.legCopy110{padding-inline:5%}
+ .ports110{gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:945px),(max-height:620px){
+ #wss-calendar-modal :is(#wss-cal-shell,#sailing110,#festival-stage){width:100vw!important;height:100dvh!important;max-height:100dvh!important;border:0!important;border-radius:0!important}
+ #wss-calendar-modal #wss-cal-shell>div:first-child{gap:3px;padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));min-height:48px}
+ #wss-calendar-modal #wss-cal-shell :is(.cal-main-tab,#arc104-open,#btn-close-calendar){font-size:13px!important;padding:0 7px}
+ #wss-calendar-modal #wss-cal-shell #btn-close-calendar{margin-left:6px;width:33px;height:33px;min-height:33px}
+ #wss-calendar-modal #cal-season-title{font-size:22px}
+ #wss-calendar-modal #cal-season-title:before{display:none}
+ #wss-calendar-modal [data-alert]:not([data-alert=""]):after{right:2px;top:18%;width:6px;height:6px}
+ #wss-calendar-modal #cal-event-pts-pill{font-size:12px;padding:3px 5px}
+ .journeyTitle110{padding-left:3%}.journeyTitle110 p,.ribbon110,.rubric110{font-size:13px}
+ .tripCards110{gap:10px}.side110 button>svg:first-child{font-size:18px}
+ .journeyHead110{gap:9px}.journeyHead110>span{font-size:13px}
+}
+@media(max-width:900px) and (min-height:561px){
+ .home110{grid-template-rows:minmax(225px,1.4fr) minmax(330px,1fr)}
+ .dock110{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:14px;padding-block:12px max(12px,env(safe-area-inset-bottom))}
+ .side110{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;border:0;border-top:1px solid var(--line110)}
+ .side110 button{border:0;padding-top:12px;justify-content:center}
+ .side110 button>svg:last-child{display:none}
+}
+@media(max-width:755px) and (min-height:501px){
+ #wss-calendar-modal #wss-cal-shell>div:first-child{display:grid;position:relative;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;padding:calc(8px + env(safe-area-inset-top)) 11px 0;gap:4px}
+ #wss-calendar-modal #wss-cal-shell>div:first-child>div:first-child{display:block}
+ #wss-calendar-modal #wss-cal-shell>div:first-child>div:first-child>div{gap:12px;justify-content:space-between;margin-right:45px;min-height:32px}
+ #wss-calendar-modal #cal-season-title{font-size:24px}
+ #wss-calendar-modal #cal-season-title:before{display:grid;font-size:16px;height:23px;width:21px}
+ #wss-calendar-modal #wss-cal-shell>div:first-child>div:nth-child(2){display:grid;grid-template-columns:1.45fr .9fr 1.16fr 1.16fr 1.47fr .9fr .9fr;align-items:center;gap:0;height:39px;max-width:100%;width:100%}
+ #wss-calendar-modal #wss-cal-shell :is(.cal-main-tab,#arc104-open,#btn-close-calendar){font-size:clamp(10.6px,3.12vw,14px)!important;padding:0;grid-column:auto}
+ #wss-calendar-modal #wss-cal-shell #btn-close-calendar{position:absolute;right:10px;top:calc(8px + env(safe-area-inset-top));font-size:15px!important}
+ #wss-calendar-modal [data-alert]:not([data-alert=""]):after{right:0;top:7%}
+ .ledgerTop110{flex-wrap:wrap;gap:7px;padding-block:10px}
+ .ledgerTop110 div{order:3;flex-basis:100%}.ledgerTop110 p{font-size:12px}
+ .ports110{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ports110 button{aspect-ratio:1.12}
+ .ports110 button>span,.ports110 button small{font-size:11px}
+}
+@media(max-width:620px) and (min-height:501px){
+ .home110{min-height:587px;grid-template-rows:minmax(228px,1fr) minmax(350px,1.28fr)}
+ .journeyTitle110{max-width:100%;width:100%;padding-inline:5%;padding-bottom:72px}
+ .journeyTitle110 p{max-width:78%;line-height:1.52;text-shadow:0 1px 5px #071522,0 1px 3px #000}
+ .rubric110,.ribbon110{font-size:12px;gap:6px;letter-spacing:.01em}
+ .rubric110 i{padding:2px 6px;letter-spacing:.05em}
+ .ribbon110{margin-top:5px}.ribbon110 .mark110{width:17px;height:17px}
+ #wss-calendar-modal .journeyTitle110 h2{font-size:clamp(37px,10.7vw,54px);gap:9px;margin:7px 0}
+ .journeyTitle110 h2 span{font-size:11px;letter-spacing:.08em;padding:3px 2px}
+ .vista110:after{background:linear-gradient(90deg,#061620d9,#06162050 65%,transparent),linear-gradient(0deg,#0a2026,transparent 35%)}
+ .openBook110{font-size:11px;padding:7px 9px;gap:5px;top:12px;right:12px}
+ .trail110{right:7%;width:86%;bottom:46px;height:15%}
+ .stop110{transform:translate(-50%,-19px);gap:4px}
+ .stop110 .emblem110{width:37px;height:37px;font-size:14px}
+ .stop110 b{font-size:11px;padding:2px 7px}
+ .dock110{gap:12px;padding:7px 12px max(12px,env(safe-area-inset-bottom))}
+ .journeySteps110{gap:10px}
+ #wss-calendar-modal .journeyHead110 h3{font-size:clamp(19px,5.6vw,27px)}
+ .journeyHead110{gap:6px;justify-content:space-between;flex-wrap:wrap}
+ .journeyHead110>span{font-size:11px}
+ .journeyHead110:has(.ticket110)>span:not(:has(.stars110)){display:none}
+ .journeyHead110>div:empty{display:none}
+ .journeyHead110 .ticket110{padding:2px 5px;font-size:11px}
+ .legCopy110{padding:12px 9px;gap:7px;justify-content:end}
+ .legCopy110 small{font-size:11px}
+ .legCopy110 strong{font-size:clamp(21px,6.4vw,32px);letter-spacing:0}
+ .legCopy110 span{font-size:12px;min-height:3em}
+ .leg110:after{background:linear-gradient(0deg,#020f18 0,#07131fe6 26%,#061a2477 68%,transparent)}
+ .gear110{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;gap:2px 4px;min-height:58px;justify-content:center;align-content:center;font-size:12px}
+ .gear110 b{grid-row:1;grid-column:2;font-size:13px}.gear110 svg:first-child{grid-column:1;grid-row:1;font-size:13px}
+ .gear110 svg:last-child{grid-column:3;grid-row:1;font-size:14px}
+ .gear110{display:flex;flex-wrap:wrap;justify-content:start;padding:7px 10px;align-content:center;gap:1px 4px;font-size:11px}
+ .gear110 b{flex-basis:calc(100% - 25px)}
+ .gear110 svg:last-child{position:absolute;right:7%;top:16%}
+ .side110 button{padding:9px 3px 0;flex-direction:column;gap:5px;text-align:center;justify-content:start}
+ .side110 button b{font-size:13px}.side110 button small{font-size:10.5px}
+ .harbor110{align-items:end;padding:6px 5px 15px;flex-wrap:wrap}
+ .harbor110 .legCopy110{padding:0 8px}.harbor110 .legCopy110 span{min-height:0}
+ .pilot110{font-size:13px;padding:10px 12px;margin-right:6px}
+}
+@media(max-height:565px) and (orientation:landscape){
+ #wss-calendar-modal #wss-cal-shell>div:first-child{min-height:40px}
+ #wss-calendar-modal #wss-cal-shell>div:first-child>div:nth-child(2){display:flex;flex:1;justify-content:end}
+ #wss-calendar-modal #wss-cal-shell :is(.cal-main-tab,#arc104-open,#btn-close-calendar){grid-column:auto;flex:1;font-size:clamp(11px,1.65vw,14px)!important;padding:0 3px}
+ .home110{min-height:309px;grid-template-rows:minmax(135px,1fr) minmax(172px,1.05fr)}
+ .journeyTitle110{max-width:57%}.rubric110,.ribbon110,.journeyTitle110 p{font-size:11px;line-height:1.4}
+ .ribbon110{margin-top:3px}.ribbon110 .mark110{width:16px;height:16px}
+ #wss-calendar-modal .journeyTitle110 h2{font-size:clamp(30px,9vh,48px);margin:3px 0}
+ .journeyTitle110 h2 span{font-size:10px;letter-spacing:.05em;padding:2px}
+ .openBook110{padding:5px 10px;font-size:11px}
+ .stop110 .emblem110{width:33px;height:33px;font-size:12px}
+ .stop110 b{font-size:11px;padding:2px 6px}
+ .stop110{gap:4px;transform:translate(-50%,-14px)}
+ .trail110{bottom:29%;height:26%;width:34%}
+ .dock110{padding:6px max(13px,env(safe-area-inset-right)) 7px max(13px,env(safe-area-inset-left));grid-template-columns:minmax(0,1fr) minmax(150px,24%);gap:12px}
+ .journeySteps110,.tripCards110{gap:6px}
+ #wss-calendar-modal .journeyHead110 h3{font-size:21px}.journeyHead110>span,.ticket110{font-size:11px}
+ .ticket110{padding:1px 4px}
+ .legCopy110{padding:5px 11px;gap:2px}.legCopy110 small,.legCopy110 span{font-size:11px}
+ .gear110{font-size:11px;min-height:30px;height:33px;gap:5px;padding-inline:10px}
+ .legCopy110 strong{font-size:22px}.gear110 b{font-size:12px}
+ .side110 button{padding:0 4px;gap:8px}.side110 button>svg:last-child{display:none}
+ .side110 button b{font-size:13px}.side110 button small{font-size:10px}
+ .side110 span{gap:1px}.ledgerTop110{padding:9px 0}
+}
+@media(max-width:750px) and (max-height:500px){#wss-calendar-modal #wss-cal-shell>div:first-child>div:first-child{display:none}}
+
+body #wss-calendar-modal #wss-cal-shell>div:first-child{background:linear-gradient(100deg,#153c3d,#0a242b 45%,#0a1c24)!important}
+#wss-calendar-modal #wss-cal-shell #cal-season-poem{display:none!important}
+body #wss-calendar-modal :is(#wss-cal-shell,#festival-stage,#sailing110) button{font-family:var(--face110)!important}
+body #wss-calendar-modal :is(#wss-cal-shell,#festival-stage,#sailing110) :is(h2,h3){font-family:var(--title110)!important;text-shadow:0 3px 11px #05171f9e;letter-spacing:.035em}
+#wss-calendar-modal #sailing110:not([hidden]){display:grid;grid-template-rows:auto 1fr;isolation:isolate}
+#sailing110>.painting110{opacity:.45}
+#sailing110:after{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(115deg,#05192233,#051820ea 67%)}
+.voyageBar110{color:#f9e7c3}
+.voyageBar110>span{margin-right:auto;font-size:15px}
+.voyageBar110 .iconBtn110{padding:7px}
+.pilotBox110{display:grid;position:relative;z-index:1;min-height:0;grid-template-columns:minmax(375px,1.25fr) minmax(334px,1fr);align-items:center;gap:5%;padding:2% 6%;height:100%}
+.channel110{height:100%;min-height:0;position:relative;overflow:hidden;background:#124555;display:grid;grid-template-rows:16% 1fr;border-radius:12px;border:1px solid #d6b67b;box-shadow:0 16px 43px #040e18c2}
+.bay110{position:relative}
+.bay110:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#154352,transparent 50%)}
+.bay110 span{display:inline-flex;align-items:center;justify-content:center;position:absolute;z-index:1;right:3%;top:12%;font-size:14px;font-weight:700;letter-spacing:.05em;padding:4px 10px;background:#041f2fd9;border-radius:4px;color:#fff7ca}
+.surface110{position:relative;display:grid;grid-template-rows:repeat(6,minmax(0,1fr)) 17%;min-height:0;background:radial-gradient(ellipse at 50% 70%,#317c80a3,transparent 55%),linear-gradient(#154352,#0d545d,#103244)}
+.surface110:after{content:'';position:absolute;inset:0;box-shadow:inset 17px 0 20px -12px #051524aa,inset -17px 0 20px -12px #051524aa;pointer-events:none}
+.wash110{position:absolute;inset:-15% 0 0;pointer-events:none;opacity:.4;background:repeating-linear-gradient(176deg,transparent 0 23px,#6fded120 24px,transparent 27px),repeating-radial-gradient(ellipse 235px 16px at 50% 50%,#fff0 0 54%,#91fce537 57%,#96dbeb11 59%,transparent 66%)}
+#wss-calendar-modal:not(.eco110) .wash110{animation:wash110 5s linear infinite alternate}
+@keyframes wash110{to{transform:translateY(12%)}}
+.waterRow110{display:grid;grid-template-columns:repeat(5,1fr);min-height:0;position:relative;align-items:stretch;z-index:1;border-top:1px solid #85eee422}
+.waterRow110>:is(span,button){height:100%;min-height:0;position:relative;border:0;border-right:1px solid #a1f8f139;padding:0;display:grid;place-items:center}
+.waterRow110>*:nth-child(even){background:#c9f1eb09}
+.waterRow110 .cargo110{position:absolute;inset:9% 10%;width:80%;height:82%;filter:drop-shadow(0 2px 3px #02191ba8)}
+.waterRow110 .lamp110 svg{filter:drop-shadow(0 0 8px #ffb42c88)}
+.prompt110{border-block:1px solid #ffe8a6;background-color:#071d29aa}
+.prompt110 button:enabled{box-shadow:inset 0 0 0 1px #ffe297cc,inset 0 0 15px #ffd5852e;background:#ffd8891c;z-index:1}
+.prompt110 button:enabled:is(:hover,:focus-visible){background:#fce3a14d;box-shadow:inset 0 0 0 2px #fff3bc,0 0 18px #efc56f6e}
+.prompt110 button:disabled{opacity:.33}
+.prompt110 button small{position:absolute;right:3%;bottom:5%;line-height:1.3;font-size:12px;min-width:16px;padding:0 3px;color:#ffe8ad;background:#091b22c7;border-radius:3px}
+.finish110{position:relative;display:grid;place-items:center;font:22px var(--title110);color:var(--gold110);border-bottom:2px dashed #ffe388ab;background:#07242c5c}
+.vessel110{position:relative;align-self:stretch;width:20%;height:100%;left:calc(var(--lane)*20%);z-index:1;pointer-events:none}
+.junk110{position:absolute;inset:2% 0 0;height:96%;width:100%;overflow:visible;filter:drop-shadow(0 6px 8px #03172694)}
+.pilotBox110 aside{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:clamp(12px,2.5vh,27px);overflow:auto;max-height:100%;padding:3px}
+#wss-calendar-modal .navText110 h2{font:clamp(40px,4.35vw,68px)/1.16 var(--title110);color:#ffefc6;margin:20px 0}
+.navText110 p,.sailingTips110 p{font-size:clamp(14px,1.2vw,17px);line-height:1.85;margin:8px 0;color:#e0eee8}
+.navText110 b{color:var(--gold110)}
+.hold110,.wheel110{display:flex;gap:10px;align-items:center;justify-content:space-between;white-space:nowrap}
+.hold110{font-size:clamp(13px,1.22vw,17px);padding:16px 3%;background:linear-gradient(90deg,#06232ebd,#134049b3);border-block:1px solid var(--line110)}
+.hold110 .mark110{margin-right:4px;color:var(--gold110)}
+.hold110 b{color:var(--gold110);font-variant-numeric:tabular-nums}
+.wheel110 button{flex:auto;font-size:15px;min-height:44px;padding:8px}
+.wheel110 button:disabled{opacity:.45}
+.notice110{font-size:16px;color:var(--jade110)}
+.sailingTips110 span{color:var(--gold110);font-size:14px}
+[data-error110]{display:block;color:#ffce9c;background:#5f2824;border:1px solid #eb976e;border-radius:6px;font-size:13px;padding:6px 9px}
+.chart110,.report110{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:min(570px,94%);max-height:90%;overflow:auto;background:radial-gradient(ellipse at top,#215052,#071d25 68%);padding:clamp(14px,2.4vw,32px);border-radius:10px;border:1px solid #d6b677;box-shadow:0 0 0 100vmax #010911c9;line-height:1.75}
+.chart110 h3,.report110 h2{font:30px var(--title110);color:var(--gold110)}
+.chart110>div{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0;padding:12px 0;border-block:1px solid var(--line110)}
+.chart110 span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--gray110)}
+.chart110 b{color:var(--gold110);white-space:nowrap}
+.chart110 svg{width:30px;flex:none}
+.chart110 p{font-size:14px;margin-block:7px}
+.chart110 button{width:100%;margin-top:9px}
+.report110{text-align:center;display:grid;justify-items:center;gap:11px;box-shadow:0 0 0 100vmax #05101d91;width:min(440px,94%);max-height:96%}
+.report110 strong{color:var(--gold110)}.report110 .stars110{font-size:24px;gap:12px}
+.report110>div{display:flex;gap:10px}.report110 .link110{background:none;border:none;color:var(--jade110)}
+.report110.won110{background:linear-gradient(#0a1f2a9c,#061e28ee 72%),url(ink/scene92-3-s.webp) center/cover}
+
+@media(max-width:990px),(max-height:670px){
+ .pilotBox110{padding:1.4% 3%;gap:3%;grid-template-columns:minmax(290px,1.12fr) minmax(275px,1fr)}
+ .pilotBox110 aside{gap:12px}.hold110{padding:9px 8px}
+ .navText110 p,.sailingTips110 p{font-size:13px;line-height:1.5}
+ .wheel110{gap:5px}.wheel110 button{font-size:13px;padding:6px 7px;min-height:37px}
+ #wss-calendar-modal .voyageBar110{min-height:50px}
+ #wss-calendar-modal .navText110 h2{font-size:38px;margin:10px 0}
+}
+@media(max-width:730px) and (orientation:portrait){
+ #wss-calendar-modal .voyageBar110{padding:0 10px;min-height:calc(49px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);gap:6px}
+ .voyageBar110>span{font-size:12px;flex:1;max-width:52vw;line-height:1.3}
+ .voyageBar110 button,.voyageBar110 .iconBtn110{font-size:12px;padding:6px;min-height:34px}
+ .pilotBox110{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto;gap:6px;padding:8px 12px max(12px,env(safe-area-inset-bottom))}
+ .pilotBox110 aside{display:grid;grid-template-rows:auto auto auto;grid-template-columns:100%;gap:6px;padding:0}
+ .pilotBox110 .navText110,.sailingTips110{display:none}
+ .hold110{padding:7px 13px;font-size:14px}
+ .wheel110 button{font-size:14px;min-height:42px}
+ .notice110{font-size:14px;text-align:center}
+ .chart110>div{gap:6px;grid-template-columns:1fr}
+ .chart110 span,.chart110 p{font-size:12.5px}.chart110 svg{width:25px}
+ .bay110 span{font-size:12px}
+ .channel110{grid-template-rows:13% 1fr}
+ .prompt110 button small{font-size:11px;min-width:12px;right:0}
+ .report110{gap:7px;padding:13px 10px;font-size:14px}
+}
+@media(max-height:570px) and (orientation:landscape){
+ #wss-calendar-modal .voyageBar110{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));min-height:42px}
+ .voyageBar110>span{font-size:13px}
+ .voyageBar110 button,.voyageBar110 .iconBtn110{min-height:32px;padding:4px 9px;font-size:12px}
+ .pilotBox110{padding:6px max(12px,env(safe-area-inset-right)) 7px max(12px,env(safe-area-inset-left));gap:2%;grid-template-columns:minmax(0,1.2fr) minmax(228px,1fr)}
+ .channel110{grid-template-rows:10% 1fr}.bay110 span{font-size:11px;padding:2px 9px}
+ .sailingTips110,.navText110 .rubric110{display:none}
+ .pilotBox110 aside{gap:9px}
+ #wss-calendar-modal .navText110 h2{font-size:28px;margin:0 0 6px}
+ .navText110 p{margin:3px 0;font-size:12px;line-height:1.52}
+ .notice110{font-size:13px}.hold110{font-size:12px;gap:4px}
+ .report110{gap:6px;padding:11px 8px;font-size:12px}
+ .report110 .emblem110{display:none}.report110 .stars110{font-size:19px}
+ .report110 button{padding:5px 9px;min-height:32px;font-size:12px}
+ .report110 h2{font-size:22px}
+}
+
+#wss-calendar-modal #wss-cal-shell #btn-cal-tab-arcade:before{content:none}
+#wss-calendar-modal #wss-cal-shell #btn-cal-tab-arcade[aria-selected=true]:before{content:'';font-size:0}
+#wss-calendar-modal #wss-cal-shell #btn-close-calendar{flex:none}
+@media (max-width:900px){#wss-calendar-modal .side110 button>svg:last-child{display:none}}
+@media(max-width:460px) and (min-height:501px){
+ .journeyTitle110 p{max-width:92%;text-wrap:balance}
+ .journeyTitle110 .rubric110{margin-top:9px}
+ .gear110 b{flex-basis:calc(100% - 25px)}
+}
+@media(max-width:340px) and (min-height:501px){
+ .openBook110{font-size:10px;top:7px;right:6px}
+ .rubric110{font-size:11px}
+ .journeyTitle110 p{font-size:12px}
+ .legCopy110 span{font-size:11px}
+ .side110 button b{font-size:12px}
+ .side110 button small{font-size:10px}
+}
+
+/* 万史历关卡。左幅交代地点、难度与收益，右幅按玩法布置。 */
+#wss-calendar-modal #festival-stage:not([hidden]){display:grid;grid-template-rows:auto minmax(0,1fr);padding:0}
+#wss-calendar-modal #festival-stage>header{min-height:58px;gap:12px;color:var(--gold110)}
+#festival-stage header strong{font-size:16px;color:#f7eed6;margin-right:auto}
+#festival-stage header strong span{font-size:13px;font-weight:500;color:#bacdcf}
+#festival-stage header .remaining110{font-size:13px;color:var(--gold110);font-variant-numeric:tabular-nums}
+#wss-calendar-modal #festival-stage :where(small){font-size:13px}
+#festival-stage :is(button,select,input){touch-action:manipulation;background:#102e37;border:1px solid #81a79e69;border-radius:6px;color:#fff2d0;min-height:38px;min-width:0;font-size:14px;line-height:1.35;padding:9px 14px;cursor:pointer}
+#festival-stage button .mark110{vertical-align:-.25em;margin-right:5px}
+#festival-stage button.iconBtn110{padding-inline:10px}
+#festival-stage button.iconBtn110 svg{margin:0}
+#festival-stage button:disabled{cursor:default;opacity:.52}
+#festival-stage .primary110{font-size:16px;min-height:44px;min-width:min(225px,53%);letter-spacing:.05em}
+#festival-stage .festivalBox110{display:grid;grid-template-columns:minmax(300px,36%) minmax(0,1fr);min-height:0}
+.poster110{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;border-right:1px solid #ddb47178}
+.poster110:after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(0deg,#071820 1%,#051922e0 28%,#081c27ad 45%,transparent 76%)}
+#wss-calendar-modal .poster110 .painting110 img{object-position:center top}
+.context110{z-index:1;position:relative;padding:clamp(20px,2.6vw,42px);text-shadow:0 1px 7px #061219}
+#festival-stage .context110 h2{font:clamp(38px,4.3vw,65px)/1.2 var(--title110);color:#fff1cd;letter-spacing:.04em;margin:14px 0}
+.context110 p{color:#f3f6ee;line-height:1.8;font-size:clamp(14px,1.15vw,17px);margin-top:10px}
+.payout110,.awards110{font-size:14px;color:var(--gold110);line-height:1.6;margin-top:18px}
+.awards110{border-top:1px solid var(--line110);padding-top:14px;color:#bdd2d3;font-size:13px}
+.parts110{display:flex;gap:6px;align-items:center;font-size:12px;color:#c0d9d7;flex-wrap:wrap}
+.parts110 span{padding:3px 6px;background:#0d212a8a;border:1px solid #95c5c474;border-radius:3px;white-space:nowrap}
+.parts110 span.active110{background:#235b53;border-color:#75e6c7;color:#c5ffde}
+.arena110{min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;position:relative;align-items:center;isolation:isolate;background:radial-gradient(ellipse at 65% 44%,#163e42,#081c27 82%);padding:clamp(12px,2.1vh,28px) 4%;gap:12px}
+.arena110:before{content:'';pointer-events:none;position:absolute;inset:0;opacity:.34;z-index:-1;background:linear-gradient(35deg,#071b24be,#071b24f0),url(ink/field891.webp) center/cover}
+#festival-stage[data-kind="5"] .arena110:before{opacity:1;background:linear-gradient(#041320a3,#041320d9),url(ink/scene92-2.webp) center/cover}
+#festival-stage[data-kind="6"] .arena110:before{opacity:1;background:linear-gradient(#0a1b21ab,#062328af),url(ink/field891.webp) center/cover}
+#festival-stage[data-kind="7"] .arena110:before{opacity:1;background:linear-gradient(#071822dc,#041b26ef),url(ink/archive892.webp) center/cover}
+#festival-stage[data-kind="3"] .arena110:before,#festival-stage[data-kind="8"] .arena110:before{opacity:1;background:linear-gradient(#031622e8,#051925e0),url(ink/scene92-65.webp) center/cover}
+.gameTile110{flex:none;margin-block:auto;display:flex;flex-direction:column;align-items:stretch;gap:clamp(10px,1.8vh,21px);width:min(100%,700px)}
+.stat110,.row110,.restart110,.actions110{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;color:var(--gray110)}
+.stat110{justify-content:space-between;gap:6px;color:#c4e2de;font-size:14px}
+.stat110 b{color:var(--gold110);font-size:18px}
+.row110 span{font-size:14px}
+#festival-stage .restart110{padding-top:6px;gap:9px;flex:none}
+#festival-stage .restart110 button{font-size:13px;padding:5px 10px;border-color:#73969047;background:#0a1a2191;color:#c1d6d3;min-height:34px}
+.matrix110{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:10px}
+#festival-stage button.picked110,#festival-stage button.picked110:disabled{opacity:1;background:linear-gradient(115deg,#69411e,#71431a);border-color:#f2cb74;color:#fff3c9;box-shadow:inset 0 0 0 2px #60351e,0 0 14px #f3ae3236}
+#festival-stage .matrix110 button{padding:8px}
+.pickStage110{color:var(--jade110);text-align:center}
+#festival-stage .branches110{margin-top:-5px}
+#festival-stage .note110,#festival-stage .enemy110{background:#174945ad;border-left:3px solid #89d5b9;border-radius:3px 5px 5px 3px;padding:9px 14px;color:#b2f5da;font-size:14px}
+.ruleBook110{position:absolute;z-index:6;width:min(490px,94%);max-height:92%;padding:24px;top:50%;left:50%;transform:translate(-50%,-50%);overflow:auto;background:linear-gradient(120deg,#1d4147,#0c1e27);border:1px solid #f5cd7e;box-shadow:0 0 0 130vmax #000b;border-radius:10px;color:#fcf1d9;line-height:1.7}
+#festival-stage .ruleBook110 h3{font-size:32px}.ruleBook110 p{margin-bottom:13px}
+.verdict110{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
+#festival-stage .verdict110 h2{font:clamp(42px,4.3vw,67px)/1.1 var(--title110);margin:5px;color:#f5d7b6}
+#festival-stage .victor110 h2{color:#ffde92}
+.verdict110>i{position:relative;display:grid;place-items:center;width:88px;height:88px;border-radius:50%;font-size:38px;color:#e0e3f0;background:#20343d;box-shadow:inset 0 0 0 1px currentColor,inset 0 0 0 5px #182831,inset 0 0 0 6px currentColor}
+.victor110>i{background:radial-gradient(#7b3725,#071f25);color:#ffcd73;filter:drop-shadow(0 0 18px #f3c5616b)}
+#wss-calendar-modal:not(.eco110) .victor110>i{animation:stamp110 .4s ease-out both}
+@keyframes stamp110{from{opacity:.2;transform:scale(1.8) rotate(15deg)}75%{transform:scale(.91) rotate(-3deg)}}
+.verdict110 .stars110{font-size:22px;gap:13px}
+.verdict110 p{color:var(--gray110);font-size:15px}
+.verdict110>b{color:var(--jade110);font-size:15px}
+.verdict110 .drops110{font-size:13px;line-height:1.65;color:#e3d3b9}
+.loot110{display:flex;gap:22px;justify-content:center;padding:10px 25px;border-block:1px solid var(--line110);color:var(--gold110);font-size:17px;font-weight:700}
+.actions110{margin-top:9px;gap:9px}
+#festival-stage .actions110 .primary110{min-width:130px;min-height:38px;font-size:14px}
+
+/* 行军、对决、商市、拼卷 */
+.pass110{position:relative;width:min(100%,56dvh,530px);margin:auto;aspect-ratio:1;isolation:isolate;border-radius:14px;overflow:hidden;background:linear-gradient(#061a2852,#09233366),url(ink/map892.webp) center/cover;box-shadow:0 0 0 3px #0a1a20,0 0 0 4px var(--line110)}
+.pass110 .matrix110,.pathLine110{position:absolute;inset:0;width:100%;height:100%;gap:0}
+.pass110 .matrix110{place-items:center;z-index:2}
+.pathLine110{z-index:1;pointer-events:none}
+#festival-stage .pass110 button{width:62%;aspect-ratio:1;min-height:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#132f30df;border:1px solid #b69360;color:#fff2c9;font:700 clamp(16px,2.3vw,27px)/1 var(--face110);box-shadow:0 3px 5px #0005,inset 0 0 0 3px #132623aa;opacity:1;padding:0}
+#festival-stage .pass110 .mark110{margin:0;color:#7ae1b2;font-size:85%}
+#festival-stage .pass110 .reach110{color:#462501;background:radial-gradient(#ffedab,#ecb361);border:2px solid #fff2c2;box-shadow:0 0 15px #ffd262,0 3px 6px #21132290}
+#festival-stage .pass110 .reach110 svg{color:#057052}
+#festival-stage .pass110 .passed110{background:#0f4640;box-shadow:0 0 0 1px #6dddcb;border-color:#9dfdd9}
+#festival-stage .pass110 .here110{border:3px double #fffadc;background:#902d24}
+#festival-stage .here110 svg{color:#fff6b3!important}
+#festival-stage .pass110 button:last-child{border:2px solid #ffe782}
+.vs110{display:flex;align-items:stretch;gap:15px;justify-content:center;position:relative}
+.vs110>i{width:60px;height:60px;border:2px solid #edca84;background:linear-gradient(120deg,#b24c32,#6f2a24);color:#ffde94;box-shadow:0 2px 23px #071923;position:absolute;left:50%;top:47%;transform:translate(-50%,-50%) rotate(-8deg);border-radius:50%;font:38px var(--title110);display:grid;place-items:center;z-index:2}
+.fighter110{position:relative;overflow:hidden;isolation:isolate;flex:1;max-width:260px;height:clamp(166px,35vh,325px);border:1px solid #c0c8ae;border-radius:9px;color:#fee6b5;background:#112534}
+.fighter110 img,.suspects110 img{width:100%;position:absolute;inset:0;height:100%;object-fit:cover;object-position:top center}
+.fighter110>span{font-size:13px;position:absolute;top:0;left:0;background:#0a4e4ce8;border-radius:0 0 7px 0;padding:5px 11px;color:#ddfff2}
+.fighter110.right110>span{left:auto;right:0;border-radius:0 0 0 7px;background:#7a2b20ec;color:#ffe2ad}
+.fighter110 div,.suspects110 span{z-index:1;position:absolute;inset:auto 0 0;text-align:center;padding:20% 4% 8px;background:linear-gradient(transparent,#061621cc 41%,#04141b)}
+.fighter110 b,.suspects110 b{display:block;font:clamp(19px,2vw,28px)/1.3 var(--title110);text-wrap:balance}
+.fighter110 p{font-size:12px;line-height:1.4;color:#ecf2e5}
+#festival-stage .fighter110 small{color:#e6dbbd}
+.draft110{display:grid;grid-template-columns:40% minmax(0,1fr);gap:8px}
+.draft110 input,.draft110 select{width:100%}
+#festival-stage .provision110 button{white-space:nowrap}
+.rates110{display:flex;gap:3px;justify-content:space-around;background:linear-gradient(135deg,#10242eeb,#07202799),url(ink/scene92-71.webp) center/cover;border:1px solid var(--line110);border-radius:9px;padding:10px 6px}
+.rates110>div{display:flex;flex-direction:column;align-items:center;flex:auto;gap:4px;min-width:0;border-radius:6px;padding:4px 0}
+.rates110>div>div{position:relative;width:50%;max-width:24px;height:clamp(125px,29vh,250px);display:flex;flex-direction:column;justify-content:end}
+.rates110 i{display:block;position:relative;min-height:3px;background:linear-gradient(0deg,#22686d,#8ef4d2);box-shadow:0 -1px 6px #89ddbe30;border-radius:3px 3px 0 0}
+.rates110 i b{position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);font:600 15px var(--face110);color:#f9efd9}
+.rates110 .today110{background:#fac95a15;box-shadow:inset 0 0 0 1px #f3bf6a9e}
+.rates110 .today110 i{background:linear-gradient(0deg,#cd7041,#ffd377)}
+.rates110 .sold110 i{background:#49646d}
+.rates110 em{font-size:13px;font-style:normal;color:#efad98}
+.rates110>div>b{color:#97edd6;font-size:16px}
+#festival-stage .rates110 small{color:#dce5df;white-space:nowrap}
+#festival-stage .rates110 small:last-child,#festival-stage .rates110 .today110 small{color:var(--gold110)}
+.rateHelp110,.lampNote110{font-size:14px;text-align:center;color:#c9dcd8}
+.marketChoice110 button b{display:block;color:var(--jade110);margin-top:6px;font-size:16px}
+.paper110,.year110,.quizQuestion110{isolation:isolate;position:relative;display:flex;align-items:center;justify-content:center;border-radius:8px;overflow:hidden}
+.paper110{background:linear-gradient(90deg,#b68b4cdd,#f7e7bccc 16%,#f2dfb2ed 84%,#b8914de6),url(ink/ledger892.webp) center/cover;gap:4px;padding:15px;border-inline:8px double #86572d;color:#452e20;font:clamp(22px,3.3vw,38px) var(--title110)}
+.paper110 b{flex:1;text-align:center;border:1px dashed #975e445c;line-height:1.5;font-weight:400}
+.pale110{opacity:.42}
+#festival-stage .pieces110 button{font:clamp(21px,2.5vw,31px) var(--title110)!important;min-height:clamp(50px,10vh,85px);letter-spacing:.08em;border:3px double #b18b54;background:linear-gradient(135deg,#faf0c4,#deaf6b);color:#492f1b;border-radius:5px;font-family:var(--title110)!important}
+#festival-stage .pieces110 button:disabled{opacity:.74;color:#bacdce;background:#24343b;border-color:#547777}
+#festival-stage .pieces110 .spent110:disabled{opacity:.35}
+
+/* 三军、灯阵、翻牌、断案、论史、节令 */
+#festival-stage .lanes110 button{position:relative;overflow:hidden;isolation:isolate;height:clamp(144px,30vh,295px);padding:0;display:flex;align-items:stretch;opacity:1}
+#festival-stage .lanes110 button>div{position:relative;display:flex;flex:1;flex-direction:column;padding:10px 9% 13px;align-items:stretch;gap:6px;justify-content:end;background:linear-gradient(transparent,#071922db 50%,#071921)}
+.lanes110 strong{font:clamp(22px,2.1vw,32px) var(--title110);color:#fff9ec;text-shadow:0 2px 6px #000}
+.lanes110 b{font-size:19px;color:#ffdd98}.lanes110 span{font-size:13px;color:#90ecd5}
+.lanes110 i{display:block;height:5px;border-radius:3px;background-color:#4a6065;overflow:hidden}
+.lanes110 em{height:100%;display:block;background:#efb858}
+#festival-stage .lanes110 .passed110{border-color:#7ee7b6}
+.lanes110 .passed110 em{background:#78e5bc}
+#festival-stage .units110 button{padding:12px 4px;line-height:1.6}
+.units110 b{font-size:17px}
+.units110 span{font-size:13px;color:#b5cecb;display:block}
+.units110 .picked110 span{color:#ffe4a6}
+#festival-stage .lights110{width:min(100%,54dvh,530px);gap:clamp(5px,1.05vw,16px);margin:auto;position:relative}
+#festival-stage .lights110 button{padding:0;position:relative;display:grid;min-height:0;aspect-ratio:1;place-items:center;background:none;box-shadow:none;border:1px solid #dfbd842e}
+#festival-stage .lights110 button.shone110{background:radial-gradient(#ff923d44,transparent 69%);color:#ffda78}
+#festival-stage .lights110 button.dark110{color:#789593}
+.lantern110{position:absolute;width:90%;height:90%;max-width:116px;top:1%}
+.shone110 .lantern110{filter:drop-shadow(0 2px 8px #ff712669)}
+.lights110 button:before{content:'';position:absolute;height:1px;width:119%;background:#c6a87a80;top:1%;left:-9%}
+.lights110 button:first-child:before{left:0}
+#wss-calendar-modal #festival-stage .pairs110{gap:clamp(7px,1vw,14px);width:min(100%,64dvh,565px);margin:auto}
+#festival-stage .pairs110 button{isolation:isolate;position:relative;width:100%;aspect-ratio:1.12;padding:0;min-height:0;border:1px solid #c0a970;box-shadow:0 3px 6px #0006,inset 0 0 0 2px #11231f,inset 0 0 0 3px #dcbd7b96;opacity:1;border-radius:8px;overflow:hidden;background:radial-gradient(ellipse,#326060,#112934)}
+#festival-stage .pairs110 .sealed110:before{content:'';position:absolute;inset:4px;background:linear-gradient(#132a262d,#1423273d),url(ink/back821.webp) center 43%/cover;border-radius:5px}
+.pairs110 i{display:block;background-image:url(ink/relics891.webp);width:100%;height:100%;background-size:400% 400%;background-repeat:no-repeat}
+.pairs110 b{font:18px var(--title110);position:absolute;right:5px;bottom:4px;padding:1px 4px;background:#061c22cd;border-radius:4px}
+#festival-stage .pairs110 .revealed110{background:#563721;color:#ffe097;box-shadow:0 0 0 2px #ffdf9d,inset 0 0 21px #f3ca5a73}
+#festival-stage .pairs110 .collected110{border-color:#5af6ac;opacity:.7}
+.pairs110 .collected110:before{content:'✓';position:absolute;top:0;left:0;background:#108365;color:#effff2;font-weight:700;padding:1px 6px;border-radius:0 0 6px 0}
+#festival-stage .clues110 button{min-height:58px;padding:6px 7px}
+#festival-stage .clues110 button.read110{background:#143d3c;border-color:#5ce4b366;color:#b1fcda;opacity:1}
+#festival-stage .suspects110 button{position:relative;display:block;overflow:hidden;height:clamp(132px,24dvh,228px);opacity:1;background:#142631;padding:0}
+.suspects110 span{padding:25% 3% 8px;background:linear-gradient(transparent,#04121adc 38%,#08141e 85%)}
+.suspects110 b{font-size:clamp(18px,1.8vw,25px);color:#fff3d3;line-height:1.14;margin-bottom:5px}
+#festival-stage .suspects110 small{display:block;font-size:13px;color:#ede7da}
+#festival-stage .suspects110 button.picked110:after{content:'候选';position:absolute;right:0;top:0;font-size:12px;background:#f5ce82;color:#522d11;padding:2px 7px;border-radius:0 0 0 6px}
+#festival-stage .suspects110 button.picked110{box-shadow:0 0 0 2px #f7c770}
+.quizQuestion110{gap:6%;background:linear-gradient(120deg,#133538d6,#061e29bd);padding:6%;min-height:clamp(146px,28vh,270px);border-block:1px solid #dab67787}
+.quizQuestion110 img{width:min(29%,142px);aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:5px;box-shadow:0 0 0 2px #733613,0 0 0 3px #efc470}
+.quizQuestion110 svg{font-size:40px;color:var(--gold110)}
+#wss-calendar-modal #festival-stage .quizQuestion110 h3{font:600 clamp(17px,1.6vw,24px)/1.7 var(--face110)!important;letter-spacing:.015em;margin:0}
+#festival-stage .answers110 button{display:flex;gap:12px;align-items:center;min-height:clamp(60px,10vh,90px);padding:12px 5%;text-align:left;font-size:16px;background:#102d37}
+.answers110 b{font:19px var(--title110);display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:#0b1d27;color:var(--gold110);border:1px solid var(--line110)}
+.year110{min-height:clamp(120px,23vh,220px);align-items:end;justify-content:start}
+.year110 span{position:relative;display:block;background:linear-gradient(transparent,#061c2bef);width:100%;padding:60px 15px 12px;color:#ffedc4;text-shadow:0 2px 3px #001322;line-height:1.7}
+#festival-stage button.weather110{background:linear-gradient(25deg,#061823e8,#08152250),var(--period) center/cover;min-height:clamp(57px,10vh,102px);text-shadow:0 1px 5px #00101f;font:clamp(21px,2vw,33px) var(--title110)!important;color:#ffefd2}
+.quarter0{--period:url(ink/scene92-5-s.webp)}.quarter1{--period:url(ink/scene92-16-s.webp)}.quarter2{--period:url(ink/scene92-38-s.webp)}.quarter3{--period:url(ink/scene92-17-s.webp)}
+#festival-stage .weather110:disabled{opacity:.32}
+@media (hover:hover){
+ #wss-calendar-modal #festival-stage button:enabled:hover{border-color:#ffcf7e;box-shadow:0 0 0 1px #eda83c6e,inset 0 0 24px #f7d6781c;filter:brightness(1.11)}
+}
+
+@media(max-width:1030px),(max-height:640px){
+ #wss-calendar-modal #festival-stage>header{min-height:48px;padding:5px 12px;gap:8px}
+ #festival-stage .festivalBox110{grid-template-columns:minmax(230px,32%) minmax(0,1fr)}
+ #festival-stage .context110{padding:17px}
+ #festival-stage .context110 h2{font-size:33px;margin:9px 0}
+ .context110 p{font-size:13px;line-height:1.6}
+ .context110 .rubric110,.awards110,.payout110{margin-top:9px;font-size:12px}
+ #festival-stage button{font-size:13px}
+ .gameTile110{gap:10px}.matrix110{gap:8px}
+ .arena110{padding:12px 3%;gap:8px}
+ .stat110{font-size:13px}.stat110 b{font-size:15px}
+ #festival-stage .suspects110 small{font-size:11px}.suspects110 b{font-size:18px}
+ #festival-stage .matrix110 button{padding:6px}
+ #festival-stage .provision110 .mark110{display:none}
+ #festival-stage .answers110 button{font-size:14px}
+ #festival-stage .pass110 button,#festival-stage .pairs110 button,#festival-stage .lights110 button{padding:0}
+}
+@media(max-width:748px) and (min-height:501px){
+ #wss-calendar-modal #festival-stage>header{min-height:calc(48px + env(safe-area-inset-top));padding:calc(5px + env(safe-area-inset-top)) 9px 5px;gap:7px}
+ #festival-stage header strong{font-size:13px}#festival-stage header strong span{display:block;font-size:11px}
+ #festival-stage header .remaining110{font-size:11px}
+ #festival-stage header button,#festival-stage header .iconBtn110{min-height:35px;padding:5px 9px;font-size:12px}
+ #festival-stage .festivalBox110{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ .poster110{border:0;border-bottom:1px solid var(--line110)}
+ #wss-calendar-modal .poster110 .painting110 img{object-position:50% 46%}
+ .poster110:after{background:linear-gradient(98deg,#061924ea,#071f2787 65%,#02152365),linear-gradient(0deg,#051928b9,transparent 60%)}
+ #festival-stage .context110{padding:14px 16px}
+ #festival-stage .context110 h2{font-size:28px;margin:0}
+ #festival-stage .context110 .rubric110{float:right;gap:6px;margin:6px 0 0 7px;font-size:11px;letter-spacing:0}
+ .rubric110 i{padding:2px 5px}
+ .context110 p{font-size:13px;line-height:1.6;clear:both;margin-top:6px}
+ .context110 .awards110{display:none}
+ .payout110{font-size:12px;margin-top:6px}
+ .parts110{clear:both;gap:4px;margin-top:4px;font-size:11px}
+ .arena110{padding:13px 12px max(11px,env(safe-area-inset-bottom))}
+ .gameTile110{max-width:510px;gap:13px}
+ .matrix110{gap:8px}
+ #festival-stage .matrix110 button{padding:6px 4px}
+ #festival-stage .pass110 button,#festival-stage .pairs110 button,#festival-stage .lights110 button{padding:0}
+ #festival-stage .pass110 button{width:72%;font-size:17px}
+ #festival-stage .rates110 small{font-size:11px}
+ .rates110{padding:7px 2px;gap:1px}
+ .rates110 i b{font-size:12px}.rates110 em{font-size:11px}
+ .rates110>div>b{font-size:13px}.rates110>div>div{width:65%;height:clamp(112px,23vh,200px)}
+ .lanes110{gap:5px}
+ #festival-stage .lanes110 button{padding:0;height:clamp(120px,22dvh,180px)}
+ .lanes110 span{font-size:12px}.lanes110 b{font-size:16px}
+ #festival-stage .units110 button{padding:8px 3px}
+ .units110 b{font-size:15px}
+ .pieces110{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .fighter110{height:clamp(165px,28vh,265px)}
+ .fighter110>span{font-size:11px}
+ .vs110>i{font-size:27px;width:43px;height:43px}
+ .fighter110 div{padding:25% 3% 8px}
+ #festival-stage .fighter110 small{font-size:11px}
+ .fighter110 p{font-size:11px}.fighter110 b{font-size:20px}
+ #festival-stage .note110,#festival-stage .enemy110{font-size:13px;padding:7px}
+ #festival-stage .suspects110{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #festival-stage .suspects110 button{height:clamp(58px,10.5dvh,95px);display:flex;align-items:center;padding:0}
+ #festival-stage .suspects110 img{position:relative;width:34%;height:100%;flex:none}
+ .suspects110 span{position:relative;flex:1;background:none;text-align:left;padding:5px 4px 5px 7px}
+ .suspects110 b{font-size:17px;margin-bottom:3px}
+ #festival-stage .suspects110 small{font-size:11px;line-height:1.5}
+ #festival-stage .suspects110 button.picked110:after{left:0;right:auto;bottom:0;top:auto;font-size:10px;padding:1px 3px}
+ #festival-stage .clues110{grid-template-columns:repeat(2,1fr);gap:5px}
+ #festival-stage .clues110 button{min-height:40px;font-size:12px}
+ #festival-stage .stat110{font-size:12px}
+ #festival-stage .stat110 b{font-size:14px}
+ #festival-stage .quizQuestion110{padding:16px}
+ #wss-calendar-modal #festival-stage .quizQuestion110 h3{font-size:15px!important;line-height:1.65!important}
+ #festival-stage .answers110 button{font-size:13px;gap:6px;padding:8px}
+ .answers110 b{width:24px;height:24px;font-size:16px}
+ .year110{min-height:133px}.year110 span{font-size:14px}
+ .verdict110{padding:5px;gap:9px}
+ .verdict110>i{width:60px;height:60px;font-size:24px}
+ #festival-stage .verdict110 h2{font-size:38px}
+ .verdict110 p,.verdict110>b{font-size:13px}
+ .loot110{padding:8px 14px;font-size:14px}
+ .actions110{gap:7px}
+}
+@media(max-width:390px) and (min-height:501px),(max-width:748px) and (max-height:713px) and (min-height:501px){
+ #festival-stage .context110{padding:9px 12px}
+ #festival-stage .context110 h2{font-size:24px}
+ .context110 p{font-size:12px}
+ .payout110{display:none}
+ .arena110{padding:9px;gap:6px}
+ .gameTile110{gap:8px}
+ .stat110{gap:5px}
+ #festival-stage .restart110{padding:0}
+ #festival-stage .suspects110 small{font-size:10px}
+ #festival-stage .suspects110 b{font-size:15px}
+ #festival-stage .suspects110 button{height:clamp(48px,9.2dvh,78px)}
+ #festival-stage .pieces110 button{min-height:45px;font-size:20px!important}
+ #festival-stage .clues110 button{min-height:34px;font-size:11px}
+ #festival-stage .primary110{min-height:39px}
+ #festival-stage .answers110 button{font-size:12px}
+ .row110 span,.lampNote110{font-size:12px}
+ #festival-stage .provision110 button{font-size:12px}
+ .draft110 input,.draft110 select{font-size:12px!important;padding:6px!important}
+}
+
+@media (max-height:565px) and (orientation:landscape){
+ #wss-calendar-modal #festival-stage>header{min-height:40px;gap:8px;padding:4px max(12px,env(safe-area-inset-right)) 4px max(12px,env(safe-area-inset-left))}
+ #festival-stage header button,#festival-stage header button.iconBtn110{min-height:32px;padding:4px 9px;font-size:12px}
+ #festival-stage .festivalBox110{grid-template-columns:minmax(190px,31%) minmax(0,1fr)}
+ #festival-stage .context110{padding:10px max(10px,env(safe-area-inset-left))}
+ #festival-stage .context110 h2{font-size:clamp(22px,7.4vh,31px);margin:6px 0}
+ .poster110:after{background:linear-gradient(0deg,#071922 1%,#0a1e299c 64%,transparent)}
+ .context110 p{font-size:12px;line-height:1.48;margin-top:4px}
+ .context110 .rubric110,.context110 .payout110{gap:6px;font-size:11px;letter-spacing:.01em;margin-top:7px}
+ .context110 .awards110{display:none}
+ .context110 .parts110{gap:3px;font-size:10px}
+ .arena110{padding:7px max(10px,env(safe-area-inset-right)) 7px 10px;gap:5px}
+ .gameTile110,.matrix110{gap:6px}
+ .stat110,.row110 span,.lampNote110,.rateHelp110{font-size:11px}
+ .stat110 b,#festival-stage header strong{font-size:13px}
+ #festival-stage .row110 button,#festival-stage .restart110 button,#festival-stage .matrix110 button,#festival-stage .actions110 button{font-size:12px;padding:5px;min-height:32px}
+ #festival-stage .restart110{padding-top:0;gap:6px}
+ #festival-stage .restart110 button{min-height:29px;padding:4px 8px}
+ #festival-stage .pass110 button,#festival-stage .pairs110 button,#festival-stage .lights110 button{padding:0;min-height:0}
+ #festival-stage .pass110 button{font-size:14px;width:80%}
+ #festival-stage .pass110{width:min(100%,55dvh)}
+ #festival-stage .lights110{width:min(100%,57dvh)}
+ #wss-calendar-modal #festival-stage .pairs110{gap:5px;width:min(100%,74dvh)}
+ .fighter110{height:clamp(108px,32vh,152px);max-width:160px}
+ .fighter110>span{font-size:10px;padding:2px 3px}
+ .fighter110 small{display:none}.fighter110 div{padding-bottom:4px}
+ .fighter110 b,.suspects110 b{font-size:16px;line-height:1.2}.fighter110 p{font-size:10px}
+ #festival-stage .provision110 button{min-height:29px}
+ .draft110 input,.draft110 select,#festival-stage .enemy110,#festival-stage .note110{font-size:11.5px;min-height:28px;padding:4px 9px}
+ .vs110>i{font-size:21px;width:35px;height:35px}
+ .rates110{padding:3px}.rates110>div{padding:0;gap:2px}.rates110>div>div{height:clamp(68px,23vh,112px)}
+ .rates110 em,.rates110>div>b,.rates110 i b,#festival-stage .rates110 small{font-size:11px;line-height:1.2}
+ .marketChoice110 button b{font-size:12px;margin-top:0}
+ #festival-stage .pieces110 button{min-height:34px;font-size:18px!important;padding:3px}
+ .paper110{padding:4px 12px;font-size:20px}
+ #festival-stage .lanes110 button{height:clamp(89px,29vh,145px);padding:0}
+ #festival-stage .lanes110 button>div{gap:1px;padding:3px 7% 5px}
+ .lanes110 strong{font-size:18px}#festival-stage .lanes110 small,.lanes110 span{font-size:11px}
+ .lanes110 b{font-size:14px}.units110 b{font-size:13px}
+ .units110 span{display:inline;margin-left:5px;font-size:11px}
+ #festival-stage .suspects110 button{height:clamp(68px,23dvh,110px)}
+ .suspects110 span{padding:12% 0 3px}.suspects110 b{margin:0;font-size:15px}
+ #festival-stage .suspects110 small{font-size:10.5px}
+ #festival-stage .clues110 button{min-height:35px;font-size:11px}
+ #festival-stage .quizQuestion110{padding:8px 4%;min-height:85px}
+ .quizQuestion110 img{width:min(22%,19vh)}
+ #wss-calendar-modal #festival-stage .quizQuestion110 h3{font-size:15px!important}
+ #festival-stage .answers110 button{min-height:37px;gap:6px}
+ .answers110 b{font-size:15px;width:23px;height:23px}
+ .year110{min-height:clamp(71px,22vh,110px)}.year110 span{padding:25px 8px 6px;font-size:12px}
+ #festival-stage button.weather110{min-height:36px;font-size:18px!important}
+ .verdict110{padding:6px;gap:6px}.verdict110>i{display:none}
+ .verdict110 p,.verdict110 .drops110,.verdict110>b,.loot110{font-size:12px}
+ #festival-stage .verdict110 h2{font-size:29px;margin:0}
+ .loot110{padding:4px 11px}
+ .verdict110 .stars110{font-size:15px}
+ .verdict110 .actions110{gap:6px;margin:2px 0}
+}
+
+/* 八期轮换 */
+#wss-calendar-modal #cal-pane-events:not(.hidden){display:grid;grid-template-columns:minmax(300px,31%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);background:#091f26;overflow:hidden}
+#wss-calendar-modal #cal-pane-events>div:first-child{display:flex;flex-direction:column;min-height:0;overflow:hidden;border:0;border-right:1px solid var(--line110);background:#081d24}
+#wss-calendar-modal #cal-pane-events>div:first-child>div:first-child{display:flex;flex-direction:column;gap:10px;padding:14px 16px;background:transparent;border-color:var(--line110)}
+#wss-calendar-modal #cal-live-search{display:block;min-height:37px;font-size:14px;padding:6px 12px;color:#eee4ce;border-color:#65888080!important;background:#05171c}
+#cal-live-cadence-tabs{display:flex;flex-wrap:nowrap;align-items:center;gap:3px;margin:0}
+#cal-live-cadence-tabs button{flex:1;white-space:nowrap;min-width:max-content;text-align:center;font-size:13px;padding:5px;color:#bed5d1;border-bottom:2px solid transparent}
+#cal-live-cadence-tabs button[aria-pressed=true]{color:#ffd893;background:#d5a86013;border-color:#e1b36b}
+#wss-calendar-modal #cal-live-event-list{min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;padding:10px}
+#cal-live-event-list [data-live-slot]{display:grid;flex:none;grid-template-columns:clamp(50px,5.6vw,80px) minmax(0,1fr) auto;text-align:left;align-items:center;gap:12px;position:relative;border:1px solid transparent;border-bottom-color:#79938c33;min-height:clamp(70px,8.7vh,93px);padding:8px;margin:0;border-radius:6px;transition:background-color .2s}
+#cal-live-event-list [data-live-slot][aria-pressed=true]{background:linear-gradient(110deg,#534123a6,#3f35214f);border-color:#e4bb6f}
+#cal-live-event-list i{display:block;height:100%;min-height:45px;background:center/cover;border-radius:4px;border:1px solid #e7ca8a5e}
+#cal-live-event-list div{display:grid;gap:5px;white-space:nowrap}
+#cal-live-event-list div:last-child{text-align:right}
+#cal-live-event-list b{font-size:16px;font-weight:600;color:var(--ivory110)}
+#cal-live-event-list em{color:#eac683;font-size:13px;font-style:normal}
+#cal-live-event-list .green110{color:#89e6bd}
+#cal-live-event-list time,#cal-live-event-list small{font-size:12px;color:#b7cfcf;font-variant-numeric:tabular-nums}
+#cal-live-event-list small{overflow:hidden;text-overflow:ellipsis}
+#wss-calendar-modal #cal-live-event-detail{display:flex;flex-direction:column;padding:0;overflow:auto;background:linear-gradient(107deg,#122f36,#081b22);min-height:0;min-width:0}
+.live110{position:relative;isolation:isolate;flex:auto;display:flex;align-items:center;min-height:max-content;overflow:hidden;border-bottom:1px solid var(--line110)}
+.live110:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#07151bed,#05172083 43%,transparent 78%),linear-gradient(0deg,#0a1e24aa,transparent 60%)}
+.liveTimer110{position:absolute;z-index:2;top:18px;right:22px;background:#061820db;border:1px solid #cbae70aa;border-radius:5px;letter-spacing:.02em;display:flex;align-items:center;gap:7px;padding:7px 12px;color:#ffe6b9;font-size:14px}
+.liveTimer110 time{font-variant-numeric:tabular-nums}
+.liveCopy110{position:relative;z-index:1;padding:clamp(22px,4vh,40px) 5%;text-shadow:0 2px 5px #0009}
+#wss-calendar-modal .liveCopy110 h2{font:clamp(41px,4.35vw,74px)/1.16 var(--title110);margin:17px 0 11px;color:#fff0ce}
+.liveCopy110 p{font-size:16px;line-height:1.65;color:#fff6e1}
+.prize110{font-size:14px;color:#ffdb90;margin:5px 0 20px}
+#btn-ev-play-action{padding:12px 24px;min-width:185px;gap:15px;font-size:17px;text-shadow:none}
+#wss-calendar-modal #cal-live-event-detail .milestones110{width:100%;margin:0;position:relative;flex:none;padding:clamp(12px,2.5vh,24px) 4%;display:grid;gap:clamp(13px,2.1vh,22px)}
+#earned110{padding:7px 11px;background:#16473f;border-left:3px solid #72dac4;color:#b0fddd;font-size:14px}
+.milestoneTitle110{display:flex;align-items:center;gap:12px}
+.milestoneTitle110 b{font-size:18px;color:#ffdd97;white-space:nowrap}
+.milestoneTitle110 span{font-size:14px;color:#c9dad6}
+.milestoneTitle110 button{font-size:14px;font-weight:700;color:#b1f6d8;border:1px solid #75c8ae78;border-radius:4px;background:#103c37;margin-left:auto;padding:7px 12px}
+.prizes110{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.prizes110 button{display:grid;grid-template-columns:32% minmax(0,1fr);align-items:center;gap:6px;padding:11px;border:1px solid #d8af6457;border-radius:7px;background:linear-gradient(110deg,#7751342b,#0317208f);text-align:left}
+.prizes110 img{width:100%;max-height:78px;object-fit:contain;filter:drop-shadow(0 5px 8px #010e1b9c)}
+.prizes110 button>div{display:grid;gap:6px}
+.prizes110 b{color:var(--gold110);font-size:17px}
+.prizes110 small{font-size:13px;color:#e5eade}
+.prizes110 span{grid-column:span 2;border-radius:4px;background-color:#031a236e;color:#bccdd0;padding:5px 0;font-size:13px;text-align:center}
+#cal-live-event-detail .claimable110{color:#ffdd9e;background:linear-gradient(105deg,#5c401d94,#302617);border-color:#d2aa60}
+#cal-live-event-detail .claimable110 span{background:linear-gradient(100deg,#ffedae,#e4ac55);color:#482410;font-weight:700}
+#cal-live-event-detail .claimed110 img{filter:grayscale(.65);opacity:.6}
+#cal-live-event-detail .claimed110 span{color:#aaf3d4}
+.liveLoot110{display:flex;align-items:center;gap:14px}
+#cal-live-event-detail .wss-item-art-wrap{flex:none;width:50px;height:50px;overflow:hidden}
+.liveLoot110 b{font-size:14px;color:#ffda94}
+.liveLoot110 p,.upNext110{line-height:1.65;margin:3px 0 0;font-size:13px;color:#b7cdce}
+.upNext110{padding-top:11px;border-top:1px solid var(--line110);margin:0}
+.zero110{display:grid;gap:12px;place-content:center;grid-column:1/-1;padding:2em;text-align:center;color:#e7daba}
+.zero110 button{padding:8px}
+
+/* 活动库 */
+#wss-calendar-modal #cal-pane-archive:not(.hidden){
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
+ background:linear-gradient(#091d25e0,#0a2027f5),url(ink/scene92-64.webp) center/cover
+}
+#cal-pane-archive>div:first-child{padding:13px var(--pad110);border-bottom:1px solid var(--line110);gap:12px;background:#061920b5}
+#cal-pane-archive :is(input,select){height:37px;border:1px solid #62797480!important;background:#081e26;color:#f8e6c0;font-size:14px;padding:4px 9px}
+#cal-pane-archive option{color:#fff}
+#cal-arch-count{color:#ffdd94;font-size:14px}
+#wss-calendar-modal #cal-arch-grid{
+ overflow:auto;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(158px,1fr);gap:clamp(10px,1vw,16px);padding:clamp(14px,1.95vh,24px) var(--pad110)
+}
+#cal-arch-grid button.fcard{
+ position:relative;isolation:isolate;overflow:hidden;margin:0;
+ padding:12px 16px;display:flex;align-items:stretch;justify-content:end;flex-direction:column;text-align:left;
+ border:1px solid #d7ba765f;border-radius:7px;background:#0a2531;gap:4px;line-height:1.4;min-width:0
+}
+#cal-arch-grid .fcard.saved110{border-color:#7addbf}
+.fcard>i{position:absolute;inset:0;z-index:-2;background:50% 40%/cover;transition:transform .35s}
+#cal-arch-grid .fcard:after{content:'';position:absolute;inset:0;background:linear-gradient(5deg,#061823fa 7%,#05121c9e 53%,transparent 98%),linear-gradient(90deg,#0515216b,transparent);z-index:-1}
+.fcard .type110{color:#ffe2ae;letter-spacing:.03em;font-size:12px;line-height:1.5;text-shadow:0 1px 4px #000}
+#cal-arch-grid .fcard strong{font:clamp(23px,2vw,34px)/1.2 var(--title110);margin:0;color:#fff4d1;text-shadow:0 2px 7px #0008;letter-spacing:.06em}
+#cal-arch-grid .fcard .desc110{font-size:13px;line-height:1.55;color:#e0ebe7}
+#cal-arch-grid .fcard .endcap110{font-size:13px;display:flex;align-items:center;gap:7px;justify-content:space-between;color:#efdaaa;padding-top:6px;border-top:1px solid var(--line110);margin-top:4px}
+#cal-arch-grid .fcard .endcap110 b{font-size:12px;margin:0;color:#c1d9da;font-weight:500}
+#cal-arch-grid .fcard .endcap110 em{font-style:normal;font-weight:700}
+#cal-arch-grid .fcard.saved110 .endcap110 em{color:var(--jade110)}
+#wss-calendar-modal #cal-arch-pages{display:flex;justify-content:center;gap:25px;position:static;padding:7px 12px;background:#071921b8;border:0;border-top:1px solid var(--line110)}
+#cal-arch-pages button{padding:6px 16px;border-radius:5px;color:#ffebbd;background:#15373e;font-size:14px;min-height:35px}
+#cal-arch-pages span{font-size:14px;color:#c0d2cf;white-space:nowrap}
+#cal-arch-pages input{width:57px;min-height:28px;height:30px;text-align:center;padding:0 3px;appearance:textfield}
+#cal-arch-pages input::-webkit-inner-spin-button{appearance:none}
+@media(hover:hover){
+ #cal-arch-grid .fcard:enabled:hover,#cal-live-event-list [data-live-slot]:hover{border-color:#f1c576;background-color:#143137}
+ #wss-calendar-modal:not(.eco110) .fcard:hover>i{transform:scale(1.05)}
+}
+@media(max-width:1160px){
+ #wss-calendar-modal #cal-arch-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(156px,1fr)}
+ #cal-live-event-list [data-live-slot]{grid-template-columns:46px minmax(0,1fr) auto;gap:8px}
+ #cal-live-event-list b,.liveCopy110 p{font-size:14px}
+ #cal-live-event-list time,#cal-live-event-list small{font-size:11px}
+ #wss-calendar-modal #cal-pane-events>div:first-child>div:first-child{padding:10px}
+ .liveTimer110{font-size:12px;right:11px;top:13px;padding:6px}
+ .liveCopy110 .rubric110{font-size:12px;gap:6px}
+ .prizes110{gap:8px}
+ .prizes110 button{padding:8px;gap:5px}
+ .prizes110 b{font-size:15px}
+ .prizes110 small{font-size:12px}
+ #cal-pane-archive>div:first-child{padding:10px 16px;gap:8px}
+ #cal-pane-archive :is(input,select),#cal-arch-count{font-size:13px}
+ #cal-arch-search{width:164px}
+}
+@media(max-width:930px){
+ #wss-calendar-modal #cal-pane-events:not(.hidden){grid-template-columns:minmax(238px,31%) minmax(0,1fr)}
+ #cal-live-event-list [data-live-slot]{padding:7px 5px;grid-template-columns:minmax(0,1fr) auto;min-height:58px;gap:4px}
+ #cal-live-event-list [data-live-slot] i{display:none}
+ #cal-live-cadence-tabs button{font-size:11px;padding:4px 2px}
+ .prizes110 button{padding:6px;grid-template-columns:100%;justify-items:center;text-align:center}
+ .prizes110 button>div{gap:3px}.prizes110 span{grid-column:1;width:100%;padding:3px}
+ .prizes110 img{width:46px;max-height:40px}
+ .milestoneTitle110{gap:7px}.milestoneTitle110 span{font-size:12px}
+ .milestoneTitle110 button{font-size:12px;padding:6px 8px}
+ .liveCopy110{padding:18px 4%}.prize110{font-size:12px}
+ .liveTimer110{font-size:11px}.liveCopy110 .rubric110{font-size:11px}
+ #cal-pane-archive>div:first-child{padding:9px 10px;gap:5px}
+ #cal-pane-archive :is(input,select),#cal-arch-count{font-size:12px}
+ #cal-arch-search{width:143px}
+ #cal-arch-grid button.fcard{padding:11px}
+ #wss-calendar-modal #cal-arch-grid{padding:12px}
+}
+@media(max-width:760px) and (min-height:501px){
+ #wss-calendar-modal #cal-pane-events:not(.hidden){grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ #wss-calendar-modal #cal-pane-events>div:first-child{border:0}
+ #wss-calendar-modal #cal-pane-events>div:first-child>div:first-child{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.15fr);align-items:center;padding:8px 10px 0;gap:8px;border:0}
+ #wss-calendar-modal #cal-live-search{min-height:32px;font-size:12px;padding:4px 7px}
+ #cal-live-cadence-tabs button{min-height:32px}
+ #wss-calendar-modal #cal-live-event-list{flex:none;flex-direction:row;scroll-snap-type:x proximity;min-height:unset;gap:7px;overflow-y:hidden;padding-block:8px}
+ #cal-live-event-list [data-live-slot]{scroll-snap-align:start;flex-basis:min(194px,53vw);min-height:60px;padding:6px 7px;border-color:#86a99c58}
+ #cal-live-event-list [data-live-slot][aria-pressed=true]{border-color:#ffd785}
+ #cal-live-event-list b{font-size:14px}
+ #cal-live-event-list small,#cal-live-event-list time{font-size:10px}
+ #cal-live-event-list em{font-size:12px}
+ .live110{min-height:min-content}
+ .liveCopy110{padding:15px 4%}
+ #wss-calendar-modal .liveCopy110 h2{font-size:clamp(32px,9vw,47px);margin:12px 0 6px}
+ .prize110{margin-bottom:12px}.liveCopy110 p{font-size:13px}
+ #btn-ev-play-action{min-width:148px;font-size:15px;padding:9px 19px}
+ #wss-calendar-modal #cal-live-event-detail .milestones110{padding:12px;gap:11px}
+ .prizes110 button{padding:6px 2px}.prizes110 small{font-size:11px;line-height:1.3}
+ .prizes110 b,.liveLoot110 b{font-size:13px}
+ .liveLoot110 p,.upNext110{font-size:12px}
+ .milestoneTitle110 b{font-size:15px}
+ #wss-calendar-modal #cal-arch-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(165px,1fr);padding:9px;gap:9px}
+ #cal-pane-archive>div:first-child>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;flex:1}
+ #cal-pane-archive :is(input:not(#archiveJump110),select){height:33px;width:100%;padding:4px 6px}
+ #cal-arch-count{display:none}
+ #wss-calendar-modal #cal-arch-pages{gap:12px;padding:max(6px,env(safe-area-inset-bottom)) 6px}
+ #cal-arch-pages span,#cal-arch-pages button{font-size:12px}
+ #cal-arch-pages button{padding:6px 12px}
+ #cal-arch-grid .fcard .desc110{font-size:12px;min-height:3em}
+ .fcard .type110{font-size:11px}
+ #cal-arch-grid button.fcard{padding:8px}
+ #cal-arch-grid .fcard .endcap110{font-size:12px}
+}
+@media(max-height:525px) and (orientation:landscape){
+ #wss-calendar-modal #cal-pane-events:not(.hidden){grid-template-columns:clamp(190px,32%,284px) minmax(0,1fr)}
+ #wss-calendar-modal #cal-live-search{display:none}
+ #wss-calendar-modal #cal-pane-events>div:first-child>div:first-child{padding:3px 7px}
+ #wss-calendar-modal #cal-live-event-list{padding:4px;gap:2px}
+ #cal-live-event-list [data-live-slot]{min-height:52px;padding:5px}
+ #cal-live-event-list b{font-size:13px}
+ #cal-live-event-list time,#cal-live-event-list small{font-size:10px}
+ .liveCopy110{padding:9px 14px}
+ .liveCopy110 .rubric110,.liveTimer110{font-size:11px}
+ .liveTimer110{top:8px;right:8px}
+ #wss-calendar-modal .liveCopy110 h2{font-size:28px;margin:5px 0}
+ .liveCopy110 p,.prize110{font-size:12px}
+ .prize110{margin:4px 0 7px}
+ #btn-ev-play-action{padding:6px 15px;min-width:130px;font-size:13px}
+ #wss-calendar-modal #cal-live-event-detail .milestones110{padding:8px 12px;gap:7px}
+ .prizes110 button{padding:5px;gap:3px}
+ .prizes110 img{width:35px;height:30px}
+ .prizes110 b,.milestoneTitle110 b{font-size:13px}
+ .prizes110 small,.prizes110 span{font-size:11px}
+ #cal-pane-archive>div:first-child{padding:5px 9px}
+ #cal-pane-archive :is(input,select){height:31px}
+ #cal-arch-count{display:none}
+ #wss-calendar-modal #cal-arch-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(132px,1fr);gap:7px;padding:8px}
+ #cal-arch-grid button.fcard{padding:7px 10px;gap:1px}
+ #cal-arch-grid .fcard .desc110{font-size:11px}
+ #wss-calendar-modal #cal-arch-pages{padding:3px}
+ #cal-arch-pages button{min-height:31px;font-size:12px;padding:4px 12px}
+}
+
+
+#wss-calendar-modal #cal-pane-events>div{grid-column:auto!important;grid-row:auto!important;min-height:0!important}
+#wss-calendar-modal #cal-live-event-detail{overflow-y:auto!important;max-height:100%}
+#wss-calendar-modal #cal-live-event-list{margin-block:0}
+@media(min-width:761px),(max-height:500px){
+ #wss-calendar-modal #cal-pane-events>div{height:100%}
+}
+@media(max-width:760px) and (min-height:501px){
+ #wss-calendar-modal #cal-pane-events>div:first-child{height:115px}
+ #wss-calendar-modal #cal-live-event-detail{height:100%}
+ #wss-calendar-modal #cal-live-event-list{scroll-padding-left:8px;padding-inline:8px}
+ #cal-live-event-list [data-live-slot]{flex-basis:min(198px,49vw)}
+}
+@media(max-width:370px){.liveTimer110{font-size:10px;padding:4px}.liveLoot110 p{font-size:11px}}
+@media(max-height:565px) and (orientation:landscape){
+ #festival-stage .suspects110 button{display:flex;align-items:center;padding:0}
+ #festival-stage .suspects110 img{width:40%;position:relative;flex:none}
+ .suspects110 span{padding:2px;position:relative;flex:1;background:none}
+ #festival-stage .suspects110 small{font-size:10px}
+}
+/* 千戏馆 · 十卷五十谱 */
+#wss-calendar-modal #cal-pane-arcade:not(.hidden){display:flex;flex-direction:column;min-height:0;padding:0;overflow:hidden;background:radial-gradient(ellipse at 30% 25%,#173f42,#061720)}
+#cal-pane-arcade .chessList110,#cal-pane-arcade .chessPlay110{width:100%;height:100%;min-height:0;display:grid;grid-template-columns:minmax(280px,28%) minmax(0,1fr);text-align:left}
+.chessList110 aside,.chessArt110{display:flex;flex-direction:column;position:relative;isolation:isolate;gap:18px;padding:clamp(14px,2vw,30px);border-right:1px solid var(--line110);overflow:auto;min-height:0}
+.chessList110 aside:after,.chessArt110:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#041921,#041b26b8 60%,#0216241c);z-index:-1}
+#wss-calendar-modal #cal-pane-arcade .painting110{z-index:-2}
+.chessList110 aside .chessTitle110{margin-top:auto;display:grid;gap:6px;text-shadow:0 2px 5px #000}
+#cal-pane-arcade :is(.chessTitle110,.chessArt110) h2{font:clamp(37px,4vw,64px)/1.2 var(--title110);margin:0;color:#ffedbc;letter-spacing:.03em}
+#cal-pane-arcade .chessTitle110 small{color:#f6e6c5;font-size:16px}
+#cal-pane-arcade :is(.chessTitle110,.chessArt110) p{color:#eaf2ea;font-size:15px;line-height:1.7;margin:0}
+.chessSpines110{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#cal-pane-arcade :is(.chessSpines110,.chessButtons110,.books110 nav,.chessStart110,.chessArt110,.chessSearch110) button{
+ padding:8px 10px;min-height:40px;font-size:14px;line-height:1.25;border:1px solid #95bbb54f;
+ color:#f8e5b8;background:#061b25a6;display:flex;gap:8px;align-items:center;justify-content:center;border-radius:5px;white-space:nowrap
+}
+#cal-pane-arcade button.selected110,#cal-pane-arcade button.selected110:enabled:hover{background:linear-gradient(145deg,#705126be,#4e3922f2);border-color:#e2b865;color:#ffe2a1}
+#cal-pane-arcade .chessStart110{display:flex;gap:12px}.chessStart110 button{flex:1}
+.books110{min-height:0;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:14px;padding:clamp(12px,2.5vw,28px);background:linear-gradient(120deg,#0d2931f2,#061b21f5),url(ink/scene92-67.webp) center/cover}
+.chessSearch110,.books110 nav,.shelfTitle110,.chessButtons110,.progress91{display:flex;align-items:center;gap:8px}
+#cal-pane-arcade #find91{font-size:15px;min-height:40px;min-width:0;flex:1;background-color:#061620;border-radius:5px;border:1px solid #98aeaa61;padding:8px 13px;color:#fcf0d1}
+.books110 nav button{flex:1}
+.gameShelf110{min-height:0;display:flex;flex-direction:column;gap:9px}
+.shelfTitle110,.progress91{justify-content:space-between;color:#eed28f;font-size:16px}
+.shelfTitle110 small{color:#94baba;font-size:13px}
+.games110{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:8px;min-height:0;overflow:auto;overscroll-behavior:contain}
+#cal-pane-arcade .games110 button{display:flex;gap:14px;align-items:center;padding:13px 14px;min-height:73px;border:1px solid #63878455;background:linear-gradient(105deg,#183f43a6,#10232ece);color:#f6edcf;border-radius:5px;text-align:left}
+.games110 button i{width:36px;height:36px;background:#0c242e;border:1px solid #bdab7d87;outline:1px solid #c3975338;outline-offset:2px;display:grid;place-items:center;color:#ffdb94;flex:none;border-radius:50%;font:600 14px var(--face110)}
+.games110 span{display:grid;gap:3px}
+.games110 b{font-size:15px}
+.games110 small{font-size:13px;color:#a8c9cc}
+.games110 em{margin-left:auto;white-space:nowrap;font-size:13px;font-style:normal;color:#bccec7}
+.games110 :is(.saved110,.passed110) em{color:#84e6c5}
+.chessPlay110 .chessArt110{justify-content:end}
+#cal-pane-arcade .chessArt110 h2{font-size:clamp(30px,3vw,43px);margin-block:13px}
+#cal-pane-arcade .chessArt110>div{display:flex;flex-direction:column;align-items:start;gap:10px}
+#cal-pane-arcade .chessArt110 button{position:absolute;left:20px;top:20px;background:#08202be0}
+#cal-pane-arcade .chessArt110 b{font-size:15px;color:var(--jade110)}
+.index91,.merit110{font-size:14px;color:var(--gold110)}
+.merit110{padding-top:15px;border-top:1px solid var(--line110);width:100%}
+.chessArena110{display:flex;overflow:auto;padding:18px 3%;min-height:0}
+.chessRun110{width:100%;max-width:970px;margin:auto;display:grid;gap:clamp(12px,2.2vh,26px)}
+#cal-pane-arcade .progress91{padding:7px 0;border-bottom:1px solid var(--line110);font-weight:600;color:#ffdc94;font-size:17px}
+.boards110{display:grid;grid-template-columns:1fr 1fr;gap:4%;align-items:stretch}
+.boards110>div{display:flex;flex-direction:column;align-items:center;gap:10px}
+.boards110 small{font-size:15px;color:#e2eada}
+#cal-pane-arcade .stones110,.sum91{width:min(100%,55dvh,438px);aspect-ratio:1;display:grid;gap:clamp(5px,.65vw,10px);padding:clamp(6px,.95vw,14px);border-radius:10px;box-shadow:0 6px 12px #00151d52,inset 0 0 0 2px #072029,inset 0 0 0 3px #c0a26b73;background:linear-gradient(130deg,#312719,#102129 40%,#3a2e1b);border:1px solid #bf965bbb}
+#cal-pane-arcade .stones110{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+#cal-pane-arcade .stones110>*{display:grid;place-items:center;position:relative;
+ min-height:0;min-width:0;color:var(--fg,#94b2ae);font:600 clamp(16px,2.25vw,33px)/1 var(--face110)!important;
+ background:radial-gradient(ellipse at 34% -5%,#ffffff3d,transparent 69%),linear-gradient(140deg,var(--from,#1c3540),var(--to,#122736));
+ border:1px solid #a5d7cf66;border-radius:14%;box-shadow:inset 0 -4px 0 #0003,inset 0 2px 0 #fff2,0 3px 5px #0004;padding:0
+}
+.stone0{--from:#24394a;--to:#17303c;--fg:#cadce9}.stone1{--from:#267266;--to:#0d4548;--fg:#c4ffdf}
+.stone2{--from:#3971ad;--to:#152d5e;--fg:#dff7ff}.stone3{--from:#a34637;--to:#702c24;--fg:#ffd999}
+#cal-pane-arcade .stones110>.correct91{border-color:#7affb1;box-shadow:inset 0 0 0 1px #84eda9,inset 0 0 9px #41ed8361}
+#cal-pane-arcade .stones110>.correct91:before{content:'✓';position:absolute;right:6%;top:5%;font-size:13px;color:#b6fdd1}
+#cal-pane-arcade .stones110>.target91{border-color:#dfb062}
+#cal-pane-arcade .stones110>.free91{opacity:.44}
+#cal-pane-arcade .stones110>.hint91,#cal-pane-arcade .stones110>.aiming91{outline:2px solid #ffe094;outline-offset:1px;box-shadow:0 0 17px #ffd87266}
+#cal-pane-arcade .stones110>.predict91 b{position:absolute;right:0;bottom:0;border-radius:6px 0;padding:5px;background:#ffdb8c;color:#472304;font-size:.6em}
+#cal-pane-arcade .stones110>button:disabled{opacity:1}
+.sum91{display:grid;align-content:center;gap:6px;background:#051821}
+.sum91>div{text-align:center;color:#ffecaf;font-weight:600;font-size:16px}
+.sum91>span{display:flex;align-items:center;justify-content:center;text-align:center;gap:8%;font-size:clamp(14px,1.6vw,24px);padding:2% 4%;background:#16303a;border-radius:5px;color:#f8d69a}
+.sum91>span.correct91{background:#114a40;color:#93f7d7}
+.sum91 i{font-style:normal;font-size:13px}
+#cal-pane-arcade .chessRun110 p[role=status]{color:#a8f2e1;padding:10px 15px;margin:0;background:#08252fba;border-radius:6px;text-align:center;font-size:14px}
+.chessButtons110{justify-content:center;flex-wrap:wrap}
+#cal-pane-arcade .chessButtons110 button{min-width:15%;font-size:15px}
+@media(hover:hover){
+ #cal-pane-arcade :is(.games110,.chessList110,.chessPlay110) button:enabled:hover{border-color:#ffd47e;filter:brightness(1.12)}
+}
+
+@media(max-width:1050px){
+ #cal-pane-arcade .chessList110,#cal-pane-arcade .chessPlay110{grid-template-columns:26% minmax(0,1fr)}
+ #cal-pane-arcade .games110 button{min-height:64px;padding:9px 10px;gap:9px}
+ .chessList110 aside,.chessArt110{padding:13px}.chessSpines110{gap:6px}
+ .games110 button i{font-size:12px;width:26px;height:26px}
+ .games110 small{font-size:12px}.games110 b{font-size:14px}
+ .games110 em{font-size:11px}
+ .chessStart110{flex-wrap:wrap}
+ #cal-pane-arcade :is(.chessSpines110,.chessButtons110,.books110 nav,.chessStart110,.chessArt110,.chessSearch110) button{font-size:13px;padding:7px}
+ #cal-pane-arcade .chessArt110 button{left:13px;top:13px}
+ #cal-pane-arcade .chessArt110 p,#cal-pane-arcade .chessArt110 b{font-size:14px}
+ .index91,.merit110{font-size:12px}
+}
+@media(max-width:810px) and (min-height:501px){
+ #cal-pane-arcade .chessList110,#cal-pane-arcade .chessPlay110{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ .chessList110 aside{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;gap:9px;padding:10px 12px}
+ .chessList110 aside:after,.chessArt110:after{background:linear-gradient(95deg,#082128df,#04182799)}
+ .chessList110 aside .chessTitle110{margin:0;gap:4px}
+ #cal-pane-arcade .chessTitle110 h2{font-size:25px}
+ #cal-pane-arcade .chessTitle110 small{font-size:12px}
+ #cal-pane-arcade .chessTitle110 p{display:none}
+ .chessStart110{grid-row:1;grid-column:2;gap:6px!important;flex-wrap:nowrap}
+ .chessSpines110{grid-column:span 2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+ #cal-pane-arcade :is(.chessSpines110,.chessButtons110,.books110 nav,.chessStart110,.chessArt110,.chessSearch110) button{font-size:12px;min-height:34px;padding:5px 8px;gap:4px}
+ .books110{padding:10px;gap:9px}
+ #cal-pane-arcade #find91{font-size:12px;padding:4px 7px;min-height:34px}
+ .chessSearch110,.books110 nav{gap:6px}
+ .shelfTitle110{font-size:14px}.shelfTitle110 small{font-size:12px}
+ #cal-pane-arcade .chessArt110{padding:13px;overflow:visible}
+ #cal-pane-arcade .chessArt110>div{display:grid;grid-template-columns:auto 1fr;gap:5px 8px;align-items:center}
+ #cal-pane-arcade .chessArt110 button{position:static}
+ #cal-pane-arcade .chessArt110 .index91{display:none}
+ #cal-pane-arcade .chessArt110 h2{grid-column:2;grid-row:1;margin:0;font-size:25px}
+ #cal-pane-arcade .chessArt110 :is(p,b,.merit110){grid-column:span 2;font-size:13px;line-height:1.5}
+ .chessArt110 .merit110{padding-top:4px}
+ .chessArena110{padding:12px}
+ .boards110{gap:12px}
+ #cal-pane-arcade .progress91{font-size:15px}
+ #cal-pane-arcade .chessRun110 p[role=status]{font-size:13px;padding:7px}
+ .boards110 small{font-size:13px}
+ .chessRun110{gap:15px}
+}
+@media(max-width:590px) and (min-height:501px){
+ .games110{grid-template-columns:1fr;gap:6px}
+ #cal-pane-arcade .chessPlay110 .boards110{grid-template-columns:minmax(0,1fr) minmax(0,.72fr);align-items:start;gap:7px}
+ #cal-pane-arcade .boards110 small{font-size:11px}
+ #cal-pane-arcade .stones110{padding:6px;gap:4px}
+ #cal-pane-arcade .there91{gap:2px}.sum91{aspect-ratio:auto;padding:7px 4px}
+ .sum91>span{font-size:13px;gap:4px;flex-wrap:wrap}
+ .sum91 i,.sum91>div{font-size:11px}
+ #cal-pane-arcade .stones110>.correct91:before{font-size:9px;line-height:1}
+ #cal-pane-arcade .stones110>.predict91 b{font-size:11px;padding:2px}
+ #cal-pane-arcade .chessButtons110 button{min-height:40px;font-size:13px;flex:auto}
+ .chessButtons110{gap:5px}
+ #cal-pane-arcade .chessArt110 .merit110{display:none}
+ .chessArt110{overflow:auto}
+}
+@media(max-width:370px){
+ #cal-pane-arcade .chessSpines110 button svg{display:none}
+ #cal-pane-arcade .chessSearch110 button{padding-inline:5px}
+}
+@media(orientation:landscape) and (max-height:565px){
+ #cal-pane-arcade .chessList110{grid-template-columns:clamp(155px,25%,226px) minmax(0,1fr)}
+ #cal-pane-arcade .chessPlay110{grid-template-columns:clamp(147px,24%,240px) minmax(0,1fr)}
+ #cal-pane-arcade .chessList110 aside{justify-content:center;gap:7px;padding:9px}
+ .chessPlay110 .chessArt110{justify-content:center;gap:6px;padding:8px 12px}
+ #cal-pane-arcade .chessTitle110 h2{font-size:24px}
+ #cal-pane-arcade .chessTitle110 p{display:none}
+ #cal-pane-arcade .chessTitle110 small{font-size:12px}
+ #cal-pane-arcade .chessList110 aside .chessTitle110{gap:3px;margin-top:0}
+ .chessSpines110{gap:4px}.chessStart110{flex-wrap:nowrap;gap:4px!important}
+ #cal-pane-arcade :is(.chessSpines110,.chessButtons110,.books110 nav,.chessStart110,.chessArt110,.chessSearch110) button{
+  font-size:12px;min-height:30px;padding:4px 6px;gap:4px
+ }
+ .books110{padding:8px 10px;gap:6px}.books110 nav{gap:6px}
+ #cal-pane-arcade #find91{min-height:31px;font-size:13px;padding:3px 7px}
+ #cal-pane-arcade .games110 button{gap:8px;min-height:50px;padding:7px 9px}
+ .shelfTitle110,.games110 b{font-size:13px}
+ .games110 small,.games110 em,.shelfTitle110 small{font-size:11px}
+ .games110 button i{display:none}
+ #cal-pane-arcade .chessArt110 button{position:static}
+ #cal-pane-arcade .chessArt110 h2{font-size:24px;margin:0}
+ #cal-pane-arcade .chessArt110 p,#cal-pane-arcade .chessArt110 b,.merit110,.index91{font-size:12px;line-height:1.5}
+ .merit110{padding-top:7px}
+ .chessArena110{padding:6px 9px}
+ .chessRun110{gap:5px}
+ #cal-pane-arcade .progress91{font-size:13px;padding:0}
+ .boards110>div{gap:4px}
+ #cal-pane-arcade .chessRun110 p[role=status]{font-size:12px;padding:4px;line-height:1.3}
+ #cal-pane-arcade .stones110,.sum91{width:min(100%,calc(100dvh - 175px));gap:3px;padding:6px}
+ .boards110 small{font-size:11px}
+ .sum91 i,.sum91>div{font-size:12px}
+ #cal-pane-arcade .stones110>*{font-size:17px!important}
+ #cal-pane-arcade .stones110>.correct91:before{font-size:10px}
+ #cal-pane-arcade .stones110>.predict91 b{font-size:11px;padding:2px}
+}
+
+
+/* 页签、连招反馈与预演。保留笔记面板的暗纹。 */
+#cal-pane-arcade :is(.chessList110,.chessPlay110) button.selected110{
+ background:linear-gradient(135deg,#705323e0,#392b1ded);border-color:#eabd72;color:#ffe0a0;box-shadow:inset 0 0 0 2px #25140770}
+#cal-pane-arcade .pages91{display:flex;align-items:center;gap:8px;font-size:14px}
+#cal-pane-arcade .pages91 button{display:grid;place-items:center;min-width:33px;height:32px;border:1px solid #ad956d96;color:#ffd98f;border-radius:4px}
+#cal-pane-arcade .pages91 svg{width:18px;height:18px}
+#cal-pane-arcade .chessArena110{background:linear-gradient(148deg,#0a2832cc,#081e29ec),url('ink/scene92-67-s.webp') center/cover}
+#cal-pane-arcade .sum91>span{gap:6%;font-variant-numeric:tabular-nums}
+#cal-pane-arcade .sum91 em{font-style:normal;font-size:70%;color:#cbe5ee}
+#cal-pane-arcade .sum91 i{color:#a8ffdd}
+@media(max-width:580px){
+ #cal-pane-arcade .pages91{gap:6px;font-size:12px}
+ #cal-pane-arcade .sum91{align-content:stretch;aspect-ratio:auto;min-height:min(50vw,220px);grid-auto-rows:auto}
+ #cal-pane-arcade .sum91>span{gap:3%;flex-wrap:wrap;font-size:13px;padding:2px}
+ #cal-pane-arcade .sum91 em{font-size:11px}
+ #cal-pane-arcade .sum91 i{font-size:11px;flex:1 0 100%;line-height:1}
+}
+@media(max-width:410px){#cal-pane-arcade .chessButtons110{gap:4px}#cal-pane-arcade .chessButtons110 button{padding:6px;min-width:16%}}
+
+
+/* 归信战役与行旅日课并列。 */
+#wss-calendar-modal .flagship110 .journeyTitle110{pointer-events:auto;max-width:53%;padding-left:4.6%;z-index:2}
+.flagship110 .painting110 img{object-position:50% 36%}
+.flagship110[data-art=midnight] .painting110 img,.flagship110[data-art=atlas] .painting110 img{object-position:center}
+.flagship110:after{background:linear-gradient(90deg,#03151bf7 0%,#051923b3 21%,transparent 60%),linear-gradient(0deg,#0b2026 0%,transparent 24%)}
+#wss-calendar-modal .flagship110 .journeyTitle110 h2{font-size:clamp(59px,min(7.5vw,12vh),115px);margin-block:6px}
+#wss-calendar-modal .flagship110 .journeyTitle110 h2 span{font-size:.33em}
+#wss-calendar-modal .flagship110 .entry110{display:flex;align-items:center;gap:11px;margin-top:18px}
+#wss-calendar-modal .entry110 button{position:relative;font-size:15px;padding:9px 18px;border:1px solid #e6c6948f;color:#fff1c5;background:#0b2331d6;border-radius:5px;min-height:42px}
+#wss-calendar-modal .entry110 button i{position:absolute;right:5px;top:4px;width:7px;height:7px;border-radius:50%;background:#ff8063}
+#wss-calendar-modal .entry110 button.primary110{font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#wss-calendar-modal .flagship110 .trail110{bottom:2%;width:34%;height:64px;right:3%;top:auto}
+#wss-calendar-modal .flagship110 .stop110 .emblem110{width:32px;height:32px;font-size:13px}
+#wss-calendar-modal .flagship110 .stop110 b{margin-top:2px;font-size:11px}
+#wss-calendar-modal .flagship110 .openBook110{background:#051a24b5}
+@media(max-width:1080px),(max-height:680px){
+ #wss-calendar-modal .flagship110 .entry110{gap:8px;margin-top:11px}
+ #wss-calendar-modal .entry110 button{font-size:14px;min-height:37px;padding:7px 11px}
+ #wss-calendar-modal .flagship110 .journeyTitle110 h2{font-size:clamp(44px,7.7vw,68px)}
+ #wss-calendar-modal .journeyHead110 .dailyDesc110{font-size:12px}
+}
+@media(max-width:740px) and (orientation:portrait),(max-width:560px){
+ #wss-calendar-modal .flagship110 .trail110{display:none}
+ #wss-calendar-modal .flagship110 .journeyTitle110{align-self:flex-end;max-width:100%;width:100%;padding:10px 16px 15px}
+ #wss-calendar-modal .flagship110:after{background:linear-gradient(90deg,#031721b8,transparent 74%),linear-gradient(0deg,#071d28 0%,#061a24b0 26%,transparent 57%)}
+ #wss-calendar-modal .flagship110 .painting110 img{object-position:68% 36%}
+ #wss-calendar-modal .flagship110 .rubric110{font-size:11px;letter-spacing:0;gap:6px}
+ #wss-calendar-modal .flagship110 .rubric110 i{padding:3px 6px}
+ #wss-calendar-modal .flagship110 .journeyTitle110 h2{font-size:50px;margin:4px 0}
+ #wss-calendar-modal .flagship110 .journeyTitle110 p{font-size:13px;margin:0}
+ #wss-calendar-modal .flagship110 .entry110{margin-top:10px;gap:7px}
+ #wss-calendar-modal .entry110 button{flex:1 1 auto;white-space:nowrap;font-size:13px;min-height:36px;padding:7px}
+ #wss-calendar-modal .entry110 button.primary110{min-width:34%}
+}
+@media(max-height:520px) and (min-width:561px){
+ #wss-calendar-modal .flagship110 .trail110{display:none}
+ #wss-calendar-modal .flagship110 .journeyTitle110{padding-left:2.4%;max-width:58%}
+ #wss-calendar-modal .flagship110 .journeyTitle110 p{display:none}
+ #wss-calendar-modal .flagship110 .entry110{margin-top:6px;gap:5px}
+ #wss-calendar-modal .flagship110 .journeyTitle110 h2{font-size:36px;line-height:1.1;margin:4px 0}
+ #wss-calendar-modal .flagship110 .rubric110{font-size:11px;gap:5px}
+ #wss-calendar-modal .entry110 button{font-size:12px;min-height:30px;white-space:nowrap;padding:4px 10px}
+}
+
+@media(min-width:741px){
+ #wss-calendar-modal .flagship110[data-art=heron] .painting110 img{object-position:50% 14%!important}
+ #wss-calendar-modal .flagship110 .trail110{bottom:7%}
+}
+
+/* 行船格按格高适配，窄水道仍保留物件比例 */
+.surface110{background:linear-gradient(to top,#0715252e,#031a2963),url('ink/delta110/water.webp') center/cover,#133941}
+.surface110 .wash110{opacity:.17}
+.fleet110{background-image:url('ink/delta110/fleet.webp');background-size:302% 315%;background-repeat:no-repeat;display:inline-block;aspect-ratio:1/1;height:100%;width:auto;max-width:100%;pointer-events:none;vertical-align:middle}
+.fleet110.west110{transform:scaleX(-1)}
+.fleet110.smallAnchor110{height:1.65em;flex:none}
+.waterRow110 .freight110{display:flex;align-items:center;justify-content:center;inset:0;height:100%;width:100%;pointer-events:none;filter:drop-shadow(0 1px 2px #042629b8)}
+.freight110 .arrow110{position:absolute;bottom:0;right:2%;padding:0 .17em;font:bold clamp(13px,1.55vw,20px)/1.15 sans-serif;color:#ecfffb;background:#033b4cbd;border-radius:4px}
+.prompt110 .freight110 .arrow110{left:2%;right:auto}
+.vessel110{display:flex;align-items:center;justify-content:center}
+.vessel110 .junk110{position:static;display:inline-block;height:103%;width:auto;max-width:115%;flex:none;filter:drop-shadow(0 3px 4px #002432b8)}
+.chart110 .freight110{display:inline-flex;align-items:center;justify-content:center;position:relative}
+.chart110 .arrow110{font-size:12px}
+
+.chart110 .freight110{width:34px;height:34px;flex:0 0 34px}
+.chart110 .freight110 .fleet110{width:100%;height:100%}
+#wss-calendar-modal #cal-pane-calendar{background:linear-gradient(120deg,#041d26f7,#0e3039d6 58%,#0a2129aa),url(ink/delta110/morning.webp) center/cover}
+#wss-calendar-modal #cal-pane-calendar>div:first-child>div:first-child{padding:9px 12px;background:linear-gradient(105deg,#092733e8,#13334255 62%,#12323488),url(ink/delta110/morning.webp) center 39%/cover;border:1px solid #dcbc786e;border-radius:6px;min-height:78px}
+#wss-calendar-modal #cal-month-label{font:600 clamp(16px,1.58vw,24px)/1.25 var(--title110);text-shadow:1px 2px 5px #111}
+#wss-calendar-modal :is(#btn-cal-prev-month,#btn-cal-next-month,#btn-cal-today,#cal-shop-cat,#cal-shop-search){background:#09202aea;border:1px solid #b7cabb5c;border-radius:5px;min-height:34px}
+#wss-calendar-modal #calPass82{background:#122c37cc;border:1px solid #cfbc7c4a;color:#e7ce95}
+#wss-calendar-modal #cal-days-grid>*{min-width:0;border-radius:4px}
+#wss-calendar-modal #cal-day-detail{background:linear-gradient(#071d2977,#061924ec)}
+#wss-calendar-modal #cal-day-detail>div:first-child{background:linear-gradient(95deg,#071922ed,#051e2575),url(ink/delta110/morning-s.webp) center 48%/cover;border-radius:6px}
+#wss-calendar-modal #cal-pane-shop{background:#08252d linear-gradient(#092730,#081d27);padding:clamp(10px,1.7vw,26px);scrollbar-gutter:stable}
+#wss-calendar-modal #cal-pane-shop>div:first-child{background:linear-gradient(95deg,#031826f2 0%,#05233280 58%,#03192299),url(ink/delta110/bazaar.webp) center 44%/cover;min-height:clamp(119px,18vh,195px);border-color:#dfbc7f8a;border-radius:6px;padding:clamp(12px,1.8vw,30px)}
+#wss-calendar-modal #cal-pane-shop>div:first-child>div:first-child>div:first-child{font:clamp(25px,2.5vw,41px)/1.3 var(--title110);color:#ffebb9;margin-bottom:5px}
+#wss-calendar-modal #cal-pane-shop>div:first-child>div:first-child>div+div{font-size:13px;color:#e3e9dd;text-shadow:0 1px 4px #001720}
+#wss-calendar-modal #cal-shop-pts-big{padding:5px 12px;background:#071a26de;border-radius:5px}
+#wss-calendar-modal #cal-shop-grid{gap:clamp(9px,1vw,15px);align-items:stretch}
+#wss-calendar-modal #cal-shop-grid>div{background:linear-gradient(123deg,#173f48,#102934 78%);border:1px solid #adcdbe4d;border-radius:6px;content-visibility:auto;contain-intrinsic-size:auto 180px}
+#wss-calendar-modal #cal-shop-grid>div:first-child{grid-column:auto!important}
+#wss-calendar-modal #cal-shop-grid button{border-radius:5px;min-height:36px}
+#wss-calendar-modal #cal-shop-grid button:disabled{color:#b4c3c5;background:#071e29a8;opacity:1}
+#wss-calendar-modal #cal-shop-grid button:enabled,#wss-calendar-modal #btn-cal-signin:enabled{color:#372416;background:linear-gradient(120deg,#ffe8ad,#dfaa60);border:1px solid #edcf8a;border-radius:5px;min-height:36px}
+#wss-calendar-modal #cal-shop-grid img{object-fit:contain}
+@media(max-width:740px){
+ #wss-calendar-modal #cal-pane-calendar>div:first-child>div:first-child{padding:7px;gap:7px}
+ #wss-calendar-modal #cal-pane-calendar>div:first-child>div:first-child>div{width:100%;justify-content:space-between;gap:2px}
+ #wss-calendar-modal :is(#btn-cal-prev-month,#btn-cal-next-month,#btn-cal-today){padding:3px 6px;white-space:nowrap}
+ #wss-calendar-modal #cal-month-label{font-size:15px;padding:0 2px}
+ #wss-calendar-modal #cal-pane-shop{scrollbar-gutter:auto}
+ #wss-calendar-modal #cal-pane-shop>div:first-child{min-height:154px;background-position:60% center}
+ #wss-calendar-modal #cal-shop-grid>div{contain-intrinsic-size:auto 174px}
+ #wss-calendar-modal #cal-shop-grid{gap:8px}
+ #wss-calendar-modal #cal-shop-grid>div{padding:11px}
+ #wss-calendar-modal #cal-shop-cat{width:40%}
+ #wss-calendar-modal #cal-shop-search{flex:1;min-width:85px}
+ #wss-calendar-modal #cal-shop-pts-big{font-size:13px}
+ #wss-calendar-modal #cal-pane-shop>div:first-child>div:last-child{width:100%}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #wss-calendar-modal #cal-pane-calendar:not(.hidden){grid-template-columns:56% 44%;grid-template-rows:minmax(0,1fr)}
+ #wss-calendar-modal #cal-pane-calendar>div:first-child,#wss-calendar-modal #cal-pane-calendar>div:last-child{grid-column:span 1;overflow:auto}
+ #wss-calendar-modal #cal-pane-shop>div:first-child{min-height:85px}
+}

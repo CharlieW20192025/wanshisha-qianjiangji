@@ -149,6 +149,7 @@ async function pull(i,n){
  const hall=document.querySelector('.hall813'),owner=PROFILE,token=hall.dataset.run813;
  const patch=batch(i,n);
  if(!patch)return open(i,false,'库存不足，请先购入本档道具。');
+ window.Treasury113?.event('draw',{count:n},patch);
  if(!W81.persist(patch))return showToast('存储失败，本次抽取已取消');
  gachaBusy=true;
  try{

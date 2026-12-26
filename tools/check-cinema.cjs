@@ -17,7 +17,7 @@ function timing(file){
  }
  assert.equal(count*hz,duration*fps,file);return count
 }
-for(const [edition,n] of [[short,5],[feature,5]]){
+for(const [edition,n] of [[short,5],[feature,7]]){
  assert.equal(edition.scenes.length,n)
  let count=0;
  for(const s of edition.scenes){
@@ -40,6 +40,9 @@ for(const [edition,n] of [[short,5],[feature,5]]){
  assert.equal(count,edition.frames)
 }
 assert.equal(timing('heyin-duet.mp4'),short.frames);
+assert.deepEqual(short.cuts.map(c=>c.key),['lastFerry','wish','drift','slip','lift','read','truce','tower','aim','strikeBell','quay','welcome','hold','sign'].map(k=>'quay114_'+k));
+assert.equal(short.frames,1488);assert.equal(feature.cuts.length,36);
+assert.equal(timing('crossing90.mp4'),feature.frames);
 let total=0
 for(const reel of reels){
  assert.equal(total,Math.round(reel.start*fps))
@@ -51,7 +54,16 @@ assert.equal(timing('heyin-duet-cn.mp4'),short.frames);assert.equal(timing('cros
 let draws=0;
 for(const scene of ['crane','pursuit','tempest','phoenix'])draws+=timing(scene+'90.mp4');
 const shots=new Map(feature.cuts.map(x=>[x.key,x]));
-assert.deepEqual(Array.from(shots.keys()),["prologue","release","snare","tiles","hear","turn","give","pry","grasp","origin","coinflip","chime","strike","reunion"])
+const handDrawn=["prologue","release","snare","tiles","hear","turn","give","pry","grasp","origin","coinflip","chime","strike","reunion"];
+assert.deepEqual(feature.cuts.map(c=>c.key),[
+ 'prologue','release','snare','tiles','shard','hear','turn','give','cuffs','terms','smile',
+ 'pry','pryEnding','room','wager','slam','ripple','peek','realize','grasp','which','other',
+ 'scoop','origin','sisters','punch','snag','tether','tower','coinflip','chime','impact','strike',
+ 'reunion','coinEnd','receiptEnd'
+]);
+assert.equal(shots.get('pryEnding').before.lock,'挑开')
+assert.equal(shots.get('pryEnding').after.place,'扑克馆')
+assert.equal(shots.get('receiptEnd').after.dawn,'团圆')
 assert.equal(shots.get('grasp').after.grip,true)
 assert.equal(shots.get('turn').before.heard,true)
 assert.equal(shots.get('give').before.pact,'追捕')
@@ -62,7 +74,9 @@ const index=read('director90.js').toString().match(/const drawings=(\[.*\]);/);
 const sha=require('node:crypto'),pictures=new Set(),sources=new Set();
 function inspect(asset){
  assert(/^(?:stills90|cels90)\/[a-zA-Z0-9_-]+$/.test(asset),asset)
- const b=read('ink/'+asset+'.webp')
+ const b=asset.startsWith('cels90/')&&process.env.WSS_CEL_SOURCE
+  ?fs.readFileSync(path.join(process.env.WSS_CEL_SOURCE,asset+'.webp'))
+  :read('ink/'+asset+'.webp')
  assert(b.length>4000,asset)
  assert.equal(b.toString('ascii',8,12),'WEBP',asset)
  const type=b.toString('ascii',12,16)
@@ -88,7 +102,20 @@ for(const [id,label,collection,asset,count] of book){
  assert(count===0||(Number.isInteger(count)&&count>=30&&count<=60),'incomplete action '+id)
  for(let i=1;i<=count;i++)inspect('cels90/'+id+'-'+String(i).padStart(2,'0'))
 }
-for(const {key} of feature.cuts){assert(sources.has(key),key);const row=book.find(x=>x[0]===key);assert(row[4]>=30&&row[4]<=60&&row[5]==='逐张绘制',key)}
+// V111 延展版有分层、静帧及过渡镜头。十四个逐张绘制的镜头仍须逐一通过原检查。
+for(const {key,id} of feature.cuts){
+ if(key==='pryEnding'){
+  // 这段开门过渡沿用播放器的相邻画稿回退。
+  const chapter=feature.cuts.filter(t=>t.id===id)
+  assert(chapter.some(t=>t.key==='pry'&&sources.has(t.key)))
+  assert(sources.has('tavern'))
+ }else assert(sources.has(key),key)
+}
+for(const key of ['shard','cuffs','ripple','peek','realize','which','other','impact']){
+ const row=book.find(x=>x[0]===key)
+ assert(row[4]>=30&&row[4]<=60&&row[5]==='分层绘制',key)
+}
+for(const key of handDrawn){assert(sources.has(key),key);const row=book.find(x=>x[0]===key);assert(row[4]>=30&&row[4]<=60&&row[5]==='逐张绘制',key)}
 console.log('PASS',sources.size,'shots',pictures.size,'verified drawings')
 console.log('PASS',short.frames,total,draws,short.frames+total+draws,'frames at',fps,'fps')
 

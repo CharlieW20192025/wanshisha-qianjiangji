@@ -2,7 +2,7 @@
 window.Wishes=(()=>{
 'use strict';
 const tiers=['fine','rare','epic','legendary','mythic','prestige'];
-const grades=['凡品','精良','史诗','传说','神话','至臻'], cost=[24,48,96,192,420,960];
+const grades=['凡品','精良','史诗','传说','神话','至臻'];
 const halls={
  main:['常规战场',6],trial:['十境战局',7],crane:['鹤引三境',7],ink:['一纸风云',5],
  tide:['鹤影潮生',8],star:['星际塔防',8],poker:['扑克馆',3],festival:['万史历',6],
@@ -16,10 +16,119 @@ const plus=(a,b)=>{const n=num(a)+num(b);if(!Number.isSafeInteger(n))throw Error
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const actor=()=>String(window.__WSS_CURRENT_USER||'guest');
 const owned=()=>new Set(PROFILE.unlockedIds.map(Number));
+// 图鉴标价以千元宝为单位。每档分别为标价、心愿、征战日、玩法种数、每种胜场、减免百分比。
+const terms=[
+ [12800, 180, 3,1,6,15],
+ [32800, 360, 5,2,8,14],
+ [38800, 480, 7,2,12,13],
+ [88800, 840,10,3,14,12],
+ [108800,1080,14,3,18,11],
+ [188800,1800,21,4,24,10],
+ [368800,3600,35,5,32,9],
+ [888800,7200,56,6,45,8],
+ [938800,8400,63,7,50,7],
+ [988800,9600,75,7,60,6],
+ [1088800,12000,90,8,65,5]
+].map(([p,wish,days,modes,wins,off],i)=>Object.freeze({
+ p,wish,days,modes,wins,off,step:i+1,full:p*1000,gold:p*10*(100-off)
+}));
+const byPrice=new Map(terms.map(t=>[t.p,t]));
+const fields=new Set(['main','trial','crane','ink','tide','star','shan']);
+let priceFilter=0,invoice;
+function trail(t){
+ return {days:num(t?.days),on:typeof t?.on==='string'?t.on:'',wins:{...t?.wins}}
+}
+function registerWin(s,key,prev){
+ const v=s.trail;
+ if(prev<3)v.wins[key]=plus(v.wins[key],1);
+ if(fields.has(key)&&v.on!==s.day){v.days++;v.on=s.day}
+}
+function proof(a,s){
+ const t=a.terms,v=s.trail||{},wins=v.wins||{};
+ const modes=Object.keys(halls).filter(k=>num(wins[k])>=t.wins).length;
+ return {modes,days:num(v.days),met:num(v.days)>=t.days&&modes>=t.modes}
+}
+function available(a,s){
+ if(!a||a.taken)return false;
+ if(a.type!=='hero')return (a.p?num(s.kit):num(s.long))>=a.price;
+ if(a.free)return true;
+ return !!(!a.only&&a.status.canBuy&&a.terms&&num(s.long)>=a.price&&num(PROFILE.yuanbao)>=a.terms.gold&&proof(a,s).met)
+}
+function needText(a,s){
+ if(a.free)return '免费可领';
+ if(a.only)return '先达成赠将条件';
+ const t=a.terms;
+ if(!t)return '请走图鉴招募';
+ const v=proof(a,s);
+ if(!a.status.canBuy)return '原招募条件未完成';
+ if(v.days<t.days)return '还需 '+(t.days-v.days)+' 个征战日';
+ if(v.modes<t.modes)return '还需 '+(t.modes-v.modes)+' 种玩法达标';
+ if(num(s.long)<a.price)return '还差 '+fmt(a.price-num(s.long))+' 心愿';
+ if(num(PROFILE.yuanbao)<t.gold)return '还差 '+fmt(t.gold-num(PROFILE.yuanbao))+' 元宝';
+ return '可折价招募'
+}
+const cash=n=>fmt(n)+' 元宝';
+function titleCost(a){
+ if(a.type!=='hero')return '选定 · '+(a.p?'备战 ':'心愿 ')+fmt(a.price);
+ if(a.only)return a.free?'已达标 · 免费领取':'原途径赠将 · 查看条件';
+ const t=a.terms;
+ if(!t)return '仅限原招募方式';
+ return '第 '+t.step+' 档 · '+fmt(t.wish)+' 心愿<br>'+cash(t.gold)+' · 省 '+t.off+'%'
+}
+function requirement(ok,left,right){
+ return '<div class="wishReq '+(ok?'met':'')+'"><span>'+left+'</span><b>'+(ok?'✓ ':'')+right+'</b></div>'
+}
+const rules='常规、十境、三境、一纸风云、潮生、塔防'+(shan?'和山河':'')+'任一正式胜局计一个征战日。每日最多记一天，可间断。各玩法每日最多计前三胜，切换心愿保留战绩。折价招募后重新累计，原价招募和免费领取都不清空。';
+function heroProgress(a,s){
+ if(a?.type!=='hero'||a.taken)return '';
+ const t=a.terms,st=a.status;
+ const base='<div class="wishOrigin">'+button('detail:'+a.i,'看原条件','trace')+'<span>'+esc(st.rule.label||'图鉴条件')+' · '+(st.rule.mode==='gold'?'可直购':st.met?'已达成':fmt(st.cur)+' / '+fmt(st.target))+'</span></div>';
+ if(a.only)return '<div class="wishQuote">'+base+'<small>依原赠将条件免费领取。心愿无法跳过条件，不消耗征战记录。</small></div>';
+ if(!t)return '<div class="wishQuote">'+base+'请到武将图鉴查看招募方式。</div>';
+ const d=proof(a,s),v=s.trail.wins;
+ const rows=Object.entries(halls).sort(([k],[j])=>num(v[j])-num(v[k])).map(([key,[name]])=>
+   '<span class="'+(num(v[key])>=t.wins?'met':'')+'">'+name+' '+Math.min(num(v[key]),t.wins)+'/'+t.wins+'</span>').join('');
+ const gold=num(PROFILE.yuanbao);
+ return '<div class="wishQuote"><div class="wishBill"><strong>第 '+t.step+' 档</strong><del>'+fmt(t.full)+'</del>省 '+t.off+'%</div>'+
+ '<div class="wishAmount">'+cash(t.gold)+'</div>'+
+ '<small>'+(gold<t.gold?'还差 '+cash(t.gold-gold):'元宝足够')+' · 可省 '+fmt(t.full-t.gold)+'</small>'+base+
+ requirement(d.days>=t.days,'征战日',fmt(d.days)+' / '+t.days+' 天')+
+ requirement(d.modes>=t.modes,'各胜 '+t.wins+' 场',d.modes+' / '+t.modes+' 种玩法')+
+ '<details class="wishRecord"><summary>查看战绩与计入规则</summary><p>'+rules+'</p><div>'+rows+'</div></details></div>'
+}
+function levels(){
+ return '<div class="wishRateHead">'+button('rates','查看 11 档')+(priceFilter?button('catalog:hero','清除第 '+byPrice.get(priceFilter).step+' 档筛选'):'<span>须先满足原招募条件，再以心愿和战绩折抵部分元宝。</span>')+'</div>'
+}
+function rateTable(){
+ return '<div class="wishRate"><h2>武将招募 · 十一档</h2><p>点击一行按原价筛选。专属赠将仍按原条件免费领取。</p>'+
+ '<div class="wishRateRow"><span>档 · 原价</span><span>心愿</span><span>征战日</span><span>玩法 × 胜场</span><span>减免</span></div>'+
+ terms.map(t=>button('tier:'+t.p,'<span><i>'+t.step+'</i> '+t.p/10+'万</span><span>'+fmt(t.wish)+'</span><span>'+t.days+' 天</span><span>'+t.modes+' × '+t.wins+'</span><span>'+t.off+'%</span>','wishRateRow')).join('')+
+ '<p>玩法 × 胜场表示需要几种玩法、每种赢几次。'+rules+'</p></div>'
+}
+function bill(a,s){
+ const t=a.terms;
+ invoice={id:a.id,p:t.p,gold:t.gold,wish:t.wish,balance:PROFILE.yuanbao};
+ view='bill';cancelSearch();
+ dlg.innerHTML='<header><div><small>武将招募　/　第 '+t.step+' 档</small><h1>核对招募</h1></div>'+button('goals','‹ 返回')+button('close','关闭 ×')+'</header>'+
+ '<main><section class="wishCheckout"><div class="wishTop">'+picture(a)+'<div><h2>'+esc(a.name)+'</h2><p>'+esc(a.sub)+'</p></div></div>'+
+ '<p>原价 '+cash(t.full)+'，本次节省 '+cash(t.full-t.gold)+'。</p><div class="wishAmount">支付 '+cash(t.gold)+'</div>'+
+ '<p>元宝余额　'+fmt(PROFILE.yuanbao)+' → '+fmt(PROFILE.yuanbao-t.gold)+'</p>'+
+ '<p>心愿余额　'+fmt(s.long)+' → '+fmt(s.long-t.wish)+'</p>'+
+ '<p>本轮征战日与各玩法招募胜场将重置。保留剩余心愿、备战、同行天数和普通玩法累计胜场。</p>'+
+ '<div class="wishActions">'+button('goals','取消')+button('hire:'+a.i,'确认支付并招募','solid')+'</div></section></main><footer role="status">确认后武将永久入列。仅从游戏存档内扣款。</footer>'
+}
+function renderGoals(msg){view='goals';render(msg)}
+// 备战不直接出售可用于聚魂的同编号碎片或招募卡，原背包和工坊仍可照常使用。
+function eligibleSupply(k,i){
+ if(k==='badge'&&i>=4&&i<=7)return false;
+ if(k==='bag'&&WSS_ITEMS.CATEGORIES[Math.floor(i/40)%WSS_ITEMS.CATEGORIES.length]?.id==='shard')return false;
+ return true
+}
+
 function read(value=PROFILE.wishes||{}){
  if(!value||typeof value!=='object')value={};
  const day=getTodayKey(),d=value.day===day?value:{};
- return {day,wins:{...d.wins},loss:num(d.loss),bonus:!!d.bonus,salvaged:num(d.salvaged),
+ return {day,trail:trail(value.trail),wins:{...d.wins},loss:num(d.loss),bonus:!!d.bonus,salvaged:num(d.salvaged),
   edge:num(value.edge),days:num(value.days),total:{...value.total},long:num(value.long),kit:num(value.kit),
   hero:value.hero||'',gear:value.gear||'',history:(Array.isArray(value.history)?value.history:[]).slice(0,24)}
 }
@@ -27,6 +136,10 @@ function merge(a={},b={}){
  const x=read(a),y=read(b);
  for(const k of ['total','wins'])for(const h of Object.keys(halls))if(y[k][h])x[k][h]=plus(x[k][h],y[k][h]);
  for(const k of ['days','long','kit','loss','salvaged'])x[k]=plus(x[k],y[k]);
+ // 同日期、同玩法的两份存档不能叠加招募资格。
+ x.trail.days=Math.max(x.trail.days,y.trail.days);
+ if(y.trail.on>x.trail.on)x.trail.on=y.trail.on;
+ for(const k of Object.keys(halls))if(num(y.trail.wins[k]))x.trail.wins[k]=Math.max(num(x.trail.wins[k]),num(y.trail.wins[k]));
  x.edge|=y.edge;x.bonus=x.bonus||y.bonus||done(x);x.hero||=y.hero;x.gear||=y.gear;
  x.history=x.history.concat(y.history).sort((a,b)=>b.at-a.at).slice(0,24);
  return x
@@ -77,6 +190,7 @@ function winScore(s,key,r={}){
  if(key==='star'&&!r.endless&&r.totalWaves>=10)n+=2;
  if(key==='festival'&&r.first)n+=2;
  const prev=num(s.wins[key]);
+ registerWin(s,key,prev);
  if(!counts(s).length){
   s.days++;
   if(s.days%7===0){bonus.push('七日同行');n+=20}
@@ -102,8 +216,8 @@ function fight(patch,key,r){
  const tag=bonus.join(' · '),msg=advance(patch,[name,tag].filter(Boolean).join(' · '),n,n,s);
  const a=goal(s,true),b=goal(s,false),gap=a&&!a.taken?a.price-s.long:0;
  const hit=ready(s);
- const hint=hit?(gap>0?'备战可领':'征程录可兑现'):!b&&s.kit>=4&&!a?'征程录可自选物资':'';
- return [tag,msg,gap>0?a.name+' 还差 '+gap:'',hint].filter(Boolean).join(' · ')
+ const hint=hit?(!available(a,s)?'备战可领':'征程录可兑现'):!b&&s.kit>=4&&!a?'征程录可自选物资':'';
+ return [tag,msg,a?.type==='hero'&&!a.taken&&!available(a,s)?a.name+' · '+(gap>0?'心愿还差 '+fmt(gap):needText(a,s)):gap>0?a.name+' 还差 '+gap:'',hint].filter(Boolean).join(' · ')
 }
 // 旧档未指定目标时先积累。换目标、达成后继续玩、从别处抽到同名武将，都不损失余额。
 const roster=new Map(ALL_HEROES.map(h=>[h.id,h]));
@@ -116,8 +230,10 @@ function lookup(id,set){
   const h=roster.get(i);if(!h||STARTER_IDS.includes(i))return;
   const q=tiers.indexOf(h.q);if(q<0)return;
   const taken=set?set.has(i):PROFILE.unlockedIds.includes(i);
-  const free=!taken&&(h.p===0||getHeroUnlockStatus(h).canFreeClaim);
-  return {id,type,i,h,name:h.n,price:free?0:cost[q],taken,free,
+  const status=getHeroUnlockStatus(h),t=byPrice.get(h.p);
+  const only=['ach_free','rep_free'].includes(status.rule.mode);
+  const free=only&&!taken&&status.canFreeClaim;
+  return {id,type,i,h,name:h.n,price:only?0:t?.wish||0,taken,free,only,terms:t,status,
    sub:grades[q]+' · '+(FACTION_MAP[h.f]?.name||'群英')+' · '+h.hp+' 体力',desc:(h.s||[]).map(s=>s.n).join(' · ')}
  }
  if(type==='foil'&&foils[i])return {id,type,i,name:foils[i],price:120+60*i,taken:!!PROFILE.foils81?.[i],sub:'永久 · 卡背流光',desc:['','青碧萤火沿着牌迹浮起','朱红印纹在落点绽开','金紫双星沿椭圆轨道交汇'][i]+'。在钻石页启用。'};
@@ -130,7 +246,7 @@ function lookup(id,set){
    sub:'永久学会 · 缺 '+missing.length+' 枚，每枚 3 心愿',
    desc:missing.map(r=>r.name).join('、')+'。前往武将战印任选一枚装备，保留当前搭配。'}
  }
- if(!Object.hasOwn(cats,type))return;
+ if(!Object.hasOwn(cats,type)||!eligibleSupply(type,i))return;
  const p=Market99.wishProduct(type,i);if(!p)return;
  const price=type==='bag'?[6,10,16,28,48,80][tiers.indexOf(WSS_ITEMS.get(p.id).q)]:Math.max(4,p.price);
  if(!price)return;
@@ -143,7 +259,7 @@ function goal(s,long){
  const a=lookup(id);return a&&!!a.p!==long?a:null
 }
 function ready(s){
- return [true,false].some(l=>{const a=goal(s,l);return a&&!a.taken&&(l?s.long:s.kit)>=a.price})
+ return [true,false].some(l=>available(goal(s,l),s))
 }
 function taskValue(r){
  if(r.id==='rank')return 4*Math.min(1000000,Number(r.due)||1);
@@ -167,12 +283,12 @@ let lastBrief;
 function refresh(){
  const el=document.getElementById('journey-wishes');if(!el)return;
  const s=PROFILE.wishes||{},target=Number(String(s.hero||'').split(':')[1]);
- const key=[s.long,s.kit,s.hero,s.gear,PROFILE.reputation,PROFILE.unlockedIds.length,PROFILE.foils81?.[target],PROFILE.seals96?.heroes?.[target]?.list?.length].join('|');
- if(lastBrief===key&&el.firstElementChild)return;
+ const key=[s.long,s.kit,s.hero,s.gear,PROFILE.yuanbao,PROFILE.level,PROFILE.reputation,PROFILE.unlockedIds.length,PROFILE.foils81?.[target],PROFILE.seals96?.heroes?.[target]?.list?.length].join('|');
+ if(lastBrief===key&&el.firstElementChild&&!String(s.hero||'').startsWith('hero:'))return;
  lastBrief=key;
  const a=goal(s,true),b=goal(s,false),long=num(s.long),kit=num(s.kit);
- const can=a&&!a.taken&&long>=a.price||b&&kit>=b.price;
- el.innerHTML='<span><b>心愿簿</b>　'+(a&&!a.taken?esc(a.name)+(a.free?' 免费可领':' '+fmt(long)+' / '+a.price):'自选名将 '+fmt(long))+'　·　'+(b?esc(b.name)+' '+fmt(kit)+' / '+b.price:'备战 '+fmt(kit))+'</span><strong>'+(can?'可兑现 ›':'选目标 ›')+'</strong>';
+ const can=available(a,s)||available(b,s);
+ el.innerHTML='<span><b>心愿簿</b>　'+(a&&!a.taken?esc(a.name)+(a.type==='hero'?' · '+esc(needText(a,s)):' '+fmt(long)+' / '+a.price):'自选名将 '+fmt(long))+'　·　'+(b?esc(b.name)+' '+fmt(kit)+' / '+b.price:'备战 '+fmt(kit))+'</span><strong>'+(can?'可兑现 ›':'选目标 ›')+'</strong>';
  document.getElementById('journey-open')?.classList.toggle('wish-ready',!!can)
 }
 function notice(msg){$('footer').textContent=msg}
@@ -185,7 +301,8 @@ function save(patch,msg){
  let current=false;
  try{
   const disk=JSON.parse(localStorage.getItem('wanshisha_profile_v3')||'{}');
-  current=matches(disk)
+  current=matches(disk)&&disk.yuanbao===PROFILE.yuanbao;
+  if(current&&patch.unlockedIds)current=['level','stats','achievements','reputation','repProjects'].every(k=>JSON.stringify(disk[k])===JSON.stringify(PROFILE[k]))
  }catch{}
  if(!current||!safe()||!W81.persist(patch,true)){notice('进度未变，请核对其他页面的存档或存储空间，刷新后再试。');return false}
  window.__wssScheduleAccountSync?.();refresh();
@@ -218,15 +335,24 @@ function batch(x,balance){
  const count=max>=2?'<select id="wishBatch" aria-label="备战领取数量">'+Array.from({length:max},(_,i)=>'<option value="'+(i+1)+'">× '+(i+1)+'　用 '+(i+1)*x.price+'</option>').join('')+'</select>':'';
  return '<div class="wishQty"><small>'+haveText(x)+'</small>'+count+'</div>'
 }
-function claim(long,id){
+function claim(long,id,confirm=false){
  const s=read(),a=goal(s,long),pool=long?'long':'kit';
- if(!safe()||!a||a.id!==id||a.taken||s[pool]<a.price)return render('目标、进度或账号已变更，请核对后再试。');
- if(long&&!a.free&&a.price!==shownPrice)return render('领取条件已变更，请核对最新进度后再确认。');
+ if(!safe()||!a||a.id!==id||!available(a,s))return renderGoals('目标、进度或账号已变更，请核对后再试。');
+ if(long&&!a.free&&a.price!==shownPrice)return renderGoals('领取条件已变更，请核对最新进度后再确认。');
+ if(a.type==='hero'&&!a.free){
+  if(!confirm)return bill(a,s);
+  if(view!=='bill'||invoice?.id!==a.id||invoice.p!==a.h.p||invoice.wish!==a.price||invoice.gold!==a.terms.gold||invoice.balance!==PROFILE.yuanbao)return renderGoals('价格或余额已变更，请重新核对。')
+ }
  const units=long?1:Number($('#wishBatch')?.value||1);
  if(!Number.isInteger(units)||units<1||units>10||s[pool]<units*a.price)return render('请核对本次领取的份数。');
  const patch={wishes:s};
  let result='';
- if(a.type==='hero'){patch.unlockedIds=[...PROFILE.unlockedIds,a.i];result=shan?'永久入列，可点将出战，也能进入万史山河任职。':'永久入列，可在点将时选用。'}
+ if(a.type==='hero'){
+  if(!a.free){
+   patch.yuanbao=PROFILE.yuanbao-a.terms.gold;
+   s.trail={days:0,on:s.trail.on,wins:{}}
+  }
+  patch.unlockedIds=[...PROFILE.unlockedIds,a.i];result=shan?'永久入列，可点将出战，也能进入万史山河任职。':'永久入列，可在点将时选用。'}
  else if(a.type==='foil'){patch.foils81={...PROFILE.foils81,[a.i]:true};result='已收藏，可在钻石页切换。'}
  else if(a.type==='seal'){
   const seals=PROFILE.seals96||{},known=seals.heroes?.[a.i]||{};
@@ -241,7 +367,7 @@ function claim(long,id){
  }
  const name=a.name+(a.free?'（免费）':'')+(units>1?' ×'+units:'');
  s[pool]-=units*a.price;if(long)s.hero='';
- entry(s,'领取 · '+name,long?-a.price:0,long?0:-a.price*units);
+ entry(s,(a.type==='hero'&&!a.free?'招募 · '+name+' · 元宝 −'+fmt(a.terms.gold):'领取 · '+name),long?-a.price:0,long?0:-a.price*units);
  if(save(patch,name+' · '+result)){
   if(a.type==='seal')lastSeal=a.i;
   if(patch.bag)document.getElementById('stage-bag-dot')?.classList.remove('hidden');
@@ -262,13 +388,13 @@ function skills(a){
 }
 function card(s,long){
  const a=goal(s,long),n=long?s.long:s.kit,k=long?'hero':'badge',text=long?'长愿 · 名将与收藏':'备战 · 自选物资';
- const paid=a&&!a.taken&&n>=a.price,missing=!a||a.taken;
+ const paid=available(a,s),missing=!a||a.taken;
  if(long)shownPrice=a?.price;
  const title=a?.name||(long?'想带谁出战？':'下一局怎么打？');
- const detail=a?.taken?'已从其他途径获得。进度完整保留，可换一个目标。':a?.desc||(long?'指定未拥有的武将，达成后永久入列。也可选卡背流光，或为已有武将铸印。':'自选起手牌、潮生秘术、塔防蓝图、奇物或行囊道具。领取后可继续积累同一件。');
- return '<article class="wishGoal '+(long?'long':'kit')+'"><div class="wishTop">'+picture(a||{type:long?'hero':'port'})+'<div><small>'+text+'</small><h2>'+esc(title)+'</h2><span>'+esc(a?.sub||(long?'可搜将名、技能和阵营':'直接进入游戏库存'))+'</span></div></div><p>'+esc(detail)+'</p>'+skills(a)+batch(a,n)+
- '<div class="wishN"><b>'+fmt(n)+(missing||a.free?' 已存':' / '+a.price)+'</b><span>'+(missing?'未花费':a.free?'符合免费条件，不扣心愿':paid?'已达成':'还差 '+(a.price-n))+'</span></div><div class="wishBar"><i style="width:'+(missing?0:paid?100:n*100/a.price)+'%"></i></div>'+
- '<div class="wishActions">'+button('catalog:'+k,missing?'选择目标':'换目标',missing?'solid':'')+(missing?'':button('take:'+a.id,a.free?'免费领取':paid?'领取'+(a.type==='hero'?'武将':a.type==='seal'?'战印':'奖励'):'积累中','solid',!paid))+'</div></article>'
+ const detail=a?.taken?'已从其他途径获得。进度完整保留，可换一个目标。':a?.desc||(long?'武将须先获原招募资格，再用征战记录和心愿折抵部分元宝。也可只用心愿收藏卡背流光或补齐战印。':'自选起手牌、潮生秘术、塔防蓝图、奇物或行囊道具。领取后可继续积累同一件。');
+ return '<article class="wishGoal '+(long?'long':'kit')+'"><div class="wishTop">'+picture(a||{type:long?'hero':'port'})+'<div><small>'+text+'</small><h2>'+esc(title)+'</h2><span>'+esc(a?.sub||(long?'可搜将名、技能和阵营':'直接进入游戏库存'))+'</span></div></div><p>'+esc(detail)+'</p>'+skills(a)+heroProgress(a,s)+batch(a,n)+
+ '<div class="wishN"><b>'+fmt(n)+(missing||!a.price?' 已存':' / '+fmt(a.price))+'</b><span>'+(missing?'未花费':a.only?(a.free?'符合免费条件':'原途径赠将'):paid?'已达成':n>=a.price?'心愿已满':'还差 '+fmt(a.price-n))+'</span></div><div class="wishBar"><i style="width:'+(missing?0:!a.price?(paid?100:0):Math.min(100,n*100/a.price))+'%"></i></div>'+
+ '<div class="wishActions">'+button('catalog:'+k,missing?'选择目标':'换目标',missing?'solid':'')+(missing?'':button('take:'+a.id,a.free?'免费领取':paid?(a.type==='hero'?'核对招募':a.type==='seal'?'领取战印':'领取奖励'):a.type==='hero'?'条件未齐':'积累中','solid',!paid))+'</div></article>'
 }
 function quickPlay(s){
  const kind=goal(s,false)?.type,key=({hand:'main',art:'tide',port:'star',lens:'poker'})[kind];
@@ -315,8 +441,10 @@ function sources(s){
  return edgePrizes(s)+'<p>点选玩法直接进入。显示下一胜的基础收益，已计入首胜、今日达标和同行奖励。心愿和备战各得一份。</p>'+
  '<div class="wishSources">'+Object.entries(halls).map(([key,[name]])=>{
   const w=num(s.wins[key]),capped=key==='shan'&&w>=3;
-  const x=capped?0:winScore({...s,wins:{...s.wins},total:{...s.total}},key).n;
-  const reach=(a,n)=>a&&!a.taken&&n<a.price&&n+x>=a.price;
+  const next={...s,wins:{...s.wins},total:{...s.total},trail:trail(s.trail)};
+  const x=capped?0:winScore(next,key).n;
+  next.long+=x;next.kit+=x;
+  const reach=a=>!available(a,s)&&available(a,next);
   const can=[reach(long,s.long)?'心愿':'',reach(kit,s.kit)?'备战':''].filter(Boolean).join('和');
   return button('play:'+key,'<img alt="" loading="lazy" src="ink/'+landscapes[key]+'.webp"><b>'+name+'</b><em>'+(capped?'功业':'+'+x)+'</em><small>'+(can?'再赢可领'+can:(w?'今日 '+w+' 胜':'含首胜')+' · 累计 '+num(s.total[key])+' 胜')+'</small>',can?'reachable':'')
  }).join('')+'</div><p>有效惜败还可计 '+Math.max(0,3-s.loss)+' 场，心愿 +1、备战 +2。常规、十境、三境、一纸风云、潮生和星门每日共享三次。</p><p>九渡基础 14，每档难度再加 3。星门战役达 10 波再加 2，万史历首次通关再加 2。星轨已解关卡仅可完成每天首胜。扑克、千戏馆、星轨各自当日第 4 胜起每胜 +1。商会需正式出资并成功结算。'+(shan?'万史山河每天前三次合卷攻城获胜推进，初次功业另计。八季定局每周首次达到 1400 分各 +20。':'')+'任务、活跃宝箱、成就、签到和超级活动也可推进。</p>'
@@ -358,12 +486,14 @@ function recycleNow(){
 }
 const labels={goals:'我的目标',sources:'玩法收益',spare:'闲置转入',history:'明细'};
 function catalog(){
+ if(kind==='rates')return rateTable();
  const main=['hero','foil','seal'].includes(kind);
  const choices=main?{hero:'未拥有武将',seal:'武将战印',foil:'卡背流光'}:cats;
  return '<div class="wishCats">'+Object.entries(choices).map(([k,v])=>button('catalog:'+k,v,kind===k?'on':'')).join('')+'</div>'+
+ (kind==='hero'?levels():kind==='bag'||kind==='badge'?'<small>备战不出售武将碎片和招募卡。原工坊与行囊照常使用。</small>':'')+
  '<div class="wishSearch"><input type="search" id="wishSearch" placeholder="'+(kind==='hero'?'将名、技能、阵营或编号':'名称、用途或编号')+'" aria-label="搜索目标">'+
  (['hero','bag'].includes(kind)?'<select id="wishTier" aria-label="筛选品质"><option value="">全部品质</option>'+tiers.map((k,i)=>'<option value="'+k+'">'+grades[i]+'</option>').join('')+'</select>':'')+
- (kind==='bag'?'<select id="wishCat" aria-label="道具分类"><option value="">全部道具</option>'+WSS_ITEMS.CATEGORIES.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('')+'</select>':'')+'</div><div id="wishResults"></div>'
+ (kind==='bag'?'<select id="wishCat" aria-label="道具分类"><option value="">全部道具</option>'+WSS_ITEMS.CATEGORIES.filter(c=>c.id!=='shard').map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('')+'</select>':'')+'</div><div id="wishResults"></div>'
 }
 // 分批检索，翻页只读取当前八件。每次仅保留一个大目录的索引，关闭后释放。
 let searchTimer,revision=0,list=null,indexKind='',searchText=[],itemType='';
@@ -380,14 +510,13 @@ async function results(){
  const match=text=>tokens.every(t=>text.includes(t));
  const a=[];
  if(kind==='hero'){
-  const buckets=tiers.map(()=>[]),balance=num(PROFILE.wishes?.long);
+  const buckets=terms.map(()=>[]);
   for(const h of ALL_HEROES){
-   if(mine.has(h.id)||STARTER_IDS.includes(h.id)||filter&&filter!==h.q)continue;
+   if(mine.has(h.id)||STARTER_IDS.includes(h.id)||priceFilter&&h.p!==priceFilter||filter&&filter!==h.q)continue;
    if(direct!=null?direct!==h.id:q&&!match([h.n,h.t,FACTION_MAP[h.f]?.name,...(h.s||[]).map(k=>k.n)].join(' ').toLowerCase()))continue;
-   const j=tiers.indexOf(h.q);if(j>=0)buckets[j].push('hero:'+h.id)
+   const t=byPrice.get(h.p);if(t)buckets[t.step-1].push('hero:'+h.id)
   }
-  for(let i=cost.length-1;i>=0;i--)if(cost[i]<=balance)a.push(...buckets[i]);
-  for(let i=0;i<cost.length;i++)if(cost[i]>balance)a.push(...buckets[i])
+  for(const group of buckets)a.push(...group)
  }else if(kind==='seal'){
   for(const i of mine){
    if(direct!=null&&direct!==i)continue;
@@ -400,7 +529,7 @@ async function results(){
   }
  }else{
   const n=Market99.wishCount(kind);
-  if(!filter&&!itemType&&!q){list={length:n,at:i=>kind+':'+i};paintPage();return}
+  if(!filter&&!itemType&&!q&&kind!=='bag'&&kind!=='badge'){list={length:n,at:i=>kind+':'+i};paintPage();return}
   if(indexKind!==kind){searchText=[];indexKind=kind}
   const ref=kind==='port'&&/^([tf])0*(\d+)$/.exec(q);
   const target=ref?(+ref[2]>=1&&+ref[2]<=10368?+ref[2]+(ref[1]==='f'?10368:0):0):direct;
@@ -411,6 +540,7 @@ async function results(){
     if(!box.hasAttribute('aria-busy')){box.setAttribute('aria-busy','true');box.innerHTML='<p>正在检索…</p>'}
     await pause();if(revision!==id||!box.isConnected)return;start=performance.now()
    }
+   if(!eligibleSupply(kind,i))continue;
    if(filter&&WSS_ITEMS.quality822(i+1)!==filter)continue;
    if(itemType&&WSS_ITEMS.CATEGORIES[Math.floor(i/40)%WSS_ITEMS.CATEGORIES.length].id!==itemType)continue;
    if(target===null&&q){
@@ -435,19 +565,19 @@ function paintPage(){
  box.innerHTML=bar+'<div class="wishList">'+ids.map(id=>{
   const x=lookup(id,mine);if(!x)return '';
   const sub=(x.p?'#'+(x.i+1)+'　':x.h?'#'+x.i+'　':'')+x.sub;
-  return button('choose:'+id,picture(x)+'<div><b>'+esc(x.name)+'</b><small>'+esc(sub)+'</small><span>'+esc(x.desc)+'</span><em>选定 · '+(x.free?'已达标，可免费领取':(x.p?'备战 ':'心愿 ')+x.price)+'</em></div>')
+  return button('choose:'+id,picture(x)+'<div><b>'+esc(x.name)+'</b><small>'+esc(sub)+'</small><span>'+esc(x.desc)+'</span><em>'+titleCost(x)+'</em></div>')
  }).join('')+'</div>'+(list.length?'':'<p>暂无匹配。已拥有的武将和收藏不会重复列出。</p>')
 }
 function render(msg=''){
- cancelSearch();preview=null;
+ cancelSearch();preview=null;invoice=null;
  const s=read(),pick=view==='catalog';
  dlg.innerHTML='<header><div><small>征程录　/　心愿 '+fmt(s.long)+'　备战 '+fmt(s.kit)+'</small><h1>'+(pick?'选择目标':'心愿簿')+'</h1></div>'+
  (pick?button('goals','‹ 返回'):'')+button('close','关闭 ×')+'</header>'+
  (pick?'':'<nav>'+Object.entries(labels).map(([k,n])=>button(k,n,k===view?'on':'')).join('')+'</nav>')+
  '<main>'+(pick?catalog():({goals,sources,spare:recycle,history})[view](s))+'</main><footer role="status"></footer>';
- if(pick)results();
+ if(pick&&kind!=='rates')results();
  if(view==='spare')qty();
- notice(msg||(pick?'点选目标只锁定方向，领取时才扣进度。':'两条进度独立积累，换目标不清零。'))
+ notice(msg||(pick?'选择目标不扣费。折价招募需确认元宝和心愿支出。':'两条进度独立积累，换目标不清零。'))
 }
 function open(){
  if(dlg.open)return;
@@ -458,7 +588,7 @@ function linkHero(h){
  if(!target||target.taken)return;
  const el=document.createElement('button');
  el.type='button';el.className='wishLink';
- el.textContent=(PROFILE.wishes?.hero===target.id?'查看心愿':'设为心愿')+' · '+fmt(num(PROFILE.wishes?.long))+' / '+target.price;
+ el.textContent=(PROFILE.wishes?.hero===target.id?'查看心愿':'设为心愿')+(target.only?' · 原条件赠将':target.terms?' · 第 '+target.terms.step+' 档 · '+cash(target.terms.gold):'');
  el.onclick=()=>{
   document.getElementById('hero-modal').classList.add('hidden');
   open();choose(target.id)
@@ -492,7 +622,7 @@ dlg.addEventListener('compositionend',e=>{if(e.target.id==='wishSearch'){query=e
 dlg.onchange=e=>{
  if(!safe())return dlg.close();
  if(e.target.id==='wishCat'){itemType=e.target.value;page=0;results()}
- if(e.target.id==='wishTier'){filter=e.target.value;page=0;results()}
+ if(e.target.id==='wishTier'){if(priceFilter){priceFilter=0;const el=$('.wishRateHead');if(el)el.outerHTML=levels()}filter=e.target.value;page=0;results()}
  if(e.target.id==='wishItem')qty();
  if(e.target.id==='wishQty')review()
 };
@@ -503,7 +633,11 @@ dlg.onclick=e=>{
  if(op==='close')return dlg.close();
  if(!safe())return notice('账号或存档已经变化，请刷新游戏后再试。');
  if(Object.hasOwn(labels,op)){view=op;render();return}
- if(op==='catalog'){view=op;kind=k;page=0;query=filter=itemType='';return render()}
+ if(op==='detail'){dlg.close();WssJourney.hide();return openHeroModal(+k)}
+ if(op==='hire')return claim(true,'hero:'+k,true);
+ if(op==='rates'){kind='rates';return render()}
+ if(op==='tier'){priceFilter=+k;kind='hero';page=0;query=filter=itemType='';return render()}
+ if(op==='catalog'){priceFilter=0;view=op;kind=k;page=0;query=filter=itemType='';return render()}
  if(op==='next'||op==='prev'){page+=op==='next'?1:-1;$('main').scrollTop=0;paintPage();return}
  if(op==='choose')return choose(k+':'+i);
  if(op==='take')return claim(!Object.hasOwn(cats,k),k+':'+i);

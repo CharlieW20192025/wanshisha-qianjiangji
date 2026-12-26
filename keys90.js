@@ -16,12 +16,12 @@ const categories={
  picker:['天机阁 · 切换显卡',[...slots(gpu,i=>'[data-d89="tab:'+i+'"]'),...group('KeyP 免费预览 [data-d89=preview]|KeyX 关闭 [data-d89=x]')]],
  supply:['天机阁 · 分档补给',[...slots(['购入1张','购入10张','购入128张'],i=>'[data-d89="buy:'+[1,10,128][i]+'"]'),...group('KeyY 确认购入 [data-d89=pay]|KeyN 取消购入 [data-d89=cancel]|KeyX 关闭 [data-d89=x]')]],
  prize:['天机阁 · 揭晓',group('Space 跳过演出或翻开 #ritual90 button,#flip821|KeyL 抽奖记录 #browse821|KeyM 切换手动翻牌 #motion821|KeyX 关闭 #close821,#bulk92 footer button:last-child,[data-d89=x]|ArrowLeft 上一页 #bulk92 footer button:nth-child(1)|ArrowRight 下一页 #bulk92 footer button:nth-child(3)|KeyF 筛选出将 #bulk92 footer button:nth-child(4)')],
- cover:['开始界面',group('KeyG 开始游戏 #btn-start-game-hero|KeyP 序章 #pv-mode|KeyF 第十二响 #epic89|KeyC 双城追逐 #chase89|KeyR 追鹤令 #relayStart|KeyD 将牌 #deck93|KeyL 账号 #btn-title-account|KeyM 音乐 #btn-title-music-toggle|KeyN 公告 #btn-title-announcements|KeyS 设置 #btn-title-settings|KeyB 樱花 #sakura81')],
- relay:['追鹤令',group('KeyA 跃起|KeyD 射击|KeyR 重新挑战|ArrowUp 跃起备用|ArrowLeft 上条路线 #rrPrev|ArrowRight 下条路线 #rrNext|KeyX 收起 #rrExit')],
- chase:['双城追逐',group('KeyW 跃起|KeyS 滑行|ArrowUp 跃起备用|ArrowDown 滑行备用|Space 合击|KeyP 暂停或继续|Digit1 灯市飞花 [data-scene=path0]|Digit2 雾港潜行 [data-scene=path1]|Digit3 落日钟楼 [data-scene=path2]|Digit4 霓虹极夜 [data-scene=path3]|KeyG 出发或重试 [data-scene=go]|KeyR 更换路线 [data-scene=menu]|KeyF 绘卷长篇 [data-scene=film]|KeyX 返回 [data-scene=leave]')],
+ cover:['开始界面',group('KeyG 开始游戏 #btn-start-game-hero|KeyP 序章 #pv-mode|KeyF 第十二响 #epic89|KeyC 双城追逐 #chase89|KeyR 追鹤令 #relayStart|KeyX 鹤刃行 #edge-cover|KeyD 将牌 #deck93|KeyL 账号 #btn-title-account|KeyM 音乐 #btn-title-music-toggle|KeyN 公告 #btn-title-announcements|KeyS 设置 #btn-title-settings|KeyB 樱花 #sakura81')],
+ relay:['追鹤令',group('KeyA 跃起|KeyD 射击|Space 合击|KeyP 暂停或继续|KeyG 开始接力 [data-scene=go]|KeyR 重新挑战|ArrowUp 跃起备用|ArrowLeft 上条路线 #rrPrev|ArrowRight 下条路线 #rrNext|KeyX 收起 [data-scene=leave]')],
+ chase:['双城追逐',group('KeyW 跃起|KeyS 滑行|ArrowUp 跃起备用|ArrowDown 滑行备用|Space 合击|KeyP 暂停或继续|KeyE 换位|ArrowRight 换位备用|Digit1 灯市飞花 [data-scene=path0]|Digit2 雾港潜行 [data-scene=path1]|Digit3 落日钟楼 [data-scene=path2]|Digit4 霓虹极夜 [data-scene=path3]|KeyG 出发或重试 [data-scene=go]|KeyR 更换路线 [data-scene=menu]|KeyF 绘卷长篇 [data-scene=film]|KeyX 返回 [data-scene=leave]')],
  pv:['第十二响',group('Space 暂停或继续|ArrowLeft 后退五秒|ArrowRight 前进五秒|Comma 上一格|Period 下一格|KeyP 暂停备用|KeyB 切换版本 [data-scene=edition]|KeyC 选章 #filmPick89|KeyA 原画 [data-scene=art]|KeyX 返回 [data-scene=leave]')],
  intro:['序章播放',group('Space 暂停或继续 #pv-toggle|ArrowLeft 后退五秒 #pv-back5|ArrowRight 前进五秒 #pv-more5|Comma 上一格 #pv-prev|Period 下一格 #pv-next|KeyR 重新播放 #pv-reset|KeyX 返回 #pv-mode')],
- hall:['大厅与各馆入口',group('KeyG 天机阁 @gacha|KeyB 行囊 #btn-stage-bag|KeyF 钱庄 @finance|KeyJ 征程录 #journey-open|KeyA 成就 @achievements|KeyC 日历 #btn-stage-calendar|KeyP 扑克馆 #open-poker67|KeyT 十境战局 #open-trial67|KeyI 一纸风云 #gate-ink|KeyV 鹤影潮生 #gate-tide|KeyD 牌局配置 #btn-open-battle-drawer|KeyL 返回对战页 @play|KeyO 我的武将 @owned|KeyU 武将图鉴 @heroes|KeyK 卡牌图鉴 @cards|KeyR 规则与教程 @rules|KeyN 联机大厅 @online|KeyE 声望 @reputation|KeyZ 切换背景 #btn-stage-bg-next|KeyH 纯享背景 @zen|KeyM 邮箱 #inbox81|KeyS 游戏设置 @settings')],
+ hall:['大厅与各馆入口',group('KeyG 天机阁 @gacha|KeyB 行囊 #btn-stage-bag|KeyF 钱庄 @finance|KeyJ 征程录 #journey-open|KeyA 成就 @achievements|KeyC 日历 #btn-stage-calendar|KeyP 扑克馆 #open-poker67|KeyT 十境战局 #open-trial67|KeyI 一纸风云 #gate-ink|KeyV 鹤影潮生 #gate-tide|KeyX 鹤刃行 #gate-edge|KeyD 牌局配置 #btn-open-battle-drawer|KeyL 返回对战页 @play|KeyO 我的武将 @owned|KeyU 武将图鉴 @heroes|KeyK 卡牌图鉴 @cards|KeyR 规则与教程 @rules|KeyN 联机大厅 @online|KeyE 声望 @reputation|KeyZ 切换背景 #btn-stage-bg-next|KeyH 纯享背景 @zen|KeyM 邮箱 #inbox81|KeyS 游戏设置 @settings')],
  battle:['常规对局',[...group('KeyF 使用所选牌 #btn-play-selected|KeyR 重铸 #btn-recast-selected|KeyC 取消选择 #btn-cancel-select|KeyE 结束阶段 #btn-end-phase|KeyD 智能弃牌 #btn-smart-discard|KeyQ 确认弃牌 #btn-confirm-discard|KeyL 战报 #btn-toggle-log|KeyN 教学下一步 #btn-tut-next-step|KeyS 首个可用技能 #player-skills-bar button:not(:disabled)|KeyT 首个可用谋略 #tactics-command-bar button:not(:disabled)|KeyA 疾行突袭 [data-tactic=rush]|KeyB 蓄势破阵 [data-tactic=power]|KeyG 固若金汤 [data-tactic=shield]|KeyW 运筹帷幄 [data-tactic=draw]|KeyZ 奇袭破敌 [data-tactic=snipe]|KeyH 战局详情 #deskBrief81'),...slots(Array.from({length:9},(_,j)=>'手牌第'+(j+1)+'张'),i=>'#player-hand > :nth-child('+(i+1)+')'),...['U','I','O','P','J','K','M','V','X'].map((k,i)=>['Key'+k,'目标第'+(i+1)+'席','#opponents-row [data-seat-idx]:nth-child('+(i+1)+')'])]],
  response:['常规对局 · 响应与取牌',[...slots(Array.from({length:9},(_,i)=>'选择第'+(i+1)+'张'),i=>':response:'+i),...group('KeyX 放弃响应 #btn-decline-response')]],
  result:['常规对局 · 结算',group('KeyR 再来一局 #btn-rematch|KeyJ 查看任务 #journey-result|KeyH 返回大厅 #btn-back-lobby')],
@@ -30,11 +30,12 @@ const categories={
  trial:['十境战局',group('KeyG 领兵入阵 [data-act=start]|KeyV 更换武将 [data-act=pick]|ArrowLeft 上一页 [data-act=prev]|ArrowRight 下一页 [data-act=next]|KeyP 扑克馆 [data-act=swap]|KeyX 关闭 [data-act=back],[data-act=close]')],
  poker:['扑克馆',group('KeyG 入座 [data-act=start]|KeyV 更换武将 [data-act=pick]|KeyT 十境战局 [data-act=swap]|KeyM 公平桌与将魂桌 [data-act=spirit]|KeyB 牌馆会员 [data-act=club821]|KeyN 留在牌桌 [data-act=stay]|KeyY 确认离桌 [data-act=leave]|ArrowLeft 上一页 [data-act=prev]|ArrowRight 下一页 [data-act=next]|KeyR 桌规 [data-act=rule]|KeyS 排序 [data-act=sort]|KeyH 提示 [data-act=hint]|KeyC 清空选择 [data-act=clear]|KeyL 牌谱 [data-act=log]|KeyF 将魂技能 [data-act=cast]|KeyW 牌面与卡背 [data-act=wardrobe]|KeyA 新一局 [data-act=again]|KeyX 返回 [data-act=stay],[data-act=shopback],[data-act=back],[data-act=exit],[data-act=close]|Digit1 操作一 [data-act="do:0"]|Digit2 操作二 [data-act="do:1"]|Digit3 操作三 [data-act="do:2"]|Digit4 操作四 [data-act="do:3"]')],
  ink:['一纸风云',[...group('KeyG 入局 [data-do=deal]|KeyF 整手 [data-do=refresh85]|KeyU 第一席 [data-do="aim:1"]|KeyI 第二席 [data-do="aim:2"]|KeyO 第三席 [data-do="aim:3"]|KeyA 随机身份 [data-do="role:随机"]|KeyB 主公 [data-do="role:主公"]|KeyC 忠臣 [data-do="role:忠臣"]|KeyD 反贼 [data-do="role:反贼"]|KeyR 随机选将 [data-do=lucky]|ArrowLeft 上一页 [data-do="page:-1"]|ArrowRight 下一页 [data-do="page:1"]|KeyP 结束回合 [data-do=pass]|KeyL 战报 [data-do=history]|KeyH 规则 [data-do=rules]|KeyS 速度 [data-do=pace]|KeyX 返回 [data-do=back],[data-do=dismiss]'),...slots(['第一张牌','第二张牌','第三张牌','第四张牌','第五张牌','第六张牌','第七张牌','第八张牌','第九张牌'],i=>':card:'+i)]],
- tideMenu:['鹤影潮生 · 选人',group('Digit1 任务模式|Digit2 闯关模式|Digit3 无尽模式|Digit4 九渡|KeyT 风浪与图号|KeyU 鹤迹与试阵|Enter 出战|ArrowLeft 上一位|ArrowRight 下一位|KeyB 行装|KeyI 图鉴|KeyH 玩法|KeyF 动作预览|KeyQ 任务委托|KeyM 选择场景|KeyG 复活卡|KeyL 继续委托|KeyZ 目标一|KeyX 目标二|KeyC 目标三|KeyV 目标四')],
- tide:['鹤影潮生 · 实战',group('KeyW 向上|KeyS 向下|KeyA 向左|KeyD 向右|ArrowUp 向上备用|ArrowDown 向下备用|ArrowLeft 向左备用|ArrowRight 向右备用|KeyQ 主动技能|KeyE 终极技能|KeyR 英雄秘技|KeyC 落笔或收笔|Space 闪现|KeyP 暂停或继续')],
+ edge:['鹤刃行 · 实战',group('KeyW 向上|KeyS 向下|KeyA 向左|KeyD 向右|ArrowUp 向上备用|ArrowDown 向下备用|ArrowLeft 向左备用|ArrowRight 向右备用|KeyJ 普攻或蓄弓|KeyK 招架|Space 闪身|KeyQ 绝技|KeyE 唤影或易位|KeyR 换谱或重抽|KeyP 暂停或继续|Digit1 武诀一|Digit2 武诀二|Digit3 武诀三')],
+ tideMenu:['鹤影潮生 · 选人',group('Digit1 任务模式|Digit2 闯关模式|Digit3 无尽模式|Digit4 九渡|KeyT 风浪与图号|Enter 出战|ArrowLeft 上一位|ArrowRight 下一位|KeyB 行装|KeyI 图鉴|KeyH 玩法|KeyF 动作预览|KeyQ 任务委托|KeyM 选择场景|KeyG 复活卡|KeyL 继续委托|KeyZ 目标一|KeyX 目标二|KeyC 目标三|KeyV 目标四')],
+ tide:['鹤影潮生 · 实战',group('KeyW 向上|KeyS 向下|KeyA 向左|KeyD 向右|ArrowUp 向上备用|ArrowDown 向下备用|ArrowLeft 向左备用|ArrowRight 向右备用|KeyQ 主动技能|KeyE 终极技能|KeyR 英雄秘技|Space 闪现|KeyP 暂停或继续')],
  tidePick:['鹤影潮生 · 选择与结算',group('Digit1 选择一|Digit2 选择二|Digit3 选择三|KeyR 刷新或重试|KeyF 放弃替换|Enter 确认或继续|KeyP 继续或返回|KeyI 行囊与图鉴|KeyL 稍后续战|KeyQ 委托一或再次挑战|KeyW 委托二|KeyE 委托三|KeyA 委托四或外观一|KeyS 委托五或外观二|KeyD 委托六|KeyZ 替换栏一或委托七|KeyX 替换栏二或委托八|KeyC 替换栏三或委托九|KeyV 替换栏四|KeyB 营地或替换栏五|KeyN 替换栏六|KeyM 替换栏七|Digit4 选择四|Digit5 选择五|Digit6 选择六|Digit7 选择七|Digit8 选择八|Digit9 选择九|ArrowLeft 上一页|ArrowRight 下一页')],
  journey:['征程录',group('Digit1 每日任务 #journey-day|Digit2 生涯任务 #journey-career|KeyA 一键领取 #journey-all|KeyH 规则 #journey-help|KeyX 关闭 #journey-close')],
- calendar:['万史历与活动',group('Digit1 日历 #btn-cal-tab-calendar|Digit2 活动 #btn-cal-tab-events|Digit3 兑换 #btn-cal-tab-shop|Digit4 往期 #btn-cal-tab-archive|ArrowLeft 上个月 #btn-cal-prev-month|ArrowRight 下个月 #btn-cal-next-month|KeyS 签到 #btn-cal-signin|KeyT 今天 #btn-cal-today|KeyX 关闭 #btn-close-calendar')],
+ calendar:['万史历与活动',group('Digit1 日历 #btn-cal-tab-calendar|Digit5 今日行旅 #btn-cal-tab-home|Digit6 千戏馆 #btn-cal-tab-arcade|Digit7 星途 #arc104-open|Digit2 活动 #btn-cal-tab-events|Digit3 兑换 #btn-cal-tab-shop|Digit4 往期 #btn-cal-tab-archive|ArrowLeft 上个月 #btn-cal-prev-month|ArrowRight 下个月 #btn-cal-next-month|KeyS 签到 #btn-cal-signin|KeyT 今天 #btn-cal-today|KeyX 关闭 #btn-close-calendar')],
  mail:['邮箱',group('KeyG 领取附件 #claim81|KeyR 一键已读 #read822|KeyA 一键领取 #claim822|KeyX 关闭 [aria-label="关闭邮箱"]')],
  history:['天机阁 · 招募记录',group('ArrowLeft 上一页 #prev821|ArrowRight 下一页 #next821|KeyF 搜索 #find821|KeyT 筛选 #filter821|KeyX 关闭 [aria-label="关闭抽奖记录"]')],
  odds:['天机阁 · 奖池概率',group('KeyX 关闭 [aria-label="关闭概率"]')],
@@ -111,10 +112,11 @@ function zone(){
  const d=document.activeElement?.closest('dialog[open]')||dialogs.at(-1);
  if(d){
   const kind={
+   'crane-edge':'edge',
    draw89:d.querySelector('.picker90')?'picker':d.querySelector('.buttons89')?'supply':'prize',ritual90:'prize',summon821:'prize',bulk92:'prize',
    shop82:'store',odds813:'odds',mail81:'mail',win813:'history',pavilion67:d.classList.contains('p78-wide')?'poker':'trial',
    twins83:d.classList.contains('ink')?'ink':d.querySelector('.veil')?'tidePick':d.classList.contains('live')?'tide':'tideMenu',
-   show89:d.classList.contains('cinema89')?'pv':'chase'
+   show89:d.classList.contains('cinema89')?'pv':d.dataset.game||'chase'
   }[d.id];
   return [kind,d.querySelector('.veil')||d]
  }
@@ -165,6 +167,7 @@ window.addEventListener('keydown',e=>{
   if(editing){e.preventDefault();if(!e.repeat)assign(e)}
   return
  }
+ if(document.getElementById('wss-calendar-modal')?.matches('.sailing110:not(.hidden)')&&/^Digit[1-5]$/.test(e.code))return;
  if(e.isComposing||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.code==='Tab'||e.code==='Escape')return;
  if(e.target.closest?.('input,textarea,select,[contenteditable=true]')){
   if(e.code==='Enter'&&e.target.matches('input[type=search],#bag-search-input,#find821')){e.target.blur();consume(e)}
@@ -174,7 +177,9 @@ window.addEventListener('keydown',e=>{
  const [name,root]=zone(),key=translate('common',e.code);
  if(key==='Backquote'){
   consume(e);if(e.repeat)return;
-  if(name==='tide')root.querySelector('[data-do=pause]')?.click();
+  if(['chase','relay'].includes(name)&&root.dataset.state==='run')root.querySelector('[data-scene=pause]')?.click();
+  if(name==='edge')root.querySelector('#edge-root')?.shadowRoot?.querySelector('#match:not([hidden]) [data-a=pause]')?.click();
+   if(name==='tide')root.querySelector('[data-do=pause]')?.click();
   open(name||'common');return
  }
  if(key==='BracketLeft'||key==='BracketRight'){
@@ -192,5 +197,5 @@ window.addEventListener('keydown',e=>{
 },true);
 window.addEventListener('keyup',e=>held.delete(e.code),true);
 window.addEventListener('blur',()=>held.clear());
-return {open,translate}
+return {open,translate,name:(m,k)=>label(code(m,k)),binding:code}
 })();

@@ -243,9 +243,9 @@ for(let k=0;k<12;k++){
  }
  for(let j=0;j<12;j++)add('total'+j,'群星 · '+(j+1),'不同关卡的'+['精通','竞速','无双'][j%3]+'达成数。',[12,28,52,84][Math.floor(j/3)],1+Math.floor(j%3))
 }
-function festival(q){
+function festival(q,target=PROFILE){
  const s=q.s,k=q.ev.kind,j=(q.ev.id-1)%96;
- const good=precise(s)&&!s.fail85,dt=(Date.now()-(s.at85||0))/1000;
+ const good=precise(s)&&!s.fail85,dt=Math.max(0,(Date.now()-(s.at85||0))/1000);
  const db=patch(),key='e'+k,flags={};
  [good,dt<=limits[k],good&&dt<=Math.ceil(limits[k]*.7)].forEach((hit,n)=>{
  if(!hit||db['v85_'+key+'_'+j+'_'+n])return;
@@ -253,7 +253,7 @@ function festival(q){
  for(let i=n;i<12;i+=3)flags['total'+i]=1
  });
  const news=earn(db,key,flags);
- PROFILE.honor85=db;
+ target.honor85=db;
  return ' 用时 '+Math.ceil(dt)+' 秒。'+award(news)
 }
 

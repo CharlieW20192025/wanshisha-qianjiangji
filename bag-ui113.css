@@ -1,0 +1,308 @@
+/* 百工万象 · 青金器物陈列。图集使用原画比例，不在物件上叠字。 */
+.art822.bg-art{position:relative;isolation:isolate;display:inline-grid;place-items:center;overflow:hidden;border-radius:15%;background:#060b17;mix-blend-mode:normal;container-type:inline-size;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--zone) 38%,transparent);vertical-align:middle;flex-shrink:0}
+.bg-object,.bg-land{display:inline-block;position:relative;width:100%;aspect-ratio:var(--ar);max-height:100%;background-repeat:no-repeat;flex-shrink:0;vertical-align:middle;pointer-events:none}
+.bg-art .bg-object{width:89%;height:89%;margin:-4% 0 0 -4%;mix-blend-mode:screen;z-index:0}
+.bg-art>.bg-land{position:absolute;right:0;bottom:0;width:36%;height:36%;border-radius:50% 35% 0 35%;box-shadow:0 0 0 1px color-mix(in srgb,var(--zone) 62%,#17233d),0 0 6px #010510;background-color:#070b15}
+.bg-art:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 75% 90%,color-mix(in srgb,var(--zone) 17%,transparent),transparent 71%);pointer-events:none}
+@container (max-width:34px){.art822.bg-art .bg-land{display:none}.art822.bg-art .bg-object{width:96%;height:96%;margin:0}}
+#bg-panel,#bg-shell{--ink:#0a1522;--gold:#ffd78e;--muted:#aec0d2;--teal:#83dfcf;--line:#ffffff23;--card:#122337;font:14px/1.55 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;color:#f1f1e9;letter-spacing:.02em;text-align:left;box-sizing:border-box;overflow:hidden;overscroll-behavior:contain}
+#bg-shell *,#bg-panel *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#4c677b #0a1424}
+body #wss-bag-modal:not(.hidden){display:grid!important;place-items:center;position:fixed;inset:0;z-index:9720;padding:12px!important;background:radial-gradient(ellipse at center,#0f2336bb,#030a13f2)!important;backdrop-filter:blur(7px)}
+body:has(#wss-bag-modal:not(.hidden)){overflow:hidden}
+body #wss-bag-modal>#bg-shell,#bg-panel{
+ background:radial-gradient(ellipse at 84% 0%,#23455a4a,transparent 55%),linear-gradient(112deg,#101f2f,#091421 75%)!important;
+ border:1px solid #af9362!important;border-radius:20px!important;box-shadow:0 25px 100px #000b,inset 0 0 1px 2px #b0d4ff0c!important;
+ isolation:isolate;position:relative
+}
+body #wss-bag-modal>#bg-shell{height:min(94dvh,920px)!important;max-height:100%!important;width:min(1450px,96vw)!important;max-width:100%!important;padding:0!important;display:grid!important;grid-template-rows:auto minmax(0,1fr) auto}
+body #wss-bag-modal #bg-shell:before,body #wss-bag-modal #bg-shell:after{content:none!important}
+body #wss-bag-modal #bg-shell :is(input,select,button),#bg-panel :is(input,select,button){
+ font:600 13px/1.42 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif!important;letter-spacing:0;min-height:36px;min-width:0;padding:7px 12px;border-radius:9px!important;border:1px solid #8ca8bf45!important;
+ background:#183047!important;color:#e8f0f5!important;white-space:normal;box-shadow:none!important;
+ text-shadow:none!important;touch-action:manipulation;cursor:pointer;transition:background .14s,border-color .14s;transform:none;outline-offset:2px
+}
+body #wss-bag-modal #bg-shell :is(input,select),#bg-panel :is(input,select){background:#091727!important;color:#d1e4ec!important;max-width:100%}
+body #wss-bag-modal #bg-shell button.on,#bg-panel button.on{border-color:#6bc0bb!important;background:#1b444d!important;color:#afffee!important}
+body #wss-bag-modal #bg-shell button.prime,#bg-panel button.prime,body #wss-bag-modal #bg-shell .bg-modes button.on{color:#33210e!important;background:linear-gradient(135deg,#ffdfa1,#e7ad62)!important;border-color:#ffe5a7!important;font-weight:800!important}
+body #wss-bag-modal #bg-shell button.soft,#bg-panel button.soft{color:#aeefe7!important;background:linear-gradient(145deg,#1f4749,#14313a)!important;border-color:#559193!important}
+body #wss-bag-modal #bg-shell button.bg-prize,#bg-panel button.danger{background:#6e332e!important;color:#ffe0ad!important;border-color:#b97753!important}
+body #wss-bag-modal #bg-shell :is([hidden],.hidden){display:none!important}
+#bg-panel button:disabled,#bg-shell button:disabled{opacity:.45;cursor:default}
+@media(hover:hover){#bg-panel button:enabled:hover,body #wss-bag-modal #bg-shell button:enabled:hover{filter:brightness(1.19);border-color:#f3c880!important}}
+#bg-panel :focus-visible,#bg-shell :focus-visible{outline:2px solid #8fffea!important}
+#bg-shell :is(h2,h3,h4),#bg-panel :is(h2,h3,h4){color:var(--gold)!important;line-height:1.4;margin:0;font-weight:700;letter-spacing:.02em;text-shadow:none}
+#bg-shell small,#bg-panel small{font-size:12px;line-height:1.5;color:var(--muted);font-family:inherit}
+#bg-shell .bg-head,#bg-panel>header{padding:13px 19px;display:flex;align-items:center;gap:18px;border-bottom:1px solid #b49f6d60;background:linear-gradient(90deg,#0a1927fa,#132331bd 43%,#071521eb),url(ink/bg_ev_market.webp) center 44%/cover}
+#bg-shell .bg-brand{min-width:118px}
+#bg-shell .bg-brand h2,#bg-panel>header h2{font:700 25px/1.28 STKaiti,KaiTi,"Noto Serif SC",serif;letter-spacing:.08em}
+#bg-shell .bg-brand small{font-variant-numeric:tabular-nums;letter-spacing:.08em;color:#e0cead}
+#bg-shell :is(.bg-modes,.bg-links,.bg-tags,.bg-foot,.bg-find,.bg-actions,#bag-pager,#bag-pager>div),#bg-panel :is(footer,.bg-actions,.bg-amount,.bg-ribbon,.bg-tabs){display:flex;align-items:center;gap:7px}
+#bg-shell .bg-links{margin-left:auto}
+#bg-shell .bg-work{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,30vw,414px);min-height:0}
+#bg-shell .bg-list{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;min-width:0}
+#bg-shell .bg-filter{display:grid;gap:10px;padding:12px 16px 11px;border-bottom:1px solid var(--line);min-width:0}
+body #wss-bag-modal #bg-shell #bag-cat-tabs{display:flex!important;align-items:center;justify-content:space-between;overflow-x:auto;white-space:nowrap;scrollbar-width:none;gap:2px}
+body #wss-bag-modal #bg-shell #bag-cat-tabs button{display:flex;gap:4px;align-items:center;flex:none;border:1px solid transparent!important;background:none!important;color:#c8d7e5!important;padding:4px 7px}
+body #wss-bag-modal #bg-shell #bag-cat-tabs button.on{color:#ffdf9d!important;border-color:#c698548c!important;background:#a572302c!important}
+#bg-shell #bag-cat-tabs .bg-art{width:24px}
+#bg-shell .bg-find{flex-wrap:nowrap}
+body #wss-bag-modal #bg-shell #bag-search-input{display:block;flex:1 1 140px;min-width:50px;width:auto!important;cursor:text}
+body #wss-bag-modal #bg-shell #bag-category{display:none}
+body #wss-bag-modal #bg-shell #bag-item-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(126px,1fr))!important;align-content:start;grid-auto-rows:max-content;gap:10px;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 16px 18px}
+body #wss-bag-modal #bg-shell #bag-item-grid .bg-card{
+ min-height:151px;padding:9px 5px 8px;position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;
+ background:radial-gradient(ellipse at 50% 27%,color-mix(in srgb,var(--q) 15%,#0a1927),transparent 75%),linear-gradient(160deg,#172638,#0a1626)!important;
+ border-color:color-mix(in srgb,var(--q) 33%,#192638)!important;border-radius:13px!important;overflow:hidden;contain:layout paint
+}
+body #wss-bag-modal #bg-shell #bag-item-grid .bg-card.on{
+ border-color:#f9cf82!important;box-shadow:inset 0 0 0 1px #ffde9c,0 0 12px #d3a24b28!important;background:linear-gradient(160deg,#42361f,#141d2c 80%)!important
+}
+.bg-card:after{content:"";width:38%;height:2px;background:var(--q);position:absolute;bottom:0;left:31%;border-radius:2px 2px 0 0;box-shadow:0 0 10px var(--q)}
+#bg-shell .bg-card strong{font-size:13px;line-height:1.32;color:#f3f2e9;font-weight:650;min-width:0;overflow-wrap:anywhere}
+#bg-shell .bg-card small{font-size:11px;line-height:1.25;color:color-mix(in srgb,var(--q) 65%,#def);font-weight:500}
+#bg-shell .bg-badges{display:flex;gap:4px;justify-content:space-between;position:absolute;top:4px;left:4px;right:4px;z-index:1;pointer-events:none}
+#bg-shell .bg-badges :is(b,em){font:600 11px/1.5 system-ui;color:#fae2b0;padding:1px 5px;background:#05121fde;border:1px solid #b69b6854;border-radius:6px}
+#bg-shell .bg-badges em{color:#80e6d6}
+#bg-shell .bg-badges :empty{visibility:hidden}
+body #wss-bag-modal #bg-shell .wss-item-art-wrap{display:grid!important;place-items:center;width:84px;height:84px;overflow:visible;flex:none;box-shadow:none!important;background:none!important;border:0;border-radius:14%;margin:0 0 5px}
+body #wss-bag-modal #bg-shell .wss-item-art-wrap:has(.gpu82){width:94px;height:84px}
+body #wss-bag-modal #bg-shell .wss-item-art-wrap>:is(.art822,.gem891){width:100%;height:100%;max-width:none;flex:none;border-radius:14%}
+body #wss-bag-modal #bg-shell #bag-pager{padding:8px 16px;border-top:1px solid var(--line);justify-content:space-between;font-size:12px;color:#b1c2cf;min-width:0}
+body #wss-bag-modal #bg-shell #bg-page{width:56px;appearance:textfield;text-align:center;cursor:text}
+#bg-page::-webkit-inner-spin-button{display:none}
+#bg-shell .bg-foot{padding:7px 16px;font-size:12px;color:var(--teal);border-top:1px solid #baae8745;background:#091728}
+#bg-shell #bag-active-buffs{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body #wss-bag-modal #bg-shell #bagCredit89{padding:0;margin:0;display:block;max-width:29%}
+body #wss-bag-modal #bg-shell #bagCredit89 button{font-size:11px!important;height:35px;overflow:hidden;padding:3px 7px}
+body #wss-bag-modal #bg-shell #bag-detail-panel{display:block;min-width:0;overflow:auto;overscroll-behavior:contain;padding:15px 17px;border-left:1px solid #b891544f;
+ background:linear-gradient(#0c1c2bbf,#0a1928fa 52%,#0a1827),url(ink/bg_ev_expedition.webp) center top/cover}
+body #wss-bag-modal #bg-shell #bag-back{display:none}
+#bg-shell .bg-tags{font-size:11px;color:#c2d6e1;flex-wrap:wrap}
+#bg-shell .bg-tags>span{margin-right:auto}
+body #wss-bag-modal #bg-shell .bg-tags button{padding:5px 8px;font-size:12px!important;min-height:31px}
+#bg-shell .bg-show{display:grid;justify-items:center;margin:14px auto;text-align:center;gap:6px}
+#bg-shell .bg-show h2{font:700 21px/1.42 STKaiti,KaiTi,"Noto Serif SC",serif}
+body #wss-bag-modal #bg-shell .wss-item-art-wrap.bg-large{width:clamp(115px,18vh,190px);height:clamp(115px,18vh,190px);border-radius:16%;box-shadow:0 0 42px color-mix(in srgb,var(--q) 26%,transparent)!important}
+#bg-shell .bg-skill,#bg-shell .bg-desc{margin:12px 0;font:14px/1.68 "Microsoft YaHei",system-ui;color:#dfe8ed}
+#bg-shell h4,#bg-panel h4{font-size:14px;line-height:1.6;margin:5px 0;font-family:inherit}
+#bg-shell .bg-skill{background:linear-gradient(110deg,#1740447a,#10293697);border:1px solid #5dbdb448;border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px}
+#bg-shell .bg-skill h4{color:var(--teal)!important;margin:0}
+#bg-shell .bg-skill small{grid-column:1/-1}
+#bg-shell .bg-actions button,#bg-panel .bg-actions button{flex:1;min-height:42px!important}
+#bg-shell .bg-sources{display:flex;flex-wrap:wrap;gap:5px;border-top:1px solid var(--line);padding-top:9px}
+#bg-shell .bg-sources p{width:100%}
+body #wss-bag-modal #bg-shell .bg-sources button{font-size:12px!important;padding:5px 8px;min-height:31px}
+#bg-shell .bg-sub,#bg-panel .bg-sub{font-size:13px;line-height:1.6;color:#afc5d4;margin:5px 0}
+#bg-shell .bg-none{text-align:center;padding:35px 10px;grid-column:1/-1;align-self:center}
+
+#bg-panel:not([open]){display:none}
+#bg-panel[open]{display:flex;flex-direction:column;position:fixed;inset:0;margin:auto;width:min(610px,95vw);max-width:97vw;max-height:93dvh;padding:0;z-index:11000}
+#bg-panel::backdrop{background:#020710cb;backdrop-filter:blur(5px)}
+#bg-panel>header,#bg-panel>footer{justify-content:space-between;flex-shrink:0;display:flex;align-items:center;padding:12px 17px;gap:7px}
+#bg-panel>header h2{font-size:21px;letter-spacing:.02em;flex:1}
+#bg-panel>footer{border-top:1px solid #b49f6d40;justify-content:flex-end;flex-wrap:wrap;background:#0b1829}
+#bg-panel>footer button{min-width:82px}
+#bg-panel>header button{flex-shrink:0}
+#bg-panel>output:empty{display:none}
+#bg-panel>output{font-size:13px;padding:8px 15px;color:#ffd291;background:#542c2b}
+#bg-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px 19px}
+#bg-panel .bg-hero,#bg-panel .bg-road-intro{display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+#bg-panel .bg-hero h3,#bg-panel .bg-road-intro h3{font-size:19px}
+#bg-panel .bg-hero .bg-picture .art822,#bg-panel .bg-road-intro>.bg-land{width:85px;height:85px;border-radius:13px}
+#bg-panel .bg-hero .bg-picture{flex:none}
+#bg-panel .bg-bundle,#bg-panel .bg-utilities,#bg-panel .bg-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:7px 0 12px}
+#bg-panel .bg-bundle>div,#bg-panel .bg-legend>div{display:flex;align-items:center;gap:9px;background:#192e4099;border-radius:10px;padding:6px;font-size:13px}
+#bg-panel .bg-bundle .art822,#bg-panel .bg-bundle .gem891,#bg-panel .bg-legend .bg-land{width:41px;height:41px;border-radius:9px;flex:none}
+.bg-bundle strong,.bg-good{color:#97ecd4}.bg-bundle.out strong,.bg-bad{color:#ffb4a4}
+#bg-panel .bg-bad,#bg-panel .bg-good{padding:5px 0}
+#bg-panel .bg-amount,#bg-panel .bg-ribbon,#bg-panel .bg-tabs{flex-wrap:wrap;margin:8px 0}
+#bg-panel .bg-amount select{flex:1}
+#bg-panel #bg-amount{width:82px}
+#bg-panel .bg-chip{color:#fee1a2;background:#4c392875;border:1px solid #dbb07248;padding:4px 8px;border-radius:6px;font-size:13px}
+#bg-panel .bg-choice,#bg-panel .bg-wing>div{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 0 14px}
+#bg-panel .bg-choice.pair,#bg-panel .bg-choice:has(>:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
+#bg-panel .bg-wing>div{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#bg-panel .bg-choice button,#bg-panel .bg-wing button{display:flex;align-items:center;justify-content:flex-start;flex-direction:column;gap:6px;min-width:0;padding:10px 4px}
+#bg-panel .bg-choice .art822,#bg-panel .bg-choice .bg-land,#bg-panel .bg-wing .art822{width:min(100%,72px);border-radius:9px}
+#bg-panel .bg-choice img{height:110px;max-width:95%;object-fit:cover;border-radius:9px}
+#bg-panel .bg-choice .on{border-color:#edc579!important;box-shadow:inset 0 0 0 1px #edc579!important}
+#bg-panel .bg-ticket,#bg-panel .bg-wing,#bg-panel .bg-log{padding:10px 12px;margin:10px 0;background:#162b40a1;border-radius:12px;border:1px solid var(--line)}
+#bg-panel .bg-ticket .bg-picture .art822{width:60px;height:60px}
+#bg-panel .vacant .art822{filter:grayscale(.9);opacity:.6}
+#bg-panel button.bg-load{display:flex;align-items:center;gap:10px;width:100%;margin-top:6px;text-align:left}
+#bg-panel .bg-load .art822{width:48px}
+#bg-panel .bg-load span{flex:1}
+#bg-panel .bg-load small{display:block;font-weight:500;color:#b0d7df}
+#bg-panel .bg-victory{text-align:center;padding:18px}
+#bg-panel .bg-victory .bg-land{width:140px;border-radius:24px;margin-bottom:12px}
+#bg-panel .bg-board,#bg-panel .bg-map{display:grid;grid-template-columns:repeat(var(--w),minmax(0,1fr));gap:5px;margin:10px auto;width:min(100%,45vh,355px)}
+#bg-panel .bg-board button,#bg-panel .bg-board>span,#bg-panel .bg-map button{
+ aspect-ratio:1;display:grid;place-items:center;font-size:clamp(17px,3.3vh,28px)!important;position:relative;padding:0;min-height:0;overflow:hidden;color:#9adad2!important;line-height:1!important
+}
+#bg-panel .bg-board button.burn,#bg-panel .bg-board button.flow,#bg-panel .bg-board button.goal{background:radial-gradient(#036b7a,#163340)!important;border-color:#49dac6!important;color:#c6ffff!important}
+#bg-panel .bg-board button.burn{color:#ffdf93!important;background:radial-gradient(#ad5521,#432a18)!important;border-color:#efbb59!important}
+#bg-panel .bg-board .bg-tube{position:absolute;top:0;left:39%;width:22%;height:51%;background:#63839e;transform-origin:50% 100%;border-radius:0 0 35% 35%}
+#bg-panel .bg-board .flow .bg-tube{background:#4cdbc7}
+#bg-panel .bg-board.k1 button b{z-index:2;border-radius:50%;font-size:13px;background:#102132;color:#ffe29d;padding:4px}
+#bg-panel .k1 b:empty{background:#63839e!important;padding:12%!important}
+#bg-panel .k1 .flow b:empty{background:#4cdbc7!important}
+#bg-panel .bg-board button:disabled{opacity:.75}
+#bg-panel .bg-board button.matched{opacity:.38}
+#bg-panel .bg-board button:is(.chosen,.hint),#bg-panel .bg-map .here{box-shadow:inset 0 0 0 3px #ffcf6c!important;border-color:#ffcf6c!important}
+#bg-panel .bg-board button.hint2{box-shadow:inset 0 0 0 3px #5fffdd!important}
+#bg-panel .bg-board .bg-land,#bg-panel .bg-board .art822,#bg-panel .bg-map .bg-land{width:86%;height:86%;border-radius:12%;mix-blend-mode:screen}
+#bg-panel .bg-board.k5 button{aspect-ratio:auto;height:150px;align-content:end;gap:9px;padding-bottom:10px}
+#bg-panel .bg-pillar{width:100%;height:100px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;align-items:center;background:linear-gradient(90deg,transparent 46%,#c79160 46% 54%,transparent 54%)}
+#bg-panel .bg-pillar i{width:var(--w);height:18px;border-radius:20px;background:hsl(var(--h) 72% 66%);font:700 12px/18px system-ui;color:#122536}
+#bg-panel .peg{border-radius:50%;width:56%;height:56%;background:radial-gradient(circle at 35% 24%,#fffadd,#e3a24f 39%,#773a0a 85%);box-shadow:0 5px 10px #08090d}
+#bg-panel .bg-target{display:grid;grid-template-columns:repeat(3,1fr);width:65px;line-height:1.2;text-align:center;margin:auto}
+#bg-panel [class^=gem-]{font-style:normal}
+#bg-panel .gem-1{color:#ffb97b}#bg-panel .gem-2{color:#82f2e2}#bg-panel .gem-3{color:#b39eff}
+#bg-panel.bg-voy{width:min(820px,96vw)}
+#bg-panel .bg-voyage{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(224px,1fr);align-items:center;gap:14px}
+#bg-panel .bg-map{--w:6;gap:4px;width:min(100%,56vh)}
+#bg-panel .bg-map button.fog{background:#081220!important;color:#42566f!important}
+#bg-panel .bg-map button.can{border-color:#78e4c1!important;background:#1d454d!important}
+#bg-panel .bg-map button.water{background:#0b4778!important;color:#9bedff!important}
+#bg-panel .bg-notice{color:#ffd697;font-size:13px}
+@media(max-width:1110px){
+ #bg-shell #bag-cat-tabs .bg-art{display:none}
+ #bg-shell .bg-work{grid-template-columns:minmax(0,1fr) 325px}
+ #bg-shell .bg-head{gap:10px;padding:10px}
+ body #wss-bag-modal #bg-shell button{font-size:12px!important;padding:6px 9px}
+ #bg-shell .bg-brand{min-width:auto}
+ #bg-shell .bg-brand h2{font-size:20px}
+ body #wss-bag-modal #bg-shell #bag-item-grid{grid-template-columns:repeat(auto-fill,minmax(108px,1fr))!important;padding:10px;gap:7px}
+ #bg-shell .bg-filter{padding:8px;gap:6px}
+ body #wss-bag-modal #bg-shell #bag-cat-tabs button{padding:4px 6px}
+ body #wss-bag-modal #bg-shell .bg-find select{padding:6px;max-width:92px}
+ body #wss-bag-modal #bg-shell #bag-detail-panel{padding:10px}
+}
+@media(max-width:850px),(max-height:540px){
+ body #wss-bag-modal:not(.hidden){padding:max(3px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(3px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))!important;height:100dvh}
+ body #wss-bag-modal>#bg-shell{height:100%!important;width:100%!important;border-radius:12px!important}
+ body #wss-bag-modal #bg-shell .bg-modes,body #wss-bag-modal #bg-shell .bg-links{gap:4px}
+ #bg-shell .bg-head{padding:6px 8px;gap:5px;flex-wrap:wrap}
+ #bg-shell .bg-foot{gap:4px;padding:4px 8px}
+ #bg-shell .bg-foot #bagCredit89{display:none!important}
+ #bg-shell .bg-brand small{font-size:10px}
+ body #wss-bag-modal #bg-shell #bag-pager{padding:5px 8px}
+ #bg-shell .bg-tags{gap:4px}
+ body #wss-bag-modal #bg-shell #bag-cat-tabs{display:none!important}
+ body #wss-bag-modal #bg-shell #bag-category{display:block}
+ #bg-shell .bg-find{gap:4px}
+ body #wss-bag-modal #bg-shell .bg-find select{min-width:0;flex:1;padding:4px;font-size:12px!important}
+ body #wss-bag-modal #bg-shell #bag-search-input{font-size:16px!important;padding:6px}
+ #bg-shell .bg-work{grid-template-columns:minmax(0,1.1fr) minmax(280px,1fr)}
+ body #wss-bag-modal #bg-shell .wss-item-art-wrap.bg-large{width:86px;height:86px}
+ #bg-shell .bg-show{display:flex;text-align:left;gap:12px;margin:9px auto}
+ #bg-shell .bg-show h2{font-size:18px}
+ #bg-shell .bg-skill,#bg-shell .bg-desc{font-size:13px;margin:7px 0}
+ body #wss-bag-modal #bg-shell #bag-item-grid .bg-card{min-height:128px}
+ body #wss-bag-modal #bg-shell .wss-item-art-wrap{width:70px;height:70px}
+ body #wss-bag-modal #bg-shell .wss-item-art-wrap:has(.gpu82){width:78px;height:70px}
+}
+@media(max-width:710px){
+ #bg-shell .bg-work{grid-template-columns:minmax(0,1fr)}
+ body #wss-bag-modal:not(.viewing) #bg-shell #bag-detail-panel,body #wss-bag-modal.viewing #bg-shell .bg-list{display:none!important}
+ body #wss-bag-modal #bg-shell #bag-back{display:block!important;padding-inline:6px!important}
+ #bg-shell .bg-brand{display:flex;align-items:center;gap:6px}
+ #bg-shell .bg-brand h2{font-size:17px}
+ #bg-shell .bg-modes{margin-left:auto}
+ #bg-shell .bg-head{display:grid;grid-template-columns:1fr auto}
+ #bg-shell .bg-links{grid-column:1/-1;display:flex;justify-content:space-between;width:100%}
+ #bg-shell .bg-links button{flex:auto}
+ body #wss-bag-modal #bg-shell .bg-head button{padding:6px 7px}
+ body #wss-bag-modal #bg-shell #bag-item-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important;padding:8px;gap:6px}
+ #bg-shell .bg-find{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto}
+ body #wss-bag-modal #bg-shell #bag-search-input{grid-row:1;grid-column:1/-1;width:100%!important}
+ body #wss-bag-modal #bg-shell .bg-find select{width:100%;max-width:none;grid-row:2}
+ body #wss-bag-modal #bg-shell #bag-detail-panel{padding:10px 13px}
+ body #wss-bag-modal #bg-shell .wss-item-art-wrap.bg-large{width:112px;height:112px}
+ #bg-shell .bg-foot{padding:4px 6px}
+ body #wss-bag-modal #bg-shell .bg-foot button{font-size:11px!important;padding-inline:6px;flex-shrink:0}
+ #bg-shell .bg-brand small{max-width:70px}
+ #bg-shell .bg-card strong{font-size:12px}
+ #bg-shell .bg-card small{font-size:10px}
+ #bg-panel>header,#bg-panel>footer{padding:8px 10px}
+ #bg-body{padding:10px}
+ #bg-panel .bg-bundle{grid-template-columns:1fr}
+ #bg-panel .bg-hero .bg-picture .art822{width:66px;height:66px}
+ #bg-panel .bg-hero{gap:9px}
+ #bg-panel .bg-voyage{grid-template-columns:1fr;gap:3px}
+ #bg-panel .bg-tools{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+ #bg-panel button.bg-load{margin:0;padding:6px;gap:5px;font-size:12px!important}
+ #bg-panel .bg-load .art822{width:34px}
+ #bg-panel .bg-load small{font-size:11px}
+ #bg-panel .bg-map{gap:3px;width:min(100%,40dvh);margin:3px auto}
+ #bg-panel .bg-ribbon{gap:4px;margin:4px 0}
+ #bg-panel .bg-chip{font-size:11px;padding:3px 5px}
+ #bg-panel .bg-legend{font-size:12px}
+ #bg-panel .bg-amount{gap:5px}
+ #bg-panel .bg-amount button{padding:6px}
+ #bg-panel .bg-choice img{height:82px}
+ #bg-panel>header h2{font-size:18px}
+ #bg-panel .bg-hero h3{font-size:16px}
+}
+@media(max-height:540px){
+ #bg-shell .bg-brand small,body #wss-bag-modal #bg-shell .bg-foot{display:none!important}
+ body #wss-bag-modal #bg-shell .bg-head button{padding:4px 7px;min-height:31px}
+ #bg-shell .bg-head{padding:4px 6px}
+ body #wss-bag-modal #bg-shell #bag-item-grid{grid-template-columns:repeat(auto-fill,minmax(102px,1fr))!important}
+ #bg-shell .bg-filter{padding:4px}
+ body #wss-bag-modal #bg-shell #bag-pager button,body #wss-bag-modal #bg-shell #bg-page{min-height:30px;padding:4px 6px}
+ #bg-panel>header,#bg-panel>footer{padding:5px 9px}
+ #bg-panel[open]{max-height:97dvh}
+ #bg-body{padding:6px 10px}
+ #bg-panel .bg-board{width:min(52dvh,245px)}
+ #bg-panel .bg-map{width:min(50dvh,236px)}
+ #bg-panel .bg-voyage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+ #bg-panel .bg-tools{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+ #bg-panel button.bg-load{padding:4px;margin:1px;font-size:11px!important}
+ #bg-panel .bg-load .art822{width:35px}
+ #bg-panel .bg-load small{font-size:11px}
+}
+@media(max-width:370px){#bg-shell .bg-brand small{display:none}body #wss-bag-modal #bg-shell .bg-tags button{padding-inline:4px}}
+@media(prefers-reduced-motion:reduce){#bg-panel *,#bg-shell *{transition:none!important;animation:none!important}}
+
+
+/* Earlier mobile styles add a duplicate caption and force the filter row into flex layout. */
+body #wss-bag-modal #bg-shell #btn-bag-mode-codex:after,body #wss-bag-modal #bg-shell #btn-bag-mode-owned:after{content:none!important}
+body #wss-bag-modal #bg-shell .bg-sources button{width:auto!important;flex:1 0 auto!important;margin:0!important}
+body #wss-bag-modal #bg-shell .bg-brand h2,body #wss-bag-modal #bg-shell .bg-show h2{color:#ffe3a7!important;background:none!important;-webkit-text-fill-color:currentColor!important;text-shadow:0 2px 3px #07111c!important;filter:none!important;font-family:"Microsoft YaHei UI","PingFang SC",system-ui,sans-serif!important}
+body #wss-bag-modal #bg-shell .bg-head{background:linear-gradient(90deg,#091c29f7,#18344cbd,#081623ea),url(ink/bg_ev_market.webp) center 48%/cover!important}
+body #wss-bag-modal #bg-shell #bag-detail-panel{background:linear-gradient(#071827b0,#091726fb 55%),url(ink/bg_ev_expedition.webp) center top/cover!important}
+body #wss-bag-modal #bg-shell #bag-item-grid .bg-card{content-visibility:auto;contain-intrinsic-size:128px 130px}
+body #wss-bag-modal #bg-shell #bag-active-buffs{overflow:auto!important}
+@media (max-width:850px){
+ body #wss-bag-modal #bg-shell .bg-find{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr)) auto!important}
+ body #wss-bag-modal #bg-shell .bg-find #bag-search-input{grid-column:1/-1!important;grid-row:1!important;width:100%!important}
+ body #wss-bag-modal #bg-shell .bg-find select{width:100%!important;max-width:100%!important;grid-row:2!important;padding:3px 2px!important}
+ body #wss-bag-modal #bg-shell .bg-find button{grid-row:2!important}
+}
+@media(max-width:365px){body #wss-bag-modal #bg-shell .bg-find select{font-size:11px!important;appearance:none;text-align:center}}
+@media(max-height:540px) and (min-width:711px){
+ body #wss-bag-modal #bg-shell .bg-find{display:flex!important}
+ body #wss-bag-modal #bg-shell .bg-find #bag-search-input{width:27%!important;flex:1 1 26%!important}
+ body #wss-bag-modal #bg-shell .bg-find select{appearance:none;flex:1 1 14%;text-align:center}
+}
+@media (max-height:540px){body #wss-bag-modal #bg-shell .bg-head{flex-wrap:nowrap}body #wss-bag-modal #bg-shell .bg-head .bg-links{width:auto;grid-column:auto}body #wss-bag-modal #bg-shell .bg-head .bg-brand{display:none}}
+
+/* narrow-fit */
+body #wss-bag-modal>#bg-shell{grid-template-columns:minmax(0,1fr)}
+body #wss-bag-modal #bg-shell :is(.bg-head,.bg-work,.bg-foot,.bg-filter,.bg-find,.bg-links,.bg-list){min-width:0;max-width:100%}
+body #wss-bag-modal #bg-shell #btn-close-bag{width:auto!important;min-width:0!important}
+body #wss-bag-modal #bg-shell .bg-find{width:100%;min-width:0}
+@media(max-width:710px){
+ body #wss-bag-modal #bg-shell .bg-head{grid-template-columns:minmax(0,1fr) auto}
+ body #wss-bag-modal #bg-shell .bg-head button{padding:6px 5px!important;min-width:0!important;white-space:nowrap!important}
+ body #wss-bag-modal #bg-shell .bg-links button{flex:1 1 auto!important}
+ body #wss-bag-modal #bg-shell .bg-foot button{padding:4px!important}
+ body #wss-bag-modal #bg-shell .bg-find{display:grid!important}
+ body #wss-bag-modal #bg-shell #bag-pager{padding:4px 6px}
+}
+@media (max-width:350px){body #wss-bag-modal #bg-shell .bg-head button{font-size:11px!important;padding:4px!important}}
+@media(min-width:711px) and (max-width:930px){
+ body #wss-bag-modal #bg-shell .bg-find #bag-search-input{width:80px!important;min-width:44px!important}
+ body #wss-bag-modal #bg-shell .bg-find select{width:56px!important;appearance:none;padding:3px!important;text-align:center}
+}

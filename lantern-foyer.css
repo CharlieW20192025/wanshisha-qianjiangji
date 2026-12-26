@@ -1,0 +1,160 @@
+/* 双城灯会 · 只在 Q 版封面显示，不覆盖原版追逐与影院。 */
+#lanternFoyer{display:none}
+#title-splash-screen.classic-open:not(.title-hidden,.title-exiting) .wss-cover-frame:not(.relay-on,.oldLantern,.decks93,.chase-paused)~#lanternFoyer{
+ position:absolute;inset:0;z-index:20;display:block;pointer-events:none;user-select:none;
+ -webkit-user-select:none;-webkit-tap-highlight-color:transparent;text-align:center;
+ font:600 clamp(13px,1.57vmin,19px)/1.36 "Microsoft YaHei UI",system-ui,sans-serif;
+ --lf-pad:max(8px,env(safe-area-inset-bottom));color:#fff2d5;text-shadow:none;
+}
+#lanternFoyer *{box-sizing:border-box}
+#lanternFoyer [hidden]{display:none!important}
+#lanternFoyer button{
+ display:inline-flex;align-items:center;justify-content:center;color:#f9e9cc;background:none;letter-spacing:.035em;
+ gap:.33em;pointer-events:auto;cursor:pointer;touch-action:manipulation;white-space:nowrap;min-height:0;
+ transition:filter .16s ease,background-color .15s ease;position:relative;line-height:1;border:0;box-shadow:none;
+ border-radius:0;font-weight:680;font-family:inherit;font-size:inherit;padding:0;text-shadow:none;
+}
+#lanternFoyer .lfIcon,#lanternFoyer .lfToken{display:inline-block;flex:none;pointer-events:none;width:1.25em;height:1.25em;margin:0}
+#lanternFoyer .lfToken{background-repeat:no-repeat;width:1.74em;height:1.74em;filter:drop-shadow(0 1px 2px #050c1dc7)}
+#lanternFoyer button:focus-visible{outline:2px solid #fff0a8;outline-offset:2px}
+#lanternFoyer button.lfTouchable{
+ position:absolute;touch-action:none;cursor:grab;border-radius:44%;color:transparent;
+ background:transparent!important;border:0!important;box-shadow:none!important;opacity:1;
+}
+#lanternFoyer button.lfTouchable:active{cursor:grabbing;scale:1}
+#lanternFoyer[data-drop="0"] [data-lftouch="0"],#lanternFoyer[data-drop="1"] [data-lftouch="1"]{
+ outline:2px dashed #fff0a6;outline-offset:3px
+}
+#lanternFoyer .lfDock{
+ position:absolute;left:50%;translate:-50% 0;bottom:var(--lf-pad);pointer-events:auto;
+ display:flex;align-items:center;gap:.32em;z-index:2;padding:3px;
+ background:linear-gradient(120deg,#061b31e8,#12192fe3);
+ border:1px solid #efc98478;box-shadow:0 3px 12px #03142e80,inset 0 0 0 2px #050d1a73;
+ border-radius:9px 15px 9px 15px;
+}
+#lanternFoyer .lfDock button{
+ height:clamp(31px,4.6vh,47px);min-width:clamp(69px,6.45vw,106px);padding:.38em .68em;border-radius:6px 10px 6px 10px
+}
+#lanternFoyer .lfDock [data-lf=garden]{
+ color:#371c18;background:linear-gradient(155deg,#fff5bc,#f4b765 73%,#df8c4d);
+ font-weight:900;min-width:clamp(93px,8.2vw,146px);font-size:1.06em;box-shadow:inset 0 1px 1px #fff7bd,inset 0 -2px #b3683a
+}
+#lanternFoyer [data-lf=garden] .lfToken{width:2.37em;height:2.37em;align-self:flex-end;margin:0 .08em -.15em -.5em}
+#lanternFoyer [data-lf=garden] .lfIcon{width:1.04em;height:1.04em;margin:0 -.4em 0 -.15em}
+#lanternFoyer [data-lf=gifts] .lfIcon{color:#ffdf8e}
+#lanternFoyer [data-lf=bond] .lfIcon{color:#ff93ac;fill:#ef729a4d}
+#lanternFoyer .lfDock [aria-expanded=true]{background:#1e4864;color:white}
+#lanternFoyer .lfChat,#lanternFoyer .lfHint{
+ position:absolute;max-width:min(304px,91vw);width:max-content;left:50%;translate:-50% 0;bottom:var(--lf-bubble);
+ padding:.54em 1em;color:#fff7dc;background:linear-gradient(140deg,#111b37f7,#08233afb);
+ border:1px solid var(--talk,#ffdf9d9c);box-shadow:0 3px 16px #060e28ad;
+ border-radius:1.05em 1.05em 1.05em .36em;pointer-events:none;line-height:1.4;z-index:1
+}
+#lanternFoyer .lfChat:after{
+ content:"";position:absolute;width:.74em;height:.74em;left:46%;bottom:-.44em;
+ background:#0b2139;border:solid var(--talk);border-width:0 1px 1px 0;transform:rotate(45deg)
+}
+#lanternFoyer .lfChat[data-who="1"]{border-radius:1.05em 1.05em .36em 1.05em}
+#lanternFoyer .lfHint{
+ color:#ffe29b;background:#07182fd1;border-radius:99px;font-size:.93em;padding:.35em .95em;
+ bottom:calc(var(--lf-center) + var(--lf-h)*.216);box-shadow:0 1px 5px #00122f80
+}
+#lanternFoyer .lfChat.say,#lanternFoyer .lfHint,#lfGive:not([hidden]){animation:lfPop .19s ease-out both}
+@keyframes lfPop{from{opacity:0;transform:translateY(6px) scale(.94)}to{opacity:1;transform:none}}
+#lanternFoyer #lfGive{
+ position:absolute;left:50%;translate:-50% 0;bottom:calc(var(--lf-pad) + clamp(31px,4.6vh,47px) + 16px);z-index:4;
+ width:min(356px,94vw);max-height:calc(100% - var(--lf-pad) - 88px);overflow-y:auto;overscroll-behavior:contain;
+ padding:12px 13px;color:#f8eddb;font-size:clamp(12px,1.55vmin,16px);border:1px solid #f7cc877d;
+ background:radial-gradient(ellipse at 12% 4%,#1e506396,transparent 48%),linear-gradient(157deg,#071f33fb,#10152ffc);
+ border-radius:13px 20px 13px 20px;box-shadow:0 15px 45px #05102a99,inset 0 0 0 3px #040e22;
+ pointer-events:auto;touch-action:pan-y;scrollbar-width:thin;
+}
+#lanternFoyer .lfPersons,#lanternFoyer .lfActions{display:flex;gap:7px;align-items:center}
+#lanternFoyer #lfGive button{
+ min-height:36px;padding:5px 7px;border:1px solid #5e809061;color:#ffe9bc;
+ background:#112c45;border-radius:6px 10px 6px 10px;letter-spacing:0
+}
+#lanternFoyer #lfGive [data-lfhero]{flex:1;min-width:0}
+#lanternFoyer #lfGive [aria-pressed=true]{
+ background:linear-gradient(123deg,#213f5f,#2c2c50);border-color:var(--tone);box-shadow:inset 0 -2px var(--tone);color:white
+}
+#lanternFoyer #lfGive [data-lfhero] b{color:var(--tone);font-size:.87em}
+#lanternFoyer #lfGive [data-lf=close]{min-width:34px;color:#cbdde9}
+#lanternFoyer #lfGive p{display:flex;align-items:center;gap:5px;color:#b7d0e0;margin:11px 2px 9px;font-size:1em;line-height:1.35}
+#lanternFoyer #lfGive p b{color:#ffe096}
+#lanternFoyer #lfGive p span{margin-left:auto;font-size:.91em}
+#lanternFoyer .lfGifts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#lanternFoyer #lfGive button[data-give]{display:flex;flex-direction:column;padding:6px 1px;gap:5px;font-size:.96em;touch-action:none;cursor:grab}
+#lanternFoyer #lfGive button[data-give].match{background:linear-gradient(135deg,#82442d,#452836);border-color:#ffc777}
+#lanternFoyer [data-give] .lfToken{width:3em;height:3em}
+#lanternFoyer .lfMeter{height:4px;border-radius:4px;background:#284360;overflow:hidden}
+#lanternFoyer .lfMeter i{display:block;height:100%;background:linear-gradient(90deg,#eb7392,#fddf87)}
+#lanternFoyer #lfGive ul{display:grid;grid-template-columns:1fr 1fr;margin:9px 0 12px;list-style:none;padding:0;gap:5px;font-size:.94em;line-height:1.38}
+#lanternFoyer #lfGive li{display:flex;align-items:center;gap:5px;color:#b3c4dd;text-align:left}
+#lanternFoyer #lfGive li.lit{color:#91ecd9}
+#lanternFoyer #lfGive li .lfIcon{height:1.07em;width:1.07em}
+#lanternFoyer #lfGive .lfActions button{flex:1}
+@media (hover:hover){
+ #lanternFoyer :is(.lfDock,#lfGive) button:hover{filter:brightness(1.23);background-color:#214769}
+}
+@media (max-width:615px){
+ #lanternFoyer .lfDock{left:calc((100% - 96px)*.5);gap:1px;max-width:calc(100vw - 103px);font-size:clamp(11px,3.12vw,14px);padding:2px}
+ #lanternFoyer .lfDock button{padding:.24em .52em;min-width:clamp(56px,17vw,79px);height:33px}
+ #lanternFoyer .lfDock [data-lf=garden]{min-width:clamp(78px,22vw,100px)}
+ #lanternFoyer .lfHint{font-size:11px;bottom:calc(var(--lf-bubble) + 2px)}
+ #lanternFoyer .lfChat{font-size:12px}
+}
+@media (max-width:358px){
+ #lanternFoyer .lfDock button{min-width:52px;padding:.22em .34em}
+ #lanternFoyer .lfDock [data-lf=garden]{min-width:69px}
+ #lanternFoyer #lfGive{padding:8px}
+ #lanternFoyer #lfGive p span{font-size:10px}
+}
+@media (max-height:540px) and (min-width:560px){
+ #lanternFoyer .lfDock{left:max(8px,env(safe-area-inset-left));translate:none;bottom:max(5px,env(safe-area-inset-bottom));font-size:11px;gap:0;padding:2px}
+ #lanternFoyer .lfDock button{min-width:49px;height:31px;padding:3px 6px}
+ #lanternFoyer .lfDock [data-lf=garden]{min-width:70px;gap:2px}
+ #lanternFoyer .lfDock [data-lf=garden] .lfToken{width:2em;height:2em}
+ #lanternFoyer .lfHint{font-size:10.5px;bottom:calc(var(--lf-center) + var(--lf-h)*.202);padding:.2em .58em}
+ #lanternFoyer .lfChat{font-size:11px;padding:.38em .74em}
+ #lanternFoyer #lfGive{max-height:calc(100% - 96px);bottom:49px;left:9px;translate:none}
+}
+@media (prefers-reduced-motion:reduce){
+ #lanternFoyer *,#lanternFoyer #lfGive:not([hidden]){animation:none!important;transition:none!important}
+}
+
+/* The decorative blossoms never obscure the controls. Keep the cinema accessible when the shelf is shut. */
+#title-splash-screen.classic-open #lanternFoyer.lfExpanded{z-index:58!important}
+#lanternFoyer .lfDock [data-lf=garden] .lfToken{width:2.07em;height:2.07em;margin-left:-.32em;align-self:center}
+#lanternFoyer.lfTight .lfHint{
+ left:min(16.5vw,122px);bottom:calc(var(--lf-pad) + 54px);padding:.36em .75em;max-width:30vw;font-size:clamp(10px,1.5vw,14px)
+}
+#lanternFoyer .lfChat[data-who="2"]:after{display:none}
+#lanternFoyer .lfChat[data-who="2"]{border-radius:99px}
+#lanternFoyer #lfGive .lfPersons{position:sticky;top:-12px;background:#0a1f32;z-index:2}
+#lanternFoyer #lfGive .lfPersons button{font-family:"Microsoft YaHei",system-ui,sans-serif!important}
+#lanternFoyer :is(.lfDock,#lfGive) button{font-family:"Microsoft YaHei",system-ui,sans-serif!important}
+#lanternFoyer #lfGive .lfPersons [data-lfhero]{font-size:clamp(12px,1.6vmin,16px)}
+#lanternFoyer .lfDock button{font-size:clamp(13px,1.7vmin,18px)}
+@media (max-width:615px) {
+ #lanternFoyer .lfDock button{font-size:clamp(11px,3.2vw,14px)}
+ #lanternFoyer.lfTight .lfHint{left:50%;bottom:min(var(--lf-room),calc(var(--lf-bubble) + 1px));height:auto;max-width:90vw;translate:-50% 100%}
+}
+@media (max-height:540px) and (min-width:560px){
+ #lanternFoyer .lfDock button{font-size:11px}
+ #lanternFoyer.lfTight .lfHint{bottom:calc(var(--lf-pad) + 50px);left:94px;font-size:11px}
+}
+@media (max-height:340px) and (max-width:670px){#lanternFoyer.lfTight .lfHint{display:none}}
+
+#lanternFoyer #lfGive[data-tab=bond]{max-height:calc(100% - var(--lf-top-safe,90px) - var(--lf-pad) - clamp(31px,4.6vh,47px) - 16px)}
+/* Leave both drop targets visible even when the shelf is open. */
+@media (max-width: 760px) and (min-height:541px), (max-aspect-ratio:10/11){
+ #lanternFoyer #lfGive[data-tab=gifts]{bottom:clamp(52px,calc(var(--lf-bubble) + 12px),100% - 283px);max-height:calc(100% - 104px - min(var(--lf-bubble) + 12px,100% - 283px))}
+}
+@media (max-height:540px) and (min-width:560px){
+ #lanternFoyer #lfGive[data-tab=gifts]{top:max(var(--lf-top-safe,47px),clamp(47px,calc(380px - 38vw),87px));bottom:auto;width:clamp(255px,40vw,333px);max-height:calc(100% - max(var(--lf-top-safe,47px),clamp(47px,calc(380px - 38vw),87px)) - 45px);padding:7px 8px}
+ #lanternFoyer #lfGive[data-tab=gifts] .lfPersons{top:-7px}
+ #lanternFoyer #lfGive[data-tab=gifts] p{margin:6px 2px}
+ #lanternFoyer #lfGive[data-tab=gifts] p span{font-size:10px}
+ #lanternFoyer #lfGive[data-tab=gifts] button[data-give]{padding:4px 1px;gap:3px}
+}

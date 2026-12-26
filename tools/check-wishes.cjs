@@ -1,103 +1,82 @@
-// node tools/check-wishes.cjs [path/to/index.html] · 独立、断网的 Chrome 临时档。
-const {chromium}=require(require.resolve('playwright',{paths:[__dirname,require('path').dirname(require('path').dirname(process.execPath))]}));
-const path=require('node:path'), {pathToFileURL}=require('node:url'), assert=require('node:assert/strict');
-async function test(){
- const browser=await chromium.launch({channel:'chrome',headless:true});
+// node tools/check-wishes.cjs [index.html] · Chrome 独立临时账号，断网。
+const path=require('node:path'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict')
+const {chromium}=require(require.resolve('playwright',{paths:[__dirname,path.dirname(path.dirname(process.execPath))]}))
+;(async()=>{
+ const b=await chromium.launch({channel:'chrome',headless:true})
+ const p=await b.newPage({offline:true,viewport:{width:1280,height:840},locale:'zh-CN',reducedMotion:'reduce'})
+ const ev=(f,a)=>p.evaluate(f,a),btn=k=>p.locator('#wishbook [data-wish="'+k+'"]').first(),click=k=>btn(k).click(),locked=k=>btn('take:hero:'+k).isDisabled()
+ const errors=[]
+ p.on('pageerror',e=>{console.log(e.message);errors.push(e.message)})
+ p.setDefaultTimeout(22000)
+ const snap=async name=>{if(process.env.WISH_SHOTS){await p.waitForTimeout(260);await p.screenshot({path:name+'.jpg',quality:91})}}
  try{
-  const page=await browser.newPage({offline:true,locale:'zh-CN',viewport:{width:1280,height:840},reducedMotion:'reduce'});
-  const errors=[];
-  page.on('pageerror',e=>errors.push(e.message));
-  const click=key=>page.locator('#wishbook [data-wish="'+key+'"]').first().click();
-  const evaluate=(f,v)=>page.evaluate(f,v);
-  const balances=()=>evaluate(()=>[PROFILE.wishes.long,PROFILE.wishes.kit]);
-  const win=key=>evaluate(k=>SuperArc.report(k,{win:true,owner:String(window.__WSS_CURRENT_USER||'guest')}),key);
-  await page.goto(pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))).href,{waitUntil:'domcontentloaded'});
-  await page.click('#btn-start-game-hero');await page.click('#tab-acct-setup');
-  await page.fill('#acct-username','WishCheck');await page.fill('#acct-password','offline-'+Date.now());
-  await page.click('#btn-acct-submit');await page.locator('#title-splash-screen').waitFor({state:'hidden'});
-  await page.click('#journey-open');await page.click('#journey-wishes');
-  await click('catalog:hero');
-  const hero=await evaluate(()=>ALL_HEROES.find(h=>h.q==='fine'&&!PROFILE.unlockedIds.includes(h.id)).id);
-  await page.fill('#wishSearch','#'+hero);await click('choose:hero:'+hero);
-  await click('catalog:badge');await click('catalog:art');await click('choose:art:0');
-  await click('close');
-  assert.deepEqual(await balances(),[0,0]);
-  await win('arcade');await win('poker');
-  assert.deepEqual(await balances(),[13,13]);
-  await page.click('#journey-wishes');await click('sources');
-  const forecast=await page.locator('[data-wish="play:main"]').innerText();
-  assert(forecast.includes('+20')&&forecast.includes('再赢可领心愿'));
-  await click('goals');await click('take:art:0');
-  assert.deepEqual(await balances(),[13,3]);
-  assert.equal(await evaluate(()=>Market99.peek('art').n),0);
-  await click('close');await win('main');
-  assert.deepEqual(await balances(),[33,23]);
-  await page.click('#journey-wishes');
-  // 主档拒绝写入时，进度与武将持有权必须保持不变。
-  await evaluate(()=>{window.testSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){
-   if(k==='wanshisha_profile_v3')throw new Error('quota');return window.testSet.call(this,k,v)
-  }});
-  await click('take:hero:'+hero);
-  await evaluate(()=>{Storage.prototype.setItem=window.testSet;delete window.testSet});
-  assert.equal(await evaluate(id=>PROFILE.unlockedIds.includes(id),hero),false);
-  assert.deepEqual(await balances(),[33,23]);
-  await click('take:hero:'+hero);
-  assert.equal(await evaluate(id=>PROFILE.unlockedIds.filter(i=>i===id).length,hero),1);
-  assert.deepEqual(await balances(),[9,23]);
-  await page.selectOption('#wishBatch','2');await click('take:art:0');
-  assert.deepEqual(await balances(),[9,3]);
-  assert.equal(await evaluate(()=>PROFILE.market99.stock['art:0']),3);
-  await click('catalog:badge');await click('catalog:port');
-  await page.fill('#wishSearch','F00001');await page.locator('[data-wish="choose:port:10368"]').waitFor();
-  await click('goals');await click('catalog:hero');await click('catalog:seal');
-  const id=await evaluate(()=>PROFILE.unlockedIds[0]);
-  await click('choose:seal:'+id);await click('close');
-  await win('main');await win('main');
-  assert.deepEqual(await balances(),[21,15]);
-  await win('main');await page.click('#journey-wishes');await click('take:seal:'+id);
-  assert.deepEqual(await balances(),[3,21]);
-  assert.equal(await evaluate(id=>PROFILE.seals96.heroes[id].list.length,id),8);
-  for(const [width,height] of [[320,568],[390,844],[844,390]]){
-   await page.setViewportSize({width,height});
-   for(const view of ['sources','goals','history']){
-    await click(view);
-    assert(await evaluate(()=>[...document.querySelectorAll('#wishbook,#wishbook main,#wishbook nav')].every(n=>n.scrollWidth<=n.clientWidth+1)));
-   }
+  await p.goto(pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'..','index.html'))).href,{waitUntil:'domcontentloaded',timeout:90000})
+  await p.click('#btn-start-game-hero');await p.click('#tab-acct-setup');await p.fill('#acct-username','HireCheck');await p.fill('#acct-password','offline-'+Date.now());await p.click('#btn-acct-submit')
+  await p.locator('#title-splash-screen').waitFor({state:'hidden'})
+  await p.click('#journey-open');await p.click('#journey-wishes')
+  const choose=async id=>{await click('catalog:hero');await p.fill('#wishSearch','#'+id);await click('choose:hero:'+id)}
+  const set=async opts=>{
+   assert(await ev(x=>W81.persist({yuanbao:x.gold??PROFILE.yuanbao,wishes:{...PROFILE.wishes,...x.w}},true),opts))
+   await click('goals')
   }
-  const free=await evaluate(()=>{
-   const h=ALL_HEROES.find(h=>getHeroUnlockRule(h).mode==='rep_free'&&!PROFILE.unlockedIds.includes(h.id));
-   if(!h)return;
-   const r=getHeroUnlockRule(h);
-   if(!W81.persist({reputation:Math.max(PROFILE.reputation,r.repReq)},true))throw Error('fixture');
-   return getHeroUnlockStatus(h).canFreeClaim?h.id:null
-  });
-  assert(free);
-  await click('goals');await click('catalog:hero');await page.fill('#wishSearch','#'+free);
-  await click('choose:hero:'+free);
-  assert.equal(await page.locator('#wishbook [data-wish="take:hero:'+free+'"]').innerText(),'免费领取');
-  await click('take:hero:'+free);
-  assert(await evaluate(i=>PROFILE.unlockedIds.includes(i),free));
-  assert.deepEqual(await balances(),[3,21]);
-  await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.Wishes&&PROFILE.wishes);
-  assert.deepEqual(await balances(),[3,21]);assert.deepEqual(errors,[]);
-  const race=await evaluate(()=>{
-   if(!window.ShanTime113||!document.getElementById('gate-shan113'))return;
-   const T=ShanTime113,R=ShanRule113,H=new Map(),id=T.week().id;
-   const b={rev:0,last:3,slots:[null,null,null],medals:{},cards:[0,1],seals:0};
-   const results=[];
-   for(let i=0;i<2;i++){
-    const v=R.fresh(6,0,0,426,H);v.turn=8;v.cities.forEach(c=>{c.owner=6});
-    b.slots[3]=T.race(v,id);
-    b.rev++;if(!W81.persist({shan113:structuredClone(b)},true))throw Error('week fixture');
-    const before=PROFILE.wishes.long;
-    T.bind(b,3,0,-1,H,getTodayKey());
-    b.rev++;if(!W81.persist({shan113:structuredClone(b)},true))throw Error('week bind');
-    results.push([PROFILE.wishes.long-before,PROFILE.wishes.history.filter(x=>x.label==='万史山河 · 八季定局').length])
-   }
-   return results
-  });
-  if(race){assert(race[0][0]>=20);assert.equal(race[0][1],1);assert.deepEqual(race[1],[0,1]);console.log('周挑战首次与重打通过',race)}
-  console.log('心愿簿通过 · 预告、双进度、库存、写入失败、武将与战印、检索、手机布局、重载');
- }finally{await browser.close()}
-}
-test().catch(e=>{console.error(e);process.exitCode=1});
+  const read=()=>ev(()=>{const d=JSON.parse(localStorage.getItem('wanshisha_profile_v3'));return [d.yuanbao,d.wishes.long,d.wishes.kit,d.unlockedIds.length,d.wishes.trail?.days]})
+  await click('catalog:hero');await click('rates')
+  assert.equal(await p.locator('button.wishRateRow').count(),11)
+  await snap('prices11')
+  await click('tier:1088800');assert.equal(await p.locator('[data-wish^="choose:hero:"]').count(),2)
+  await click('choose:hero:1')
+  assert(await locked(1))
+  await click('close')
+  const played=await ev(()=>{
+   const r={owner:String(window.__WSS_CURRENT_USER||'guest'),win:true}
+   for(let i=0;i<5;i++)SuperArc.report('main',r)
+   for(let i=0;i<18;i++)SuperArc.report('arcade',r)
+   return PROFILE.wishes.trail
+  })
+  assert.deepEqual(played.wins,{main:3,arcade:3});assert.equal(played.days,1)
+  await p.click('#journey-wishes')
+  await click('catalog:badge');await click('catalog:art');await click('choose:art:0')
+  await snap('hire-goal')
+  const sized=()=>ev(()=>[...document.querySelectorAll('#wishbook,#wishbook main,#wishbook nav,.wishRateRow,.wishQuote,.wishCheckout')].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1).map(e=>[e.className,e.scrollWidth,e.clientWidth]))
+  for(const [width,height] of [[390,844],[320,568],[844,390]]){
+   await p.setViewportSize({width,height});assert.deepEqual(await sized(),[]);if(width===390)await snap('hire-mobile')
+   await click('catalog:hero');await click('rates');assert.deepEqual(await sized(),[]);await click('goals')
+  }
+  await p.setViewportSize({width:1280,height:840})
+  const rich={days:90,wins:{main:65,arcade:65,tide:65,trial:65,crane:65,star:65,poker:65,festival:65}}
+  await set({gold:2000000000,w:{long:99000,trail:rich}})
+  assert(await locked(1),'top hero still requires the original conditions')
+  await choose(21);assert(await locked(21),'廉颇 requires the original achievements')
+  console.log('PASS catalog, ineligible subjects, daily cap, mobile')
+  await choose(27)
+  await set({gold:10879999,w:{long:180,trail:{days:3,wins:{main:6}}}});assert(await locked(27),'one yuanbao short')
+  await set({gold:10880000,w:{long:179}});assert(await locked(27),'one wish short')
+  await set({w:{long:180,trail:{days:2,wins:{main:6}}}});assert(await locked(27),'one day short')
+  await set({w:{trail:{days:3,wins:{main:5}}}});assert(await locked(27),'one win short')
+  await set({w:{trail:{days:3,wins:{main:6}}}});assert(!await locked(27))
+  const before=await read()
+  await click('take:hero:27');await snap('hire-confirm');assert.deepEqual(await read(),before)
+  await click('goals');assert.deepEqual(await read(),before)
+  await click('take:hero:27')
+  await ev(()=>{window.origs=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='wanshisha_profile_v3')throw Error('quota');return window.origs.call(this,k,v)}})
+  await click('hire:27')
+  await ev(()=>{Storage.prototype.setItem=window.origs;delete window.origs})
+  assert.deepEqual(await read(),before);assert(!await ev(()=>PROFILE.unlockedIds.includes(27)))
+  await click('hire:27')
+  assert.deepEqual(await read(),[0,0,before[2],before[3]+1,0])
+  assert(await ev(()=>PROFILE.unlockedIds.includes(27)&&PROFILE.wishes.days===1))
+  await click('take:art:0');assert(await ev(()=>Market99.peek('art').n===0))
+  await click('catalog:badge');assert.equal(await btn('choose:badge:7').count(),0)
+  await click('catalog:bag');await p.fill('#wishSearch','#81');await p.waitForTimeout(180);assert.equal(await btn('choose:bag:80').count(),0);await click('goals')
+  console.log('PASS fee boundaries, cancellation, quota, 10880000 debit and separate supplies')
+  const free=await ev(()=>{
+   const h=ALL_HEROES.find(h=>getHeroUnlockRule(h).mode==='rep_free'&&!PROFILE.unlockedIds.includes(h.id))
+   const r=getHeroUnlockRule(h);W81.persist({reputation:Math.max(PROFILE.reputation,r.repReq)},true);return h.id
+  })
+  await choose(free);const a=await read();await click('take:hero:'+free);const c=await read()
+  assert.equal(c[3],a[3]+1);assert.deepEqual(c.slice(0,3),a.slice(0,3))
+  await p.reload({waitUntil:'domcontentloaded',timeout:90000});await p.waitForFunction(()=>window.Wishes&&PROFILE.wishes)
+  assert.deepEqual(await read(),c);assert.deepEqual(errors,[])
+  console.log('PASS free unlock, reload, saved balances')
+ }catch(e){console.log(await p.locator('#wishbook').innerText({timeout:1500}).catch(()=>'no UI'));await snap('price-error');throw e}finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

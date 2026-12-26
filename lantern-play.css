@@ -1,0 +1,152 @@
+/* Full-screen HUD. The independent action strip has no lobby or movie buttons. */
+#show89.lampArcade[open]{
+ --laPaper:#fff2ce;--laLine:#f6cf8580;--laSky:#89e3fd;--lampColor:#ffc967;
+ --laSans:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+ --laTop:max(12px,env(safe-area-inset-top));--laSide:max(16px,env(safe-area-inset-left),env(safe-area-inset-right));--laBottom:max(14px,env(safe-area-inset-bottom));--laFont:clamp(13px,1.86vmin,21px);
+ isolation:isolate;background:#061429!important;color:var(--laPaper);font-family:var(--laSans);
+ user-select:none;touch-action:none;overscroll-behavior:none;-webkit-tap-highlight-color:transparent
+}
+#show89.lampArcade>section{background:none!important;color:var(--laPaper);pointer-events:none;touch-action:none}
+#show89.lampArcade>canvas{pointer-events:auto;touch-action:none;display:block}
+#show89.lampArcade .movieLine90{display:none!important}
+#show89.lampArcade [hidden]{display:none!important}
+#show89.lampArcade :is(.lampHud,.lampVeil,.laContinue){position:absolute;inset:0;font:600 var(--laFont)/1.34 var(--laSans);box-sizing:border-box;letter-spacing:0}
+#show89.lampArcade :is(.lampHud,.lampVeil) *{box-sizing:border-box}
+#show89.lampArcade :is(.lampHud,.lampVeil) .lfToken{display:inline-block;background-repeat:no-repeat;width:1.42em;height:1.42em;vertical-align:middle;flex:none;pointer-events:none}
+#show89.lampArcade :is(.lampHud,.lampVeil) .lfIcon{width:1.27em;height:1.27em;flex:none;display:inline-block;vertical-align:middle}
+#show89.lampArcade :is(.lampHud,.lampVeil) button{
+ display:inline-flex;justify-content:center;align-items:center;gap:.4em;min-width:0;min-height:40px;color:#ffedc0;letter-spacing:.02em;line-height:1.12;
+ font:700 var(--laFont)/1.2 var(--laSans)!important;cursor:pointer;touch-action:manipulation;pointer-events:auto;
+ border-radius:8px 14px;border:1px solid var(--laLine);box-shadow:inset 0 0 0 2px #03203569,0 4px 14px #04102955;
+ padding:.55em 1em;white-space:nowrap;background:linear-gradient(150deg,#133658f7,#091835f5);transition:filter .12s,transform .12s
+}
+#show89.lampArcade :is(.lampHud,.lampVeil) button:focus-visible{outline:2px solid #fff1a2;outline-offset:3px}
+#show89.lampArcade :is(.lampHud,.lampVeil) button:active{scale:1;filter:brightness(1.45);transform:translateY(2px)}
+#show89.lampArcade .lampHud header{position:absolute;display:flex;align-items:flex-start;justify-content:space-between;top:var(--laTop);left:var(--laSide);right:var(--laSide);gap:12px}
+#show89.lampArcade .lampHud .lfSquare{
+ padding:0;width:clamp(40px,6vmin,65px);height:clamp(40px,6vmin,65px);font-size:1.18em!important;
+ color:#ffe7b5;background:linear-gradient(160deg,#122e4eec,#071127e6);border-radius:50%;border:1.3px solid #f6d391a6
+}
+#show89.lampArcade .laLeading,#show89.lampArcade .laTrailing{display:flex;align-items:center;gap:clamp(8px,1.55vw,22px)}
+#show89.lampArcade .laScore{color:#ffedba;text-shadow:0 2px 3px #000913,0 0 8px #020919;line-height:1;font-size:1.22em}
+#show89.lampArcade .laScore b{font-size:1.34em;line-height:1.15;font-variant-numeric:tabular-nums}
+#show89.lampArcade .laScore small{font-size:.68em;margin-left:5px}
+#show89.lampArcade #la-life{display:flex;align-items:center;gap:2px;height:1.18em;filter:drop-shadow(0 1px 2px #23071b)}
+#show89.lampArcade #la-life :is(.lfToken,.laEmpty){display:inline-flex;align-items:center;width:1.22em;height:1.22em;opacity:1}
+#show89.lampArcade #la-life .laEmpty{color:#ffe4c8;opacity:.52;scale:.8}
+#show89.lampArcade .laTime{display:flex;align-items:center;gap:6px;color:#fff3cd;font-size:1.16em;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #081024}
+#show89.lampArcade .laWhere{display:grid;justify-content:center;text-align:center;position:absolute;left:50%;width:clamp(204px,29vw,520px);translate:-50%;color:var(--laPaper);font-size:.94em;text-shadow:0 2px 3px #031326,0 1px 9px #051933}
+#show89.lampArcade .laWhere b{font:normal clamp(21px,3.7vmin,42px)/1.15 Chiling,KaiTi,serif;color:#fff4d5;letter-spacing:.14em}
+#show89.lampArcade .laWhere span{white-space:nowrap;margin:3px auto 6px;font-size:.96em}
+#show89.lampArcade .laWhere>div,#show89.lampArcade .laBoss>div{height:6px;background:#081831e6;border:1px solid var(--laLine);border-radius:9px;overflow:hidden;width:clamp(190px,26vw,480px)}
+#show89.lampArcade :is(.laWhere,.laBoss) i{display:block;height:100%;background:linear-gradient(90deg,#ffa548,#fff1b2);transform-origin:left}
+#show89.lampArcade .laSide{position:absolute;left:var(--laSide);top:calc(var(--laTop) + max(59px,8.1vmin));display:flex;flex-wrap:wrap;gap:6px;color:#ffe5b0;font-size:.96em}
+#show89.lampArcade .laSide span:not(:empty){background:#09172cc9;border:1px solid #f6ca7e59;padding:.23em .67em;border-radius:20px;text-shadow:0 1px 3px black}
+#show89.lampArcade .laSide span+span{color:#a9fbf8}
+#show89.lampArcade .laBoss{position:absolute;top:calc(var(--laTop) + max(58px,8vmin));right:var(--laSide);padding:.48em .9em .68em;border:1px solid #ffa38671;border-radius:8px;background:#160d2fd1;color:#ffdcb2;text-align:center;font-size:.9em}
+#show89.lampArcade .laBoss>div{width:clamp(110px,14vw,280px);margin-top:5px}
+#show89.lampArcade .laBoss i{background:linear-gradient(90deg,#ff4b72,#ffac72);transition:transform .23s}
+#show89.lampArcade .laCoach,#show89.lampArcade .laPulse{
+ position:absolute;left:50%;transform:translateX(-50%);max-width:93%;top:calc(var(--laTop) + max(65px,10.6vmin));padding:.32em 1.18em;border:1px solid #ffe3ae9e;
+ font-size:1.03em;text-shadow:0 2px 4px #031128;box-shadow:0 3px 20px #03132e42;border-radius:4px 16px;background:linear-gradient(118deg,#0b1b38d6,#113958e7);white-space:nowrap
+}
+#show89.lampArcade .laCoach.hot{color:#25111e;background:linear-gradient(105deg,#ffcc6c,#fff9c8);border-color:#fff8d4;text-shadow:none;box-shadow:0 0 24px #ffb74d91}
+#show89.lampArcade .laPulse{opacity:0;top:32%;color:#ffeb9a;font:normal clamp(21px,3.15vmin,37px)/1.15 Chiling,KaiTi,serif;background:linear-gradient(90deg,transparent,#150e2cd9 24%,#150e2cdd 74%,transparent);padding:.15em 1.7em;border:0;box-shadow:none;transition:opacity .14s}
+#show89.lampArcade .laPulse.visible{opacity:1}
+#show89.lampArcade .laPulse[data-kind=miss]{color:#ffafa2}
+#show89.lampArcade .laPads{position:absolute;display:flex;inset:auto var(--laSide) var(--laBottom);justify-content:center;align-items:center;gap:clamp(10px,1.6vw,34px)}
+#show89.lampArcade .lampHud button.lampAct{
+ --pad:#7be7ff;--bg:#1b7196;
+ display:flex;width:clamp(118px,16.5vw,248px);height:clamp(50px,10.4vh,100px);min-height:0;border:1px solid var(--pad);
+ background:radial-gradient(ellipse at bottom,var(--bg) -40%,#09132cee 85%);border-radius:9px 23px;position:relative;overflow:hidden;color:#ecfcff;
+ box-shadow:0 5px 13px #0006137e,inset 0 0 0 2px #00173699,inset 0 -3px 3px #a6eaff33;gap:clamp(7px,1vw,17px);padding:0 .55em;
+ touch-action:none;transition:border-color .12s,box-shadow .12s,filter .12s
+}
+#show89.lampArcade .lampHud .lampAct:is([data-scene=down],[data-scene=shot]){--pad:#ff9b86;--bg:#943548;border-radius:23px 9px}
+#show89.lampArcade .lampHud .lampAct[data-scene=swap]{--pad:#e3b5ff;--bg:#673b9f}
+#show89.lampArcade .lampHud .lampAct:is([data-scene=power],[data-scene=pair]){--pad:#ffda81;--bg:#a05a24;border-radius:23px 9px}
+#show89.lampArcade .lampHud .laRelay .lampAct{width:clamp(130px,22vw,260px)}
+#show89.lampArcade .lampHud .lampAct span{display:grid;gap:.19em;text-align:left;pointer-events:none}
+#show89.lampArcade .lampHud .lampAct b{font-size:clamp(16px,2.82vmin,29px);letter-spacing:.1em;line-height:1.08}
+#show89.lampArcade .lampHud .lampAct small{font-size:clamp(11px,1.62vmin,16px);color:var(--pad);font-weight:500}
+#show89.lampArcade .lampHud .lampAct .lfIcon{color:var(--pad);width:clamp(23px,4.6vmin,43px);height:auto;filter:drop-shadow(0 1px 4px var(--bg))}
+#show89.lampArcade .lampHud .lampAct kbd{font:600 .8em/1.2 var(--laSans);border:1px solid #ffefbc68;border-radius:4px;padding:.1em .38em;background:#00081f75;color:#ffefcd}
+#show89.lampArcade .lampHud .lampAct.aim{box-shadow:0 0 19px var(--pad),inset 0 0 0 2px #ffffc9,inset 0 0 42px var(--bg);border-color:white;filter:brightness(1.32)}
+#show89.lampArcade .lampHud .lampAct.waiting{filter:grayscale(.76);opacity:.85}
+#show89.lampArcade .laView{display:flex;gap:10px;align-items:center;position:absolute;bottom:var(--laBottom);left:50%;transform:translateX(-50%);padding:8px 15px;border:1px solid #e7b7737a;background:#09172cdb;border-radius:14px;white-space:nowrap}
+#show89.lampArcade .laCash{position:absolute;right:var(--laSide);top:calc(var(--laTop) + max(120px,17vmin))}
+#show89.lampArcade .lampVeil{pointer-events:auto;background:radial-gradient(ellipse at 50% 40%,#08173340,#030b19cc);display:flex;overflow:auto;touch-action:pan-y;padding:max(10px,env(safe-area-inset-top)) var(--laSide) max(10px,env(safe-area-inset-bottom))}
+#show89.lampArcade .lampSheet{
+ width:min(520px,100%);padding:clamp(18px,3vmin,36px);margin:auto;text-align:center;
+ background:linear-gradient(170deg,#152f4bd9,#06142bf9 55%,#09172df7),url(festival/terrace.webp) center/cover;
+ border-radius:14px 36px;border:1px solid #ffdf9f;box-shadow:inset 0 0 0 5px #17253c,inset 0 0 0 6px #ffdda754,0 18px 60px #020a1fbf;
+ font-size:clamp(14px,2vmin,18px);position:relative
+}
+#show89.lampArcade .lampSheet>small{font-weight:600;letter-spacing:.15em;color:#ffe8b8}
+#show89.lampArcade .lampSheet h2{font:normal clamp(32px,5vmin,58px)/1.2 Chiling,KaiTi,serif;color:#ffe4a6;margin:.23em 0 .3em;text-shadow:0 1px 8px #0009}
+#show89.lampArcade .lampSheet h2 em{color:#ffc763;font:bold italic 1em Georgia;display:inline-block;transform:rotate(8deg)}
+#show89.lampArcade .lampSheet p{margin:.61em 0;color:#dae5ed;font-weight:500;line-height:1.7;text-align:left}
+#show89.lampArcade .lampSheet .laChecks,#show89.lampArcade .lampSheet footer{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:1.1em}
+#show89.lampArcade .lampSheet button{font-size:clamp(12px,1.8vmin,17px)!important;padding:.5em .69em;flex:1;min-width:max-content}
+#show89.lampArcade .lampSheet .laChecks button{font-size:.8em!important;color:#aae5fb;box-shadow:none;border-color:#6de5e955}
+#show89.lampArcade .lampSheet :is(.laGold),#show89.lampArcade .lampHud .laCash button{color:#3d1b10;background:linear-gradient(115deg,#fff3c4,#ffbb61);border-color:#fff8d0;box-shadow:inset 0 -3px #bc6c31,0 1px 12px #ffca6542}
+#show89.lampArcade .laResult p{text-align:center}
+#show89.lampArcade .laResult .laBadge{font-size:clamp(45px,8vmin,92px);margin:-.2em auto .08em;filter:drop-shadow(0 0 13px #ffb33f77)}
+#show89.lampArcade .laPoints{font-size:1.75em;color:#fff3ba;line-height:1.12}
+#show89.lampArcade .laPoints small{font-size:.5em}
+#show89.lampArcade .laStats{display:flex;justify-content:center;background:#03122888;padding:12px 0;border-block:1px solid #eccc8240}
+#show89.lampArcade .laStats div{display:grid;gap:5px;flex:1}
+#show89.lampArcade .laStats div+div{border-left:1px solid #bccad535}
+#show89.lampArcade .laStats b{line-height:1.14;color:#98e9f8;font-size:1.4em}
+#show89.lampArcade .laStats small{font-weight:500;color:#dae8f4}
+#show89.lampArcade .laResult .laPrize{color:#ffd785;font-weight:700}
+#show89.lampArcade .lampSheet .laToGarden{display:inline-flex;margin:8px auto -6px;background:none;border:0;box-shadow:none;color:#ffeac7}
+#show89.lampArcade .laContinue{display:grid;place-items:center;background:#020b1e61;font:clamp(46px,8vh,80px) Chiling,KaiTi,serif;text-shadow:0 1px 8px #000}
+@media(pointer:coarse),(max-width:920px){
+ #show89.lampArcade .lampHud .lampAct kbd{display:none}
+}
+@media(max-aspect-ratio:10/11){
+ #show89.lampArcade[open]{--laSide:max(10px,env(safe-area-inset-left),env(safe-area-inset-right));--laBottom:max(3.6vh,env(safe-area-inset-bottom))}
+ #show89.lampArcade .laWhere{top:clamp(53px,7.5vh,95px);width:85%}
+ #show89.lampArcade .laWhere>div{width:52vw}
+ #show89.lampArcade .laSide{top:calc(var(--laTop) + clamp(116px,16.6vh,174px));gap:4px}
+ #show89.lampArcade .laSide span:not(:empty){font-size:.9em}
+ #show89.lampArcade .laBoss{top:calc(var(--laTop) + clamp(115px,16vh,174px))}
+ #show89.lampArcade .laCoach{top:26%;max-width:95%;font-size:clamp(12px,3.4vw,16px)}
+ #show89.lampArcade .laPulse{top:32%}
+ #show89.lampArcade .laPads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,2vw,16px)}
+ #show89.lampArcade .laPads.laRelay{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #show89.lampArcade .lampHud .laPads .lampAct{width:100%;height:clamp(82px,13.5vh,133px);flex-flow:column;gap:5px;padding:0;border-radius:15px}
+ #show89.lampArcade .lampHud .lampAct span{text-align:center;gap:.32em}
+ #show89.lampArcade .lampHud .lampAct b{font-size:clamp(16px,5vw,25px)}
+ #show89.lampArcade .lampHud .lampAct .lfIcon{width:clamp(22px,3.5vh,34px)}
+ #show89.lampArcade .laCash{top:auto;bottom:20%}
+ #show89.lampArcade .laView{padding:6px 8px;gap:5px;font-size:12px}
+ #show89.lampArcade .laView button{padding:.38em .66em}
+}
+@media(max-height:550px) and (min-aspect-ratio:10/11){
+ #show89.lampArcade[open]{--laSide:max(10px,env(safe-area-inset-left),env(safe-area-inset-right));--laTop:max(7px,env(safe-area-inset-top));--laBottom:max(7px,env(safe-area-inset-bottom));--laFont:12px}
+ #show89.lampArcade .lampHud .lfSquare{min-height:34px;width:35px;height:35px}
+ #show89.lampArcade .laWhere b{font-size:19px}
+ #show89.lampArcade .laWhere span{font-size:11px;margin:2px auto 4px}
+ #show89.lampArcade .laWhere>div{height:4px}
+ #show89.lampArcade .laSide,#show89.lampArcade .laBoss{top:calc(var(--laTop) + 43px)}
+ #show89.lampArcade .laCoach{top:calc(var(--laTop) + 52px);font-size:12px}
+ #show89.lampArcade .laPulse{top:26%;font-size:19px}
+ #show89.lampArcade .lampHud button.lampAct{width:19vw;height:clamp(42px,12.8vh,62px)}
+ #show89.lampArcade .laCash{top:calc(var(--laTop) + 83px)}
+ #show89.lampArcade .lampSheet{padding:16px 25px;font-size:13px;width:min(93%,610px)}
+ #show89.lampArcade .laResult .laBadge{position:absolute;left:8%;top:8%;font-size:42px}
+ #show89.lampArcade .lampSheet h2{font-size:28px;margin:.13em auto}
+ #show89.lampArcade .lampSheet p{margin:.35em 0;line-height:1.4}
+ #show89.lampArcade .lampSheet footer,#show89.lampArcade .lampSheet .laChecks{margin-top:.55em}
+ #show89.lampArcade .laStats{padding:6px}
+ #show89.lampArcade .lampSheet button{min-height:33px}
+ #show89.lampArcade .lampSheet .laToGarden{margin:4px 0 -5px}
+}
+@media(max-width:415px){
+ #show89.lampArcade .lampSheet footer{display:grid;grid-template-columns:1fr 1fr}
+ #show89.lampArcade .lampSheet .laChecks{gap:6px}
+ #show89.lampArcade .lampSheet .laChecks button{padding:5px;min-height:35px}
+}
+@media(prefers-reduced-motion:reduce){#show89.lampArcade *{transition:none!important;animation:none!important}}

@@ -1,4 +1,4 @@
-// 星轨联灯 • 一题一棵连通树。以活动编号为固定种子，无需网络或存档。
+// 星轨联灯 • 一题一棵连通树。以活动编号为固定种子，只保存玩家转动的格号。
 (()=>{
 'use strict';
 const spin=x=>(x<<1&15)|(x>>3);
@@ -150,6 +150,11 @@ const css=`
  .sk104 .sk-note{font-size:12px}
  .sk104 .sk-track{margin-top:-8px}
 }
+.sk104{background:radial-gradient(ellipse at 44% 45%,#03132b66,#06172dce),url(ink/scene92-34.webp) 50% 50%/cover,url(ink/scene92-34-s.webp) 50% 50%/cover}
+.sk104 .sk-deck{background:linear-gradient(125deg,#05162cef,#081736ef);box-shadow:0 10px 60px #010e1ddd}
+.sk104 .sk-info{padding:21px;border:1px solid #97d9f85e;background:linear-gradient(130deg,#0c2b3be8,#071729f7);border-radius:10px}
+.sk104 .sk-node.tip:before{animation-iteration-count:3}
+@container sky104 (max-height:500px) and (min-width:436px){.sk104 .sk-info{padding:9px}}
 @media(prefers-reduced-motion:reduce){.sk104 *,.sk104 *:before{animation:none!important;transition:none!important}}
 `;
 const ends=[[50,0],[100,50],[50,100],[0,50]];
@@ -176,10 +181,19 @@ function plate(mask,hot,bad,lamp,fixed,variant){
   '<path d="'+guide+'" stroke="'+color+'" stroke-width="'+(hot?4.1:2.7)+'"/></g>'+fail+star+
   (fixed?'<path d="M76 80V76a5 5 0 0 1 10 0v4 M74 80h14v10H74Z" stroke="#f4c47d" fill="#0a1934" stroke-width="2.4"/>':'')+'</svg>'
 }
-function mount(container,id,done){
+function mount(container,id,done,cache={}){
  const game=make(id),{source,n,limit,lock,answer,start,tier}=game;
  const size=n*n,title=['引星','巡天','星海','天穹'][tier];
- let moves=[],tiles=start.slice(),last=[],tip=-1,notified=false;
+ let moves=[],tiles=start.slice(),last=[],tip=-1;
+ // Resume by replay only. Neither an invalid move nor a pre-solved import can settle a reward.
+ const old=cache.moves;
+ if(Array.isArray(old)&&old.length<=limit){
+  for(const i of old){
+   if(!Number.isInteger(i)||i<0||i>=size||lock[i]){moves=[];tiles=start.slice();break}
+   moves.push(i);tiles[i]=spin(tiles[i]);
+   if(power(tiles,n,source).win){moves=[];tiles=start.slice();break}
+  }
+ }
  const shell=document.createElement('div');shell.className='sk104';
  shell.innerHTML='<style>'+css+'</style><div class="sk-wrap">'+
  '<div class="sk-deck" role="group" aria-label="星轨联灯，按方向键选择，回车旋转" style="grid-template-columns:repeat('+n+',minmax(0,1fr));grid-template-rows:repeat('+n+',minmax(0,1fr))"></div>'+
@@ -216,7 +230,7 @@ function mount(container,id,done){
   }
   if(win){
    note.textContent='星网贯通！用了 '+moves.length+' 步，全部 '+size+' 颗星已点亮。';
-   if(!notified){notified=true;done?.()}
+
   }else if(lost)note.textContent='步数已尽。可以撤销上一步，或重开同一张星图。';
   else if(message)note.textContent=message;
   else if(tip>=0){
@@ -229,19 +243,36 @@ function mount(container,id,done){
     moves.length?'还差 '+(size-count)+' 颗星。可以从发亮的端口向外接。':'先接通恒星周围的星轨，卡住时点「提示」。'
   }
  }
+ function write(next,end=false){
+  try{
+   if(end?done?.(next.length)!==false:cache.save?.(next)!==false)return true
+  }catch(e){console.warn('星图保存失败',e)}
+  note.textContent='未保存这一步，请确认账号及剩余空间后重试。';
+  return false
+ }
  function rotate(i){
   if(cells[i].disabled)return;
-  moves.push(i);tiles[i]=spin(tiles[i]);
+  const next=[...moves,i],out=tiles.slice();
+  out[i]=spin(out[i]);
+  const end=power(out,n,source).win;
+  if(!write(next,end))return;
+  moves=next;tiles=out;
   if(i!==tip||tiles[i]===answer[i])tip=-1;
   paint();
-  if(cells[i].isConnected&&!matchMedia('(prefers-reduced-motion:reduce)').matches)cells[i].firstElementChild?.animate?.([{transform:'rotate(-90deg)'},{transform:'rotate(0deg)'}],{duration:155,easing:'ease-out'})
+  if(!cells[i].isConnected||!(window.Atlas110?.motion()??!matchMedia('(prefers-reduced-motion:reduce)').matches))return;
+  cells[i].firstElementChild?.animate?.([{transform:'rotate(-90deg)'},{transform:'rotate(0deg)'}],{duration:155,easing:'ease-out'});
+  if(end)board.animate?.([{boxShadow:'0 0 0 transparent'},{boxShadow:'0 0 48px 7px #a0fcd690'},{boxShadow:'0 0 38px #36d7ce66'}],{duration:850})
  }
  give.onclick=()=>{tip=hint(game,tiles);paint()};
  undo.onclick=()=>{
-  if(undo.disabled)return;
-  const i=moves.pop();tiles[i]=spin(spin(spin(tiles[i])));tip=-1;paint()
+  if(undo.disabled||!write(moves.slice(0,-1)))return;
+  const i=moves.at(-1);moves=moves.slice(0,-1);tiles[i]=spin(spin(spin(tiles[i])));tip=-1;paint()
  };
- reset.onclick=()=>{moves=[];tiles=start.slice();tip=-1;paint('星图已重置，提示和撤销均不扣步数。')};
+ reset.onclick=()=>{
+  if(!write([]))return;
+  moves=[];tiles=start.slice();tip=-1;
+  paint('星图已重置，提示和撤销均不扣步数。')
+ };
  board.onkeydown=e=>{
   const k=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].indexOf(e.key);if(k<0||!e.target.matches('button'))return;
   e.preventDefault();e.stopPropagation();
@@ -249,7 +280,7 @@ function mount(container,id,done){
   do{z=neighbor(z,k,n)}while(z>=0&&z<size&&lock[z]);
   if(z>=0&&z<size)cells[z].focus()
  };
- container.replaceChildren(shell);paint()
+ container.replaceChildren(shell);paint(moves.length?'从第 '+moves.length+' 步继续。每次旋转都会自动保存。':'')
 }
 window.Sky104=Object.freeze({mount});
 })();

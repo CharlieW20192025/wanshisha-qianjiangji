@@ -1,4 +1,4 @@
-/* 万史杀 · 千将纪 | 星门防线 · 裂星远征 */
+/* 万界狂想曲 | 星门防线 · 裂星远征 */
 (function(S,V){
 'use strict';
 if(!S||!V)return;
@@ -106,7 +106,7 @@ function create(host,api){
  }
  function audioBtn(){return tag('sound',ic(p.sfx?'sound':'mute'),'square sound',p.sfx?'关闭音效':'打开音效')}
  function mast(title=''){
-  return '<header class="mast"><div class="brand">'+(title?tag('home',ic('back'),'square','返回指挥部'):ic('mark'))+'<div><b>'+(title||'星门防线')+'</b><small>'+(title?'星际塔防':'万史杀　/　千将纪')+'</small></div></div><div class="end">'+(title?'':'<span class="online"><i></i>指挥链就绪</span>')+(title==='地图工坊'?tag('generate',ic('planet')+'生成','genOpen','战场生成器'):'')+audioBtn()+tag('info',ic('book'),'square','作战手册')+tag('exit',ic('leave')+'<span>返回大厅</span>','exit','存档并返回大厅')+'</div></header>'
+  return '<header class="mast"><div class="brand">'+(title?tag('home',ic('back'),'square','返回指挥部'):ic('mark'))+'<div><b>'+(title||'星门防线')+'</b><small>'+(title?'星际塔防':'万界狂想曲')+'</small></div></div><div class="end">'+(title?'':'<span class="online"><i></i>指挥链就绪</span>')+(title==='地图工坊'?tag('generate',ic('planet')+'生成','genOpen','战场生成器'):'')+audioBtn()+tag('info',ic('book'),'square','作战手册')+tag('exit',ic('leave')+'<span>返回大厅</span>','exit','存档并返回大厅')+'</div></header>'
  }
  function home(){
   paused=false;

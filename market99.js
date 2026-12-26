@@ -21,19 +21,20 @@ function read(){
  return {day,earned:day===a.day?{...a.earned}:{},bin:{...a.bin},stock:{...a.stock},active:{...a.active},orders:[...(a.orders||[])],log:[...(a.log||[])]}
 }
 const record=(m,str)=>{m.log.unshift(m.day+'　'+str);m.log.length=Math.min(40,m.log.length)};
-function earn(i){
+function earn(i,target=PROFILE){
  if(!safe()||!modes[i])return '';
+ const message=window.Treasury113?.event('venue',{i})||'';
  const m=read(),n=Math.max(0,Math.min(30-(m.earned[i]||0),m.earned[i]?3:6)),out=[];
  if(n){m.bin[i]=(m.bin[i]||0)+n;m.earned[i]=(m.earned[i]||0)+n;out.push(mats[i]+' +'+n)}
  const j=m.orders.findIndex(o=>o.mode===i);
  if(j>=0){
   const o=m.orders[j];
   if(base(o.id)&&valid(o.n)&&valid(qty(o.id)+o.n)){
-   PROFILE.bag=Gifts813.bagWith({[o.id]:o.n});m.orders.splice(j,1);out.push('交货 '+item(o.id).name+' ×'+o.n)
+   target.bag=Gifts813.bagWith({[o.id]:o.n},target.bag);m.orders.splice(j,1);out.push('交货 '+item(o.id).name+' ×'+o.n)
   }
  }
- if(out.length){record(m,modes[i]+' · '+out.join('，'));PROFILE.market99=m}
- return out.join(' · ')
+ if(out.length){record(m,modes[i]+' · '+out.join('，'));target.market99=m}
+ return [message,...out].filter(Boolean).join(' · ')
 }
 let hand,raw;
 // 拆礼物之外，按礼物种类定向折算工费。抵扣不找零，不能折回共仓。
@@ -144,6 +145,7 @@ function quote(o){
  }
  function mat(j,x){delta(m.bin,j,x,mats[j])}
  function change(id,x){
+  if(x<0&&window.Treasury113?.locked(+id))missing.push(item(id).name+' 已保护，请先在行囊解锁');
   const d={[id]:qty(id)};delta(d,id,x,item(id).name);bag[id]=x
  }
  let title;
@@ -215,9 +217,9 @@ const $=s=>dlg.querySelector(s),button=(action,label,on=false)=>'<button type="b
 let giftId,owner,tab,k,mode,src,dest,page,term,cat,q,own,n,pending,rows,action,notice;
 const titles=['制备','易物','调拨','运单','仓库'],actions={swap:'异类易物',refine:'同类进阶',melt:'拆解回收'};
 const rich=m=>mats.reduce((best,_,i)=>(m.bin[i]||0)>(m.bin[best]||0)?i:best,6);
-function open(id=0,book='badge'){
+function open(id=0,book='badge',find=0){
  if(dlg.open)return;
- owner=PROFILE;mode=rich(read());dest=mode===6?2:6;giftId=gift(id)?id:0;k=gift(giftId)?.keys[0]||book;tab=base(id)?1:0;src=base(id)?id:0;action='swap';notice='';reset();render();dlg.showModal()
+ owner=PROFILE;mode=rich(read());dest=mode===6?2:6;giftId=gift(id)?id:0;k=gift(giftId)?.keys[0]||book;tab=base(id)?1:0;src=base(id)?id:0;action='swap';notice='';reset();if(find&&base(find))term=String(find);render();dlg.showModal()
 }
 function reset(){term='';cat=q=-1;page=0;n=1;pending=null;own=false;rows=null}
 function render(){

@@ -31,12 +31,12 @@ const fresh=()=>{
  return s
 };
 function note(s,line){s.history=[line,...s.history].slice(0,8)}
-function give(s,ids){
+function give(s,ids,target=PROFILE){
  if(!ids.length)return '';
  const loot=pack(...ids);
- PROFILE.bag=Gifts813.bagWith(loot);
+ target.bag=Gifts813.bagWith(loot,target.bag);
  const line=Object.entries(loot).map(([k,n])=>names[k-base()]+(n>1?' ×'+n:'')).join('、');
- note(s,line);PROFILE.odd891=s;return line
+ note(s,line);target.odd891=s;return line
 }
 // Only first three victories of each type per day drop seals. Contracts
 // continue after the daily limit. Losses and exits never advance a contract.
@@ -56,12 +56,12 @@ function victory(m){
 }
 const pools={day:[0,1,2,3,4,5,6,7,14],feat:[8,9,10,11,14,12],event:[4,5,6,7,12,13,14],box:[0,1,2,3,8,9,10,11]};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-function drop(source,n=1){
+function drop(source,n=1,target=PROFILE){
  const s=fresh(),ids=[],limit={day:12,feat:8,event:6,box:5}[source];
  const left=limit-(s.drops[source]||0);
  for(let j=0;j<Math.min(left,n);j++)if(source!=='box'||Math.random()<.15)ids.push(pick(pools[source]));
  if(!ids.length)return '';
- s.drops[source]=(s.drops[source]||0)+ids.length;return give(s,ids)
+ s.drops[source]=(s.drops[source]||0)+ids.length;return give(s,ids,target)
 }
 function draw(i){return Math.random()<[.012,.025,.04][i]?base()+pick(i===0?[8,9,10,11]:i===1?pools.box:pools.day):0}
 function useSlot(m){
@@ -97,6 +97,7 @@ function recipes(i,s){
  return bundles(i).map(([label,gift])=>[label,take,gift])
 }
 function distill(id,s){
+ if(window.Treasury113?.locked(+id))return [];
  const it=WSS_ITEMS.get(id);
  if(!it||id>=Club82.id||s.salvage>=5||!(PROFILE.bag?.items?.[id]>0))return [];
  const core={chest:13,token:4,shard:12,key:14,talisman:2,voucher:0,relic:7,material:8};

@@ -148,78 +148,156 @@ function openStage(id){
  try{window.openWssCalendar('arcade');return true}
  finally{openIndex=null}
 }
-function mount(root,state,save){
- let db=state.arcade91??={wins:{},runs:{}},selected=openIndex,page=Math.floor((openIndex??0)/100),mode=0,only=false,who=window.__WSS_CURRENT_USER;
- const name=id=>titles[Math.floor(id/20)]+' · '+styles[id%20];
- const btn=(op,t,css='',off=false)=>'<button type="button" data-op="'+op+'" class="'+css+'" '+(off?'disabled':'')+'>'+t+'</button>';
- const grid=(B,play,g)=>'<div class="board91">'+B.map((n,i)=>btn('tap'+i,n<0?'·':n,'tone'+n+(g?.[i]>=0?' goal91':''),!play)).join('')+'</div>';
- function render(){
-  const total=Object.keys(db.wins).length;
-  if(selected===null){
-   const cards=Array.from({length:100},(_,j)=>page*100+j).filter(id=>!only||!db.wins[id]);
-   root.innerHTML='<div class="top91"><strong>千戏馆　'+total+' / 1000</strong>'+btn('filter',only?'显示全部':'只看未通关')+btn('daily','今日推荐','gold91')+'</div><p>50 种棋盘玩法，每种 20 套赛制。首通得 2 活动积分。解开棋盘推进心愿与备战，重玩也计入。离开自动记步。</p><div class="top91">'+groups.map((s,i)=>btn('page'+i,s,page===i?'gold91':'')).join('')+'</div><div class="cards91">'+cards.map(id=>btn('open'+id,'<small>第 '+(id+1)+' 场 · '+(db.wins[id]?'✓ '+db.wins[id]+' 步':db.runs[id]?.length?'续玩':'未过')+'</small>'+name(id)+'<small>'+missions[id%20]+'</small>',db.wins[id]?'won91':'')).join('')+'</div>';
-   root.scrollTop=0;return
+const paintings=[2,3,71,18,31,63,53,49,64,34],icons=['lamp','boat','money','fire','point','leaf','compass','clock','book','map'];
+function clean110(db,id){
+ const g=game(id),moves=db.runs?.[id];
+ if(!Array.isArray(moves)||moves.length>g.limit)return [];
+ const s=replay(g,moves);
+ return s&&!s.won?moves.slice():[]
+}
+function mount(root,state){
+ const art=Atlas110,ic=art.glyph,who=window.__WSS_CURRENT_USER,profile=PROFILE;
+ let db=state.arcade91||{wins:{},runs:{}},selected=openIndex,topic=Math.floor((openIndex??0)/100),volume=Math.floor((openIndex??0)%100/20),only='all',message='',preview=false,pick=-1,tip=-1,query='',sheet=0,shelfTop=0;
+ let moves=selected===null?[]:clean110(db,selected);
+ const btn=(op,t,cls='',off=false,extra='')=>`<button data-op="${op}" type="button" class="${cls}" ${off?'disabled':''} ${extra}>${t}</button>`;
+ const title=i=>titles[Math.floor(i/20)],roman=n=>String(n).padStart(2,'0');
+ const st=x=>db.runs[x]?.length?'继续':db.wins[x]?db.wins[x]+' 步':'未过';
+ function listing(){
+  const heading=topic*100+volume*20;
+  const g=Array.from({length:query||only==='run'?1000:20},(_,j)=>query||only==='run'?j:j+heading).filter(id=>{
+   if(only==='run'&&!db.runs?.[id]?.length||only==='new'&&db.wins[id])return false;
+   if(query&&(/^[#]?\d+$/.test(query)?id+1!==+query.replace('#',''):!(stageName(id+1)+missions[id%20]+groups[Math.floor(id/100)]).includes(query)))return false;
+   return true
+  });
+  const cap=20,num=Math.max(1,Math.ceil(g.length/cap));
+  sheet=Math.min(num-1,Math.max(0,sheet));
+  const choices=()=>g.slice(sheet*cap,(sheet+1)*cap).map(id=>btn('open'+id,`<i>${query||only==="run"?id+1:roman(id%20+1)}</i><span><b>${title(id)} · ${styles[id%20]}</b><small>${missions[id%20]}</small></span><em>${st(id)}</em>`,db.wins[id]?'passed110':db.runs[id]?.length?'saved110':'','',`aria-label="第 ${id+1} 场 ${stageName(id+1)}"`)).join('');
+  const cards=`<div class="gameShelf110"><div class="shelfTitle110"><b>${query||only==='run'?'筛选结果':titles[topic*5+volume]+' · 第 '+(heading+1)+'–'+(heading+20)+' 场'}</b><small>${g.length} 场</small>${num>1?`<div class="pages91">${btn('prev',ic('back'),'',!sheet,'aria-label="上一页"')} ${sheet+1} / ${num} ${btn('more',ic('arrow'),'',sheet===num-1,'aria-label="下一页"')}</div>`:''}</div><div class="games110">${choices()||'<p>没有匹配的棋局，试试其他分类。</p>'}</div></div>`;
+  if(root.querySelector('#find91')===document.activeElement){
+   root.querySelector('.gameShelf110').outerHTML=cards;return
   }
-  const g=game(selected),moves=db.runs[selected]||[],{B,stage,won,lost}=replay(g,moves);
+  const book=Array.from({length:5},(_,i)=>topic*5+i);
+  const solved=Array.from({length:100},(_,i)=>i+100*topic).filter(i=>db.wins[i]).length;
+  const next=Object.keys(db.runs||{}).map(Number).filter(i=>db.runs[i]?.length).at(-1);
+  root.innerHTML=`<div class="chessList110"><aside>
+    ${art.img(paintings[topic])}
+    <div class="chessTitle110"><small>千戏馆 · ${Object.keys(db.wins).length} / 1,000</small><h2>${groups[topic]}</h2>
+    <p>第 ${roman(topic+1)} 卷　${solved} / 100 场</p></div>
+    <div class="chessSpines110">${groups.map((s,i)=>btn('page'+i,ic(icons[i])+s,i===topic?'selected110':'')).join('')}</div>
+    <div class="chessStart110">${btn('daily','今日推荐 '+ic('arrow'),'primary110')}${next!==undefined?btn('open'+next,'续玩 '+(next+1)+' 场'):''}</div>
+   </aside><div class="books110">
+    <div class="chessSearch110"><input id="find91" type="search" placeholder="编号或棋局名称" aria-label="搜索千戏馆棋局">
+     ${btn('all','全部',only==='all'?'selected110':'')}${btn('new','未通关',only==='new'?'selected110':'')}${btn('run','续玩',only==='run'?'selected110':'')}</div>
+    <nav>${book.map((b,i)=>btn('volume'+i,titles[b],volume===i?'selected110':'')).join('')}</nav>
+    ${cards}</div></div>`;
+  const search=root.querySelector('#find91');search.value=query;
+  search.oninput=e=>{query=e.target.value.trim();sheet=0;shelfTop=0;listing()};
+  root.scrollTop=0;
+  root.querySelector('.games110').scrollTop=shelfTop
+ }
+ function board(B,play,goal,that,num=0){
+  return `<div class="stones110 ${play?'here91':'there91'}" role="group" aria-label="${play?'当前棋盘':'目标棋盘'}">${B.map((v,i)=>{
+   const marked=play&&goal?.[i]>=0,match=marked&&goal[i]===v;
+   const c='stone'+v+(v<0?' free91':'')+(match?' correct91':marked?' target91':'')+(tip===i&&play?' hint91':'')+(that&&that[i]!==v?' predict91':'')+(pick===i&&play?' aiming91':'');
+   const content=`<span>${v<0?'·':v}</span>${that&&that[i]!==v?'<b>'+that[i]+'</b>':''}`;
+   return play?btn('tap'+i,content,c,num,`aria-label="第 ${row(i)+1} 行第 ${col(i)+1} 列，当前 ${v}${marked?'，目标 '+goal[i]:''}"`):`<div class="${c}">${content}</div>`
+  }).join('')}</div>`
+ }
+ function render(){
+  if(selected===null){listing();return}
+  const g=game(selected),now=replay(g,moves),{B,stage,won,lost}=now;
   const target=g.goals[won?stage-1:stage],n=moves.length;
-  const extra=g.m%5===3||g.m>=15?g.k===13&&g.m%5===3?'清列后在落点留一个 1。':'先给落点加一，再操作。':'';
-  const summary=g.m>=15;
-  root.innerHTML='<div class="top91">'+btn('list','‹ 千戏馆')+'<strong>'+name(selected)+'</strong> '+(won?'过关':lost?'步数耗尽':'余 '+(g.limit-n)+' 步')+'</div>'+
-   '<p>'+explain(g.k)+'。数字按 0 至 3 循环。'+extra+missions[g.m]+'。</p>'+
-   '<div class="boards91"><div>当前棋盘'+grid(B,!won&&!lost,target)+'</div><div>目标 '+Math.min(stage+1,g.goals.length)+' / '+g.goals.length+
-   (summary?'<p>'+['从上至下','从左至右','左上、右上、左下、右下','左上斜线、右上斜线','按 0 至 3 排列'][g.m-15]+'</p>当前 '+objective(B,g.m).join(' / ')+'<p style="color:#ffda88">目标 '+target.join(' / ')+'</p>':grid(target,false))+'</div></div>'+
-   '<div class="top91">'+(won?'通关 · 最佳 '+db.wins[selected]+' 步 '+btn('next','下一场','gold91'):btn('undo','撤销','',!n)+btn('hint','指路'))+btn('retry','重玩')+'</div><p role="status">'+(mode||'依照目标点击左盘，· 可忽略。')+'</p>';
-  root.scrollTop=0
+  const projected=pick>=0?advance(B,g.k,g.m,pick,moves.at(-1)):null;
+  const extra=g.m%5===3||g.m>=15?g.k===13&&g.m%5===3?'先在所选处加一，清列后保留一个 1。':'先给落点加一。':'';
+  const rule=missions[g.m]+(g.m>=15?['','，禁连点','，每步后首行右移','，同时触发镜像格','，每步后全盘倒序'][g.m%5]:'');
+  const position=g.m>=15?['从上到下的行和','从左到右的列和','四个象限的总和','两条对角线之和','数字 0 至 3 的数量'][g.m-15]:'';
+  const compare=g.m>=15?`<div class="sum91"><div>${position}</div>${objective(B,g.m).map((v,i)=>`<span class="${v===target[i]?'correct91':''}"><em>${[i+1+' 行',i+1+' 列',['左上','右上','左下','右下'][i],['↘','↙'][i],'数字 '+i][g.m-15]}</em><b>${v}</b> → ${target[i]}${projected?'<i>预演 '+objective(projected,g.m)[i]+'</i>':''}</span>`).join('')}</div>`:board(target,false);
+  const arc=PROFILE.arc104?.active;
+  const result=won?`<strong>${ic('medal')} 已破局 · 最佳 ${db.wins[selected]} 步</strong>`:lost?'步数已尽':'还剩 '+(g.limit-n)+' 步';
+  root.innerHTML=`<div class="chessPlay110">
+   <div class="chessArt110">${art.img(paintings[topic])}<div>
+    ${btn('list',ic('back')+' 千戏馆')}<span class="index91">第 ${selected+1} 场 · ${groups[topic]}</span>
+    <h2>${stageName(selected+1)}</h2><p>${explain(g.k)}。数字按 0 到 3 循环。${extra}</p><b>${rule}。</b>
+    <span class="merit110">${db.wins[selected]?'最佳 '+db.wins[selected]+' 步':'首通 +2 活动积分'}　·　自动记步</span>
+   </div></div>
+   <div class="chessArena110"><div class="chessRun110">
+    <div class="progress91"><span>${result}</span><span>目标 ${Math.min(stage+1,g.goals.length)} / ${g.goals.length}</span></div>
+    <div class="boards110"><div><small>${projected?'预演 · 右下数字为落子后':'当前棋盘'}</small>${board(B,true,g.m>=15?null:target,projected,won||lost)}</div><div><small>目标 · ${g.m>=15?'对照总数':'空点可忽略'}</small>${compare}</div></div>
+    <p role="status" aria-live="polite">${message||(lost?'步数耗尽，撤回一步即可继续。':preview?'先点棋格预演变化，确认后落子。':'点左盘改变数字，青边表示此格符合目标。')}</p>
+    <p hidden data-error110></p>
+    <div class="chessButtons110">${won?btn('next','下一场','primary110')+btn('home','今日行旅')+(arc?btn('arc','返回星途'):''):btn('undo','撤回','',!n)+btn('hint','指路','',lost)+btn('preview',preview?'退出预演':'预演',preview?'selected110':'',lost)+(preview?btn('apply','落子','primary110',!projected):'')}${btn('retry','重玩')}</div>
+   </div></div></div>`
+ }
+ function save(next,won=false){
+  const runs={...db.runs},wins={...db.wins},first=won&&!wins[selected];
+  if(!next.length||won)delete runs[selected];else runs[selected]=next;
+  if(won)wins[selected]=Math.min(next.length,wins[selected]||Infinity);
+  const events={...state,arcade91:{...db,wins,runs},points:state.points+(first?2:0)},patch={events};
+  if(won){
+   const arc=SuperArc.planWin('arcade',{win:true,owner:String(who||'guest'),mode:selected+1,moves:next.length},patch);
+   const medal=window.League95?.won(7,patch);
+   message=[first?'首通 · 活动积分 +2':'复练完成',arc,medal].filter(Boolean).join('　')
+  }
+  if(!art.commit(patch,!won)){message='';art.failIn(root);return false}
+  state=events;db=events.arcade91;moves=next;
+  if(won){art.sync();art.sound('win')}
+  return true
  }
  root.onclick=e=>{
-  const b=e.target.closest('button[data-op]');if(!b||!root.contains(b)||b.disabled||who!==window.__WSS_CURRENT_USER||state!==window.Arcade91.state())return;
-  const before=[...root.querySelectorAll('.board91:first-of-type button[data-op^="tap"]')].slice(0,16).map(el=>el.textContent),top=root.scrollTop;
-  const [op,val]=b.dataset.op.match(/[a-z]+|\d+/g),v=Number(val);mode='';
-  if(op==='filter')only=!only;
-  if(op==='page')page=v;
+  const b=e.target.closest('button[data-op]');
+  if(!b||b.disabled||!root.contains(b)||who!==window.__WSS_CURRENT_USER||state!==window.Arcade91.state()||profile!==PROFILE||root.classList.contains('hidden'))return;
+  const [op,val]=b.dataset.op.match(/[a-z]+|\d+/g),v=op==='apply'?pick:Number(val);
+  if(op==='home')return openWssCalendar();
+  if(op==='arc'){document.getElementById('btn-close-calendar').click();return SuperArc.open()}
+  const scroll=root.querySelector('.chessArena110')?.scrollTop||0;
+  message='';tip=-1;
+  if(op==='prev'||op==='more'){sheet+=op==='more'?1:-1;shelfTop=0}
+  if(['all','new','run','page','volume'].includes(op)){shelfTop=0;sheet=0}
+  if(['all','new','run'].includes(op)){only=op;if(op==='all')query=''}
+  if(op==='page'||op==='volume'){if(op==='page'){topic=v;volume=0}else volume=v;query='';if(only==='run')only='all'}
   if(op==='list')selected=null;
   if(op==='daily'||op==='open'||op==='next'){
-   selected=op==='daily'?Math.floor(Date.now()/86400000)%1000:op==='next'?(selected+1)%1000:v;
-   page=Math.floor(selected/100)
+    if(selected===null)shelfTop=root.querySelector('.games110').scrollTop;
+    selected=op==='daily'?Voyage110.makeRoute(getTodayKey()).legs[0].find(t=>t.hall==='arcade').mode-1:op==='next'?(selected+1)%1000:v;
+    topic=Math.floor(selected/100);volume=Math.floor(selected%100/20);
+    moves=clean110(db,selected);preview=false;pick=-1
   }
+  let before,after;
   if(selected!==null){
-   const g=game(selected),moves=db.runs[selected]??=[];
-   if(op==='retry')moves.length=0;
-   if(op==='undo'&&!replay(g,moves).won)moves.pop();
-   const now=replay(g,moves);
-   if(op==='hint'){
-    const j=moves.findIndex((x,i)=>g.path[i]!==x);
-    mode=j>=0?'先撤回 '+(moves.length-j)+' 步可回到示范路线。':'点第 '+(row(g.path[moves.length])+1)+' 行、第 '+(col(g.path[moves.length])+1)+' 列。'
+   const g=game(selected),now=replay(g,moves);before=now.B;
+   if(op==='preview'){preview=!preview;pick=-1}
+   if(op==='retry'||op==='undo'){
+    pick=-1;if(!save(op==='retry'?[]:moves.slice(0,-1)))return
    }
-   if(op==='tap'&&!now.won&&!now.lost){
-    const after=replay(g,[...moves,v]);
-    if(!after)mode='这一步无变化或违反禁连点，请换一格。';
-    else{
-     moves.push(v);
-     if(after.won){
-      if(!db.wins[selected]){state.points+=2;mode='首通奖励已入账 · 活动积分 +2'}
-      else mode='复练完成';
-      const notice=window.SuperArc?.report('arcade',{win:true,owner:String(who||'guest'),mode:selected+1,moves:moves.length});
-      if(notice)mode+=' · '+notice;
-      const stamp95=window.League95?.won(7);if(stamp95)mode+=' · '+stamp95;
-      db.wins[selected]=Math.min(moves.length,db.wins[selected]||Infinity)
-     }else if(after.lost)mode='步数已用完，可撤销或重玩。';
-     else if(after.stage!==now.stage)mode='已完成上一印，目标已更新。'
+   if(op==='hint'){
+    pick=-1;
+    const j=moves.findIndex((x,i)=>g.path[i]!==x);
+    const direct=j<0?g.path[moves.length]:cells.find(i=>replay(g,[...moves,i])?.won);
+    if(direct!=null){tip=direct;message='点第 '+(row(tip)+1)+' 行、第 '+(col(tip)+1)+' 列。'}
+    else message='先撤回 '+(moves.length-j)+' 步可回到示范路线。'
+   }
+   if((op==='tap'||op==='apply')&&!now.won&&!now.lost){
+    const i=op==='apply'?pick:v,next=[...moves,i];
+    after=replay(g,next);
+    if(!after){pick=-1;message='这一步无变化或违反禁连点，请换一格。'}
+    else if(preview&&op==='tap'){
+     pick=i;message='会改变 '+after.B.filter((x,j)=>before[j]!==x).length+' 格。'+(after.won?'可以破局。':after.stage!==now.stage?'可以过印。':'')+'按「落子」确认。'
+    }else{
+     if(!save(next,after.won))return;
+     pick=-1;
+     if(!after.won&&after.lost)message='步数已用完，可撤回或重玩。';
+     else if(!after.won&&after.stage!==now.stage)message='上一目标达成，目标已更新。'
     }
    }
-   if(['tap','undo','retry'].includes(op))save()
   }
-  render()
-  if(['tap','hint','undo','retry'].includes(op)){
-   root.scrollTop=top;
-   const cells=[...root.querySelectorAll('.board91 button[data-op^="tap"]')].slice(0,before.length)
-   if(!WssMotion.reduced()&&!WssMotion.eco())cells.forEach((el,i)=>{
-    if(el.textContent===before[i])return;
-    const dist=op==='tap'?Math.abs(row(v)-row(i))+Math.abs(col(v)-col(i)):0
-    el.animate([{scale:'.91',boxShadow:'inset 0 0 0 2px #fff9d9'},{scale:'1.035',boxShadow:'inset 0 0 12px #fbc77470',offset:.52},{scale:'1',boxShadow:'inset 0 0 0 transparent'}],{duration:280,delay:Math.min(105,23*dist),easing:'cubic-bezier(.23,.7,.3,1)'})
-   })
-   if(e.detail===0)root.querySelector('[data-op="'+b.dataset.op+'"]:not(:disabled)')?.focus({preventScroll:true})
-  }
+  render();
+  if(!before)return;
+  root.querySelector('.chessArena110').scrollTop=scroll;
+  if(after&&pick<0&&art.motion())root.querySelectorAll('.here91 button').forEach((x,i)=>{
+    if(before[i]===after.B[i])return;
+    x.animate([{transform:'scale(.89)',boxShadow:'inset 0 0 0 3px #ffedbf'},{transform:'scale(1.045)'},{transform:'none'}],{duration:250,delay:(Math.abs(row(v)-row(i))+Math.abs(col(v)-col(i)))*22})
+  });
+  if(!e.detail)root.querySelector('[data-op="'+b.dataset.op+'"]:enabled')?.focus({preventScroll:true})
  };
  render()
 }
