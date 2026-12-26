@@ -557,8 +557,9 @@ class Painter{
       }
       let yy=-size-6;
       if(!boss){
-        bar(c,-24,yy,48,5,hp,'#ff8171');
-        bar(c,-24,yy+6,48,2,e.poise/C.FOES[e.type].poise,gold);
+        bar(c,-24,yy,48,5,hp,e.elite?'#ffb062':'#ff8171');
+        if(e.elite)badge(c,-35,yy+1,'锐','#ff9b6a');
+        bar(c,-24,yy+6,48,2,e.poise/(e.posture||C.FOES[e.type].poise),gold);
       }
       if(e.break)badge(c,0,yy-13,'破',gold);
       else if(e.id===s.mark)badge(c,0,yy-14,'令',gold);

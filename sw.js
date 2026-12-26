@@ -1,5 +1,5 @@
 // 万界狂想曲 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v119-desk119-astra2-cache';
+const CACHE_NAME = 'wanshisha-v120-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -75,6 +75,24 @@ async function pool(files,limit,task){
    while(i<files.length)await task(files[i++])
  }))
 }
+// 更新期间如碰到旧静态资源，保留原缓存直到本次操作与战斗组件全部就绪。
+const inputRevision={
+ "index.html": "id=\"game-input-120\"",
+ "keys90.js": "function mousePair(",
+ "crane-core.js": "function redAlert(",
+ "crane-edge.css": "#guard.evade",
+ "crane-edge.js": "simpleOption()",
+ "crane-vault.js": "simple:true",
+ "crane-view.js": "if(e.elite)badge(",
+ "lantern-play.js": "Keys90.mousePair",
+ "lantern-menu.js": "左键跃起、右键射击",
+ "lantern-garden.js": "Keys90.field(",
+ "twins83.js": "function quickCast(",
+ "star93.js": "fleets120",
+ "rift-sim110.js": "const rank=g.difficulty;",
+ "rift110.js": "inField:()=>",
+ "school-data119.js": "简易操作下按住左键"
+};
 async function download951(url){
  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),30000);
  try{
@@ -84,6 +102,8 @@ async function download951(url){
      const code=await res.clone().text();
      const markers={'guide89.js':'WssScholar119',"companion119.js":"WssSide119=api","scholar119.js":"WssScholar119=api","union119.js":"WssUnion119=api","sync-view119.js":"WssSyncView119=","school-data119.js":"WssCourses119=","school119.js":"WssSchool119=","connect119.js":"WssRooms119=","sync-view119.css":"#pair119","school119.css":"#learnAwards119","mobile119.css":"#room-qr119",'worlds.css':'.worlds-sign','world-art.js':'const WssAlbums=','world-gallery.js':'const WorldGallery=','world-gallery.css':'#worldGallery','spectrum110.js':'const TablePaint110=','card-show.js':'function battleLandscape(root)','poker-wardrobe.js':'--bx110','regular110.css':'#turn110',"crane-edge.js":"WssScholar119",'crane-core.js':'root.CraneCombat',"crane-vault.js":"WssSide119",'crane-view.js':'window.CraneView','crane-entry.css':'#gate-edge','crane-edge.css':'.viewClip','ferry110.js':'window.Ferry110=', 'ferry110.css':'.weekRows', 'riverTales.js':'RiverTales','trailHints.js':'window.TrailHints=', 'voyage110.js':'Voyage110','chronicle110.js':'window.Atlas110=', 'event110.css':'.fleet110','baigong113.js':'BG113','treasury113.js':'Treasury113','atlas-bag113.js':'AtlasBag113','locks113.js':'Locks113','roads-bag113.js':'RoadBag113','bag-ui113.js':'BagUI113','bag-ui113.css':'.bg-object','loot822.js':'AtlasBag113','draw89.js':'Treasury113','relics891.js':'Treasury113','shan-battle113.css': '#sb113', 'shan-map113.css': '.sm113', 'shan113.css': '#gate-shan113', 'shan-battle113.js': 'ShanBattle113', 'shan-map113.js': 'ShanMap113', 'shan-rule113.js': 'ShanRule113', 'shan-time113.js': 'ShanTime113', 'shan-world113.js': 'ShanWorld113', 'shan113.js': 'gate-shan113','lantern-art.js':'window.LanternArt=', 'lantern-play.js':'window.LanternPlay=', 'lantern-foyer.js':'give(moved?target:who,g.n)', 'lantern-foyer.css':'#lfGive[data-tab=gifts]', "lantern-kit.js":"resetAccount()", 'lantern-menu.js':'window.LanternMenu=', 'lantern-garden.js':'window.LanternGarden=', 'lantern-rules.js':'function initRace(','rift-sim110.js':'root.RiftSim=api','rift-view110.js':'window.RiftView=', 'rift110.js':'window.Rift110=','wishes.js':'function registerWin(', 'wishes.css':'wishCheckout','market99.js':'wishDelivery','credit89.js':'Wishes.matches','cross96.js':'recipes:()=>rare.map','trade97.js':'Wishes?.fight','cinema109.js':'premiere109','cinema109.css':'#screen109','pvCut90.js':'quay114_lastFerry','economy104.css':'.econNav','economy104.js':'window.Economy104=', 'clearing101.js':'mods.cycle=Economy104','locale97.js':'资产与时钟','star93.js':'openRift()','super104.js':'function consolation(', 'puzzle104.js':'window.Sky104=', 'vista104.css':'#arc104-open',"arcade91.js":"practice119",'relay93.js':'LanternPlay?.open(id,n-1)','prologue89.js':"LanternPlay?.open('chase')",'twins83.js':'function previewHand109(', 'twins83.css':'.route109','unite95.js':'s.frontier110','arts91.js':'*.7).toFixed(2)','motion84.js':'resHD101','keys90.js':'鹤刃行','silk88.js':'#ritual90,#star93'};
      const marker=markers[url.slice(base.length)];
+     const controlMarker=inputRevision[url.slice(base.length)];
+     if(controlMarker&&!code.includes(controlMarker))throw Error("战斗组件尚未就绪 "+url);
      const inkMarker=inkPrograms[url.slice(base.length)];
      if(inkMarker&&!code.includes(inkMarker))throw Error('界面更新尚未就绪 '+url);
      if(url.endsWith('/lantern-foyer.js')&&(!code.includes('双人合击与送鹤')||!code.includes('coverPaint1181')))throw Error('灯会尚未就绪');

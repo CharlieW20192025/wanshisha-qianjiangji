@@ -15,7 +15,7 @@ const ranks=(s)=>s.mode+'-'+s.weapon+'-'+s.diff;
 const stamp=s=>({mode:s.mode,w:s.weapon,d:s.diff,stage:s.cleared,score:C.score(s),time:s.elapsed,seed:s.seed,win:s.phase==='won',date:day()});
 const cleanClip=c=>C.validClip(c)?{v:1,w:c.w,path:c.path.map(a=>a.slice()),moves:c.moves.map(a=>a.slice())}:null;
 function blank(){
-  return {version:1,tick:0,weapon:0,diff:1,mode:0,seal:0,sound:true,hints:true,still:false,lesson:false,
+  return {version:1,tick:0,weapon:0,diff:0,simple:true,mode:0,seal:0,sound:true,hints:true,still:false,lesson:false,
     tally:{},best:{},recent:[],wins:[0,0,0,0,0],visits:0,tower:0,peak:0,library:[],deck:[],rival:0,nextId:1,
     run:null,last:null,daily:null,setList:[],pages:[],conquests:0,wonHard:false};
 }
@@ -34,7 +34,7 @@ const TITLES=[
   ['四象合鸣','激活过四种武诀组合',d=>d.setList.length,4],
   ['万卷归宗','习得所有武诀',d=>d.pages.length,24],
   ['破镜而出','问影塔单次突破 12 层',d=>d.tower,12],
-  ['雪尽天明','在修罗难度下通关',d=>d.wonHard?1:0,1],
+  ['雪尽天明','在修罗或更高难度下通关',d=>d.wonHard?1:0,1],
   ['执灯人','累计击碎 9 枚护印',d=>d.tally.seals,9],
   ['战无止境','闯关、每日或连战通关 10 次',d=>total(d.wins),10]
 ];
@@ -52,7 +52,7 @@ function normalize(x){
   if(!x||x.version!==1)throw Error('存档不是当前版本，已保留原件');
   const d=blank();
   d.tick=count(x.tick);d.weapon=select(C.WEAPONS,x.weapon);d.mode=select(C.MODES,x.mode);d.diff=select(C.DIFFICULTY,x.diff);
-  for(const k of ['lesson','sound','hints','still','wonHard'])if(typeof x[k]==='boolean')d[k]=x[k];
+  for(const k of ['lesson','sound','hints','still','simple','wonHard'])if(typeof x[k]==='boolean')d[k]=x[k];
   for(const k of ['tower','peak','visits','conquests'])d[k]=count(x[k]);
   for(const k of numbers)d.tally[k]=count(x.tally?.[k]);
   d.wins=d.wins.map((v,i)=>count(x.wins?.[i]));
@@ -60,7 +60,7 @@ function normalize(x){
   d.setList=C.SETS.flatMap((_,k)=>x.setList?.includes(k)?[k]:[]);
   d.seal=seals(d)[x.seal]?select(C.SEALS,x.seal):0;
   d.recent=(Array.isArray(x.recent)?x.recent:[]).slice(0,10).map(cleanStamp).filter(Boolean);
-  for(const [k,b] of Object.entries(x.best||{}))if(/^[0-3]-[0-4]-[0-2]$/.test(k)&&cleanStamp(b))d.best[k]=cleanStamp(b);
+  for(const [k,b] of Object.entries(x.best||{}))if(/^[0-3]-[0-4]-[0-3]$/.test(k)&&cleanStamp(b))d.best[k]=cleanStamp(b);
   d.daily=cleanStamp(x.daily);
   if(Array.isArray(x.library))for(const c of x.library.slice(0,12)){
     if(c&&count(c.id)&&C.validClip(c.clip)&&!d.library.some(r=>r.id===c.id)){
@@ -92,7 +92,7 @@ function finish(d,s){
   if(s.practice||s.recorded||!['lost','won'].includes(s.phase))return;
   tally(d,s);s.recorded=true;
   const a=stamp(s);
-  if(a.win){d.wins[s.weapon]++;if(s.diff===2)d.wonHard=true;d.conquests++}
+  if(a.win){d.wins[s.weapon]++;if(s.diff>=2)d.wonHard=true;d.conquests++}
   const k=ranks(s),b=d.best[k];
   if(!b||a.stage>b.stage||a.stage===b.stage&&a.score>b.score)d.best[k]=a;
   if(s.mode===1&&(!d.daily||dayscore(s)!==String(d.daily.seed)||a.score>d.daily.score))d.daily=a;

@@ -3,6 +3,63 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<!-- 只接管游戏文档收到的事件。保留浏览器的刷新、输入框编辑以及场内自定义手势。 -->
+<style id="game-surface-120">
+html,body{overscroll-behavior:none;touch-action:pan-x pan-y}
+body{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+img,canvas,video,a,svg{-webkit-user-drag:none}
+input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+</style>
+<script id="game-input-120">
+(()=>{
+ 'use strict';
+ const textField=e=>{
+  const node=e.composedPath()[0];
+  return node?.isContentEditable||node?.matches?.('input,textarea,select');
+ };
+ const cancel=e=>{if(e.cancelable)e.preventDefault()};
+ const consume=e=>{cancel(e);e.stopImmediatePropagation()};
+ const on=(name,fn)=>window.addEventListener(name,fn,{capture:true,passive:false});
+ // 用物理键码同时兼容方向键、中文输入法、非美式布局和自定义键位。
+ on('keydown',e=>{
+  const k=e.code||e.key,mod=e.ctrlKey||e.metaKey;
+  if(k==='F5'||k==='BrowserRefresh'||mod&&!e.altKey&&(k==='KeyR'||e.key?.toLowerCase()==='r')){
+   e.stopImmediatePropagation();return;
+  }
+  const edit=textField(e);
+  if(edit&&(e.isComposing||e.getModifierState?.('AltGraph')||
+    mod&&!e.altKey&&/^(?:Key[ACVXYZ]|Arrow\w+|Home|End|Delete|Backspace|Insert)$/.test(k)))return;
+  if(k==='ContextMenu'||/^Browser(?:Back|Forward|Home|Search|Favorites|Stop)$/.test(k)||k==='F10'&&e.shiftKey){consume(e);return}
+  if(e.isComposing)return;
+  if(!edit&&/^(?:Backspace|PageUp|PageDown|Home|End)$/.test(k))cancel(e);
+  if(mod||e.altKey||/^F(?:[1-9]|1[0-2])$/.test(k)){
+   // 塔防编队与地图工坊撤销、影院全屏保留场内响应，阻止对应网页动作。
+   if(e.ctrlKey&&!e.metaKey&&!e.altKey&&/^(?:Digit[1-4]|Key[YZ])$/.test(k)||
+      /^F[2678]$/.test(k)||e.altKey&&k==='Enter'){cancel(e);return}
+   if(!edit||mod||e.altKey&&/^Arrow(Left|Right)$/.test(k)||/^F\d+$/.test(k))consume(e);
+  }
+ });
+ // 先留给菜单、键位设置、连珠等玩法，再收掉未被使用的浏览器导航和页面滚动。
+ window.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.isComposing||textField(e))return;
+  if(/^(?:Slash|Quote|ArrowUp|ArrowDown|ArrowLeft|ArrowRight)$/.test(e.code)||
+     e.code==='Space'&&!e.composedPath()[0]?.closest?.('button,a,summary,[role=button],[role=checkbox]'))cancel(e)
+ });
+ on('keyup',e=>{if(e.key==='Alt'&&!textField(e))cancel(e)});
+ on('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button>=3)consume(e)});
+ on('pointerup',e=>{if(e.pointerType==='mouse'&&e.button>=3)cancel(e)});
+ for(const t of ['mousedown','mouseup','auxclick','dblclick','click'])on(t,e=>{
+  if(e.button>0){cancel(e);return}
+  if(t==='mousedown'&&e.detail>1&&!textField(e)||t==='dblclick'&&!textField(e))cancel(e);
+  if(t==='click'&&(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)&&e.composedPath()[0]?.closest?.('a[href]'))cancel(e)
+ });
+ on('contextmenu',cancel);
+ on('selectstart',e=>{if(!textField(e))cancel(e)});
+ for(const t of ['dragstart','dragover','drop','gesturestart','gesturechange','gestureend'])on(t,cancel);
+ on('wheel',e=>{if(e.ctrlKey||e.metaKey||e.altKey)consume(e)});
+})();
+</script>
+
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -11,10 +68,10 @@
 <meta name="application-name" content="万界狂想曲" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=stars-57a60d00" />
 <link rel="icon" type="image/x-icon" href="app_5a.ico?v=stars-57a60d00" />
-<link rel="manifest" href="manifest.webmanifest?v=119" />
+<link rel="manifest" href="manifest.webmanifest?v=120" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=stars-57a60d00" />
 
-<title>万界狂想曲 | V119 万境同游</title>
+<title>万界狂想曲 | V120 群锋压境</title>
 <link rel="preload" href="festival/gifts.webp" as="image" fetchpriority="high">
 <script>if(location.protocol!=='file:')for(const i of [1,0])document.write('<link rel="preload" href="ink/puppet84-'+i+'.webp" as="image" fetchpriority="high">')</script>
 <link rel="preload" href="ink/worlds-title.webp" as="image" fetchpriority="high">
@@ -8087,7 +8144,7 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
 <script src="credit89.js?v=92-quill1181"></script>
 <script src="skins89.js?v=89a"></script>
 <script src="vault89.js?v=92-quill1181"></script>
-<script src="keys90.js?v=crane-edge"></script>
+<script src="keys90.js?v=crane-edge&ops=120"></script>
 <script src="draw89.js?v=92&items=1"></script>
 <script src="director90.js?v=93hd4"></script>
 <script src="ritual90.js?v=92"></script>
@@ -8958,7 +9015,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <nav>
       <button id="btn-title-account"><i id="title-acct-dot"></i><span id="title-acct-label">登录</span></button>
       <button id="btn-title-music-toggle" aria-label="切换音乐"><span id="title-music-ico">♫</span><span id="title-music-label">奏响战歌</span></button>
-      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V119 更新公告</button>
+      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V120 更新公告</button>
       <button id="btn-title-settings" aria-keyshortcuts="Escape" title="设置">设置</button>
     </nav>
   </div>
@@ -9136,7 +9193,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="flex items-center justify-between pb-3 border-b border-slate-700/80">
       <div>
         <h3 id="settings-heading" class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
-        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V119</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
+        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V120</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
         <p id="art951" class="text-xs text-slate-300" hidden></p>
       </div>
       <div class="desk-home-actions">
@@ -9147,7 +9204,32 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <button type="button" data-open-announcements class="mt-3 px-3 py-2 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-100 text-xs font-bold">公告与更新日志</button>
     <label class="lang97" translate="no">🌐 Language <select aria-label="Language" id="lang97"></select></label>
     <button type="button" id="keySettings90" onclick="Keys90.open()" class="mt-3 px-3 py-2 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-100 text-xs font-bold">按键设置</button>
-    <div class="id96" hidden><span>玩家 ID　<b></b></span><button type="button" data-copy96>复制 ID</button></div>
+    <button type="button" id="screen120" hidden aria-pressed="false" class="mt-3 px-3 py-2 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-100 text-xs font-bold">全屏游玩</button>
+<script>
+(()=>{
+ const button=document.getElementById('screen120'),root=document.documentElement;
+ const enter=root.requestFullscreen||root.webkitRequestFullscreen;
+ const leave=document.exitFullscreen||document.webkitExitFullscreen;
+ if(!enter||!leave||document.fullscreenEnabled===false)return;
+ const active=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+ const sync=()=>{
+   button.hidden=false;
+   button.setAttribute('aria-pressed',String(active()));
+   button.textContent=active()?'退出全屏':'全屏游玩';
+ };
+ button.addEventListener('click',async()=>{
+   try{
+     if(active())await leave.call(document);
+     else await enter.call(root);
+     sync()
+   }catch{button.textContent='当前窗口无法切换全屏'}
+ });
+ for(const t of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(t,sync);
+ sync()
+})();
+</script>
+
+<div class="id96" hidden><span>玩家 ID　<b></b></span><button type="button" data-copy96>复制 ID</button></div>
     <div class="rename-bar92"><span>游戏昵称　<b data-alias92>侠士</b></span><button type="button" data-name92>修改名字</button></div><button hidden id="pv-pack" type="button" style="padding:8px;color:#92e3d3;font-size:12px">下载全部立绘以便离线游玩（约 80 MB）</button>
 
     <!-- 0. Direct HD PV Video Download Center (Mobile & Desktop) -->
@@ -9577,7 +9659,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="wss-stage-bottombar">
         <div class="wss-stage-summary">
           <span class="worlds-bar"><img class="worlds-sign" src="ink/worlds-small.webp" width="486" height="162" alt="万界狂想曲" translate="no" draggable="false"></span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V119 万境同游</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V120 群锋压境</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万境星途 · 一万场超级活动已开放，进入「万史历」追踪</span>
         </div>
@@ -11009,6 +11091,13 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">当前版本与历史更新。点开版号查看更新内容。</p>
+    <details data-release="V120" open><summary><strong>V120</strong> 群锋压境 · 双键出招与四档敌阵</summary><div class="release-note">
+<p><b>鹤刃行</b>　按住左键连攻，点右键招架。红招即将命中时，有闪身次数就能按右键闪避。沈砚秋仍须手动松手打贯穿。选人或暂停时可以关闭「简易操作」。</p>
+<p>「初行」也有精锐和增援。六个小怪阵合计 81 人，侠客 100 人，修罗 112 人，绝境 148 人。优先打断带「锐」字的敌人，当心侧翼包夹和守将追击。</p>
+<p><b>鹤影潮生</b>　点左键或轻触空地，按绝技、战技、秘技顺序释放一招。拖动走位，右键闪身。进入「风浪」选择四档难度。首波敌群扩大，提防两侧截路的敌人。</p>
+<p><b>星际塔防</b>　经典星门在星图选巡航、标准、铁血或深渊。首领有护航舰。裂星远征增加兵力，黑曜战线加强攻势。已出战的存档保留原难度。</p>
+<p><b>双城追逐与追鹤令</b>　左键起跳，右键分别滑行、射击。手机可点左右半屏。战场会拦截网页菜单、拖图、选字和滚屏，保留刷新。电脑可按 Esc 进设置，选「全屏游玩」。</p>
+</div></details>
     <details data-release="V119" open><summary><strong>V119</strong> 万境同游 · 跨端同步与学堂结业礼</summary><p id="sg-credit">大厅主将下方新增 Starglade 5v5 入口。原作由 kevintngo 发布，仅作免费推广，方便玩家打开。游戏及素材版权归原权利人所有。</p><p id="desk-home-news">电脑端按 Esc 打开或关闭设置。点「返回主界面」回到大厅，对局中的退出操作会先提示确认。</p><div class="release-note">
       <p>在电脑和手机上登录同一玩家 ID，进度会自动同步。账号页可扫码填写 ID，仍需原密码。离线修改会在联网后继续同步。正在对战时，请先回到大厅接收另一台设备的存档。</p>
       <p>两端同时有新进度时，合并武将、收藏、任务与领奖记录。余额和同种道具数量冲突保留较高值，单端消费照常扣除。账号备用工具可下载最近一次云端合并前的两份原档。灯会、跑酷与鹤刃行也加入了同账号云档。</p>
@@ -13138,7 +13227,7 @@ function initPwaSupport() {
     if (!document.querySelector('link[rel="manifest"]')) {
       const link = document.createElement('link');
       link.rel = 'manifest';
-      link.href = 'manifest.webmanifest?v=119';
+      link.href = 'manifest.webmanifest?v=120';
       document.head.appendChild(link);
     }
     // Register Service Worker on HTTPS/localhost so mobile Chrome/Edge enables native "Download Shortcut / Install App"
@@ -25730,14 +25819,6 @@ window.addEventListener('DOMContentLoaded', () => {
     pwaBtn.classList.add('hidden');
   });
   // Anti-copy / source inspection deterrents (non-intrusive for inputs)
-  document.addEventListener('contextmenu', e => {
-    if (!['INPUT', 'TEXTAREA'].includes(e.target.tagName)) e.preventDefault();
-  });
-  document.addEventListener('keydown', e => {
-    if ((e.ctrlKey || e.metaKey) && ['u','s','U','S'].includes(e.key)) { e.preventDefault(); showToast('🛡️ 源码已启用史诗级加密保护'); }
-    if (e.key === 'F12' || ((e.ctrlKey || e.metaKey) && e.shiftKey && ['I','i','J','j','C','c'].includes(e.key))) { e.preventDefault(); }
-  });
-
   updateTopHud();
 
   // Start real-time ancient market & 1-hour offline-capable dividend clock
@@ -26888,7 +26969,18 @@ window.addEventListener('DOMContentLoaded', () => {
    const examples=ALL_HEROES.filter(h=>h.s.some(sk=>PRIMITIVES[sk.e]?.chronicle?.[0]===key));
    sections.push(['史传',name,[rule,'可在武将库搜索「'+name+'」。代表武将有'+examples.slice(0,5).map(h=>h.n).join('、')+'。具体的条件奖励请看个人技能。']]);
  }
- sections.push(["操作","电脑端快捷设置",["在封面、大厅或牌局按 Esc 打开设置，再按一次关闭。正在输入、修改按键或查看独立弹窗时，Esc 优先处理当前窗口。","点设置顶部的「返回主界面」回到游戏大厅。中途离桌请看清确认提示，斗地主和联机沿用原有结算或离房规则。要看开场动画，请选「返回开始画卷」。"]]);
+ sections.push(["操作","双键出招与战场操作",[
+    "电脑在开始界面或大厅按 Esc 打开设置，支持全屏的浏览器会显示「全屏游玩」。游戏会拦截网页右键菜单、拖图、选字、中键滚动和常见网页快捷键。F5、Ctrl 或 ⌘ 加 R 仍会刷新。浏览器和系统保留的快捷键可能优先响应。",
+    "鹤刃行可在选人和暂停时切换「简易操作」。按住左键或「攻」连续出招，沈砚秋仍要蓄力松手。右键或「架」招架金招。红招即将命中且有闪身次数时，同一键改为闪身。K 手动招架，空格手动闪身。暂停可查招式谱。",
+    "鹤影潮生用方向键或拖动走位，点左键或轻触空地只释放一招，依次检查绝技、战技、秘技。右键闪身。Q、E、R 仍能指定技能，空格闪身。点「风浪」选难度，续战沿用本局设置。",
+    "双城追逐在场地左键跳、右键滑。追鹤令左键跳、右键射击，也可按左右方向键。手机点左右半屏，追逐还可上滑跃起、下滑滑行、右滑换位、左滑合击。",
+    "经典星门用数字 1 至 6 选蓝图，空格开波或暂停，右键取消轨道炮瞄准。裂星远征可长按编队按钮编组，Shift 加数字 1 至 4 召回。地图工坊用左键绘制、右键擦除，中键平移，Ctrl 加 Z 或 Y 撤销或重做。"
+   ]]);
+   sections.push(["操作","四档敌阵与增援",[
+    "鹤刃行闯三关的六个小怪阵，初行、侠客、修罗、绝境依次有 81、100、112、148 名普通敌军，含精锐，不含三位守将。清到最后一人时，下一波可能提前增援。点掉标有「锐」的精锐，留出退路。高难度会出现预判射击、侧翼封路和守将追击。每日一战仍固定为侠客。",
+    "鹤影潮生的游历、破阵、修罗、无间会改变敌军数量、强度和进攻节奏。经典星门在星图切换难度，裂星远征在出征前选择。难度随战局保存，重新出战才应用新选择，模拟靶场保留原数值。"
+   ]]);
+   sections.push(["操作","电脑端快捷设置",["在封面、大厅或牌局按 Esc 打开设置，再按一次关闭。正在输入、修改按键或查看独立弹窗时，Esc 优先处理当前窗口。","点设置顶部的「返回主界面」回到游戏大厅。中途离桌请看清确认提示，斗地主和联机沿用原有结算或离房规则。要看开场动画，请选「返回开始画卷」。"]]);
  sections.push(...[["操作","开场追逐怎么玩",["封面点搭档、摸摸头、拖动或长按蓄力。把中间的牌拖给其中一人，或点两人一起出招。「游园」能选搭档、换灵兽和玩三项小游戏。原版追逐仍可切换。","双城追逐用跳跃跨地障，连跳两次越过叠障，下滑躲悬锁。对准兽门换位突进，四枚星印发动合击。岔路口跳上高路得双倍，滑向低路补给。成功躲避可反击守关兽。","追鹤令在目标入圈时操作。金鹤、地障用跃起，赤印用射击，双靶分两次射击，紫阵可单键合击。无尽达标后可主动结算。按键可以在设置里调整。"]], ["操作", "手牌拖动、翻组和读牌", ["按下一张牌，移到另一张牌上松手，交换它们的位置。只改变显示顺序。拖到边缘稍停可翻组。", "长按不移动读说明。手牌多时用箭头翻组。横屏时点自己的名字查看装备，点技能或谋略展开按钮。"]], ["操作", "手选与智能弃牌怎么搭配", ["假设需要弃 3 张。想自己决定就点满 3 张，核对后确认。翻组仍保留选择。", "如果只确定要弃的 1 张，先点它，再点智能弃牌。系统将补选 2 张，立即弃掉这 3 张。不要先勾想保留的牌。"]], ["操作", "播报一闪而过，怎样复盘", ["先核对目标的体力和护甲，再查战报。穿甲可能让盾保持原值，灼烧等状态会延后扣血。", "手机横屏可以从菜单找战报。连续触发技能时，画面会限制同时出现的提示数，实际结算照常进行。"]], ["玩法", "不同人数怎样配牌", ["常规牌共 250 种，每副另加 2 张巨龙降临。按基础配额，单挑与同屏为 302 张，三人和斗地主为 462 张，五人、国战和首领为 682 张，八人与无尽为 962 张。", "万象牌谱可查单牌数量。点数 A 至 K 按 1 至 13 计算。摸牌堆和弃牌堆分开查找。"]], ["玩法", "先选职业，还是先看史传", ["先看你准备靠什么赢。点职业查常用节奏，再点史传看触发条件与代表武将。拿到武将后读本人技能，核对目标、次数和加成。", "以一鼓作气为例，想吃到首杀相关的收益，就得在出杀前发动。能发动不代表能拿到全部条件奖励。"]], ["玩法", "对手有盾，先出什么", ["准备穿甲后，把最重要的伤害留给下一击。先用其他伤害技能可能提前消耗破阵。", "对方仍能闪时，优先考虑必中或消耗对方手牌。对手有甲时再用火杀，留意下一次准备阶段的灼烧。"]], ["玩法", "身份局和组队局的目标", ["身份局先看自己的身份与胜利条件，再决定救谁。公开队伍的玩法看队标，目标能被点选不代表值得攻击。", "单挑只有一个对手。多人时先看谁接下来行动，再决定是压低他的体力，还是留防御牌等下一轮。"]], ["玩法", "从哪里找关卡与小玩法", ["大厅点「任务」查看征程录，点「万史历」看限时活动。点「鹤引三境」跟随孙宏祥挑战凯特琳、金克丝与乐芙兰。", "「扑克馆」有 45 种玩法，「十境战局」有 10 项挑战。先在各自入口看规则、奖励和限制，结算时核对本局进度。"]], ["联机", "八位房号，和朋友开一局", ["双方用同一版本，分别登录。房主在联机大厅创建房间，客人输入 8 位房号加入。也可用房主的邀请链接或扫码入房。", "双方各选已拥有的武将。客人准备后房主开战。房主设备负责发牌和结算，建议只与信任的朋友对战。"]], ["联机", "断线重连与手动交换连接码", ["短时断线先保持两端页面打开，客人会尝试重连。房主刷新或关闭会结束牌局。", "连接超时可换网络，也可手动交换邀请和应答。手动方式没有自动重连。网络限制可能阻止直连。"]], ["联机", "换机码只在 5 分钟内有效", ["旧机登录，在账号页重新填原密码，生成 12 位换机码。新机填写同一密码与换机码，点接收存档。两端保持在线。", "旧机确认发送，新机核对账号、等级和资源后确认。旧机保留原档。同名账号需密码匹配，覆盖前会备份。"]], ["联机", "同账号换机与自动合档", ["在原设备的账号页启用云同步，等到已同步。在另一台设备选跨设备密码登录，填同一个 16 位玩家 ID 和原密码。也可以扫账号页的登录码填入 ID。两端使用 V119，同名账号请核对 ID。", "对局时先保存在本机，回到大厅接收另一端进度。冲突会自动合并，武将和收藏去重，每种资源分别保留较高值。正常消费照常同步。自定义立绘和设备偏好留在本机。"]], ["联机", "离线备份与云库", ["无法直连时，旧机填写原密码，保存加密文件。把 .wss 文件转到新机，填原密码后导入。先核对新档，再决定如何处理旧档。", "联网登录后会自动同步。合档前的两份存档可以在发生合并的设备上从账号备用工具导出。清除浏览器数据、换网址或换设备前请备份。不要分享密码、换机码或引渡码。"]]]);
  quiz.push(...[["要弃三张，只先点了桃，再点智能弃牌会怎样？", "保留桃", "桃也会被弃掉", 1, "手选的是弃牌。系统补足并立即确认。"], ["想换手牌顺序，应该怎么做？", "拖到另一张上松手", "点重铸", 0, "换位只改变显示顺序。重铸会消耗原牌。"], ["准备穿甲后，对方还能正常出闪吗？", "能", "不能", 0, "穿甲处理护甲。想封住闪，还需对应的必中效果。"], ["要问一张牌在八人局有几张，先去哪里？", "换机与同步", "万象牌谱", 1, "各人数使用的配额不同。"], ["客人网络中断，房主该怎么做？", "刷新页面", "保持页面打开", 1, "房主保留牌局，普通房间可以等待客人重连。"], ["哪一个号码用于邀请好友？", "8 位房号", "12 位换机码", 0, "换机码用于传送个人进度，不能分享。"], ["想换到手机接着玩，先做什么？", "两边同时开局", "等原设备已同步，用同一玩家 ID 登录", 1, "两端登录同一 ID 后自动同步。同时有新进度会自动合并。"], ["准备清理浏览器缓存和站点数据，怎样保护本地档？", "先导出加密备份并保管原密码", "只记住昵称", 0, "站点数据包含本机存档。请先确认已同步，再导出加密备份。"]]);
  sections.push(
@@ -29184,7 +29276,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
           const mismatch=link.rev!==msg.rev,local=changed();
           if(mismatch&&msg.next===link.rev){await report(true);return}
           const union=mismatch||local&&msg.changed;
-          if(union&&!msg.union119){linkStatus94('请将两台设备都更新到 V119，随后将自动合并');return}
+          if(union&&!msg.union119){linkStatus94('请将两台设备都更新到 V119 或更新版本，随后将自动合并');return}
           if(!union&&!msg.changed&&!local){a.pending=false;done();return}
           if(union?!link.host:msg.changed){
             if(!busyGame())linkStatus94(union?'正在接收两端进度并合并':'正在接收进度');
@@ -38259,7 +38351,7 @@ const HandTools = (() => {
 <script src="arts91.js?v=voyage1"></script>
 <script src="weapons89.js?v=91"></script>
 <link rel="stylesheet" href="market99.css?v=river110"><script src="market99.js?v=river110"></script>
-<script src="twins83.js?v=roads1111&items=1-quill1181"></script>
+<script src="twins83.js?v=roads1111&items=1-quill1181&ops=120"></script>
 <script src="guide89.js?v=119"></script>
 <link rel="stylesheet" href="scenery89.css?v=92">
 <script src="celbook89.js?v=891"></script>
@@ -38397,10 +38489,10 @@ window.League95=(()=>{
 })()
 </script>
 <script src="cross96.js?v=river110"></script>
-<script src="rift-sim110.js?v=rift112.1"></script>
+<script src="rift-sim110.js?v=rift112.1&ops=120"></script>
 <script src="rift-view110.js?v=rift112.1-quill1181"></script>
-<script src="rift110.js?v=rift112.1-quill1181"></script>
-<script src="star93.js?v=rift112.1-quill1181"></script>
+<script src="rift110.js?v=rift112.1-quill1181&ops=120"></script>
+<script src="star93.js?v=rift112.1-quill1181&ops=120"></script>
 <script src="economy104.js?v=econ107"></script>
 <script src="clearing101.js?v=econ107"></script>
 <script src="trade97.js"></script>
@@ -38428,17 +38520,17 @@ window.League95=(()=>{
 <script src="lantern-rules.js?v=1"></script>
 <script src="lantern-kit.js?v=119"></script>
 <script src="lantern-art.js?v=1-quill1181"></script>
-<script src="lantern-menu.js?v=1"></script>
-<script src="lantern-play.js?v=2-quill1181"></script>
-<script src="lantern-garden.js?v=1-quill1181"></script>
+<script src="lantern-menu.js?v=1&ops=120"></script>
+<script src="lantern-play.js?v=2-quill1181&ops=120"></script>
+<script src="lantern-garden.js?v=1-quill1181&ops=120"></script>
 <script src="lantern-foyer.js?v=1181"></script>
 <link rel="stylesheet" href="bag-ui113.css?v=1">
 <link rel="stylesheet" href="shanhai/gate.css"><script src="shanhai/cards.js"></script><script src="shanhai/world.js"></script><script src="shanhai/lore.js"></script><script src="shanhai/battle.js"></script><script src="shanhai/run.js"></script><script src="shanhai/ui.js?v=quill1181"></script>
 <link rel="stylesheet" href="crane-entry.css">
-<script src="crane-core.js"></script>
-<script src="crane-view.js?v=quill1181"></script>
-<script src="crane-vault.js?v=119"></script>
-<script src="crane-edge.js?v=119"></script>
+<script src="crane-core.js?v=120"></script>
+<script src="crane-view.js?v=quill1181&ops=120"></script>
+<script src="crane-vault.js?v=119&ops=120"></script>
+<script src="crane-edge.js?v=119&ops=120"></script>
 <style id="sky-controls1125">
 /* 万界同庆。保留现有按钮节点与手势，入口按主玩法和常用操作分组。 */
 #title-splash-screen #chase-shot1125{display:none}
@@ -38603,7 +38695,7 @@ window.League95=(()=>{
 #title-splash-screen #btn-title-announcements{--banner:#172856;--shine:#ffe2a575;--symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20stroke%3D%22%23ffe2a5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.9%22%3E%3Cpath%20d%3D%22M3%2012h6L23%205v22L9%2020H3zM9%2012v8l3%209H7l-2-9m22-4h4m-4-5%203-3m-3%2013%203%203%22%2F%3E%3C%2Fsvg%3E")}
 </style>
 <link rel="stylesheet" href="sync-view119.css?v=1">
-<script src="school-data119.js?v=1"></script>
+<script src="school-data119.js?v=1&ops=120"></script>
 <script src="school119.js?v=1"></script>
 <link rel="stylesheet" href="school119.css?v=1">
 <link rel="stylesheet" href="mobile119.css?v=1">

@@ -7,7 +7,7 @@ const cover=document.getElementById('edge-cover'),lobby=document.getElementById(
 const audio=new V.Foley();
 let dlg,root,$,layer,arena,notice,canvas,img={},painter,owner,account,vault,data,entry;
 let s=null,screen='',subBack=null,clock=0,acc=0,anim=0,preview=null,lastSave=0,token=0;
-let pad=null,mouse=null,mouseFocus=false,touch=false,pressed={},held=new Set(),cursors=new Map(),aimStick=null;
+let clearMouse=()=>{},pad=null,mouse=null,mouseFocus=false,touch=false,pressed={},held=new Set(),cursors=new Map(),aimStick=null;
 let queue=[],nextAlert=0,timer=0,recording=0,loading=false,lastHud=0,duel=0,lockTill=0;
 const profile=()=>window.__WSS_CURRENT_USER||'';
 window.Credit89?.watch?.('edge',()=>{
@@ -34,11 +34,13 @@ function mount(){
   document.body.appendChild(dlg);
   const host=document.createElement('div');host.id='edge-root';dlg.appendChild(host);
   root=host.attachShadow({mode:'open'});$=sel=>root.querySelector(sel);
-  root.innerHTML=(window.WssLetter?.shadow||'')+'<link rel="stylesheet" href="crane-edge.css"><div class="world" id="world">'+
+  root.innerHTML=(window.WssLetter?.shadow||'')+'<link rel="stylesheet" href="crane-edge.css?v=120"><div class="world" id="world">'+
     '<div id="match" hidden><div class="board"><canvas id="battle" width="1120" height="630" aria-label="鹤刃行战场"></canvas></div><div id="hud"></div><div id="inputs"></div></div>'+
     '<main id="page"></main><div id="toast" role="status" hidden></div><div id="badge" hidden></div></div>';
   canvas=$('#battle');arena=$('#match');layer=$('#page');notice=$('#toast');
   root.addEventListener('click',click);root.addEventListener('contextmenu',e=>e.preventDefault());
+  Keys90.field(dlg,()=>screen==='fight');
+  clearMouse=Keys90.mousePair(root,e=>screen==='fight'&&!e.target.closest('[data-a]'),mouseButton);
   root.addEventListener('pointerdown',down);root.addEventListener('pointermove',move);
   for(const ev of ['pointerup','pointercancel','lostpointercapture'])root.addEventListener(ev,up);
   root.addEventListener('input',e=>{
@@ -76,6 +78,7 @@ function saveFight(){
   S.tally(data,s);data.run=s;lastSave=performance.now();return persist();
 }
 function stopInput(){
+  clearMouse();
   if(pad&&$('#stick'))$('#stick').removeAttribute('style');
   for(const el of root.querySelectorAll('.held'))el.classList.remove('held');
   held.clear();cursors.clear();pressed={};pad=null;mouse=null;aimStick=null;mouseFocus=false;
@@ -170,11 +173,11 @@ function loadout(){
   const deck=S.current(data);
   page('loadout',frame('点兵试刃','<div class="loadcols"><section><h3>角色与兵器</h3><div class="arms">'+weaponButtons+
     '</div><p class="weaponinfo">'+w.note+'<br><b>'+w.art+'</b>　'+w.fin+'</p><h3>战帖</h3><div class="switch">'+modes+'</div><p>'+MODES[data.mode].note+
-    '</p><div class="switch">'+groups+'</div><p>'+DIFFICULTY[d].desc+'</p></section><section>'+
+    '</p><h3>难度 <small>'+(daily?'每日一战固定侠客':data.mode===2?'三将连战':data.mode===3?'层数越高，敌阵越密':C.troops(d)+' 名守军 · 六阵，不含首领与悬赏')+'</small></h3><div class="switch levels">'+groups+'</div><p class="levelNote">'+DIFFICULTY[d].desc+'</p></section><section>'+
     '<h3>随身印</h3><div class="switch">'+sp+'</div><p>'+now[1]+'</p><h3>出战影谱 <small>'+(!daily?deck.length:0)+' / 3</small></h3>'+
     '<div class="rack">'+(daily?'<p>今日使用双鹤印与实录，所有人从空白影谱开始。</p>':
      deck.length?deck.map((c,i)=>'<span>'+roleIcon(c.w)+'<b>'+(i+1)+'　'+C.describe(c).name+'</b></span>').join(''):'<p>空栏使用实录。出招后召唤，影子会复演你最近三秒的动作。</p>')+'</div>'+
-    '<div class="line">'+btn('vault','装配影谱')+btn('dojo','去演武场')+'</div>'+
+    '<div class="line">'+btn('vault','装配影谱')+btn('dojo','去演武场')+simpleOption()+'</div>'+
     '<p>选择当局生效，续战沿用原配置。</p></section></div>',
     btn('start',data.run?'新开一局':'出阵','go'),'wide'),home);
 }
@@ -225,7 +228,7 @@ function fight(newRoom=false,resuming=false){
       ping(place+'　·　'+chapter,1460);
       if(C.isBoss(s.stage)||s.stage!==0&&data.hints)ping(note,3100);
       if(s.field)ping(FIELDS[s.field].join(' · '),2700);
-      if(s.stage===0&&!data.lesson&&data.hints)ping('金招可架，红圈要闪。墨满后按'+(touch?'「影」':keyName('KeyE'))+'唤影。',4200);
+      if(s.stage===0&&!data.lesson&&data.hints)ping(data.simple?(touch?'按住「攻」出招 · 红招临身按「架」可闪':'按住左键出招 · 右键架金招，红招临身时改闪'):'金招可架，红圈要闪。墨满后按'+(touch?'「影」':keyName('KeyE'))+'唤影。',4200);
     }
   }
 
@@ -299,7 +302,7 @@ function hud(){
     moves.map(([id,k,i,a,desc])=>'<button type="button" data-pad="'+id+'" id="'+id+'" aria-label="'+desc+'" class="act">'+ico(i)+
     '<b>'+a+'</b><span></span><small>'+key(k)+desc+'</small></button>').join('')+'</div>';
   $('.footnote').innerHTML=s.practice==='dojo'?'演武场　气墨无限 · 暂停后截取影谱':
-    key('KeyW')+key('KeyA')+key('KeyS')+key('KeyD')+' 走位　'+w.name+'　'+key('KeyP')+' 暂停';
+    key('KeyW')+key('KeyA')+key('KeyS')+key('KeyD')+' 走位　'+basicHint()+'　'+key('KeyP')+' 暂停';
   $('#pause')?.blur();canvas.tabIndex=-1;canvas.focus({preventScroll:true});
 }
 function change(el,value){if(el&&el.textContent!==String(value))el.textContent=value}
@@ -314,7 +317,7 @@ function updateHud(){
   $('#lord').hidden=!boss;
   if(boss){
     change(center,FOES[boss.type].name+'　'+(boss.break?'破势':boss.move?.name||Math.ceil(100*boss.hp/boss.max)+'%'));
-    fill('.bossbar',boss.hp/boss.max);fill('.stance',boss.poise/FOES[boss.type].poise);
+    fill('.bossbar',boss.hp/boss.max);fill('.stance',boss.poise/(boss.posture||FOES[boss.type].poise));
   }else{
     change(center,stageTitle(s)+(s.practice?'':('　'+Math.max(1,s.wave+1)+'/'+s.waves.length+' 波')));
   }
@@ -350,6 +353,10 @@ function updateHud(){
     const act=$('#'+id);act.classList.toggle('ready',power>=1);act.classList.toggle('cool',power<1&&id!=='attack');
     act.style.setProperty('--fill',Math.round(360*power)+'deg');change(act.querySelector('span'),label);
   }
+  const slipping=data.simple&&C.redAlert(s);
+  change($('#guard b'),slipping?'闪':'架');
+  $('#guard').classList.toggle('evade',slipping);
+  if(slipping)change($('#guard span'),'');
   change($('#echo b'),s.echo&&!s.echo.swapped?'换':'影');
   const behind=touch&&p.x>785&&p.y>360&&!painter.portrait;
   $('.actions').classList.toggle('clear',behind);
@@ -396,7 +403,7 @@ function control(){
   let x=on('KeyD','ArrowRight')-on('KeyA','ArrowLeft')+(pad?.dx||0);
   let y=on('KeyS','ArrowDown')-on('KeyW','ArrowUp')+(pad?.dy||0);
   if(painter.portrait)[x,y]=[y,-x];
-  const c={...pressed,x,y,held:held.has('KeyJ')||Array.from(cursors.values()).some(v=>v.type==='attack'),aim:look()};
+  const c={...pressed,x,y,held:holding('attack'),simple:data.simple,aim:look()};
   pressed={};return c;
 }
 function keyDown(e){
@@ -404,7 +411,8 @@ function keyDown(e){
   const typing=e.composedPath()[0]?.matches?.('input,textarea,select,[contenteditable=true]');
   const k=window.Keys90?.translate?.('edge',e.code)??e.code;
   if(k==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)back();return}
-  if(typing||e.code==='Tab'||!k)return;
+  if(typing||e.code==='Tab')return;
+  if(!k){if(screen==='fight')e.preventDefault();return}
   if(screen==='fight'){
     e.stopImmediatePropagation();
     const a=moves.find(row=>row[1]===k);
@@ -430,31 +438,51 @@ function keyUp(e){
   if(!dlg?.open)return;
   const k=window.Keys90?.translate?.('edge',e.code)??e.code;
   held.delete(k);const a=moves.find(row=>row[1]===k);
-  if(a)$('#'+a[0])?.classList.remove('held');
+  if(a)showHeld(a[0]);
+}
+function holding(type){
+  if(held.has(moves.find(a=>a[0]===type)?.[1]))return true;
+  for(const point of cursors.values())if(point.type===type)return true;
+  return false;
+}
+function showHeld(type){$('#'+type)?.classList.toggle('held',holding(type))}
+function trigger(type){
+  pressed[type==='guard'&&data.simple?'defend':type]=true;
+  $('#'+type)?.classList.add('held');
+}
+function mouseButton(e,button,on,cancelled){
+  const id=button===1?'left':'right';
+  if(!on)return release(id,cancelled);
+  const act=e.target.closest('[data-pad]'),x=e.clientX,y=e.clientY;
+  const type=button===2?'guard':act?.dataset.pad||'attack';
+  if(!act){mouse={x,y};mouseFocus=true}
+  else if(type==='attack')mouseFocus=false;
+  cursors.set(id,{type,x,y,pad:!!act});
+  trigger(type);
 }
 function down(e){
-  if(screen!=='fight'||e.target.closest('[data-a]'))return;
-  const act=e.target.closest('[data-pad]');
-  const x=e.clientX,y=e.clientY;
-  if(e.pointerType!=='mouse'&&!touch){touch=true;layout()}
+  if(e.pointerType==='mouse'||screen!=='fight'||e.target.closest('[data-a]')||e.button!==0)return;
+  const act=e.target.closest('[data-pad]'),x=e.clientX,y=e.clientY;
+  if(!touch){touch=true;layout()}
   let type=act?.dataset.pad;
-  const touchInput=e.pointerType!=='mouse';
-  if(!type&&touchInput&&!pad&&(e.target.closest('#movefield')||x<innerWidth*.46)){
+  if(!type&&!pad&&(e.target.closest('#movefield')||x<innerWidth*.46)){
     type='stick';pad={id:e.pointerId,x,y,dx:0,dy:0};
     const st=$('#stick');st.style.left=x+'px';st.style.top=y+'px';
   }
-  if(!type&&(!touchInput||e.target===canvas))type=e.button===2?'guard':'attack';
-  if(!type||e.button>0&&e.button!==2)return;
+  if(!type&&e.target===canvas)type='attack';
+  if(!type)return;
   e.preventDefault();e.stopPropagation();
   try{e.target.setPointerCapture(e.pointerId)}catch{}
-  if(touchInput)mouseFocus=false;
-  if(!act&&type!=='stick'){mouse={x,y};mouseFocus=true}
-  if(type!=='stick'){pressed[type]=true;$('#'+type)?.classList.add('held')}
+  if(type==='attack'){
+    mouseFocus=!act;
+    if(!act)mouse={x,y};
+  }
   cursors.set(e.pointerId,{type,x,y,pad:!!act});
+  if(type!=='stick')trigger(type);
 }
 function move(e){
   if(screen!=='fight')return;
-  const id=e.pointerId,x=e.clientX,y=e.clientY;
+  const id=e.pointerType==='mouse'?'left':e.pointerId,x=e.clientX,y=e.clientY;
   const point=cursors.get(id);
   if(pad?.id===id){
     const dx=x-pad.x,dy=y-pad.y;
@@ -465,24 +493,31 @@ function move(e){
   }else if(point?.pad&&point.type==='attack'){
     const dx=x-point.x,dy=y-point.y;
     aimStick=Math.hypot(dx,dy)>12?(painter.portrait?Math.atan2(-dx,dy):Math.atan2(dy,dx)):null;
-  }else if(e.pointerType==='mouse'||point?.type==='attack'){
+  }else if(e.pointerType==='mouse'&&!e.target.closest('[data-pad],[data-a]')&&!held.has('KeyJ')||point?.type==='attack'){
     mouse={x,y};mouseFocus=true;
   }
 }
-function up(e){
-  const point=cursors.get(e.pointerId);if(!point)return;
-  cursors.delete(e.pointerId);
-  if(pad?.id===e.pointerId){pad=null;$('#stick')?.removeAttribute('style')}
+function release(id,cancelled){
+  const point=cursors.get(id);if(!point)return;
+  cursors.delete(id);
+  if(pad?.id===id){pad=null;$('#stick')?.removeAttribute('style')}
   if(point.type==='attack'){
-    if(aimStick!=null&&s?.p.shotHeld){
+    if(cancelled&&!holding('attack')){
+      delete pressed.attack;
+      if(s){
+        s.p.charge=0;s.p.shotHeld=false;s.p.queued=null;
+        if(s.pending)delete s.pending.attack;
+      }
+    }else if(aimStick!=null&&s?.p.shotHeld){
       const o=C.offset(s.p,aimStick,123),r=canvas.getBoundingClientRect();
       const x=painter.portrait?1-o.y/C.H:o.x/C.W,y=painter.portrait?o.x/C.W:o.y/C.H;
       mouse={x:r.left+x*r.width,y:r.top+y*r.height};mouseFocus=true;
     }
     aimStick=null;
   }
-  $('#'+point.type)?.classList.remove('held');
+  if(point.type!=='stick')showHeld(point.type);
 }
+function up(e){if(e.pointerType!=='mouse')release(e.pointerId,e.type!=='pointerup')}
 
 function pause(){
   if(!s||s.phase!=='fight')return;
@@ -490,21 +525,29 @@ function pause(){
   const w=WEAPONS[s.weapon],note=s.practice?'练习不计入战绩，也不会替换正式续战。':STAGES[s.stage][2];
   page('pause',frame('暂息片刻','<p class="eyebrow">'+stageTitle(s)+'　'+w.name+'　'+time(s.elapsed)+'</p>'+
     '<h3>'+w.art+'</h3><p>'+w.fin+'</p><p>'+note+'</p><p>'+(s.books.map(bookName).join('　')||'尚未取得武诀')+'</p>'+
-    '<div class="line">'+btn('unpause','继续','go','data-focus')+btn('cut','截取影谱')+btn('help','招式谱')+btn('settings','操作设置')+
+    '<div class="line">'+btn('unpause','继续','go','data-focus')+btn('cut','截取影谱')+simpleOption()+btn('settings','操作设置')+btn('help','招式谱')+
     btn('leave',s.practice?'结束练习':'保存离开')+'</div>',volume(),'narrow'),()=>fight(false,true),true);
 }
+function basicHint(){
+  const shot=WEAPONS[s?.weapon??data.weapon];
+  const action=shot.id==='marshal'?'左键蓄力松手':data.simple||shot.id==='powder'?'按住左键连攻':shot.id==='bow'?'左键蓄弓':'左键普攻';
+  return action+'　'+(data.simple?'右键架 / 闪':'右键招架');
+}
+function simpleOption(){
+  return opt('toggle:simple',data.simple?'简易操作 · 开':'简易操作 · 关',data.simple);
+}
 function settings(){
-  page('settings',frame('操作设置','<div class="line">'+volume()+opt('toggle:still','减少动效 '+(data.still?'开':'关'),data.still)+
+  page('settings',frame('操作设置','<div class="line">'+simpleOption()+volume()+opt('toggle:still','减少动效 '+(data.still?'开':'关'),data.still)+
     opt('toggle:hints','战斗提示 '+(data.hints?'开':'关'),data.hints)+btn('keys','修改按键')+
-    '</div><p>沿用本篇音效总开关。减少动效会关闭震屏、飘叶和火花，保留攻击预警。</p><p>本机记录按当前账号区分。封面访客独立留档，切换账号后不混用。影谱可以用招式码带走。</p>',
+    '</div><p>简易操作 · 按住普攻可连续出招，听风弓满弦即射，沈砚秋仍由你松手。按右键或点「架」，脚下红招即将命中时会改用一次闪身。'+key('KeyK')+' 始终招架，'+key('Space')+' 始终闪身。</p><p>沿用本篇音效总开关。减少动效会关闭震屏、飘叶和火花，保留攻击预警。</p><p>本机记录按当前账号区分。封面访客独立留档，切换账号后不混用。影谱可以用招式码带走。</p>',
     '','narrow'),s?pause:home,!!s);
 }
 function help(){
   const w=WEAPONS[s?.weapon??data.weapon];
   const items=[
     ['走位',keys()+' 或方向键','左手拖动。移动不出招，脚下白点是自己的判定位置。'],
-    ['普攻',keyName('KeyJ')+' 或左键','键盘单击自动朝向最近敌人，鼠标左键朝指针攻击。手机点「攻」，按住弓并拖动可瞄准。'+w.note],
-    ['招架',keyName('KeyK')+' 或右键','金色范围收拢、敌箭将至时按下。成功反击、回气、蓄墨，飞矢会弹回。红纹招式无法招架。'],
+    ['普攻',keyName('KeyJ')+' 或左键','键盘自动锁敌，鼠标朝指针攻击。手机点「攻」，按住拖动可瞄准。简易操作下，按住近战普攻可连段，听风弓满弦连射，沈砚秋仍需松手。'+w.note],
+    ['招架',keyName('KeyK')+' 或右键','金色范围收拢、敌箭将至时按下。成功反击、回气、蓄墨，飞矢会弹回。红招无法招架。简易操作下，脚下红招临近命中时，右键或「架」会改用一次闪身。'],
     ['闪身',keyName('Space'),'沿移动方向闪避。最后一瞬躲开可触发极限闪避。次数会逐个恢复。'],
     ['绝技',keyName('KeyQ'),'命中蓄气，金条满后可放「'+w.art+'」。'+w.fin],
     ['唤影与易位',keyName('KeyE'),'墨满后按「影」复演三秒招式，再按一次与影子交换位置。双方在 0.22 秒内命中同一名敌人会触发合璧。'],
@@ -513,6 +556,7 @@ function help(){
     ['留招','暂停或过阵','截取最近 20 秒内任意三秒，或直接取精彩片段。影谱只记录招式时机和走位，可跨兵器携带。'],
     ['破势','敌人下方金条','打空架势条，敌人会短暂停手并受到额外伤害。首领的护印持续最多 16 秒，提前击碎会造成重创。'],
     ['武诀','过阵三选一','同门两本激活组合。可放弃武诀改为疗伤。签下悬赏，下一阵会增加一名敌人和机关，打赢再回 25 血并多一次重抽。'],
+    ['援军与朱印','先断后排','清到最后一名时，若拖得太久，下一波会提前入阵。「锐」印敌人血厚、架势高，出手更快。留意箭手预判，等预警出现再转向。'],
     ['问影塔','无尽挑战','可指定一份影谱让敌方复演，未指定时取你本局的出招。看到紫边金线时招架，直接击碎敌影。'],
     ['暂息',keyName('KeyP')+' / Esc','离开页面自动暂停。正式战斗可保存续战。练习与本篇货币、胜场互不影响。']
   ];
@@ -666,7 +710,7 @@ function act(text){
         data.seal=i;persist();return loadout();
       case 'help':return help();
       case 'settings':return settings();
-      case 'toggle':data[t]=!data[t];persist();layout();return settings();
+      case 'toggle':data[t]=!data[t];persist();layout();return screen==='pause'?pause():screen==='loadout'?loadout():settings();
       case 'keys':return window.Keys90?.open('edge');
       case 'records':return records();
       case 'sound':

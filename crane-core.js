@@ -48,9 +48,10 @@ const WEAPONS=[
    note:'按住瞄准，蓄力到 70% 至 90% 之间松开，打出贯穿会心。过早或过晚只会普通射击。',fin:'一击贯穿整条直线，反弹沿途飞矢，随后后撤。'}
 ];
 const DIFFICULTY=[
-  {name:'初行',hp:.82,damage:.68,speed:.88,tell:1.22,parry:17,desc:'出招较慢，招架更宽容'},
-  {name:'侠客',hp:1,damage:1,speed:1,tell:1,parry:13,desc:'标准节奏，完整招式'},
-  {name:'修罗',hp:1.25,damage:1.28,speed:1.14,tell:.84,parry:10,desc:'快攻连招，容错更低'}
+  {name:'初行',hp:1.05,damage:.90,speed:1.04,tell:1.10,parry:17,pace:1,limit:2,desc:'分批合围，金招可架。中场起提防朱印精锐。'},
+  {name:'侠客',hp:1.19,damage:1.08,speed:1.13,tell:.99,parry:14,pace:.90,limit:3,desc:'箭手预判走位，精锐提前登场，首领怒后追加追击。'},
+  {name:'修罗',hp:1.36,damage:1.29,speed:1.22,tell:.92,parry:12,pace:.79,limit:3,desc:'侧翼夹击，铁角截路，首领从第一轮起就会追击。'},
+  {name:'绝境',hp:1.54,damage:1.49,speed:1.32,tell:.85,parry:10,pace:.70,limit:4,desc:'每阵加一波。精锐轮番压阵，四路同时出手，守将变招更快。'}
 ];
 const MODES=[
   {name:'闯三关',note:'踏过九阵，夺回三枚鹤印。每局敌阵和武诀都会变化。'},
@@ -145,6 +146,54 @@ const VARIANTS=[
   [[4,2,3,0],[3,3,1,5],[5,2,1,2]],
   [[8]]
 ];
+// 一行一阵，每个数是一波在场战士的目标数量。两套种子阵型都保留原领兵兵种。
+const COLUMNS=[[3,3,3],[3,4,4],[],[4,4,4],[4,5,5],[],[5,5,5],[5,5,5,5],[]];
+const RESERVES=[[0,0,1],[2,0,1,0],[],[0,3,1,2],[0,4,1,2,3],[],[5,0,4,1,2,3],[2,5,4,3,1,0],[]];
+function formation(stage,diff){
+  if(isBoss(stage))return [];
+  const sizes=COLUMNS[stage].map((n,i)=>n+(diff>0?1:0)+(diff>=2&&i%2===0?1:0));
+  if(diff===3)sizes.push(sizes[0]);
+  return sizes;
+}
+function troops(diff){
+  return COLUMNS.reduce((n,_,i)=>n+formation(i,diff).reduce((a,b)=>a+b,0),0);
+}
+function reinforce(s){
+  const plan=formation(s.stage,s.diff),pool=RESERVES[s.stage],seed=s.waves;
+  if(s.mode===3){
+    // 问影塔每轮九层后再加一组，限制单波和屏幕拥挤程度。
+    plan.splice(0,Math.max(0,plan.length-1-Math.min(2,Math.floor(s.cleared/9))));
+  }
+  const rotation=Math.floor(rnd(s)*pool.length);
+  s.waves=plan.map((n,i)=>{
+    const row=seed[i%seed.length].slice(0,n);
+    for(let j=rotation+i*2;row.length<n;j++){
+      const type=pool[j%pool.length];
+      if(type===3&&row.includes(3)||type===4&&row.includes(4))continue;
+      row.push(type);
+    }
+    return row;
+  });
+}
+function isElite(s,i){
+  return !s.practice&&!isBoss(s.stage)&&i===0&&(s.diff>0||s.stage>=3)&&
+    (s.wave===s.waves.length-1||s.diff>=2&&s.wave===0||s.diff===3&&s.wave%2===0);
+}
+// 已经起手的敌人优先。其余敌人继续走位，避免将整屏预警叠在同一帧。
+function attackSlot(s,e){
+  if(s.practice||e.type>=6)return true;
+  const d=DIFFICULTY[s.diff];
+  let active=0;
+  for(const b of s.enemies){
+    if(b.hp<=0||!b.move)continue;
+    if(++active>=d.limit||b.move.max-b.move.life<12-s.diff*2)return false;
+  }
+  return true;
+}
+function aimAhead(p,frames){
+  return bound(at(p.x+frames*(p.vx||0),p.y+frames*(p.vy||0)));
+}
+
 const LESSON=[
   ['走位','移动到青色光圈里。'],
   ['出手','用普攻命中三次。弓可以点按速射。'],
@@ -157,7 +206,7 @@ const LESSON=[
 const events=(s,type,data={})=>{s.events.push({type,...data})};
 const effect=(s,type,o,data={})=>events(s,type,{...pos(o),...data});
 const pop=(s,o,text,color='#ffe097')=>effect(s,'text',o,{text,color});
-function create({weapon=0,diff=1,mode=0,seed=1,practice=false,deck=[],rival=null,seal=0}={}){
+function create({weapon=0,diff=0,mode=0,seed=1,practice=false,deck=[],rival=null,seal=0}={}){
   const s={rev:1,deck:practice?[]:clone(deck.filter(validClip).slice(0,3)),slot:0,rival:validClip(rival)?clone(rival):null,
     seal:practice||mode===1?0:seal,used:null,echo:null,mirror:null,track:[],moves:[],highlight:null,weapon,diff:practice?0:mode===1?1:diff,mode:practice?0:mode,
     seed:(seed>>>0)||1,rng:1,practice,phase:'fight',step:0,tick:0,elapsed:0,serial:1,stage:0,cleared:0,
@@ -207,7 +256,8 @@ function enter(s){
   s.field=fieldFor(s,s.cleared,s.bounty);s.relic=null;s.beacon=0;s.ward=null;s.mark=null;s.pending=null;
   s.waves=clone((rnd(s)<.5?WAVES:VARIANTS)[s.stage]);
   if(s.practice)s.waves=[[]];
-  else if(s.mode===3&&!isBoss(s.stage))s.waves=[s.waves[s.waves.length-1]];
+  else if(!isBoss(s.stage))reinforce(s);
+  s.formedAt=0;
   if(s.bounty)s.waves[0].push(isBoss(s.stage)?1:[0,1,5][chapter(s.stage)]);
   s.enemies=[];s.shots=[];s.zones=[];s.events=[];s.freeze=0;s.wave=-1;
   s.next=15;s.phase='fight';s.roomTime=0;s.roomHits=0;s.roomKills=0;s.roomParry=0;s.choices=[];
@@ -222,24 +272,27 @@ function enter(s){
 }
 function addFoe(s,type,x,y,index=0) {
   const f=FOES[type],dif=DIFFICULTY[s.diff];
-  const hp=s.practice?9999:Math.round(f.hp*dif.hp*(s.mode===3?1+s.cleared*.061:1)*(f.boss?(s.diff===0?.78:1):(1+s.stage*.078)));
-  const e={type,x,y,r:f.r,id:s.serial++,hp,max:hp,poise:f.poise,dir:angle({x,y},s.p),face:1,
-    cd:24+index*10,spawn:s.practice?0:24,hit:0,stun:0,break:0,slow:0,burn:0,recover:0,
+  const elite=isElite(s,index),posture=s.practice?f.poise:Math.round(f.poise*(1.09+s.diff*.105)*(elite?1.24:1));
+  const hp=s.practice?9999:Math.round(f.hp*dif.hp*(elite?1.32:1)*(s.mode===3?1+s.cleared*.061:1)*(f.boss?(s.diff===0?.94:1):(1+s.stage*.078)));
+  const e={type,x,y,r:f.r,id:s.serial++,hp,max:hp,elite,posture,poise:posture,dir:angle({x,y},s.p),face:1,
+    cd:(s.practice?24:18)+index*(11-s.diff),spawn:s.practice?0:24,hit:0,stun:0,break:0,slow:0,burn:0,recover:0,
     step:0,enraged:false,move:null,last:null,flash:0,walk:0,speed:0,blink:0};
   bound(e);s.enemies.push(e);return e;
 }
 function spawn(s){
-  s.wave++;s.next=-1;
+  s.wave++;s.next=-1;s.formedAt=s.roomTime;
   const list=s.waves[s.wave],start=rnd(s)*TAU;
   for(let i=0;i<list.length;i++){
     const type=list[i];
     let a=start+TAU*i/list.length,o;
-    for(let n=0;n<16;n++,a+=.62){
+    for(let n=0;n<24;n++,a+=.62){
       o=type>5?at(798,335):at(560+414*Math.cos(a),330+185*Math.sin(a));
       if(distance(o,s.p)>195&&s.enemies.every(e=>distance(o,e)>99))break;
     }
     if(distance(o,s.p)<120)o=at(s.p.x<560?959:161,334);
     const e=addFoe(s,type,o.x,o.y,i);
+    if(s.field===2&&i===0&&s.mark==null)s.mark=e.id;
+    if(e.elite)pop(s,e,'精锐','#ffc29d');
     if(type>5)events(s,'boss',{id:type});
     effect(s,'spawn',e,{r:e.r+12});
   }
@@ -422,7 +475,8 @@ function validClip(c){
     const [time,f,x,y,d,n,k]=m;
     if(time<t||time<0||time>=LEN||x<left||x>right||y<top||y>bottom||Math.abs(d)>320||
        f<0||f>3||n<0||n>2||k<0||k>40)return false;
-    if(f===0){if(time-strikes<5)return false;strikes=time}
+    // 贴身弹反会消掉上一击的收招。保留真实的反击连段，仍拒绝无招架的高速重复攻击。
+    if(f===0){if(time-strikes<5&&!(guards>strikes&&guards<time))return false;strikes=time}
     if(f===1){if(time-guards<1)return false;guards=time}
     if(f===2){if(time-dash<8)return false;dash=time}
     if(f===3&&++arts>3)return false;
@@ -609,14 +663,14 @@ function strike(s,e,dmg,poise,source,impact={}){
   if(!e.break){
     e.poise-=poise;
     if(e.poise<=0&&e.hp>0){
-      e.break=e.type>=6?94:76;e.move=null;e.recover=0;e.stun=e.break;e.poise=0;
+      e.break=s.practice?76:Math.max(44,(e.type>=6?86:e.elite?62:71)-s.diff*6);e.move=null;e.recover=0;e.stun=e.break;e.poise=0;
       e.cd=14;stats.breaks++;stats.score+=55;ink(s,9);
       pop(s,e,'破势','#ffe595');effect(s,'break',e,{r:e.r});
     }
   }
   if(source!=='burn'||!s.practice)effect(s,'impact',e,{n,source,fin:!!impact.fin,blocked,tip:!!impact.tip});
   if(s.practice===true&&s.step===1&&stats.hits>=3){
-    s.step=2;e.stun=0;e.break=0;e.cd=34;e.move=null;e.poise=FOES[e.type].poise;
+    s.step=2;e.stun=0;e.break=0;e.cd=34;e.move=null;e.poise=e.posture||FOES[e.type].poise;
     p.attack=null;p.lock=0;
   }
   if(s.practice)e.hp=e.max;
@@ -816,6 +870,12 @@ function dodge(s,c){
     s.step=4;s.zones=[];p.qi=100;
   }
 }
+// 仍须玩家亲自按防御。只对已显示、即将命中自己的不可招架招式借用闪身。
+function redAlert(s){
+  if(s.p.dash<=0||s.p.evading)return false;
+  const imminent=z=>z&&!z.good&&!z.cancelled&&z.parryable===false&&z.life>0&&z.life<=14&&inside(z,s.p);
+  return s.zones.some(imminent)||s.enemies.some(e=>e.hp>0&&imminent(e.move));
+}
 function controls(s,c){
   const p=s.p,school=s.practice===true;
   for(const key of ['hit','swap','immune','bonus','guard','guardCd','lock','link','combo','fervor'])
@@ -826,8 +886,8 @@ function controls(s,c){
   if(p.queued&&--p.queued.life<=0)p.queued=null;
   if(c.cycle)nextCard(s);
   if(c.echo&&(!school||s.step>=5))callGhost(s,c.aim);
-  if(c.dash&&(!school||s.step>=3))dodge(s,c);
-  else if(c.guard&&p.guardCd===0&&!p.evading&&(!school||s.step>=2)){
+  if((c.dash||c.defend&&redAlert(s))&&(!school||s.step>=3))dodge(s,c);
+  else if((c.guard||c.defend)&&p.guardCd===0&&!p.evading&&(!school||s.step>=2)){
     cancel(p);p.guard=guardTime(s);p.guardCd=has(s,7)?32:43;
     p.dir=choose(s,c.aim);remember(s,1,p.dir);effect(s,'ward',p);
   }else if(c.art&&!p.evading&&(!school||s.step>=4))ultimate(s,c.aim);
@@ -836,16 +896,17 @@ function controls(s,c){
     if(has(s,15))for(const e of s.enemies)if(!p.dashHit.includes(e.id)&&distance(p,e)<e.r+30){
       strike(s,e,28,24,'step');p.dashHit.push(e.id);
     }
-    p.evading--;p.walking=false;
+    p.evading--;p.walking=false;p.vx=p.vy=0;
   }else{
-    if((c.attack||s.weapon===3&&c.held)&&(!school||s.step===1||s.step>=5))p.queued={life:9,dir:c.aim??null};
+    const repeat=c.held&&(s.weapon===3||c.simple&&!p.lock&&!p.guard&&!p.shotHeld&&s.weapon!==4);
+    if((c.attack||repeat)&&(!school||s.step===1||s.step>=5))p.queued={life:9,dir:c.aim??null};
     if(p.queued&&!p.guard&&!p.lock&&p.hit<8){
       if(s.weapon===2||s.weapon===4){p.shotHeld=true;p.queued=null}
       else beginAttack(s,p.queued.dir);
     }
     if(p.shotHeld){
       p.charge=Math.min(40,p.charge+1);p.dir=choose(s,c.aim);
-      if(!c.held){p.shotHeld=false;beginAttack(s,p.dir,p.charge)}
+      if(!c.held||c.simple&&s.weapon===2&&p.charge===40){p.shotHeld=false;beginAttack(s,p.dir,p.charge)}
     }
     const a=p.attack,x=c.x||0,y=c.y||0,magnitude=Math.hypot(x,y);
     if(a){
@@ -854,9 +915,12 @@ function controls(s,c){
     }
     const speed=4.16*(has(s,13)?1.14:1)*(p.guard?.32:p.charge?.7:a?(a.art?.16:.59):1);
     p.walking=magnitude>.12;
+    p.vx=p.vy=0;
     if(p.walking){
       const v=speed/Math.max(1,magnitude);
+      const x0=p.x,y0=p.y;
       p.x+=x*v;p.y+=y*v;bound(p);p.walk+=speed*.31;
+      p.vx=p.x-x0;p.vy=p.y-y0;
       if(!a&&!p.guard&&!p.charge&&!Number.isFinite(c.aim))p.dir=Math.atan2(y,x);
     }
     if(!a&&!p.guard&&Number.isFinite(c.aim))p.dir=c.aim;
@@ -870,13 +934,23 @@ function hostile(s,z,life,damage,owner,parryable,name,opts={}){
   s.zones.push(zone);return zone;
 }
 function wind(s,e,zone,name,frames,damage,parryable,kind='hit',extra={}){
-  const time=Math.max(21,Math.round(frames*DIFFICULTY[s.diff].tell*(e.enraged?.88:1)));
+  const time=Math.max(24,Math.round(frames*(s.practice?1.22:DIFFICULTY[s.diff].tell)*(e.enraged?.88:e.elite?.96:1)));
+  if(e.elite)damage=Math.round(damage*1.18);
   e.move={...zone,name,life:time,max:time,damage,parryable,kind,...extra};
   e.speed=0;
   effect(s,'warn',e,{parryable,kind});
 }
 function prepare(s,e){
-  const p=s.p,d=distance(e,p),a=angle(e,p),n=e.step++,rage=e.enraged;
+  const p=s.p,d=distance(e,p),n=e.step++,rage=e.enraged;
+  // 预测只取亮招前一帧的移动方向。出招后绝不修正预警位置。
+  const lead=s.practice?0:e.type===1?Math.min(18,s.diff*5+(e.elite?5:0)):
+    (e.type===2||FOES[e.type].boss)&&s.diff>=2?Math.min(11,s.diff*3):0;
+  const a=angle(e,lead?aimAhead(p,lead):p);
+  const pursuit=s.diff>=2||s.diff===1&&rage;
+  const trail=(r,delay,name)=>{
+    const aim=aimAhead(p,16+s.diff*4);
+    hostile(s,disc(aim,r),e.move.max+delay,15+s.diff,e,false,name,{follow:true});
+  };
   const swipe=(r,arc,time,dmg,name)=>wind(s,e,sector(e,a,r,arc),name,time,dmg,true);
   const charge=(r,length,time,dmg,name)=>{
     const to=bound({...offset(e,a,Math.min(length,d+106)),r:e.r});
@@ -889,22 +963,31 @@ function prepare(s,e){
   const slam=(r,time,dmg,name)=>wind(s,e,disc(e,r),name,time,dmg,false,'slam');
   e.dir=a;
   switch(e.type){
-    case 0:swipe(s.practice?164:114,1.13,s.practice?59:40,14,'斩马');break;
-    case 1:volley(s.stage>3&&n%3===2?3:1,.24,5.35,40,12,'鸣矢');break;
-    case 2:charge(41,448,52,21,'裂石冲');break;
+    case 0:
+      if(!s.practice&&(e.elite||s.diff>=2)&&n%3===1)charge(32,206,41,16,'追风刺');
+      else swipe(s.practice?164:123,1.19,s.practice?59:38,15,'斩马');
+      break;
+    case 1:volley(e.elite||n%3===1||s.diff>=2&&n%2===0?3:1,.215,5.72+s.diff*.25,39,13,'鸣矢');break;
+    case 2:
+      if(d<110&&(e.elite||n%2===1))slam(123,48,20,'撼地');
+      else charge(45,472,50,22,'裂石冲');
+      break;
     case 3:
       if(n%3===2)volley(3,.29,4.8,39,12,'鬼灯');
       else{
-        land(89,56,18,'狐火','rune');
+        land(94,52,19,'狐火','rune');
         if(s.stage>3){
-          const b=bound(offset(p,a+PI/2,158));
+          const b=s.diff>=1&&p.walking?aimAhead(p,39):bound(offset(p,a+(e.id%2?1:-1)*PI/2,158));
           hostile(s,disc(b,74),e.move.max+12,15,e,false,'余焰');
         }
       }
       break;
-    case 4:swipe(134,1.34,47,19,'盾震');break;
+    case 4:
+      if((e.elite||s.diff>0)&&n%2===1)charge(42,216,40,18,'推山');
+      else swipe(143,1.39,44,20,'盾震');
+      break;
     case 5:
-      if(n%2===0)land(86,35,16,'掠喉');
+      if(n%2===0)land(93,35,17,'掠喉');
       else swipe(139,1.45,31,15,'回身镰');
       break;
     case 6:{
@@ -915,7 +998,8 @@ function prepare(s,e){
         if(d>197)land(153,50,24,'震山');
         else slam(203,55,24,'踏地');
       }
-      if(attack===3)volley(rage?7:5,.245,5.8,45,14,'啸林');
+      if(attack===3)volley(rage?9:5,.245,6.2,43,15,'啸林');
+      if(pursuit&&attack===0&&n%2===0)trail(93,21,'追山印');
       break;
     }
     case 7:{
@@ -929,7 +1013,8 @@ function prepare(s,e){
         }
       }
       if(k===2)charge(56,568,44,22,'游龙');
-      if(k===4)wind(s,e,ring(e,105,452),'冰环',68,25,false,'ring');
+      if(k===4)wind(s,e,ring(e,105,452),'冰环',65,25,false,'ring');
+      if(pursuit&&k===3)trail(98,28,'凝霜');
       break;
     }
     case 8:{
@@ -949,7 +1034,8 @@ function prepare(s,e){
         volley(rage?7:3,.21,5.2,44,15,'翎火');
       }
       if(k===4)land(148,47,24,'焚天');
-      if(k===5)wind(s,e,ring(e,113,373),'火环',55,26,false,'ring');
+      if(k===5)wind(s,e,ring(e,113,373),'火环',53,26,false,'ring');
+      if(pursuit&&k===5)trail(86,29,'燃心');
       break;
     }
   }
@@ -973,7 +1059,7 @@ function zoneHit(s,z,e){
 const WARD_TEXT=['招架或极限闪避','本体或影子踏亮玉阵','合璧两次或弹反敌影'];
 function activateWard(s,e){
   e.enraged=true;e.move=null;e.break=0;e.stun=0;e.recover=18;e.cd=8;e.step=0;
-  e.poise=FOES[e.type].poise;
+  e.poise=e.posture||FOES[e.type].poise;
   s.ward={type:e.type,left:2,life:960,stones:[]};
   if(e.type===7){
     const flip=rnd(s)>.5;
@@ -1007,7 +1093,7 @@ function enemyStep(s,e){
   if(e.burn>0&&--e.burn%30===0)strike(s,e,5,0,'burn');
   if(e.hp<=0)return;
   for(const key of ['hit','recover','flash','slow','stun','blink'])if(e[key]>0)e[key]--;
-  if(e.break>0&&--e.break===0)e.poise=f.poise;
+  if(e.break>0&&--e.break===0)e.poise=e.posture||f.poise;
   if(f.boss&&!e.enraged&&e.hp<=e.max*.64)activateWard(s,e);
   if(e.stun||e.recover)return;
   if(e.slow&&s.tick%2===0)return;
@@ -1015,8 +1101,9 @@ function enemyStep(s,e){
     if(--e.move.life<=0){
       const z=e.move;e.move=null;e.last=z.kind;e.flash=15;
       zoneHit(s,z,e);
-      e.recover=f.boss?12:19;
-      e.cd=Math.round((f.boss?(e.enraged?21:32):[32,48,48,49,42,24][e.type])/dif.speed);
+      e.recover=s.practice?19:Math.round((f.boss?10:e.elite?11:15)*dif.pace);
+      e.cd=s.practice?36:Math.round((f.boss?(e.enraged?18:28):[26,42,41,43,34,19][e.type])*dif.pace*(e.elite?.81:1));
+      if(e.type===0&&z.kind==='rush')e.cd=4;
       if(f.boss&&((e.type===6&&e.enraged&&e.step%6===1)||(e.type===8&&z.kind==='hit')))e.cd=5;
       if(e.type===5&&z.kind==='leap')e.cd=2;
     }
@@ -1032,8 +1119,8 @@ function enemyStep(s,e){
   }else e.dir=a;
   if(Math.abs(Math.cos(e.dir))>.05)e.face=Math.cos(e.dir)<0?-1:1;
   const melee=e.type===0||e.type===4;
-  const range=s.practice?140:f.range;
-  if(!e.cd&&d<=range&&(e.type!==4||delta(a,e.dir)<.7)){
+  const range=s.practice?140:f.range+[7,27,20,22,6,13,16,24,18][e.type];
+  if(!e.cd&&d<=range&&(e.type!==4||delta(a,e.dir)<.7)&&attackSlot(s,e)){
     prepare(s,e);return;
   }
   let dir=a,rate=1;
@@ -1041,6 +1128,22 @@ function enemyStep(s,e){
   if(ranged&&d<214&&e.cd>1){dir=a+PI;rate=.78}
   else if(d<range*(melee?.86:ranged?.79:.62)){
     dir=a+(e.id%2===0?-1:1)*PI/2;rate=melee?.1:.55;
+  }
+  if(!s.practice){
+    const side=e.id%2?1:-1;
+    if(melee&&d>135){
+      // 双侧切入，避免前排与箭手全挤在一条线上。
+      dir=angle(e,aimAhead(p,Math.min(30,d*.09)))+side*Math.min(.43,(d-135)/430);
+      rate=1.19+s.diff*.045;
+    }else if(ranged&&e.cd>0&&d<270){
+      const wall=e.x<left+64||e.x>right-64||e.y<top+64||e.y>bottom-64;
+      dir=wall?angle(e,at(W/2,H/2))+side*.88:a+side*2.31;
+      rate=1.08;
+    }else if(e.type===5&&d>range){
+      dir=angle(e,aimAhead(p,21))-side*.24;rate=1.22;
+    }
+    if(d>420&&!ranged)rate*=1.23;
+    if(e.elite)rate*=1.13;
   }
   if(s.practice&&d<113)rate=0;
   if(e.type===5&&d>200&&e.step%2===0)e.blink=12;
@@ -1130,14 +1233,14 @@ function step(s,c={}){
   if(s.phase!=='fight')return;
   if(s.freeze>0){
     s.freeze--;
-    for(const k of ['attack','guard','art','echo','cycle','dash'])if(c[k])(s.pending||={})[k]=true;
+    for(const k of ['attack','guard','defend','art','echo','cycle','dash'])if(c[k])(s.pending||={})[k]=true;
     return;
   }
   if(s.pending){c={...c,...s.pending};s.pending=null}
   s.elapsed++;s.tick++;s.roomTime++;
   if(s.practice)practiceStep(s);
   else if(s.next>0&&--s.next===0){
-    spawn(s);s.mark=s.field===2?s.enemies[0].id:null;
+    spawn(s);
   }
   controls(s,c);
   if(s.phase!=='fight')return;
@@ -1153,8 +1256,13 @@ function step(s,c={}){
   s.zones=s.zones.filter(z=>!z.cancelled&&z.life>0);
   s.enemies=s.enemies.filter(e=>e.hp>0);
   if(s.phase==='lost'){bookmark(s);return}
+  // 残兵拖得过久会唤来下一队。最多只保留一名旧兵，空场时仍有喘息。
+  if(!s.practice&&s.next===-1&&s.enemies.length===1&&s.wave+1<s.waves.length&&
+    s.roomTime-(s.formedAt||0)>156-18*s.diff){
+    s.next=63-8*s.diff;events(s,'warning',{text:'援军将至 · 第 '+(s.wave+2)+' 波'});
+  }
   if(!s.practice&&s.next===-1&&!s.enemies.length){
-    if(s.wave+1<s.waves.length)s.next=55;
+    if(s.wave+1<s.waves.length)s.next=40-4*s.diff;
     else {bookmark(s);clearRoom(s)}
   }
 }
@@ -1175,7 +1283,7 @@ function validRun(s){
 }
 const score=s=>s.stats.score+Math.max(0,s.stats.streak*4);
 return {W,H,LEN,WEAPONS,DIFFICULTY,MODES,BOOKS,SETS,SEALS,FIELDS,FOES,STAGES,LESSON,
-  create,step,pick,reroll,validRun,cut,describe,sample,validClip,ghostAt,currentClip,nextCard,fieldFor,WARD_TEXT,
+  create,step,redAlert,troops,pick,reroll,validRun,cut,describe,sample,validClip,ghostAt,currentClip,nextCard,fieldFor,WARD_TEXT,
   seedFor,inside,pose,score,chapter,isBoss,maxStages,maxDash,dashCd,guardTime,countSet,pair,choose,
   at,offset,angle,distance,delta,clamp};
 });

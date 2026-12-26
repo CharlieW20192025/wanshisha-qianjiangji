@@ -620,17 +620,19 @@ function create(host,api){
  function bindBoard(a){
   const xy=e=>{const z=a.getBoundingClientRect();return {x:e.clientX-z.left,y:e.clientY-z.top}};
   const measure=()=>{const [l,r]=Array.from(touches.values());return {x:(l.x+r.x)/2,y:(l.y+r.y)/2,d:Math.max(2,S.len(l,r))}};
+  a.tabIndex=-1;a.focus({preventScroll:true});
   a.oncontextmenu=e=>e.preventDefault();
   a.onpointerdown=e=>{
-   if(popup)return;e.preventDefault();a.setPointerCapture(e.pointerId);
+   if(popup||e.button>2)return;e.preventDefault();if(root.activeElement!==a)a.focus({preventScroll:true});try{a.setPointerCapture(e.pointerId)}catch{}
    const o=xy(e);touches.set(e.pointerId,o);
    if(touches.size>=2){pinch=measure();dragState=null;ui.box=null;return}
    const hit=render.hit(o.x,o.y),editing=screen==='editing',pan=e.button===1||e.altKey||(e.pointerType!=='mouse'&&render.cam.z>1);
-   dragState={...o,first:o,hit,id:e.pointerId,paint:editing&&!pan,moving:false,pan,erase:e.button===2};
+   dragState={...o,first:o,hit,id:e.pointerId,paint:editing&&!pan,moving:false,pan,button:e.button,erase:e.button===2};
    if(dragState.paint){snapshot();brushApply(hit.i,dragState.erase)}
    showCell(hit)
   };
   a.onpointermove=e=>{
+   if(dragState&&dragState.id===e.pointerId&&e.pointerType==='mouse'&&!(e.buttons&[1,4,2][dragState.button])){up(e);return}
    const o=xy(e);
    if(touches.has(e.pointerId))touches.set(e.pointerId,o);
    if(pinch&&touches.size>=2){
@@ -662,10 +664,14 @@ function create(host,api){
      return S.liveUnit(u)&&(p.x-b.x)*(p.x-b.x-b.w)<=0&&(p.y-b.y)*(p.y-b.y-b.h)<=0
     }).map(u=>u.uid);
     if(ids.length)squad(e.shiftKey?[...new Set([...ui.ids,...ids])]:ids);else{clear();syncBar()}
-   }else if(!d.paint&&(!d.pan||!d.moving)&&e.button!==1)tap(render.hit(o.x,o.y),e);
+   }else if(!d.paint&&(!d.pan||!d.moving)&&d.button!==1)tap(render.hit(o.x,o.y),{button:d.button,shiftKey:e.shiftKey});
    wake()
   };
-  a.onpointerup=up;a.onpointercancel=()=>{ui.box=null;touches.clear();dragState=pinch=null;wake()};
+  a.onpointerup=up;
+  a.onpointercancel=a.onlostpointercapture=e=>{
+   if(!touches.has(e.pointerId)&&dragState?.id!==e.pointerId)return;
+   ui.box=null;touches.clear();dragState=pinch=null;wake()
+  };
   a.onpointerleave=()=>{if(!dragState)showCell({i:-1})};
   a.onwheel=e=>{
    e.preventDefault();const p=xy(e);
@@ -673,6 +679,7 @@ function create(host,api){
   };
   const mini=$('#mini');
   if(mini)mini.onpointerdown=e=>{
+   if(e.button!==0)return;
    const r=mini.getBoundingClientRect();render.center({x:(e.clientX-r.left)*W/r.width-.5,y:(e.clientY-r.top)*H/r.height-.5});wake()
   }
  }
@@ -724,7 +731,7 @@ function create(host,api){
    ['兵营与座机','在「基地」部署远征兵营后，打开「兵营」训练步兵和指挥官座机。选中部队可使用独立技能。座机累计造成 800、2550 伤害各晋升一级，阵亡后需整备 30 秒才能重建。'],
    ['阵地与折跃','工兵可预埋感应雷。炮车停驻展开后射程达到 7.2 格，收起炮架才能移动。建造两座通电折跃台，选起点再点终点，可转移周围部队。'],
    ['视角与编队','双指或滚轮缩放。放大后滑动、鼠标中键或 Alt 拖动平移，点小地图定位。长按战场编队数字写入选择，短按召回。点准星检视火网与电网。'],
-   ['键盘','空格迎击或暂停，数字 1～9 和 0 选当前栏图纸，Q W E R 选技能。F2 全军，Ctrl 加数字 1～4 编队，F5～F8 召回。Esc 取消选择或打开菜单。'],
+   ['键盘','空格迎击或暂停，数字 1～9 和 0 选当前栏图纸，Q W E R 选技能。F2 全军，Ctrl 加数字 1～4 编队，Shift 加数字 1～4 召回。F5 刷新。Esc 取消选择或打开菜单。'],
    ['黑曜战线','攻破敌军基地，或在信标战和矿权战中抢先达标。点击目标栏可随时查看时间、信标与战场情报。'],
    ['存档','打开菜单会冻结战局。远征和经典星门分别保留一局，远征内改玩其他地图会先提示。完成远征战役可获科研星章并计入塔防首胜。指定经典关卡的任务仍在经典星门完成。']
   ].map(([t,d])=>'<h3>'+t+'</h3><p>'+d+'</p>').join('')+'</div>':
@@ -1066,6 +1073,7 @@ function create(host,api){
  });
  on(root,'contextmenu',e=>{if(e.target.tagName!=='TEXTAREA')e.preventDefault()});
  on(root,'pointerdown',e=>{
+  if(e.button!==0)return;
   hideTip();release();ignoreNext=null;startAt={x:e.clientX,y:e.clientY};
   const a=e.target.closest('button');
   if(!a||popup||screen!=='battle')return;
@@ -1088,9 +1096,10 @@ function create(host,api){
   const a=e.target.closest('[data-purchase]');
   if(a&&e.pointerType==='mouse'&&!a.contains(e.relatedTarget))hideTip()
  });
- on(root,'keydown',e=>{
+ // 画布按下后焦点有时留在宿主；控件与宿主的按键都在此结算一次。
+ on(host,'keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!e.repeat)escape();return}
-  if(popup||e.altKey||e.metaKey||e.target.closest('textarea,input,select'))return;
+  if(popup||e.isComposing||e.altKey||e.metaKey||e.composedPath()[0]?.closest?.('textarea,input,select,[contenteditable=true]'))return;
   const k=e.key.toLowerCase(),val=Number(k);
   if(screen==='editing'&&e.ctrlKey&&['y','z'].includes(k)){
    e.preventDefault();action(k==='y'||e.shiftKey?'redo':'undo');return
@@ -1099,11 +1108,12 @@ function create(host,api){
   let cmd='';
   if(e.ctrlKey&&val>=1&&val<=4)cmd='bind '+(val-1);
   else if(!e.ctrlKey){
-   if(k===' ')cmd='launch';
+   if(e.shiftKey&&/^Digit[1-4]$/.test(e.code))cmd='group '+(+e.code.slice(-1)-1);
+   else if(k===' ')cmd='launch';
    else if(/^[0-9]$/.test(k)&&S.armory(g,ui.tab)?.[(val||10)-1])cmd='buy '+S.armory(g,ui.tab)[(val||10)-1];
    else if(/^[qwer]$/.test(k))cmd='skill '+skillList()['qwer'.indexOf(k)];
    else if(k==='f2')cmd='army';
-   else if(/^f[5678]$/.test(k))cmd='group '+(+k[1]-5);
+   else if(/^f[678]$/.test(k))cmd='group '+(+k[1]-5);
    else if(k==='g')cmd='grid';
    else if(k==='t')cmd='tech';
    else if(k==='h')cmd='hq'
@@ -1114,7 +1124,7 @@ function create(host,api){
  on(document,'visibilitychange',()=>document.hidden?hidden():visible());
  on(window,'pagehide',hidden);
  on(window,'pageshow',visible);
- on(window,'blur',()=>{if(screen==='battle'&&g.phase==='live'&&!paused)hidden()});
+ on(window,'blur',()=>{touches.clear();dragState=pinch=null;if(ui)ui.box=null;release();if(screen==='battle'&&g.phase==='live'&&!paused)hidden()});
  on(window,'focus',visible);
  home();
  V.icon(root);
@@ -1122,7 +1132,7 @@ function create(host,api){
   if(!active||screen!=='battle'||!g)return null;
   return !popup&&!paused&&!g.sandbox&&['plan','live'].includes(g.phase)?'tower':''
  }
- return {escape,hidden,visible,save,creditMode,close:()=>sendBack()}
+ return {escape,hidden,visible,save,creditMode,inField:()=>active&&!popup&&(screen==='editing'||screen==='battle'&&!paused&&['plan','live'].includes(g?.phase)),close:()=>sendBack()}
 }
 window.Rift110={create};
 })(window.RiftSim,window.RiftView);

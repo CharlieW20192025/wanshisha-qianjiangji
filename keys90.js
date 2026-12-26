@@ -17,8 +17,8 @@ const categories={
  supply:['天机阁 · 分档补给',[...slots(['购入1张','购入10张','购入128张'],i=>'[data-d89="buy:'+[1,10,128][i]+'"]'),...group('KeyY 确认购入 [data-d89=pay]|KeyN 取消购入 [data-d89=cancel]|KeyX 关闭 [data-d89=x]')]],
  prize:['天机阁 · 揭晓',group('Space 跳过演出或翻开 #ritual90 button,#flip821|KeyL 抽奖记录 #browse821|KeyM 切换手动翻牌 #motion821|KeyX 关闭 #close821,#bulk92 footer button:last-child,[data-d89=x]|ArrowLeft 上一页 #bulk92 footer button:nth-child(1)|ArrowRight 下一页 #bulk92 footer button:nth-child(3)|KeyF 筛选出将 #bulk92 footer button:nth-child(4)')],
  cover:['开始界面',group('KeyG 开始游戏 #btn-start-game-hero|KeyP 序章 #pv-mode|KeyF 第十二响 #epic89|KeyC 双城追逐 #chase89|KeyR 追鹤令 #relayStart|KeyX 鹤刃行 #edge-cover|KeyD 将牌 #deck93|KeyL 账号 #btn-title-account|KeyM 音乐 #btn-title-music-toggle|KeyN 公告 #btn-title-announcements|KeyS 设置 #btn-title-settings|KeyB 樱花 #sakura81')],
- relay:['追鹤令',group('KeyA 跃起|KeyD 射击|Space 合击|KeyP 暂停或继续|KeyG 开始接力 [data-scene=go]|KeyR 重新挑战|ArrowUp 跃起备用|ArrowLeft 上条路线 #rrPrev|ArrowRight 下条路线 #rrNext|KeyX 收起 [data-scene=leave]')],
- chase:['双城追逐',group('KeyW 跃起|KeyS 滑行|ArrowUp 跃起备用|ArrowDown 滑行备用|Space 合击|KeyP 暂停或继续|KeyE 换位|ArrowRight 换位备用|Digit1 灯市飞花 [data-scene=path0]|Digit2 雾港潜行 [data-scene=path1]|Digit3 落日钟楼 [data-scene=path2]|Digit4 霓虹极夜 [data-scene=path3]|KeyG 出发或重试 [data-scene=go]|KeyR 更换路线 [data-scene=menu]|KeyF 绘卷长篇 [data-scene=film]|KeyX 返回 [data-scene=leave]')],
+ relay:['追鹤令',group('KeyA 跃起|KeyD 射击|Space 合击|KeyP 暂停或继续|KeyG 开始接力 [data-scene=go]|KeyR 重新挑战|ArrowUp 跃起备用|ArrowLeft 跃起或上条路线 #rrPrev|ArrowRight 射击或下条路线 #rrNext|KeyX 收起 [data-scene=leave]')],
+ chase:['双城追逐',group('KeyW 跃起|KeyS 滑行|ArrowUp 跃起备用|ArrowDown 滑行备用|Space 合击|KeyP 暂停或继续|KeyE 换位|ArrowRight 换位备用|ArrowLeft 跃起备用|Digit1 灯市飞花 [data-scene=path0]|Digit2 雾港潜行 [data-scene=path1]|Digit3 落日钟楼 [data-scene=path2]|Digit4 霓虹极夜 [data-scene=path3]|KeyG 出发或重试 [data-scene=go]|KeyR 更换路线 [data-scene=menu]|KeyF 绘卷长篇 [data-scene=film]|KeyX 返回 [data-scene=leave]')],
  pv:['第十二响',group('Space 暂停或继续|ArrowLeft 后退五秒|ArrowRight 前进五秒|Comma 上一格|Period 下一格|KeyP 暂停备用|KeyB 切换版本 [data-scene=edition]|KeyC 选章 #filmPick89|KeyA 原画 [data-scene=art]|KeyX 返回 [data-scene=leave]')],
  intro:['序章播放',group('Space 暂停或继续 #pv-toggle|ArrowLeft 后退五秒 #pv-back5|ArrowRight 前进五秒 #pv-more5|Comma 上一格 #pv-prev|Period 下一格 #pv-next|KeyR 重新播放 #pv-reset|KeyX 返回 #pv-mode')],
  hall:['大厅与各馆入口',group('KeyG 天机阁 @gacha|KeyB 行囊 #btn-stage-bag|KeyF 钱庄 @finance|KeyJ 征程录 #journey-open|KeyA 成就 @achievements|KeyC 日历 #btn-stage-calendar|KeyP 扑克馆 #open-poker67|KeyT 十境战局 #open-trial67|KeyI 一纸风云 #gate-ink|KeyV 鹤影潮生 #gate-tide|KeyX 鹤刃行 #gate-edge|KeyD 牌局配置 #btn-open-battle-drawer|KeyL 返回对战页 @play|KeyO 我的武将 @owned|KeyU 武将图鉴 @heroes|KeyK 卡牌图鉴 @cards|KeyR 规则与教程 @rules|KeyN 联机大厅 @online|KeyE 声望 @reputation|KeyZ 切换背景 #btn-stage-bg-next|KeyH 纯享背景 @zen|KeyM 邮箱 #inbox81|KeyS 游戏设置 @settings')],
@@ -160,6 +160,46 @@ function run(target,scope){
  }
  return true
 }
+// 只在正在操作的场地接管网页默认动作。暂停面板、改键和输入框仍归浏览器。
+const fields=new WeakMap();
+const editingText=e=>e.composedPath()[0]?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])');
+function field(dialog,active){
+ if(!fields.has(dialog))dialog.addEventListener('wheel',e=>{
+  if(e.cancelable&&fields.get(dialog)?.()&&e.composedPath()[0]?.matches?.('canvas,video'))e.preventDefault()
+ },{capture:true,passive:false});
+ fields.set(dialog,active)
+}
+// 鼠标只有一个 pointerId。和弦按键的中间两步是 pointermove，须比较 buttons 的两个位。
+// 只在场内第一键按下时接管；失焦、失去捕获或退出时取消，不把取消当作松手发射。
+function mousePair(node,start,change){
+ let mask=0,id=null,owner=null;
+ function reset(e){
+  if(id===null||e&&e.pointerId!==id)return;
+  const old=mask,el=owner,pid=id;
+  mask=0;id=null;owner=null;
+  for(const b of [1,2])if(old&b)change(null,b,false,true);
+  try{if(el.hasPointerCapture(pid))el.releasePointerCapture(pid)}catch{}
+ }
+ function sync(e){
+  if(e.pointerType!=='mouse')return;
+  const next=e.type==='pointerup'?0:e.buttons&3;
+  if(id===null){
+   if(e.type!=='pointerdown'||!next||!start(e))return;
+   id=e.pointerId;owner=e.target;
+   try{owner.setPointerCapture(id)}catch{}
+  }else if(id!==e.pointerId)return;
+  const diff=next^mask;
+  if(!diff)return;
+  e.preventDefault();
+  mask=next;
+  if(!mask){id=null;owner=null}
+  for(const b of [1,2])if(diff&b)change(e,b,!!(next&b),false);
+ }
+ for(const t of ['pointerdown','pointermove','pointerup'])node.addEventListener(t,sync);
+ for(const t of ['pointercancel','lostpointercapture'])node.addEventListener(t,reset);
+ return reset
+}
+
 function consume(e){e.preventDefault();e.stopImmediatePropagation()}
 window.addEventListener('keydown',e=>{
  if(box?.open){
@@ -167,6 +207,9 @@ window.addEventListener('keydown',e=>{
   if(editing){e.preventDefault();if(!e.repeat)assign(e)}
   return
  }
+ const court=e.target?.closest?.('dialog[open]')||(e.target===document.body&&Array.from(document.querySelectorAll('dialog[open]')).at(-1));
+ const playing=fields.get(court)?.()&&!editingText(e);
+ if(playing&&e.code==='Tab'){consume(e);return}
  if(document.getElementById('wss-calendar-modal')?.matches('.sailing110:not(.hidden)')&&/^Digit[1-5]$/.test(e.code))return;
  if(e.isComposing||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.code==='Tab'||e.code==='Escape')return;
  if(e.target.closest?.('input,textarea,select,[contenteditable=true]')){
@@ -182,6 +225,7 @@ window.addEventListener('keydown',e=>{
    if(name==='tide')root.querySelector('[data-do=pause]')?.click();
   open(name||'common');return
  }
+ if(playing)return; // 实战按键由玩法处理，不能同时切换路线、点击菜单或移动网页焦点。
  if(key==='BracketLeft'||key==='BracketRight'){
   consume(e);moveFocus(root,key==='BracketLeft'?-1:1);return
  }
@@ -197,5 +241,5 @@ window.addEventListener('keydown',e=>{
 },true);
 window.addEventListener('keyup',e=>held.delete(e.code),true);
 window.addEventListener('blur',()=>held.clear());
-return {open,translate,name:(m,k)=>label(code(m,k)),binding:code}
+return {open,translate,field,mousePair,name:(m,k)=>label(code(m,k)),binding:code}
 })();

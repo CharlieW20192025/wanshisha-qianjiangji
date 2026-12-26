@@ -23,7 +23,8 @@ function render({ui,type,opts,onStart,onExit,onReplay,onGarden,onFilm}){
  const items=race?R.routes:R.courses;
  const pathButtons=R.routes.map((r,i)=>button('path'+i,'<b>'+marks[i]+'</b><span>'+items[i].name+'</span>'+icon('check'),'lmCard','aria-label="'+items[i].name+'" style="--lm-thumb:url(festival/'+r.art+'.webp);--lm-tint:'+r.color+'"')).join('');
  const buffButtons=R.charms.map(([name,desc,j],i)=>button('charm'+i,token(j)+'<span>'+name+'</span>','lmCharm','aria-label="'+name+'，'+desc+'" title="'+desc+'"')).join('');
- const help='地障跃起，悬锁下滑，面具换位或二段跳。4 枚星印可合击。';
+ const pointer=matchMedia('(pointer:fine)').matches;
+ const help=pointer?'左键跳，右键滑。面具用 '+Keys90.name('chase','KeyE')+' 换位或二段跳，4 星可合击。':'地障跃起，悬锁下滑，面具换位或二段跳。4 枚星印可合击。';
  function trap(n){
   const x=n%4*100/3,y=Math.floor(n/4)*50;
   return '<i aria-hidden="true" class="lfToken" style="background-image:url(festival/traps.webp);background-position:'+x+'% '+y+'%;background-size:400% 300%"></i>'
@@ -85,7 +86,7 @@ function render({ui,type,opts,onStart,onExit,onReplay,onGarden,onFilm}){
    find('.lmBeats').innerHTML='<div>起手预览</div><div>'+course.notes.slice(0,6).split('').map(c=>'<span class="lmBeat'+c+'">'+({j:'鹤',h:'障',f:'射',b:'合',r:'双'})[c]+'</span>').join('')+'</div>';
    find('.lmStep').innerHTML='<div>'+token(3)+trap(i)+'<span>金鹤、地障</span><b>跃起</b></div><div>'+trap(8+i)+'<span class="lmDot lmRed"></span><span>赤印、双靶</span><b>射击 / 连射</b></div><div>'+trap(8+i)+'<span class="lmDot lmPurple"></span><span>紫阵</span><b>合击</b></div>';
    find('.lmBest').innerHTML='最高 <b>'+fmt(b.relay[i])+'</b> 分';
-   set(find('.lmHow'),'连续 4 次完美，得分翻倍 5 秒。'+(K.num(legacy[i])?' 本机旧纪录 '+fmt(legacy[i])+' 分。':''));
+   set(find('.lmHow'),(pointer?'左键跃起、右键射击、'+Keys90.name('relay','Space')+' 合击。':'连续 4 次完美，得分翻倍 5 秒。')+(K.num(legacy[i])?' 本机旧纪录 '+fmt(legacy[i])+' 分。':''));
   }
   const sub=race?(o.goal===5?'无尽竞速':daily?'今日同图':'60 秒'):i===3?'无尽接力':course.notes.length+' 拍';
   by('go').innerHTML='<span>'+(race?'出发':'开始接力')+'</span><small>'+sub+'</small>'+icon('next')

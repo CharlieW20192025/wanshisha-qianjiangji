@@ -29,6 +29,7 @@ function resize(){
  if(s&&mode!=='menu')A.frame(c,w,h,s)
 }
 function stop(){
+ clearMouse();
  cancelAnimationFrame(raf);raf=0;prev=0;tap=null;modal=null;
 }
 function close(next=null){
@@ -67,7 +68,7 @@ function start(o=opts,day=false,p=null){
  }
  K.preload(type,s.track);
  el.style.setProperty('--lampColor',R.routes[s.track].color);
- hud();resize();refresh(true);K.sfx('click');raf=requestAnimationFrame(loop)
+ hud();cv.tabIndex=-1;cv.focus({preventScroll:true});resize();refresh(true);K.sfx('click');raf=requestAnimationFrame(loop)
 }
 function actionButton(cmd,svg,title,key,sub){
  return btn(cmd,icon(svg)+'<span><b>'+title+'</b><small id="la-'+cmd+'">'+sub+'</small></span><kbd>'+key+'</kbd>','lampAct','aria-label="'+title+'"')
@@ -88,10 +89,10 @@ function hud(){
  let controls;
  if(playback)controls='<div class="laView"><b>'+icon('replay')+' 上一局回放</b>'+btn('rate','1 倍')+btn('menu','退出回放')+'</div>';
  else if(race())controls='<div class="laPads">'+
-  actionButton('up','up','跳跃',keyLabel('KeyW'),'再按二跳')+actionButton('down','down','下滑',keyLabel('KeyS'),'空中速降')+
+  actionButton('up','up','跳跃',keyLabel('KeyW'),touch.matches?'再按二跳':'左键 · 可二跳')+actionButton('down','down','下滑',keyLabel('KeyS'),touch.matches?'空中速降':'右键 · 速降')+
   actionButton('swap','swap','换位',keyLabel('KeyE'),'突进破门')+actionButton('power','power','合击',keyLabel('Space'),'0 / 4')+'</div>';
- else controls='<div class="laPads laRelay">'+actionButton('jump','up','跃起',keyLabel('KeyA'),'金鹤 · 地障')+
-  actionButton('pair','power','合击',keyLabel('Space'),'紫阵双人')+actionButton('shot','aim','射击',keyLabel('KeyD'),'赤印 · 双靶')+'</div>';
+ else controls='<div class="laPads laRelay">'+actionButton('jump','up','跃起',keyLabel('KeyA'),touch.matches?'金鹤 · 地障':'左键 · '+keyLabel('ArrowLeft'))+
+  actionButton('pair','power','合击',keyLabel('Space'),'紫阵双人')+actionButton('shot','aim','射击',keyLabel('KeyD'),touch.matches?'赤印 · 双靶':'右键 · '+keyLabel('ArrowRight'))+'</div>';
  ui.innerHTML=header+controls+'<div class="laCash" id="la-cash" hidden>'+btn('cash',icon('check')+' 达标结算')+'</div></div>';
  for(const item of ui.querySelectorAll('[id^="la-"]'))cache[item.id.slice(3)]=item;
  for(const item of ui.querySelectorAll('button[data-scene]'))cache['btn'+item.dataset.scene]=item;
@@ -127,7 +128,7 @@ function coaching(){
     msg=s.swapReady<=t?'换位补救':s.power===4?'合击补救':'等待落地';
     sub='';ready=d<.6&&s.swapReady<=t;aim='swap'
    }
-  }else if(t<1.32)msg=touch.matches?'上滑跳跃 · 下滑闪避 · 右滑换位':'跃起跨栏 · 下滑躲锁 · 换位破门';
+  }else if(t<1.32)msg=touch.matches?'上滑跳跃 · 下滑闪避 · 右滑换位':'左键跳跃 · 右键下滑 · '+keyLabel('KeyE')+' 换位破门';
   else if(s.power===4&&!R.isPowered(s)&&!aim)msg='合击已就绪'
  }else if(obj){
   const list=R.relayWindows(obj);
@@ -186,8 +187,9 @@ function toggle(){
  if(!isOpen()||!s||s.done)return;
  if(mode==='run'){
   stop();mode='paused';el.dataset.state=mode;
+  const mouseHelp=touch.matches?'':race()?'<p>左键跳跃，右键下滑，'+keyLabel('KeyE')+' 换位，'+keyLabel('Space')+' 合击。</p>':'<p>左键或 '+keyLabel('ArrowLeft')+' 跃起，右键或 '+keyLabel('ArrowRight')+' 射击，'+keyLabel('Space')+' 合击。</p>';
   const hint=race()?'<p>按跳跃跨地障，空中再按一次越过叠障。下滑能避开悬锁，也能从空中速降。换位有短暂无敌，可冲破兽门。用四枚星印发动合击。</p><p>分岔口跃起得限时双倍，下滑可补给。守关兽出现后，躲过攻击就能反击。</p>':'<p>等目标靠近金圈再按键。金鹤和地障用跃起，赤印用射击。双靶要分两次射击。紫阵可同时按跃起与射击，或单点合击。</p><p>每连续四次完美可获得五秒双倍。长夜行命中十次后可交令结算。</p>';
-  ui.insertAdjacentHTML('beforeend','<div class="lampVeil"><div class="lampSheet"><small>'+name()+' · '+Math.floor(s.t)+' 秒</small><h2>稍作休整</h2>'+hint+
+  ui.insertAdjacentHTML('beforeend','<div class="lampVeil"><div class="lampSheet"><small>'+name()+' · '+Math.floor(s.t)+' 秒</small><h2>稍作休整</h2>'+mouseHelp+hint+
    '<div class="laChecks">'+btn('audio',icon(K.book().sound?'sound':'mute')+(K.book().sound?' 音效开':' 音效关'))+
    (race()?btn('hint',icon('help')+(K.book().showHints?' 动作提示开':' 动作提示关')):'')+
    btn('model',K.book().guestView?'切到原画':'切到 Q 版')+'</div>'+
@@ -195,7 +197,7 @@ function toggle(){
    btn('resume',icon('play')+' 继续','laGold')+'</footer></div></div>');
   modal=ui.querySelector('.lampVeil');ui.querySelector('.lampHud').inert=true;modal.querySelector('[data-scene=resume]').focus({preventScroll:true})
  }else if(mode==='paused'&&!document.hidden){
-  modal?.remove();modal=null;ui.querySelector('.lampHud').inert=false;
+  modal?.remove();modal=null;ui.querySelector('.lampHud').inert=false;cv.focus({preventScroll:true});
   mode='run';el.dataset.state=mode;resume=performance.now()+960;prev=0;raf=requestAnimationFrame(loop);
   ui.insertAdjacentHTML('beforeend','<div class="laContinue">准备</div>')
  }
@@ -278,8 +280,16 @@ function command(cmd,b){
  if(cmd==='model'){const a=K.book();a.guestView=!a.guestView;K.commit();b.textContent=a.guestView?'切到原画':'切到 Q 版';A.frame(c,w,h,s);return}
  act(cmd)
 }
+const playing=()=>isOpen()&&mode==='run'&&!playback;
+Keys90.field(el,playing);
+// 鼠标两键在场地任何位置都能即时出招。手机继续按左右半屏和滑动方向判定。
+const clearMouse=Keys90.mousePair(el,e=>playing()&&(e.target===cv||!!e.target.closest('.lampAct')),(e,bit,on)=>{
+ if(!on||!playing())return;
+ const cmd=bit===1&&e.target.closest('.lampAct')?.dataset.scene;
+ act(cmd||(race()?(bit===1?'up':'down'):(bit===1?'jump':'shot')))
+});
 ui.addEventListener('pointerdown',e=>{
- if(!isOpen()||mode!=='run'||e.button!==0)return;
+ if(!playing()||e.pointerType==='mouse'||e.button!==0)return;
  const b=e.target.closest('.lampAct');if(!b)return;e.preventDefault();act(b.dataset.scene)
 });
 ui.addEventListener('click',e=>{
@@ -288,27 +298,28 @@ ui.addEventListener('click',e=>{
  command(b.dataset.scene,b)
 });
 cv.addEventListener('pointerdown',e=>{
- if(!isOpen()||mode!=='run'||e.button!==0||playback)return;
+ if(!playing()||e.pointerType==='mouse'||e.button!==0)return;
  e.preventDefault();
  if(!race())return act(e.clientX<w*.5?'jump':'shot');
  if(tap)return;
  tap={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch{}
 });
 function swipe(e,up=false){
- if(!tap||tap.id!==e.pointerId||!isOpen())return;
+ if(!tap||tap.id!==e.pointerId||!playing())return;
  const dx=e.clientX-tap.x,dy=e.clientY-tap.y;
  if(Math.max(Math.abs(dy),Math.abs(dx))>Math.min(24,w*.05)){
   act(Math.abs(dx)>Math.abs(dy)*1.23?(dx>0?'swap':'power'):dy<0?'up':'down');tap=null
  }else if(up){act(tap.x<w*.5?'up':'down');tap=null}
 }
 cv.addEventListener('pointermove',e=>swipe(e));cv.addEventListener('pointerup',e=>swipe(e,true));
-cv.addEventListener('pointercancel',()=>{tap=null});
+for(const type of ['lostpointercapture','pointercancel'])cv.addEventListener(type,e=>{if(tap?.id===e.pointerId)tap=null});
 window.addEventListener('keydown',e=>{
  if(!isOpen()||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||
   e.target.closest('select,input,textarea,[contenteditable=true]')||document.querySelector('dialog[open]:not(#show89)'))return;
  const code=Keys90.translate(type,e.code);
- let cmd=race()?({KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyE:'swap',ArrowRight:'swap',Space:'power',KeyP:'pause'})[code]:
-  ({KeyA:'jump',KeyD:'shot',ArrowUp:'jump',Space:'pair',KeyP:'pause',KeyR:'go'})[code];
+ let cmd=race()?({KeyW:'up',ArrowUp:'up',ArrowLeft:'up',KeyS:'down',ArrowDown:'down',KeyE:'swap',ArrowRight:'swap',Space:'power',KeyP:'pause'})[code]:
+  ({KeyA:'jump',KeyD:'shot',ArrowLeft:'jump',ArrowRight:'shot',ArrowUp:'jump',Space:'pair',KeyP:'pause',KeyR:'go'})[code];
+ if(!cmd&&playing()&&(!code||/^Arrow/.test(e.code))){e.preventDefault();e.stopImmediatePropagation();return}
  if(!cmd||mode==='menu'||(mode!=='run'&&!['pause','go'].includes(cmd)))return;
  e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)command(cmd,null)
 },true);

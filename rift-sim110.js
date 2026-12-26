@@ -38,7 +38,7 @@ const levels=[
  ['星门尽头','siege',10,'三面包围，两座母巢，一头终焉之兽。点燃星门。','fast',8]
 ];
 const goals={hold:'守住全部波次',siege:'消灭所有母巢并守住终波',escort:'护送运输车回基地并守住终波',outpost:'保护前哨与基地至终波',relay:'占领所有方尖碑并守住终波'};
-const difficulties=[['巡航',.73,.7,170],['标准',1,1,0],['铁血',1.33,1.24,0],['深渊',1.74,1.53,-65]];
+const difficulties=[['巡航',.88,.82,170],['标准',1.16,1.10,0],['铁血',1.49,1.36,0],['深渊',1.88,1.64,-65]];
 const mods=[['狂奔','地面敌军移速 +28%'],['重甲','敌军额外减伤 15%'],['断供','基础晶矿收入减半'],['空袭','每波混入飞翼'],['脆弱','基地初始耐久减半'],['双王','首领波再追加一头巨兽']];
 const kb={};
 function define(k,n,img,i,c,f,h,r=0,hit=0,rate=1,desc='',t={}){
@@ -422,7 +422,7 @@ function assign(g,u,i){
  u.ore=i;u.manual=true;return ''
 }
 function game(options={}){
- const {level=0,officer=0,mode='story',difficulty=1,mods=[],perk=-1,legacy=[0,0,0],sandbox=false}=options;
+ const {level=0,officer=0,mode='story',difficulty=0,mods=[],perk=-1,legacy=[0,0,0],sandbox=false}=options;
  const mission=mode==='story'?levels[level]:['自定','hold',mode==='endless'?0:options.waves||8];
  const map=mode==='versus'?arenaFor(options.arena||0):JSON.parse(JSON.stringify(options.map||mapFor(level)));
  if(mode!=='story'&&mode!=='versus')map.spots=[];
@@ -440,7 +440,7 @@ function game(options={}){
  if(g.kind==='outpost')makeB(g,'post',map.spots[0]);
  if(g.kind==='relay')for(const c of map.spots)g.nodes.push({...point(c),progress:0,owned:false});
  if(g.kind==='siege')for(const c of map.spots){
-  const hp=530+level*35;
+  const hp=Math.round((530+level*35)*(1.1+.07*difficulty));
   g.spots.push({...point(c),uid:g.uid++,max:hp,hp,kind:9,armor:.17,cd:5,age:0,air:false,slow:0,dot:0,hidden:false})
  }
  if(g.kind==='escort')makeUnit(g,'rover',point(map.spots[0]),true);
@@ -459,7 +459,8 @@ function game(options={}){
 }
 function wave(g,w=g.wave+1){
  const fin=g.limit?w===g.limit:w%5===0;
- const n=Math.min(80,5+2*w+Math.floor(g.level/3)),a=[];
+ const rank=g.difficulty;
+ const n=Math.min(80,5+2*w+Math.floor(g.level/3)+2+rank+Math.floor(w/4)),a=[];
  const pack=[[0,0,1,0,5],[1,0,4,3,0],[2,3,5,1,6],[7,2,0,3,4]][g.map.bio];
  for(let i=0;i<n;i++){
   const mix=(Math.imul(i+1,37)+g.level*17+w*19)%31;
@@ -469,7 +470,7 @@ function wave(g,w=g.wave+1){
   if(i%4===0&&g.level===6)k=3;
   if(i%5===0&&g.level===5&&w>=2)k=4;
   if(i%7===0&&g.level===10)k=6;
-  a.push({k,l:(i+w-1)%g.map.doors.length,elite:w>3&&i%10===7})
+  a.push({k,l:(i+w-1)%g.map.doors.length,elite:w>=Math.max(2,4-rank)&&i%(9-rank)===3})
  }
  if(fin){a.splice(Math.floor(n*.65),0,{k:8,l:(w-1)%g.map.doors.length});if(g.mods.includes(5))a.push({k:8,l:w%g.map.doors.length})}
  return a
@@ -477,9 +478,9 @@ function wave(g,w=g.wave+1){
 function spawn(g,item,p=null){
  if(g.foes.length>=170)return;
  const {k,l,elite}=item,[,hp,v,armor]=enemies[k],loc=p||point(g.map.doors[l]);
- const scale=(.7+.09*g.wave+.014*g.wave*g.wave)*(1+.033*g.level)*difficulties[g.difficulty][1]*(elite?1.6:1);
+ const scale=(.7+.09*g.wave+.014*g.wave*g.wave)*(1+.033*g.level)*difficulties[g.difficulty][1]*(elite?1.68:k===8?1.1:1);
  const max=Math.round(hp*scale*(item.child?.55:1));
- const e={uid:g.uid++,x:loc.x,y:loc.y,hp:max,max,kind:k,v:v*(g.mods.includes(0)&&k!==3?1.28:1)*(1+Math.min(.42,.012*g.wave)),armor:armor+(g.mods.includes(1)?.15:0),air:k===3,elite:!!elite,child:!!item.child,cd:0,age:0,dir:1.57,side:l%2,slow:0,dot:0,spawn:3.5,phase:0,hidden:false,barrage:5,offset:((g.uid%3)-1)*.26+rng(g)*.12-.06};
+ const e={uid:g.uid++,x:loc.x,y:loc.y,hp:max,max,kind:k,v:v*(1.035+.025*g.difficulty)*(g.mods.includes(0)&&k!==3?1.28:1)*(1+Math.min(.42,.012*g.wave)),armor:armor+(g.mods.includes(1)?.15:0),air:k===3,elite:!!elite,child:!!item.child,cd:0,age:0,dir:1.57,side:l%2,slow:0,dot:0,spawn:3.5,phase:0,hidden:false,barrage:5,offset:((g.uid%3)-1)*.26+rng(g)*.12-.06};
  g.foes.push(e);return e
 }
 function launch(g){
@@ -903,7 +904,7 @@ function tick(g,dt=STEP,fx=noop){
  if(g.queue.length&&g.spawnClock<=0){
   const item=g.queue.shift(),e=spawn(g,item);
   if(e)fx('entry',e,null,'#ff5651',item.k===8?1.45:.5);
-  g.spawnClock=Math.max(.22,.69-g.wave*.026)
+  g.spawnClock=Math.max(.22,.69-g.wave*.026)*(.965-.042*g.difficulty)
  }
  if(!g.duel&&g.lastHive<=0){
   g.lastHive=9;
@@ -943,7 +944,7 @@ function tick(g,dt=STEP,fx=noop){
   }else finishWave(g)
  }
 }
-function meta(){return {schema:1,stars:{},best:0,mastery:{},officer:0,difficulty:1,perk:0,maps:[],run:null,sfx:true,shake:true,helpSeen:false}}
+function meta(){return {schema:1,stars:{},best:0,mastery:{},officer:0,difficulty:0,perk:0,maps:[],run:null,sfx:true,shake:true,helpSeen:false}}
 const int=(x,l,h)=>Number.isSafeInteger(x)&&x>=l&&x<=h;
 const vec=(a,n,p)=>Array.isArray(a)&&a.length<=n&&a.every(p),finite=x=>Number.isFinite(x)&&Math.abs(x)<1e12;
 const coords=o=>o&&finite(o.x)&&finite(o.y)&&inside(o.x,o.y);
@@ -1058,12 +1059,12 @@ const rivalSite=(g,k)=>g.spots.find(e=>online(e)&&e.site===k);
 const enemyName=e=>!e?'':e.site!=null?redSites[e.site][0]:e.red?redTroops[e.kind][0]:e.kind===9?'母巢':enemies[e.kind][0];
 const enemyIcon=e=>e.site!=null?['arsenal',e.site]:e.red?['invaders',e.kind]:e.kind===9?['species',3]:['hostiles',e.kind];
 function mkSite(g,k,p,built=false){
- const a=redSites[k],hp=Math.round(a[1]*[.84,1,1.15,1.28][g.difficulty]);
+ const a=redSites[k],hp=Math.round(a[1]*[.94,1.09,1.24,1.39][g.difficulty]);
  const u={...at(p.x,p.y),uid:g.uid++,site:k,kind:9,red:true,air:false,armor:k===0?.22:.11,age:0,ready:0,cd:k===8?18:.4,dir:Math.PI*.5,slow:0,dot:0,offset:0,max:hp,hp:built?hp:Math.round(hp*.28),build:built?0:a[4],started:g.time};
  g.spots.push(u);return u
 }
 function mkRed(g,k,p,task,goal){
- const a=redTroops[k],max=Math.round(a[1]*[.77,1,1.13,1.3][g.difficulty]*(1+.08*g.duel.evolve));
+ const a=redTroops[k],max=Math.round(a[1]*[.91,1.12,1.27,1.44][g.difficulty]*(1+.08*g.duel.evolve));
  const u={...at(p.x,p.y),uid:g.uid++,kind:k,red:true,hp:max,max,v:a[2],armor:a[3],air:[3,4,7,8].includes(k),age:0,cd:0,dir:Math.PI*.5,side:g.uid%2,slow:0,dot:0,offset:(g.uid%3-1)*.19,task,goal,cargo:0,wait:0};
  if(k===8)u.ore=redMine(g,u);
  g.foes.push(u);g.duel.trained++;return u
@@ -1152,7 +1153,7 @@ function commission(g,k,cells){
 function redJob(g,b,k){
  const a=redTroops[k];
  if(b.job||b.site!==a[12]||!online(b)||!payAI(g.duel,a[9],a[10]))return false;
- b.job={k,left:a[11]*[1.25,1,.9,.82][g.difficulty]};return true
+ b.job={k,left:a[11]*[1.13,.93,.85,.77][g.difficulty]};return true
 }
 function redCommand(g,fx){
  const d=g.duel,leader=d.style,t=g.time,aiLevel=g.difficulty;
