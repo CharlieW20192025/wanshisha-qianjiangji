@@ -403,7 +403,7 @@ function mount(host,options={}){
    if(!box.isConnected)return;
    if(box.querySelector('[data-sm=home]'))return;
    const tip=document.createElement('button');tip.className='sm-btn';tip.dataset.sm='home';
-   tip.style.cssText='position:absolute;top:6px;right:6px;z-index:8';
+   tip.style.cssText='position:absolute;top:50%;right:6px;transform:translateY(-50%);z-index:8;max-width:72%';
    tip.addEventListener('pointerdown',e=>e.stopPropagation());
    tip.addEventListener('click',e=>{e.stopPropagation();document.querySelector('#shan113 .sm-top [data-sm=home]')?.click()});
    tip.textContent='地图未完整加载 · 返回战册';box.append(tip)
