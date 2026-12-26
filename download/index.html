@@ -152,6 +152,30 @@ h1 img{display:block;width:100%;height:auto;margin:auto;filter:drop-shadow(0 4px
 }
 @media(max-height:670px) and (max-width:790px){.wordmark{padding:17px 0 18px}.wordmark h1{width:78%}.kicker{display:none}}
 
+
+/* The package release and its embedded game can have different versions. */
+.panelTitleRow{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin-top:9px}
+.panelTitleRow h2{margin:0}
+#gameStamp:not([hidden]){display:inline-flex;align-items:center;gap:.5em;color:#c9fff1;border:1px solid #68c8b494;background:#0a393a;border-radius:9px 3px;padding:3px 9px;font-size:13px;line-height:1.55;letter-spacing:0}
+#gameStamp b{font-weight:700;font-variant-numeric:tabular-nums}
+#gameStamp[hidden]{display:none}
+#webRefresh{display:inline-block;line-height:1.45;padding:8px 0;color:#ffe2a8;text-decoration:underline;text-underline-offset:.24em}
+#edition,#gameStamp,#build,.verify code{--wss-ink:system-ui,sans-serif;font-variant-numeric:tabular-nums}
+html:not(:lang(zh)) main{--wss-ink:system-ui,sans-serif;overflow-wrap:anywhere}
+html:not(:lang(zh)) .kicker{letter-spacing:.025em}
+html:not(:lang(zh)) .panel h2{letter-spacing:0}
+html:not(:lang(zh)) .brand{white-space:nowrap}
+html:not(:lang(zh)) .topline{letter-spacing:0;font-size:13px}
+html:not(:lang(zh)) .panelFoot{flex-wrap:wrap;gap:6px 15px;font-size:14px}
+html:not(:lang(zh)) :is(.actions a,.copy){letter-spacing:0;text-align:center}
+@media(max-width:390px){
+ .topline{letter-spacing:0;gap:3px;font-size:13px}
+ html:not(:lang(zh)) .panel h2{font-size:20px}
+ html:not(:lang(zh)) .link{font-size:13px}
+ html:not(:lang(zh)) .actions .download{font-size:16px}
+ .panelTitleRow{gap:6px}
+ #gameStamp{font-size:12px;padding-inline:7px}
+}
 </style>
 </head>
 <body>
@@ -169,7 +193,7 @@ h1 img{display:block;width:100%;height:auto;margin:auto;filter:drop-shadow(0 4px
 </div>
 <section class="panel" aria-labelledby="panelTitle">
 <div class="topline"><span id="os">安卓轻量版</span><span id="edition"></span></div>
-<h2 id="panelTitle">下载游戏</h2>
+<div class="panelTitleRow"><h2 id="panelTitle">下载游戏</h2><span id="gameStamp" hidden><span>内置游戏</span><b translate="no"></b></span></div>
 <p class="meta" id="hint">用手机自带浏览器即可下载，无需 Chrome。</p>
 <p class="notice" id="wechat" hidden>请点右上角菜单，选择「在浏览器中打开」。也可以复制下方链接，粘贴到手机自带浏览器。</p>
 <div class="actions">
@@ -192,7 +216,7 @@ h1 img{display:block;width:100%;height:auto;margin:auto;filter:drop-shadow(0 4px
 <div class="wrap">
 <div class="cards">
 <article><div class="cardhead"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2M9 5h6"/></svg><h2>首次安装</h2></div><p>需要 Android 7 或更高版本及新版系统 WebView。打开下载的 APK，按系统提示确认安装。</p></article>
-<article><div class="cardhead"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-5v5h5M4 14a8 8 0 0 0 14 4l3-3m0 5v-5h-5"/></svg><h2>后续更新</h2></div><p>联网时自动检查游戏更新，下载完成后重新进入生效。安装包有新版时，按提示覆盖安装同签名版本，无需卸载。</p></article>
+<article><div class="cardhead"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-5v5h5M4 14a8 8 0 0 0 14 4l3-3m0 5v-5h-5"/></svg><h2>后续更新</h2></div><p>联网时自动检查游戏更新，下载完成后重新进入生效。安装包有新版时，按提示覆盖安装同签名版本，无需卸载。</p><a id="webRefresh" href="../update.html">网页更新</a></article>
 <article><div class="cardhead"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18a4 4 0 1 1-.6-8 7 7 0 0 1 13.4 1.5A3.3 3.3 0 0 1 18 18h-2M12 21V11m-4 4 4-4 4 4"/></svg><h2>接续原有进度</h2></div><p>先确认原设备已同步云档，再用原来的 16 位玩家 ID 和密码登录 App。请保留原设备存档，直到新设备进度一致。</p></article>
 </div>
 <details id="ios">
@@ -223,6 +247,58 @@ h1 img{display:block;width:100%;height:auto;margin:auto;filter:drop-shadow(0 4px
   var mirror='https://raw.githubusercontent.com/CharlieW20192025/wanshisha-qianjiangji/main/download/Wanshisha.apk';
   var game='https://charliew20192025.github.io/wanshisha-qianjiangji/';
   var here=main;
+  var codes=['zh-CN','en','ja','ko','de','fr'],language=0;
+  try{language=Math.max(0,codes.indexOf(localStorage.getItem('wanshisha_locale_v1')))}catch(e){}
+  var strings={"进入网页版":["Play online","ウェブ版","웹에서 플레이","Webversion","Jouer en ligne"],
+"古今群英　✦　异界同台":["Heroes across the ages　✦　One world","時を越えた英雄たち","시대를 넘어 모인 영웅들","Helden aller Zeiten","Héros de toutes les époques"],
+"安卓轻量版":["Android Lite","Android 軽量版","Android 라이트","Android Lite","Android allégé"],
+"下载游戏":["Get the game","ダウンロード","게임 다운로드","Download","Télécharger"],
+"用手机自带浏览器即可下载，无需 Chrome。":["Use your phone’s browser. No need to install Chrome.","端末標準のブラウザーで入手できます。","휴대폰 기본 브라우저에서 받을 수 있습니다.","Der Browser deines Handys reicht aus.","Le navigateur de votre téléphone suffit."],
+"请点右上角菜单，选择「在浏览器中打开」。也可以复制下方链接，粘贴到手机自带浏览器。":["Choose “Open in browser” in the top right menu, or paste the link into your phone’s browser.","右上のメニューで「ブラウザーで開く」を選ぶか、下のリンクを端末のブラウザーに貼り付けてください。","오른쪽 위 메뉴에서 브라우저로 열거나 아래 링크를 복사해 휴대폰 브라우저에 붙여 넣으세요.","Wähle rechts oben „Im Browser öffnen“ oder kopiere den Link in deinen Browser.","Choisissez « Ouvrir dans le navigateur » en haut à droite ou collez le lien dans votre navigateur."],
+"下载安卓 APK":["Download APK","APK をダウンロード","APK 다운로드","APK laden","Télécharger l’APK"],
+"备用直链下载 APK":["Alternate APK link","予備の APK リンク","APK 보조 링크","Zweiter APK-Link","Autre lien APK"],
+"手机扫码下载":["Scan to download","スマホで読み取る","휴대폰으로 스캔","QR-Code scannen","Scanner le code"],
+"iPhone / iPad 安装":["iOS setup","iOS の使い方","iOS 설치","iOS-Hilfe","Installer sur iOS"],
+"复制分享链接":["Copy link","リンクをコピー","링크 복사","Link kopieren","Copier le lien"],
+"已复制链接":["Copied","コピー済み","복사 완료","Kopiert","Lien copié"],
+"长按下方链接复制":["Hold the link to copy","長押ししてコピー","길게 눌러 복사","Zum Kopieren halten","Appui long pour copier"],
+"首次安装":["First install","初回インストール","처음 설치","Erstinstallation","Première installation"],
+"需要 Android 7 或更高版本及新版系统 WebView。打开下载的 APK，按系统提示确认安装。":["Requires Android 7 or later and an up-to-date WebView. Open the APK and follow the installation prompts.","Android 7以降と最新のWebViewが必要です。APKを開き、案内に従ってください。","Android 7 이상과 최신 WebView가 필요합니다. APK를 열고 안내에 따라 설치하세요.","Benötigt Android 7 oder neuer und ein aktuelles WebView. Öffne die APK und folge den Hinweisen.","Android 7 ou plus récent et WebView à jour sont requis. Ouvrez l’APK et suivez les instructions."],
+"后续更新":["Updates","アップデート","업데이트","Updates","Mises à jour"],
+"联网时自动检查游戏更新，下载完成后重新进入生效。安装包有新版时，按提示覆盖安装同签名版本，无需卸载。":["The game checks for updates online. Reopen it after downloading. Install new APKs over the current app without uninstalling.","オンラインで自動確認し、ダウンロード後の再起動で反映します。新しいAPKはアンインストールせず上書きしてください。","연결 시 업데이트를 확인합니다. 다운로드 후 다시 여세요. 앱을 지우지 말고 새 APK를 덮어 설치하세요.","Das Spiel prüft online auf Updates. Öffne es nach dem Download erneut. Installiere eine neue APK über die bisherige App, ohne sie zu deinstallieren.","Le jeu cherche les mises à jour en ligne. Rouvrez-le après téléchargement. Installez le nouvel APK sur la version actuelle sans la désinstaller."],
+"接续原有进度":["Resume your game","進行を引き継ぐ","진행 상황 이어받기","Spielstand übernehmen","Reprendre la partie"],
+"先确认原设备已同步云档，再用原来的 16 位玩家 ID 和密码登录 App。请保留原设备存档，直到新设备进度一致。":["Sync the old device first. Sign in with the same 16-digit player ID and password. Keep the old save until both devices agree.","元の端末を同期し、同じ16桁のプレイヤーIDとパスワードでログインします。進行が一致するまで元のデータを残してください。","기존 기기에서 먼저 동기화하고 같은 16자리 ID와 비밀번호로 로그인하세요. 양쪽이 일치할 때까지 기존 기록을 보관하세요.","Synchronisiere zuerst das alte Gerät. Melde dich mit derselben 16-stelligen ID und deinem Passwort an. Behalte den alten Spielstand, bis beide übereinstimmen.","Synchronisez d’abord l’ancien appareil. Utilisez le même identifiant à 16 chiffres et le même mot de passe. Gardez l’ancienne sauvegarde jusqu’à ce que les deux appareils concordent."],
+"iPhone 和 iPad 如何安装？":["How do I install on iPhone or iPad?","iPhone・iPadで使うには？","iPhone과 iPad에는 어떻게 설치하나요?","Installation auf iPhone oder iPad","Comment installer sur iPhone ou iPad ?"],
+"轻量版断网后能玩吗？":["Can I play offline?","オフラインで遊べますか？","오프라인으로 플레이할 수 있나요?","Kann ich offline spielen?","Puis-je jouer hors ligne ?"],
+"轻量版自带核心游戏，其他图片联网后逐步缓存。建议首次打开时连接 Wi-Fi。高清 PV 和跨设备云同步需要联网。":["Core gameplay works offline. Connect to Wi-Fi on first launch to cache more art. HD videos and cloud saves need a connection.","基本のゲームはオフラインで動きます。初回にWi-Fiで追加画像を保存してください。高画質映像と同期には接続が必要です。","기본 게임은 오프라인으로 동작합니다. 처음에는 Wi-Fi로 이미지를 받으세요. 고화질 영상과 동기화는 연결이 필요합니다.","Das Grundspiel läuft offline. Lade beim ersten Start weitere Bilder über WLAN. HD-Videos und Cloud-Speicher benötigen Internet.","Le jeu de base fonctionne hors ligne. Utilisez le Wi-Fi au premier lancement pour charger les images. Vidéos HD et sauvegardes cloud requièrent Internet."],
+"安装包版本与文件校验":["Version and checksum","バージョンと検証","버전 및 파일 검증","Version und Prüfsumme","Version et vérification"],
+"安卓安装包 · 万界狂想曲.apk":["Android APK","Android APK","Android APK","Android APK","APK Android"],
+"若当前网络无法获取校验信息，请稍后重试或切换下载页。":["If verification is unavailable, retry later or use the alternate link.","検証情報を取得できない場合は後で再試行するか予備リンクをお使いください。","검증 정보를 받을 수 없으면 나중에 다시 시도하거나 보조 링크를 사용하세요.","Wenn die Prüfsumme fehlt, versuche es später oder nutze den zweiten Link.","Si la vérification est indisponible, réessayez plus tard ou utilisez le second lien."],
+"主下载页":["Official download","公式ダウンロード","공식 다운로드","Offizieller Download","Téléchargement officiel"],
+"添加到主屏幕":["Add to Home Screen","ホーム画面に追加","홈 화면에 추가","Zum Home-Bildschirm","Sur l’écran d’accueil"],
+"请用 Safari 进入游戏网页，点「分享」，选择「添加到主屏幕」。":["Open the game in Safari. Tap Share, then Add to Home Screen.","Safariでゲームを開き、「共有」から「ホーム画面に追加」を選んでください。","Safari에서 게임을 열고 공유를 누른 뒤 홈 화면에 추가하세요.","Öffne das Spiel in Safari. Tippe auf „Teilen“ und dann auf „Zum Home-Bildschirm“.","Ouvrez le jeu dans Safari. Touchez Partager puis Sur l’écran d’accueil."],
+"打开网页版":["Play in browser","ウェブ版を開く","웹에서 열기","Im Browser spielen","Jouer dans Safari"],
+"另存安卓 APK":["Get Android APK","Android APK を保存","Android APK 받기","Android-APK laden","APK pour Android"],
+"备用安卓直链":["APK mirror","予備 APK","보조 APK","APK-Ersatzlink","Autre lien APK"],
+"安装包 SHA-256":["APK SHA-256","APK SHA-256","APK SHA-256","APK SHA-256","SHA-256 de l’APK"],
+"内置游戏":["Game","ゲーム","게임","Spiel","Jeu"],
+"网页更新":["Web update","ウェブ版の更新","웹 업데이트","Web-Update","Mise à jour web"]};
+  function t(label){return language&&Object.prototype.hasOwnProperty.call(strings,label)?strings[label][language-1]:label}
+  if(language){
+    document.documentElement.lang=codes[language];
+    document.title='万界狂想曲 · '+t('下载游戏');
+    var walker=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT);
+    while(walker.nextNode()){
+      var node=walker.currentNode,raw=node.nodeValue.trim(),word=t(raw);
+      if(raw!==word)node.nodeValue=node.nodeValue.replace(raw,word)
+    }
+    el('qr').alt=t('手机扫码下载');
+    var nav=document.querySelector('.mast nav');if(nav)nav.setAttribute('aria-label',t('进入网页版'));
+    var help=document.querySelector('#ios .more');
+    help.textContent=t('请用 Safari 进入游戏网页，点「分享」，选择「添加到主屏幕」。')+' ';
+    var openWeb=document.createElement('a');openWeb.href=game;openWeb.textContent=t('打开网页版');help.appendChild(openWeb)
+  }
+  el('webRefresh').href=game+'update.html';
   var ua=navigator.userAgent||'';
   var ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   function revealApple(){
@@ -232,13 +308,13 @@ h1 img{display:block;width:100%;height:auto;margin:auto;filter:drop-shadow(0 4px
   if(location.hash==='#ios')revealApple();
   if(ios){
     el('os').textContent='iPhone / iPad';
-    el('panelTitle').textContent='添加到主屏幕';
-    el('hint').textContent='请用 Safari 进入游戏网页，点「分享」，选择「添加到主屏幕」。';
+    el('panelTitle').textContent=t('添加到主屏幕');
+    el('hint').textContent=t('请用 Safari 进入游戏网页，点「分享」，选择「添加到主屏幕」。');
     el('apk').href=game;el('apk').removeAttribute('download');
     el('apk').querySelector('svg').remove();
-    el('cta').textContent='打开网页版';
-    el('mirror').href='./Wanshisha.apk';el('mirror').download='万界狂想曲.apk';el('mirror').textContent='另存安卓 APK';
-    el('appleLink').href=mirror;el('appleLink').textContent='备用安卓直链';
+    el('cta').textContent=t('打开网页版');
+    el('mirror').href='./Wanshisha.apk';el('mirror').download='万界狂想曲.apk';el('mirror').textContent=t('另存安卓 APK');
+    el('appleLink').href=mirror;el('appleLink').textContent=t('备用安卓直链');
     el('appleLink').onclick=null;
     revealApple()
   }
@@ -246,8 +322,8 @@ h1 img{display:block;width:100%;height:auto;margin:auto;filter:drop-shadow(0 4px
   el('copy').hidden=false;
   el('copy').onclick=function(){
     var copied=function(){
-      el('copied').textContent='';el('copyLabel').textContent='已复制链接';
-      setTimeout(function(){el('copyLabel').textContent='复制分享链接'},2200);
+      el('copied').textContent='';el('copyLabel').textContent=t('已复制链接');
+      setTimeout(function(){el('copyLabel').textContent=t('复制分享链接')},2200);
     };
     var fallback=function(){
       var field=document.createElement('textarea');
@@ -255,7 +331,7 @@ h1 img{display:block;width:100%;height:auto;margin:auto;filter:drop-shadow(0 4px
       field.value=here;field.readOnly=true;document.body.appendChild(field);
       try{field.select();field.setSelectionRange(0,here.length);if(document.execCommand('copy')){copied();return}}catch(e){}
       finally{document.body.removeChild(field)}
-      el('copyLabel').textContent='长按下方链接复制';el('copied').textContent=here;
+      el('copyLabel').textContent=t('长按下方链接复制');el('copied').textContent=here;
     };
     try{
       if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(here).then(copied,fallback);return}
@@ -263,16 +339,22 @@ h1 img{display:block;width:100%;height:auto;margin:auto;filter:drop-shadow(0 4px
     fallback()
   };
   if(!window.fetch)return;
-  fetch('./version.json',{cache:'no-store',credentials:'omit'}).then(function(r){
+  fetch('./version.json?at='+Date.now(),{cache:'no-store',credentials:'omit'}).then(function(r){
     if(!r.ok)throw Error('version');return r.json()
   }).then(function(v){
     if(!v||!v.versionName||!(Number(v.size)>0))return;
     var version='v'+String(v.versionName).replace(/^v/i,'');
     var size=(Number(v.size)/1048576).toFixed(1)+' MB';
-    if(!ios)el('edition').textContent=version+'　·　'+size;
-    el('build').textContent='安卓轻量版 '+version+'　·　'+size+(v.gameVersion?'　·　内置游戏 '+v.gameVersion:'');
+    var embedded=/^V\d+(?:\.\d+)*$/.test(v.gameVersion||'')?v.gameVersion:'';
+    var code=Number(v.versionCode);
+    if(!ios){
+      el('edition').textContent=version+' · '+size;
+      if(embedded){el('gameStamp').querySelector('b').textContent=embedded;el('gameStamp').hidden=false}
+    }
+    if(Number.isSafeInteger(code)&&code>0)(ios?el('appleLink'):el('mirror')).href=mirror+'?build='+code;
+    el('build').textContent=t('安卓轻量版')+' '+version+' · '+size+(embedded?' · '+t('内置游戏')+' '+embedded:'');
     if(/^[a-f0-9]{64}$/i.test(v.sha256)){
-      el('digestText').textContent='安装包 SHA-256';
+      el('digestText').textContent=t('安装包 SHA-256');
       el('digest').textContent=v.sha256
     }
     var file=new URL(v.url||'Wanshisha.apk',location.href);
