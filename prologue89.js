@@ -58,6 +58,9 @@ const chapterAt=()=>extended?Math.floor(M.indexAt(currentFrame())/100):feature.a
 const subtitles=document.createElement('div');
 subtitles.className='movieLine90';subtitles.setAttribute('aria-live','off');
 el.insertBefore(subtitles,ui);
+// Keep a single decoder clock across chapter boundaries on broadband.
+const fullMovie109={first:0,end:scenes.length,src:'crossing90.mp4?v=pv109',start:0,stop:feature.duration};
+let continuous109=false;
 const chapterFiles=scenes.map((_,i)=>chapters.find(a=>i>=a.first&&i<a.end));
 const transfer=Director90.handoff(el);
 let sequence=null,standby=null;
@@ -90,6 +93,7 @@ function resumeSequence(){
 }
 function fallbackSequence(m){
  if(sequence!==m||kind!=='film'||!el.open)return;
+ if(m.reel===fullMovie109){continuous109=false;unmountSequence();seek(t);return}
  unmountSequence();
  loaded=-1;buffering=true;
  ui.querySelector('.buffer93').innerHTML='影片载入中断　'+btn('retry','从这里继续');
@@ -143,13 +147,15 @@ function panel(){
  const best=save[record()]||{};
  ui.innerHTML='<div class="story89">'+btn('leave','返回封面')+btn('film','绘卷长篇')+'</div><div class="routes89"><h2>双城追逐</h2><div>飞越木栅，滑过光锁，完美闪避为合击蓄力。</div><div class="paths89">'+tracks.map((s,i)=>btn('path'+i,s,track===i?'sel89':'')).join('')+'</div><div class="paths89">'+pick(['金克丝','凯特琳'],'领跑',hero)+pick(['漫游','疾风','绝影'],'速度',heat)+pick(feats,'目标',goal)+'</div><div id="best89">'+(best.won?'✦ 已达成 · ':'')+'最高 '+(best.score||0)+' 分　藏印 '+Object.values(save).filter(s=>s.won).length+' / 144</div>'+btn('go',goal===5?'无尽出发':'出发 · 60 秒','sel89')+'</div>'
 }
-const bar=()=>'<div class="story89">'+btn('leave','返回封面')+(kind==='film'?btn('edition',extended?'剧情版':'百式长篇')+btn('art','原画')+(extended?'':'<a class="pvSave8" href="crossing-film.mp4?v=101dc" download="万史杀·第十二响-2分42秒完整剧场版1080p.mp4" title="下载《第十二响》2分42秒完整剧场版 · 1080p 中文字幕 MP4" aria-label="下载《第十二响》到本地"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>下载本地</span></a>'):btn('menu','选关'))+btn('pause','暂停')+'</div>';
+const bar=()=>'<div class="story89">'+btn('leave','返回封面')+(kind==='film'?btn('edition',extended?'剧情版':'百式长篇')+btn('art','原画')+(extended?'':'<a class="pvSave8" href="crossing-film.mp4?v=pv109" download="万史杀·第十二响-2分42秒完整剧场版1080p.mp4" title="下载《第十二响》2分42秒完整剧场版 · 1080p 中文字幕 MP4" aria-label="下载《第十二响》到本地"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>下载本地</span></a>'):btn('menu','选关'))+btn('pause','暂停')+'</div>';
 let hideControls;
 function reveal(on=true){
  clearTimeout(hideControls);el.classList.toggle('chrome89',on);
  if(on&&!pause)hideControls=setTimeout(()=>{if(!pause)el.classList.remove('chrome89')},3400)
 }
 function showFilm(index=0,long=false){
+ const net=navigator.connection;
+ continuous109=!long&&navigator.onLine&&!net?.saveData&&!matchMedia('(pointer:coarse)').matches&&(!net?.effectiveType||net.effectiveType==='4g');
  unmountSequence();Director90.focus(el,true);Director90.subtitle(subtitles,null);kind='film';extended=long;loaded=-1;resize();el.classList.remove('stopped89');el.classList.add('cinema89');prev=-1;pause=false;
  const titles=extended?M.names:scenes.map(row=>row.title);
  ui.innerHTML=bar()+'<div class="seats89"><select aria-label="绘卷选章" id="filmPick89">'+titles.map((s,i)=>'<option value="'+i+'">'+(i+1)+'　'+s+'</option>').join('')+'</select></div><div class="storyline89"><b id="speaker89"></b><p id="dialogue89"></p><div>'+btn('back','↶ 5 秒')+btn('prevFrame','上一格','frame93')+btn('nextFrame','下一格','frame93')+btn('next','5 秒 ↷')+'</div></div><div class="buffer93" role="status"></div>';
@@ -237,7 +243,7 @@ function tick(now){
   if(!standby&&t>stop-(navigator.connection?.saveData?3:12)&&chapterFiles[end])standby=newFilm(chapterFiles[end]);
   if(!sequence.seeking){
    t=sequence.ended?stop:Math.max(t,Math.min(stop,start+sequence.currentTime));
-   if(t<stop&&chapterFiles[chapterAt()]===sequence.reel)loaded=chapterAt();
+   if(t<stop&&(sequence.reel===fullMovie109||chapterFiles[chapterAt()]===sequence.reel))loaded=chapterAt();
    if(t>before)sequence.lastProgress=now;
   }
   if(now-(sequence.lastProgress??now)>12000)return fallbackSequence(sequence)
@@ -274,7 +280,7 @@ function seek(n){
  if(kind!=='film')return;
  last=0;t=clamp(n,0,duration()-1/60);
  const ch=chapterAt();$('filmPick89').value=ch;
- const reel=!extended&&chapterFiles[ch];
+ const reel=!extended&&(continuous109?fullMovie109:chapterFiles[ch]);
  if(!buffering&&(loaded===ch||sequence&&sequence.reel===reel)){
   if(sequence){loaded=ch;sequence.currentTime=t-reel.start;sequence.lastProgress=performance.now()}
   film();return
@@ -289,6 +295,7 @@ function seek(n){
   loaded=ch;last=0;buffering=false;status.textContent='';if(sequence){sequence.lastProgress=performance.now();resumeSequence()}film();if(el.classList.contains('chrome89'))reveal()
  },()=>{
   if(token!==epoch||!el.open)return;
+  if(reel===fullMovie109){continuous109=false;unmountSequence();seek(t);return}
   unmountSequence();status.innerHTML='画面加载失败　'+btn('retry','重试');if(!pause)toggle();reveal()
  })
 }
