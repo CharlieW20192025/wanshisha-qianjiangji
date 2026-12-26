@@ -43,14 +43,25 @@ function count(){
  const n=[...completed].filter(k=>all.has(k)).length;
  counter.innerHTML='<b>'+n+'</b> / '+all.size+' 已练习<progress aria-label="学堂进度" max="'+all.size+'" value="'+n+'"></progress>'
 }
+const searchCache120=new WeakMap(),fold120=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]+/gu,'').normalize('NFC');
+function matches120(c,q){
+ if(!q||c.find.includes(q))return true;
+ const tr=root.Locale97;if(!tr||tr.language==='zh-CN')return false;
+ let saved=searchCache120.get(c);
+ if(saved?.lang!==tr.language){
+  saved={lang:tr.language,text:fold120([c.title,c.goal,c.group,c.tag,...c.steps].map(x=>tr.text(x)).join(' '))};
+  searchCache120.set(c,saved)
+ }
+ return saved.text.includes(fold120(q))
+}
 function listed(){
  const group=select.value,q=search.value.trim().toLowerCase();
- return (group==='path'?route:data.docs).filter(c=>(!group||group==='path'||c.group===group||group==='todo'&&!completed.has(c.id)||group==='done'&&completed.has(c.id))&&(!q||c.find.includes(q)))
+ return (group==='path'?route:data.docs).filter(c=>(!group||group==='path'||c.group===group||group==='todo'&&!completed.has(c.id)||group==='done'&&completed.has(c.id))&&matches120(c,q))
 }
 function list(scroll=false){
  const prev=catalog.scrollTop;
  catalog.innerHTML=display.map((c,i)=>'<button class="s119row" data-doc="'+c.id+'" aria-current="'+(c===card)+'">'+
- '<img alt="" loading="lazy" decoding="async" src="'+c.art+'"><span><small>'+(select.value==='path'?('第 '+(i+1)+' 步 · '):'')+esc(c.tag||c.group)+'</small><b>'+esc(c.title)+'</b></span><i aria-label="'+(completed.has(c.id)?'已完成':'未完成')+'">'+(completed.has(c.id)?'✓':'›')+'</i></button>').join('')||
+ '<img alt="" loading="lazy" decoding="async" src="'+c.art+'"><span><small>'+(select.value==='path'?('第 '+(i+1)+' 步 · '):'')+esc(c.tag||c.group)+'</small><b>'+esc(c.title)+'</b></span><i data-complete="'+(completed.has(c.id)?'yes':'no')+'" aria-label="'+(completed.has(c.id)?'已完成':'未完成')+'">'+(completed.has(c.id)?'✓':'›')+'</i></button>').join('')||
  '<div class="s119empty">'+(search.value?'没有匹配的课程':select.value==='todo'?'已练完全部课程':'这里还没有课程')+'<button data-do="all">查看全部</button></div>';
  for(const b of modal.querySelectorAll('.s119chips button'))b.setAttribute('aria-pressed',String(select.value===(b.dataset.do==='all'?'':b.dataset.do)));
  catalog.scrollTop=prev;
@@ -72,7 +83,7 @@ function mark(){
  if(card.grid!=null&&!grids.includes(v))patch.schoolGrids119=[...grids,v];
  const r=WssScholar119.settle(patch);
  if(!r.ok)return ' '+r.note;
- completed.add(card.id);count();const marker=$('.s119row[aria-current=true] i');if(marker){marker.textContent='✓';marker.setAttribute('aria-label','已完成')}prize();
+ completed.add(card.id);count();const marker=$('.s119row[aria-current=true] i');if(marker){marker.textContent='✓';marker.dataset.complete='yes';marker.setAttribute('aria-label','已完成')}prize();
  return r.note?' '+r.note:' 已完成过本课，首通奖励已发放。'
 }
 function prize(){
@@ -276,5 +287,6 @@ root.addEventListener('wss-cloud-applied',()=>{
  if(by('learnAwards119')?.open)ledger();
  if(WssScholar119.pending(PROFILE).length)setTimeout(()=>{if(modal.open&&owner===(root.__WSS_CURRENT_USER||'')){const result=WssScholar119.settle();if(result.note){$('.s119notice').textContent=result.note;if(by('learnAwards119')?.open)ledger()}}},0)
 });
+root.addEventListener('wss-language',()=>{if(modal?.open&&search.value.trim())filter(card?.id)});
 root.WssSchool119=Object.freeze({open,close});
 })(globalThis);

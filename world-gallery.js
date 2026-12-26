@@ -25,12 +25,39 @@ const WorldGallery=(()=>{
      });
      frames.set(key,list)
    }
+   // 既有画卷沿用原 ID，导入图、收藏和设备间的选择都继续有效。
+   const painted=[
+     [0,"court",78,"crane","云海 楼阙 飞鹤 明月",605258],
+     [609,"mill1",85,"dawn","禾田 风车 麦浪 夏日 山路",748780],
+     [1089,"library",17,"stars","书院 蔷薇 夜枭 星盘",737520],
+     [801,"coral",25,"tides","沉城 玫瑰窗 鲸鲨 珊瑚",890196],
+     [617,"mill2",15,"mist","风车 暮色 木舟 鸢尾",515734],
+     [833,"neon",86,"rain","电车 港湾 霓虹 小猫",817186],
+     [257,"fjord",23,"snow","北海 霜舟 极光 维京",551326],
+     [625,"mill3",74,"leaf","风车 磨坊 梯田 金秋",732952],
+     [641,"whale",79,"bloom","天空 云鲸 天文台 飞行",688638],
+     [1185,"forest",80,"rain","雨林 雨蛙 秘境 蘑菇",776530],
+     [633,"mill4",76,"storm","风车 悬崖 海浪 帆船",733308],
+     [769,"orbit",41,"gear","空间站 星环 温室 园丁",632430]
+   ].map(([n,file,focus,weather,tags,bytes])=>{
+     const dir='ink/editions120/'+file;
+     const b=n?onlyNew[n-1]:{id:'court120',cat:'special',key:'premiere',pack:'本期新绘',name:'云阙鸣鹤',variant:1352,season:'spring',filter:'none',tint:'none'};
+     if(!n)bgs.push(b);
+     return Object.assign(b,{edition120:true,focus,weather,tags,bytes,base:dir+'.webp',thumb:dir+'-mini.webp',prompt:b.name+' · '+tags})
+   });
+   frames.set('premiere',painted);
+   // 轮播时交错排列不同题材。完整分册保留全部变体，已选范围不变。
+   const groups=[...frames].filter(([k])=>/^v[1-8]$/.test(k)).map(([,items])=>items);
+   groups.push(frames.get('v10').slice(0,24),bgs.filter(b=>!b.vol&&!b.edition120));
+   const selection=[...painted];
+   for(let row=0;row<Math.max(...groups.map(v=>v.length));row++)for(const group of groups)if(group[row])selection.push(group[row]);
+   frames.set('selection',selection);
    for(const b of bgs){
      catalog.set(b.id,b);b.lookup=(b.num||'')+' '+b.pack+' '+b.name+' '+(b.tags||b.prompt||'');
      b.lookup=b.lookup.toLowerCase();
    }
    frames.set('all',onlyNew.concat(library.filter(x=>!x.vol)));
-   frames.set('classic',library.filter(x=>!x.vol&&!/^credit/.test(x.id)));
+   frames.set('classic',library.filter(x=>!x.vol&&!x.edition120&&!/^credit/.test(x.id)));
    for(const tag of ['season','china','world','lol','special','credit'])frames.set(tag,library.filter(x=>x.cat===tag));
  }
  function filter(k){
@@ -40,7 +67,7 @@ const WorldGallery=(()=>{
    return frames.get(k)||frames.get('all')
  }
  function scope(all,p){
-   const key=p.galleryRange;
+   const key=p.galleryRange||'selection';
    if(key&&key!=='all'){
      const list=filter(key);if(list.length)return list
    }
@@ -54,7 +81,7 @@ const WorldGallery=(()=>{
  }
  function tile(el,b,low=false){
    const imported=custom[b.id];
-   const album=b.vol&&(low||!imported);
+   const album=b.vol&&!b.edition120&&(low||!imported);
    if(!album){
      el.style.backgroundSize='cover';el.style.backgroundPosition='center';
      el.style.backgroundImage='url('+JSON.stringify(imported&&!low?imported:b.thumb||b.base)+')'
@@ -77,15 +104,20 @@ const WorldGallery=(()=>{
    if(local||!window.isSecureContext||!('caches' in window))return;
    try{
      const db=await caches.open(boxKey);
-     known=new Set((await db.keys()).map(r=>r.url.split('/').pop().split('.')[0]))
+     const stored=new Set((await db.keys()).map(r=>r.url.split('/').pop().split('.')[0]));
+     await Promise.all(filter('premiere').filter(b=>b.vol).map(async b=>{
+       if(!stored.has(saveId(b))&&await caches.match(absolute(b.base)))stored.add(saveId(b))
+     }));
+     known=stored
    }catch{}
  }
- const isSaved=b=>local||known.has(b.num);
+ const saveId=b=>b.base.split('/').pop().split('.')[0];
+ const isSaved=b=>local||known.has(saveId(b));
  async function media(b){
    const direct=url(b);
    if(!b.vol||direct!==b.base||local||navigator.serviceWorker?.controller||!window.isSecureContext||!('caches' in window))return direct;
    try{
-     const got=await (await caches.open(boxKey)).match(absolute(b.base));
+     const got=b.edition120?await caches.match(absolute(b.base)):await (await caches.open(boxKey)).match(absolute(b.base));
      if(got)return URL.createObjectURL(await got.blob())
    }catch{}
    return direct
@@ -95,26 +127,26 @@ const WorldGallery=(()=>{
    pref=opts.getPref;custom=opts.custom;apply=opts.apply;restart=opts.restart;
    pane=$('wss-bg-gallery-modal');
    const grid=$('bg-gallery-grid'),index=$('waIndex'),catalogBar=$('waCatalog'),search=$('bg-search-input'),range=$('waRange'),timer=$('waInterval'),star=$('waFavFilter'),prefs=$('waPrefs'),peek=$('waPeek'),hd=$('waHd');
-   const misc=[['all','全部画卷'],['stars','我的收藏'],['recent','最近使用'],['custom','我的导入'],['classic','旧藏 · 三十二景'],['credit','凌霄卡景'],['season','梦核四季'],['china','华夏历代'],['world','世界文明'],['lol','符文之地'],['special','文墨至臻']];
-   let cat='all',prior='all',page=0,list=[],start=0,size=32,preview=-1,serialHD=0,handle='',lastActive,origin=null;
+   const misc=[['selection','精选画卷'],['premiere','本期新绘'],['all','全部画卷'],['stars','我的收藏'],['recent','最近使用'],['custom','我的导入'],['classic','旧藏 · 三十二景'],['credit','凌霄卡景'],['season','梦核四季'],['china','华夏历代'],['world','世界文明'],['lol','符文之地'],['special','文墨至臻']];
+   let cat='selection',prior='selection',page=0,list=[],start=0,size=32,preview=-1,serialHD=0,handle='',lastActive,origin=null;
    const act=(id,fn)=>$(id).addEventListener('click',fn);
    const elem=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n};
    const btn=(s,cls,tip)=>{const n=elem('button',cls,s);n.type='button';if(tip){n.title=tip;n.setAttribute('aria-label',tip)}return n};
    const pressed=(n,on)=>n.setAttribute('aria-pressed',String(!!on));
-   const byAlbum=()=>covers.has(cat)?cat:list.find(b=>b.vol)?.key||catalog.get(pref().activeId)?.key||covers.keys().next().value;
+   const byAlbum=()=>covers.has(cat)?cat:list.find(b=>b.vol)?.key||(covers.has(catalog.get(pref().activeId)?.key)?catalog.get(pref().activeId).key:covers.keys().next().value);
    const options=[...covers].map(([k,title])=>[k,serial(+k.slice(1))+'  '+title]);
-   for(const [k,s] of [...misc.slice(0,4),...options,...misc.slice(4)]){
+   for(const [k,s] of [...misc.slice(0,6),...options,...misc.slice(6)]){
      index.add(new Option(s,k));
      if(!['recent','custom'].includes(k))range.add(new Option(s,k));
-     if(misc.slice(6).some(([id])=>id===k))continue;
+     if(misc.slice(8).some(([id])=>id===k))continue;
      const el=btn(s,'waVol');el.dataset.waVol=k;catalogBar.append(el)
    }
    const title=k=>options.concat(misc).find(([id])=>id===k)?.[1]||'全部画卷';
    $('worldTotal').textContent=covers.size+' 卷 · '+library.length+' 景';
    function prefsInfo(){
      const p=pref(),auto=!!p.randomMode;
-     timer.value=String(p.interval||'tab');range.value=starList().length||p.galleryRange!=='stars'?p.galleryRange||'all':'all';
-     if(range.selectedIndex<0)range.value='all';
+     timer.value=String(p.interval||'tab');range.value=starList().length||p.galleryRange!=='stars'?p.galleryRange||'selection':'selection';
+     if(range.selectedIndex<0)range.value='selection';
      pressed($('btn-bg-random-toggle'),auto);
      $('btn-bg-random-toggle').textContent=auto?'随机放映已开启':'开启随机放映';
      $('waRestore').hidden=!custom[p.activeId];
@@ -140,7 +172,7 @@ const WorldGallery=(()=>{
      const s=starSet();
      if(s.has(b.id))s.delete(b.id);else s.add(b.id);
      const p=pref();
-     p.galleryStars=Array.from(s);if(!s.size&&p.galleryRange==='stars')p.galleryRange='all';
+     p.galleryStars=Array.from(s);if(!s.size&&p.galleryRange==='stars')p.galleryRange='selection';
      remember();
      const target=grid.querySelector('[data-wa-star="'+b.id+'"]');
      if(target){target.textContent=s.has(b.id)?'★':'☆';pressed(target,s.has(b.id))}
@@ -152,6 +184,7 @@ const WorldGallery=(()=>{
      const card=elem('article','waCard'),main=btn('','waMain','应用 '+b.name);
      const pic=elem('span','waThumb'),mark=elem('span','waOn','使用中');
      main.dataset.bgPick=b.id;tile(pic,b);
+     if(b.edition120&&!custom[b.id])card.dataset.edition120='1';
      main.append(pic);
      const row=elem('span','waName');
      row.append(elem('b','',b.name),elem('small','',custom[b.id]?'导入':b.num||b.pack));
@@ -160,9 +193,23 @@ const WorldGallery=(()=>{
      pressed(fav,stars.has(b.id));fav.dataset.waStar=b.id;view.dataset.waZoom=String(i);
      card.append(main,view,fav);return card
    }
+
+ const fold121=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').normalize('NFC');
+
+   const lookup121=new WeakMap();
+   function galleryText121(b){
+    const lang=window.Locale97?.language||'zh-CN';
+    if(lang==='zh-CN')return '';
+    const old=lookup121.get(b);
+    if(old?.lang===lang)return old.text;
+    const dict=window.WssLex120?.dict||{},pos=['en','ja','ko','de','fr'].indexOf(lang);
+    const text=fold121([b.name,b.pack,...(b.tags||'').split(' ')].map(key=>dict[key]?.[pos]||'').join(' '));
+    lookup121.set(b,{lang,text});return text
+   }
+   window.addEventListener('wss-language',()=>{if(search.value.trim()&&grid.isConnected)render(false)});
    function render(scroll=true){
-     const words=search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-     list=words.length?filter('all').filter(b=>words.every(t=>/^\d{1,4}$/.test(t)?b.num===fmt(+t):b.lookup.includes(t)||[...t].every(s=>b.lookup.includes(s)))):filter(cat);
+     const words=fold121(search.value.trim()).split(/\s+/).filter(Boolean);
+     list=words.length?filter('all').filter(b=>words.every(t=>/^\d{1,4}$/.test(t)?b.num===fmt(+t):b.lookup.includes(t)||galleryText121(b).includes(t)||(/^[一-鿿]+$/.test(t)&&[...t].every(s=>b.lookup.includes(s))))):filter(cat);
      const pages=Math.max(1,Math.ceil(list.length/size));
      page=Math.min(pages-1,Math.max(0,page));start=page*size;
      const frag=document.createDocumentFragment(),stars=starSet();
@@ -304,7 +351,7 @@ const WorldGallery=(()=>{
              const blob=await r.blob();
              if(blob.size!==b.bytes)throw Error('incomplete');
              if(!(await db.match(key)))await db.put(key,new Response(blob,{headers:{'Content-Type':'image/webp','Content-Length':String(blob.size)}}));
-             known.add(b.num);done++
+             known.add(saveId(b));done++
            }catch(e){
              if(e.name==='QuotaExceededError'){quota=cancel=true}
              else{failed++;if(!navigator.onLine||failed>8)cancel=true}
@@ -342,7 +389,7 @@ const WorldGallery=(()=>{
    window.openWssBgGallery=()=>{
      if(!pane.classList.contains('hidden'))return;
      lastActive=document.activeElement;
-     if(owner!==pref()){owner=pref();cat='all';page=0;search.value=''}
+     if(owner!==pref()){owner=pref();cat=prior='selection';page=0;search.value=''}
      pane.classList.remove('hidden');render(false);
      $('btn-close-bg-gallery').focus({preventScroll:true})
    };

@@ -130,7 +130,7 @@
   c.ledger=history(b.ledger,a.ledger,80);c.revision=max(a.revision,b.revision);
   return c
  }
- const collection=new Set(['unlockedIds','favHeroIds','lessons119','manual119','checkout119','school119','schoolGrids119','guide89','retired96','reverted95','journey67.day.heroes','journey67.day.modes','pavilion67.stamps','pavilion67.wardrobe.owned','twins83.book109.found','twins83.book109.masters','bag.protected','bag.favs','bag.favorites','bag.locks','bag.locked','bag.seen','bag.fav','bag.discovered']);
+ const collection=new Set(['unlockedIds','favHeroIds','bgPref.galleryStars','lessons119','manual119','checkout119','school119','schoolGrids119','guide89','retired96','reverted95','journey67.day.heroes','journey67.day.modes','pavilion67.stamps','pavilion67.wardrobe.owned','twins83.book109.found','twins83.book109.masters','bag.protected','bag.favs','bag.favorites','bag.locks','bag.locked','bag.seen','bag.fav','bag.discovered']);
  const logs={scroll821:80,'wishes.history':24,'twins83.book109.runs':12,'odd891.history':60,'shanhai.history':24,'market99.log':40};
  const highest=new Set(['yuanbao','diamonds','deposit','reputation','reputationTotalEarned','gachaPity','gachaHeroHits','gachaTotal','matchesPlayedToday','gachaUsedToday','gemWins81','tickets813','daily82','lastFinanceSettleTs','orders86.rev']);
  const rich=/^(?:bag\.(items|buffs)|estates|holdings|honor85|repProjects|achievements|stats|mail81|pvGifts90|stars81|foils81|victory821|events|pavilion67\.stats|pavilion67\.wardrobeRecord|court70\.stats|draw89|club82|journey67|wishes|twins83|arc104|tales110|market99\.(stock|bin|earned)|seals96|shan113\.medals|shanhai\.seen|shanhai\.best|shanhai\.clears|bag\.totalOpened|voyage110)(\.|$)/;
@@ -167,6 +167,8 @@
    return key(l)>key(r)?l:r
   }
   if(path==='league95.mask'||path==='cross96.mask')return l|r;
+  if(path==='bgPref.galleryRecent')return unique(pick,preferLocal?r:l).slice(0,32);
+  if(path==='bgPref.randomMode')return pick;
   if(path==='cinema109.stills')return unique(r,l).slice(0,24);
   if(path==='cinema109.record'||path==='shan113.rev'||path==='shan113.seals')return max(l,r);
   if(path==='voyage110.today'){

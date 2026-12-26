@@ -1,7 +1,7 @@
 {
   "name": "万界狂想曲",
   "short_name": "万界狂想曲",
-  "description": "V120.1 万妖夜渡 · 鹤影潮生可切换化简版，双将接力。鹤刃行、鹤影潮生与星际塔防四档挑战。双键操作，双端合档，模式学堂。",
+  "description": "V121 云阙新章 · 新绘画卷、同账号同步、模式学堂和鹤影潮生。",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

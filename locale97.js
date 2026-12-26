@@ -58,7 +58,8 @@ Object.assign(dict,{
  "看准弧线和折返弹，侧移避开连弩。空心红环的中央安全，注意随后引爆的内圈。": [ "Watch for curving and returning shots. Sidestep volleys. The middle of a red ring is safe until the inner blast appears.", "曲がる弾と戻る弾に注意し、連射は横に避けます。赤い輪の中央は安全ですが、続く内側の爆発に注意。", "휘거나 되돌아오는 탄을 피하고 연사는 옆으로 피하세요. 붉은 고리 안쪽은 안전하지만 뒤이은 중앙 폭발을 조심하세요.", "Achte auf Kurven und Rückflug. Weiche Salven seitlich aus. Die Ringmitte ist sicher, bis die innere Explosion folgt.", "Évitez les tirs courbes et les retours. Esquivez les salves de côté. Le centre de l’anneau rouge reste sûr jusqu’à l’explosion intérieure."],
  "化简版自动处理常规成长，每 10 级自选进阶。选将和暂停时都能切回手选版。": [ "Auto handles regular upgrades. Choose an ascension every 10 levels. Switch back before combat or while paused.", "通常の強化を自動化し、10レベルごとに進化を選べます。出撃前や一時停止中に手動へ切り替えられます。", "일반 성장은 자동이며 10레벨마다 진화를 선택합니다. 출전 전이나 일시 정지 중에 직접 선택으로 바꿀 수 있습니다.", "Die Automatik übernimmt normale Aufstiege. Alle 10 Stufen wählst du selbst. Vor dem Kampf und in der Pause kannst du zurückwechseln.", "Les bonus normaux sont automatiques. Vous choisissez tous les 10 niveaux. Revenez au mode manuel avant le combat ou en pause."]
 });
-const skip='script,style,code,textarea,[contenteditable=true],[translate=no],.notranslate,#set-acct-name,#pv-name,svg text[data-id]';
+const lex=window.WssLex120;if(lex)Object.assign(dict,lex.dict);
+const skip='script,style,code,textarea,[contenteditable=true],[translate=no],.notranslate,#p2p-chat-log,#battle-chat-messages,#set-acct-name,#pv-name,svg text[data-id]';
 let index=-1;
 const chinese=/[一-鿿]/,lookup=k=>Object.hasOwn(dict,k)&&dict[k][index]||'';
 function split(s){
@@ -79,12 +80,12 @@ function text(raw){
  if(raw===window.__WSS_CURRENT_USER||raw===PROFILE?.nickname92)return raw;
  if(cache.has(raw))return cache.get(raw);
  const s=raw.trim().replace(/\s+/g,' '),prefix=raw.match(/^\s*/)[0],suffix=raw.match(/\s*$/)[0];
- let v=lookup(s);
+ let v=lex?.dict[s]?.[index]||lex?.format(s,index,lookup)||lookup(s);
  if(!v)v=s.replace(/[一-鿿][一-鿿\d，。、？！… %（）「」【】·]{0,136}/g,m=>{
   const part=m.trimEnd();
   return (lookup(part)||part.replace(/[一-鿿]+/g,t=>split(t)))+m.slice(part.length)
  });
- if(index!==1)v=v.replace(/，/g,', ').replace(/。/g,'. ').replace(/：/g,': ').replace(/！/g,'! ').replace(/？/g,'? ').replace(/、/g,', ').replace(/ +/g,' ').trim();
+ if(index!==1&&v!==lookup(s))v=v.replace(/，/g,', ').replace(/。/g,'. ').replace(/：/g,': ').replace(/！/g,'! ').replace(/？/g,'? ').replace(/、/g,', ').replace(/ +/g,' ').trim();
  const val=prefix+v+suffix;
  if(cache.size>12000)cache.clear();cache.set(raw,val);return val
 }
@@ -92,14 +93,15 @@ function node(n){
  const p=n.parentElement;if(!p)return;
  const prev=source.get(n),raw=prev?.last===n.data?prev.raw:n.data;
  if(!chinese.test(raw)||p.closest(skip))return;
+ if(prev?.last===n.data&&prev.lang===index&&prev.narrow===lex?.narrow?.matches)return;
  if(p.tagName==='OPTION'&&!p.hasAttribute('value'))p.value=p.value;
- const last=text(raw);
+ const last=index>=0&&p.tagName==='I'&&p.closest('.s119choices')?(raw==='乙'?'B':'A'):index>=0&&lex?.compact(raw,index,p)||text(raw);
  if(last!==n.data)n.data=last;
- source.set(n,{raw,last})
+ source.set(n,{raw,last,lang:index,narrow:lex?.narrow?.matches})
 }
 const props=['title','placeholder','aria-label','alt'];
 function attrs(e){
- if(!e.hasAttributes()||e.matches('script,style,[translate=no]'))return;
+ if(!e.hasAttributes()||e.matches('script,style,[translate=no],.notranslate')||e.closest('[translate=no],.notranslate'))return;
  for(const k of props){
   const now=e.getAttribute(k);if(!now)continue;
   let mem=attr.get(e),prev=mem?.[k],raw=prev?.last===now?prev.raw:now;
@@ -120,7 +122,7 @@ const obs=new MutationObserver(ms=>{
  const roots=new Set();
  for(const m of ms)if(m.type==='childList'){for(const e of m.addedNodes)if(e.isConnected)roots.add(e)}
  else if(m.type==='attributes')attrs(m.target);else if(m.target.isConnected)roots.add(m.target);
- for(const n of roots)if(!roots.has(n.parentNode))walk(n);
+ for(const n of roots)if(!roots.has(n.parentNode)&&!n.parentElement?.closest(skip))walk(n);
  obs.takeRecords()
 });
 function set(code,save=true){
@@ -128,11 +130,13 @@ function set(code,save=true){
  const previous=index;
  obs.disconnect();cache.clear();index=i-1;menu.value=code;document.documentElement.lang=code;
  if(save)try{localStorage.setItem(KEY,code)}catch{}
+ if(previous!==index)window.dispatchEvent(new CustomEvent('wss-language',{detail:code}));
  if(previous>=0||index>=0)walk(document.body);
  if(index>=0)obs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:props})
 }
 for(let i=0;i<langs.length;i++)menu.add(new Option(labels[i],langs[i]));
 menu.onchange=()=>set(menu.value);
+lex?.narrow?.addEventListener('change',()=>{if(index>=0)for(const e of document.querySelectorAll('#btn-open-battle-drawer,.wss-rail-btn,.wss-showcase-actions,[id^=btn-cal-tab-]'))walk(e)});
 try{set(localStorage.getItem(KEY)||langs[0],false)}catch{}
 return {set,text,get language(){return langs[index+1]}}
 })();

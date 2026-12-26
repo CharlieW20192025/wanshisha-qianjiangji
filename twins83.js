@@ -469,7 +469,7 @@ let mode,scene,fighter;
 // 依照武将顺序配置。战技用于铺垫，绝技收尾，主武器承担持续输出。
 const kits88=[
  ['枪炮交响','连射加速，第四发爆炸','夹雷',7,'横排三枚夹雷定身追兵','火箭','火箭撞击，残血目标伤害更高'],
- ['和平使者','穿透射击，第六发爆头','绳网',6,'后撤撒网，标记目标供爆头','狙击','锁定首领或最虚弱的敌人'],
+ ['和平使者','贯穿射击，每 5 发打出一次 1.8 倍伤害的爆头','绳网',5,'后撤撒网，优先瞄准附近的标记目标，首次命中伤害提高 65%','狙击','优先锁定首领，目标倒下后转向附近最虚弱的敌人'],
  ['斩钢闪','两次斩击后卷起旋风','风墙',8,'竖起风墙拦截正面飞弹','狂风','跃向敌阵连斩，浮空目标增伤'],
  ['飞刃舞','三刃追击，连击渐增攻速','比翼',6,'双刃交错，眩晕并标记','剑阵','刀锋围住目标，留下破绽'],
  ['大杀四方','外圈斧刃叠加流血','铁手',7,'将扇面内敌人拉至斧刃处','断头','按流血层数和损血强化劈斩'],
@@ -579,7 +579,12 @@ function skill88(ult,deferred=null){
    case 'tether':{const b=deferred.arg;if(b.hp>0&&dist(r,b)<425){stun(b,1.1);trace(r,b,'spark');if(ult)hit(b,58)};return}
    case 'snare':{const {traps,caught}=cast;for(const trap of traps)for(const b of targets(trap,38,2))if(!caught.has(b)&&caught.size<5){caught.add(b);trap.snap=r.t;stun(b,1.15);paint(b,31)};return}
    case 'rocket':{const p=deferred.arg;paint(p,127);for(const b of targets(p,127,6))hit(b,47+46*weaken(b));return}
-   case 'sniper':{const b=deferred.arg;const x=b.hp>0?b:targets(b,155,1)[0];if(x){trace(here,x);hit(x,138)};return}
+   case 'sniper':{
+    const b=deferred.arg;
+    const group=b&&b.hp>0?[b]:targets(b||here,310,125);
+    const x=group.find(y=>y.boss)||group.reduce((v,y)=>!v||weaken(y)>weaken(v)?y:v,null);
+    if(x){trace(here,x);hit(x,158)}return
+   }
    case 'ravens':{const group=targets(r,225,4);for(const b of group){trace(r,b,'drain');hit(b,18)}if(group.length)r.hp=Math.min(r.max,r.hp+3);return}
    case 'foxfire':{const b=targets(r,450,1)[0];if(b){trace(r,b,'spark');hit(b,35)};return}
    case 'ice':{const p=deferred.arg;paint(p,117);for(const b of targets(p,117,5)){hit(b,47);stun(b,.72+d/380);slow(b)};return}
@@ -3087,7 +3092,8 @@ function fire(w){
  let targetValue=Infinity;
  for(const b of r.enemies)if(b.hp>0){
   const x=b.x-r.x,y=b.y-r.y,l=x*x+y*y;
-  const priority=(b.guard109||b.marked109)&&l<24336?l*.035-1500:b.ace109&&l<14400?l*.35:l;
+  const locked=w===r.arms[0]&&i===1&&b.mark88>r.t&&l<=560*560;
+  const priority=locked?l*.001-2000:(b.guard109||b.marked109)&&l<24336?l*.035-1500:b.ace109&&l<14400?l*.35:l;
   if(priority<targetValue){t=b;d=l;targetValue=priority}
  }
  d=Math.sqrt(d);
@@ -3101,13 +3107,14 @@ function fire(w){
  if(main&&r.round87<6&&[0,3,5,7,9,13,17,18,19].includes(i))w.wait*=1-(i===3?.36:i===9?.29:.2)*(1-r.round87/6);
  if(main){
   if(i===0)w.wait/=1+.08*Math.min(3,w.count-1);
+  if(i===1)w.wait*=.93;
   if(i===3)w.wait/=1+.035*r.fervor;
   if(i===7&&r.focus88>r.t)w.wait/=1.46;
   if(i===15&&r.flurry88>0){w.wait*=.68;r.flurry88--}
   if(i===17)w.wait*=w.count%4 ? .78 : 1.66;
  }
  if(main&&![4,5,8,10,11,14,15,18].includes(i))fx('muzzle92',point(r,a,32),'#aaffff',28,.16,a,{weapon:i});
- const amplified=main&&((i===1&&w.count%6===0)||(i===16&&w.count%3===0));
+ const amplified=main&&((i===1&&w.count%5===0)||(i===16&&w.count%3===0));
  const shot=(off=0,v=460,life=1.25,pierce=0,rad=7,origin=r,scale=1)=>{
   r.shots.push({x:origin.x,y:origin.y,w,cast:w.count,a:a+off,v,life,max:life,pierce,rad:rad*k,hit:new Set(),n:w.dmg*scale,target:t,off,basic:main,wind:main&&i===2&&w.count%3===0});
  };
@@ -3119,9 +3126,9 @@ function fire(w){
  switch(i){
  case 0:if(main&&w.count%4===0)shot(0,580,1.4,0,12,r,1.65);else shot(0,650,1.4,0,6);break;
  case 1:case 9:{
-  const width=i===1?(amplified?19:9):28;
+  const width=i===1?(amplified?23:main?11:9):28;
   fx(i===1&&!amplified?'ray':'beam',r,c,1050,.29,a,{weapon:i,width92:width*k});
-  for(const b of r.enemies){const x=b.x-r.x,y=b.y-r.y;if(x*Math.cos(a)+y*Math.sin(a)>0&&Math.abs(x*Math.sin(a)-y*Math.cos(a))<b.rad+width*k)strike(b,w,w.dmg*(amplified?1.6:1),main)}
+  for(const b of r.enemies){const x=b.x-r.x,y=b.y-r.y;if(x*Math.cos(a)+y*Math.sin(a)>0&&Math.abs(x*Math.sin(a)-y*Math.cos(a))<b.rad+width*k)strike(b,w,w.dmg*(amplified?1.8:1),main)}
   break;
  }
  case 2:arc(139,1.5);if(!main||w.count%3===0)shot(0,395,1.3,5,main?26:18,r,main?1.05:.62);else shot(0,530,.52,1,7,r,.48);break;

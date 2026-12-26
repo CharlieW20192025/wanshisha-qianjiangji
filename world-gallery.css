@@ -101,3 +101,7 @@
  #waPeek :is(header,footer){padding:5px 10px}
 }
 @media(prefers-reduced-motion:reduce){#worldGallery *,#waPeek *{transition:none!important}}
+
+/* 新绘画卷，主体偏左或偏右时保留窄屏焦点。 */
+@media(orientation:portrait){.wss-custom-bg-layer{background-position:var(--focus120,50%) center!important}.wss-custom-bg-layer .waFallback{left:var(--focus120,50%);transform:translate(calc(-1 * var(--focus120,50%)),-50%)}}
+#worldGallery article[data-edition120]{border-color:#b49c6f}#worldGallery article[data-edition120] .waName small{color:#ffdf98}

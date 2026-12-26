@@ -160,6 +160,22 @@ function clean110(db,id){
  const s=replay(g,moves);
  return s&&!s.won?moves.slice():[]
 }
+
+ const fold121=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').normalize('NFC');
+
+const stageLookup121=new Map();
+let lang121='';
+function searchStage121(id,t){
+ const label=stageName(id+1),aim=missions[id%20],group=groups[Math.floor(id/100)];
+ if((label+aim+group).includes(t))return true;
+ const tr=window.Locale97;
+ if(!tr||tr.language==='zh-CN')return false;
+ if(lang121!==tr.language){stageLookup121.clear();lang121=tr.language}
+ if(!stageLookup121.has(id)){
+  stageLookup121.set(id,fold121([label,aim,group].map(tr.text).join(' ')));
+ }
+ return stageLookup121.get(id).includes(t)
+}
 function mount(root,state){
  const art=Atlas110,ic=art.glyph,who=window.__WSS_CURRENT_USER,profile=PROFILE;
  let db=state.arcade91||{wins:{},runs:{}},selected=openIndex,topic=Math.floor((openIndex??0)/100),volume=Math.floor((openIndex??0)%100/20),only='all',message='',preview=false,pick=-1,tip=-1,query='',sheet=0,shelfTop=0;
@@ -169,9 +185,10 @@ function mount(root,state){
  const st=x=>db.runs[x]?.length?'继续':db.wins[x]?db.wins[x]+' 步':'未过';
  function listing(){
   const heading=topic*100+volume*20;
+  const needle121=fold121(query);
   const g=Array.from({length:query||only==='run'?1000:20},(_,j)=>query||only==='run'?j:j+heading).filter(id=>{
    if(only==='run'&&!db.runs?.[id]?.length||only==='new'&&db.wins[id])return false;
-   if(query&&(/^[#]?\d+$/.test(query)?id+1!==+query.replace('#',''):!(stageName(id+1)+missions[id%20]+groups[Math.floor(id/100)]).includes(query)))return false;
+   if(query&&(/^[#]?\d+$/.test(query)?id+1!==+query.replace('#',''):!searchStage121(id,needle121)))return false;
    return true
   });
   const cap=20,num=Math.max(1,Math.ceil(g.length/cap));
