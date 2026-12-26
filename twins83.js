@@ -277,7 +277,7 @@ function paintInk(){
  }).join('')}</div>
  <div class="events"><small>${s.logs[1]||'主公明牌　·　反贼互认'}</small><b>${s.logs[0]}</b>${active?'<small class="advice">'+(m.red?'进攻带有「主公」标记的目标。':m.hp===1&&m.hand.includes(2)?'生命告急，优先使用桃。':s.people.some(x=>x.threat>0&&x.hp)?'带有「攻主」标记的角色曾对主公出手。':'身份未明，先用盾和无中，观察其他人的行动。')+'</small>':''}</div>
  <div class="mine"><div class="row">${portrait(m.h)}<div><b>${m.role} · ${esc(m.h.n)}　${vit(m)}</b><small>${ability(m.h)}</small></div><span class="space"></span> ${button('refresh85','整手','',!active||s.swap85||!m.hand.some(v=>v>1))}${button('pass','结束回合','gold',!active)}</div>
- <div class="hint">${purpose}　·　${!m.hp?'已阵亡，观战中':!active?s.turn.name+' 行动中':c!=null?`点亮起的目标出【${cards[c][0]}】，再点牌取消`:m.hand.some(x=>usable(m,x))?'点牌使用，闪自动出'+(m.hand.length>4?' · 横滑看牌':''):'无可用牌，请结束回合'}</div>
+ <div class="hint">${purpose}　·　${!m.hp?'已阵亡，观战中':!active?s.turn.name+' 行动中':c!=null?`点亮起的目标出【${cards[c][0]}】，再点牌取消`:m.hand.some(x=>usable(m,x))?'点或拖牌使用，闪自动出'+(m.hand.length>4?' · 横滑看牌':''):'无可用牌，请结束回合'}</div>
  <div class="hand" aria-label="手牌，可左右滑动">${m.hand.map((x,i)=>button('card:'+i,`<i>${cards[x][3]}</i><b>${["杀","闪","桃","盾","无中","拆桥"][x]}</b><small>${cards[x][1]}</small>`,`card c${x} ${i===s.pick?'on':''}`,!active||!usable(m,x))).join('')||'<p>手牌已空</p>'}</div></div></div>`;
  if(active)$('.hand').scrollLeft=scroll;
  if(s.strike85){const {p,c,sound,msg}=s.strike85;s.strike85=null;
@@ -288,6 +288,20 @@ function paintInk(){
  setTimeout(()=>mark.remove(),730)
  }
 }
+if(typeof CardDrag!=='undefined')CardDrag.bind('#twins83 .hand [data-do^="card:"]',source=>{
+ const s=table,i=+source.dataset.do.slice(5),m=s?.me,c=m?.hand[i],zones=[];
+ const valid=()=>s===table&&!s.done&&!sheet&&s.turn===m&&m.hand[i]===c&&usable(m,c);
+ if(c==null||!valid())return {zones,hint:c===1?'闪 · 遇袭自动打出':'暂不能打出'};
+ const aim=c===0||c===5;
+ if(aim){
+   for(const el of root.querySelectorAll('[data-do^="aim:"]')){
+     const t=s.people[+el.dataset.do.slice(4)],why=!t.hp?'已阵亡':c===5&&!t.hand.length?'目标没有手牌':'';
+     zones.push(CardDrag.zone(el,why||'松手对'+t.name+'出牌',why?null:()=>play(i,t)))
+   }
+ }else for(const el of [$('.events'),$('.mine .row'),$('.hint')])
+   zones.push(CardDrag.zone(el,'松手打出 · '+cards[c][0],()=>play(i),el===($('.events'))?'打出':''));
+ return {zones,hint:aim?'拖到目标武将':'拖向桌面或自己',valid}
+});
 function inkClick(a,v,n){
  if(a==='tier'){tier=v;page=0;inkHome();if(results.length&&!results.includes(selected)){selected=results[0];list();prep()}}
  if(a==='page'){page+=n;list()}
@@ -1975,10 +1989,13 @@ function fieldInput(){
  }
 }
 let late91=0,light91=false;
+const touch125=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
+let lastPaint125=0;
+
 function fit(keepStick=false){
  if(!run||!canvas?.isConnected)return;
  const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
- const scale=Math.min(1.8,Math.max(.58,Math.min(w,h)/570)),desk=w>=1040&&h>=620,low=light91||document.body.classList.contains('perf-eco'),dpr=Math.min(devicePixelRatio||1,low?1:2,Math.sqrt((desk?(low?3686400:8294400):1950000)/Math.max(1,w*h)));
+ const scale=Math.min(1.8,Math.max(.58,Math.min(w,h)/570)),desk=w>=1040&&h>=620,low=light91||document.body.classList.contains('perf-eco'),dpr=Math.min(devicePixelRatio||1,touch125?2:(low?1:2),Math.sqrt((touch125?1550000:desk?(low?3686400:8294400):1950000)/Math.max(1,w*h)));
  W=w/scale;H=h/scale;const pw=Math.max(1,Math.round(w*dpr)),ph=Math.max(1,Math.round(h*dpr));
  if(canvas.width!==pw)canvas.width=pw;if(canvas.height!==ph)canvas.height=ph;
  ctx.setTransform(pw/W,0,0,ph/H,0,0);ctx.imageSmoothingEnabled=true;
@@ -2495,7 +2512,7 @@ function start(saved=null){
  $('.tech88').title=kit88()[4]+' · '+kit88()[3]+' 秒';
  $('.ult').title=kit88()[6];
 
- canvas=$('canvas');ctx=canvas.getContext('2d');late91=0;light91=false;fit();
+ canvas=$('canvas');ctx=canvas.getContext('2d');late91=0;light91=false;lastPaint125=0;fit();
  if(!saved?.live100&&mode!==3){muster87(run);if(saved)nextWave87(run)}else $('.scroll87').hidden=true;
  fieldInput();
  if(Journey109.startJourney(run,saved)){queueLog100(run);return}
@@ -2662,8 +2679,9 @@ function loop(now){
  if(!run||run.paused)return;
  const elapsed=now-last;
  // 持续掉帧才降低绘制分辨率，不改时间步长、碰撞范围或刷怪数量。
+ if(touch125&&elapsed<15.5)return void(frame=requestAnimationFrame(loop));
  if(!light91){
-  late91=Math.max(0,late91+(elapsed>37?2:-1));
+  late91=Math.max(0,late91+(elapsed>(touch125?25:37)?2:-1));
   if(late91>=24){light91=true;run.stable92=0;fit(true)}
  }else if(!run.eco90){
    run.stable92=Math.max(0,(run.stable92||0)+(elapsed<26?elapsed:-180));
@@ -2671,7 +2689,8 @@ function loop(now){
  }
  let dt=Math.min(.075,elapsed/1000);last=now;
  while(dt>0&&!run.paused){let t=Math.min(dt,.025);tick(t);dt-=t}
- render();if(!run.paused)frame=requestAnimationFrame(loop);
+ if(run.paused||!touch125||!light91||now-lastPaint125>=30){lastPaint125=now;render()}
+ if(!run.paused)frame=requestAnimationFrame(loop);
 }
 function spawn(boss=false,at=null,d,forced,heading){
  const r=run;
@@ -2871,7 +2890,7 @@ function fx(kind,p,color,size,duration=.28,a=0,extra={}){
   if(stamps[key]>run.t)return;stamps[key]=run.t+.22
  }
  if(kind==='burst'&&run.fx.length>(run.eco90||light91?15:36))return;
- if(run.fx.length<120)run.fx.push({kind,x:p.x,y:p.y,color,size,life:duration,max:duration,a,...extra});
+ if(run.fx.length<(touch125&&light91?56:120))run.fx.push({kind,x:p.x,y:p.y,color,size,life:duration,max:duration,a,...extra});
 }
 function hurt(n){
  const r=run;if(r.inv>0||r.lab89?.god)return;
@@ -3673,7 +3692,7 @@ function fieldArt88(r){
  ctx.restore();
 }
 function meter(){
- const r=run;r.ui=.1;skyMeter(r);rMeter99(r);
+ const r=run;r.ui=touch125?.15:.1;skyMeter(r);rMeter99(r);
  const arms=$('.arms89'),stamp=Number(r.simpleTide)+'-'+r.level+'-'+r.arms.length+'-'+r.points91;if(arms&&arms.dataset.stamp!==stamp){arms.dataset.stamp=stamp;arms.innerHTML=(r.lab89?'试炼 · ':'')+'武器 '+r.arms.length+' / '+Weapons89.cap(r)+(r.simpleTide?' · 化简版':' · 暂停加点 '+r.points91)+r.arms.map(Weapons89.icon).join('')}
  if(!(r.noteEnd>r.t))$('.flowLog').hidden=true;
  $('#countdown').textContent=`${time(r.t)}　击败 ${r.kills}　Lv.${r.level}　${Math.ceil(r.hp)}/${r.max}`;
@@ -3763,7 +3782,7 @@ function tideSheet(b){
  let sheet=infantry101.get(key);
  if(sheet)return sheet;
  sheet=document.createElement('canvas');
- const s=run.eco90||light91?64:96,w=mobsArt.naturalWidth/5,h=mobsArt.naturalHeight/5;
+ const s=touch125?96:run.eco90||light91?64:96,w=mobsArt.naturalWidth/5,h=mobsArt.naturalHeight/5;
  sheet.width=sheet.height=5*s;
  const c=sheet.getContext('2d'),col=tideColours[b.k];
  for(let i=0;i<25;i++){
@@ -3779,7 +3798,7 @@ function tideSheet(b){
 function sprite(b){
  if(!b.boss&&!b.tiny&&!b.standard89&&!b.lord99&&!b.ace109&&!b.elite91&&!(b.flash>0||b.freeze>0||b.wind85>0||
     b.mark88>run.t||b.seal88>run.t||b.bleedEnd88>run.t||b.sig88>run.t||b.surge90===run.round87&&run.t-run.waveStart89<.85)
-    &&b.rad===16+b.i%4&&Number.isInteger(b.id)&&b.id>=0&&b.id<500&&mobsArt?.naturalWidth&&(run.eco90||light91||run.enemies.length>400)){
+    &&b.rad===16+b.i%4&&Number.isInteger(b.id)&&b.id>=0&&b.id<500&&mobsArt?.naturalWidth&&(run.eco90||light91||run.enemies.length>(touch125?45:400))){
   const tile=tideSheet(b),s=tile.width/5;
   ctx.drawImage(tile,b.i%5*s,Math.floor(b.i/5)*s,s,s,b.x-32,b.y-32+Math.sin(lacquer101.clock(run.t)*6+b.phase)*2,64,64);
   if(b.hp<b.max){
@@ -5770,7 +5789,7 @@ function render(){
  WSSLand88.ground(ctx,left,top,W,H,scene,decor);
  // World-anchored dust and ink rings keep movement legible beneath the fixed panorama.
  if(!light91&&!document.body.classList.contains('perf-eco')&&!(r.landAt91>r.t)){
-   r.landAt91=r.t+.014;
+   r.landAt91=r.t+(touch125?.085:.014);
    const u=r.x/23,v=r.y/23;
    canvas.parentNode.style.setProperty('--px',(Math.sin(u*.026)*19).toFixed(2)+'px');
    canvas.parentNode.style.setProperty('--py',(Math.sin(v*.026)*14).toFixed(2)+'px');
@@ -5799,7 +5818,7 @@ function render(){
  for(const b of tideFront)if(b.boss)sprite(b);
  Journey109.paint(r);
  for(const s of r.shots)if(Math.abs(s.x-r.x)<W/2+120&&Math.abs(s.y-r.y)<H/2+120)projectile(s);
- player(r);for(const f of r.fx)if(Math.abs(f.x-r.x)<W/2+f.size*2+80&&Math.abs(f.y-r.y)<H/2+f.size*2+80)effect(f);
+ player(r);for(const f of r.fx)if(!(touch125&&light91&&['puff90','burst','impact92'].includes(f.kind))&&Math.abs(f.x-r.x)<W/2+f.size*2+80&&Math.abs(f.y-r.y)<H/2+f.size*2+80)effect(f);
  theatre94.draw(r,false);
  WSSVolley.enemies(ctx,r,W,H,light91||r.eco90);
  ctx.restore();

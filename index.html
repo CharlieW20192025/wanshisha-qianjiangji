@@ -68,10 +68,10 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
 <meta name="application-name" content="万界狂想曲" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=stars-57a60d00" />
 <link rel="icon" type="image/x-icon" href="app_5a.ico?v=stars-57a60d00" />
-<link rel="manifest" href="manifest.webmanifest?v=124.1" />
+<link rel="manifest" href="manifest.webmanifest?v=125" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=stars-57a60d00" />
 
-<title>万界狂想曲 | V124.1 鹤引三境</title>
+<title>万界狂想曲 | V125 鹤引三境</title>
 <link rel="preload" href="festival/gifts.webp" as="image" fetchpriority="high">
 <script>if(location.protocol!=='file:')for(const i of [1,0])document.write('<link rel="preload" href="ink/puppet84-'+i+'.webp" as="image" fetchpriority="high">')</script>
 <link rel="preload" href="ink/worlds-title.webp" as="image" fetchpriority="high">
@@ -733,7 +733,20 @@ body dialog#mail81.panel81[open]{width:992px;height:min(748px,93dvh);overflow:hi
 #wss-boot .wait1181{position:absolute;top:100%;margin-top:1vh;white-space:nowrap}
 @media(max-height:435px){#wss-boot .wait1181{top:auto;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap;background:#081435}}
 </style>
-</head>
+<style id="phone125">
+html body #shan113 .sm113-plane>img.sm113-terrain{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none;background:#153645}
+html body #shan113#shan113 .sm-book button.sm-open.sm-btn[data-sm]{background:linear-gradient(95deg,#06152755,transparent)!important;color:#fff6d4!important;text-shadow:0 2px 4px #020914!important;box-shadow:none!important}
+#shan113 .sm-book .sm-open strong{color:#fff5d9!important}
+#shan113 .sm-book .sm-open b{background:#082033c4;color:#ffe6a2;border:1px solid #eacd86}
+html body #school-open119#school-open119[data-school119]{background:linear-gradient(#02162966,#0a162d9c),url(ink/bg_ev_quiz.webp) center/cover!important;color:#fff0c0!important;text-shadow:0 2px 4px #000!important}
+@media(pointer:coarse),(max-width:900px){
+ #shan113 .sm-page[inert].sm-home{visibility:hidden}
+ #shan113 .sm-shade{backdrop-filter:none!important;background:#0c2030!important}
+ #shan113 .sm113-plane *{filter:none!important;backdrop-filter:none!important;animation:none!important}
+ #shan113 .sm113-plane{will-change:auto;box-shadow:none}
+ #shan113 .sm-land figure img{filter:none}
+}
+</style></head>
 <body class="min-h-screen flex flex-col">
 <script>
 (()=>{
@@ -7040,9 +7053,7 @@ const WssMotion=(()=>{
 </style>
 <style>
 #player-hand [data-card-uid]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y pinch-zoom}
-#player-hand [data-card-uid].hand-lifting{opacity:.38!important}
 #player-hand [data-card-uid].hand-replace{outline:3px solid #66edff;outline-offset:-3px;filter:brightness(1.2)}
-#hand-ghost{position:fixed;top:0;left:0;pointer-events:none;z-index:10100;max-width:112px;white-space:nowrap;font-weight:800;color:#ffedbc;background:linear-gradient(145deg,#313c58,#111825);border:1px solid #f4c565;border-radius:10px;box-shadow:0 5px 14px #000a;padding:9px 13px}
 #discard-banner-text{margin-right:auto}
 #btn-smart-discard{background:#125e65;color:#e0fdff;border:1px solid #63c9c1;border-radius:9px;font-weight:bold;padding:5px 12px}
 @media(pointer:coarse) and (orientation:landscape) and (max-height:600px) and (max-width:1200px){
@@ -7394,7 +7405,6 @@ body:has(#phone-sheet) #wss-tut-overlay,body:has(#response-modal:not(.hidden)) #
 #table-play-zone:has(#phone-card-info:not([hidden])):has(#target-hint-box:not(.hidden)) #response-banner{display:none}
 #battle-screen #table-play-zone:has(#target-hint-box:not(.hidden)) .battle-center-well{display:flex}
 #battle-screen #player-hand .card-item{cursor:grab}
-#battle-screen #player-hand .card-item.hand-lifting{cursor:grabbing}
 @media(max-height:320px){
  #table-center-card>div:last-child,#table-play-zone #phone-card-info{-webkit-line-clamp:2}
 }
@@ -8438,7 +8448,8 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
 <script src="quick-card.js"></script>
 <script src="poker-wardrobe.js?v=ink110"></script>
 <script src="spectrum110.js?v=1"></script>
-<script src="card-show.js?v=ink110-quill1181"></script>
+<script src="card-show.js?v=125"></script>
+<link rel="stylesheet" href="card-drag.css?v=125"><script src="card-drag.js?v=125"></script>
 <style id="bag-mobile-v80">
 #bag-category,#bag-tools,#bag-back{display:none}
 @media (max-width:1023px),(max-height:600px) and (pointer:coarse){
@@ -8671,9 +8682,7 @@ body #toast{height:fit-content!important;min-height:0!important;width:max-conten
 body.wss-in-battle #toast,body:has(#gameover-modal:not(.hidden)) #toast{bottom:auto!important;top:max(6px,env(safe-area-inset-top))!important}
 body :is(.wss-rail-dot,#nav-ach-dot,#nav-more-dot).hidden,body .wss-rail-dot[hidden]{display:none!important;animation:none!important}
 #battle-screen #player-hand [data-card-uid]{touch-action:none!important;-webkit-user-drag:none}
-#hand-ghost{overflow:hidden;text-overflow:ellipsis;will-change:transform}
 #battle-screen #player-hand [data-card-uid].hand-replace{outline:2px solid #74fddb!important;outline-offset:-3px}
-body #battle-screen #player-hand [data-card-uid].hand-lifting{transition:none!important;transform:none!important}
 body .panel81 input:is(#query81,#size81){min-height:34px}
 #rows81 article .adjust81 input{padding-inline:0!important}
 @media(max-width:980px){body>header #btn-header-account{max-width:70px!important;text-overflow:ellipsis}}
@@ -9294,7 +9303,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <nav>
       <button id="btn-title-account"><i id="title-acct-dot"></i><span id="title-acct-label">登录</span></button>
       <button id="btn-title-music-toggle" aria-label="切换音乐"><span id="title-music-ico">♫</span><span id="title-music-label">奏响战歌</span></button>
-      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V124.1 更新公告</button>
+      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V125 更新公告</button>
       <button id="btn-title-settings" aria-keyshortcuts="Escape" title="设置">设置</button>
     </nav>
   </div>
@@ -9378,7 +9387,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     </style>
     <style>#net100 #live101{font-size:14px;color:#89e8cd;flex:1 0 100%;margin:5px 0;line-height:1.45}#net100 #live101[data-state="hold"]{color:#ffd492}#net100 #live101[hidden]{display:none}</style>
 
-    <div class="edition121" id="edition-account121"><span>游戏版本</span> <strong translate="no">V124.1</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
+    <div class="edition121" id="edition-account121"><span>游戏版本</span> <strong translate="no">V125</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
 <details id="tools100"><summary>备用工具 · 直连换机、离线备份与注销</summary>
     <section hidden id="backups119"><p id="backupInfo119" role="status"></p>
 <button type="button" id="saveLocal119" hidden>保存合并前本机档</button>
@@ -9473,7 +9482,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="flex items-center justify-between pb-3 border-b border-slate-700/80">
       <div>
         <h3 id="settings-heading" class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
-        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V124.1</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
+        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V125</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
         <p id="art951" class="text-xs text-slate-300" hidden></p>
       </div>
       <div class="desk-home-actions">
@@ -9881,7 +9890,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
             <div class="mt-2.5 flex flex-wrap items-center gap-1.5 modeRail119">
               <span id="lobby-active-mode-pill" class="px-2.5 py-0.5 rounded-full bg-black/35 border border-amber-300/55 text-amber-100 text-[11px] font-extrabold">五人身份</span>
               <span id="lobby-active-dcount-pill" class="px-2 py-0.5 rounded-full bg-black/30 border border-sky-300/45 text-sky-100 text-[11px] font-bold">点将 5 选 1</span>
-              <button type="button" id="school-open119" aria-label="模式学堂 · 全模式教程" aria-haspopup="dialog" data-school119><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5q6-2 10 1 4-3 10-1v14q-6-2-10 1-4-3-10-1Z M12 6v14"/></svg>模式学堂</button>
+              <button type="button" id="school-open119" style="background:linear-gradient(#02162966,#0a162d9c),url(ink/bg_ev_quiz.webp) center/cover!important;color:#fff0c0!important" aria-label="模式学堂 · 全模式教程" aria-haspopup="dialog" data-school119><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5q6-2 10 1 4-3 10-1v14q-6-2-10 1-4-3-10-1Z M12 6v14"/></svg>模式学堂</button>
               <button type="button" id="gate-edge" aria-label="鹤刃行 · 单机动作闯关" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 21 5-5m-3-3 6 6M8 13l10-10 3-1-1 4L10 16M4 19l1 1"/></svg>鹤刃行</button>
               <button type="button" id="gate-shanhai" title="山海劫 · 卡组远征"><svg class="boat120" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20q2-5 1-16l14 11H12M3 19h26l-7 6H10Z"/><path class="jade120" d="M2 27q4-3 8 0t8 0 8 0l4-1"/></svg><span class="caption120">山海劫</span></button>
             </div>
@@ -9952,7 +9961,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="wss-stage-bottombar">
         <div class="wss-stage-summary">
           <span class="worlds-bar"><img class="worlds-sign" src="ink/worlds-small.webp" width="486" height="162" alt="万界狂想曲" translate="no" draggable="false"></span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V124.1 鹤引三境</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V125 鹤引三境</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万境星途 · 一万场超级活动已开放，进入「万史历」追踪</span>
         </div>
@@ -11384,8 +11393,9 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">当前版本与历史更新。点开版号查看更新内容。</p>
-    <div class="edition121" id="edition-news121"><span>游戏版本</span> <strong translate="no">V124.1</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
-    <details data-release="V124.1" open><summary><strong>V124.1</strong> 纸鹤加载动画优化</summary><div class="release-note"><p>纸鹤振翅、星轨和流光分层播放，载入牌库和进入大厅时减少停顿。四段进度仍跟随实际加载状态，保留慢网重试和减少动态效果选项。</p></div></details>
+    <div class="edition121" id="edition-news121"><span>游戏版本</span> <strong translate="no">V125</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
+    <details data-release="V125" open><summary><strong>V125</strong> 山河轻装与自由拖牌</summary><div class="release-note"><p>万史山河改用预绘地形，减轻手机开图压力。三卷战册、模式学堂和鹤刃行结算换上场景背景。</p><p>鹤影潮生在手机上优先简化装饰特效，保留手感和画面分辨率。山海劫手牌可拖向敌人或寄潮位，普通对战、扑克馆和将牌等使用统一拖牌笔触。特殊卡背按跨模式开关生效，默认卡背无粒子。</p></div></details>
+<details data-release="V124.1"><summary><strong>V124.1</strong> 纸鹤加载动画优化</summary><div class="release-note"><p>纸鹤振翅、星轨和流光分层播放，载入牌库和进入大厅时减少停顿。四段进度仍跟随实际加载状态，保留慢网重试和减少动态效果选项。</p></div></details>
     <details data-release="V124"><summary><strong>V124</strong> 鹤引三境 · 序章重绘</summary><div class="release-note">
       <p>点封面「序章 PV」观看新版《鹤引三境》。落日下的一局杀与闪结束后，金克丝从画册里抽走了黑色羽封，凯特琳一路追到桥上。两人得和孙宏祥一起把墨龙引开。</p>
       <p>「光影剧场」只保留序章和《第十二响》，撤下交叉混剪。选择序章里的「踏墨合拍」，跟着动作点按十二次。剧情寻物保留八条线索，已按新镜头重新定位。</p>
@@ -13621,7 +13631,7 @@ function initPwaSupport() {
     if (!document.querySelector('link[rel="manifest"]')) {
       const link = document.createElement('link');
       link.rel = 'manifest';
-      link.href = 'manifest.webmanifest?v=124.1';
+      link.href = 'manifest.webmanifest?v=125';
       document.head.appendChild(link);
     }
     // Register Service Worker on HTTPS/localhost so mobile Chrome/Edge enables native "Download Shortcut / Install App"
@@ -21032,7 +21042,7 @@ const WSS_TUT_STEPS=[
  ['指定对手，让火杀命中','点击上面的目标。目标有甲时，火杀基础 1 加 1，再加破阵的 1。护甲留着，体力直接减少。','留意灼烧图标。目标下次准备会消耗 1 层，结算 1 点穿甲伤害。','#opponents-row'],
  ['觉醒与衍生技','点击教练框里的【立即体验觉醒】。这次会补牌、加甲，并解锁破天斩。正式局需要武将自己满足觉醒条件。','衍生技只在本局有效。点一下演出或按 Esc 可跳过。','#player-skills-bar'],
  ['重铸，补回一点谋略','选中【无懈可击】或其他闲牌，再点【重铸】。重铸会把它放入弃牌堆，补 1 牌并加 1 谋略。','正式对局要留意防守。闪可以躲杀，桃可以救命，别把最后一张全换掉。','#player-hand'],
- ["拖动手牌，亲手换位", "按住一张手牌，拖到另一张上再松开。换位成功就会进入下一课。", "拖到手牌区边缘稍停可以翻组。只想看说明就长按不动。", "#player-hand"],
+ ["拖动手牌，亲手换位", "拖到另一张手牌上松开换位。平时也能拖向对手或桌面出牌。换位成功进入下一课。", "拖到手牌区边缘稍停可以翻组。只想看说明就长按不动。", "#player-hand"],
  ["分清闪避和减伤", "回想刚才那一击。必中封住对方出闪的机会，穿甲则让伤害直接扣体力。看对手的盾和血量。", "灼烧会延后结算。遇到连招，先查看目标身上的标记。", "#opponents-row"],
  ["给防守留一手", "对方出杀时，等响应框弹出再选闪。濒死时看还差多少体力，普通桃回 1，蟠桃回 2。", "酒能在你自己濒死时自救。留意响应框里的目标。", "#player-hand"],
  ["决定弃掉哪些牌", "先看手牌上限。结束出牌后若需要弃牌，手选后确认就能精确控制弃掉哪几张。", "智能弃牌会先弃你选中的牌，自动补足并立即确认。点之前先检查。", "#player-hand"],
@@ -31840,7 +31850,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 
   // Desktop hover tooltip
   document.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'touch' || e.buttons || document.getElementById('hand-ghost')) return;
+    if (e.pointerType === 'touch' || e.buttons || document.getElementById('card-flight')) return;
     const data = extractTipData(e.target);
     if (data) {
       if (activeTipTarget !== data.host) {
@@ -38236,11 +38246,11 @@ return {start,list,combo,best,value,face,suit,suits,label,show,rank,high,shuffle
   if(close){root.close();session=null;Credit89.sample();return}
   session=null;Credit89.sample();confirm=false;notice='';render()
  }
- function quickPoker(s){
-  if(s.quickPlay)return s.quickPlay(selection);
-  const n=selection.length,has=name=>s.actions.includes(name);
+ function quickPoker(s,cards=selection){
+  if(s.quickPlay)return s.quickPlay(cards);
+  const n=cards.length,has=name=>s.actions.includes(name);
   if(has('出牌')){
-   if(s.id==='eight'&&selection.some(c=>P.rank(c)===8))return '';
+   if(s.id==='eight'&&cards.some(c=>P.rank(c)===8))return '';
    return '出牌';
   }
   if(n===1){
@@ -38251,28 +38261,113 @@ return {start,list,combo,best,value,face,suit,suits,label,show,rank,high,shuffle
   if(s.id==='memory'&&n===2&&has('翻开'))return '翻开';
   if(s.id==='hunt'&&n===5&&has('出击'))return '出击';
   if(s.id==='water'&&n===(s.board.length?5:3)&&has('落墩'))return '落墩';
-  if(has('消去')&&(n===2||n===1&&P.rank(selection[0])===13))return '消去';
+  if(has('消去')&&(n===2||n===1&&P.rank(cards[0])===13))return '消去';
   if(has('换牌')&&n<=3)return '换牌';
   return '';
  }
+ // 手牌、单人接龙列、抽取暗牌和试衣间都使用桌内的卡背。下注和认输只能按原按钮。
+ const pokerSkin=()=>Wardrobe.collection[Wardrobe.wardrobe(profile()).back];
+ const playZone=CardDrag.zone;
+ CardDrag.bind('#pavilion67 .p78-card,#pavilion67 .p67piles [data-act^="c:"],#pavilion67 [data-draw-card]',el=>{
+   const s=session,skin=pokerSkin(),table=$('.p78-playfield');
+   const action=el.closest('[data-act]')?.dataset.act||'';
+   if(shop){
+     const tile=action.startsWith('skin:')?+action.slice(5):+$('[data-salon110]').dataset.salon110;
+     const art=Wardrobe.collection[tile];
+     return {skin:art,hint:CardShow.description(art),zones:[
+       playZone($('.openSalon110'),'松手试演',()=>{if(shop)changeShop('motionpreview',String(tile))},'试演')
+     ]}
+   }
+   const preview={skin,hint:'查看牌面 · 松手归位',zones:[]};
+   if(!s||s.done||confirm||owner!==user())return preview;
+   const valid=()=>session===s&&!s.done&&!confirm&&!shop&&owner===user()&&root.open;
+   const submit=(command,cards,card)=>d=>{
+     if(!valid()||!s.actions.includes(command)||!verify())return false;
+     const previous=selection;
+     notice='';selection=cards;
+     return tableAct(command,{card,x:d.x,y:d.y,previous})
+   };
+   const draw=el.hasAttribute('data-draw-card')?s.actions[+action.slice(3)]:
+     el.closest('.p78-back-sample')?s.actions.find(a=>['翻底','翻牌','发一排','发牌','摸暗牌','摸牌'].includes(a)):
+     s.id==='gin'&&el.closest('.p78-board')&&s.actions.includes('捡明牌')?'捡明牌':null;
+   if(draw)return {skin,hint:'拖至手牌区',valid,zones:[
+     playZone($('.p78-hand'),'松手'+draw,submit(draw,[]),draw),
+     playZone($('.p78-self'),'松手'+draw,submit(draw,[])),
+     ...(el.hasAttribute('data-draw-card')?[playZone(table,'松手'+draw,submit(draw,[]),draw)]:[])
+   ]};
+   if(!action.startsWith('c:'))return preview;
+   const c=s.h[0][+action.slice(2)];
+   if(c===undefined)return preview;
+   if(s.legal&&!s.legal.includes(c))return {...preview,hint:'当前不能出这张牌'};
+   const zones=[],pair=['memory','math','pyramid'].includes(s.id);
+   const one=s.piles||s.legal||['gin','fish','war','aces'].includes(s.id);
+   const cards=one?[c]:selection.includes(c)?selection.slice():selection.concat(c);
+   const name=cmd=>'松手'+cmd+(cards.length>1?' · '+cards.length+' 张':'');
+   const cmd=quickPoker(s,cards);
+   let hint='拖到桌面选牌';
+   if(pair){
+     for(const other of root.querySelectorAll('.p78-hand [data-act^="c:"]')){
+       if(other===el)continue;
+       const second=s.h[0][+other.dataset.act.slice(2)];
+       const run=s.id==='math'?()=>{selection=[c,second];notice='请选择运算符';render()}:
+         submit(s.id==='memory'?'翻开':'消去',[c,second],c);
+       zones.push({...playZone(other,s.id==='math'?'按顺序选两张':'松手配对',run),quiet:true})
+     }
+   }
+   if(s.piles){
+     hint='拖到目标列、收牌或暂存';
+     root.querySelectorAll('.p67piles>div').forEach((column,i)=>{
+       if(column.contains(el))return;
+       const key='至'+(i+1),ok=s.canDrop(c,key);
+       zones.push(playZone(column,ok?'移到第 '+(i+1)+' 列':'此列不能接牌',ok?submit(key,[c],c):null))
+     })
+   }
+   const canUse=action=>/^(出牌|接牌|要牌|迎战|弃小|移空|落墩|消去|收牌|暂存|换牌|出击|强袭|换至多3张|至\d+)$/.test(action)
+      ||s.id==='gin'&&['弃牌','弃并敲牌'].includes(action)
+      ||s.id==='eight'&&P.rank(c)===8&&P.suits.includes(action)
+      ||s.id==='math'&&['＋','－','×','÷'].includes(action)
+      ||s.id==='memory'&&action==='翻开';
+   root.querySelectorAll('.p67cmd [data-act^="do:"]').forEach((button,i)=>{
+     const command=s.actions[i];if(!canUse(command))return;
+     const ok=!s.piles||s.canDrop(c,command);
+     zones.push(playZone(button,ok?name(command):'不符合接牌条件',ok?submit(command,cards,c):null))
+   });
+   if(!s.piles){
+     const select=()=>{
+       if(!valid())return false;
+       selection=cards;
+       notice=s.id==='eight'&&P.rank(c)===8?'请选择花色':s.id==='math'?'按顺序选两张，再选择运算符':'已选 '+cards.length+' 张';
+       render()
+     };
+     const label=cmd||'选牌';
+     hint=cmd?'拖到桌面'+cmd:hint;
+     zones.push(playZone(table,name(label),cmd?submit(cmd,cards,c):select,label))
+   }
+   return {skin,hint,zones,valid}
+ });
  root.addEventListener('change',e=>{if(!session&&e.target.dataset.change85){Honor85.pledge=+e.target.value;if(+e.target.value===0)spirit=false;if(+e.target.value===4)spirit=true;render()}});
  setInterval(()=>{if(!root.open||!session||session.done)return;const p=root.querySelector('.timer85');if(p)p.textContent=Honor85.status(session)},1000);
  window.Poker89Active=()=>!!(root.open&&session&&!session.done&&!confirm&&owner===user());
  Credit89.watch('poker',()=>!root.open||!session?null:window.Poker89Active()&&!help?'poker':'');
- function tableAct(command){
+ function tableAct(command,release=null){
   const s=session;
   if(!s||s.done||!s.actions.includes(command))return;
   if(command==='认输')return leave(false);
   const skin=Wardrobe.collection[Wardrobe.wardrobe(profile()).back];
   const before=CardShow.disabled(skin)?null:CardShow.snapshot(root,s,selection);
+  if(before&&release?.card!=null){
+     const rect=root.getBoundingClientRect();
+     before.xy.cards.set(release.card,{x:release.x-rect.left,y:release.y-rect.top})
+   }
   s.visualMoves.length=0;
   const error=s.act(command,selection);Honor85.acted(s,command,error,selection);
-  if(error)notice=error;
+  if(error){notice=error;if(release)selection=release.previous}
   else selection=[];
   score();render();
   if(!error)CardShow.afterAction(root,skin,s,before,command,c=>({
     value:String(s.faces?.[c]??P.face(c)),suit:P.suits[P.suit(c)]||'★',red:P.suit(c)%2===0
   }));
+  return !error
  }
  root.addEventListener('click',e=>{
   let b=e.target.closest('[data-act]');if(!b||!root.contains(b)||!verify())return;
@@ -38341,7 +38436,7 @@ return {start,list,combo,best,value,face,suit,suits,label,show,rank,high,shuffle
 // 手牌显示顺序按玩家隔离，抽牌、技能、暗抽与结算仍读原始 hand。
 const HandTools = (() => {
   const orders=new WeakMap(), row=document.getElementById('player-hand');
-  let drag=null, suppress=false;
+
   function ordered(player){
     const order=orders.get(player);
     if(!order)return player.hand;
@@ -38357,121 +38452,116 @@ const HandTools = (() => {
     const p=G.players[getHumanViewIdx()];
     return p?.isHuman&&p.alive&&!Action67.busy(p)?p:null;
   }
-  function valid(d){
-    return G===d.game&&d.owner===player()&&d.source.isConnected&&row.contains(d.source);
+  function reset(){CardDrag.cancel(row)}
+  function swap(owner,source,target){
+    const ids=ordered(owner).map(c=>c.uid);
+    const from=ids.indexOf(+source.dataset.cardUid),to=ids.indexOf(+target.dataset.cardUid);
+    if(from<0||to<0||from===to)return false;
+    [ids[from],ids[to]]=[ids[to],ids[from]];
+    orders.set(owner,ids);
+    const left=row.scrollLeft;renderAllBattle();row.scrollLeft=left;
+    if(G?.isTutorial&&!G._studyClosed&&G.tutStep===10)updateTutorialCoach(11)
   }
-  function reset(){
-    const d=drag;
-    if(!d)return;
-    drag=null;
-    clearTimeout(d.timer);
-    d.ghost?.remove();
-    d.source.classList.remove('hand-lifting');
-    d.target?.classList.remove('hand-replace');
-    if(row.hasPointerCapture(d.id))row.releasePointerCapture(d.id);
-  }
-  function highlight(d){
-    d.target?.classList.remove('hand-replace');
-    const hit=document.elementFromPoint(d.x,d.y)?.closest('[data-card-uid]');
-    let nearest=hit&&row.contains(hit)?hit:null;
-    if(!nearest){
-      const rect=row.getBoundingClientRect();
-      if(d.x>=rect.left&&d.x<=rect.right&&d.y>=rect.top-8&&d.y<=rect.bottom+8){
+  const {zone,visible}=CardDrag;
+  CardDrag.bind('#player-hand [data-card-uid]',source=>{
+    const owner=player(),game=G,uid=+source.dataset.cardUid;
+    const card=owner?.hand.find(c=>c.uid===uid),def=CARD_MAP[card?.id];
+    if(!card||!def)return;
+    const phase=game.phase,turn=game.turnIdx,round=game.round;
+    const valid=()=>game===G&&owner===player()&&G.phase===phase&&G.turnIdx===turn&&G.round===round&&
+      owner.hand.includes(card)&&!visible(by('response-modal'))&&!visible(by('target-card-picker-modal'));
+    const by=id=>document.getElementById(id),table=by('table-play-zone'),zones=[];
+    let hint='拖到另一张手牌换位',nextAt=0,edge=0,last;
+    function hover(d,hit){
+      const r=row.getBoundingClientRect(),x=d.x,y=d.y;
+      const dir=y<r.top-12||y>r.bottom+12?0:x<r.left+20?-1:x>r.right-20?1:0;
+      const now=performance.now();
+      if(dir!==edge){edge=dir;nextAt=now+475}
+      if(dir&&now>=nextAt){
+        nextAt=now+650;
+        const pages=by('phone-pages');
+        if(visible(pages)&&!pages.hidden)by(dir<0?'phone-prev':'phone-next').click();
+        else row.scrollLeft+=dir*94
+      }
+      let target=hit?.closest('[data-card-uid]');
+      if(!target&&x>=r.left&&x<=r.right&&y>=r.top-8&&y<=r.bottom+8){
         let gap=12;
         for(const el of row.querySelectorAll('[data-card-uid]')){
-          const r=el.getBoundingClientRect();
-          if(!r.width||d.y<r.top-10||d.y>r.bottom+10)continue;
-          const delta=Math.max(0,r.left-d.x,d.x-r.right);
-          if(delta<gap){nearest=el;gap=delta}
+          const box=el.getBoundingClientRect();
+          if(!box.width||y<box.top-10||y>box.bottom+10)continue;
+          const delta=Math.max(0,box.left-x,x-box.right);
+          if(delta<gap){target=el;gap=delta}
         }
       }
-    }
-    d.target=nearest!==d.source?nearest:null;
-    d.target?.classList.add('hand-replace');
-  }
-  function edge(d){
-    const box=row.getBoundingClientRect();
-    const dir=d.y<box.top-12||d.y>box.bottom+12 ? 0 : d.x<box.left+20 ? -1 : d.x>box.right-20 ? 1 : 0;
-    if(d.dir===dir)return;
-    d.dir=dir;
-    clearTimeout(d.timer);
-    if(!dir)return;
-    const step=()=>{
-      if(d!==drag||!valid(d))return reset();
-      const pages=document.getElementById('phone-pages');
-      if(pages&&!pages.hidden&&pages.getClientRects().length){
-        const arrow=document.getElementById(dir<0?'phone-prev':'phone-next');
-        if(arrow.disabled)return;
-        arrow.click();
-      }else{
-        const before=row.scrollLeft;
-        row.scrollLeft+=dir*94;
-        if(row.scrollLeft===before)return;
+      if(!row.contains(target)||target===source)target=null;
+      if(last!==target){
+        last?.classList.remove('hand-replace');last=target;last?.classList.add('hand-replace')
       }
-      highlight(d);
-      d.timer=setTimeout(step,680);
-    };
-    d.timer=setTimeout(step,480);
-  }
-  document.addEventListener('pointerdown',e=>{
-    suppress=false;
-    if(drag){if(drag.ghost)suppress=true;reset()}
-    if(!e.isPrimary||e.button!==0||!row.contains(e.target))return;
-    const source=e.target.closest('[data-card-uid]'), owner=player();
-    if(!source||!owner)return;
-    drag={source,owner,game:G,id:e.pointerId,sx:e.clientX,sy:e.clientY,dir:0};
-  },true);
-  document.addEventListener('pointermove',e=>{
-    const d=drag;
-    if(!d||d.id!==e.pointerId)return;
-    if(!valid(d))return reset();
-    d.x=e.clientX;d.y=e.clientY;
-    if(!d.ghost){
-      if(Math.hypot(d.x-d.sx,d.y-d.sy)<(e.pointerType==='mouse'?5:11))return;
-
-      QuickCard.clear();row.dispatchEvent(new Event('handdragstart'));
-      suppress=true;
-      try{row.setPointerCapture(d.id)}catch{return reset()}
-      d.ghost=document.createElement('div');
-      d.ghost.id='hand-ghost';
-      d.ghost.textContent=d.source.querySelector('.wss-card-title').textContent+'　⇄';
-      document.body.append(d.ghost);
-      d.source.classList.add('hand-lifting');
+      if(target)return zone(target,'松手换位',()=>swap(owner,source,target))
     }
-    d.ghost.style.transform='translate3d('+Math.min(innerWidth-112,Math.max(4,d.x-54))+'px,'+Math.max(2,d.y-56)+'px,0)';
-    highlight(d);edge(d);
-  },{passive:true});
-  document.addEventListener('pointerup',e=>{
-    const d=drag;
-    if(!d||d.id!==e.pointerId)return;
-    if(!d.ghost||!valid(d))return reset();
-    d.x=e.clientX;d.y=e.clientY;
-    highlight(d);reset();
-    if(!d.target)return;
-    const ids=ordered(d.owner).map(c=>c.uid);
-    const from=ids.indexOf(+d.source.dataset.cardUid),to=ids.indexOf(+d.target.dataset.cardUid);
-    if(from<0||to<0||from===to)return;
-    [ids[from],ids[to]]=[ids[to],ids[from]];
-    orders.set(d.owner,ids);
-    const left=row.scrollLeft;renderAllBattle();row.scrollLeft=left;
-    if(G?.isTutorial&&!G._studyClosed&&G.tutStep===10)updateTutorialCoach(11);
-  },true);
-  document.addEventListener('click',e=>{
-    if(suppress&&e.isTrusted&&e.detail!==0){suppress=false;e.preventDefault();e.stopImmediatePropagation()}
-  },true);
-  document.addEventListener('pointercancel',e=>{if(drag?.id===e.pointerId)reset()},true);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag){reset();suppress=true}},true);
+    const clear=()=>last?.classList.remove('hand-replace');
+    if(turn===owner.idx&&phase==='discard'){
+      const picked=G.selectedDiscardUids.has(uid),full=G.selectedDiscardUids.size>=owner.hand.length-getHandLimit(owner);
+      const action=picked?'取消弃选':full?'已选满':'选为弃牌';
+      hint='拖到桌面'+action;
+      for(const el of [table,by('discard-banner'),by('btn-confirm-discard')])
+        zones.push(zone(el,full&&!picked?action:'松手'+action,full&&!picked?null:()=>source.click(),el===table?action:''));
+    }else if(turn===owner.idx&&phase==='play'){
+      const reason=blocked96(owner,def),aim=def.target==='enemy';
+      const recast=canRecast96(owner);
+      function choose(){
+        G.pendingSkill=G.pendingTactic=null;G.selectedCardUid=uid;
+        studyEvent('select',card)
+      }
+      function use(d,target){
+        if(!valid()||!Action67.current(owner)||blocked96(owner,def)||target&&blockedTarget(target))return false;
+        choose();
+        CardShow.releasePoint(game,uid,d.x,d.y);
+        if(target){G.selectedCardUid=null;executePlayCard(owner,card,target)}
+        else playSelectedFromHand()
+      }
+      function blockedTarget(t){
+        if(!Action67.target(owner,t))return '目标已离场';
+        if(isCardRangeChecked(def)){
+          const check=canReachTarget(owner,t);
+          if(!check.ok)return check.reason||'超出射程'
+        }
+        return Atlas.reason(owner,def,t)||''
+      }
+      if(recast){
+        const cast=()=>{if(!valid()||!canRecast96(owner))return false;choose();recastSelectedCard(owner)};
+        const r=table.getBoundingClientRect(),w=Math.min(110,r.width*.24),h=Math.min(r.height-8,46);
+        if(h>21)zones.push(zone(table,'松手重铸',cast,'重铸',new DOMRect(r.right-w-10,r.bottom-h-6,w,h)));
+        zones.push(zone(by('btn-recast-selected'),'松手重铸',cast))
+      }
+      if(reason){
+        hint=reason+(recast?' · 可拖至重铸':'');
+        zones.push(zone(table,hint,null))
+      }else if(aim){
+        hint='拖向高亮对手';
+        let count=0;
+        for(const el of by('opponents-row').querySelectorAll('[data-seat-idx]')){
+          const t=G.players[+el.dataset.seatIdx],why=blockedTarget(t);
+          if(!why)count++;
+          zones.push(zone(el,why||'松手对'+getHeroDisplayName(t)+'使用'+def.name,why?null:d=>use(d,t)))
+        }
+        if(!count)hint='当前没有可用目标';
+        zones.push(zone(table,count?'松手选牌，再点目标':hint,count?()=>{choose();renderAllBattle()}:null));
+      }else if(['self','all'].includes(def.target)){
+        hint='拖到桌面打出';
+        const play='松手打出 · '+def.name;
+        zones.push(zone(table,play,use,'打出'));
+        for(const id of ['btn-play-selected','player-hero-info','phone-self'])
+          zones.push(zone(by(id),play,use))
+      }
+    }
+    return {hint,zones,hover,clear,valid,capture:row}
+  });
   row.addEventListener('wheel',e=>{
     if(!e.deltaY||e.deltaX||e.ctrlKey||row.scrollWidth<=row.clientWidth||getComputedStyle(row).overflowX==='hidden')return;
     const x=row.scrollLeft;row.scrollLeft+=e.deltaY*(e.deltaMode===1?16:1);
     if(x!==row.scrollLeft)e.preventDefault()
   },{passive:false});
-  row.addEventListener('dragstart',e=>e.preventDefault());
-  row.addEventListener('lostpointercapture',e=>{if(e.target===row&&drag?.id===e.pointerId)reset()});
-  row.addEventListener('contextmenu',e=>{if(drag||e.pointerType==='touch')e.preventDefault()});
-  window.addEventListener('blur',reset);
-  window.addEventListener('resize',reset);
-  document.addEventListener('visibilitychange',reset);
   // 先扣除已手选的牌，逐张重算重复防御牌和装备的保留价值。
   function smartDiscard(){
     const p=player();
@@ -38843,7 +38933,7 @@ const HandTools = (() => {
 <script src="arts91.js?v=voyage1"></script>
 <script src="weapons89.js?v=91"></script>
 <link rel="stylesheet" href="market99.css?v=river110"><script src="market99.js?v=river110"></script>
-<script src="twins83.js?v=roads1111&items=2-quill121&ops=120&tide=120.1&tactics=122&layout=122.2"></script>
+<script src="twins83.js?v=125"></script>
 <script src="guide89.js?v=119&tide=120.1"></script>
 <link rel="stylesheet" href="scenery89.css?v=92">
 <script src="celbook89.js?v=891"></script>
@@ -38984,7 +39074,7 @@ window.League95=(()=>{
 <script src="rift-sim110.js?v=rift112.1&ops=120&tactics=122"></script>
 <script src="rift-view110.js?v=rift112.1-quill1181&tactics=122"></script>
 <script src="rift110.js?v=rift112.1-quill1181&ops=120&tactics=122"></script>
-<script src="star93.js?v=rift112.1-quill1181&ops=120&tactics=122"></script>
+<script src="star93.js?v=125"></script>
 <script src="economy104.js?v=econ107"></script>
 <script src="clearing101.js?v=econ107"></script>
 <script src="trade97.js"></script>
@@ -38994,18 +39084,18 @@ window.League95=(()=>{
 <script src="puzzle104.js?v=river110"></script>
 <link rel="stylesheet" href="wishes.css?v=hire2"><script src="wishes.js?v=hire2"></script>
 <script src="super104.js?v=river110-quill1181"></script>
-<script src="locale120.js?v=meridian1-1241"></script>
+<script src="locale120.js?v=125"></script>
 <script src="locale97.js?v=121"></script>
 <script src="cinema109.js?v=meridian1"></script>
 <link rel="stylesheet" href="shan-map113.css">
 <link rel="stylesheet" href="shan-battle113.css">
 <link rel="stylesheet" href="shan113.css">
-<script src="shan-map113.js?v=quill1181"></script>
+<script src="shan-map113.js?v=125"></script>
 <script src="shan-world113.js"></script>
 <script src="shan-battle113.js"></script>
 <script src="shan-rule113.js"></script>
 <script src="shan-time113.js"></script>
-<script src="shan113.js?v=quill1181"></script>
+<script src="shan113.js?v=125"></script>
 <link rel="stylesheet" href="lantern-play.css?v=1">
 <link rel="stylesheet" href="lantern-menu.css?v=1">
 <link rel="stylesheet" href="lantern-garden.css?v=1">
@@ -39016,14 +39106,14 @@ window.League95=(()=>{
 <script src="lantern-menu.js?v=1&ops=120"></script>
 <script src="lantern-play.js?v=2-quill1181&ops=120"></script>
 <script src="lantern-garden.js?v=1-quill1181&ops=120"></script>
-<script src="lantern-foyer.js?v=1181"></script>
+<script src="lantern-foyer.js?v=125"></script>
 <link rel="stylesheet" href="bag-ui113.css?v=1">
-<link rel="stylesheet" href="shanhai/gate.css"><script src="shanhai/cards.js"></script><script src="shanhai/world.js"></script><script src="shanhai/lore.js"></script><script src="shanhai/battle.js"></script><script src="shanhai/run.js"></script><script src="shanhai/ui.js?v=quill1181"></script>
+<link rel="stylesheet" href="shanhai/gate.css"><script src="shanhai/cards.js"></script><script src="shanhai/world.js"></script><script src="shanhai/lore.js"></script><script src="shanhai/battle.js"></script><script src="shanhai/run.js"></script><script src="shanhai/ui.js?v=125"></script>
 <link rel="stylesheet" href="crane-entry.css">
 <script src="crane-core.js?v=120&tactics=122"></script>
 <script src="crane-view.js?v=quill1181&ops=120&tactics=122"></script>
 <script src="crane-vault.js?v=119&ops=120"></script>
-<script src="crane-edge.js?v=119&ops=120&tactics=122"></script>
+<script src="crane-edge.js?v=125"></script>
 <style id="sky-controls1125">
 /* 万界同庆。保留现有按钮节点与手势，入口按主玩法和常用操作分组。 */
 #title-splash-screen #chase-shot1125{display:none}

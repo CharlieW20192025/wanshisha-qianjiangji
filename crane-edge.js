@@ -34,7 +34,7 @@ function mount(){
   document.body.appendChild(dlg);
   const host=document.createElement('div');host.id='edge-root';dlg.appendChild(host);
   root=host.attachShadow({mode:'open'});$=sel=>root.querySelector(sel);
-  root.innerHTML=(window.WssLetter?.shadow||'')+'<link rel="stylesheet" href="crane-edge.css?v=122"><div class="world" id="world">'+
+  root.innerHTML=(window.WssLetter?.shadow||'')+'<link rel="stylesheet" href="crane-edge.css?v=125"><div class="world" id="world">'+
     '<div id="match" hidden><div class="board"><canvas id="battle" width="1120" height="630" aria-label="鹤刃行战场"></canvas></div><div id="hud"></div><div id="inputs"></div></div>'+
     '<main id="page"></main><div id="toast" role="status" hidden></div><div id="badge" hidden></div></div>';
   canvas=$('#battle');arena=$('#match');layer=$('#page');notice=$('#toast');
@@ -677,6 +677,7 @@ function finishPage(){
   const note=s.practice?'招架与闪身都能蓄墨。来试试把刚才的连招刻成自己的第一份影谱。':
     won?'山河记得每一步。把这局最好的三秒，留给下一次相逢。':
     '最后一击来自「'+s.cause+'」。'+(s.order121?.final?'金招可架，红招要躲。守将残血时，击破架势能中断绝式。':s.order121?'优先攻击带金环的阵主。破势或招架金线能破阵。':STAGES[s.stage][2]);
+  $('#world').style.setProperty('--end125','url("ink/crane-edge/'+['maple','snow','ember'][C.chapter(s.stage)]+'.webp")');
   page('end',frame(outcome(),'<div class="result"><div class="mark">'+(s.practice?'试刃教学':modeTag(s)+'　'+WEAPONS[s.weapon].name)+'</div>'+
     '<strong>'+(s.practice?'七式皆通':sc(C.score(s))+' 分')+'</strong><p>'+note+'</p>'+(s.stats.ordersCast?'<p>破阵 '+(s.stats.ordersBroken||0)+' 次　·　见招 '+s.stats.ordersCast+' 式</p>':'')+(gift?.note?'<p>'+gift.note+'</p>':'')+stats(s)+
     '<div class="line">'+btn(s.practice?'start':'again',s.practice?'正式出阵':'再战同图','go','data-focus')+btn('cut','截取影谱')+

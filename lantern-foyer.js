@@ -534,7 +534,13 @@ function paint(c,w,v,rawDt,lite,dpr){
   localBurst(center,focus,K.tone(0),'heart',7,.78)
  }
  const cp=cardPos(),drag=held?.move>8;
- if(held?.idx===2&&drag)card(c,held.x,held.y,1.12);
+ if(held?.idx===2&&drag){
+   if(!quiet&&typeof CardShow!=='undefined'){
+     if(!('brush' in held))held.brush=CardShow.dragBrush();
+     held.brush?.paint(c,held.x,held.y,performance.now(),clamp(h/310,.52,.93))
+   }
+   card(c,held.x,held.y,1.12)
+ }
  else card(c,...cp,age<1.18?1+.2*sin(clamp(age/1.18)*PI):1);
  const pp=petPos(),petSize=max(29,h*.218);
  glow(c,...pp,petSize*.76,gold,.41);

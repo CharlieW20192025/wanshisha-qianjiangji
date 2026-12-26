@@ -1,0 +1,65 @@
+/* 只有牌面接管手势，菜单、图鉴列表和牌桌空隙保留滚动。 */
+:is(#player-hand [data-card-uid],#response-cards>button,#tcp-zones button,
+ #pavilion67 .p78-card,#pavilion67 .p67piles button,#pavilion67 [data-draw-card],
+ #cinema110 :is(.tableCard110,.sheet110,.demoPile110),#twins83 .hand [data-do^="card:"],
+ #shan113 [data-sm^="card:"],#sb113 .sb-card,.codexBtn110,#table-played-cards .tp-card,#battle-deck-cover){
+  cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none!important
+}
+#pavilion67.p78-wide .p78-hand button.p78-card,#twins83 .hand button.card,#view-cards .codexBtn110{touch-action:none!important}
+body.wss-dragging,body.wss-dragging *{cursor:grabbing!important}
+body .flight-source{opacity:.29!important;transition:none!important}
+#card-flight,#card-flight *{pointer-events:none!important;user-select:none!important;-webkit-user-select:none!important}
+#card-flight{
+  position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+  max-width:none!important;max-height:none!important;box-sizing:border-box!important;
+  padding:0!important;margin:0!important;border:none!important;border-radius:0!important;
+  display:block!important;background:transparent!important;box-shadow:none!important;
+  overflow:hidden!important;transform:none!important;animation:none!important;
+  z-index:2147483647!important;contain:strict;color:#fff9df;line-height:1.2;
+  font:700 15px/1.2 "Microsoft YaHei",sans-serif;text-shadow:0 1px 3px #000
+}
+#card-flight::backdrop{background:transparent;pointer-events:none}
+#card-flight canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+#card-flight .flight-paper{
+  position:absolute;left:0;top:0;z-index:3;will-change:transform;
+  transform-origin:50% 50%;border-radius:10px;
+  box-shadow:0 12px 24px #000a,0 0 0 1.6px var(--brush),0 0 18px -1px var(--brush);
+  background:#0c1725
+}
+#card-flight .flight-paper::after{
+  content:"";position:absolute;inset:0;z-index:20;border-radius:inherit;
+  background:linear-gradient(118deg,transparent 28%,#ffffff08 39%,#fffdec56 49%,#fff5d211 56%,transparent 65%);
+  background-size:310% 100%;animation:wss-card-sheen 1.62s ease-in-out infinite
+}
+@keyframes wss-card-sheen{0%{background-position:120% 0}70%,100%{background-position:-15% 0}}
+#card-flight.calm .flight-paper::after{display:none}
+#card-flight .flight-frame{
+  position:absolute;border-radius:12px;box-sizing:border-box;
+  border:1.5px dashed #ffde92da;background:#fcca480d;box-shadow:inset 0 0 14px #f1ad3826;
+}
+#card-flight .flight-frame.hot{
+  background:#53f9bb1c;border:2px solid #86ffdc;box-shadow:inset 0 0 18px #3dffc159,0 0 11px #3dffb450
+}
+#card-flight .flight-frame.blocked{background:#ff624320;border:2px solid #ff8b74;box-shadow:none}
+#card-flight .flight-frame.off:not(.blocked){display:none}
+#card-flight .flight-frame.hot .flight-mark{display:none}
+#card-flight .flight-caption,#card-flight .flight-mark{
+  position:absolute;z-index:4;white-space:nowrap;text-align:center;
+  background:linear-gradient(140deg,#192533fa,#0d1725f5);border:1px solid #dbb778;
+  border-radius:20px;box-shadow:0 3px 12px #0207168c;
+  color:#ffe4a8;letter-spacing:.04em;font-size:clamp(12px,1.15vw,16px);
+  padding:6px 14px;max-width:93vw;overflow:hidden;text-overflow:ellipsis
+}
+#card-flight .flight-mark{top:50%;left:50%;translate:-50% -50%;padding:5px 12px;font-size:clamp(12px,1.02vw,15px)}
+#card-flight .hot .flight-mark,#card-flight .flight-caption.hot{border-color:#79ffdc;color:#b9ffea;background:#053535f5}
+#card-flight .flight-caption.blocked{border-color:#f79174;color:#ffc6b1}
+#card-flight .flight-caption{left:0;top:0;transform:translate(-50%,-50%);will-change:transform}
+#card-flight .flight-paper *{box-sizing:border-box}
+#card-flight .flight-aim{border-radius:50%;position:absolute;z-index:5;width:14px;height:14px;border:2px solid #fff;box-shadow:0 0 0 2px #2c272989,0 0 8px var(--brush);background:var(--brush)}
+#card-flight .flight-aim.hot{background:#41ebbf}
+#card-flight .flight-aim.blocked{background:#ff805d}
+#card-flight .flight-grip{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+#card-flight.settling :is(.flight-frame,.flight-caption,.flight-aim){display:none}
+#pavilion67 .p67cmd button[data-draw-card]{padding-inline:6px}
+#summon821 #deck821 .tile821,#festival-stage .pairs110 [data-act="turn"],#rows81 article>div:first-child,
+#table-center-card .stub110{touch-action:none!important;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}

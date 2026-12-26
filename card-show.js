@@ -1,4 +1,4 @@
-/* 万界狂想曲 · 百工绘牌。只处理已公开的牌面和屏幕坐标，不介入规则或等待链。 */
+/* 千将纪 · 百工绘牌。只处理已公开的牌面和屏幕坐标，不介入规则或等待链。 */
 const CardShow = (() => {
   'use strict';
   const TAU=Math.PI*2,PI=Math.PI,{cos,sin,abs,pow}=Math;
@@ -1123,6 +1123,88 @@ const CardShow = (() => {
     queueBattle(game,root,skin,[{kind:'judge',from:'deck',to:'judgment',uid,public:true,big:true,spell:'judge',duration:320,after:606,
       face:{id:card.id,name:def?.name||'',value:String(card.rank??''),suit:card.suit,red:card.color==='red'},caption:'判定 · '+card.suit+card.rank}])
   }
+  // 依照手指真正走过的路线落笔。图案与落牌共用百工绘牌的 50 组笔法。
+  function dragBrush(skin=chosen()){
+    if(disabled(skin))return null;
+    const style=inks[skin.id];
+    if(!style)return null;
+    const {f:F,s:S,wave,spin,lift,duration}=style,{id,family,form}=skin;
+    const lite=WssMotion.eco(),finish=window.W81?.foil?.()||0;
+    const life=duration*(lite?.44:.64),keep=lite?10:21,trail=[];
+    // 画布可以来自手牌浮层，也可以是已有的封面和塔防画布。
+    function paint(c,x,y,now,scale=1,landing=0){
+      const head=trail.at(-1);
+      if(!landing&&(!head||Math.hypot(x-head.x,y-head.y)>2)){
+        trail.push({x,y,time:now});
+        if(trail.length>keep)trail.shift();
+      }
+      while(trail.length&&now-trail[0].time>life)trail.shift();
+      const phase=now/duration, n=trail.length;
+      c.save();c.lineCap='round';c.lineJoin='round';
+      if(n>1){
+        // 五种纹样分别走单锋、交叠、双弧、折线和编带。
+        const ropes=[1,2,2,2,3][form],a=trail[0],b=trail[n-1];
+        const grad=c.createLinearGradient(a.x,a.y,b.x+.1,b.y+.1);
+        grad.addColorStop(0,F+'00');grad.addColorStop(.68,F+'aa');grad.addColorStop(1,S);
+        c.globalAlpha=clamp(1-(now-b.time)/life);
+        for(let j=0;j<ropes;j++){
+          c.beginPath();
+          for(let i=0;i<n;i++){
+            const pt=trail[i],prev=trail[i-1]||pt,dx=pt.x-prev.x,dy=pt.y-prev.y;
+            const u=i/(n-1),turn=(u*(2+form)+phase*spin*2)*PI;
+            const bend=[0,sin(turn),.84+.16*cos(turn),i%2===0?.87:-.87,j===2?0:sin(turn)][form];
+            const k=(j===0?-1:1)*bend*sin(u*PI)*(6+lift*20+wave*9)*scale/(Math.hypot(dx,dy)||1);
+            const X=pt.x+dy*k,Y=pt.y-dx*k;
+            if(!i)c.moveTo(X,Y);else c.lineTo(X,Y);
+          }
+          if(!lite)pen(c,j?S+'31':F+'40',(j?8:15)*scale);
+          pen(c,j?S+'aa':grad,(j?1.65:4)*scale);
+          if(!j)pen(c,ivory+'dc',1.1*scale);
+        }
+        if((id===38||id===46)&&!lite)lightning(c,a.x,a.y,b.x,b.y,phase,1,F);
+        for(let i=0;i<n-1;i+=lite?4:3){
+          const p=trail[i],t=clamp((now-p.time)/life),turn=t*spin*6+i*2.4;
+          c.globalAlpha=(1-t)*.94;
+          at(c,p.x+cos(turn)*22*t*scale,p.y+sin(turn)*18*t*scale+wave*85*t,turn,scale*(.12+.25*(1-t)),()=>{
+            switch(family){
+              case 0:plume(c,ivory,S);break;
+              case 1:flame(c,F,S);break;
+              case 2:if(id===13)shard(c,F,ivory);else floral(c,5,14,F,S,true,t);break;
+              case 3:mark(c,'M-24 -7Q4 -12 28 3Q4 13 -24 -7Z',F,S,2);break;
+              case 4:shard(c,F,S);break;
+              case 5:star(c,0,0,20,ivory);break;
+              case 6:cog(c,15,7,turn,F,S);break;
+              case 7:mark(c,'M-10 -19Q4 0 -10 19Q12 16 23 0Q12 -16 -10 -19Z',S,F,2);break;
+              case 8:ring(c,0,0,15,8,S,4);break;
+              case 9:lance(c,0,0,44,9,.4,F);break;
+            }
+          });
+        }
+      }
+      c.translate(x,y);
+      const pulse=.52+.27*sin(phase*2.65+spin);
+      const z=scale*(landing?.65+ease(landing)*.52:1+pulse*.14);
+      c.scale(z,z);c.globalAlpha=landing?1-smooth(landing):.9;
+      if(!lite)halo(c,0,0,86,F,.33,60);
+      c.save();
+      vignette(c,id,landing?clamp(landing+.08):pulse,F,S,lite);
+      c.restore();
+      if(finish&&!lite)foil(c,{foil:finish},pulse);
+      c.restore();
+    }
+    return {paint,style,skin,lite};
+  }
+  const released=new WeakMap();
+  function releasePoint(game,uid,x,y){
+    released.set(game,{uid:String(uid),x,y,at:performance.now()})
+  }
+  function takeRelease(game,uid,root){
+    const d=released.get(game);
+    if(!d||d.uid!==uid||performance.now()-d.at>1200)return;
+    released.delete(game);
+    const box=root.getBoundingClientRect();
+    return {x:d.x-box.left,y:d.y-box.top}
+  }
   function battlePlay(game,actor,card,badge='',ref){
     const skin=chosen(),root=battleRoot();
     if(!game||!card||!root||root.classList.contains('hidden')||disabled(skin))return;
@@ -1138,7 +1220,7 @@ const CardShow = (() => {
     const first=actor?String(actor.idx):'deck';
     const slot=first+':equip:'+(def?.slot||'');
     if(!drop&&def?.cat==='equip')TablePaint110.warm('equip');
-    queueBattle(game,root,skin,[{kind,from:first,to:drop?'discard':'table',uid,ref,face,public:true,
+    queueBattle(game,root,skin,[{kind,from:first,fixedFrom:takeRelease(game,uid,root),to:drop?'discard':'table',uid,ref,face,public:true,
       caption:(badge||verbs[kind])+(def?.name?' · '+def.name:'')}]);
     if(!drop&&def?.cat==='equip'){
       const delay=Math.round(inks[skin.id].duration*(WssMotion.eco()?.86:1.03))+90;
@@ -1190,5 +1272,6 @@ const CardShow = (() => {
   addEventListener('resize',()=>{for(const root of [...roots]){
     const s=active.get(root);if(s){cancelAnimationFrame(s.frame);detach(s)}
   }});
-  return {animate,description,disabled,snapshot,open,afterAction,showcase,battle,battlePlay,chosen,stop,faceArt,capture,judge};
+  return {dragBrush,releasePoint,animate,description,disabled,snapshot,open,afterAction,showcase,battle,battlePlay,chosen,stop,faceArt,capture,judge};
 })();
+

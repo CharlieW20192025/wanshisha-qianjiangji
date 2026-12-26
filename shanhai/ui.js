@@ -5,7 +5,7 @@ const A=new URL('.',document.currentScript.src).href,standalone=document.body.ha
 const {heroes,cards,items,relics,seas,foes,events,trials,chants,duo,talents,modes,winds}=S;
 const dlg=document.createElement('dialog');dlg.id='seaGate';dlg.setAttribute('aria-label','山海劫 · 万界狂想曲');document.body.append(dlg);
 const host=document.createElement('div');dlg.append(host);
-const root=host.attachShadow({mode:'open'});root.innerHTML=(window.WssLetter?.shadow||'')+'<link rel="stylesheet" href="'+A+'sea.css"><main></main><div id="toast" role="status"></div>';
+const root=host.attachShadow({mode:'open'});root.innerHTML=(window.WssLetter?.shadow||'')+'<link rel="stylesheet" href="' +A+'sea.css?v=125"><main></main><div id="toast" role="status"></div>';
 const main=root.querySelector('main'),$=q=>root.querySelector(q),$$=q=>Array.from(root.querySelectorAll(q));
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const btn=(action,body,cl='',disabled=false,title='')=>'<button type="button" class="'+cl+'" data-a="'+action+'" '+(disabled?'disabled ':'')+(title?'title="'+esc(title)+'" aria-label="'+esc(title)+'"':'')+'>'+body+'</button>';
@@ -81,7 +81,7 @@ function command(a,i,j){
 }
 function card(c,action='',cl='',price=null){
  const d=cards[c.id],body='<span class="artwork">'+pic(c.id)+(c.link?pic(c.link.id):'')+'</span><em>'+ (d.type==='劫'?'×':price??S.cost(c))+'</em><small>'+d.type+'</small><strong>'+esc(S.label(c))+'</strong><span class="desc">'+S.desc(c)+'</span>';
- const cls='card t'+d.type+' '+cl+(c.up?' plus':'')+(c.link?' merged':'')+(d.rarity==='传说'?' rare':'');
+ const cls='card sea-drag-card t'+d.type+' '+cl+(c.up?' plus':'')+(c.link?' merged':'')+(d.rarity==='传说'?' rare':'');
  return action?btn(action,body,cls,false,S.label(c)+'　'+S.desc(c)):'<div class="'+cls+'">'+body+'</div>'
 }
 function relicBox(id,action='',suffix=''){
@@ -151,7 +151,7 @@ function rewards(){
 function market(){
  return center('云帆行商','货物仅在本站出售。离开后不会回头。','<div class="store">'+r.stock.map((s,i)=>{
   const d=s.c?cards[s.c.id]:s.item!=null?items[s.item]:relics[s.relic];
-  return btn('goods:'+i,(s.c?pic(s.c.id):obj(s.item!=null?64+s.item:s.relic))+'<div><b>'+esc(s.c?S.label(s.c):d.name)+'</b><small>'+(s.c?S.desc(s.c):d.desc)+'</small></div><em>'+(s.sold?'售罄':s.price+' 钱')+'</em>','offer',s.sold)
+  return btn('goods:'+i,(s.c?pic(s.c.id):obj(s.item!=null?64+s.item:s.relic))+'<div><b>'+esc(s.c?S.label(s.c):d.name)+'</b><small>'+(s.c?S.desc(s.c):d.desc)+'</small></div><em>'+(s.sold?'售罄':s.price+' 钱')+'</em>',s.c?'offer sea-drag-card':'offer',s.sold)
  }).join('')+'</div>'+row(btn('craft:remove','删牌'),btn('craft:up','精炼'),btn('craft:fuse','合契'),tag(r.usedService?'已用服务':'任选一次 · '+S.tradeCost(r,45)+' 钱'),btn('do:leave','离开　›','prime')))
 }
 function camp(){
@@ -197,7 +197,7 @@ function tips(b){
  const loss=q?.loss||0;
  const basic=loss>0?'结束预计失去 '+loss+' 生命':'结束预计不失血';
  const msg=q?.won?'回合末可取胜':q?.hp<=0?'结束将阵亡，先防御或用药':basic;
- return '<span class="'+(loss>0?'warn':'pred')+'">'+msg+'</span><span>'+(bk.options.guide?(b.qi===0?'可打零费牌，或把牌寄给未来回合。':b.enemies.length>1?'点敌人锁定目标，再选牌。也可以拖牌到敌人。':b.turn===1?'先看敌人头顶的招式。点牌预演，再点一次出牌。':b.link>=3?'默契可用，点搭档支援。':b.combo.length===2?'再出一张就能触发船令。':'气力每轮补满，未打出的牌通常会弃掉。'):esc(r.log.at(-1)))+'</span>'
+ return '<span class="'+(loss>0?'warn':'pred')+'">'+msg+'</span><span>'+(bk.options.guide?(b.qi===0?'可打零费牌，或把牌寄给未来回合。':b.enemies.length>1?'点敌人锁定目标，也可拖牌到敌人或寄潮位。':b.turn===1?'先看敌人头顶的招式。点牌预演，再点一次出牌。':b.link>=3?'默契可用，点搭档支援。':b.combo.length===2?'再出一张就能触发船令。':'气力每轮补满，未打出的牌通常会弃掉。'):esc(r.log.at(-1)))+'</span>'
 }
 function fight(){
  const b=r.b,p=b.p,t=S.target(r),foe=S.alive(r),hero=heroes[r.hero],selectedCard=b.hand[selected],shade=S.ghost(r);
@@ -265,7 +265,7 @@ function craftPage(){
  (craft==='gem'?row(...r.runes.map(i=>btn('gem:'+i,S.glyphs[i].join(' · '),iy===i?'on':''))):'')+
  '<div class="craftList">'+r.deck.map((v,k)=>{
   const invalid=craft==='gem'?v.g!=null||v.id>=192:craft==='fuse'?!!v.link||v.id>=192:!S.canCraft(r,craft,k);
-  return btn('choose:'+k,pic(v.id)+'<span>'+(ix===k?'① ':iy===k&&craft==='fuse'?'② ':'')+S.label(v)+'<small>'+S.cost(v)+' 气 · '+S.desc(v)+'</small></span>',ix===k||iy===k&&craft==='fuse'?'on':'',invalid)
+  return btn('choose:'+k,pic(v.id)+'<span>'+(ix===k?'① ':iy===k&&craft==='fuse'?'② ':'')+S.label(v)+'<small>'+S.cost(v)+' 气 · '+S.desc(v)+'</small></span>','sea-drag-card '+(ix===k||iy===k&&craft==='fuse'?'on':''),invalid)
  }).join('')+'</div><div class="sticky">'+(out?'<span><b>'+esc(S.label(out))+'</b>　'+S.cost(out)+' 气 · '+S.desc(out)+'</span>':'<small>选择可用的卡牌'+(price&&r.gold<price?' · 钱不足':'')+'</small>')+btn('confirmCraft','确认'+S.services[craft],'prime',!ok)+'</div>')
 }
 function archive(){
@@ -394,6 +394,47 @@ root.addEventListener('click',e=>{
  if(button&&!button.disabled&&Date.now()>ignore)handle(button.dataset.a);
  else if(e.target.classList.contains('veil'))close()
 });
+if(!standalone&&typeof CardDrag!=='undefined'){
+ const {bind,zone}=CardDrag;
+ bind('.sea-drag-card',source=>{
+   const a=source.dataset.a||'',i=+a.split(':')[1],zones=[];
+   const skin=bk?.options.fx===false?null:undefined;
+   if(!a.startsWith('hand:')){
+     const preview=!source.disabled&&/^(study|blood|reward|choose|goods):/.test(a);
+     const note=a.startsWith('choose:')?'选牌':'查看';
+     if(preview){
+       const y=source.getBoundingClientRect().top>innerHeight/2?10:innerHeight-63;
+       const sticky=a.startsWith('choose:')&&$('.sticky');
+       zones.push(sticky?zone(sticky,'松手'+note,()=>handle(a),note):
+         zone(main,'松手'+note,()=>handle(a),note,new DOMRect(innerWidth*.22,y,innerWidth*.56,52)))
+     }
+     return {zones,skin,hint:preview?'拖到提示区'+note:'查看牌面 · 松手归位'}
+   }
+   const game=r,b=r?.b,card=b?.hand[i];
+   if(!card||modal||view!=='run'||r.screen!=='fight')return;
+   const valid=()=>!modal&&view==='run'&&game===r&&r.screen==='fight'&&r.b===b&&b.hand[i]===card&&writable();
+   const reason=S.blocked(r,i),label=S.label(card);
+   function play(j){
+     if(!valid()||S.blocked(r,i))return false;
+     if(j!=null){if(!(b.enemies[j]?.hp>0))return false;b.target=j}
+     command('play',i)
+   }
+   for(const enemy of $$('.fight .enemy')){
+     const j=+enemy.dataset.a.split(':')[2];
+     zones.push(zone(enemy,reason||'松手对'+foes[b.enemies[j].id].name+'出牌',reason?null:()=>play(j)))
+   }
+   for(const slot of $$('.fight .delay')){
+     const wait=+slot.dataset.a.split(':')[3],why=S.blocked(r,i,wait);
+     zones.push({...zone(slot,why||'寄潮 · '+wait+' 回合后打出',why?null:()=>{
+       if(!valid()||S.blocked(r,i,wait))return false;
+       command('delay',i,wait)
+     }),geometric:true})
+   }
+   for(const el of [$('.fight .stage'),$('.fight .play')])
+     zones.push({...zone(el,reason||'松手打出 · '+label,reason?null:()=>play()),quiet:true});
+   return {zones,skin,hint:reason||'拖向敌人或寄潮位',valid}
+ });
+}else{
 root.addEventListener('pointerdown',e=>{
  const el=e.target.closest('[data-a^="hand:"]');if(el)drag={i:+el.dataset.a.split(':')[1],x:e.clientX,y:e.clientY}
 });
@@ -404,6 +445,7 @@ root.addEventListener('pointerup',e=>{
  const enemy=root.elementFromPoint(e.clientX,e.clientY)?.closest('.enemy');
  if(enemy){r.b.target=+enemy.dataset.a.split(':')[2];ignore=Date.now()+140;command('play',d.i)}
 });
+}
 root.addEventListener('input',e=>{if(e.target.id==='seed')cfg.seed=+e.target.value||1});
 root.addEventListener('change',e=>{
  if(e.target.id==='pool'){filter=+e.target.value;page=0;render()}

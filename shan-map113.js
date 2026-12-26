@@ -379,7 +379,7 @@ function keep(capital,pass){
 function makeCity(root,a){
  const el=document.createElement('button');
  el.type='button';el.dataset.city=a.id;
- el.className='sm113-city'+(a.id%7===0?' sm113-cap':'');
+ el.style.setProperty('background-image','none','important');el.className='sm113-city'+(a.id%7===0?' sm113-cap':'');
  el.style.left=a.x+'px';el.style.top=a.y+'px';
  el.innerHTML='<span class="sm113-disc"></span>'+keep(a.id%7===0,a.terrain==='关隘')+
  '<span class="sm113-face"><span class="sm113-banner"></span><span class="sm113-name">'+a.name+'</span><span class="sm113-army"></span></span>';
@@ -389,18 +389,31 @@ function mount(host,options={}){
  if(!host||typeof host.append!=='function')throw new TypeError('请指定舆图容器');
  const box=document.createElement('div');
  box.className='sm113';box.tabIndex=0;box.setAttribute('role','region');box.setAttribute('aria-label','九州舆图 · 拖动平移，滚轮或双指缩放');
- box.innerHTML='<div class="sm113-plane"><canvas class="sm113-terrain" aria-hidden="true"></canvas><canvas class="sm113-roads" aria-hidden="true"></canvas></div>';
+ box.innerHTML='<div class="sm113-plane"><img class="sm113-terrain" draggable="false" decoding="async" alt=""><canvas class="sm113-roads" aria-hidden="true"></canvas></div>';
  host.append(box);
  const world=box.firstElementChild;
- const contexts=[...world.querySelectorAll('canvas')].map(canvas=>{
-  const dpr=innerWidth<800?1.25:1.5;canvas.width=W*dpr;canvas.height=H*dpr;
-  const c=canvas.getContext('2d');c.scale(dpr,dpr);return c
- });
+ const terrain=world.firstElementChild;
+ const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<900;
+ const dpr=mobile?.75:1.5;
+ const canvas=world.lastElementChild;
+ canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+ const roadsCtx=canvas.getContext('2d');
+ if(roadsCtx)roadsCtx.scale(dpr,dpr);
+ const warn=()=>{
+   if(!box.isConnected)return;
+   if(box.querySelector('[data-sm=home]'))return;
+   const tip=document.createElement('button');tip.className='sm-btn';tip.dataset.sm='home';
+   tip.style.cssText='position:absolute;top:6px;right:6px;z-index:8';
+   tip.addEventListener('click',e=>{e.stopPropagation();document.querySelector('#shan113 .sm-top [data-sm=home]')?.click()});
+   tip.textContent='地图未完整加载 · 返回战册';box.append(tip)
+ };
+ terrain.onerror=warn;terrain.src='ink/terrain125.webp';
+ if(!roadsCtx)warn();
  const shore=coastLine(),areas=sites.map(region);
  const roads=sites.flatMap(a=>a.links.filter(v=>v>a.id).map(v=>road(a,sites[v])));
  const nodes=sites.map(a=>makeCity(world,a));
  const active=new Map();
- atlas(contexts[0],shore);
+
  let destroyed=false,routeKey='',frame=0;
  let w=0,h=0,z=1,px=0,py=0,minZ=.1,fitMode=true,waitFocus=-1;
  const owner=id=>options.cities?.[id]?.owner??sites[id].zone;
@@ -411,7 +424,7 @@ function mount(host,options={}){
   const {selected:s,target:t,player}=options;
   const near=new Set(options.eligible||[]);
   const marks=[s,t,player,colors,...near].join('/');
-  if(marks!==routeKey){routes(contexts[1],roads,options,near,areas,shore,owner);routeKey=marks}
+  if(marks!==routeKey){if(roadsCtx)routes(roadsCtx,roads,options,near,areas,shore,owner);routeKey=marks}
   for(const a of sites){
    const i=a.id,node=nodes[i],n=nations[owner(i)],city=options.cities?.[i];
    const troops=String(Math.max(0,Math.round(city?.troops||0)));
@@ -426,13 +439,13 @@ function mount(host,options={}){
     node.querySelector('.sm113-banner').textContent=n?n.short:'义';
     node.querySelector('.sm113-army').textContent=troops;
    }
-   node.setAttribute('aria-pressed',i===s||i===t?'true':'false')
+   const pressed=String(i===s||i===t);if(node.getAttribute('aria-pressed')!==pressed)node.setAttribute('aria-pressed',pressed)
   }
  };
 
  function draw(){
   frame=0;if(destroyed)return;
-  world.style.transform='translate3d('+px+'px,'+py+'px,0) scale('+z+')';
+  world.style.transform='translate('+px+'px,'+py+'px) scale('+z+')';
   const mode=z<.29?'mini':z<.48?'small':z<.76?'mid':'full';
   if(box.dataset.zoom!==mode)box.dataset.zoom=mode;
   const scale=mode==='full'?clamp(1/z,.65,1.21):mode==='mid'?clamp(.96/z,1.17,1.65):mode==='small'?clamp(.86/z,1.82,2.6):clamp(.82/z,2.84,4.4);
@@ -543,7 +556,7 @@ function mount(host,options={}){
  function destroy(){
   if(destroyed)return;
   destroyed=true;observer.disconnect();cancelAnimationFrame(frame);active.clear();
-  box.remove();contexts.forEach(c=>{c.canvas.width=c.canvas.height=0})
+  terrain.onerror=null;box.remove();canvas.width=canvas.height=0
  }
  return {update,focus,zoom,fit,destroy};
 }

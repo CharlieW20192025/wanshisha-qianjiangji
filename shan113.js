@@ -106,6 +106,13 @@ function home(){
   const action=c?(s.ended?'回顾':s.battle?'续战':'续写'):'开卷';
   return `<div class="sm-book ${has?book().last===i?'sm-mark':'':i===0?'sm-mark':''}" style="background-image:linear-gradient(90deg,#061926ef,#0e1d2ca0 70%,#0c1c2b50),url(ink/${R.scenarios[s?.scenario??i][2]}.webp)">${btn((c?'load:':'setup:')+i,`<span><small>卷${'壹贰叁'[i]}　${c?R.ranks[s.difficulty]:R.scenarios[i][0]}</small><strong>${title}</strong><i>${sub}</i></span><b>${action} 〉</b>`,'sm-open')}${c?btn('setup:'+i,'重开','sm-reset'):''}</div>`;
  })}</div></div>`,'home');
+ document.querySelectorAll('#shan113 .sm-book .sm-open').forEach(el=>{
+  el.style.setProperty('background-image',el.parentElement.style.backgroundImage,'important');
+  el.style.setProperty('background-size','cover','important');
+  el.style.setProperty('background-position','center','important');
+  el.style.setProperty('color','#fff6d4','important');
+  el.style.setProperty('box-shadow','none','important');
+ });
 }
 
 function raceInfo(){
@@ -171,7 +178,9 @@ function enter(){
   layer='';dismiss();$('.sm-side').scrollTop=0;
  }else{
  pageBase(`<div class="sm-top"></div><div class="sm-mid"><div class="sm-glass"><div class="sm-atlas"></div><div class="sm-tools">${btn('plus','＋')}${btn('minus','−')}${btn('fit','全图')}${btn('locate','定位')}</div><div class="sm-prompt"></div></div><div class="sm-side"></div></div><div class="sm-nav"></div>`,'game');
- map=M.mount($('.sm-atlas'),mapOpts());
+ try{map=M.mount($('.sm-atlas'),mapOpts())}catch(e){
+  console.error('[舆图]',e);home();notice('地图未能打开，进度已保留。请重新进入战册。');return
+ }
  }
  paint();map.focus(selected);
  if(s.ended)endPanel();
