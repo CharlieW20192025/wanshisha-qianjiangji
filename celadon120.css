@@ -382,3 +382,100 @@
  #game-announcements .announcement-heading h2{font-size:16px}
  #game-announcements .release-list .release-help{font-size:12px;line-height:1.5}
 }
+/* V123 锦绣重开。只画按钮本身，保留图标、已选态、触控区和独立画布。 */
+@layer wss-ink {
+ :root body #lobby-screen #btn-open-battle-drawer {
+  background:linear-gradient(100deg,#140e1be0 0%,#110d1ac2 35%,#12091d30 87%),url(ink/bg_lol_noxus.webp) center 49%/cover no-repeat #181122!important;
+  border:1px solid #deb46fa8!important;border-left:5px solid #ff688b!important;
+  border-radius:9px 20px 8px 21px!important;box-shadow:inset 0 0 0 1px #ffe9a51c,0 5px #080e21bc,0 9px 20px #02071270!important
+ }
+ :root body #btn-open-battle-drawer .guofeng-title{
+  color:#fff1bf!important;text-shadow:0 2px #8c294a,0 3px 5px #0a030e!important;letter-spacing:.015em!important
+ }
+ :root body #btn-open-battle-drawer .guofeng-title svg{color:#ffdb81!important}
+ :root body #lobby-screen #btn-open-battle-drawer .c70-launch{
+  background:linear-gradient(120deg,#0e1c30b8,#150d21b0),url(ink/bg_classical.webp) center 54%/cover!important;
+  color:#ffe7b0!important;border-color:#e0bc7a9a!important;text-shadow:0 1px 3px #080310!important
+ }
+ :root body #lobby-screen #btn-stage-quick-match{
+  background:linear-gradient(115deg,#ffb72edb,#ffe789ca 55%,#ffb639d1),url(ink/bg_autumn.webp) center/cover!important;color:#281c25!important;border-color:#ffeab3!important;
+  border-radius:5px 12px 5px 12px!important;box-shadow:inset 0 -3px #e65369,0 2px #301029b8!important
+ }
+ #school-open119{--art123:url(ink/bg_ev_quiz.webp);--at123:48% 51%}
+ #gate-edge{--art123:url(ink/crane-edge/cover.webp);--at123:55% 42%}
+ #gate-shanhai{--art123:url(shanhai/art/voyage.webp);--at123:48% 48%}
+ #gate-ink{--art123:url(ink/bg_ev_war.webp);--at123:50% 54%}
+ #gate-tide{--art123:url(ink/bg_prestige_neon.webp);--at123:50% 54%}
+ #open-poker67{--art123:url(ink/poker821.webp);--at123:56% 38%}
+ #open-trial67{--art123:url(ink/bg_lol_demacia.webp);--at123:60% 48%}
+ #open-crane{--art123:url(ink/pavilion85.webp);--at123:50% 28%}
+ #gate-star93{--art123:url(ink/frontier110/overture.webp);--at123:50% 53%}
+ #league95{--art123:url(ink/bg_lol_ionia.webp);--at123:50% 55%}
+ #gate-shan113{--art123:url(ink/bg_ev_expedition.webp);--at123:50% 45%}
+ :root body #lobby-screen #btn-open-battle-drawer :is(.modeRail119,.modes120)>button:is([id]){
+  background:linear-gradient(110deg,#0612259e,#070b1a52 53%,#020c176e),var(--art123,var(--bg95,url(ink/bg_classical.webp))) var(--at123,center)/cover no-repeat #11192c!important;
+  color:#fff1c8!important;text-shadow:0 1px 2px #030313,0 0 5px #040615,1px 1px 1px #0d0616!important;
+  border:1px solid #e7bf7eac!important;box-shadow:0 2px 4px #050b1bb0,inset 0 0 0 1px #fff1c615,inset 0 -8px 14px #05082161!important;
+  border-radius:9px 11px 8px 10px!important;
+ }
+ :root body #lobby-screen #btn-open-battle-drawer .modeRail119>button#school-open119{border-color:#ffda8e!important;background:linear-gradient(105deg,#0b102785,#1f102751),url(ink/bg_ev_quiz.webp) center/cover!important}
+ :root body #lobby-screen #btn-open-battle-drawer .modes120>button .caption120,
+ :root body #lobby-screen #btn-open-battle-drawer .modeRail119>button .caption120{
+  color:inherit!important;text-shadow:inherit!important;line-height:1.22!important
+ }
+ :root body #lobby-screen #btn-open-battle-drawer .emblem120,
+ :root body #lobby-screen #btn-open-battle-drawer .modeRail119 svg{
+  color:#ffe9ae!important;filter:drop-shadow(0 1px 2px #030413)!important;pointer-events:none
+ }
+ :root body #lobby-screen #btn-open-battle-drawer .modes120 :is(#gate-star93,#gate-tide) .emblem120{color:#acf7ff!important}
+ :root body #lobby-screen #btn-open-battle-drawer .modeRail119>span{
+  background:linear-gradient(130deg,#0a182a96,#17152ccb),url(ink/bg_winter.webp) center 49%/cover!important;
+  color:#fff0c3!important;text-shadow:0 1px 2px #02091b!important;border-color:#efc87f96!important
+ }
+ #journey-open{--art123:url(ink/editions120/fjord-mini.webp)}
+ #btn-stage-calendar{--art123:url(ink/editions120/mill1-mini.webp)}
+ #btn-stage-bag{--art123:url(ink/editions120/library-mini.webp)}
+ #btn-stage-ach{--art123:url(ink/editions120/court-mini.webp)}
+ #btn-stage-gallery{--art123:url(ink/editions120/coral-mini.webp)}
+ #pr-open{--art123:url(ink/editions120/forest-mini.webp)}
+ #btn-stage-codex{--art123:url(ink/editions120/orbit-mini.webp)}
+ #btn-change-showcase{--art123:url(ink/editions120/mill2-mini.webp)}
+ #btn-stage-zen{--art123:url(ink/editions120/whale-mini.webp)}
+ #btn-stage-bg-next{--art123:url(ink/editions120/mill3-mini.webp)}
+ #gate-starglade{--art123:url(ink/editions120/neon-mini.webp)}
+ #btn-stair-owned{--art123:url(ink/bg_ev_trial.webp)}
+ #btn-stair-heroes{--art123:url(ink/editions120/mill4-mini.webp)}
+ :root body #lobby-screen :is(.wss-rail-btn,.wss-stage-chip,.wss-stair-mini,#gate-starglade):not([aria-pressed=true]){
+  background:linear-gradient(118deg,#051b2dbc,#0a112589 49%,#170c28ac),var(--art123,url(ink/bg_classical.webp)) center 46%/cover no-repeat #0e1b2d!important;
+  border-color:#d2b2789c!important;box-shadow:inset 2px 0 #74d9de8c,0 2px 6px #05061180!important;
+  text-shadow:0 1px 2px #030613,0 0 5px #030613!important;color:#ffebbc!important;border-radius:7px 14px 6px 13px!important
+ }
+ :root body #lobby-screen :is(.wss-rail-btn,.wss-stage-chip,.wss-stair-card,.wss-stair-mini) :is(span,b,div):not(.wss-rail-dot){
+  text-shadow:0 1px 2px #060510,0 0 5px #090b1c!important
+ }
+ :root body #lobby-screen .wss-rail-btn svg{color:#ffe5a6!important;filter:drop-shadow(0 1px 1px #020615)!important}
+ :root body #lobby-screen :is(.wss-stair-card,.wss-stair-mini)>div>div[aria-hidden] svg{color:#ffedc8!important}
+ :root body #lobby-screen #btn-stair-owned>div{color:#acffdd!important}
+ :root body #lobby-screen #btn-stair-heroes>div{color:#b2e9ff!important}
+ :root body #lobby-screen #btn-stair-finance,:root body #lobby-screen #btn-stair-gacha{
+  background:linear-gradient(99deg,#08132b8a,#05101c48 58%,#05081624),var(--venue123,url(ink/bg_ev_market.webp)) center/cover no-repeat #0b1728!important;
+  border:1px solid #f1c176ab!important;border-left:5px solid #ffcc63!important;border-radius:6px 22px 6px 22px!important;
+  box-shadow:0 4px #090f22ac,inset 0 1px #fff3e723!important
+ }
+ :root body #lobby-screen #btn-stair-gacha{--venue123:url(ink/bg_lol_shurima.webp);border-left-color:#67e5e8!important}
+ :root body #lobby-screen :is(.wss-stair-card,.wss-stair-mini) .tracking-wide{color:#fff0c4!important}
+ :root body #lobby-screen #btn-open-battle-drawer :is(.modes120,.modeRail119)>button[id]:is(:hover,:focus-visible),
+ :root body #lobby-screen :is(.wss-rail-btn,.wss-stair-card,.wss-stair-mini,.wss-stage-chip):is(:hover,:focus-visible){
+  border-color:#fff4cb!important;box-shadow:inset 0 0 0 1px #fff0a585,0 1px 8px #fdb34e6b!important
+ }
+ :root body #lobby-screen button:active:not(:disabled){filter:brightness(1.2)!important}
+ @media(min-width:1000px) and (min-height:610px){
+  :root:lang(zh) body #lobby-screen #btn-open-battle-drawer .modes120>button[id]{font-size:15px!important}
+  :root:lang(zh) body #lobby-screen .wss-rail-btn>span:not([class]){font-size:16px!important}
+ }
+ @media(max-width:560px){
+  :root:lang(zh) body #lobby-screen #btn-open-battle-drawer .modes120>button[id]{font-size:clamp(11px,3.48vw,15px)!important;gap:2px!important}
+  :root:lang(zh) body #lobby-screen #btn-open-battle-drawer .modes120>button[id]>.emblem120{width:clamp(11px,4.1vw,18px)!important;height:clamp(11px,4.1vw,18px)!important}
+  :root:lang(zh) body #lobby-screen #btn-open-battle-drawer .guofeng-title{font-size:clamp(17px,5.1vw,22px)!important}
+ }
+}
