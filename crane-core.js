@@ -35,6 +35,24 @@ function seedFor(seed,k){
   return ((v^(v>>>15))>>>0)||1;
 }
 const clone=o=>JSON.parse(JSON.stringify(o));
+const JOBS129=[
+ ['无职业','保留现有打法'],
+ ['游侠','与目标相距至少 240 时，伤害提高 35%'],
+ ['拳宗','贴身 95 范围内，普通攻击破势提高 80%'],
+ ['狂刀客','气血不足一半时，伤害提高 45%'],
+ ['影师','影子命中时额外造成 60% 伤害'],
+ ['医仙','每次击败敌人回复 4 点气血'],
+ ['铁衣卫','每阵前两次受伤减免 40%'],
+ ['雷符师','施放绝技时立即回气 25 点'],
+ ['墨客','普通攻击每次有效命中额外蓄墨 5 点'],
+ ['剑心使','招架成功时回复 6 点气血'],
+ ['踏雪客','极限闪避时额外回气 25 点'],
+ ['破阵师','击破敌人架势时回复 8 点气血'],
+ ['双鹤使','打出合璧时追加 60 伤害并回气 12 点'],
+ ['斩将使','对首领和高阶敌人增伤 28%'],
+ ['连锋客','连续命中满 5 次后，后续攻击增伤 30%'],
+ ['镇岳僧','气血低于三成时减伤 45%']
+];
 const WEAPONS=[
   {id:'blade',name:'照雪刀',kind:'近战 · 横斩',art:'月满长川',reach:121,arc:1.21,
    note:'连斩第三刀横扫一圈。闪身贴近后，出刀可追击。',fin:'回旋斩击两次，斩落周围飞矢。'},
@@ -783,7 +801,7 @@ function strike(s,e,dmg,poise,source,impact={}){
   if(own||echo||source==='art'||source==='counter'){
     const last=echo?e.lastPlayer:e.lastShade;
     if(last!=null&&s.tick-last<=(s.seal===1?25:13)&&s.tick>=(e.linkCd||0)){
-      dmg+=47;poise+=38;stats.links++;stats.score+=45;
+      dmg+=47;poise+=38;stats.links++;if(s.build127?.job===12){dmg+=60;qi(s,12)}stats.score+=45;
       e.linkCd=s.tick+16;effect(s,'link',e);pop(s,e,'合璧','#92ffe1');ink(s,12);
       if(e.type===8)crack(s,8);
     }
@@ -794,13 +812,21 @@ function strike(s,e,dmg,poise,source,impact={}){
     p.combo=105;
   }
   if(e.type>=6&&s.ward){dmg*=.25;poise*=.34}
+  switch(s.build127?.job){
+    case 1:if(distance(p,e)>=240)dmg*=1.35;break;
+    case 2:if(own&&distance(p,e)<=95)poise*=1.8;break;
+    case 3:if(p.hp<p.max*.5)dmg*=1.45;break;
+    case 4:if(echo)dmg*=1.6;break;
+    case 13:if(e.type>=6)dmg*=1.28;break;
+    case 14:if(p.streak>5)dmg*=1.3;break
+  }
   if(s.build127){const b=s.build127;dmg*=(1+b.v[1]/100)*(b.mask&2?10:1);poise*=1+b.v[4]/100}
   const n=Math.max(1,Math.round(dmg));
   stats.damage+=Math.min(n,e.hp);
   e.hp-=n;e.hit=6;
   if((own||source==='counter')&&!blocked){
     if(own){
-      stats.hits++;
+      stats.hits++;if(s.build127?.job===8){ink(s,5)}
       qi(s,(impact.fin?10:6)+(has(s,21)?4:0));ink(s,impact.fin?8:5);
       if(has(s,5)&&stats.hits%5===0)shoot(s,p,angle(p,e),12,43,0,'wave',16,32,true);
     }
@@ -810,7 +836,7 @@ function strike(s,e,dmg,poise,source,impact={}){
     e.poise-=poise;
     if(e.poise<=0&&e.hp>0){
       e.break=s.practice?76:Math.max(44,(e.type>=6?86:e.elite?62:71)-s.diff*6);e.move=null;e.recover=0;e.stun=e.break;e.poise=0;
-      e.cd=14;stats.breaks++;stats.score+=55;ink(s,9);
+      e.cd=14;stats.breaks++;if(s.build127?.job===11){heal(s,8)}stats.score+=55;ink(s,9);
       pop(s,e,'破势','#ffe595');effect(s,'break',e,{r:e.r});
     }
   }
@@ -822,7 +848,7 @@ function strike(s,e,dmg,poise,source,impact={}){
   }
   if(s.practice)e.hp=e.max;
   if(e.hp<=0){
-    e.move=null;stats.kills++;s.roomKills++;stats.score+=e.type>5?800:100;
+    e.move=null;stats.kills++;if(s.build127?.job===5){heal(s,4)}s.roomKills++;stats.score+=e.type>5?800:100;
     if(s.mark===e.id){s.mark=null;events(s,'warning',{text:'令旗已破'})}
     effect(s,'defeat',e,{kind:e.type,face:e.face,r:e.r});
     if(has(s,20)&&s.roomKills<=4)heal(s,4);
@@ -855,7 +881,7 @@ function deflect(s,e,obj){
   p.attack={age:0,wind:0,n:1,sent:true,end:11};p.dir=e?angle(p,e):p.dir;
   preserveDraw121(s);
   if(s.observe121)s.observe121.parry=Math.min(2,s.observe121.parry+1);
-  s.stats.parries++;s.stats.score+=60;s.roomParry++;
+  s.stats.parries++;if(s.build127?.job===9){heal(s,6)}s.stats.score+=60;s.roomParry++;
   qi(s,24+(has(s,11)?20:0));ink(s,28);
   s.freeze=4;effect(s,'clash',p);pop(s,p,'弹反','#ffecac');
   if(e){
@@ -886,7 +912,7 @@ function hurt(s,damage,e,parryable,name,obj={}){
     if(!p.perfectDash&&p.evading>=4){
       preserveDraw121(s);
       if(s.observe121)s.observe121.evade=Math.min(2,s.observe121.evade+1);
-      p.perfectDash=true;s.stats.evades++;s.stats.score+=52;crack(s,6);
+      p.perfectDash=true;s.stats.evades++;if(s.build127?.job===10){qi(s,25)}s.stats.score+=52;crack(s,6);
       qi(s,20);ink(s,22);p.immune=Math.max(p.immune,16);s.freeze=2;
       effect(s,'perfect',p);pop(s,p,'掠影','#a4fffc');
       if(has(s,16))for(const f of s.enemies)if(distance(f,p)<285)f.slow=120;
@@ -906,6 +932,8 @@ function hurt(s,damage,e,parryable,name,obj={}){
   let n=damage*DIFFICULTY[s.diff].damage*(s.mode===3?Math.min(3,1+s.cleared*.04):1);
   if(has(s,19)&&s.roomHits<2)n*=.5;
   if(s.build127?.mask&1)return false;
+  if(s.build127?.job===6&&s.roomHits<2)n*=.6;
+  if(s.build127?.job===15&&p.hp<p.max*.3)n*=.55;
   if(s.build127)n*=1-s.build127.v[2]/100;
   n=Math.round(n);s.stats.combo=0;p.streak=0;
   s.roomHits++;p.hp=Math.max(0,p.hp-n);p.immune=37;p.hit=13;p.guard=0;cancel(p);
@@ -1000,7 +1028,7 @@ function ultimate(s,aim){
   cancel(p);p.guard=0;p.evading=0;
   p.dir=choose(s,aim);p.immune=32;p.qi=has(s,22)?20:0;p.lock=23;p.fervor=180;
   p.attack={age:0,end:23,art:true,sent:true};
-  s.stats.arts++;s.freeze=4;remember(s,3,p.dir);
+  s.stats.arts++;if(s.build127?.job===7){qi(s,25)}s.freeze=4;remember(s,3,p.dir);
   effect(s,'ultimate',p,{a:p.dir,w});const a=p.dir;
   if(w===0){
     friendly(s,disc(p,201),93,52,'art',true);
@@ -1759,7 +1787,7 @@ function validRun(s){
   return true;
 }
 const score=s=>s.stats.score+Math.max(0,s.stats.streak*4);
-return {W,H,LEN,WEAPONS,DIFFICULTY,MODES,BOOKS,SETS,SEALS,FIELDS,FOES,STAGES,LESSON,
+return {JOBS129,W,H,LEN,WEAPONS,DIFFICULTY,MODES,BOOKS,SETS,SEALS,FIELDS,FOES,STAGES,LESSON,
   create,spar121,step,redAlert,troops,orderHint121,captain121,pick,reroll,validRun,cut,describe,sample,validClip,ghostAt,currentClip,nextCard,fieldFor,WARD_TEXT,
   seedFor,inside,pose,score,chapter,isBoss,maxStages,maxDash,dashCd,guardTime,countSet,pair,choose,
   at,offset,angle,distance,delta,clamp};

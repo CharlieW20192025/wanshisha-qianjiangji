@@ -25,7 +25,7 @@ function growth127(x={}){
  let left=Math.min(260,6+xp);
  const pts=vec127(x.pts,6,60).map((v,i)=>{let n=Math.min(left,v,cap127[i]);left-=n;return n});
  const wear=Array.from({length:6},(_,i)=>{let j=x.wear?.[i];return Number.isInteger(j)&&j>=0&&j<60&&j%6===i&&rank[j]?j:-1});
- return {xp,rank,pts,wear,progress:vec127(x.progress,10,1000000),enabled:x.enabled!==false,auto:x.auto!==false}
+ return {job:Math.min(15,count(x.job)),xp,rank,pts,wear,progress:vec127(x.progress,10,1000000),enabled:x.enabled!==false,auto:x.auto!==false}
 }
 function build127(g,mask=0){
  const v=g.pts.slice(),sets=Array(10).fill(0);
@@ -38,7 +38,7 @@ function build127(g,mask=0){
 }
 function equip127(d,s,mask=0){
  if(s.practice||s.spar121||s.mode===1||s.build127||!d.growth.enabled)return;
- const b=s.build127=build127(d.growth,mask&15);
+ const b=s.build127=build127(d.growth,mask&15);b.job=d.growth.job;
  s.p.hp+=b.v[0];s.p.max+=b.v[0];s.p.qi=Math.min(100,s.p.qi+b.v[3])
 }
 const goals127=[

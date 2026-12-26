@@ -202,11 +202,15 @@ function home(){
     '<div class="mark"><i></i> 万界狂想曲　·　江湖异闻 <i></i></div>'+
     '<h1><span class="calligraphy">鹤刃行</span>'+title('独行')+'</h1><p class="verse">把三秒连招刻进影谱，与过去的自己并肩出刀。</p>'+
     '<div class="entryset">'+
-    btn('loadout',roleIcon(data.weapon)+'<strong>'+w.name+'</strong><span>'+mode.name+'　·　'+DIFFICULTY[data.mode===1?1:data.diff].name+'</span><b>选人 ›</b>','build')+
+    btn('loadout',roleIcon(data.weapon)+'<strong>'+w.name+'</strong><span>'+mode.name+'　·　'+DIFFICULTY[data.mode===1?1:data.diff].name+'</span><b>职业 ›</b>','build')+
     '<div class="begin">'+resume+play+(!run?btn('lesson','试刃教学','secondary'):'')+'</div>'+
     '<nav>'+btn('vault',ico(12)+'影谱阁')+btn('dojo',ico(4)+'演武场')+btn('spar',ico(8)+'拆招','sparGate121')+btn('tab127:0',data.mode===1?'修行阁 · 每日':!data.growth.enabled?'修行阁 · 原始':mask127?'秘籍已开':'修行阁 · 装备')+(run?btn('lesson','教学'):'')+'</nav></div></div>'+
     '<div class="bottom"><span>'+(owner?'当前账号':'访客')+' · 本机记录</span><i></i><span>'+source+'</span><i></i><span>印记 '+medal.filter(m=>m.won).length+' / '+medal.length+'</span></div>',exit);
   layout();
+}
+function jobs129(){
+ const g=data.growth;
+ page('forge127',frame('江湖职业','<p>五种兵器均可搭配。切换免费，下局生效。'+(data.mode===1||!g.enabled?'当前为原始属性，职业暂停生效。':'练习与每日同图不触发职业。')+'</p><div class="grid127">'+C.JOBS129.map(([name,desc],i)=>opt('job129:'+i,'<b>'+(g.job===i?'◆ ':'')+name+'</b><small>'+desc+'</small>',g.job===i,'item127')).join('')+'</div>',btn('loadout','完成','go'),'wide'),loadout)
 }
 function loadout(){
   const daily=data.mode===1;
@@ -221,7 +225,7 @@ function loadout(){
   page('loadout',frame('点兵试刃','<div class="loadcols"><section><h3>角色与兵器</h3><div class="arms">'+weaponButtons+
     '</div><p class="weaponinfo">'+w.note+'<br><b>'+w.art+'</b>　'+w.fin+'</p><h3>战帖</h3><div class="switch">'+modes+'</div><p>'+MODES[data.mode].note+
     '</p><h3>难度 <small>'+(daily?'每日一战固定侠客':data.mode===2?'三将连战':data.mode===3?'层数越高，敌阵越密':C.troops(d)+' 名守军 · 六阵，不含首领与悬赏')+'</small></h3><div class="switch levels">'+groups+'</div><p class="levelNote">'+DIFFICULTY[d].desc+'</p></section><section>'+
-    '<h3>随身印</h3><div class="switch">'+sp+'</div><p>'+now[1]+'</p><h3>出战影谱 <small>'+(!daily?deck.length:0)+' / 3</small></h3>'+
+    '<div class="line">'+btn('jobs129','职业 · '+C.JOBS129[data.growth.job][0]+'　更换 ›','secondary')+'</div><p>'+(daily||!data.growth.enabled?'原始属性 · 职业暂停':C.JOBS129[data.growth.job][1])+'</p><h3>随身印</h3><div class="switch">'+sp+'</div><p>'+now[1]+'</p><h3>出战影谱 <small>'+(!daily?deck.length:0)+' / 3</small></h3>'+
     '<div class="rack">'+(daily?'<p>今日使用双鹤印与实录，所有人从空白影谱开始。</p>':
      deck.length?deck.map((c,i)=>'<span>'+roleIcon(c.w)+'<b>'+(i+1)+'　'+C.describe(c).name+'</b></span>').join(''):'<p>空栏使用实录。出招后召唤，影子会复演你最近三秒的动作。</p>')+'</div>'+
     '<div class="line">'+btn('vault','装配影谱')+btn('dojo','去演武场')+btn('spar','拆招对练','secondary')+simpleOption()+'</div>'+
@@ -326,9 +330,9 @@ async function prepare(practice,resume,seed,previous){
   if(s.phase==='pick')pickPage();
   else fight(!resume,resume);
 }
-let readyLeft128=0,readyUntil128=0;
+let readyLeft128=0,readyUntil128=0,first128=false;
 function countdown128(now){
- const left=Math.max(0,Math.ceil((readyUntil128-now)/1000));
+ const left=Math.min(3,Math.max(0,Math.ceil((readyUntil128-now)/1000)));
  const badge=$('#ready128');
  if(!badge)return;
  if(!left){badge.remove();return}
@@ -347,7 +351,7 @@ function fight(newRoom=false,resuming=false){
       ping('拆招 · '+FOES[s.spar121.type].name+'　'+DIFFICULTY[s.diff].name,1000)
     }else if(!s.practice){
       const [place,chapter,note]=STAGES[s.stage];
-      ping((s.build127?.mask?'秘籍 · ':s.build127?'成长 · ':'原始 · ')+place+'　·　'+chapter,1460);
+      ping((s.build127?.mask?'秘籍 · ':s.build127?'成长 · ':'原始 · ')+place+'　·　'+(s.build127?.job?C.JOBS129[s.build127.job][0]:chapter),1460);
       if(C.isBoss(s.stage)||s.stage!==0&&data.hints)ping(note,3100);
       if(s.field)ping(FIELDS[s.field].join(' · '),2700);
       if(s.stage===0&&!data.lesson&&data.hints)ping(data.simple?(touch?'按住「攻」出招 · 红招临身按「架」可闪':'按住左键出招 · 右键架金招，红招临身时改闪'):'金招可架，红圈要闪。墨满后按'+(touch?'「影」':keyName('KeyE'))+'唤影。',4200);
@@ -360,7 +364,7 @@ function fight(newRoom=false,resuming=false){
   clock=performance.now();acc=0;lockTill=resuming?clock+620:clock;
   readyUntil128=0;
   if(readyLeft128>0){
-    readyUntil128=lockTill=clock+readyLeft128;readyLeft128=0;
+    first128=true;readyUntil128=lockTill=clock+readyLeft128;readyLeft128=0;
     $('#hud').insertAdjacentHTML('beforeend','<div id="ready128" role="status" style="position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);pointer-events:none;display:grid;justify-items:center;min-width:9em;padding:.38em 2em;background:linear-gradient(90deg,transparent,#061829ee 25%,#061829ee 75%,transparent);color:#ffe3a4;text-shadow:0 2px 6px #000"><b style="font:700 clamp(32px,8vmin,70px)/1 Georgia"></b><span style="letter-spacing:.23em">准备出阵</span></div>');
     countdown128(clock)
   }else if(resuming)ping('准备继续',600);
@@ -384,6 +388,7 @@ function tick(now){
   if(screen!=='fight')return;
   if(profile()!==owner){pause();showToast('已切换账号，请退出后重进。',0);return}
   if(readyUntil128){
+    if(first128){readyUntil128+=Math.max(0,performance.now()-clock+dt);lockTill=readyUntil128;first128=false}
     countdown128(now);
     if(now<readyUntil128){anim=requestAnimationFrame(tick);return}
     readyUntil128=0;stopInput();acc=0;anim=requestAnimationFrame(tick);return
@@ -854,6 +859,8 @@ function act(text){
       case 'pause':return pause();
       case 'unpause':return fight(false,true);
       case 'cycle':C.nextCard(s);return updateHud();
+      case 'jobs129':return jobs129();
+      case 'job129':if(C.JOBS129[i]){data.growth.job=i;persist();return loadout()}return;
       case 'loadout':return loadout();
       case 'weapon':data.weapon=i;persist();return loadout();
       case 'diff':data.diff=i;persist();return loadout();
