@@ -1685,7 +1685,7 @@ function validStar(p){
  if(!Array.isArray(r.units)||r.units.length>map.pads.length||!r.units.every(u=>num(u?.pos,map.pads.length)&&num(u.k,2)&&id(u.id)&&num(u.level-1,5)&&num(u.stance+1,10)&&[u.x,u.y,u.r,u.cd,u.spent,u.damage,u.kills].every(Number.isFinite)))return false;
  return Array.isArray(r.queue)&&r.queue.length<=56&&r.queue.every(e=>id(e?.id)&&num(e.lane,2))&&Array.isArray(r.enemies)&&r.enemies.length<=224&&r.enemies.every(e=>id(e?.id)&&num(e.lane,map.roads.length)&&[e.x,e.y,e.r,e.d,e.hp,e.max,e.spd].every(Number.isFinite))
 }
-window.__wssValidStar94=validStar;
+window.__wssValidStar94=p=>validStar(p)&&(!p.frontier110||!window.RiftSim||window.RiftSim.validate(p.frontier110));
 
 window.port99=model;
 const gate=document.getElementById('gate-star93');
@@ -1706,7 +1706,60 @@ function notify(s){
  clearTimeout(msgTimer);msgTimer=setTimeout(()=>$('#toast').hidden=true,2300)
 }
 const account=()=>window.__WSS_CURRENT_USER?'user:'+window.__WSS_CURRENT_USER:'guest';
+let frontier=null,classicHost=null,riftHost=null;
+function ownsRift(){
+ return account()===user&&window.__wssCanWrite81?.()!==false
+}
+function persistRift(){
+ if(!ownsRift())return false;
+ try{
+  localStorage.setItem(key,JSON.stringify(profile));lastSaved=performance.now();
+  window.__wssScheduleAccountSync?.();return true
+ }catch{return false}
+}
+function leaveRift(ret){
+ frontier=null;
+ riftHost?.remove();riftHost=null;
+ classicHost.style.removeProperty('display');
+ dlg.setAttribute('aria-label','星门防线 · 星际塔防');
+ if(ret&&ownsRift()){
+  load95();begin(profile.run||game(profile));tone();wake93()
+ }else{
+  dlg.close();window.dispatchEvent(new Event('wss-star-saved'))
+ }
+}
+function openRift(){
+ if(frontier||!window.Rift110)return;
+ cancelAnimationFrame(raf);raf=0;
+ layer=null;effects=[];g=null;map=null;hover=null;aim=false;
+ classicHost.style.setProperty('display','none','important');
+ dlg.setAttribute('aria-label','星门防线 · 裂星远征');
+ riftHost=document.createElement('div');riftHost.id='rift-fleet';
+ dlg.append(riftHost);
+ try{
+  if(profile.frontier110&&!window.RiftSim.validate(profile.frontier110)){
+   leaveRift(true);notify('远征进度异常，已保留原存档并打开经典星门');return
+  }
+  if(!profile.frontier110){
+   profile.frontier110=window.RiftSim.meta();profile.frontier110.sfx=profile.sound!==false
+  }
+  frontier=window.Rift110.create(riftHost,{
+   profile,owner:ownsRift,save:persistRift,classic(){leaveRift(true)},exit(){leaveRift(false)},
+   victory(run,endless){
+    if(!ownsRift()||run.mode==='custom'||run.mode==='versus')return;
+    window.League95?.won(5);
+    window.SuperArc?.report('star',{win:true,owner:user==='guest'?'guest':user.slice(5),mode:0,wave:run.completed,kills:run.kills,endless})
+   }
+  });
+  riftHost.tabIndex=-1;riftHost.focus({preventScroll:true})
+ }catch(e){
+  console.error('裂星远征加载失败',e);
+  leaveRift(true);notify('远征暂未加载，已进入经典星门')
+ }
+}
+
 function save(){
+ if(frontier)return frontier.save();
  if(account()!==user||window.__wssCanWrite81?.()===false){notify('账号切换中，本局暂未保存');return}
  profile.run=g;
  try{localStorage.setItem(key,JSON.stringify(profile));window.__wssScheduleAccountSync?.();lastSaved=performance.now()}catch{notify('本机存储不可用，本局暂未保存')}
@@ -1722,7 +1775,7 @@ function tone(freq=560,dur=.08){
 }
 function mount(){
  dlg=document.createElement('dialog');dlg.id='star93';dlg.setAttribute('aria-label','星门防线 · 星际塔防');
- const host=document.createElement('div');dlg.append(host);document.body.append(dlg);root=host.attachShadow({mode:'open'});
+ const host=document.createElement('div');classicHost=host;dlg.append(host);document.body.append(dlg);root=host.attachShadow({mode:'open'});
  root.innerHTML='<style>'+style+extra95+`
 :host{--a:#74edff;--dim:#9bb4cc;--line:#30455f;--b:#ffd48a;--side:clamp(274px,22vw,362px);--gap:10px;--glass:linear-gradient(120deg,#142740,#071222 85%);font:14px/1.45 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
 main{background:radial-gradient(ellipse at 75% 0,#15315080,transparent 70%),#040b16;gap:var(--gap);padding:0 var(--gap) var(--gap)}
@@ -2102,7 +2155,7 @@ ${header101()}</header>
  <button data-act="aim" id="orb"></button><button class="gold" data-act="launch" id="go"></button></div></footer>
  <canvas id="ghost104" width="144" height="144" hidden></canvas></main><div id="veil" hidden><div class="panel"></div></div><div id="toast" role="status" hidden></div>`;
  new ResizeObserver(()=>{
-  const el=$('#space');if(!dlg.open||!el.clientWidth)return
+  const el=$('#space');if(!dlg.open||frontier||!el.clientWidth)return
   const w=pixelWidth93(el.clientWidth)
   if(el.width!==w){el.width=w;el.height=Math.round(w*.54)}if(g)vista101(map);dirty=true;wake93()
  }).observe($('.field'))
@@ -2128,38 +2181,39 @@ ${header101()}</header>
   if(!build(g,map,p.pos)){notify('晶矿不足，可换用低价单位或回收已有建筑');return}
   selected=g.units.at(-1);assembled101.set(selected,clock);if(selected.spent<model(selected.k,selected.id).cost){deck();notify('星港蓝图 · 首建六折')}tone(870);fx('wave',selected.x,selected.y,0,0,cyan,55);update();save()
  });
- dlg.addEventListener('cancel',e=>{e.preventDefault();command(overlay?'back':'pause')});
+ dlg.addEventListener('cancel',e=>{e.preventDefault();if(frontier)return frontier.escape();command(overlay?'back':'pause')});
  dlg.addEventListener('keydown',e=>{
-  e.stopPropagation();if(overlay||e.repeat)return;
+  e.stopPropagation();if(frontier||overlay||e.repeat)return;
   if(/^[1-6]$/.test(e.key))command('slot '+(Number(e.key)-1));
   if(e.code==='Space'&&e.target===host&&root.activeElement?.tagName!=='BUTTON'){e.preventDefault();command(g.phase==='plan'?'launch':'pause')}
  });
- document.addEventListener('visibilitychange',()=>{if(!dlg.open)return;if(document.hidden){cancelAnimationFrame(raf);raf=0;if(g.phase==='live')paused=true;save();update()}else{last=0;wake93()}});
- window.addEventListener('pagehide',()=>{if(dlg.open)save()})
+ document.addEventListener('visibilitychange',()=>{if(!dlg.open||frontier)return;if(document.hidden){cancelAnimationFrame(raf);raf=0;if(g.phase==='live')paused=true;save();update()}else{last=0;wake93()}});
+ window.addEventListener('pagehide',()=>{if(dlg.open&&!frontier)save()})
 }
 function locate(e){
  const b=$('#space').getBoundingClientRect(),p={x:(e.clientX-b.left)*1000/b.width,y:(e.clientY-b.top)*540/b.height};
  if(tall95.matches){p.y=(e.clientX-b.left)*540/b.width;p.x=(b.bottom-e.clientY)*1000/b.height}
  let best=clamp(21*1000/(tall95.matches?b.height:b.width),41,64);p.pos=-1;map.pads.forEach((v,i)=>{const d=dist(v,p);if(d<best){best=d;p.pos=i}});return p
 }
-function open(){
- load95();
+function open(useRift=false){
+ const go=useRift&&window.Rift110&&window.RiftSim;
+ if(!go)load95();
  if(!dlg)mount();if(dlg.open)return;
  user=account();key='wss_star93_'+encodeURIComponent(user);profile=newProfile();
  try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&validStar(saved))profile=saved}catch{}
- dlg.showModal();begin(profile.run||game(profile));tone();wake93()
+ dlg.showModal();if(go)return openRift();begin(profile.run||game(profile));tone();wake93()
 }
 window.ArcTower=n=>{
  if(!Number.isInteger(n)||n<1||n>48||dlg?.open)return;
  open();if(g.level!==n-1||g.mode!==0||g.phase==='won'||g.phase==='lost')start(n-1,0)
 };
-gate.onclick=e=>{e.stopPropagation();open()};gate.onkeydown=e=>e.stopPropagation();
+gate.onclick=e=>{e.stopPropagation();open(true)};gate.onkeydown=e=>e.stopPropagation();
 function pixelWidth93(cssWidth){
  const dpr=devicePixelRatio||1,cap=matchMedia('(pointer:coarse)').matches?1600:2400;
  return Math.round(clamp(cssWidth*Math.min(2,dpr),1000,cap))
 }
 function wake93(){
- if(!raf&&dlg.open&&!document.hidden)raf=requestAnimationFrame(frame)
+ if(!frontier&&!raf&&dlg.open&&!document.hidden)raf=requestAnimationFrame(frame)
 }
 function begin(run){
  pin104=-1;
@@ -2172,7 +2226,7 @@ function begin(run){
 }
 function frame(now){
  raf=0;
- if(!dlg.open||document.hidden)return;
+ if(!dlg.open||frontier||document.hidden||!g)return;
  const dt=last?clamp((now-last)/1000,0,.115):0;last=now;
  if(!overlay&&!paused&&!document.hidden){
   clock+=dt;acc+=dt*g.speed;
@@ -2338,10 +2392,11 @@ function command(action){
  case 'scan':
   scan101=!scan101;all('[data-act="scan"]').forEach(el=>{el.classList.toggle('on',scan101);el.setAttribute('aria-pressed',String(scan101))});
   dirty=true;wake93();hud();return;
+ case 'expedition':if(window.Rift110){save();openRift()}return;
  case 'exit':save();cancelAnimationFrame(raf);raf=0;dlg.close();window.dispatchEvent(new Event('wss-star-saved'));layer=null;effects=[];return;
  case 'back':if(['pick','result'].includes(overlay)){notify('请先选择下一步，或存档退出');return}hide();if(['won','lost','pick'].includes(g.phase))finish();return;
  case 'market99':Market99.open(0,'port');document.getElementById('foundry99').addEventListener('close',()=>{Market99.loadPort(g);deck();update()},{once:true});return;
- case 'orders':return modal('orders','星门防线 · '+map.name,'<div class="orders95">'+[['scan',scan101?'关闭火网':'显示火网'],['market99','万象工坊'],['details','泊位详情'],['intel','来袭侦察'],['map','星图'],['hangar','星港'],['catalog','配装图鉴'],['tech','科研'],['help','帮助'],['speed','速度 '+g.speed+'×'],['exit','存档退出']].map(([id,name])=>btn(id,name)).join('')+'</div>',true);
+ case 'orders':return modal('orders','星门防线 · '+map.name,'<div class="orders95">'+[['scan',scan101?'关闭火网':'显示火网'],['market99','万象工坊'],['details','泊位详情'],['intel','来袭侦察'],['map','星图'],['hangar','星港'],['catalog','配装图鉴'],['tech','科研'],['help','帮助'],['speed','速度 '+g.speed+'×'],['expedition','裂星远征'],['exit','存档退出']].map(([id,name])=>btn(id,name)).join('')+'</div>',true);
  case 'map':return atlas();
  case 'level':return start(n,0);
  case 'endless':return start(g.level,1);

@@ -1,5 +1,5 @@
 // 万史杀 · 千将纪 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v112-wishes-cache';
+const CACHE_NAME = 'wanshisha-v112.1-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -34,6 +34,8 @@ CORE.push('crossing90.mp4','crossing-p1.mp4','crossing-p2.mp4','crossing-p3.mp4'
 CORE.push('market99.js','market99.css','wishes.js','wishes.css');
 CORE.push('cross96.js');
 CORE.push('ink/orbit95.webp','ink/gates95.webp');
+const riftArt=["ink/frontier110/adversaries.webp", "ink/frontier110/armory.webp", "ink/frontier110/arsenal.webp", "ink/frontier110/badlands.webp", "ink/frontier110/blasts.webp", "ink/frontier110/chapterfour.webp", "ink/frontier110/chapterone.webp", "ink/frontier110/chapters.webp", "ink/frontier110/chapterthree.webp", "ink/frontier110/chaptertwo.webp", "ink/frontier110/citadel.webp", "ink/frontier110/fieldkit.webp", "ink/frontier110/foundry.webp", "ink/frontier110/geology.webp", "ink/frontier110/glacial.webp", "ink/frontier110/guns.webp", "ink/frontier110/hostiles.webp", "ink/frontier110/ice.webp", "ink/frontier110/infantry.webp", "ink/frontier110/invaders.webp", "ink/frontier110/jungle.webp", "ink/frontier110/officers.webp", "ink/frontier110/orchid.webp", "ink/frontier110/overture.webp", "ink/frontier110/powers.webp", "ink/frontier110/props.webp", "ink/frontier110/riftfloor.webp", "ink/frontier110/skyline.webp", "ink/frontier110/species.webp", "ink/frontier110/taskforce.webp"];
+CORE.push('rift-sim110.js','rift-view110.js','rift110.js',...riftArt);
 CORE.push('ink/tide-fx94-0.webp','ink/tide-fx94-1.webp','star93.js','unite95.css','unite95.js','ink/floor94.webp','ink/banner94.webp','ink/theatre94.webp');
 const base=self.registration.scope;
 const absolute=p=>new URL(p,base).href;
@@ -56,10 +58,10 @@ async function download951(url){
    if(res.status!==200||res.redirected)throw Error('下载失败 '+url);
    if(url.endsWith('.html')||url.endsWith('.js')||url.endsWith('.css')){
      const code=await res.clone().text();
-     const markers={'wishes.js':'window.Wishes=', 'wishes.css':'#wishbook','market99.js':'wishDelivery','credit89.js':'Wishes.matches','cross96.js':'recipes:()=>rare.map','trade97.js':'Wishes?.fight','cinema109.js':'premiere109','cinema109.css':'#screen109','pvCut90.js':'v=pv112','economy104.css':'.econNav','economy104.js':'window.Economy104=', 'clearing101.js':'mods.cycle=Economy104','locale97.js':'资产与时钟','star93.js':'SuperArc?.report','super104.js':'function consolation(', 'puzzle104.js':'window.Sky104=', 'vista104.css':'#arc104-open','arcade91.js':'openStage(id)','relay93.js':'window.ArcCover','prologue89.js':'fullMovie109','twins83.js':'function previewHand109(', 'twins83.css':'.route109','unite95.js':'u.book109','arts91.js':'*.7).toFixed(2)','motion84.js':'resHD101','keys90.js':'Digit4 九渡','silk88.js':'#ritual90,#star93'};
+     const markers={'rift-sim110.js':'root.RiftSim=api','rift-view110.js':'window.RiftView=', 'rift110.js':'window.Rift110=','wishes.js':'window.Wishes=', 'wishes.css':'#wishbook','market99.js':'wishDelivery','credit89.js':'Wishes.matches','cross96.js':'recipes:()=>rare.map','trade97.js':'Wishes?.fight','cinema109.js':'premiere109','cinema109.css':'#screen109','pvCut90.js':'v=pv112','economy104.css':'.econNav','economy104.js':'window.Economy104=', 'clearing101.js':'mods.cycle=Economy104','locale97.js':'资产与时钟','star93.js':'openRift()','super104.js':'function consolation(', 'puzzle104.js':'window.Sky104=', 'vista104.css':'#arc104-open','arcade91.js':'openStage(id)','relay93.js':'window.ArcCover','prologue89.js':'fullMovie109','twins83.js':'function previewHand109(', 'twins83.css':'.route109','unite95.js':'s.frontier110','arts91.js':'*.7).toFixed(2)','motion84.js':'resHD101','keys90.js':'Digit4 九渡','silk88.js':'#ritual90,#star93'};
      const marker=markers[url.slice(base.length)];
      if((marker&&!code.includes(marker))||!code.trim()||(!url.endsWith('.html')&&/^\s*(?:<!doctype html|<html)/i.test(code))||
-        (url.endsWith('/index.html')&&(!code.includes('wishes.js')||!code.includes('cinema109.js?v=1')||!code.includes('function listen101()')||!code.includes('id="apk-native104"')||!code.includes('function enterAuto()')||!code.includes('twins83.js?v=roads1111')||!code.includes('id="settings-version" class="text-amber-200">V'+CACHE_NAME.match(/-v([\d.]+)/)[1]+'</strong>'))))throw Error('版本尚未就绪 '+url);
+        (url.endsWith('/index.html')&&(!code.includes('rift110.js?v=rift112.1')||!code.includes('wishes.js')||!code.includes('cinema109.js?v=1')||!code.includes('function listen101()')||!code.includes('id="apk-native104"')||!code.includes('function enterAuto()')||!code.includes('twins83.js?v=roads1111')||!code.includes('id="settings-version" class="text-amber-200">V'+CACHE_NAME.match(/-v([\d.]+)/)[1]+'</strong>'))))throw Error('版本尚未就绪 '+url);
    }
    return res
  }finally{clearTimeout(timer)}
@@ -68,7 +70,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(CACHE_NAME);
  // The first offline launch must show both leads and the whole chibi roster,
  // even if background artwork preparation has not started yet.
- const titleArt=new Set(['ink/city.webp','ink/banner94.webp',...Array.from({length:20},(_,i)=>'ink/puppet84-'+i+'.webp')]);
+ const titleArt=new Set([...riftArt,'ink/city.webp','ink/banner94.webp',...Array.from({length:20},(_,i)=>'ink/puppet84-'+i+'.webp')]);
  const previous=await Promise.all((await caches.keys()).filter(k=>prior(k)&&sameArt(k)).reverse().map(k=>caches.open(k)));
  const required=[...new Set(CORE)].filter(p=>titleArt.has(p)||!artwork(p)&&!p.endsWith('.mp4'));
  await pool(required,6,async p=>{

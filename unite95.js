@@ -48,6 +48,31 @@ function star(a,b){
  // 另一方已配装的蓝图在新存档中仍可直接从收藏找到。
  b.deck.forEach((id,i)=>{if(a.deck[i]!==id)s.fav[+(i>=4)]=unique(s.fav[+(i>=4)],[id])});
  if(!a.run&&b.run){s.run=copy(b.run);s.run.deck=s.deck.slice()}
+ if(b.frontier110){
+  if(!a.frontier110)s.frontier110=copy(b.frontier110);
+  else{
+   const f=s.frontier110,x=a.frontier110,y=b.frontier110;
+   f.stars=top(x.stars,y.stars);f.mastery=top(x.mastery,y.mastery);
+   f.best=max(x.best,y.best);f.helpSeen=!!(x.helpSeen||y.helpSeen);
+   f.maps=unique(x.maps,y.maps).slice(0,12);
+   if(!x.run&&y.run)f.run=copy(y.run);
+   f.duels??={};
+   for(const [k,battle] of Object.entries(y.duels||{})){
+    if(!/^[0-7]-[0-2]-[0-2]$/.test(k))continue;
+    const d=f.duels[k];
+    if(!d)f.duels[k]=copy(battle);
+    else{
+     d.games=positive(d.games,battle.games);d.wins=positive(d.wins,battle.wins);
+     d.rank=Math.max(d.rank,battle.rank);
+     d.best=Math.min(d.best||Infinity,battle.best||Infinity);if(!Number.isFinite(d.best))d.best=0
+    }
+   }
+   const earned=z=>Object.values(z.stars).reduce((n,v)=>n+v,0);
+   // 同一关的星章只能用于一次经典科研，已购买的科技取双方最高值。
+   s.coins=Math.max(0,s.coins-(earned(x)+earned(y)-earned(f)))
+  }
+ }
+
  return s
 }
 function journey(a,b){
