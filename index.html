@@ -4887,6 +4887,28 @@ button, [role="button"], .wss-card, .card-item, .nav-btn, .portrait-frame {
 @container showcase (max-width: 270px) {
   #gate-starglade b { display: none; }
 }
+#sg-cover{display:none}
+body #title-splash-screen.classic-open:not(:has(.relay-on)) #sg-cover{
+ position:absolute;display:flex;z-index:26;left:max(14px,2vw);top:48%;pointer-events:auto;align-items:center;justify-content:center;gap:6px;
+ width:clamp(132px,17vw,176px);min-height:42px;padding:6px 8px;border:1px solid #ffe49e;border-radius:22px;
+ color:#fff6d9;background:linear-gradient(115deg,#163556,#175571 52%,#3b225c);box-shadow:0 4px 13px #05112999,inset 0 0 0 3px #081932;
+ font-size:clamp(14px,1.6vw,18px);line-height:1.3;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+#sg-cover b{color:#a4f5f4;font-size:.86em}
+#sg-cover span{color:#ffe289}
+#sg-cover:hover,#sg-cover:focus-visible{filter:brightness(1.25);outline:2px solid #ffe7ac}
+@media(orientation:portrait){
+ body #title-splash-screen.classic-open:not(:has(.relay-on)) #sg-cover{left:50%;transform:translateX(-50%);top:calc(50% + 91px);width:min(76vw,235px);font-size:17px}
+}
+@media(orientation:portrait) and (max-height:720px){
+ body #title-splash-screen.classic-open:not(:has(.relay-on)) #sg-cover{top:calc(50% + 84px);min-height:35px;font-size:15px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ body #title-splash-screen.classic-open:not(:has(.relay-on)) #sg-cover{top:47%;left:12px;min-height:34px}
+}
+#sg-invite #sg-local{display:flex;gap:7px;margin-top:10px}
+#sg-invite #sg-local[hidden]{display:none}
+#sg-local a{flex:1;padding:7px 4px;color:#b5fff4;text-align:center;border:1px solid #64bdbb;border-radius:8px;background:#114047;text-decoration:none}
+@media (max-height:450px){body #sg-invite{width:min(520px,94vw);padding:12px 18px;font-size:14px;line-height:1.4}#sg-invite p{margin:5px 0}#sg-invite footer{margin-top:8px}}
 #sg-invite{margin:auto;width:min(398px,94vw);max-height:90dvh;overflow:auto;padding:20px;color:#eee5ce;background:radial-gradient(ellipse at 100% 0,#17505c,transparent 65%),#0b1b30;border:1px solid #dbb772;border-radius:8px 22px;box-shadow:0 12px 50px #0009;line-height:1.65;text-align:left;font-size:15px;pointer-events:auto}
 #sg-invite::backdrop{background:#030a18bf}
 #sg-invite h2{margin:0;color:#ffe29c;font-size:23px}
@@ -9005,6 +9027,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   <canvas id="petals81" aria-hidden="true" hidden></canvas>
   <div id="pv-notice" role="status"></div>
   <video id="pv-film" data-src="heyin-duet.mp4?v=quay114" poster="ink/heyin114.webp" muted playsinline webkit-playsinline preload="none" aria-hidden="true"></video>
+  <button type="button" id="sg-cover" aria-haspopup="dialog" translate="no"><span aria-hidden="true">✦</span> Starglade <b>5v5</b></button>
   <button type="button" id="edge-cover" aria-label="鹤刃行 · 单机动作闯关" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 21 5-5m-3-3 6 6M8 13l10-10 3-1-1 4L10 16M4 19l1 1"/></svg>鹤刃行</button>
   <button type="button" id="premiere109" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" width="20" height="20" stroke="currentColor" stroke-width="1.7"><path d="M3 6h18v14H3zm0 4h18M7 6l4 4m2-4 4 4"/><path d="M10 12v6l5-3z" fill="currentColor"/></svg>双片影院</button><div class="pv-top">
     <div class="pv-left">
@@ -9546,12 +9569,21 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
                 <p>原作发布者　<a href="https://github.com/kevintngo/starglade-astra" target="_blank" rel="noopener noreferrer" translate="no">kevintngo ↗</a></p>
                 <p>本入口仅作免费推广，方便玩家打开原站。游戏及素材版权归原权利人所有。</p>
                 <p>首次打开需联网。在原站设置里点「Save」，保存完成后可用同一浏览器离线玩人机对战。</p>
-                <footer><button type="button">返回大厅</button><a id="sg-go" href="https://kevintngo.github.io/starglade-astra/" target="_blank" rel="noopener noreferrer">打开原站 ↗</a></footer>
+                <div id="sg-local" hidden><a href="wssapp://offline-play">本地游玩</a><a href="wssapp://offline-import">导入 ZIP</a></div>
+                <footer><button type="button">返回</button><a id="sg-go" href="https://kevintngo.github.io/starglade-astra/" target="_blank" rel="noopener noreferrer">打开原站 ↗</a></footer>
               </dialog>
               <script>
               (() => {
                 const gate = document.getElementById('gate-starglade');
                 const panel = document.getElementById('sg-invite');
+                const cover = document.getElementById('sg-cover');
+                document.body.appendChild(panel);
+                const native = navigator.userAgent.includes('WSSLocalZip/1');
+                if (native) {
+                  document.getElementById('sg-local').hidden = false;
+                  panel.querySelectorAll('p')[2].textContent = '原站需联网。已有授权网页游戏包，可导入包含 index.html 的 ZIP，之后点「本地游玩」即可断网打开。安装包不含第三方游戏。';
+                }
+                cover.onclick = () => gate.click();
                 if (gate.hostname === '127.0.0.1' || !panel.showModal) return;
                 gate.setAttribute('aria-haspopup','dialog');
                 gate.addEventListener('click', event => {
@@ -11098,7 +11130,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
 <p><b>星际塔防</b>　经典星门在星图选巡航、标准、铁血或深渊。首领有护航舰。裂星远征增加兵力，黑曜战线加强攻势。已出战的存档保留原难度。</p>
 <p><b>双城追逐与追鹤令</b>　左键起跳，右键分别滑行、射击。手机可点左右半屏。战场会拦截网页菜单、拖图、选字和滚屏，保留刷新。电脑可按 Esc 进设置，选「全屏游玩」。</p>
 </div></details>
-    <details data-release="V119" open><summary><strong>V119</strong> 万境同游 · 跨端同步与学堂结业礼</summary><p id="sg-credit">大厅主将下方新增 Starglade 5v5 入口。原作由 kevintngo 发布，仅作免费推广，方便玩家打开。游戏及素材版权归原权利人所有。</p><p id="desk-home-news">电脑端按 Esc 打开或关闭设置。点「返回主界面」回到大厅，对局中的退出操作会先提示确认。</p><div class="release-note">
+    <details data-release="V119" open><summary><strong>V119</strong> 万境同游 · 跨端同步与学堂结业礼</summary><p id="sg-credit">封面与大厅主将下方均有 Starglade 5v5 入口。原作由 kevintngo 发布，仅作免费推广，方便玩家打开。游戏及素材版权归原权利人所有。</p><p id="desk-home-news">电脑端按 Esc 打开或关闭设置。点「返回主界面」回到大厅，对局中的退出操作会先提示确认。</p><div class="release-note">
       <p>在电脑和手机上登录同一玩家 ID，进度会自动同步。账号页可扫码填写 ID，仍需原密码。离线修改会在联网后继续同步。正在对战时，请先回到大厅接收另一台设备的存档。</p>
       <p>两端同时有新进度时，合并武将、收藏、任务与领奖记录。余额和同种道具数量冲突保留较高值，单端消费照常扣除。账号备用工具可下载最近一次云端合并前的两份原档。灯会、跑酷与鹤刃行也加入了同账号云档。</p>
       <p>大厅「模式学堂」有 16 类 184 课。每课首通发 8,888 元宝、88 声望、1 张点将卡、2 张换将卡和 5 张 RTX 5090。千戏馆的 1,000 种赛制组合可试走，每种首次解出再得 888 元宝和 1 张 RTX 5090。</p>
