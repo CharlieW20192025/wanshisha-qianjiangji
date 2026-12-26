@@ -107,7 +107,7 @@ function loseFocus(){
 function open(from){
   if(!dlg)mount();
   if(dlg.open)return;
-  mask127=0;slot127=0;tab127=0;entry=from;owner=profile();
+  mask127=0;page131=0;owned131=false;slot127=0;tab127=0;entry=from;owner=profile();
   let storage=null;try{storage=localStorage}catch{}
   vault=S.open(storage,owner);data=vault.d;audio.enabled=data.sound;audio.wake();
   touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&innerWidth<1080;
@@ -142,23 +142,42 @@ function confirmBox(caption,text,yes,no,accept='确定'){
   page('confirm','<section class="ask">'+title('令')+'<h2>'+caption+'</h2><p>'+text+
     '</p><div class="line">'+btn('back','取消')+btn('accept',accept,'go')+'</div></section>',no,!arena.hidden);
 }
+let page131=0,owned131=false,step131=1;
+const shapes131=[
+ 'M20 10L30 7Q36 19 42 7L52 10 65 29 53 36 49 30 54 59 36 66 18 59 23 30 19 36 7 29Z M27 12L45 33 36 58 27 33 45 12 M21 41H51',
+ 'M61 6L58 22 30 49 23 42Z M61 6L26 46 M15 36L36 57 40 51 21 32Z M22 45L9 58 14 63 27 50Z M7 59L13 65 9 69 3 63Z',
+ 'M19 8L53 8 58 19 48 55 36 65 24 55 14 19Z M16 18L36 27 56 18 M21 38L36 50 51 38 M19 29L36 40 53 29 M28 9L36 18 44 9',
+ 'M12 6Q13 22 36 30Q59 22 60 6 M36 22L54 40 36 61 18 40Z M36 31L45 40 36 51 27 40Z M36 61V69 M31 61L27 68 M41 61L45 68',
+ 'M8 19L23 30 36 7 49 30 64 19 55 53 36 60 17 53Z M14 42L36 48 58 42 M20 30L36 39 52 30 M36 8V26 M16 50H56',
+ 'M26 9H56L51 42 59 57 53 63 9 61 6 52 24 41Z M25 18L54 20 M25 27L53 29 M23 36L50 38 M8 54L57 55 M26 41L39 53'
+];
+function icon131(id){
+ if(id<0)return '';
+ const k=Math.floor(id/6),h=(k%10)*36+Math.floor(k/10)*11,j=id%6,t=Math.floor(k/10);
+ const rays=Array.from({length:5+t},(_,i)=>'<path transform="rotate('+360*i/(5+t)+' 36 36)" d="M36 1L38 9 36 13 34 9Z"/>').join('');
+ return '<svg class="gear131" aria-hidden="true" viewBox="0 0 72 72"><circle cx="36" cy="36" r="34" fill="hsl('+h+' 49% 16%)" stroke="#e5c381"/><g fill="hsl('+h+' 94% 78%)">'+rays+'</g><path d="'+shapes131[j]+'" fill="hsl('+h+' 62% 38%)" stroke="#231622" stroke-width="5" stroke-linejoin="round"/><path d="'+shapes131[j]+'" fill="hsl('+h+' 62% 38%)" stroke="#ffe1a0" stroke-width="2" stroke-linejoin="round"/><path d="M36 27L43 36 36 45 29 36Z" fill="hsl('+((h+55)%360)+' 96% 65%)" stroke="#fff4ca" stroke-width="2"/><path d="M36 29L36 36 31 36Z" fill="#fff"/></svg>'
+}
+
 let mask127=0,slot127=0,tab127=0;
 const gearName=j=>j<0?'空置':S.Forge.clans[Math.floor(j/6)]+S.Forge.slots[j%6];
 function workshop127(tab=tab127,keep=false){
  const y=keep?$('.scroll')?.scrollTop||0:0;
  tab127=tab;
- const g=data.growth,F=S.Forge,b=F.build(g),left=Math.min(260,6+g.xp)-g.pts.reduce((a,n)=>a+n,0);
+ const g=data.growth,F=S.Forge,b=F.build(g),left=Math.min(2600,6+g.xp)-g.pts.reduce((a,n)=>a+n,0);
  const tag=data.mode===1?'每日同图 · 强制原始':!g.enabled?'原始属性':mask127?'秘籍局':'成长属性';
  const tabs=['修行配点','装备库','秘籍','百炼'].map((n,i)=>opt('tab127:'+i,n,i===tab)).join('');
  const lines=F.stats.map((n,i)=>'<div class="row127"><strong>'+n+'</strong><span>'+g.pts[i]+' / '+F.caps[i]+'</span>'+btn('minus127:'+i,'−','',g.pts[i]?'':'disabled')+btn('plus127:'+i,'＋','',left&&g.pts[i]<F.caps[i]?'':'disabled')+'<b>+'+b.v[i]+([0,3].includes(i)?'':'%')+'</b></div>').join('');
  let body;
- if(!tab)body='<p>可分配 '+left+' 点　·　累计修行 '+g.xp+'　·　末列含装备与套装加成</p><div class="grid127">'+lines+'</div><div class="line">'+opt('auto127','自动分配 '+(g.auto?'开':'关'),g.auto)+btn('reset127','免费洗点')+btn('balance127','均匀分配')+'</div><p>初始 6 点。正式落败至少 +1，获胜至少 +6，每过两阵额外 +1，最多分配 260 点。自动分配只处理新获得的点数。原始模式仍能积累奖励。</p>';
+ if(!tab)body='<div class="line">每次 '+[1,10,50,100].map(n=>opt('step131:'+n,n+' 点',step131===n)).join('')+'</div><p>可分配 '+left+' 点　·　累计修行 '+g.xp+'　·　末列含装备与套装加成</p><div class="grid127">'+lines+'</div><div class="line">'+opt('auto127','自动分配 '+(g.auto?'开':'关'),g.auto)+btn('reset127','免费洗点')+btn('balance127','均匀分配')+'</div><p>初始 6 点。正式落败至少 +1，获胜至少 +6，每过两阵额外 +1，最多分配 2600 点。超过原上限后每点收益递减，初气溢出每 5 点转为 1 点绝技回气。自动分配只处理新获得的点数。原始模式仍能积累奖励。</p>';
  else if(tab===1){
  const j=slot127;
- body='<div class="grid127">'+F.slots.map((n,i)=>opt('slot127:'+i,n+' · '+gearName(g.wear[i]),j===i)).join('')+'</div><p>落败掉落 1 件，胜利 4 件。首次填入空位，同款自动升阶，最高十阶。'+btn('off127','卸下此位')+'</p><div class="grid127">'+F.clans.map((name,k)=>{
- const id=k*6+j,r=g.rank[id],n=b.sets[k];
- return opt('wear127:'+id,'<b>'+gearName(id)+' · '+(r?r+' 阶':'未获得')+'</b><small>主加'+F.stats[j]+'，副加'+F.stats[k%6]+'　'+n+'/6 件</small><small>集齐 2 / 4 / 6 件依次强化 '+[0,1,2].map(t=>F.stats[(k+t)%6]).join('、')+'</small>',g.wear[j]===id,'item127',r?'':'disabled')
- }).join('')+'</div>'
+ const ids=F.clans.map((_,k)=>k*6+j).filter(id=>!owned131||g.rank[id]);
+ const pages=Math.max(1,Math.ceil(ids.length/10));page131=Math.min(pages-1,page131);
+ body='<div class="grid127 slots131">'+F.slots.map((n,i)=>opt('slot127:'+i,icon131(g.wear[i])+n+' · '+gearName(g.wear[i]),j===i)).join('')+'</div><div class="line">'+btn('off127','卸下此位')+opt('owned131','只看已获得',owned131)+btn('prev131','‹','',page131?'':'disabled')+'<b>'+(page131+1)+' / '+pages+'</b>'+btn('next131','›','',page131+1<pages?'':'disabled')+'</div><p>已收集 '+g.rank.filter(Boolean).length+' / 600　落败 1 件，胜利 4 件。同款升阶，最高十阶。</p><div class="grid127">'+(ids.length?ids.slice(page131*10,page131*10+10).map(id=>{
+ const k=Math.floor(id/6),r=g.rank[id],n=b.sets[k],m=Math.floor(k/10),a=k%6,c=(a+m+1)%6;
+ return opt('wear127:'+id,icon131(id)+'<b>'+gearName(id)+' · '+(g.wear[j]===id?'已装备 ':'')+(r?r+' 阶':'未获得')+'</b><small>'+F.stats[j]+' +'+(r||1)+'　'+F.stats[a]+' +'+Math.ceil((r||1)/2)+(m?'　'+F.stats[c]+' +'+(1+m%3):'')+'</small><small>'+n+'/6 件 · 2 / 4 / 6 件强化 '+[0,1,2].map(t=>F.stats[(k+t+m)%6]).join('、')+'</small>',g.wear[j]===id,'item127 card131',r?'':'disabled')
+ }).join(''):'<p>此部位尚无装备，完成正式对局即可收集。</p>')+'</div><p>装备数值为属性点，未获得展示一阶预览。每套凑齐 2 / 4 / 6 件时分别额外增加 3 / 6 / 9 点。</p>'
+
  }else if(tab===3){
   const levels=g.progress.map(F.level);
   body='<p>百炼录 · '+levels.reduce((a,n)=>a+n,0)+' / 100　每达成一阶，结算额外获得 2 点修行和 1 件装备。练习与秘籍局不计。</p><div class="grid127">'+F.goals.map(([name,key,step],i)=>{
@@ -171,16 +190,20 @@ function workshop127(tab=tab127,keep=false){
 }
 function edit127(a,i){
  const g=data.growth,F=S.Forge;
- let left=Math.min(260,6+g.xp)-g.pts.reduce((a,n)=>a+n,0);
+ let left=Math.min(2600,6+g.xp)-g.pts.reduce((a,n)=>a+n,0);
  switch(a){
  case 'tab127':return workshop127(i);
  case 'enable127':g.enabled=!g.enabled;mask127=0;break;
  case 'auto127':g.auto=!g.auto;break;
  case 'reset127':g.pts.fill(0);g.auto=false;break;
- case 'balance127':g.pts.fill(0);for(let n=0;n<Math.min(260,6+g.xp);n++){let k=n%6;while(g.pts[k]>=F.caps[k])k=(k+1)%6;g.pts[k]++}break;
- case 'plus127':if(left&&g.pts[i]<F.caps[i])g.pts[i]++;break;
- case 'minus127':if(g.pts[i])g.pts[i]--;break;
- case 'slot127':slot127=i;break;
+ case 'balance127':g.pts.fill(0);for(let n=0;n<Math.min(2600,6+g.xp);n++){let k=n%6;while(g.pts[k]>=F.caps[k])k=(k+1)%6;g.pts[k]++}break;
+ case 'plus127':if(left&&g.pts[i]<F.caps[i])g.pts[i]+=Math.min(step131,left,F.caps[i]-g.pts[i]);break;
+ case 'minus127':if(g.pts[i])g.pts[i]=Math.max(0,g.pts[i]-step131);break;
+ case 'step131':step131=i;break;
+ case 'prev131':page131=Math.max(0,page131-1);break;
+ case 'next131':page131++;break;
+ case 'owned131':owned131=!owned131;page131=0;break;
+ case 'slot127':page131=0;slot127=i;break;
  case 'wear127':if(g.rank[i]&&i%6===slot127)g.wear[slot127]=i;break;
  case 'off127':g.wear[slot127]=-1;break;
  case 'cheat127':if(g.enabled&&data.mode!==1)mask127^=1<<i;break;
@@ -365,7 +388,7 @@ function fight(newRoom=false,resuming=false){
   readyUntil128=0;
   if(readyLeft128>0){
     first128=true;readyUntil128=lockTill=clock+readyLeft128;readyLeft128=0;
-    $('#hud').insertAdjacentHTML('beforeend','<div id="ready128" role="status" style="position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);pointer-events:none;display:grid;justify-items:center;min-width:9em;padding:.38em 2em;background:linear-gradient(90deg,transparent,#061829ee 25%,#061829ee 75%,transparent);color:#ffe3a4;text-shadow:0 2px 6px #000"><b style="font:700 clamp(32px,8vmin,70px)/1 Georgia"></b><span style="letter-spacing:.23em">准备出阵</span></div>');
+    $('#hud').insertAdjacentHTML('beforeend','<div id="ready128" role="status" style="position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);pointer-events:none;display:grid;justify-items:center;min-width:9em;padding:.38em 2em;background:linear-gradient(90deg,transparent,#061829ee 25%,#061829ee 75%,transparent);color:#ffe3a4;text-shadow:0 2px 6px #000"><b style="font:700 clamp(32px,8vmin,70px)/1 Georgia"></b><span style="letter-spacing:.23em">可移动</span></div>');
         const playerX130=painter.portrait?1-s.p.y/C.H:s.p.x/C.W;
     $('#ready128').style.left=playerX130<.485?'76%':'24%';
     countdown128(clock);
@@ -392,8 +415,17 @@ function tick(now){
   if(readyUntil128){
     if(first128){readyUntil128+=Math.max(0,performance.now()-clock+dt);lockTill=readyUntil128;first128=false}
     countdown128(now);
-    if(now<readyUntil128){anim=requestAnimationFrame(tick);return}
-    readyUntil128=0;stopInput();acc=0;anim=requestAnimationFrame(tick);return
+    if(now<readyUntil128){
+      const c=control();
+      if(C.readyMove131(s,c,dt)){
+        const el=$('#ready128'),x=painter.portrait?1-s.p.y/C.H:s.p.x/C.W;
+        if(el&&x<.4&&el.style.left!=='76%')el.style.left='76%';
+        if(el&&x>.6&&el.style.left!=='24%')el.style.left='24%';
+        painter.draw(s)
+      }
+      anim=requestAnimationFrame(tick);return
+    }
+    readyUntil128=0;pressed={};acc=0;anim=requestAnimationFrame(tick);return
   }
   if(now>=lockTill)acc+=dt;
   while(acc>=1000/60&&s.phase==='fight'){
@@ -485,13 +517,15 @@ function updateHud(){
   card.disabled=!s.deck.length;
   const powers={
     attack:[Math.max(0,1-p.lock/25),p.charge?Math.round(p.charge*2.5)+'%':''],
-    guard:[1-p.guardCd/(s.books.includes(7)?32:43),p.guardCd?(p.guardCd/60).toFixed(1):''],
-    dash:[p.dash?1:p.dashClock/C.dashCd(s),String(p.dash)],
+    guard:[1-p.guardCd/(s.books.includes(7)?28:43),p.guardCd?(p.guardCd/60).toFixed(1):''],
+    dash:[p.dash?1:p.dashClock/C.dashCd(s),p.dash+'/'+C.maxDash(s)],
     art:[p.qi/100,p.qi===100?'':Math.floor(p.qi)+'%'],
     echo:[s.echo?(s.echo.swapped?0:1):p.ink/100,s.echo?(s.echo.swapped?'':Math.max(0,(180-s.echo.time)/60).toFixed(1)):p.ink<100?Math.floor(p.ink)+'%':!pack&&!live?'出招':'']
   };
   for(const [id,[power,label]] of Object.entries(powers)){
-    const act=$('#'+id);act.classList.toggle('ready',power>=1);act.classList.toggle('cool',power<1&&id!=='attack');
+    const act=$('#'+id);if(id==='dash'&&act.dataset.stock!==label){
+      act.dataset.stock=label;act.setAttribute('aria-label','闪身 '+label)
+    }act.classList.toggle('ready',power>=1);act.classList.toggle('cool',power<1&&id!=='attack');
     act.style.setProperty('--fill',Math.round(360*power)+'deg');change(act.querySelector('span'),label);
   }
   const slipping=data.simple&&C.redAlert(s);
@@ -738,7 +772,7 @@ function pickPage(keep=false){
   page('pick',frame(lead,'<div class="runline"><span>'+STAGES[s.stage][0]+' 已过　'+(s.roomHits?'受击 '+s.roomHits+' 次':'无伤')+'　气血 '+h+'</span>'+
     '<span>'+(s.books.length===8?'新诀将替换 '+bookName(s.books[0]):s.books.map(bookName).join('　'))+'</span></div>'+
     '<div class="books">'+books+'</div>'+route+'<div class="line">'+
-    btn('reroll',ico(14)+'重抽 '+s.rolls,'',s.rolls?'':'disabled')+btn('choose:-1',ico(13)+'弃选回血 40','',s.p.hp<s.p.max?'':'disabled')+
+    btn('reroll',ico(14)+'重抽 '+s.rolls,'',s.rolls?'':'disabled')+btn('choose:-1',ico(13)+(s.p.hp>=s.p.max?'气血已满':'弃选回血 '+Math.min(s.p.max-s.p.hp,Math.max(60,Math.ceil(s.p.max*.4)))),'',s.p.hp<s.p.max?'':'disabled')+
     btn('cut','截取影谱')+btn('leave','保存离开')+'</div>','第 '+s.cleared+' 阵','wide'),saveAndHome,true);
   lockTill=performance.now()+200;
 }
@@ -837,7 +871,7 @@ function click(e){
 function act(text){
   const [a,t]=text.split(':'),i=Number(t);
   try{
-    if(a.endsWith('127'))return edit127(a,i);
+    if(a.endsWith('127')||a.endsWith('131'))return edit127(a,i);
     switch(a){
       case 'back':return back();
       case 'exit':return exit();
@@ -860,7 +894,7 @@ function act(text){
       case 'leave':return saveAndHome();
       case 'pause':return pause();
       case 'unpause':return fight(false,true);
-      case 'cycle':C.nextCard(s);return updateHud();
+      case 'cycle':if(readyUntil128)return;C.nextCard(s);return updateHud();
       case 'jobs129':return jobs129();
       case 'job129':if(C.JOBS129[i]){data.growth.job=i;persist();return loadout()}return;
       case 'loadout':return loadout();

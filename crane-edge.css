@@ -407,3 +407,17 @@ textarea{display:block;background:#041419b0;width:100%;resize:vertical;border:va
 .forge127 .scroll{touch-action:pan-y}
 .forge127 p{font-size:.91em;color:#c4dcdf;line-height:1.55}
 .forge127 button{min-height:36px;padding:6px 10px}
+
+.gear131{display:block;width:56px;height:56px;flex:0 0 auto}
+.forge127 .card131{grid-template-columns:58px 1fr;column-gap:8px}
+.card131 .gear131{grid-row:1/4;align-self:center}
+.forge127 .card131:disabled{opacity:.8;filter:none}
+.forge127 .slots131 button{display:flex;align-items:center;justify-content:center;gap:6px}
+.slots131 .gear131{width:30px;height:30px}
+.forge127 .row127{font-size:clamp(12px,1.6vw,16px)}
+.forge127 .row127 button{padding:4px 7px}
+
+#inputs #dash span{top:9%;left:75%;width:2.65em;height:1.55em;font:bold max(12px,calc(var(--btn)*.235)) system-ui;line-height:1.1;border-radius:1em;border:1px solid #ffda84;background:#092031;color:#fff3b6;z-index:5;font-variant-numeric:tabular-nums}
+#inputs #dash[data-stock="3/3"] span{color:#052732;background:#83ffe0;text-shadow:none;border-color:white}
+#inputs #dash[data-stock^="0/"] span{color:#ffad9e}
+@media(max-width:600px){.forge127 .slots131{grid-template-columns:1fr 1fr}.forge127 .slots131 button{font-size:13px}}

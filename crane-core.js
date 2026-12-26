@@ -85,37 +85,37 @@ const SETS=[
 ];
 // Order is stable for saved games. Two different pages from a school activate its set.
 const BOOKS=[
-  ['燎原','普攻附带灼烧，2 秒内再造成 20 点伤害。'],
-  ['借火','对灼烧中的敌人伤害提高 32%。绝技也能点燃。'],
+  ['燎原','普攻附带灼烧，每半秒灼伤 8 点，持续 2 秒，连击刷新时长。'],
+  ['借火','对灼烧中的敌人伤害提高 40%。绝技与普攻终结击都能点燃。'],
   ['折锋','第三击或满弦伤害提高 55%。'],
-  ['余烬','击败敌人时爆开火环，对附近敌人造成 42 点伤害。'],
-  ['逐鹿','敌人气血低于 35% 时，对其伤害提高 45%。'],
-  ['破军','普攻命中 4 次，下一击追加一道穿透剑气。'],
-  ['回刃','招架成功后，打出一道回旋刃，波及身边的敌人。'],
-  ['金鸣','招架窗口延长 0.07 秒，失手冷却缩短 0.18 秒。'],
+  ['余烬','击败敌人时爆开火环，对周围更大范围造成 72 点伤害。'],
+  ['逐鹿','敌人气血低于 45% 时，对其伤害提高 55%。'],
+  ['破军','每第 4 次普攻命中追加一道 58 伤害的穿透剑气。'],
+  ['回刃','招架成功后，打出一道回旋刃，对周围敌人造成 78 点伤害并削减 48 点架势。'],
+  ['金鸣','招架窗口延长 0.1 秒，失手冷却缩短 0.25 秒。'],
   ['震骨','普攻削减的架势提高 65%，破防更快。'],
   ['乘隙','敌人架势崩溃时，受到的伤害从 1.45 倍变为 2 倍。'],
-  ['饮泉','招架成功回复 5 点气血，每阵最多回复 25 点。'],
-  ['飞星','招架额外获得 20 点气，反弹的飞矢伤害翻倍。'],
+  ['饮泉','每阵前 5 次招架各回复 8 点或气血上限的 5%，取较高值。'],
+  ['飞星','招架额外获得 32 点气，反弹的飞矢伤害翻倍。'],
   ['轻燕','闪身上限增加到 3 次，立即补满次数。'],
-  ['乘风','移速提高 14%，闪身恢复快 25%。'],
-  ['留影','每次闪身在起点留下残影，稍后炸开，造成 36 点伤害。'],
-  ['穿林','闪身穿过敌人时造成 28 点伤害，并削去 24 点架势。'],
-  ['流霞','极限闪避后，附近敌人缓速 2 秒。'],
-  ['惊雷','极限闪避后，下一击追加 60 点伤害。'],
-  ['长生','气血上限增加 32，立即回复 32 点。'],
+  ['乘风','移速提高 18%，闪身冷却缩短约 33%。'],
+  ['留影','每次闪身在起点留下残影，更快炸开，造成 65 点伤害。'],
+  ['穿林','闪身穿过敌人时造成 52 点伤害，并削去 45 点架势。'],
+  ['流霞','极限闪避后，周围缓速 3 秒，立即回气 18。'],
+  ['惊雷','极限闪避后，下一次普攻追加 110 点伤害。'],
+  ['长生','气血上限增加 32，立即回复 50 点。'],
   ['息壤','每阵前两次受伤，伤害减半。'],
-  ['清露','每阵击败前 4 名敌人，各回复 4 点气血。'],
-  ['归元','普攻命中额外获得 4 点气。'],
-  ['潮生','绝技伤害提高 38%，释放后返还 20 点气。'],
-  ['涅槃','本局首次气血耗尽时复起，回复 35 点气血。']
+  ['清露','每阵前 6 次击杀各回复 6 点或气血上限的 3%，取较高值。'],
+  ['归元','普攻命中额外获得 6 点气。'],
+  ['潮生','绝技伤害提高 38%，释放后返还 30 点气。'],
+  ['涅槃','本局首次气血耗尽时复起，回复 50 点或气血上限的 35%，取较高值。']
 ].map(([name,text],id)=>({name,text,id,set:Math.floor(id/6)}));
 const has=(s,id)=>s.books.includes(id);
 const countSet=(s,k)=>s.books.reduce((n,id)=>n+(BOOKS[id].set===k),0);
 const pair=(s,k)=>countSet(s,k)>=2;
-const guardTime=s=>DIFFICULTY[s.diff].parry+(has(s,7)?4:0);
+const guardTime=s=>DIFFICULTY[s.diff].parry+(has(s,7)?6:0);
 const maxDash=s=>has(s,12)?3:2;
-const dashCd=s=>has(s,13)?57:76;
+const dashCd=s=>has(s,13)?51:76;
 const maxStages=s=>s.mode===3?Infinity:s.mode===2?3:9;
 const isBoss=i=>i%3===2;
 const chapter=i=>Math.floor(i/3);
@@ -457,13 +457,18 @@ function orderHint121(s){
 }
 function offer(s,reroll=false){
   const last=s.choices, t={rng:seedFor(s.seed,137+s.cleared*37+s.draft*7+s.rolls)};
-  let pool=BOOKS.filter(b=>!has(s,b.id)&&(!reroll||!last.includes(b.id))).map(b=>b.id);
+  let pool=BOOKS.filter(b=>!(b.id===23&&s.revived)&&!has(s,b.id)&&(!reroll||!last.includes(b.id))).map(b=>b.id);
   const take=arr=>arr[Math.floor(rnd(t)*arr.length)];
   const add=id=>{s.choices.push(id);pool=pool.filter(i=>i!==id)};
   s.choices=[];
   const synergies=pool.filter(id=>countSet(s,BOOKS[id].set)===1);
   if(synergies.length)add(take(synergies));
-  while(s.choices.length<3)add(take(pool));
+  const direct=[0,2,4,5,8,12,13,18,19,21,22];
+  if(!s.choices.some(id=>direct.includes(id))&&pool.some(id=>direct.includes(id)))add(take(pool.filter(id=>direct.includes(id))));
+  while(s.choices.length<3){
+    const diverse=pool.filter(id=>!s.choices.some(j=>BOOKS[j].set===BOOKS[id].set));
+    add(take(diverse.length?diverse:pool))
+  }
 }
 function reroll(s){
   if(s.phase!=='pick'||!s.rolls)return false;
@@ -473,15 +478,15 @@ function pick(s,id,bounty=false){
   if(s.phase!=='pick')return false;
   if(id===-1){
     if(s.p.hp>=s.p.max)return false;
-    heal(s,40);
+    heal(s,Math.max(60,Math.ceil(s.p.max*.4)));
   }else{
     if(!s.choices.includes(id)||has(s,id))return false;
     if(s.books.length===8){
       if(s.books.shift()===18){s.p.max-=32;s.p.hp=Math.min(s.p.hp,s.p.max)}
     }
     s.books.push(id);
-    if(id===18){s.p.max+=32;heal(s,32)}
-    if(id===12)s.p.dash=maxDash(s);
+    if(id===18){s.p.max+=32;heal(s,50)}
+    if(id===12){s.p.dash=maxDash(s);s.p.dashClock=0}else s.p.dash=Math.min(s.p.dash,maxDash(s));
   }
   if(--s.draft>0)offer(s);
   else{s.bounty=!!bounty;enter(s)}
@@ -782,7 +787,7 @@ function strike(s,e,dmg,poise,source,impact={}){
   if(own){
     if(has(s,8))poise*=1.65;
     if(has(s,2)&&impact.fin)dmg*=1.55;
-    if(p.perfect){dmg+=60;p.perfect=false}
+    if(p.perfect){dmg+=110;p.perfect=false}
     if(s.seal===3&&p.fervor>0)dmg*=1.3;
   }
   if(s.diff>=2&&s.order121&&s.order121.id!==e.id){
@@ -791,13 +796,13 @@ function strike(s,e,dmg,poise,source,impact={}){
   }
   if(e.routed121>0){dmg*=1.16;poise*=1.4}
   if(e.break)dmg*=has(s,9)?2:1.45;
-  if(has(s,1)&&e.burn>0)dmg*=1.32;
-  if(has(s,4)&&e.hp/e.max<.35)dmg*=1.45;
+  if(has(s,1)&&e.burn>0)dmg*=1.40;
+  if(has(s,4)&&e.hp/e.max<.45)dmg*=1.55;
   if(source==='art'&&has(s,22))dmg*=1.38;
   if(pair(s,0)&&(own||source==='art'))dmg*=1.18;
   if(pair(s,2)&&p.bonus>0)dmg*=1.35;
   if(s.field===2&&s.mark!=null&&e.id!==s.mark)dmg*=.5;
-  if((own&&has(s,0))||(source==='art'&&has(s,1)))e.burn=120;
+  if((own&&has(s,0))||((source==='art'||own&&impact.fin)&&has(s,1)))e.burn=120;
   if(own||echo||source==='art'||source==='counter'){
     const last=echo?e.lastPlayer:e.lastShade;
     if(last!=null&&s.tick-last<=(s.seal===1?25:13)&&s.tick>=(e.linkCd||0)){
@@ -827,8 +832,8 @@ function strike(s,e,dmg,poise,source,impact={}){
   if((own||source==='counter')&&!blocked){
     if(own){
       stats.hits++;if(s.build127?.job===8){ink(s,5)}
-      qi(s,(impact.fin?10:6)+(has(s,21)?4:0));ink(s,impact.fin?8:5);
-      if(has(s,5)&&stats.hits%5===0)shoot(s,p,angle(p,e),12,43,0,'wave',16,32,true);
+      qi(s,(impact.fin?10:6)+(has(s,21)?6:0));ink(s,impact.fin?8:5);
+      if(has(s,5)&&stats.hits%4===0)shoot(s,p,angle(p,e),12,58,0,'wave',16,32,true);
     }
     if(!s.practice)s.freeze=Math.max(s.freeze,impact.fin?3:1);
   }
@@ -851,8 +856,8 @@ function strike(s,e,dmg,poise,source,impact={}){
     e.move=null;stats.kills++;if(s.build127?.job===5){heal(s,4)}s.roomKills++;stats.score+=e.type>5?800:100;
     if(s.mark===e.id){s.mark=null;events(s,'warning',{text:'令旗已破'})}
     effect(s,'defeat',e,{kind:e.type,face:e.face,r:e.r});
-    if(has(s,20)&&s.roomKills<=4)heal(s,4);
-    if(has(s,3))delayHit(s,disc(e,111),9,42,28,'fire');
+    if(has(s,20)&&s.roomKills<=6)heal(s,Math.max(6,Math.ceil(p.max*.03)));
+    if(has(s,3))delayHit(s,disc(e,154),7,72,42,'fire');
     if(e.type>5)s.freeze=5;
   }
   return true;
@@ -882,7 +887,7 @@ function deflect(s,e,obj){
   preserveDraw121(s);
   if(s.observe121)s.observe121.parry=Math.min(2,s.observe121.parry+1);
   s.stats.parries++;if(s.build127?.job===9){heal(s,6)}s.stats.score+=60;s.roomParry++;
-  qi(s,24+(has(s,11)?20:0));ink(s,28);
+  qi(s,24+(has(s,11)?32:0));ink(s,28);
   s.freeze=4;effect(s,'clash',p);pop(s,p,'弹反','#ffecac');
   if(e){
     e.follow121=0;
@@ -895,8 +900,8 @@ function deflect(s,e,obj){
     ink(s,30);events(s,'warning',{text:'镜招已破'});
   }
   crack(s,6);
-  if(has(s,10)&&s.roomParry<=5)heal(s,5);
-  if(has(s,6))friendly(s,disc(p,158),46,24,'counter');
+  if(has(s,10)&&s.roomParry<=5)heal(s,Math.max(8,Math.ceil(s.p.max*.05)));
+  if(has(s,6))friendly(s,disc(p,194),78,48,'counter');
   if(e&&e.hp>0&&!obj.projectile){
     e.stun=Math.max(e.stun,e.type>5?19:34);e.move=null;
     strike(s,e,53,68+(pair(s,1)?40:0),'counter',{fin:true});
@@ -915,7 +920,7 @@ function hurt(s,damage,e,parryable,name,obj={}){
       p.perfectDash=true;s.stats.evades++;if(s.build127?.job===10){qi(s,25)}s.stats.score+=52;crack(s,6);
       qi(s,20);ink(s,22);p.immune=Math.max(p.immune,16);s.freeze=2;
       effect(s,'perfect',p);pop(s,p,'掠影','#a4fffc');
-      if(has(s,16))for(const f of s.enemies)if(distance(f,p)<285)f.slow=120;
+      if(has(s,16)){qi(s,18);for(const f of s.enemies)if(distance(f,p)<370)f.slow=Math.max(180,f.slow||0)}
       if(has(s,17))p.perfect=true;
     }
     return false;
@@ -946,7 +951,7 @@ function hurt(s,damage,e,parryable,name,obj={}){
   }
   if(p.hp<=0){
     if(has(s,23)&&!s.revived){
-      s.revived=true;heal(s,35);p.immune=130;events(s,'warning',{text:'涅槃 · 复起'});
+      s.revived=true;heal(s,Math.max(50,Math.ceil(p.max*.35)));p.immune=130;events(s,'warning',{text:'涅槃 · 复起'});
     }else{s.phase='lost';events(s,'lost')}
   }
   return false;
@@ -1026,7 +1031,7 @@ function ultimate(s,aim){
   const p=s.p,w=s.weapon;
   if(p.qi<100){pop(s,p,'气未满');return}
   cancel(p);p.guard=0;p.evading=0;
-  p.dir=choose(s,aim);p.immune=32;p.qi=has(s,22)?20:0;p.lock=23;p.fervor=180;
+  p.dir=choose(s,aim);p.immune=32;p.qi=(has(s,22)?30:0)+Math.floor(Math.max(0,(s.build127?.v[3]||0)-75)/5);p.lock=23;p.fervor=180;
   p.attack={age:0,end:23,art:true,sent:true};
   s.stats.arts++;if(s.build127?.job===7){qi(s,25)}s.freeze=4;remember(s,3,p.dir);
   effect(s,'ultimate',p,{a:p.dir,w});const a=p.dir;
@@ -1060,7 +1065,7 @@ function dodge(s,c){
   cancel(p);p.guard=0;p.evading=12;p.immune=Math.max(p.immune,14);
   p.dash--;p.dashDir=a;p.perfectDash=false;p.dashHit=[];p.bonus=90;
   p.dir=a;remember(s,2,a);effect(s,'trail',p,{a});
-  if(has(s,14))delayHit(s,disc(p,107),25,36,21,'echo');
+  if(has(s,14))delayHit(s,disc(p,132),16,65,36,'echo');
   if(!s.practice&&[...s.zones,...s.enemies.map(e=>e.move)].some(z=>z&&!z.good&&z.life<=11&&inside(z,p)))hurt(s,0,null,false,'');
   if(s.practice===true&&s.step===3&&s.zones.some(z=>z.lesson&&z.life<=19&&inside(z,p,18))){
     s.step=4;s.zones=[];p.qi=100;
@@ -1086,13 +1091,13 @@ function controls(s,c){
   if(c.echo&&(!school||s.step>=5))callGhost(s,c.aim);
   if((c.dash||c.defend&&redAlert(s))&&(!school||s.step>=3))dodge(s,c);
   else if((c.guard||c.defend)&&p.guardCd===0&&!p.evading&&(!school||s.step>=2)){
-    cancel(p);p.guard=guardTime(s);p.guardCd=has(s,7)?32:43;
+    cancel(p);p.guard=guardTime(s);p.guardCd=has(s,7)?28:43;
     p.dir=choose(s,c.aim);remember(s,1,p.dir);effect(s,'ward',p);
   }else if(c.art&&!p.evading&&(!school||s.step>=4))ultimate(s,c.aim);
   if(p.evading){
     nudge(p,p.dashDir,p.evading>3?13.5:8);
     if(has(s,15))for(const e of s.enemies)if(!p.dashHit.includes(e.id)&&distance(p,e)<e.r+30){
-      strike(s,e,28,24,'step');p.dashHit.push(e.id);
+      strike(s,e,52,45,'step');p.dashHit.push(e.id);
     }
     p.evading--;p.walking=false;p.vx=p.vy=0;
   }else{
@@ -1114,7 +1119,7 @@ function controls(s,c){
       if(!a.sent&&a.age>=a.wind)release(s,a);
       if(++a.age>=a.end)p.attack=null;
     }
-    const speed=4.16*(1+(s.build127?.v[5]||0)/100)*(has(s,13)?1.14:1)*(p.guard?.32:p.charge?.7:a?(a.art?.16:.59):1);
+    const speed=4.16*(1+(s.build127?.v[5]||0)/100)*(has(s,13)?1.18:1)*(p.guard?.32:p.charge?.7:a?(a.art?.16:.59):1);
     p.walking=magnitude>.12;
     p.vx=p.vy=0;
     if(p.walking){
@@ -1541,7 +1546,7 @@ function enemyStep(s,e){
   e.speed=0;
   if(e.spawn>0){e.spawn--;return}
   if(e.routed121>0)e.routed121--;
-  if(e.burn>0&&--e.burn%30===0)strike(s,e,5,0,'burn');
+  if(e.burn>0){e.burn--;e.ember131=(e.ember131||0)+1;if(e.ember131>=30){e.ember131=0;strike(s,e,has(s,0)?8:5,0,'burn')}if(!e.burn)e.ember131=0}
   if(e.hp<=0)return;
   for(const key of ['hit','recover','flash','slow','stun','blink'])if(e[key]>0)e[key]--;
   if(e.break>0&&--e.break===0)e.poise=e.posture||f.poise;
@@ -1755,7 +1760,7 @@ function step(s,c={}){
   }
 }
 function validRun(s){
-  if(s?.build127&&(s.mode===1||s.build127.mask!==0||!Array.isArray(s.build127.v)||s.build127.v.length!==6||s.build127.v.some((x,i)=>!Number.isInteger(x)||x<0||x>[360,120,55,75,240,45][i])))return false;
+  if(s?.build127&&(s.mode===1||s.build127.mask!==0||!Array.isArray(s.build127.v)||s.build127.v.length!==6||s.build127.v.some((x,i)=>!Number.isInteger(x)||x<0||x>[810,270,78,230,540,70][i])))return false;
   if(s?.objects!==undefined&&(!Array.isArray(s.objects)||s.objects.length>2||
      !s.objects.every(o=>o&&[1,3,7,10].includes(o.id)&&Number.isFinite(o.x)&&Number.isFinite(o.y)&&typeof o.spent==='boolean')))return false;
   if(!s||s.rev!==1||s.practice||s.spar121||!['pick','fight'].includes(s.phase)||
@@ -1787,7 +1792,16 @@ function validRun(s){
   return true;
 }
 const score=s=>s.stats.score+Math.max(0,s.stats.streak*4);
-return {JOBS129,W,H,LEN,WEAPONS,DIFFICULTY,MODES,BOOKS,SETS,SEALS,FIELDS,FOES,STAGES,LESSON,
+function readyMove131(s,c,dt){
+  const p=s.p,x=c.x,y=c.y,m=Math.hypot(x,y);
+  if(m<=.12){const was=p.walking;p.walking=false;return was}
+  const v=4.16*(1+(s.build127?.v[5]||0)/100)*(has(s,13)?1.18:1)*Math.min(dt,60)*.06/Math.max(1,m);
+  p.x+=v*x;p.y+=v*y;bound(p);
+  p.walking=true;p.walk+=v*m*.31;p.dir=Math.atan2(y,x);
+  if(Math.abs(x)>.07)p.face=x>0?1:-1;
+  return true
+}
+return {readyMove131,JOBS129,W,H,LEN,WEAPONS,DIFFICULTY,MODES,BOOKS,SETS,SEALS,FIELDS,FOES,STAGES,LESSON,
   create,spar121,step,redAlert,troops,orderHint121,captain121,pick,reroll,validRun,cut,describe,sample,validClip,ghostAt,currentClip,nextCard,fieldFor,WARD_TEXT,
   seedFor,inside,pose,score,chapter,isBoss,maxStages,maxDash,dashCd,guardTime,countSet,pair,choose,
   at,offset,angle,distance,delta,clamp};

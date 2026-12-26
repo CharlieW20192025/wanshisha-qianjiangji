@@ -17,24 +17,26 @@ const cleanClip=c=>C.validClip(c)?{v:1,w:c.w,path:c.path.map(a=>a.slice()),moves
 // 行囊只保存已取得的品阶与配装，战斗使用开局快照。
 const stats127=['气血','伤害','减伤','初气','破势','身法'],slots127=['衣','刃','腕','坠','冠','履'];
 const clans127=['青岚','烬羽','玄岩','鸣泉','碎玉','逐风','金乌','霜月','雷泽','流霞'];
-const cap127=[60,60,30,25,60,25],unit127=[3,1,1,3,2,1];
+const old127=clans127.slice();
+for(const prefix of ['凛冬','炎阳','玉衡','孤月','寒山','鸣雷','流火','沧海','天命'])for(const name of old127)clans127.push(prefix+name);
+const cap127=[600,600,300,250,600,250],unit127=[3,1,1,3,2,1];
 const vec127=(a,n,limit)=>Array.from({length:n},(_,i)=>Math.min(limit,count(a?.[i])));
 function growth127(x={}){
  x=x||{};
- const xp=Math.min(count(x.xp),10000000),rank=vec127(x.rank,60,10);
- let left=Math.min(260,6+xp);
- const pts=vec127(x.pts,6,60).map((v,i)=>{let n=Math.min(left,v,cap127[i]);left-=n;return n});
- const wear=Array.from({length:6},(_,i)=>{let j=x.wear?.[i];return Number.isInteger(j)&&j>=0&&j<60&&j%6===i&&rank[j]?j:-1});
+ const xp=Math.min(count(x.xp),10000000),rank=vec127(x.rank,600,10);
+ let left=Math.min(2600,6+xp);
+ const pts=vec127(x.pts,6,600).map((v,i)=>{let n=Math.min(left,v,cap127[i]);left-=n;return n});
+ const wear=Array.from({length:6},(_,i)=>{let j=x.wear?.[i];return Number.isInteger(j)&&j>=0&&j<600&&j%6===i&&rank[j]?j:-1});
  return {job:Math.min(15,count(x.job)),xp,rank,pts,wear,progress:vec127(x.progress,10,1000000),enabled:x.enabled!==false,auto:x.auto!==false}
 }
 function build127(g,mask=0){
- const v=g.pts.slice(),sets=Array(10).fill(0);
+ const v=g.pts.slice(),sets=Array(100).fill(0);
  for(const j of g.wear)if(j>=0){
   const k=Math.floor(j/6),r=g.rank[j];sets[k]++;
-  v[j%6]+=r;v[k%6]+=Math.ceil(r/2)
+  v[j%6]+=r;v[k%6]+=Math.ceil(r/2);const m=Math.floor(k/10);if(m)v[(k+m+1)%6]+=1+m%3
  }
- sets.forEach((n,k)=>{for(let t=1;t<=n/2;t++)v[(k+t-1)%6]+=t*3});
- return {v:v.map((n,i)=>Math.min([120,120,55,25,120,45][i],n)*unit127[i]),sets,mask}
+ sets.forEach((n,k)=>{for(let t=1;t<=n/2;t++)v[(k+t-1+Math.floor(k/10))%6]+=t*3});
+ return {v:v.map((n,i)=>Math.round((Math.min(n,[60,60,30,25,60,25][i])+Math.max(0,n-[60,60,30,25,60,25][i])/[3,3,7,6,3,7][i])*unit127[i])),sets,mask}
 }
 function equip127(d,s,mask=0){
  if(s.practice||s.spar121||s.mode===1||s.build127||!d.growth.enabled)return;
@@ -55,13 +57,13 @@ function earn127(d,s){
  });
  const g=d.growth,win=s.phase==='won',gain=medals*2+(win?6:1)+Math.min(6,Math.floor(s.cleared/2))+ (win?s.diff:0);
  g.xp=Math.min(10000000,g.xp+gain);
- if(g.auto)for(let i=0;i<gain&&total(g.pts)<260;i++){
+ if(g.auto)for(let i=0;i<gain&&total(g.pts)<2600;i++){
   let k=total(g.pts)%6;while(g.pts[k]>=cap127[k])k=(k+1)%6;g.pts[k]++
  }
  const loot=[];
  for(let i=0;i<(win?4:1)+medals;i++){
-  let j=((s.seed>>>0)+17*g.xp+13*i)%60;
-  for(let t=0;t<60&&g.rank[j]>=10;t++)j=(j+1)%60;
+  let j=((s.seed>>>0)+17*g.xp+13*i)%600;
+  for(let t=0;t<600&&g.rank[j]>=10;t++)j=(j+1)%600;
   if(g.rank[j]>=10)break;
   g.rank[j]++;loot.push(j);
   if(g.wear[j%6]<0)g.wear[j%6]=j

@@ -68,10 +68,10 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
 <meta name="application-name" content="万界狂想曲" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=stars-57a60d00" />
 <link rel="icon" type="image/x-icon" href="app_5a.ico?v=stars-57a60d00" />
-<link rel="manifest" href="manifest.webmanifest?v=127.1" />
+<link rel="manifest" href="manifest.webmanifest?v=128" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=stars-57a60d00" />
 
-<title>万界狂想曲 | V127.1 鹤引三境</title>
+<title>万界狂想曲 | V128 鹤引三境</title>
 <link rel="preload" href="festival/gifts.webp" as="image" fetchpriority="high">
 <script>if(location.protocol!=='file:')for(const i of [1,0])document.write('<link rel="preload" href="ink/puppet84-'+i+'.webp" as="image" fetchpriority="high">')</script>
 <link rel="preload" href="ink/worlds-title.webp" as="image" fetchpriority="high">
@@ -182,6 +182,7 @@ try{if(localStorage.getItem("wss_type120")==="script")document.documentElement.d
    (colors.length>1&&colors.slice(1).every(c=>solid(c)&&!green(c)));
  }
  function allowed(b){
+  if(b.closest('#phone-finance,#fin-sector-tabs,#view-finance .filters91,#view-finance .pager91'))return false;
   if(!root.lang.startsWith('zh')||b.matches(protectedUI)||b.closest('#btn-start-game-hero,.lfTouchable'))return false;
   if(!b.textContent.trim()&&!b.querySelector('svg')&&!b.getAttribute('aria-label')&&!b.title)return false;
   if(b.children.length===1&&b.firstElementChild.tagName==='IMG')return false;
@@ -745,6 +746,24 @@ html body #school-open119#school-open119[data-school119]{background:linear-gradi
  #shan113 .sm113-plane *{filter:none!important;backdrop-filter:none!important;animation:none!important}
  #shan113 .sm113-plane{will-change:auto;box-shadow:none}
  #shan113 .sm-land figure img{filter:none}
+}
+</style><style id="finance131">
+@layer wss-folio124{
+#view-finance #phone-finance button,#view-finance #fin-sector-tabs button,#view-finance :is(.filters91,.pager91) :is(button,[data-note]){
+ background:linear-gradient(100deg,#051627b5,#07162970 53%,#0616279e),var(--scene131,url(ink/bg_ev_market.webp)) center 51%/cover no-repeat!important;
+ color:#fff2cc!important;text-shadow:0 1px 3px #000,0 0 5px #06111c!important;border:1px solid #e7cc825e!important;border-radius:8px!important;font-weight:700!important;
+}
+#phone-finance button:nth-child(1),#fin-sector-tabs button:nth-child(6),.filters91 button[data-own]{--scene131:url(ink/city.webp)}
+#phone-finance button:nth-child(2),#fin-sector-tabs button:nth-child(1){--scene131:url(ink/bg_ev_market.webp)}
+#phone-finance button:nth-child(3),#fin-sector-tabs button:nth-child(7),#view-finance .pager91 button{--scene131:url(ink/bg_summer.webp)}
+#phone-finance button:nth-child(4),#fin-sector-tabs button:nth-child(2){--scene131:url(ink/bg_spring.webp)}
+#phone-finance button:nth-child(5),#fin-sector-tabs button:nth-child(4),.filters91 .stockMore121{--scene131:url(ink/bg_ev_war.webp)}
+#phone-finance button:nth-child(6),#fin-sector-tabs button:nth-child(3),#phone-finance button.enter97{--scene131:url(ink/bg_autumn.webp)}
+#phone-finance button:nth-child(7),#fin-sector-tabs button:nth-child(5){--scene131:url(ink/bg_ev_quiz.webp)}
+#view-finance #phone-finance button[aria-pressed=true],#view-finance #fin-sector-tabs button.bg-amber-500,#view-finance .filters91 button[aria-pressed=true]{
+ background-image:linear-gradient(115deg,#80350c94,#54230f61),var(--scene131)!important;border-color:#ffe08c!important;box-shadow:inset 0 -3px #ffd26c,inset 0 0 8px #ffb54d99!important;color:white!important}
+#view-finance .pager91 [data-note]{background-image:linear-gradient(90deg,#071621b0,#071a2cec 39%,#071a2cec 61%,#071621b0),url(ink/bg_classical.webp)!important;background-position:center 59%!important}
+#view-finance #fin-market-list [data-good-id]>div:first-child>span:first-child{display:inline-grid;place-items:center;flex-shrink:0;line-height:1.18;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:1.24em;padding:.12em;border-radius:6px;background:#071a2f99;border:1px solid #dfa8466b}
 }
 </style></head>
 <body class="min-h-screen flex flex-col">
@@ -9303,7 +9322,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <nav>
       <button id="btn-title-account"><i id="title-acct-dot"></i><span id="title-acct-label">登录</span></button>
       <button id="btn-title-music-toggle" aria-label="切换音乐"><span id="title-music-ico">♫</span><span id="title-music-label">奏响战歌</span></button>
-      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V127.1 更新公告</button>
+      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V128 更新公告</button>
       <button id="btn-title-settings" aria-keyshortcuts="Escape" title="设置">设置</button>
     </nav>
   </div>
@@ -9387,7 +9406,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     </style>
     <style>#net100 #live101{font-size:14px;color:#89e8cd;flex:1 0 100%;margin:5px 0;line-height:1.45}#net100 #live101[data-state="hold"]{color:#ffd492}#net100 #live101[hidden]{display:none}</style>
 
-    <div class="edition121" id="edition-account121"><span>游戏版本</span> <strong translate="no">V127.1</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
+    <div class="edition121" id="edition-account121"><span>游戏版本</span> <strong translate="no">V128</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
 <details id="tools100"><summary>备用工具 · 直连换机、离线备份与注销</summary>
     <section hidden id="backups119"><p id="backupInfo119" role="status"></p>
 <button type="button" id="saveLocal119" hidden>保存合并前本机档</button>
@@ -9482,7 +9501,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="flex items-center justify-between pb-3 border-b border-slate-700/80">
       <div>
         <h3 id="settings-heading" class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
-        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V127.1</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
+        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V128</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
         <p id="art951" class="text-xs text-slate-300" hidden></p>
       </div>
       <div class="desk-home-actions">
@@ -9961,7 +9980,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="wss-stage-bottombar">
         <div class="wss-stage-summary">
           <span class="worlds-bar"><img class="worlds-sign" src="ink/worlds-small.webp" width="486" height="162" alt="万界狂想曲" translate="no" draggable="false"></span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V127.1 鹤引三境</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V128 鹤引三境</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万境星途 · 一万场超级活动已开放，进入「万史历」追踪</span>
         </div>
@@ -11393,8 +11412,9 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">当前版本与历史更新。点开版号查看更新内容。</p>
-    <div class="edition121" id="edition-news121"><span>游戏版本</span> <strong translate="no">V127.1</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
-    <details data-release="V127.1" open><summary><strong>V127.1</strong> 鹤刃行 · 本体标记</summary><div class="release-note"><p>本体常显金色「我」字旗和双层脚环。靠近上边缘、格挡和蓄力时旗标移到侧面。影子与敌影仍标为「影」「敌」。</p></div></details>
+    <div class="edition121" id="edition-news121"><span>游戏版本</span> <strong translate="no">V128</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
+    <details data-release="V128" open><summary><strong>V128</strong> 三秒走位 · 六百装备</summary><div class="release-note"><p>武诀强化，重抽优先提供不同流派，轻燕闪身显示实时次数与上限。修行上限提升到 2600 点，支持批量分配。百套装备共 600 件，新增部位图标、分页和收藏筛选。鹤刃行开场三秒可用摇杆、方向键或 WASD 自由走位。战斗计时与敌人暂停，到时再出招。钱庄导航、分类和分页使用清晰场景图，取消遮挡报价的边框特效。</p></div></details>
+<details data-release="V127.1"><summary><strong>V127.1</strong> 鹤刃行 · 本体标记</summary><div class="release-note"><p>本体常显金色「我」字旗和双层脚环。靠近上边缘、格挡和蓄力时旗标移到侧面。影子与敌影仍标为「影」「敌」。</p></div></details>
 <details data-release="V127"><summary><strong>V127</strong> 鹤刃行 · 十五职业</summary><div class="release-note"><p>点击山门武器卡进入点兵试刃，再选职业。十五个职业可自由搭配五种兵器，含疗伤、追击、破势、合璧与远近距离特化。原始属性、每日同图及练习不触发职业能力。</p></div></details>
 <details data-release="V126.1"><summary><strong>V126.1</strong> 鹤刃行 · 三秒备战</summary><div class="release-note"><p>每局开场与读档显示 3、2、1。倒数期间敌我静止，不扣血、不计时。阵间切换无需再等。</p></div></details>
 <details data-release="V126"><summary><strong>V126</strong> 鹤刃行 · 修行阁</summary><div class="release-note"><p>正式局胜负皆有修行点与装备。百炼录设十条修行路线，共一百阶。点击山门的修行阁分配六项属性、搭配十套装备，或关闭加成按原始属性挑战。每日同图保持原始。秘籍局不计战绩与奖励。</p></div></details>
@@ -38970,7 +38990,7 @@ const HandTools = (() => {
 <link rel="stylesheet" href="orders86.css">
 <dialog id="orders86" aria-label="战前军令"></dialog>
 <script src="orders86.js"></script>
-<script src="silk88.js?v=stars1181"></script>
+<script src="silk88.js?v=128"></script>
 <script src="folio89.js?v=923"></script>
 <script src="scenery89.js?v=92"></script>
 <style>
@@ -39098,7 +39118,7 @@ window.League95=(()=>{
 <script src="puzzle104.js?v=river110"></script>
 <link rel="stylesheet" href="wishes.css?v=hire2"><script src="wishes.js?v=hire2"></script>
 <script src="super104.js?v=river110-quill1181"></script>
-<script src="locale120.js?v=127.1"></script>
+<script src="locale120.js?v=128"></script>
 <script src="locale97.js?v=121"></script>
 <script src="cinema109.js?v=meridian1"></script>
 <link rel="stylesheet" href="shan-map113.css">
@@ -39124,10 +39144,10 @@ window.League95=(()=>{
 <link rel="stylesheet" href="bag-ui113.css?v=1">
 <link rel="stylesheet" href="shanhai/gate.css"><script src="shanhai/cards.js"></script><script src="shanhai/world.js"></script><script src="shanhai/lore.js"></script><script src="shanhai/battle.js"></script><script src="shanhai/run.js"></script><script src="shanhai/ui.js?v=125"></script>
 <link rel="stylesheet" href="crane-entry.css">
-<script src="crane-core.js?v=127"></script>
+<script src="crane-core.js?v=128"></script>
 <script src="crane-view.js?v=127.1"></script>
-<script src="crane-vault.js?v=127"></script>
-<script src="crane-edge.js?v=127.1"></script>
+<script src="crane-vault.js?v=128"></script>
+<script src="crane-edge.js?v=128"></script>
 <style id="sky-controls1125">
 /* 万界同庆。保留现有按钮节点与手势，入口按主玩法和常用操作分组。 */
 #title-splash-screen #chase-shot1125{display:none}
