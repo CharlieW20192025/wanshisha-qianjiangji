@@ -320,10 +320,23 @@ async function prepare(practice,resume,seed,previous){
       deck:daily&&!practice?[]:S.current(data),rival:mode===3?rival:null,seal:daily?0:data.seal});
     if(!practice){S.Forge.equip(data,s,mask127);if(!s.build127?.mask){data.visits++;data.run=s;saveFight()}}
   }
+  readyLeft128=3000;
   painter=new V.Painter(canvas,img);
   layout();hud();
   if(s.phase==='pick')pickPage();
   else fight(!resume,resume);
+}
+let readyLeft128=0,readyUntil128=0;
+function countdown128(now){
+ const left=Math.max(0,Math.ceil((readyUntil128-now)/1000));
+ const badge=$('#ready128');
+ if(!badge)return;
+ if(!left){badge.remove();return}
+ const digit=badge.firstElementChild;
+ if(digit.textContent!==String(left)){
+  digit.textContent=String(left);
+  if(!data.still&&!matchMedia('(prefers-reduced-motion: reduce)').matches)digit.animate?.([{opacity:.65,transform:'scale(1.2)'},{opacity:1,transform:'scale(1)'}],{duration:210})
+ }
 }
 function fight(newRoom=false,resuming=false){
   stopInput();preview=null;screen='fight';subBack=null;layer.hidden=true;layer.replaceChildren();arena.hidden=false;
@@ -345,7 +358,12 @@ function fight(newRoom=false,resuming=false){
   if(resuming&&s.p.shotHeld){s.p.shotHeld=false;s.p.charge=0}
   hud();layout();updateHud(true);painter.draw(s);
   clock=performance.now();acc=0;lockTill=resuming?clock+620:clock;
-  if(resuming)ping('准备继续',600);
+  readyUntil128=0;
+  if(readyLeft128>0){
+    readyUntil128=lockTill=clock+readyLeft128;readyLeft128=0;
+    $('#hud').insertAdjacentHTML('beforeend','<div id="ready128" role="status" style="position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);pointer-events:none;display:grid;justify-items:center;min-width:9em;padding:.38em 2em;background:linear-gradient(90deg,transparent,#061829ee 25%,#061829ee 75%,transparent);color:#ffe3a4;text-shadow:0 2px 6px #000"><b style="font:700 clamp(32px,8vmin,70px)/1 Georgia"></b><span style="letter-spacing:.23em">准备出阵</span></div>');
+    countdown128(clock)
+  }else if(resuming)ping('准备继续',600);
   animate();
 }
 function ping(msg,ms=1500){queue.push([msg,ms])}
@@ -365,6 +383,11 @@ function tick(now){
   }
   if(screen!=='fight')return;
   if(profile()!==owner){pause();showToast('已切换账号，请退出后重进。',0);return}
+  if(readyUntil128){
+    countdown128(now);
+    if(now<readyUntil128){anim=requestAnimationFrame(tick);return}
+    readyUntil128=0;stopInput();acc=0;anim=requestAnimationFrame(tick);return
+  }
   if(now>=lockTill)acc+=dt;
   while(acc>=1000/60&&s.phase==='fight'){
     const c=control();
@@ -632,6 +655,7 @@ function up(e){if(e.pointerType!=='mouse')release(e.pointerId,e.type!=='pointeru
 
 function pause(){
   if(!s||s.phase!=='fight')return;
+  readyLeft128=Math.max(0,readyUntil128-performance.now());readyUntil128=0;
   saveFight();
   const w=WEAPONS[s.weapon],note=(s.practice||s.spar121)?'练习不计入战绩，也不会替换正式续战。':STAGES[s.stage][2];
   page('pause',frame('暂息片刻','<p class="eyebrow">'+(s.practice?'':DIFFICULTY[s.diff].name+' · ')+stageTitle(s)+'　'+w.name+'　'+time(s.elapsed)+'</p>'+
