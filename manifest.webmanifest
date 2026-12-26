@@ -1,7 +1,7 @@
 {
   "name": "万界狂想曲",
   "short_name": "万界狂想曲",
-  "description": "V128.1 鹤引三境 · 序章重绘、剧情寻物与踏墨合拍。鹤刃行拆招对练、五语学堂和全模式对战。",
+  "description": "V128.2 鹤引三境 · 序章重绘、剧情寻物与踏墨合拍。鹤刃行拆招对练、五语学堂和全模式对战。",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

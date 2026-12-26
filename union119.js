@@ -77,7 +77,7 @@
   const e={...a,...b};
   if(a.growth||b.growth){
    const x=a.growth||{},y=b.growth||{};
-   e.growth={...(b.growth&&(!a.growth||n(b.tick)>=n(a.tick))?y:x),xp:max(x.xp,y.xp),rank:vector(x.rank,y.rank),progress:vector(x.progress,y.progress)}
+   e.growth={...(b.growth&&(!a.growth||n(b.tick)>=n(a.tick))?y:x),xp:max(x.xp,y.xp),rank:map(x.rank,y.rank,max),progress:vector(x.progress,y.progress)}
   }
   for(const k of ['tick','visits','conquests','tower','peak'])e[k]=max(a[k],b[k]);
   for(const k of ['lesson','wonHard'])e[k]=!!(a[k]||b[k]);
@@ -130,7 +130,7 @@
   if(rates||a.timeFraction!=null||b.timeFraction!=null)c.timeFraction=chosen%60000;
   c.balance=c.issued?amount:0;c.pending=c.issued?0:amount;
   c.skins=unique(b.skins,a.skins);
-  c.first=scores(a.first||{},b.first||{});
+  c.first=map(a.first,b.first,(x,y)=>String(x)>String(y)?x:y);
   c.ledger=history(b.ledger,a.ledger,80);c.revision=max(a.revision,b.revision);
   return c
  }
