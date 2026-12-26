@@ -11,10 +11,10 @@
 <meta name="application-name" content="万界狂想曲" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=stars-57a60d00" />
 <link rel="icon" type="image/x-icon" href="app_5a.ico?v=stars-57a60d00" />
-<link rel="manifest" href="manifest.webmanifest?v=stars-57a60d00-quill1181" />
+<link rel="manifest" href="manifest.webmanifest?v=119" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=stars-57a60d00" />
 
-<title>万界狂想曲 | V118.2 金鹤迎宾</title>
+<title>万界狂想曲 | V119 万境同游</title>
 <link rel="preload" href="festival/gifts.webp" as="image" fetchpriority="high">
 <script>if(location.protocol!=='file:')for(const i of [1,0])document.write('<link rel="preload" href="ink/puppet84-'+i+'.webp" as="image" fetchpriority="high">')</script>
 <link rel="preload" href="ink/worlds-title.webp" as="image" fetchpriority="high">
@@ -96,7 +96,7 @@ body #wss-entry-portal.active{display:grid;place-items:center;z-index:2147483600
 </style>
 <link rel="stylesheet" href="fair91.css">
 <script src="exchange91.js?v=923"></script>
-<script defer src="arcade91.js?v=river110-quill1181"></script>
+<script defer src="arcade91.js?v=school119"></script>
 <link href="scene92.css?v=92" rel="stylesheet">
 <style>#rename92{margin:auto;max-width:min(390px,94vw);max-height:90dvh;border:1px solid #c9a05c;border-radius:18px;background:linear-gradient(138deg,#223449,#0b1221 60%,#241e29);color:#fff1cc;box-shadow:0 20px 72px #000a;padding:21px;overflow:auto}
 #rename92::backdrop{background:#020615b8}
@@ -556,8 +556,11 @@ document.body.append(veil);
       show('正在展开大厅画卷');return
     }
     if(step===2)veil.advance('正在布置大厅');
-    if(!visible(lobby)||+getComputedStyle(lobby).opacity<.98||!play?.offsetWidth)return;
-    if(visible(play)&&!hit(play)&&!document.querySelector('dialog[open]'))return;
+    if(!visible(lobby)||+getComputedStyle(lobby).opacity<.98)return;
+    const inPlay=!by('view-play')?.classList.contains('hidden');
+    const panel=visible(by('account-modal'))||document.querySelector('dialog[open]');
+    if(inPlay&&!panel&&(!play?.offsetWidth||visible(play)&&!hit(play)))return;
+    if(!inPlay&&!panel&&!lobby.querySelector('section[id^=view-]:not(.hidden)')?.offsetWidth)return;
     const icons=[...lobby.querySelectorAll('img')].filter(e=>e.src&&visible(e));
     if(visible(by('wss-bamboo-stage'))&&!lobby.querySelector('.wss-bamboo-slip.is-active img')||!icons.map(img=>ready(img,true)).every(Boolean)){
       show('正在绘制武将像');return
@@ -577,7 +580,7 @@ document.body.append(veil);
       const remove=()=>{
         if(epoch!==current+1)return;
         veil.remove();images.clear();
-        if(phase==='cover')window.dispatchEvent(new Event('wss-cover-ready'))
+        window.dispatchEvent(new Event(phase==='cover'?'wss-cover-ready':'wss-hall-ready'))
       };
       if(still()||!ok)return remove();
       veil.classList.add('leaving');
@@ -8910,7 +8913,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <nav>
       <button id="btn-title-account"><i id="title-acct-dot"></i><span id="title-acct-label">登录</span></button>
       <button id="btn-title-music-toggle" aria-label="切换音乐"><span id="title-music-ico">♫</span><span id="title-music-label">奏响战歌</span></button>
-      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V118.2 更新公告</button>
+      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V119 更新公告</button>
       <button id="btn-title-settings" title="设置">设置</button>
     </nav>
   </div>
@@ -8940,12 +8943,17 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
           <span class="worlds-account"><img class="worlds-sign" src="ink/worlds-small.webp" width="486" height="162" alt="万界狂想曲" translate="no" draggable="false"></span><h3 id="acct-modal-title" class="text-lg font-extrabold text-amber-300 tracking-wide">📜 立契留名</h3>
           <span id="acct-cloud-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-800 border border-slate-600 text-slate-300">💾 本地模式</span>
         </div>
-        <p id="acct-modal-sub" class="text-[11px] text-slate-400 mt-0.5">换设备输入原来的 16 位 ID 和密码登录。已登录的设备进入游戏时会自动同步。</p>
+        <p id="acct-modal-sub" class="text-[11px] text-slate-400 mt-0.5">同名账号可能有不同的 ID。换机请用原玩家 ID 和密码登录。</p>
       </div>
-      <button id="btn-close-account" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕</button>
+      <button id="btn-close-account" aria-label="关闭账号面板" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕</button>
     </div>
 
     <div class="id96" hidden><span>玩家 ID　<b></b></span><button type="button" data-copy96>复制 ID</button></div>
+    <section id="net100"><strong>同账号同步</strong><p role="status" id="state100"></p>
+      <div id="live101" hidden></div>
+      <button type="button" id="sync100" hidden>立即同步</button><button id="openUnion95" type="button" hidden>合并账号</button>
+      <button type="button" id="pairOpen119" hidden>扫码换机</button>
+    </section>
     <div id="bridge108"><span role="status" id="hint108">新设备用原来的 16 位玩家 ID 和密码登录。两端使用同一玩家 ID 才能同步。</span><button type="button" id="verify108">在此设备登录</button></div>
     <div class="rename-bar92"><span>游戏昵称　<b data-alias92>侠士</b></span><button type="button" data-name92>修改名字</button></div>
     <div class="grid grid-cols-2 gap-2 mt-3.5">
@@ -8955,12 +8963,12 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
 
     <form id="acct-form" class="mt-4 space-y-3" autocomplete="off">
       <div>
-        <label class="block text-xs font-bold text-amber-200/90 mb-1">账号名 / 玩家 ID</label>
-        <input id="acct-username" type="text" autocapitalize="off" maxlength="32" required placeholder="账号名或 16 位玩家 ID" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm text-white" />
+        <label class="block text-xs font-bold text-amber-200/90 mb-1" for="acct-username">本机账号名 / 跨设备用 16 位玩家 ID</label>
+        <input id="acct-username" autocomplete="username" enterkeyhint="next" type="text" autocapitalize="off" maxlength="32" required placeholder="账号名或 16 位玩家 ID" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm text-white" />
       </div>
       <div>
-        <label class="block text-xs font-bold text-amber-200/90 mb-1">通行密令（登录密码）</label>
-        <input id="acct-password" type="password" maxlength="32" required placeholder="请输入至少 4 位密码" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm text-white" />
+        <label class="block text-xs font-bold text-amber-200/90 mb-1" for="acct-password">登录密码</label>
+        <input id="acct-password" autocomplete="current-password" enterkeyhint="go" type="password" maxlength="32" required placeholder="请输入至少 4 位密码" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm text-white" />
       </div>
       <label class="flex items-center gap-2 text-xs text-emerald-200/95 bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-3 py-2 cursor-pointer">
         <input id="acct-remember" type="checkbox" checked class="accent-emerald-400 w-4 h-4" />
@@ -8988,13 +8996,13 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     #tools100 summary{cursor:pointer;padding-block:9px;color:#97afc8;font-size:12px}
     </style>
     <style>#net100 #live101{font-size:14px;color:#89e8cd;flex:1 0 100%;margin:5px 0;line-height:1.45}#net100 #live101[data-state="hold"]{color:#ffd492}#net100 #live101[hidden]{display:none}</style>
-    <section id="net100"><strong>云端账号</strong><p role="status" id="state100"></p>
-      <div id="live101" hidden></div>
-      <button type="button" id="sync100" hidden>立即同步</button><button id="openUnion95" type="button" hidden>合并账号</button>
-      <button type="button" id="delete100" hidden>永久注销</button>
-    </section>
-    <details id="tools100"><summary>备用工具 · 直连换机、离线文件与备份</summary>
-    <button type="button" id="download100" style="padding:9px;color:#ffdc91">手动恢复云端存档</button>
+
+    <details id="tools100"><summary>备用工具 · 直连换机、离线备份与注销</summary>
+    <section hidden id="backups119"><p id="backupInfo119" role="status"></p>
+<button type="button" id="saveLocal119" hidden>保存合并前本机档</button>
+<button type="button" id="saveCloud119" hidden>保存合并前云档</button>
+<button type="button" id="recover119" hidden>找回旧版覆盖前资源</button></section>
+<button type="button" id="download100" style="padding:9px;color:#ffdc91">手动恢复云端存档</button>
     <section id="login96" aria-label="跨设备登录">
       <div><strong>备用直连换机</strong><span>仅此备用方式需同时在线</span></div>
       <p id="hint96">在旧设备登录并点「允许新设备登录」，再在本机填写原 ID 和密码。</p>
@@ -9052,6 +9060,8 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       </div>
     </details>
 
+
+      <div class="retire119"><button type="button" id="delete100" hidden>永久注销</button></div>
     </details>
     <div id="acct-saved-list-wrap" class="hidden mt-3.5 pt-3 border-t border-slate-800">
       <div class="text-[11px] text-slate-400 mb-1.5">本设备曾登临的名号（点击填入账号，再用密码登录）：</div>
@@ -9066,7 +9076,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="flex items-center justify-between pb-3 border-b border-slate-700/80">
       <div>
         <h3 class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
-        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V118.2</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
+        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V119</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
         <p id="art951" class="text-xs text-slate-300" hidden></p>
       </div>
       <button id="btn-close-settings" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕ 关闭</button>
@@ -9266,8 +9276,8 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     </div>
     <button type="button" id="topGem81" aria-label="钻石阁" title="钻石阁" class="top81"><svg width="17" height="17" viewBox="0 0 24 24" fill="#3ba9db" stroke="currentColor" stroke-width="1.6"><path d="M2 9 7 3h10l5 6-10 12Z"/><path d="M2 9h20M12 21 8 9l4-6 4 6-4 12"/></svg><span id="gem81">0</span></button>
     <div id="topCredit89"></div><button type="button" id="inbox81" data-mail81 class="top81"><svg class="wss-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg><span>邮箱</span></button>
-    <button id="btn-global-claim-all" type="button" class="relative px-2.5 py-1.5 rounded-xl text-xs bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 font-extrabold whitespace-nowrap flex items-center gap-1" title="一键领取全部到期存单、已达标成就与免费名将"><svg class="wss-ico"><use href="#ico-gift"/></svg><span class="hidden sm:inline">领奖</span><span id="global-claim-dot" class="hidden ml-0.5 px-1 rounded-full bg-rose-500 text-white text-[9px] font-black">!</span></button>
-    <button id="btn-toolbox-more" type="button" class="px-2.5 py-1.5 rounded-xl text-xs bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 font-extrabold whitespace-nowrap flex items-center gap-1" title="展开战绩、画坊、掌印、设置与音效百宝箱"><svg class="wss-ico"><use href="#ico-toolbox"/></svg><span class="hidden sm:inline">百宝箱</span></button>
+    <button id="btn-global-claim-all" type="button" aria-label="一键领奖" class="relative px-2.5 py-1.5 rounded-xl text-xs bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 font-extrabold whitespace-nowrap flex items-center gap-1" title="一键领取全部到期存单、已达标成就与免费名将"><svg class="wss-ico"><use href="#ico-gift"/></svg><span class="hidden sm:inline">领奖</span><span id="global-claim-dot" class="hidden ml-0.5 px-1 rounded-full bg-rose-500 text-white text-[9px] font-black">!</span></button>
+    <button id="btn-toolbox-more" type="button" aria-label="百宝箱" class="px-2.5 py-1.5 rounded-xl text-xs bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 font-extrabold whitespace-nowrap flex items-center gap-1" title="展开战绩、画坊、掌印、设置与音效百宝箱"><svg class="wss-ico"><use href="#ico-toolbox"/></svg><span class="hidden sm:inline">百宝箱</span></button>
   </div>
 </header>
 
@@ -9295,7 +9305,8 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="wss-pop-grid">
     <button type="button" class="wss-pop-item" id="vip89" onclick="document.getElementById('wss-toolbox-pop').classList.add('hidden');Club82.open('passes')">VIP 中心</button>
-    <button type="button" class="wss-pop-item" data-guide89>新手学堂</button>
+    <button type="button" class="wss-pop-item" data-school119>模式学堂</button>
+        <button type="button" class="wss-pop-item" data-guide89>新手学堂</button>
     <button id="btn-open-history" type="button" class="wss-pop-item"><svg class="wss-ico text-sky-300"><use href="#ico-scroll"/></svg><span>历史战绩</span></button>
     <button id="btn-open-bg-gallery-pop" type="button" class="wss-pop-item" onclick="if(window.openWssBgGallery)window.openWssBgGallery()"><svg class="wss-ico text-emerald-300"><use href="#ico-gallery"/></svg><span>锦绣画廊</span></button>
     <button id="btn-toolbox-perf" type="button" class="wss-pop-item" data-perf-toggle aria-label="省电模式" aria-pressed="false">省电模式 · 关</button>
@@ -9397,12 +9408,13 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
                   <span>牌局对战</span>
                 </div>
               </div>
-              <button class="c70-launch" type="button" title="选择五人或八人战局及身份偏好">制衡暗局 · 随机 ›</button>
+              <button class="c70-launch" type="button" title="选择五人或八人战局及身份偏好">制衡暗局·随机</button>
               <button id="btn-stage-quick-match" type="button" class="px-2.5 py-1 rounded-lg bg-amber-300 hover:bg-amber-200 text-slate-950 font-black text-[11px] shadow shrink-0">⚡ 速战</button>
             </div>
-            <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
-              <span id="lobby-active-mode-pill" class="px-2.5 py-0.5 rounded-full bg-black/35 border border-amber-300/55 text-amber-100 text-[11px] font-extrabold">👑 五人身份</span>
-              <span id="lobby-active-dcount-pill" class="px-2 py-0.5 rounded-full bg-black/30 border border-sky-300/45 text-sky-100 text-[11px] font-bold">🎲 点将 5 选 1</span>
+            <div class="mt-2.5 flex flex-wrap items-center gap-1.5 modeRail119">
+              <span id="lobby-active-mode-pill" class="px-2.5 py-0.5 rounded-full bg-black/35 border border-amber-300/55 text-amber-100 text-[11px] font-extrabold">五人身份</span>
+              <span id="lobby-active-dcount-pill" class="px-2 py-0.5 rounded-full bg-black/30 border border-sky-300/45 text-sky-100 text-[11px] font-bold">点将 5 选 1</span>
+              <button type="button" id="school-open119" aria-label="模式学堂 · 全模式教程" aria-haspopup="dialog" data-school119><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5q6-2 10 1 4-3 10-1v14q-6-2-10 1-4-3-10-1Z M12 6v14"/></svg>模式学堂</button>
               <button type="button" id="gate-edge" aria-label="鹤刃行 · 单机动作闯关" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 21 5-5m-3-3 6 6M8 13l10-10 3-1-1 4L10 16M4 19l1 1"/></svg>鹤刃行</button>
               <button type="button" id="gate-shanhai" title="山海劫 · 卡组远征">山海劫</button>
             </div>
@@ -9473,7 +9485,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="wss-stage-bottombar">
         <div class="wss-stage-summary">
           <span class="worlds-bar"><img class="worlds-sign" src="ink/worlds-small.webp" width="486" height="162" alt="万界狂想曲" translate="no" draggable="false"></span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V118.2 金鹤迎宾</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V119 万境同游</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万境星途 · 一万场超级活动已开放，进入「万史历」追踪</span>
         </div>
@@ -9500,7 +9512,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
               <div id="selected-hero-summary" class="text-[11px] text-slate-300 truncate mt-0.5"></div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <button type="button" data-guide89 class="touch-btn px-2 py-1 rounded-xl text-amber-200">学堂</button><button id="btn-start-tutorial" class="touch-btn px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 font-bold text-xs whitespace-nowrap">🎓 教学局</button>
+              <button type="button" data-school119="current" title="当前模式教程" class="touch-btn px-2 py-1 rounded-xl text-amber-200">学堂</button><button id="btn-start-tutorial" class="touch-btn px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 font-bold text-xs whitespace-nowrap">🎓 教学局</button>
               <button id="btn-start-match" class="touch-btn shimmer-btn px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-orange-500 hover:brightness-110 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/25 transition whitespace-nowrap">免费随机选将</button>
               <button id="btn-close-battle-drawer" type="button" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-600">✕</button>
             </div>
@@ -10359,14 +10371,14 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
 
       <div id="duel" class="imperial-panel rounded-2xl p-5 space-y-4">
         <div class="duel-head">
-          <div><h2>好友对战 <small>1 对 1</small></h2><p>双方各选一将，客席准备后由房主开战。</p></div>
+          <div><h2>好友对战 <small>1 对 1</small></h2><p>双方各选一将，客席准备后由房主开战。 <button type="button" class="roomHelp119" data-school119="online">联机教程</button></p></div>
           <strong id="p2p-status-badge" role="status">未连接</strong>
         </div>
         <div class="duel-tools">
           <button id="room-new" class="duel-main">创建房间</button>
           <div class="duel-line"><input id="room-input" autocapitalize="characters" autocomplete="off" placeholder="8 位房间号或邀请链接" aria-label="房间号或邀请链接"><button id="room-join">加入房间</button></div>
           <div id="room-invite" hidden>
-            <div class="duel-line"><b id="room-code"></b><button id="room-copy">复制房号</button><button id="room-share">邀请链接</button></div>
+            <div class="duel-line"><b id="room-code"></b><button id="room-copy">复制房号</button><button id="room-share">邀请链接</button><button type="button" id="room-qr119" aria-haspopup="dialog">扫码入房</button></div>
             <p>发给好友后请保持此页打开。双方需使用支持好友对战的版本。</p>
           </div>
           <div class="duel-line"><span>我的武将</span><select id="room-hero" aria-label="我的武将"></select></div>
@@ -10567,9 +10579,10 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
           <h2 class="text-lg sm:text-2xl font-extrabold text-amber-300">万界狂想曲 · 实战学堂</h2>
           <p class="text-xs sm:text-sm text-slate-300 mt-0.5">先跟教练打一轮，再进武将研习查将、试招或挑战 20 道练习。长卷可以按关键词搜索。</p>
         </div>
-        <button type="button" id="academy-launch112" class="lab-entry112" onclick="Academy112.open()">武将研习 · 试招与规则</button>
+        <button type="button" data-school119 class="lab-entry112">模式学堂 · 玩法演练</button>
+          <button type="button" id="academy-launch112" class="lab-entry112" onclick="Academy112.open()">武将研习 · 试招与规则</button>
         <button id="btn-rules-launch-tut" class="touch-btn shimmer-btn px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg">
-          🎓 进入 16 步实战教学
+          🎓 进入 16 步实战教学 · 首通加赠 68,888 元宝与 5 钻
         </button>
       </div>
 
@@ -10904,7 +10917,14 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">当前版本与历史更新。点开版号查看更新内容。</p>
-    <details data-release="V118.2" open><summary><strong>V118.2</strong> 金鹤迎宾 · 画成再入场</summary><p>纸鹤等到山水、题字、双城搭档和开始按钮就绪才会退场。进入大厅时也会等当前画卷和武将像，网络慢时可查看进度、重新加载或先进入游戏。</p><p>本版包含 V113 至 V118.1 的山河、灯会、行囊、鹤刃行、画集、千将重衡和青词权相。记得去邮箱领取万界同庆补偿，十个节日也换上了各自的专属礼物。</p></details>
+    <details data-release="V119" open><summary><strong>V119</strong> 万境同游 · 跨端同步与学堂结业礼</summary><div class="release-note">
+      <p>在电脑和手机上登录同一玩家 ID，进度会自动同步。账号页可扫码填写 ID，仍需原密码。离线修改会在联网后继续同步。正在对战时，请先回到大厅接收另一台设备的存档。</p>
+      <p>两端同时有新进度时，合并武将、收藏、任务与领奖记录。余额和同种道具数量冲突保留较高值，单端消费照常扣除。账号备用工具可下载最近一次云端合并前的两份原档。灯会、跑酷与鹤刃行也加入了同账号云档。</p>
+      <p>大厅「模式学堂」有 16 类 184 课。每课首通发 8,888 元宝、88 声望、1 张点将卡、2 张换将卡和 5 张 RTX 5090。千戏馆的 1,000 种赛制组合可试走，每种首次解出再得 888 元宝和 1 张 RTX 5090。</p>
+      <p>完成新手路线、每类课程和全课毕业可再获 5、3 和 9 钻石及额外物资。新手学堂、武将研习、16 步实战和鹤刃行试刃教学也有首通礼。已有完成记录的玩家打开模式学堂即可补领。点「奖簿」查明细。</p>
+      <p>好友房间新增扫码加入。优化手机横竖屏、账号页和大额元宝显示，修复千戏馆边缘落子和换设备时部分进度遗漏。</p>
+    </div></details>
+    <details data-release="V118.2"><summary><strong>V118.2</strong> 金鹤迎宾 · 画成再入场</summary><p>纸鹤等到山水、题字、双城搭档和开始按钮就绪才会退场。进入大厅时也会等当前画卷和武将像，网络慢时可查看进度、重新加载或先进入游戏。</p><p>本版包含 V113 至 V118.1 的山河、灯会、行囊、鹤刃行、画集、千将重衡和青词权相。记得去邮箱领取万界同庆补偿，十个节日也换上了各自的专属礼物。</p></details>
     <details data-release="V118.1"><summary><strong>V118.1</strong> 青词权相 · 游玩时长与全界面题字</summary><div class="release-note">
       <p><b>严嵩升为至臻典藏</b>　体力 8，保留「青词落墨」「明修暗渡」「洞守」「博纳」。重铸可为「票拟专权」充能 25 点，夺牌、取谋略并穿甲。代价是「台谏交章」留下不可驱散的弹章，下次自己准备前，首次受到他人伤害时多受 1 点且穿甲。已拥有的严嵩直接升级。</p>
       <p><b>额度明细</b>　从 VIP 中心查看实玩时长、当前玩法与每分钟额度。塔防、一纸风云、追逐、千戏馆、星轨联灯等分别计时。切换玩法保留零头，按轮折算的牌局不重复计在线时长。</p>
@@ -10969,7 +10989,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     </details>
     <details data-release="V101"><summary><strong>V101</strong> 同账号实时同步</summary>
       <p>在两台设备上使用同一个 16 位玩家 ID 和密码登录。游戏在前台自动接收云档，无需手动配对。切回游戏会立即核对，断网时进度保存在本机。为避免切换对局中的角色，战斗和塔防会在结束或退出后接收另一端的更新。</p>
-      <p>不冲突的改动会自动合并。两端都改动同一项且无法安全合并时，自动覆盖暂停，请在账号页点「核对差异」。覆盖前会保留备份。</p>
+      <p>同一玩家 ID 同时修改进度时，武将和收藏取并集，冲突余额和同种道具取较高值，单端正常消费照常生效。合并设备可在账号页的备用工具中导出最近一次合并前的两份原档。</p>
     </details>
     <details data-release="V100"><summary><strong>V100</strong> 鹤影潮生 · 山海战册与云端续战</summary>
       <p>鹤影潮生的任务、闯关和无尽每波自动保存，暂停或切到后台再保存当前战场。云账号玩家等「云端已存」后，用同一 ID 登录另一台设备，在选将页顶端点「续战」。旧版委托存档在原设备打开新版后自动接入。</p>
@@ -13026,7 +13046,7 @@ function initPwaSupport() {
     if (!document.querySelector('link[rel="manifest"]')) {
       const link = document.createElement('link');
       link.rel = 'manifest';
-      link.href = 'manifest.webmanifest?v=stars-57a60d00-quill1181';
+      link.href = 'manifest.webmanifest?v=119';
       document.head.appendChild(link);
     }
     // Register Service Worker on HTTPS/localhost so mobile Chrome/Edge enables native "Download Shortcut / Install App"
@@ -17992,7 +18012,7 @@ function refreshLabels112(){
 refreshLabels112();
 
 
-const chapters112=[["第一局，跟着按钮走", ["先来一次不会输的演习｜打开规则，点「进入 16 步实战教学」。跟着发亮区域点选手牌和目标，练完过牌、战术、发动技能、出杀、觉醒、重铸、拖牌和弃牌。教学局固定了手牌、对手和部分数值，并免去史传修习费用及相应奖励。正式对局要重新检查你的起手和谋略。", "不认识任何牌也能开始｜点「闯关练习」的第 1 题，观察体力条下的血、甲、牌、谋。点一张桃，再看变化行。过关后读原因，点下一题。想看看错误选择会怎样，按重开本题，先用盾再看体力。练习没有体力消耗、掉落、战绩和账号奖励，借来的武将不会加入收藏。", "想玩指定武将｜点「查武将」，搜姓名、编号、技能名或职业。选一人，看最上方的手牌、护甲和谋略，再找一项想触发的收益。点「用这名武将试招」，先看标准局面，再试残血或重甲。想试满充能大招，切到满充能再发动。", "如何获胜｜新手推荐单挑。将对手体力打到 0 或以下并让救援失败，自己仍存活便能取胜。多人局的胜利目标跟模式和身份走，开局先读阵营提示。练习木人只用于对比一次结算，不会代替真实对手出完整回合。"]], ["把第一回合拆成六步", ["准备｜查看本回合的标记、职业状态、技能冷却和持续效果。上轮放出去的伏兵可能在这里失效或兑现。不要把队友的准备阶段当成自己的刷新点。角色上方的护甲不会自动等量换成体力。", "判定｜如果头像边有延时牌，先看哪张后放。翻出判定牌后，根据花色决定本回合是否跳过摸牌或出牌等。手里有能应对的牌时按响应框处理。被跳过出牌时，少做一轮进攻计划，观察自己能留几张防守牌。", "摸牌｜看新增手牌，确认杀、闪、桃、装备和过牌锦囊有没有成组。摸牌总数会受技能、身份和印记影响。手牌再多也不保证能全部留到回合外。", "出牌｜对自己使用的牌先选牌，再点使用。需要目标时，选牌或技能后点高亮头像。若目标不亮，检查攻击距离、目标是否存活、杀次数、谋略或当前响应。可取消待选目标，已结算的出牌无法撤回。", "弃牌｜点击结束出牌。超出上限要处理多余手牌，手选需要弃置的牌再确认。智能弃牌会把已经选中的牌算进去、补足剩余张数并立即确认。想留下关键闪或桃时，自己选更稳妥。", "结束｜等结束阶段的补牌、清算和换席完成。轮到别人时仍可能问你是否出闪、打无懈或救人。状态未结算前反复点同一个按钮不会增加一次攻击机会。"]], ["第一手的三种选择", ["手里有杀、酒、闪和桃｜先看目标有几层护甲。对方手牌很多，第一张杀可能被闪掉。能先用过河拆桥削掉一张手牌，往往比直接喝酒稳妥。满血时别消耗桃。对方下一手能出杀时尽量留闪。", "手里缺杀｜先打无中生有，再看新牌能否接技能。没有过牌手段就考虑重铸闲牌。谋略够 3 点也可选运筹帷幄。别为了追杀把本回合仅有的防守牌换光。", "手里只有进攻牌｜先确认本回合能不能结束战斗。不能时，装备防具或使用盾，给自己留一次失误空间。先交防守牌会降低手牌数，有时能打开少手牌条件，有时会关闭手牌至少 4 张的加成。", "算一个例子｜对手有 2 甲、3 血，你有普通杀、酒、2 谋略。喝酒和破阵后，杀若命中且没有其他修正，直扣 3 血并保留对手 2 甲。若对方有闪，先找必中或拆牌。对方有免伤时，穿甲也不保证击倒。"]], ["血、甲、手牌与距离", ["看懂体力条｜当前体力决定能否存活，也是手牌上限的基础。默认留牌上限从当前体力算，至少 1 张。技能、装备、阵营关系和时代效果还能加减。宏学通贯让上限再加 1，扩充手牌上限的专门技能可再加 3。多留一张牌可能意味着下一轮多一次救援。", "护甲的上限｜普通角色的护甲上限等于体力上限，巨龙另有上限。普通伤害先扣甲再扣血。破坏护甲、护甲抵伤和无视护甲是三件事。前者直接移除甲，中者拦截伤害，后者可能让体力减少而护甲仍在。", "怎么判断够不够远｜看技能是否注明无视距离，再看武将射程、装备和临时距离调整。通常从存活座位沿两个方向取较近者。两个人隔着多名玩家时，疾行能让这回合的进攻多够到一格。自己有更长射程不代表被攻击时也更远。", "贴身也有用｜基础射程为 1 的人物，贴身造成符合条件的普通或元素伤害时，本周期首次可得 1 谋略和 1 战意。累积到 3 战意消耗 3 层，使该击加 1 并穿甲。看见战意接近 3 时，先确认攻击距离再决定谁来吃这一击。"]], ["谋略和五种战术", ["先算余额｜常规上限为 6，特定身份和模式可能调整。武将详情会列出普通起手。先看史传花多少，再留下一次想用的战术费用。例如 4 谋略可以先花 2 发动调度，再花 2 破阵。若先花 3 摸牌，剩 1 就不能立即调度。", "疾行突袭 · 2｜本回合的进攻距离缩短 1。多名角色存活时用来够到后排。只剩两名角色时，它也能满足明确注明单挑疾行替代的远距条件。已经打得到目标时，先想想是否值得触发拓路或借令。", "蓄势破阵 · 2｜下一次符合结算的伤害加 1 并穿甲。已有破阵不能重复购买。同类效果覆盖成一次，无法通过连续购买滚高伤害。若先发动伤害技能，破阵可能先被技能用掉。若杀被闪避，通常不会进入伤害结算。", "固若金汤 · 4｜至多增加 2 甲。距离上限只差 1 就只能加到 1，已经满甲时不会支付。对手以穿甲为主时，可把这些谋略用于过牌或进攻。", "运筹帷幄 · 3｜摸 2 牌。过牌本身不算打出一张锦囊，不能靠这个动作给授业凑类别。若手牌已大幅超过上限，先考虑能不能用掉新牌。", "奇袭破敌 · 4｜选一名其他角色，先造成 1 点穿甲伤害，再给仍存活的目标 1 层感电。感电给下一击用。反击已经导致终局时，不再向胜者补挂感电。目标准备免伤时，先判断是否值得花 4 点消耗它。"]], ["技能按钮为什么灰了", ["看技能类别｜主动技可以在出牌阶段点击。锁定、觉醒、使命和大部分被动技看触发条件自动结算。转换技每次成功使用会切换状态，以按钮当前展示的一面为准。限定技满足条件并使用后，本局不能再靠补充充能重复发动。", "看手里能支付的牌｜要求黑色时只能选黑桃或梅花，要求红色时选红桃或方块，要求红桃则只有红桃有效。对方没有手牌时不能进行需要双方都有手牌的交换。部分技能另有装备、充能和射程要求。", "先选后付｜无装备时熔铸要选两张牌，两张选全才一起支付。选了第一张又取消，原牌还在原位。交换、移花接木和黑牌夺取也会先核验手牌和目标。已经决定付费并完成效果后，不再回退。", "再看次数和冷却｜主招和变招共享使用机会。点过其中一招后，即使还能负担费用，另一招也会停用。本回合限一次、下个自身回合休整、本局限一次分别表示三种恢复规则，补手牌不能绕过其中任意一条。"]], ["史传主招和变招", ["两条路线｜2,127 名拥有史传的武将保留主招，并且获得一种基于个人打法安排的变招。余下 49 名采用专属搭配。打开查将看同源的两项名称。先试按主招，再重开试变招，比看身价更容易找到合适打法。", "加成看哪个时间点｜发动时先看当下的手牌、体力、谋略、装备、距离和目标状态。之后结算修习、技能和符合条件的奖励。举例来说，条件是自己无甲，发动前有 1 甲，本招后来花掉那层甲也不会补发奖励。", "满足条件再点还是先点｜奖励若要求手牌至少 4 张，当前正好 4 张，优先发动。若要求手牌不超过 3 张，先打出一张再考虑。要求本回合未出牌时，技能和战术通常不会消耗打出手牌的记录，出装备则会计数。", "条件与目标｜目标有甲、目标牌数更多、距离为 1 都需要选定具体对手。对甲厚目标有额外效果的技能，可能对无甲角色更适合用另一招。自由试招会显示当前木人能触发的加成。若主效果已经结束战斗，后续奖励不继续结算。"]], ["修习如何算账", ["只认武将配置｜修习写在个人的史传和变招末尾。两种招式共用首次、次数和休整。不会按玩家输赢或付费情况改变。主副将有各自的史传时分别记账，职业和品质补给取主将。", "需要准备资源｜用计花 1 谋略，调度花 2。筹划花 1 并休整，决策花 2 并休整，按兵和蓄锐都花 3 并休整，蓄锐另有小体力起手限制。假如你在自己的第 2 个回合使用休整技，第 3 个不能用，第 4 个才恢复。", "次数有限的收益｜从容在本局首次得 1 谋略，伏兵在首次摸 1 牌并得 1 甲，储备只奖励前两次。首次用变招也会占用这个奖励。由于护甲和谋略有上限，必要时要先花掉一部分。", "连续行动收益｜整军每次摸 1 牌、得 1 甲。安营有一次在带伤时把甲换成回复。续战摸 1 并回 1，满血改得甲。振旅在续战基础上首次还会获得破阵。破围每次摸 1、得 1 甲并获得破阵。破阵不能自行叠出多层。"]], ["品质、起手与后手", ["先看个人起手｜普通对局默认发 4 牌、2 谋略，额外物资和轻体力补给按武将配置调整。部分武将会增减一张起手牌或改变初始甲与谋略。小体力起手加摸适用于上限至多 6 的常规非巨躯人物及相应至臻，蓄锐除外。传世名宿体力上限恰为 7 也有额外 1 牌。", "百战良将与九州名将｜良将入场得 1 甲，能帮你扛第一下普通伤害。名将首次触发自己的职业能力时，额外得 1 谋略。对手品质不会再临时触发额外的低品质补偿，身价也不直接换算成单次伤害。", "绝代史诗与传世名宿｜史诗第一次用战术返 1 谋略，当时无甲另得 1 甲。名宿首次真正扣血后存活则摸 1、得 2 甲并回 1 血。穿甲可以造成这次扣血，但纯扣甲不会触发。对方已交这份补给，再考虑投入第二波。", "无双神将与至臻典藏｜神将首次触发职业时摸 1 并得 1 甲。至臻体力上限至多 7 时入场得 1 甲，部分另有个人物资。至臻本命绝技以满充能起步，其他绝技按个人规则。孙宏祥以每回合的职业、授业和准备效果为主。", "标准单挑的后手｜标准本地单挑和同屏双人中，后手多 1 牌，有一次潜伏减伤。第一次进入出牌阶段前，通常伤害不能把后手打到 2 血以下，已经低于 2 不会因此回血。进入出牌阶段后保护消失。活动、教程和联网房间不套用这套额外后手物资。"]], ["看懂一次伤害", ["先看牌有没有命中｜杀先过是否能响应和是否打出闪。成功闪避时，通常不结算这张杀的直接伤害和附带元素，已经触发的出牌事件仍可能生效。不可闪只能关闭闪这一道门。", "再看伤害修正｜牌面基础值可能已包含酒、特定技能和元素杀的基础加成。进入伤害后再算贴身、破阵、额外强击、感电和武将修正。之后检查免伤、方阵、转移、减伤和挡伤。个别反击会在原攻击完成之前先结算。", "护甲示例｜目标有 2 甲。3 点普通伤害先移除 2 甲，再扣 1 血。若是 3 点穿甲，护甲保留而扣 3 血。若技能先卸 1 甲再打 1 点普通伤害，剩下的甲仍能挡住这 1 点。技能卸甲不等于护甲成功挡伤。", "打开复盘｜战斗中点开记录，选择伤害复盘。最近 48 笔按发动先后编号，点击一行看各步骤。直扣表示伤害入账值，体力前后还受回复、救援或连锁影响。编号旁的转折符号表示嵌套伤害。闪掉的杀没有进入伤害流程，去出牌记录找。"]], ["元素、印记和防线", ["火与霜｜灼烧威胁后续体力，冰霜影响摸牌节奏。两者与护甲分开记录，靠堆甲不能清除标记。对手正要进入准备和摸牌阶段时，先考虑施加元素能否比一笔普通伤害带来更多收益。", "感电｜进入伤害的目标每次消耗 1 层并让伤害增加 1。之后仍有减伤、免伤和护甲。看见感电减少却没有掉血，先查复盘。普通火、霜、感电各自最多 3 层，不要把同一种印记连续叠到溢出。", "延迟爆印｜埋下后等目标准备阶段引爆，每层 2 点穿甲。若埋印者此前让目标实际掉血，可以提前引爆，每层改为 1 点穿甲。提前引爆不再额外摸牌。目标马上出手且血量很低时，抢先引爆可能更重要。", "其他标记｜战意、星阵、诗墨、印玺和武将专属标记各有规则。净化基础元素通常只处理火、霜、感电。延时锦囊、爆印和挂在对手身上的变招要分别看清理条件。"]], ["变招不是按亮就赚", ["伏兵与绕行｜给目标布设等待锦囊或装备的变招时，先想对方是否必须出这些牌。对方可以选择先用基本牌，或干脆改走战术。闯关第 17 题先设伏再让木人过牌，重开后颠倒顺序，观察前一次出牌为何不会补算。", "封令与借令｜有的变招监听目标下令，有的监听自己下令。对手谋略不够时，用封令可能白等。自己准备疾行时，先用借令类招式可以同时得到距离和攻击机会。预留谋略支付前置费用，否则后一步会变灰。", "延后发生的收益｜有些效果在下一次挡伤、第一次出杀、第一次真正受伤或下次准备时结算。触发一次后从待办中移走。伤害复盘顶部列出与你相关的待触发变招、来源和对策。别把同名图标当作额外次数。", "主招案例｜先用留营，再由护甲挡住伤害，就能把防御换成手牌。若面对穿甲，没挡到时就只能等下次准备的保底。合约则让双方过牌，自己先得甲，违约时再补甲并让对方付出手牌。两者都值得提前发动，适合的对手不同。"]], ["充能、觉醒和使命", ["先看两个门槛｜看充能条是否到顶，再看冷却、次数、支付与目标是否合法。普通绝技入场至少按上限的 35% 起算，至臻普通绝技为 50%，标为至臻本命的绝技初始满充。准备阶段另补常规 15% 或本命 25%，按上限取整且不超过上限。特殊模式可能再给补充。", "怎么继续充能｜查看技能的充能提示。攻击、承伤、护甲抵挡、治疗、破甲等事件可根据绝技配置补充进度，已使用的限定技不会因为进度条变化而多一次。自己回合中途充满时，可以在结束前再检查一次。", "觉醒与衍生｜觉醒是达到条件自动触发，可能改变体力上限并增加技能。看到新按钮先读费用，再决定是否要付牌。濒危觉醒不等于死亡免疫，若致命一击直接让你进入救援，要先想办法存活。", "使命可能失败｜使命会观察累计伤害、强制失牌、存活轮次或其他目标。成功和失败只会走其中一条。看清第几轮检查及失败条件。单挑缺少多人击杀机会时，部分使命有累计伤害替代要求，按个人条目查看。"]], ["诸葛亮 · 先选星，再定攻守", ["开局看什么｜找出卧龙观星、空城绝阵和七星续命。先算这一回合能否用杀。如果能，取黑星的冰霜、感电和必中很有价值。若手牌里没有杀，又处在危险血量，红星的护甲与回复更直接。", "实际点法｜点观星，选目标，从牌堆顶的三张里取一张，未取的保持相对顺序。取消不花次数。成功得 1 谋略，续命尚未消耗时另充 12 点。红牌给自己 1 甲，目标灼烧，自己体力不超过 3 时再回 1 血。黑牌给目标冰霜、感电各一层，本回合下一张杀不可闪。", "空城看手牌｜自己每次准备刷新一次防线。至多 2 张手牌时，首次符合条件的伤害会被免去，并补 1 甲和 1 谋略。手牌至少 3 张时，首次达到 2 点的重击改为减 1 并摸 1。两种效果共用机会。还有一次用黑桃牌当无懈的机会，要考虑会不会打乱自己的留牌。", "点灯还是留灯｜充满后主动使用可摸 2 牌，重置出杀和重铸，下两笔伤害各加 1 并穿甲。保留满灯到濒死则自动消耗，体力回到 2 并清掉灼烧。两条路径共用全局一次。如果手里有第二张杀，且能结束战斗，可以先打一张再点灯。", "对手怎么打｜看他的手牌数和灯。先用较小的攻击逼出低手牌空城，下一笔再投入高价值伤害。三张以上时轻击不会消耗重击防线。看见他主动点灯后，记得他失去了在濒死时自动续命的机会。"]], ["孙宏祥 · 三类授业", ["准备阶段留一层甲｜百祥赐福在准备时补 1 甲。进入准备时已经有甲，再得 1 谋略和破阵。若上一轮可以用闪保住最后 1 甲，下一轮有机会多出一笔穿甲伤害。别让无关的小伤害先花掉破阵。", "宏学通贯｜摸牌阶段多摸 1，手牌上限加 1。每个自身回合的首张普通锦囊或奇谋多摸 1。打出第一张无中生有，先少一张，再摸两张外加一张，净增两张。第二张同类牌没有这笔额外摸牌。", "授业按已经打出的种类计｜尚未出牌或只出一类时，摸 1 并造成 1 普通伤害。两类时摸 1，回 1 血，满血换成 1 甲，再造成 1 穿甲。三类及以上时保留补给，随机弃目标 1 手牌，穿甲提高到 2。对方没手牌也能吃到伤害。", "实操路线｜先用盾，再打无中生有，接诸葛连弩。此时基本、锦囊、装备三类已经齐全。检查提示后使用江大宗师。两张不同名字的基本牌仍是同一类。发战术、拿牌、获得装备和手里持有不同类都不能替代成功出牌。", "什么时候换招｜没凑齐牌类时可试因材施教，观察补到哪一类。对手护甲很厚时也可选择拆甲供队友追击。授业和变招当回合只能二选一。对手可以提前拆掉他的关键装备牌、压手牌数量，或在他准备前破掉最后一层甲。"]], ["让每个职业上场", ["先问一个问题｜你打算用哪一个动作触发职业？出门前只记这一条，比背整套技能容易。以下职业效果从对局规则表读取。每个自身准备周期通常只发动一次，双将以主将职业为准。"]], ["怎样安排出牌顺序", ["先拆再攻｜目标只有两张手牌，可能藏着闪。先用拆牌类效果降低防守资源，再打需要命中的牌。若你的技能要求对方手牌多，先读条件再决定拆不拆。目标空手会直接关闭某些手牌交换。", "先穿再拆｜你有一笔穿甲和一张普通杀，对手 2 甲。若某招要求目标有甲，先兑现这个条件，再用穿甲压血。若后续攻击都不穿甲，先卸甲更合算。没有一种固定顺序适合所有人。", "先用还是等下轮｜点亮的伤害招可以逼出免伤，也可能替对手触发低血觉醒。准备交大招前，记住对方有没有留灯、首伤防线和可救援队友。只剩一张价值很高的牌时，最好别在没看清支付要求前点熔铸。", "反打例子｜你有两层甲，对方有反击。主动伤害刚好能打穿对方护甲并不代表自己安全。看复盘中带转折符号的单独记录，先确认反伤什么时候到，再决定要不要提前用桃。"]], ["锦囊、延时牌和响应", ["想用闪却点不动｜闪通常只在需要你回应杀或特定群攻时出现。等响应框显示有效牌，选中后确认。目标不可闪、没有合格牌或已结算时不会再给补出窗口。对方已经出杀后再点自己的主动技能通常来不及。", "无懈用在什么时候｜响应框会写明待抵消的对象和效果。群体锦囊可能按角色分别处理。手里只有一张无懈时，先看自己是否马上会被跳过关键阶段，以及队友能否自保。能把别的牌转换成无懈也要付出对应手牌。", "延时判定速查｜乐不思蜀判红桃能过，否则跳过出牌。兵粮寸断判梅花能过，否则跳过摸牌。闪电判黑桃会造成 3 伤，未触发则传给下一存活者。瘟疫判梅花触发 1 穿甲，否则传递。天火判到红桃触发 2 火伤。具体卡面还可在万象牌谱核对。", "同名延时牌｜先看目标判定区。已有同名时，重复使用通常变为自己补牌，不能靠重复放同名牌强行让对方连续跳过几个回合。判定和延迟爆印走不同流程，拆掉一张延时锦囊不会把身上的爆印一同清掉。"]], ["濒死、救援与反击", ["负体力是什么意思｜1 血承受 2 点有效伤害会变成负 1。需要补 2 点体力才能回到 1。普通桃只能补 1，蟠桃可补 2。护甲不能代替需要补回的体力。先判断现有救援总量够不够，再决定要不要冒险。", "谁可以救｜通常从当前行动席起顺时针询问存活的非巨龙角色。能救的人可继续出牌直到至少回到 1。酒在自己的濒死窗口可用，不能用来救别人。自动续命类效果会按各自时机先行检查。", "反击先结束了对局｜出手者在反击里先阵亡并且已经分出胜负，原伤害链会中止。去复盘查看直扣和最终血量，如果一次伤害引发救援，最终血量可能高于简单相减的数字。", "巨龙例外｜巨龙直接造成的致命伤害会留 1 血，真正危险的是后续玩家补刀。巨龙自己不进入普通求救。不要把巨龙的留命当成抵挡普通攻击、印记和其他来源的保险。"]], ["身份和多人局", ["身份局的第一步｜先读本局身份和开局简报，确认主公、队友、对手和当前胜利条件。五人、八人和争旗的目标不同。半公开身份下别人可能尚未表态，群攻会波及其他角色，不能把每个人都视为安全攻击目标。", "国战双将｜两位武将的体力取平均并向上取整，同势力开局多 1 甲。职业看主将，技能合并且相同编号不会重复加入。选搭档时检查行动顺序是否冲突，例如两招都想消耗最后一张黑牌，就需要更多补牌。", "斗地主和挑战｜地主有额外体力，农民要配合集火并考虑互救。挑战首领时，联军合力对付高血量魔神。见到队友只剩 1 血，打群攻前先判断会不会先把自己人送走。能拆甲的武将应尽量在主攻队友前行动。", "单挑和同屏｜同屏轮流操作时，交接前先结束当前响应和弃牌，接手后再确认自己的手牌与视角。标准本地单挑的后手护持只陪你到首次出牌，不会在下个回合回来。"]], ["巨龙和残局", ["如何登场｜常规牌堆额外加入巨龙降临。使用后自己回 1 血、得 1 甲并摸 3 牌。场上没有活龙时召唤 20 血、10 甲、起手 8 牌的巨龙。已经有活龙时改为补给巨龙。巨龙不占常规模式的胜利席位。", "行动可能换序｜注意额外行动提示。巨龙登场会插入行动，召唤者也会取得额外行动。之后出现乱序轮次时，先确认下一个能行动的是谁。巨龙存在时，第 3 次全场准备计数起会发生量子坍塌，相关体力和护甲上限逐步衰减。", "争夺最后一击｜巨龙有甲时可以先靠普通攻击消耗，也能用穿甲抢最后一击。坍塌击倒巨龙时还要看最后伤害来源。对手若已经快要倒下，别为争龙给他多出一轮摸牌、回血和充能。", "拖到残局｜长局注意疲劳提示和自己的行动次数。体力直接下降与受到普通伤害不同，护甲不一定能帮忙。教学、联网、特定试炼和特殊模式有自己的节奏，以局内提示为准。本地国战自第 22 个自身回合起进入疲劳，每两个自身回合加 1，至多 5 点。"]], ["复盘清单和练习路线", ["刚输掉第一局｜先看最后一次直接扣血，再顺着记录往前找最后一次能改变结果的选择。是先花了破阵，还是多出一张牌没留闪？重新进入自由试招选一个相似的预设，只改一件事，看直扣值如何变化。", "不会用低品质武将｜按职业搜「伏刃」「拓路」或「折冲」，先用标准木人完成职业条件，再切重甲对手。比较主招与变招哪个能保手牌，哪个能留谋略。强招有费用和休整，第二个自身回合通常要靠装备、战术或职业接力。", "三段练习｜第 1 至 8 题先练体力、战术、护甲和伤害。第 9 至 16 题练观星、留灯、宏学和授业。第 17 至 20 题练等待对方行动的变招。可以任意跳题，失败时重开，完成记录只保存在本机。", "怎样查更多细节｜查武将能搜个人技能和职业，规则长卷能搜关键字，实战手册保留各模式和判定细节，万象牌谱用于核对牌名与数量。实战遇到未理解的伤害，先打开出牌记录中的伤害复盘。"]]];
+const chapters112=[["第一局，跟着按钮走", ["先来一次不会输的演习｜打开规则，点「进入 16 步实战教学」。跟着发亮区域点选手牌和目标，练完过牌、战术、发动技能、出杀、觉醒、重铸、拖牌和弃牌。教学局固定了手牌、对手和部分数值，并免去史传修习费用及相应奖励。正式对局要重新检查你的起手和谋略。", "不认识任何牌也能开始｜点「闯关练习」的第 1 题，观察体力条下的血、甲、牌、谋。点一张桃，再看变化行。过关后读原因，点下一题。想看看错误选择会怎样，按重开本题，先用盾再看体力。练习不消耗体力，不计战绩。每题首通有 8,888 元宝、88 声望、军令和 RTX 5090，全通另送钻石。借来的武将不会加入收藏。", "想玩指定武将｜点「查武将」，搜姓名、编号、技能名或职业。选一人，看最上方的手牌、护甲和谋略，再找一项想触发的收益。点「用这名武将试招」，先看标准局面，再试残血或重甲。想试满充能大招，切到满充能再发动。", "如何获胜｜新手推荐单挑。将对手体力打到 0 或以下并让救援失败，自己仍存活便能取胜。多人局的胜利目标跟模式和身份走，开局先读阵营提示。练习木人只用于对比一次结算，不会代替真实对手出完整回合。"]], ["把第一回合拆成六步", ["准备｜查看本回合的标记、职业状态、技能冷却和持续效果。上轮放出去的伏兵可能在这里失效或兑现。不要把队友的准备阶段当成自己的刷新点。角色上方的护甲不会自动等量换成体力。", "判定｜如果头像边有延时牌，先看哪张后放。翻出判定牌后，根据花色决定本回合是否跳过摸牌或出牌等。手里有能应对的牌时按响应框处理。被跳过出牌时，少做一轮进攻计划，观察自己能留几张防守牌。", "摸牌｜看新增手牌，确认杀、闪、桃、装备和过牌锦囊有没有成组。摸牌总数会受技能、身份和印记影响。手牌再多也不保证能全部留到回合外。", "出牌｜对自己使用的牌先选牌，再点使用。需要目标时，选牌或技能后点高亮头像。若目标不亮，检查攻击距离、目标是否存活、杀次数、谋略或当前响应。可取消待选目标，已结算的出牌无法撤回。", "弃牌｜点击结束出牌。超出上限要处理多余手牌，手选需要弃置的牌再确认。智能弃牌会把已经选中的牌算进去、补足剩余张数并立即确认。想留下关键闪或桃时，自己选更稳妥。", "结束｜等结束阶段的补牌、清算和换席完成。轮到别人时仍可能问你是否出闪、打无懈或救人。状态未结算前反复点同一个按钮不会增加一次攻击机会。"]], ["第一手的三种选择", ["手里有杀、酒、闪和桃｜先看目标有几层护甲。对方手牌很多，第一张杀可能被闪掉。能先用过河拆桥削掉一张手牌，往往比直接喝酒稳妥。满血时别消耗桃。对方下一手能出杀时尽量留闪。", "手里缺杀｜先打无中生有，再看新牌能否接技能。没有过牌手段就考虑重铸闲牌。谋略够 3 点也可选运筹帷幄。别为了追杀把本回合仅有的防守牌换光。", "手里只有进攻牌｜先确认本回合能不能结束战斗。不能时，装备防具或使用盾，给自己留一次失误空间。先交防守牌会降低手牌数，有时能打开少手牌条件，有时会关闭手牌至少 4 张的加成。", "算一个例子｜对手有 2 甲、3 血，你有普通杀、酒、2 谋略。喝酒和破阵后，杀若命中且没有其他修正，直扣 3 血并保留对手 2 甲。若对方有闪，先找必中或拆牌。对方有免伤时，穿甲也不保证击倒。"]], ["血、甲、手牌与距离", ["看懂体力条｜当前体力决定能否存活，也是手牌上限的基础。默认留牌上限从当前体力算，至少 1 张。技能、装备、阵营关系和时代效果还能加减。宏学通贯让上限再加 1，扩充手牌上限的专门技能可再加 3。多留一张牌可能意味着下一轮多一次救援。", "护甲的上限｜普通角色的护甲上限等于体力上限，巨龙另有上限。普通伤害先扣甲再扣血。破坏护甲、护甲抵伤和无视护甲是三件事。前者直接移除甲，中者拦截伤害，后者可能让体力减少而护甲仍在。", "怎么判断够不够远｜看技能是否注明无视距离，再看武将射程、装备和临时距离调整。通常从存活座位沿两个方向取较近者。两个人隔着多名玩家时，疾行能让这回合的进攻多够到一格。自己有更长射程不代表被攻击时也更远。", "贴身也有用｜基础射程为 1 的人物，贴身造成符合条件的普通或元素伤害时，本周期首次可得 1 谋略和 1 战意。累积到 3 战意消耗 3 层，使该击加 1 并穿甲。看见战意接近 3 时，先确认攻击距离再决定谁来吃这一击。"]], ["谋略和五种战术", ["先算余额｜常规上限为 6，特定身份和模式可能调整。武将详情会列出普通起手。先看史传花多少，再留下一次想用的战术费用。例如 4 谋略可以先花 2 发动调度，再花 2 破阵。若先花 3 摸牌，剩 1 就不能立即调度。", "疾行突袭 · 2｜本回合的进攻距离缩短 1。多名角色存活时用来够到后排。只剩两名角色时，它也能满足明确注明单挑疾行替代的远距条件。已经打得到目标时，先想想是否值得触发拓路或借令。", "蓄势破阵 · 2｜下一次符合结算的伤害加 1 并穿甲。已有破阵不能重复购买。同类效果覆盖成一次，无法通过连续购买滚高伤害。若先发动伤害技能，破阵可能先被技能用掉。若杀被闪避，通常不会进入伤害结算。", "固若金汤 · 4｜至多增加 2 甲。距离上限只差 1 就只能加到 1，已经满甲时不会支付。对手以穿甲为主时，可把这些谋略用于过牌或进攻。", "运筹帷幄 · 3｜摸 2 牌。过牌本身不算打出一张锦囊，不能靠这个动作给授业凑类别。若手牌已大幅超过上限，先考虑能不能用掉新牌。", "奇袭破敌 · 4｜选一名其他角色，先造成 1 点穿甲伤害，再给仍存活的目标 1 层感电。感电给下一击用。反击已经导致终局时，不再向胜者补挂感电。目标准备免伤时，先判断是否值得花 4 点消耗它。"]], ["技能按钮为什么灰了", ["看技能类别｜主动技可以在出牌阶段点击。锁定、觉醒、使命和大部分被动技看触发条件自动结算。转换技每次成功使用会切换状态，以按钮当前展示的一面为准。限定技满足条件并使用后，本局不能再靠补充充能重复发动。", "看手里能支付的牌｜要求黑色时只能选黑桃或梅花，要求红色时选红桃或方块，要求红桃则只有红桃有效。对方没有手牌时不能进行需要双方都有手牌的交换。部分技能另有装备、充能和射程要求。", "先选后付｜无装备时熔铸要选两张牌，两张选全才一起支付。选了第一张又取消，原牌还在原位。交换、移花接木和黑牌夺取也会先核验手牌和目标。已经决定付费并完成效果后，不再回退。", "再看次数和冷却｜主招和变招共享使用机会。点过其中一招后，即使还能负担费用，另一招也会停用。本回合限一次、下个自身回合休整、本局限一次分别表示三种恢复规则，补手牌不能绕过其中任意一条。"]], ["史传主招和变招", ["两条路线｜2,127 名拥有史传的武将保留主招，并且获得一种基于个人打法安排的变招。余下 49 名采用专属搭配。打开查将看同源的两项名称。先试按主招，再重开试变招，比看身价更容易找到合适打法。", "加成看哪个时间点｜发动时先看当下的手牌、体力、谋略、装备、距离和目标状态。之后结算修习、技能和符合条件的奖励。举例来说，条件是自己无甲，发动前有 1 甲，本招后来花掉那层甲也不会补发奖励。", "满足条件再点还是先点｜奖励若要求手牌至少 4 张，当前正好 4 张，优先发动。若要求手牌不超过 3 张，先打出一张再考虑。要求本回合未出牌时，技能和战术通常不会消耗打出手牌的记录，出装备则会计数。", "条件与目标｜目标有甲、目标牌数更多、距离为 1 都需要选定具体对手。对甲厚目标有额外效果的技能，可能对无甲角色更适合用另一招。自由试招会显示当前木人能触发的加成。若主效果已经结束战斗，后续奖励不继续结算。"]], ["修习如何算账", ["只认武将配置｜修习写在个人的史传和变招末尾。两种招式共用首次、次数和休整。不会按玩家输赢或付费情况改变。主副将有各自的史传时分别记账，职业和品质补给取主将。", "需要准备资源｜用计花 1 谋略，调度花 2。筹划花 1 并休整，决策花 2 并休整，按兵和蓄锐都花 3 并休整，蓄锐另有小体力起手限制。假如你在自己的第 2 个回合使用休整技，第 3 个不能用，第 4 个才恢复。", "次数有限的收益｜从容在本局首次得 1 谋略，伏兵在首次摸 1 牌并得 1 甲，储备只奖励前两次。首次用变招也会占用这个奖励。由于护甲和谋略有上限，必要时要先花掉一部分。", "连续行动收益｜整军每次摸 1 牌、得 1 甲。安营有一次在带伤时把甲换成回复。续战摸 1 并回 1，满血改得甲。振旅在续战基础上首次还会获得破阵。破围每次摸 1、得 1 甲并获得破阵。破阵不能自行叠出多层。"]], ["品质、起手与后手", ["先看个人起手｜普通对局默认发 4 牌、2 谋略，额外物资和轻体力补给按武将配置调整。部分武将会增减一张起手牌或改变初始甲与谋略。小体力起手加摸适用于上限至多 6 的常规非巨躯人物及相应至臻，蓄锐除外。传世名宿体力上限恰为 7 也有额外 1 牌。", "百战良将与九州名将｜良将入场得 1 甲，能帮你扛第一下普通伤害。名将首次触发自己的职业能力时，额外得 1 谋略。对手品质不会再临时触发额外的低品质补偿，身价也不直接换算成单次伤害。", "绝代史诗与传世名宿｜史诗第一次用战术返 1 谋略，当时无甲另得 1 甲。名宿首次真正扣血后存活则摸 1、得 2 甲并回 1 血。穿甲可以造成这次扣血，但纯扣甲不会触发。对方已交这份补给，再考虑投入第二波。", "无双神将与至臻典藏｜神将首次触发职业时摸 1 并得 1 甲。至臻体力上限至多 7 时入场得 1 甲，部分另有个人物资。至臻本命绝技以满充能起步，其他绝技按个人规则。孙宏祥以每回合的职业、授业和准备效果为主。", "标准单挑的后手｜标准本地单挑和同屏双人中，后手多 1 牌，有一次潜伏减伤。第一次进入出牌阶段前，通常伤害不能把后手打到 2 血以下，已经低于 2 不会因此回血。进入出牌阶段后保护消失。活动、教程和联网房间不套用这套额外后手物资。"]], ["看懂一次伤害", ["先看牌有没有命中｜杀先过是否能响应和是否打出闪。成功闪避时，通常不结算这张杀的直接伤害和附带元素，已经触发的出牌事件仍可能生效。不可闪只能关闭闪这一道门。", "再看伤害修正｜牌面基础值可能已包含酒、特定技能和元素杀的基础加成。进入伤害后再算贴身、破阵、额外强击、感电和武将修正。之后检查免伤、方阵、转移、减伤和挡伤。个别反击会在原攻击完成之前先结算。", "护甲示例｜目标有 2 甲。3 点普通伤害先移除 2 甲，再扣 1 血。若是 3 点穿甲，护甲保留而扣 3 血。若技能先卸 1 甲再打 1 点普通伤害，剩下的甲仍能挡住这 1 点。技能卸甲不等于护甲成功挡伤。", "打开复盘｜战斗中点开记录，选择伤害复盘。最近 48 笔按发动先后编号，点击一行看各步骤。直扣表示伤害入账值，体力前后还受回复、救援或连锁影响。编号旁的转折符号表示嵌套伤害。闪掉的杀没有进入伤害流程，去出牌记录找。"]], ["元素、印记和防线", ["火与霜｜灼烧威胁后续体力，冰霜影响摸牌节奏。两者与护甲分开记录，靠堆甲不能清除标记。对手正要进入准备和摸牌阶段时，先考虑施加元素能否比一笔普通伤害带来更多收益。", "感电｜进入伤害的目标每次消耗 1 层并让伤害增加 1。之后仍有减伤、免伤和护甲。看见感电减少却没有掉血，先查复盘。普通火、霜、感电各自最多 3 层，不要把同一种印记连续叠到溢出。", "延迟爆印｜埋下后等目标准备阶段引爆，每层 2 点穿甲。若埋印者此前让目标实际掉血，可以提前引爆，每层改为 1 点穿甲。提前引爆不再额外摸牌。目标马上出手且血量很低时，抢先引爆可能更重要。", "其他标记｜战意、星阵、诗墨、印玺和武将专属标记各有规则。净化基础元素通常只处理火、霜、感电。延时锦囊、爆印和挂在对手身上的变招要分别看清理条件。"]], ["变招不是按亮就赚", ["伏兵与绕行｜给目标布设等待锦囊或装备的变招时，先想对方是否必须出这些牌。对方可以选择先用基本牌，或干脆改走战术。闯关第 17 题先设伏再让木人过牌，重开后颠倒顺序，观察前一次出牌为何不会补算。", "封令与借令｜有的变招监听目标下令，有的监听自己下令。对手谋略不够时，用封令可能白等。自己准备疾行时，先用借令类招式可以同时得到距离和攻击机会。预留谋略支付前置费用，否则后一步会变灰。", "延后发生的收益｜有些效果在下一次挡伤、第一次出杀、第一次真正受伤或下次准备时结算。触发一次后从待办中移走。伤害复盘顶部列出与你相关的待触发变招、来源和对策。别把同名图标当作额外次数。", "主招案例｜先用留营，再由护甲挡住伤害，就能把防御换成手牌。若面对穿甲，没挡到时就只能等下次准备的保底。合约则让双方过牌，自己先得甲，违约时再补甲并让对方付出手牌。两者都值得提前发动，适合的对手不同。"]], ["充能、觉醒和使命", ["先看两个门槛｜看充能条是否到顶，再看冷却、次数、支付与目标是否合法。普通绝技入场至少按上限的 35% 起算，至臻普通绝技为 50%，标为至臻本命的绝技初始满充。准备阶段另补常规 15% 或本命 25%，按上限取整且不超过上限。特殊模式可能再给补充。", "怎么继续充能｜查看技能的充能提示。攻击、承伤、护甲抵挡、治疗、破甲等事件可根据绝技配置补充进度，已使用的限定技不会因为进度条变化而多一次。自己回合中途充满时，可以在结束前再检查一次。", "觉醒与衍生｜觉醒是达到条件自动触发，可能改变体力上限并增加技能。看到新按钮先读费用，再决定是否要付牌。濒危觉醒不等于死亡免疫，若致命一击直接让你进入救援，要先想办法存活。", "使命可能失败｜使命会观察累计伤害、强制失牌、存活轮次或其他目标。成功和失败只会走其中一条。看清第几轮检查及失败条件。单挑缺少多人击杀机会时，部分使命有累计伤害替代要求，按个人条目查看。"]], ["诸葛亮 · 先选星，再定攻守", ["开局看什么｜找出卧龙观星、空城绝阵和七星续命。先算这一回合能否用杀。如果能，取黑星的冰霜、感电和必中很有价值。若手牌里没有杀，又处在危险血量，红星的护甲与回复更直接。", "实际点法｜点观星，选目标，从牌堆顶的三张里取一张，未取的保持相对顺序。取消不花次数。成功得 1 谋略，续命尚未消耗时另充 12 点。红牌给自己 1 甲，目标灼烧，自己体力不超过 3 时再回 1 血。黑牌给目标冰霜、感电各一层，本回合下一张杀不可闪。", "空城看手牌｜自己每次准备刷新一次防线。至多 2 张手牌时，首次符合条件的伤害会被免去，并补 1 甲和 1 谋略。手牌至少 3 张时，首次达到 2 点的重击改为减 1 并摸 1。两种效果共用机会。还有一次用黑桃牌当无懈的机会，要考虑会不会打乱自己的留牌。", "点灯还是留灯｜充满后主动使用可摸 2 牌，重置出杀和重铸，下两笔伤害各加 1 并穿甲。保留满灯到濒死则自动消耗，体力回到 2 并清掉灼烧。两条路径共用全局一次。如果手里有第二张杀，且能结束战斗，可以先打一张再点灯。", "对手怎么打｜看他的手牌数和灯。先用较小的攻击逼出低手牌空城，下一笔再投入高价值伤害。三张以上时轻击不会消耗重击防线。看见他主动点灯后，记得他失去了在濒死时自动续命的机会。"]], ["孙宏祥 · 三类授业", ["准备阶段留一层甲｜百祥赐福在准备时补 1 甲。进入准备时已经有甲，再得 1 谋略和破阵。若上一轮可以用闪保住最后 1 甲，下一轮有机会多出一笔穿甲伤害。别让无关的小伤害先花掉破阵。", "宏学通贯｜摸牌阶段多摸 1，手牌上限加 1。每个自身回合的首张普通锦囊或奇谋多摸 1。打出第一张无中生有，先少一张，再摸两张外加一张，净增两张。第二张同类牌没有这笔额外摸牌。", "授业按已经打出的种类计｜尚未出牌或只出一类时，摸 1 并造成 1 普通伤害。两类时摸 1，回 1 血，满血换成 1 甲，再造成 1 穿甲。三类及以上时保留补给，随机弃目标 1 手牌，穿甲提高到 2。对方没手牌也能吃到伤害。", "实操路线｜先用盾，再打无中生有，接诸葛连弩。此时基本、锦囊、装备三类已经齐全。检查提示后使用江大宗师。两张不同名字的基本牌仍是同一类。发战术、拿牌、获得装备和手里持有不同类都不能替代成功出牌。", "什么时候换招｜没凑齐牌类时可试因材施教，观察补到哪一类。对手护甲很厚时也可选择拆甲供队友追击。授业和变招当回合只能二选一。对手可以提前拆掉他的关键装备牌、压手牌数量，或在他准备前破掉最后一层甲。"]], ["让每个职业上场", ["先问一个问题｜你打算用哪一个动作触发职业？出门前只记这一条，比背整套技能容易。以下职业效果从对局规则表读取。每个自身准备周期通常只发动一次，双将以主将职业为准。"]], ["怎样安排出牌顺序", ["先拆再攻｜目标只有两张手牌，可能藏着闪。先用拆牌类效果降低防守资源，再打需要命中的牌。若你的技能要求对方手牌多，先读条件再决定拆不拆。目标空手会直接关闭某些手牌交换。", "先穿再拆｜你有一笔穿甲和一张普通杀，对手 2 甲。若某招要求目标有甲，先兑现这个条件，再用穿甲压血。若后续攻击都不穿甲，先卸甲更合算。没有一种固定顺序适合所有人。", "先用还是等下轮｜点亮的伤害招可以逼出免伤，也可能替对手触发低血觉醒。准备交大招前，记住对方有没有留灯、首伤防线和可救援队友。只剩一张价值很高的牌时，最好别在没看清支付要求前点熔铸。", "反打例子｜你有两层甲，对方有反击。主动伤害刚好能打穿对方护甲并不代表自己安全。看复盘中带转折符号的单独记录，先确认反伤什么时候到，再决定要不要提前用桃。"]], ["锦囊、延时牌和响应", ["想用闪却点不动｜闪通常只在需要你回应杀或特定群攻时出现。等响应框显示有效牌，选中后确认。目标不可闪、没有合格牌或已结算时不会再给补出窗口。对方已经出杀后再点自己的主动技能通常来不及。", "无懈用在什么时候｜响应框会写明待抵消的对象和效果。群体锦囊可能按角色分别处理。手里只有一张无懈时，先看自己是否马上会被跳过关键阶段，以及队友能否自保。能把别的牌转换成无懈也要付出对应手牌。", "延时判定速查｜乐不思蜀判红桃能过，否则跳过出牌。兵粮寸断判梅花能过，否则跳过摸牌。闪电判黑桃会造成 3 伤，未触发则传给下一存活者。瘟疫判梅花触发 1 穿甲，否则传递。天火判到红桃触发 2 火伤。具体卡面还可在万象牌谱核对。", "同名延时牌｜先看目标判定区。已有同名时，重复使用通常变为自己补牌，不能靠重复放同名牌强行让对方连续跳过几个回合。判定和延迟爆印走不同流程，拆掉一张延时锦囊不会把身上的爆印一同清掉。"]], ["濒死、救援与反击", ["负体力是什么意思｜1 血承受 2 点有效伤害会变成负 1。需要补 2 点体力才能回到 1。普通桃只能补 1，蟠桃可补 2。护甲不能代替需要补回的体力。先判断现有救援总量够不够，再决定要不要冒险。", "谁可以救｜通常从当前行动席起顺时针询问存活的非巨龙角色。能救的人可继续出牌直到至少回到 1。酒在自己的濒死窗口可用，不能用来救别人。自动续命类效果会按各自时机先行检查。", "反击先结束了对局｜出手者在反击里先阵亡并且已经分出胜负，原伤害链会中止。去复盘查看直扣和最终血量，如果一次伤害引发救援，最终血量可能高于简单相减的数字。", "巨龙例外｜巨龙直接造成的致命伤害会留 1 血，真正危险的是后续玩家补刀。巨龙自己不进入普通求救。不要把巨龙的留命当成抵挡普通攻击、印记和其他来源的保险。"]], ["身份和多人局", ["身份局的第一步｜先读本局身份和开局简报，确认主公、队友、对手和当前胜利条件。五人、八人和争旗的目标不同。半公开身份下别人可能尚未表态，群攻会波及其他角色，不能把每个人都视为安全攻击目标。", "国战双将｜两位武将的体力取平均并向上取整，同势力开局多 1 甲。职业看主将，技能合并且相同编号不会重复加入。选搭档时检查行动顺序是否冲突，例如两招都想消耗最后一张黑牌，就需要更多补牌。", "斗地主和挑战｜地主有额外体力，农民要配合集火并考虑互救。挑战首领时，联军合力对付高血量魔神。见到队友只剩 1 血，打群攻前先判断会不会先把自己人送走。能拆甲的武将应尽量在主攻队友前行动。", "单挑和同屏｜同屏轮流操作时，交接前先结束当前响应和弃牌，接手后再确认自己的手牌与视角。标准本地单挑的后手护持只陪你到首次出牌，不会在下个回合回来。"]], ["巨龙和残局", ["如何登场｜常规牌堆额外加入巨龙降临。使用后自己回 1 血、得 1 甲并摸 3 牌。场上没有活龙时召唤 20 血、10 甲、起手 8 牌的巨龙。已经有活龙时改为补给巨龙。巨龙不占常规模式的胜利席位。", "行动可能换序｜注意额外行动提示。巨龙登场会插入行动，召唤者也会取得额外行动。之后出现乱序轮次时，先确认下一个能行动的是谁。巨龙存在时，第 3 次全场准备计数起会发生量子坍塌，相关体力和护甲上限逐步衰减。", "争夺最后一击｜巨龙有甲时可以先靠普通攻击消耗，也能用穿甲抢最后一击。坍塌击倒巨龙时还要看最后伤害来源。对手若已经快要倒下，别为争龙给他多出一轮摸牌、回血和充能。", "拖到残局｜长局注意疲劳提示和自己的行动次数。体力直接下降与受到普通伤害不同，护甲不一定能帮忙。教学、联网、特定试炼和特殊模式有自己的节奏，以局内提示为准。本地国战自第 22 个自身回合起进入疲劳，每两个自身回合加 1，至多 5 点。"]], ["复盘清单和练习路线", ["刚输掉第一局｜先看最后一次直接扣血，再顺着记录往前找最后一次能改变结果的选择。是先花了破阵，还是多出一张牌没留闪？重新进入自由试招选一个相似的预设，只改一件事，看直扣值如何变化。", "不会用低品质武将｜按职业搜「伏刃」「拓路」或「折冲」，先用标准木人完成职业条件，再切重甲对手。比较主招与变招哪个能保手牌，哪个能留谋略。强招有费用和休整，第二个自身回合通常要靠装备、战术或职业接力。", "三段练习｜第 1 至 8 题先练体力、战术、护甲和伤害。第 9 至 16 题练观星、留灯、宏学和授业。第 17 至 20 题练等待对方行动的变招。可以任意跳题，失败时重开，完成记录只保存在本机。", "怎样查更多细节｜查武将能搜个人技能和职业，规则长卷能搜关键字，实战手册保留各模式和判定细节，万象牌谱用于核对牌名与数量。实战遇到未理解的伤害，先打开出牌记录中的伤害复盘。"]]];
 
 // 练习只在执行单个动作时装入对局。退出后还原界面所在的原对局，不走帐号结算。
 chapters112.find(c=>c[0]==='让每个职业上场')[1].push(...Object.entries(SCHOOL_BOOK).map(([a,[n,r,h]])=>ARCH_NAMES[a]+' · '+n+'｜'+r+h));
@@ -18036,9 +18056,18 @@ const Academy112=(()=>{
  lesson(art,'诱出军令',findPlan('warrant'),'等木人下令，触发变招，让它带上冰霜。','先点变招，再点木人疾行。','看清楚“对手用战术”和“自己用战术”的区别。对方不下令，待发动效果会在你的下次准备时结清。',a=>a.strat=6,'支 令疾 敌疾',(a,t)=>t.marks.frost&&t._rushed&&!a._plans112?.length);
  lesson(art,'给护甲留活路',findPlan('moat'),'用护甲接住一次攻击，触发变招给木人冰霜。','先点变招，再点普通来袭。用穿甲来袭做对照。', '只有真正挡下伤害的甲才能触发这次效果。对方可以用穿甲绕开。',a=>{a.shield=2;a.strat=6},'支 受穿 受1',(a,t,g)=>t.marks.frost&&g.history112?.some(r=>r.armor));
  const challenge=()=>state.index<0?null:steps[state.index];
- const storageKey=()=> 'wss_lessons112_'+String(typeof PROFILE==='object'&&PROFILE?.uid||typeof currentUsername==='string'&&currentUsername||'local');
+ const storageKey=()=> 'wss_lessons112_'+(window.__WSS_CURRENT_USER?'user:'+encodeURIComponent(window.__WSS_CURRENT_USER):'local');
  let state={hero:204,index:-1,preset:0,tab:0,term:'',grade:'',page:0,rule:0},g=null,dialog,working=false,done=new Set(),hint=false;
- const read=()=>{try{done=new Set(JSON.parse(localStorage.getItem(storageKey())||'[]'))}catch{done=new Set()}};
+ const read=()=>{
+  let values=[];
+  try{
+   const own=window.__WSS_CURRENT_USER;
+   const legacy=own&&PROFILE.uid?localStorage.getItem('wss_lessons112_'+PROFILE.uid):null;
+   const local=localStorage.getItem(storageKey())||legacy;
+   values=Array.isArray(PROFILE.lessons119)?PROFILE.lessons119:JSON.parse(local||'[]');
+  }catch{}
+  done=new Set((Array.isArray(values)?values:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<steps.length))
+ };
  const free=()=>state.index<0;
  const course=()=>challenge()?.hero?byID.get(challenge().hero):free()?byID.get(state.hero):basic;
  const msg=(x,cls='')=>'<p class="'+cls+'">'+esc(x)+'</p>';
@@ -18127,7 +18156,10 @@ const Academy112=(()=>{
    m.desc=action+'　你 '+delta(a,before[0])+'　木人 '+delta(t,before[1]);
    if(c&&c.pass(a,t,m)){
      m.pass=true;done.add(state.index);
-     if(paint)try{localStorage.setItem(storageKey(),JSON.stringify([...done]))}catch{}
+     if(paint){
+     if(!WssScholar119.notify({lessons119:[...done]}).ok){m.pass=false;done.delete(state.index);m.desc='进度未保存，请重开本题。'}
+     else if(!window.__WSS_CURRENT_USER)try{localStorage.setItem(storageKey(),JSON.stringify([...done]))}catch{}
+    }
    }
   }catch(e){if(!paint)throw e;console.error(e);m.desc='本次演习未能结算，请重开本题。';m.over=true}
   finally{G=prior;working=false;delete window.__wssPractice112;if(paint){renderPane();const box=dialog.querySelector('.lm-stage112');if(box&&!g.pass)box.scrollTop=remember}}
@@ -18151,7 +18183,7 @@ const Academy112=(()=>{
    if(g.desc)body+='<div class="lm-note112" role="status">'+esc(g.desc)+'</div>';
    const retry=btn('reset',0,item?'重开本题':'重置演练');
    if(g.pass){
-    body+='<div class="lm-success112"><h3>过关 · '+item.title+'</h3>'+msg(item.why)+'<div class="lm-bar112">'+(state.index<steps.length-1?btn('lesson',state.index+1,'下一题 →',true):btn('hero',204,'自由试招 →',true))+retry+'</div></div>';
+    body+='<div class="lm-success112"><h3>过关 · '+item.title+'</h3><p>首次通关的奖励可在模式学堂的奖簿查看。</p>'+msg(item.why)+'<div class="lm-bar112">'+(state.index<steps.length-1?btn('lesson',state.index+1,'下一题 →',true):btn('hero',204,'自由试招 →',true))+retry+'</div></div>';
    }else{
     if(g.over||item&&g.count>=item.actions.length+1)body+=msg('这次没有达成目标。看看复盘，换个先后顺序再试。','lm-warn112');
     const batch=permitted(a),grouped=item?[['你的选择',batch]]:[['主动技能',batch.filter(isSkill)],['手牌',batch.filter(x=>x[0]==='#')],['战术与来袭',batch.filter(x=>actions[x])]];
@@ -18201,7 +18233,7 @@ const Academy112=(()=>{
  }
  function list(){
   if(state.tab===0)return '<div class="lm-selection112"><input id="lm-find112" type="search" placeholder="搜武将、技能、编号" aria-label="查找武将" value="'+esc(state.term)+'"><select id="lm-grade112" aria-label="按品质筛选"><option value="">全部品质</option>'+Object.keys(grades).map(k=>'<option value="'+k+'" '+(state.grade===k?'selected':'')+'>'+grades[k]+'</option>').join('')+'</select></div><div class="lm-bar112">'+btn('hero',204,'诸葛亮')+btn('hero',1174,'孙宏祥')+btn('clear',0,'清空')+'</div><div id="lm-results112">'+heroList()+'</div>';
-  if(state.tab===1)return '<div class="lm-progress112">演武进度　'+done.size+' / '+steps.length+'<progress max="'+steps.length+'" value="'+done.size+'"></progress></div>'+steps.map((c,i)=>(c.group!==steps[i-1]?.group?title(c.group):'')+btn('lesson',i,(done.has(i)?'✓ ':'')+String(i+1).padStart(2,'0')+'　'+c.title,i===state.index)).join('');
+  if(state.tab===1)return '<div class="lm-progress112">首通赠 8,888 元宝与军令等　·　演武进度　'+done.size+' / '+steps.length+'<progress max="'+steps.length+'" value="'+done.size+'"></progress></div>'+steps.map((c,i)=>(c.group!==steps[i-1]?.group?title(c.group):'')+btn('lesson',i,(done.has(i)?'✓ ':'')+String(i+1).padStart(2,'0')+'　'+c.title,i===state.index)).join('');
   if(state.tab===2)return '<input type="search" aria-label="搜索长卷" id="lm-book112" placeholder="搜规则或关键词" value="'+esc(state.lookup||'')+'"><div id="lm-resultbook112">'+pageList()+'</div>';
   return '<div class="lm-who112">'+portrait(course())+'<div><h3>'+esc(course().n)+'</h3>'+btn('hero',state.hero,'换将')+'</div></div>'+heroSheet(course()).split('</button></div></div>').slice(1).join('')
  }
@@ -19715,7 +19747,7 @@ const Court70=(()=>{
  function paint(){
   const p=pref(),active=identity(lobbyMode);
   document.querySelectorAll('.c70-launch').forEach(b=>{
-   b.textContent=active?name(p.id)+' · '+(p.role||'随机')+' ›':'身份局设置 ›';
+   b.textContent=active?name(p.id)+'·'+(p.role||'随机'):'身份局设置 ›';
   })
  }
  function setup(){
@@ -20416,7 +20448,7 @@ const WSS_TUT_STEPS=[
  ["给防守留一手", "对方出杀时，等响应框弹出再选闪。濒死时看还差多少体力，普通桃回 1，蟠桃回 2。", "酒能在你自己濒死时自救。留意响应框里的目标。", "#player-hand"],
  ["决定弃掉哪些牌", "先看手牌上限。结束出牌后若需要弃牌，手选后确认就能精确控制弃掉哪几张。", "智能弃牌会先弃你选中的牌，自动补足并立即确认。点之前先检查。", "#player-hand"],
  ["下一局，换个打法", "长按技能读条件。史传技要先满足条件才能拿加成。换一个职业，重新考虑第一张牌该怎么出。", "去实战手册查职业和史传，去万象牌谱查牌数。找好友切磋可到联机大厅。", "#player-skills-bar"],
- ["出师，接着打完这局", "点出师，再点结束出牌。若手牌超限，试试手选一张，再用智能弃牌补足。", "首次出师得 300 元宝、20 声望和 100 经验。复习可进规则里的练习。", "#btn-end-phase"]
+ ["出师，接着打完这局", "点出师，再点结束出牌。若手牌超限，试试手选一张，再用智能弃牌补足。", "出师原礼照发，首次另赠 68,888 元宝、688 声望、5 钻与道具。", "#btn-end-phase"]
 ].map(([title,desc,tip,sel],i)=>({title,desc,tip,sel,showAwake:i===8,isFinal:i===15}));
 function studyEvent(event,arg){
  if(!G?.isTutorial||G.over||G._studyClosed||G.turnIdx!==0)return;
@@ -20516,6 +20548,10 @@ function claimTutorialGradReward() {
     }
   } catch (e) {
     showToast('🎓 教学引导已完成，祝你武运昌隆！');
+  }
+  if(typeof PROFILE!=='undefined'&&PROFILE?.tutorialClearedV51){
+    const extra=window.WssScholar119?.notify();
+    if(extra?.keys?.length)addLog('学堂 · '+extra.note,'text-emerald-300 font-extrabold');
   }
   hideTutorialSpotlight();
 }
@@ -25095,6 +25131,7 @@ const WssRoom = (() => {
   function seats(){
     const btn=$('btn-p2p-launch'), sel=$('room-hero');
     $('room-new').hidden=connected()||!!active();
+    if(host&&room&&$('room-code').textContent===room)$('room-invite').hidden=connected()||!!active();
     $('room-input').parentElement.hidden=connected()||!!active();
     $('duel').querySelector('details').hidden=connected()||!!active();
     sel.disabled=ready||!!active();
@@ -25115,7 +25152,7 @@ const WssRoom = (() => {
     generation++; clearTimeout(timer);clearTimeout(retry);clearTimeout(paintTimer);
     link=null; p2pChannel=null;lastSeen=0; peer?.destroy();peer=null;p2pConn?.close();p2pConn=null;
     other=0;room='';token='';ready=false;tries=0;
-    $('room-invite').hidden=true;
+    $('room-invite').hidden=true;$('room-code').textContent='';window.WssRooms119?.clear();
     $('p2p-chat-log').replaceChildren();
     for(const id of ['p2p-local-sdp','p2p-remote-sdp'])$(id).value='';
     status('未连接'); seats();
@@ -25150,7 +25187,7 @@ const WssRoom = (() => {
       verified=true;link=c;clearTimeout(timer);clearTimeout(retry);tries=0;
       p2pChannel=manual?c:{readyState:'open',send:s=>c.send(s)};
       if(host)send({type:'welcome',token});
-      status('已连接');seats();heroes();
+      window.WssRooms119?.clear();status('已连接');seats();heroes();
       appendP2pLog('已连入房间。客席准备后，房主即可开战。','text-emerald-300');
       if(host&&G?.isOnlineMatch&&game){snapshot();if(question)send(question.data)}
     }
@@ -25222,7 +25259,7 @@ const WssRoom = (() => {
     try{
       if(G&&!G.over)return showToast('请先结束当前对局');
       const desc=asHost?null:JSON.parse(decodeURIComponent(escape(atob($('p2p-remote-sdp').value.trim()))));
-      if(desc?.type==='answer'&&host&&p2pConn)return await p2pConn.setRemoteDescription(desc);
+      if(desc?.type==='answer'&&host&&p2pConn){const pc=p2pConn;await pc.setRemoteDescription(desc);if(pc===p2pConn&&!connected())status('正在建立手动直连…');return}
       if(!asHost&&desc?.type!=='offer')throw Error();
       disconnect();host=asHost;
       const pc=p2pConn=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
@@ -25430,12 +25467,12 @@ const WssRoom = (() => {
     $('room-input').onkeydown=e=>{if(e.key==='Enter')$('room-join').click()};
     $('room-copy').onclick=()=>copy(room);
     $('room-share').onclick=()=>{
-      const url=location.href.split('#')[0]+'#room='+room;
-      if(navigator.share)navigator.share({title:'万界狂想曲 · 好友对战',url}).catch(()=>{});
+      const url=WssRooms119.address(room);
+      if(navigator.share)navigator.share({title:'万界狂想曲 · 好友对战',url}).catch(e=>{if(e?.name!=='AbortError')copy(url)});
       else copy(url);
     };
     $('room-retry').onclick=()=>{if(active()&&!host&&!connected()&&room)open(false,room,true);else if(!active())$('room-join').click()};
-    $('room-share').hidden=!/^https?:$/.test(location.protocol);
+    $('room-share').hidden=false;
     $('room-hero').onchange=()=>send({type:'seat',id:+$('room-hero').value,ready:false});
     $('btn-p2p-host').onclick=()=>manual(true);
     $('btn-p2p-join-open').onclick=()=>$('p2p-remote-sdp').focus();
@@ -25459,6 +25496,7 @@ const WssRoom = (() => {
       },true);
     }
     const invite=()=>{
+      if(document.getElementById('wss-boot'))return;
       if(!/^#room=[A-Z2-9]{8}$/.test(location.hash)||active())return;
       const id=parse(location.hash);$('room-input').value=id;
       if(window.__WSS_TITLE_ACTIVE){$('btn-start-game-hero').click();return}
@@ -25466,7 +25504,9 @@ const WssRoom = (() => {
     };
     window.addEventListener('hashchange',invite);
     window.addEventListener('load',invite,{once:true});
-    window.addEventListener('wss-entered',invite);
+    window.addEventListener('wss-cover-ready',invite);
+    window.addEventListener('wss-hall-ready',invite);
+    window.addEventListener('wss-cloud-applied',()=>{if(!active())heroes()});
     window.addEventListener('online',()=>{if(!host&&room&&token&&!connected())open(false,room,true)});
     heroes();seats();
   }
@@ -26232,7 +26272,7 @@ window.addEventListener('DOMContentLoaded', () => {
     const inp = document.getElementById('draft-count-input');
     if (inp) { inp.max = Math.min(50,Math.max(1, unlockedCnt)); inp.value = clamped; }
     const pill=document.getElementById('lobby-active-dcount-pill');
-    if(pill)pill.textContent='🎲 点将 '+clamped+' 选 1';
+    if(pill)pill.textContent='点将 '+clamped+' 选 1';
     document.querySelectorAll('.dcount-chip').forEach(b => {
       const v = parseInt(b.dataset.dcount, 10);
       b.className = v === clamped
@@ -26756,8 +26796,8 @@ window.addEventListener('DOMContentLoaded', () => {
    const examples=ALL_HEROES.filter(h=>h.s.some(sk=>PRIMITIVES[sk.e]?.chronicle?.[0]===key));
    sections.push(['史传',name,[rule,'可在武将库搜索「'+name+'」。代表武将有'+examples.slice(0,5).map(h=>h.n).join('、')+'。具体的条件奖励请看个人技能。']]);
  }
- sections.push(...[["操作","开场追逐怎么玩",["封面点搭档、摸摸头、拖动或长按蓄力。把中间的牌拖给其中一人，或点两人一起出招。「游园」能选搭档、换灵兽和玩三项小游戏。原版追逐仍可切换。","双城追逐用跳跃跨地障，连跳两次越过叠障，下滑躲悬锁。对准兽门换位突进，四枚星印发动合击。岔路口跳上高路得双倍，滑向低路补给。成功躲避可反击守关兽。","追鹤令在目标入圈时操作。金鹤、地障用跃起，赤印用射击，双靶分两次射击，紫阵可单键合击。无尽达标后可主动结算。按键可以在设置里调整。"]], ["操作", "手牌拖动、翻组和读牌", ["按下一张牌，移到另一张牌上松手，交换它们的位置。只改变显示顺序。拖到边缘稍停可翻组。", "长按不移动读说明。手牌多时用箭头翻组。横屏时点自己的名字查看装备，点技能或谋略展开按钮。"]], ["操作", "手选与智能弃牌怎么搭配", ["假设需要弃 3 张。想自己决定就点满 3 张，核对后确认。翻组仍保留选择。", "如果只确定要弃的 1 张，先点它，再点智能弃牌。系统将补选 2 张，立即弃掉这 3 张。不要先勾想保留的牌。"]], ["操作", "播报一闪而过，怎样复盘", ["先核对目标的体力和护甲，再查战报。穿甲可能让盾保持原值，灼烧等状态会延后扣血。", "手机横屏可以从菜单找战报。连续触发技能时，画面会限制同时出现的提示数，实际结算照常进行。"]], ["玩法", "不同人数怎样配牌", ["常规牌共 250 种，每副另加 2 张巨龙降临。按基础配额，单挑与同屏为 302 张，三人和斗地主为 462 张，五人、国战和首领为 682 张，八人与无尽为 962 张。", "万象牌谱可查单牌数量。点数 A 至 K 按 1 至 13 计算。摸牌堆和弃牌堆分开查找。"]], ["玩法", "先选职业，还是先看史传", ["先看你准备靠什么赢。点职业查常用节奏，再点史传看触发条件与代表武将。拿到武将后读本人技能，核对目标、次数和加成。", "以一鼓作气为例，想吃到首杀相关的收益，就得在出杀前发动。能发动不代表能拿到全部条件奖励。"]], ["玩法", "对手有盾，先出什么", ["准备穿甲后，把最重要的伤害留给下一击。先用其他伤害技能可能提前消耗破阵。", "对方仍能闪时，优先考虑必中或消耗对方手牌。对手有甲时再用火杀，留意下一次准备阶段的灼烧。"]], ["玩法", "身份局和组队局的目标", ["身份局先看自己的身份与胜利条件，再决定救谁。公开队伍的玩法看队标，目标能被点选不代表值得攻击。", "单挑只有一个对手。多人时先看谁接下来行动，再决定是压低他的体力，还是留防御牌等下一轮。"]], ["玩法", "从哪里找关卡与小玩法", ["大厅点「任务」查看征程录，点「万史历」看限时活动。点「鹤引三境」跟随孙宏祥挑战凯特琳、金克丝与乐芙兰。", "「扑克馆」有 45 种玩法，「十境战局」有 10 项挑战。先在各自入口看规则、奖励和限制，结算时核对本局进度。"]], ["联机", "八位房号，和朋友开一局", ["双方用同一版本，分别登录。房主在联机大厅创建房间，客人输入 8 位房号加入。网页版也可以发邀请链接。", "双方各选已拥有的武将。客人准备后房主开战。房主设备负责发牌和结算，建议只与信任的朋友对战。"]], ["联机", "断线重连与手动交换连接码", ["短时断线先保持两端页面打开，客人会尝试重连。房主刷新或关闭会结束牌局。", "连接超时可换网络，也可手动交换邀请和应答。手动方式没有自动重连。网络限制可能阻止直连。"]], ["联机", "换机码只在 5 分钟内有效", ["旧机登录，在账号页重新填原密码，生成 12 位换机码。新机填写同一密码与换机码，点接收存档。两端保持在线。", "旧机确认发送，新机核对账号、等级和资源后确认。旧机保留原档。同名账号需密码匹配，覆盖前会备份。"]], ["联机", "持续同步的方向和边界", ["新机接收前勾选持续同步。旧机为发送端，对局中暂停，结算后再更新。新机开始游戏或改变进度会停止同步。", "进行中的对局、自定义立绘和浏览器偏好不会跟随换机。想停止时点停止连接。"]], ["联机", "离线备份与云库", ["无法直连时，旧机填写原密码，保存加密文件。把 .wss 文件转到新机，填原密码后导入。先核对新档，再决定如何处理旧档。", "GitHub Pages 版默认保存在当前浏览器。云库需要另配服务。清除浏览器数据、换网址或换设备前请备份。不要分享密码、换机码或引渡码。"]]]);
- quiz.push(...[["要弃三张，只先点了桃，再点智能弃牌会怎样？", "保留桃", "桃也会被弃掉", 1, "手选的是弃牌。系统补足并立即确认。"], ["想换手牌顺序，应该怎么做？", "拖到另一张上松手", "点重铸", 0, "换位只改变显示顺序。重铸会消耗原牌。"], ["准备穿甲后，对方还能正常出闪吗？", "能", "不能", 0, "穿甲处理护甲。想封住闪，还需对应的必中效果。"], ["要问一张牌在八人局有几张，先去哪里？", "换机与同步", "万象牌谱", 1, "各人数使用的配额不同。"], ["客人网络中断，房主该怎么做？", "刷新页面", "保持页面打开", 1, "房主保留牌局，普通房间可以等待客人重连。"], ["哪一个号码用于邀请好友？", "8 位房号", "12 位换机码", 0, "换机码用于传送个人进度，不能分享。"], ["持续同步期间想在新机接着玩，先做什么？", "两边同时开局", "确认接收进度并停止连接", 1, "同步是单向的，新机改动进度会中止同步。"], ["准备清理浏览器缓存和站点数据，怎样保护本地档？", "先导出加密备份并保管原密码", "只记住昵称", 0, "站点数据包含本机存档。静态网页不会自动备份到云端。"]]);
+ sections.push(...[["操作","开场追逐怎么玩",["封面点搭档、摸摸头、拖动或长按蓄力。把中间的牌拖给其中一人，或点两人一起出招。「游园」能选搭档、换灵兽和玩三项小游戏。原版追逐仍可切换。","双城追逐用跳跃跨地障，连跳两次越过叠障，下滑躲悬锁。对准兽门换位突进，四枚星印发动合击。岔路口跳上高路得双倍，滑向低路补给。成功躲避可反击守关兽。","追鹤令在目标入圈时操作。金鹤、地障用跃起，赤印用射击，双靶分两次射击，紫阵可单键合击。无尽达标后可主动结算。按键可以在设置里调整。"]], ["操作", "手牌拖动、翻组和读牌", ["按下一张牌，移到另一张牌上松手，交换它们的位置。只改变显示顺序。拖到边缘稍停可翻组。", "长按不移动读说明。手牌多时用箭头翻组。横屏时点自己的名字查看装备，点技能或谋略展开按钮。"]], ["操作", "手选与智能弃牌怎么搭配", ["假设需要弃 3 张。想自己决定就点满 3 张，核对后确认。翻组仍保留选择。", "如果只确定要弃的 1 张，先点它，再点智能弃牌。系统将补选 2 张，立即弃掉这 3 张。不要先勾想保留的牌。"]], ["操作", "播报一闪而过，怎样复盘", ["先核对目标的体力和护甲，再查战报。穿甲可能让盾保持原值，灼烧等状态会延后扣血。", "手机横屏可以从菜单找战报。连续触发技能时，画面会限制同时出现的提示数，实际结算照常进行。"]], ["玩法", "不同人数怎样配牌", ["常规牌共 250 种，每副另加 2 张巨龙降临。按基础配额，单挑与同屏为 302 张，三人和斗地主为 462 张，五人、国战和首领为 682 张，八人与无尽为 962 张。", "万象牌谱可查单牌数量。点数 A 至 K 按 1 至 13 计算。摸牌堆和弃牌堆分开查找。"]], ["玩法", "先选职业，还是先看史传", ["先看你准备靠什么赢。点职业查常用节奏，再点史传看触发条件与代表武将。拿到武将后读本人技能，核对目标、次数和加成。", "以一鼓作气为例，想吃到首杀相关的收益，就得在出杀前发动。能发动不代表能拿到全部条件奖励。"]], ["玩法", "对手有盾，先出什么", ["准备穿甲后，把最重要的伤害留给下一击。先用其他伤害技能可能提前消耗破阵。", "对方仍能闪时，优先考虑必中或消耗对方手牌。对手有甲时再用火杀，留意下一次准备阶段的灼烧。"]], ["玩法", "身份局和组队局的目标", ["身份局先看自己的身份与胜利条件，再决定救谁。公开队伍的玩法看队标，目标能被点选不代表值得攻击。", "单挑只有一个对手。多人时先看谁接下来行动，再决定是压低他的体力，还是留防御牌等下一轮。"]], ["玩法", "从哪里找关卡与小玩法", ["大厅点「任务」查看征程录，点「万史历」看限时活动。点「鹤引三境」跟随孙宏祥挑战凯特琳、金克丝与乐芙兰。", "「扑克馆」有 45 种玩法，「十境战局」有 10 项挑战。先在各自入口看规则、奖励和限制，结算时核对本局进度。"]], ["联机", "八位房号，和朋友开一局", ["双方用同一版本，分别登录。房主在联机大厅创建房间，客人输入 8 位房号加入。也可用房主的邀请链接或扫码入房。", "双方各选已拥有的武将。客人准备后房主开战。房主设备负责发牌和结算，建议只与信任的朋友对战。"]], ["联机", "断线重连与手动交换连接码", ["短时断线先保持两端页面打开，客人会尝试重连。房主刷新或关闭会结束牌局。", "连接超时可换网络，也可手动交换邀请和应答。手动方式没有自动重连。网络限制可能阻止直连。"]], ["联机", "换机码只在 5 分钟内有效", ["旧机登录，在账号页重新填原密码，生成 12 位换机码。新机填写同一密码与换机码，点接收存档。两端保持在线。", "旧机确认发送，新机核对账号、等级和资源后确认。旧机保留原档。同名账号需密码匹配，覆盖前会备份。"]], ["联机", "同账号换机与自动合档", ["在原设备的账号页启用云同步，等到已同步。在另一台设备选跨设备密码登录，填同一个 16 位玩家 ID 和原密码。也可以扫账号页的登录码填入 ID。两端使用 V119，同名账号请核对 ID。", "对局时先保存在本机，回到大厅接收另一端进度。冲突会自动合并，武将和收藏去重，每种资源分别保留较高值。正常消费照常同步。自定义立绘和设备偏好留在本机。"]], ["联机", "离线备份与云库", ["无法直连时，旧机填写原密码，保存加密文件。把 .wss 文件转到新机，填原密码后导入。先核对新档，再决定如何处理旧档。", "联网登录后会自动同步。合档前的两份存档可以在发生合并的设备上从账号备用工具导出。清除浏览器数据、换网址或换设备前请备份。不要分享密码、换机码或引渡码。"]]]);
+ quiz.push(...[["要弃三张，只先点了桃，再点智能弃牌会怎样？", "保留桃", "桃也会被弃掉", 1, "手选的是弃牌。系统补足并立即确认。"], ["想换手牌顺序，应该怎么做？", "拖到另一张上松手", "点重铸", 0, "换位只改变显示顺序。重铸会消耗原牌。"], ["准备穿甲后，对方还能正常出闪吗？", "能", "不能", 0, "穿甲处理护甲。想封住闪，还需对应的必中效果。"], ["要问一张牌在八人局有几张，先去哪里？", "换机与同步", "万象牌谱", 1, "各人数使用的配额不同。"], ["客人网络中断，房主该怎么做？", "刷新页面", "保持页面打开", 1, "房主保留牌局，普通房间可以等待客人重连。"], ["哪一个号码用于邀请好友？", "8 位房号", "12 位换机码", 0, "换机码用于传送个人进度，不能分享。"], ["想换到手机接着玩，先做什么？", "两边同时开局", "等原设备已同步，用同一玩家 ID 登录", 1, "两端登录同一 ID 后自动同步。同时有新进度会自动合并。"], ["准备清理浏览器缓存和站点数据，怎样保护本地档？", "先导出加密备份并保管原密码", "只记住昵称", 0, "站点数据包含本机存档。请先确认已同步，再导出加密备份。"]]);
  sections.push(
   ['道具','疯狂星期四与钻石直购',['疯狂星期四按本机日期抽取当日折扣，减 10% 至 66%。每提高 1 个百分点，抽取权重从 57 逐档减至 1，所有渠道当天结果相同。点将卡、换将卡、互动道具、活动商店和 RTX 5090 共享每份存档 100 件优惠额度。库存与赠礼不占额度，超出按原价结算。','3 钻石兑换 66 张 RTX 5090，不占元宝日限购。周四剩余至少 66 件时整组打折，按整数四舍五入，未省钻不扣额度。青玉流萤、丹霞烙印、紫微星轨永久光效现价分别为 2、3、4 钻。']],
   ['模式','鹤影潮生 · 九渡',['三章九战，任选英雄。选上中下三路，相邻可转道。每章最后迎战镇关首领。金色箭头指向目标，护灯要跟住青圈。超时仍可过关，会失去速胜奖励并引来增援。','开局择一件遗珍。六系各六件，同系三件觉醒、两系各两件共鸣。经过行商、锻炉、血契、灵泉、猎场或奇遇，能用星砂淬炼、疗伤或净咒。星砂和遗珍只在本局有效。','战前点「风浪」选游历、破阵、修罗、无间，九渡胜利分别奖励 18、24、30、36 元宝。今日同图按北京时间换图。选择今日同图或输入六位图号，可提前查看起手遗珍。相同图号的路线和起手选项一致，战斗掉落仍有变化。','连续击杀提高敌方战意，久站会引雷。铁壁使护兵、引魂医疗伤、惊弦手锁定连射。首领两次变招，护卫破盾后有 3.5 秒易伤。第二章起会看到敌军的军令。前两章末可接受带代价的战魂或免费淬炼，末章胜利即结算。暂停点行囊可查全部先锋、遗珍、诅咒和天气。其他三种玩法也加入遗珍与可选试炼。']],
@@ -26785,9 +26825,15 @@ window.addEventListener('DOMContentLoaded', () => {
    const [h,s,pr,id]=examples[0];
    sections.push(['史传',safeTerm(s)+' · '+safeTerm(h),[Brief81.pair(id),'共用这一基础效果的武将包括'+examples.slice(0,5).map(x=>safeTerm(x[0])).join('、')+'。加成因人而异，搜索武将名可查本人技能。']]);
  }
- const answers=new Map(),groups=['入门','操作','玩法','联机','结算','技能','职业','史传','模式','实战','练习','全部'];
+ const answers=new Map();
+ const mastered119=()=>new Set((Array.isArray(PROFILE.manual119)?PROFILE.manual119:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<quiz.length));
+ const quizStatus119=()=>'已通过 '+mastered119().size+' / '+quiz.length+' · 每题首通 8,888 元宝等，全通过另有 3 钻';
+ let sheetOwner119;
+ const groups=['入门','操作','玩法','联机','结算','技能','职业','史传','模式','实战','练习','全部'];
  let active='入门';
  function render(){
+   if(sheetOwner119!==PROFILE){answers.clear();sheetOwner119=PROFILE}
+   for(const i of mastered119())if(!answers.has(i))answers.set(i,true);
    const q=input.value.trim().toLowerCase();
    const items=sections.filter(row=>q?row.flat(2).join(' ').toLowerCase().includes(q):active==='全部'||active===row[0]);
    if(q){
@@ -26799,7 +26845,7 @@ window.addEventListener('DOMContentLoaded', () => {
      else items.push(['武将','还有 '+hits.length+' 位武将匹配',[ '继续输入完整的武将名或史传技名称查看详细条件。' ]]);
    }
    nav.innerHTML=groups.map(g=>`<button type="button" aria-pressed="${(q?'全部':active)===g}">${g}</button>`).join('');
-   box.querySelector('#atlas-count').textContent=active==='练习'&&!q?'答对 '+[...answers.values()].filter(Boolean).length+' / '+quiz.length+' · 可以重新作答':(q?'全册检索':'当前分类')+' · '+items.length+' 条';
+   box.querySelector('#atlas-count').textContent=active==='练习'&&!q?quizStatus119():(q?'全册检索':'当前分类')+' · '+items.length+' 条';
    if(active==='练习'&&!q){
     list.innerHTML=quiz.map(([title,a,b],i)=>`<article><h4>${i+1}　${title}</h4><button data-i="${i}" data-a="0">${a}</button><button data-i="${i}" data-a="1">${b}</button><p aria-live="polite"></p></article>`).join('');
     for(const [i,ok] of answers)feedback(i,ok);
@@ -26812,8 +26858,13 @@ window.addEventListener('DOMContentLoaded', () => {
  nav.onclick=e=>{if(e.target.tagName==='BUTTON'){active=e.target.textContent;input.value='';render()}};
  list.onclick=e=>{
   const btn=e.target.closest('button[data-i]');if(!btn)return;
+  if(sheetOwner119!==PROFILE){render();return}
   const i=+btn.dataset.i,ok=+btn.dataset.a===quiz[i][3];answers.set(i,ok);feedback(i,ok);
-  box.querySelector('#atlas-count').textContent='答对 '+[...answers.values()].filter(Boolean).length+' / '+quiz.length+' · 可以重新作答';
+  if(ok&&!mastered119().has(i)){
+   const gift=WssScholar119.settle({manual119:[...mastered119(),i]});
+   if(gift.note)list.children[i].querySelector('p').textContent+='　'+gift.note
+  }
+  box.querySelector('#atlas-count').textContent=quizStatus119();
  };
  box.querySelector('.ink-route').onclick=e=>{
    const route=e.target.dataset.go;if(!route)return;
@@ -26821,6 +26872,9 @@ window.addEventListener('DOMContentLoaded', () => {
    if(route==='acct'){document.getElementById('btn-header-account').click();return}
    switchTab(route)
  };
+ for(const event of ['wss-entered','wss-cloud-applied'])window.addEventListener(event,()=>{
+  sheetOwner119=null;if(active==='练习'&&!input.value.trim())render()
+ });
  input.oninput=render;render();
 }
 initWarManual();
@@ -27807,6 +27861,10 @@ const tutBtn1 = document.getElementById('btn-start-tutorial');
 </script>
 
 
+<script src="companion119.js?v=1"></script>
+<script src="scholar119.js?v=1"></script>
+<script src="union119.js?v=1"></script>
+<script src="sync-view119.js?v=1"></script>
 <script>
 // ==================== V27 CROSS-DEVICE CLOUD ACCOUNT DATABASE + MULTI-ACCOUNT SAVE ISOLATION ====================
 (function() {
@@ -28007,7 +28065,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       v: 96,pid96:currentUser?loadAccounts()[currentUser]?.pid96:undefined,
       star93: starSave94(currentUser),
       ts: Date.now(),
-      profile: safeGet('wanshisha_profile_v3'),
+      profile: WssSide119.capture(currentUser,safeGet('wanshisha_profile_v3')),
       market: safeGet('wanshisha_market_v5'),
       matches: (safeGet('wanshisha_match_history_v1') || []).slice(0, 100),
       plays: (safeGet('wanshisha_play_history_v1') || []).slice(0, 300)
@@ -28105,10 +28163,11 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   const slotKey=u=>SAVE_SLOT_PREFIX+normUserKey(u);
   const backupKey=u=>'wss_before_restore::'+normUserKey(u);
   const keys=['wanshisha_profile_v3','wanshisha_market_v5','wanshisha_match_history_v1','wanshisha_play_history_v1'];
-  const busyGame=()=>!!(G&&!G.over)||!!window.TideRelay100?.playing()||!!document.getElementById('shan113')?.open||!!document.getElementById('star93')?.open;
+  const busyGame=()=>WssSide119.busy()||!!(G&&!G.over)||!!window.TideRelay100?.playing()||!!document.getElementById('shan113')?.open||!!document.getElementById('star93')?.open;
   let frozen95=false,changing=false,epoch=0,transfer=null,cloudBusy=false,retryTimer,cloudNote='';
   const stamp=b=>JSON.stringify([b?.profile,b?.matches,b?.plays,b?.star93||null]);
   function checkBundle(b){
+    WssSide119.check(b?.profile?.modes119);
     if(b?.star93!=null&&!window.__wssValidStar94?.(b.star93))throw Error('塔防存档未通过检查，已保留本机进度');
     if(!b?.profile||!Array.isArray(b.profile.unlockedIds)||!Number.isFinite(b.profile.yuanbao)||
        b.profile.yuanbao<0||!Array.isArray(b.matches)||!Array.isArray(b.plays)||b.market&&typeof b.market!=='object')
@@ -28167,14 +28226,14 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if(!union95&&!acct.net100?.rev&&!b.star93&&starSave94(u))b={...b,star93:starSave94(u)};
     const accts=loadAccounts(),old=currentUser===u?captureActiveBundle():loadUserLocalSlot(u);
     if(!union95)incoming95(u,b,old,accts[u]||acct);
-    const values={...union95?.extra};
+    const values={...union95?.extra,...WssSide119.restore(u,b.profile)};
     if(pairing)values[linkKey94(u)]=pairing;
     if(union95){
       if(union95.other.into95)delete accts[union95.source];
       else accts[union95.source]=union95.other;
     }
     if(currentUser&&currentUser!==u&&loadSession()?.username===currentUser)values[slotKey(currentUser)]=captureActiveBundle();
-    if(backup&&old?.profile)values[backupKey(u)]=old;
+    if(backup&&old?.profile)values[backupKey(u)]={...old,profile:WssSide119.capture(u,old.profile)};
     if(backup&&!old&&!currentUser&&!Object.keys(accts).length){
       const device=captureActiveBundle();
       if(device.profile)values[backupKey(u)]=device;
@@ -28190,6 +28249,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     changing=true;epoch++;clearTimeout(_syncDebounceTimer);clearTimeout(retryTimer);
     currentUser=u;currentCloudHash=acct.cloudHash||null;window.__WSS_CURRENT_USER=u;
     cloudNote='';lastSyncTs=acct.synced||0;
+    WssSide119.invalidate();lastLocalWrite=0;
     try{refreshGame()}finally{changing=false;syncAccountUI()}
     window.TideRelay100?.changed(u);
     if(acct.net100?.rev&&acct.net100.tide100===lastTide100(b))window.TideRelay100?.received(u,b,acct.net100.rev);
@@ -28213,6 +28273,12 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   function dirty(u,b){
     return !revFor(u)||loadAccounts()[u]?.baseline!==hashPwdSync(u,stamp(b));
   }
+  function samePlayer119(u,b,other){
+    const owner=loadAccounts()[u];
+    if(!validPid96(b?.pid96)||other?.pid96!==b.pid96||owner?.pid96!==b.pid96)throw Error('两份存档的玩家 ID 不同，请在账号页核对。未覆盖原档');
+    const out=checkBundle(WssUnion119.combine(null,checkBundle(b),checkBundle(other)));
+    incoming95(u,out,b,owner);incoming95(u,out,other,owner);return out
+  }
   function conflict(msg){
     cloudNote=msg;syncAccountUI();
   }
@@ -28235,7 +28301,14 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       if(!still())return;
       if(!r.ok&&!(direction==='push'&&r.code==='NOT_FOUND'))throw Error(r.msg||'云端不可用');
       const remote=Number(r.updated_at||0);
-      if(auto&&remote!==rev&&local)return conflict('两端均有改动，已暂停自动覆盖。请选上传或拉取');
+      if(auto&&remote!==rev&&local){
+        if(!r.cas)return conflict('请升级自建云库以支持安全合并，已保留本机档');
+        if(busyGame()||document.hidden||stamp(captureActiveBundle())!==stamp(b)){schedule();return}
+        const result=samePlayer119(u,b,r.payload);
+        install(u,result,loadAccounts()[u],!!loadSession()?.autoLogin,true);
+        markCloud(u,r.payload,r);window.dispatchEvent(new Event('wss-cloud-applied'));
+        if(stamp(result)!==stamp(r.payload))schedule();return
+      }
       if(direction==='pull'||auto&&!local&&remote!==rev){
         if(busyGame()||document.hidden||stamp(captureActiveBundle())!==stamp(b))return conflict('云端有更新，请在对局结束后拉取');
         checkBundle(r.payload);
@@ -28250,7 +28323,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       if(!still()||stamp(b)!==stamp(captureActiveBundle()))return schedule();
       const result=await callCloudRpc('push',u,hash,b,remote);
       if(!still())return;
-      if(result.code==='CONFLICT')return conflict('云端已变化，上传已取消。请比较后再同步');
+      if(result.code==='CONFLICT'){schedule();return conflict('另一端刚保存，正在重新核对同一账号的进度')}
       if(!result.ok)throw Error(result.msg||'上传失败');
       markCloud(u,b,result);
       if(!auto)showToast('上传成功');
@@ -28264,10 +28337,13 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   }
   function schedule(){
     if(changing||!currentUser||frozen95)return;
-    if(!lastLocalWrite)lastLocalWrite=Date.now();
+    if(!lastLocalWrite){
+      lastLocalWrite=Date.now();
+      if(navigator.onLine&&!deferred101&&!field('live101').hidden)indicator101('本机已保存 · 等待上传','pending')
+    }
     clearTimeout(_syncDebounceTimer);
     _syncDebounceTimer=setTimeout(()=>{
-      lastLocalWrite=0;
+      lastLocalWrite=0;_syncDebounceTimer=0;
       try{if(loadAccounts()[currentUser]?.net100){
         try{rememberLocal()}finally{sync100(false,'save')}return
       }rememberLocal();sendUpdate();if(loadCloudCfg().ready&&revFor(currentUser))synchronize()}
@@ -28293,7 +28369,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   setTimeout(resumeSync,3500);
   function initialAccountBundle67(username){
     const existing=loadUserLocalSlot(username);
-    if(existing?.profile)return {...existing,star93:starSave94(username)||existing.star93||null};
+    if(existing?.profile)return {...existing,profile:WssSide119.capture(username,existing.profile),star93:starSave94(username)||existing.star93||null};
     const b=captureActiveBundle();delete b.pid96;
     if(!b.profile)b.profile=PROFILE;
     if(Object.keys(loadAccounts()).some(n=>n!==username)){
@@ -28394,6 +28470,8 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const tL = document.getElementById('tab-acct-login');
     const title = document.getElementById('acct-modal-title');
     const btn = document.getElementById('btn-acct-submit');
+    field('account-modal').dataset.tab119=mode;
+    field('acct-password').autocomplete=mode==='login'?'current-password':'new-password';
     if (tS && tL) {
       tS.className = mode === 'setup'
         ? 'py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 border border-amber-400'
@@ -28427,7 +28505,8 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     syncAccountUI();
     checkInactive100();sync100();
     if (modal) modal.classList.remove('hidden');
-    if (!currentUser) uInp?.focus({preventScroll:true});
+    WssSyncView119.opened();
+    if (!currentUser&&!matchMedia('(pointer:coarse)').matches) uInp?.focus({preventScroll:true});
   }
 
   function closeAccountModal() {
@@ -28514,9 +28593,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
         if(result.ok){
           const cloud=checkBundle(result.payload);
           if(result.mode!=='created'&&old&&dirty(u,b)&&stamp(b)!==stamp(cloud)){
-            if(confirm('两端进度不同。使用云端档并备份本机档？取消将使用本机档并暂停上传。\n云端 '+summary(cloud)+'\n本机 '+summary(b))){
-              backup=true;b=cloud;synced=result;
-            }else{delete a.revision;delete a.synced}
+            b=samePlayer119(u,b,cloud);backup=true;synced=result;
           }else{backup=result.mode!=='created'&&!!old&&stamp(b)!==stamp(cloud);b=cloud;synced=result}
         }else if(!result.offline&&!(login&&old&&result.code==='NOT_FOUND'))throw Error(result.msg||'云端校验未通过');
         else if(login&&!old)throw Error('云端暂不可用，本设备没有该账号，请联网或接收存档');
@@ -28524,7 +28601,10 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       if(!old&&login&&!synced)throw Error('未找到存档');
       if(gen!==epoch)return;
       install(u,b,a,remember,backup);
-      if(synced)markCloud(u,b,synced);
+      if(synced){
+        markCloud(u,synced.payload||b,synced);
+        if(backup&&synced.payload&&stamp(b)!==stamp(synced.payload)){schedule();showAcctStatus('已自动合并，正在同步到原云库')}
+      }
       const enter=enterAfterAuth;
       closeAccountModal();field('acct-password').value='';
       showToast('欢迎【'+u+'】 · '+(synced?'已同步云端':'本机存档'));
@@ -28762,10 +28842,10 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       });
       peer.on('connection',c=>{if(!link.host||a.c||!owned94(a))c.close();else attach(c)});
       const active=()=>owned94(a)&&!revFor(u)&&!transfer&&a.c?.open;
-      const finger=b=>hashPwdSync(u,stamp(b));
+      const finger=b=>hashPwdSync(u,sig100(b));
       const persist=()=>{if(active())atomic({[linkKey94(u)]:link})};
-      const changed=()=>finger(captureActiveBundle())!==link.baseline;
-      const status=()=>({type:'state',rev:link.rev,changed:changed(),next:link.next||'',busy:busyGame()||document.hidden});
+      const changed=()=>{const b=captureActiveBundle();return finger(b)!==link.baseline&&hashPwdSync(u,stamp(b))!==link.baseline};
+      const status=()=>({type:'state',union119:true,rev:link.rev,changed:changed(),next:link.next||'',busy:busyGame()||document.hidden});
       const done=()=>linkStatus94('双机已同步 · '+new Date().toLocaleTimeString());
       async function send(body){
         if(!active()||!a.remote)return;
@@ -28777,7 +28857,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       async function report(force=false){
         if(!active()||!a.remote)return;
         const state=status(),id=JSON.stringify(state);
-        if(force||a.last!==id){a.last=id;await send(state)}
+        if(force||a.last!==id||a.pending&&Date.now()-a.sentAt119>8000){a.last=id;await send(state)}
       }
       async function receive(m){
         if(!active())return;
@@ -28793,25 +28873,38 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
           if(link.next&&msg.rev===link.next){
             link.baseline=link.sent;link.rev=link.next;delete link.next;delete link.sent;a.pending=false;persist();done();await report(true);return
           }
-          if(link.rev!==msg.rev){
-            if(msg.next===link.rev){await report(true);return}
-            linkStatus94('两个存档版本不一致，已暂停。请从要保留的设备重新配对');return
+          if(typeof msg.rev!=='string'||msg.rev.length>60)return;
+          const mismatch=link.rev!==msg.rev,local=changed();
+          if(mismatch&&msg.next===link.rev){await report(true);return}
+          const union=mismatch||local&&msg.changed;
+          if(union&&!msg.union119){linkStatus94('请将两台设备都更新到 V119，随后将自动合并');return}
+          if(!union&&!msg.changed&&!local){a.pending=false;done();return}
+          if(union?!link.host:msg.changed){
+            if(!busyGame())linkStatus94(union?'正在接收两端进度并合并':'正在接收进度');
+            // The sender needs an explicit ready state even if our own profile has not changed.
+            await report(true);return
           }
-          if(changed()&&msg.changed){linkStatus94('两端均有变动，已暂停。请从要保留的设备重新配对');return}
-          if(!msg.changed&&!changed()){done();return}
-          if(msg.changed){if(!busyGame())linkStatus94('正在接收进度');await report(true);return}
-          if(msg.busy){a.pending=false;linkStatus94('等待另一端回到前台并退出对局');return}
-          if(a.pending)return;
+          if(msg.busy||busyGame()||document.hidden){a.pending=false;linkStatus94('退出对局并回到前台后继续同步');return}
+          if(a.pending&&Date.now()-a.sentAt119<8000)return;
+          a.sentAt119=Date.now();
           const b=checkBundle(captureActiveBundle());
           link.next=tag94();link.sent=finger(b);persist();a.pending=true;
           linkStatus94('正在同步最新进度…');
-          await send({type:'save',prev:link.rev,next:link.next,b});return
+          await send({type:'save',prev:msg.rev,next:link.next,b,union119:!!msg.union119,join119:!!union});return
         }
         if(msg.type==='save'){
-          if(busyGame()||document.hidden||msg.prev!==link.rev||changed()||typeof msg.next!=='string'){await report(true);return}
-          checkBundle(msg.b);
-          install(u,msg.b,loadAccounts()[u],!!loadSession().autoLogin,true,true);
-          link.rev=msg.next;link.baseline=finger(captureActiveBundle());persist();done();await report(true)
+          const local=changed();
+          if(busyGame()||document.hidden||msg.prev!==link.rev||local&&!msg.union119||typeof msg.next!=='string'||msg.next.length!==44){await report(true);return}
+          const other=checkBundle(msg.b),doJoin=local||msg.join119;
+          const bundle=doJoin?samePlayer119(u,captureActiveBundle(),other):other;
+          if(other.pid96!==loadAccounts()[u]?.pid96)throw Error('配对账号不一致');
+          install(u,bundle,loadAccounts()[u],!!loadSession().autoLogin,true,true);
+          link.rev=msg.next;delete link.next;delete link.sent;a.pending=false;
+          // A merged receiver remains dirty relative to the original sender until it sends the union back.
+          link.baseline=finger(doJoin?other:captureActiveBundle());persist();
+          window.dispatchEvent(new Event('wss-cloud-applied'));
+          if(changed())linkStatus94('已合并，正在回传进度');else done();
+          await report(true)
         }
       }
       function attach(c){
@@ -29125,7 +29218,8 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       if(!/^wss-tide(?:89|100):/.test(k))continue;
       try{const slot=JSON.parse(k.slice(k.indexOf(':')+1));if(Array.isArray(slot)&&slot[0]===u)values[k]=null}catch{}
     }
-    for(const key of [slotKey(u),starKey94(u),linkKey94(u),backupKey(u)])values[key]=null
+    for(const key of [slotKey(u),starKey94(u),linkKey94(u),backupKey(u),...Object.values(WssSide119.keys(u)),
+      'wss_lessons112_user:'+encodeURIComponent(u),'film109:'+encodeURIComponent(u)])values[key]=null
   }
   function donor95(u,undo=false){
     const b=undo?archived98(u)?.slot:loadUserLocalSlot(u);
@@ -29353,7 +29447,18 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const id=validPid96(n)?n:currentUser&&(!typed||typed===currentUser)?loadAccounts()[currentUser]?.pid96:null;
     download100(id,field('acct-password').value,field('acct-remember').checked).catch(e=>showAcctErr(e.message))
   };
-  if(downloadEntry100)window.addEventListener('wss-cover-ready',()=>{
+  const invite119=/^#wss-login=([1-9]\d{15})$/.exec(location.hash)?.[1];
+  if(invite119){
+    try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}
+    window.addEventListener('wss-cover-ready',()=>{
+      if(working100||running100())return;
+      openAccountModal(true);
+      setAcctTab('login');
+      field('acct-username').value=invite119;
+      field('acct-remember').checked=false;
+      showAcctStatus('已填入扫码设备的玩家 ID。请核对编号并输入原密码。');
+    },{once:true})
+  }else if(downloadEntry100)window.addEventListener('wss-cover-ready',()=>{
     openAccountModal(true);
     field('acct-username').value='';
     field('acct-username').focus({preventScroll:true});
@@ -29393,12 +29498,12 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   }
   function leaveAuto(){
     const u=currentUser,g=epoch;
-    if(!u||!here100(u,g)||readBusy100||working100||downloadEntry100||conflict101||running100())return;
+    if(!u||!here100(u,g)||readBusy100||working100||downloadEntry100||transfer)return;
     const n=loadAccounts()[u]?.net100;
     if(!n?.key||!n.rev||!navigator.onLine)return;
     try{
       window.__wssFlush95?.();
-      if(!autoWorker){sync100(false,'save');return}
+      if(!autoWorker||inflight100){sync100(false,'save');return}
       const b=captureActiveBundle();
       handoffAuto(u,n,b,true).then(r=>{
         if(!here100(u,g)||r.skipped||!r.updated)return;
@@ -29433,7 +29538,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 
   const service100='https://wanshisha-account-sync.sincereion1.chatgpt.site/account';
   const bytes100=s=>new TextEncoder().encode(s),hex100=b=>Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('');
-  const err100={AUTH:'玩家 ID 或密码有误',LIMIT:'尝试次数过多，请过五分钟再试',absent:'该 ID 还没有云档。请在存有进度的设备上登录一次，完成首次上传',CONFLICT:'两端都有变化，请点「立即同步」核对存档',SOURCE_CHANGED:'副账号有新进度，请先登录副账号同步',merged:'副账号已合并停用，请使用主账号 ID 和密码登录',deleted:'此账号已注销，原 ID 已停用',RETIRED:'副账号已停用',BAD:'存档大小或格式超出限制',SERVER:'云库暂时不可用，本机档已保留',OFFLINE:'云端连接失败，请检查网络后重试'};
+  const err100={AUTH:'玩家 ID 或密码有误',LIMIT:'尝试次数过多，请过五分钟再试',absent:'该 ID 还没有云档。请在存有进度的设备上登录一次，完成首次上传',CONFLICT:'另一台设备刚刚保存，正在重新同步',SOURCE_CHANGED:'副账号有新进度，请先登录副账号同步',merged:'副账号已合并停用，请使用主账号 ID 和密码登录',deleted:'此账号已注销，原 ID 已停用',RETIRED:'副账号已停用',BAD:'存档大小或格式超出限制',SERVER:'云库暂时不可用，本机档已保留',OFFLINE:'云端连接失败，请检查网络后重试'};
   function fail100(code){return Object.assign(Error(err100[code]||'云端校验未通过'),{code})}
   async function api100(action,id,params={},control=null){
     const abort=control||new AbortController(),timer=setTimeout(()=>abort.abort(),control?21000:action==='status'?15000:35000);
@@ -29513,16 +29618,17 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if(msg!==undefined){status100=msg;statusFor100=currentUser}
     if(field('hint108')){
       field('compare108')?.toggleAttribute('hidden',!a?.net100?.rev);
-      field('hint108').textContent=!a?'新设备请用原来的 16 位玩家 ID 和密码登录':!n?.rev?'本机进度待上传。输入原密码后完成首次同步。':'本机已核对 R'+n.rev+' · '+new Date(n.time).toLocaleString()+' · 请确认两台设备的玩家 ID 一致';
-      field('verify108').textContent=!a?'登录已有云档':conflict101===a.pid96?'核对两份存档':n?.key?'核对两端进度':'启用云同步'
+      field('hint108').textContent=!a?'换机请选「跨设备密码登录」，输入原来的 16 位 ID 和密码。':!n?.rev?'本机进度待上传。输入原密码后完成首次同步。':'本机已核对 R'+n.rev+' · '+new Date(n.time).toLocaleString()+' · 请确认两台设备的玩家 ID 一致';
+      field('verify108').textContent=!a?'登录已有云档':n?.key?'核对两端进度':'启用云同步'
     }
+    WssSyncView119.paint(a?.pid96,!!(n?.key&&n?.rev),false);
     const label=!a?'云端登录':n?.rev?'云档 · R'+n.rev:n?'待上传':'本机存档';
     if(!loadCloudCfg().ready||n)field('acct-cloud-badge').textContent=label;
     if(n)field('set-acct-badge').textContent=label;
-    field('state100').textContent=!a?'登录后自动同步武将、背包、战绩、塔防和鹤影续战。':
+    field('state100').textContent=!a?'登录后同步资源、武将、战绩、模式进度和研习记录。':
       (statusFor100===currentUser&&status100)||(n?.rev?'最近同步 '+new Date(n.time).toLocaleString():n?'进度已存本机，联网后自动重试':'首次上云请在进度最完整的设备上填写原密码，点「启用云同步」。');
     field('sync100').hidden=field('delete100').hidden=!a;
-    field('sync100').textContent=!!a?.pid96&&conflict101===a.pid96?'核对差异':n?.key?'立即同步':'启用云同步'
+    field('sync100').textContent=n?.key?'立即同步':'启用云同步'
   }
   function retire100(id,code){
     const db=loadAccounts(),u=Object.keys(db).find(k=>db[k].pid96===id);
@@ -29544,11 +29650,101 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if(e.code==='merged'||e.code==='deleted'){retire100(id,e.code);return true}
     return false
   }
-  function select100(local,remote){
-    if(confirm('两端进度不同，请核对。\n云端 '+summary(remote)+'\n本机 '+summary(local)+'\n确定采用云端并备份本机。取消可继续选择。'))return 'cloud';
-    if(confirm('用本机进度覆盖云端？这会替换其他设备的进度。取消则暂停同步。'))return 'local';
-    throw fail100('CONFLICT')
+  // ID 是唯一归属依据。合并前在本设备保存两个原始快照，复用现有账号加密和离线导出格式。
+  function pairKey119(id){return 'before119:'+id}
+  function fallback119(id){return 'wss_'+pairKey119(id)}
+  async function backups119(id){
+    let latest;
+    try{latest=JSON.parse(localStorage.getItem(fallback119(id)))}catch{}
+    try{
+      const db=await cache101(),row=await new Promise((ok,no)=>{
+        const q=db.transaction('bases','readonly').objectStore('bases').get(pairKey119(id));
+        q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)
+      });
+      if(row&&(!latest||row.at>=latest.at))return row
+    }catch{}
+    return latest
   }
+  async function keep119(u,n,l,r,rev){
+    const id=r.pid96;
+    if(!validPid96(id)||l.pid96!==id)throw Error('无法合并不同玩家的进度');
+    const [local,cloud]=await Promise.all([seal100(n,u,l),seal100(n,u,r)]);
+    const value={at:Date.now(),rev,local,cloud};
+    try{
+      const db=await cache101();
+      await new Promise((ok,no)=>{
+        const tx=db.transaction('bases','readwrite');
+        tx.oncomplete=ok;tx.onerror=tx.onabort=()=>no(tx.error);
+        tx.objectStore('bases').put(value,pairKey119(id))
+      });
+      try{localStorage.removeItem(fallback119(id))}catch{}
+    }catch{
+      try{localStorage.setItem(fallback119(id),JSON.stringify(value))}
+      catch{throw Error('本机空间不足，无法保留两份原档。请先腾出空间再同步。')}
+    }
+  }
+  async function join119(u,n,l,r,rev){
+    const base=await prior101(n,r.pid96);
+    const merged=checkBundle(WssUnion119.combine(base,l,r));
+    const owner=loadAccounts()[u];
+    incoming95(u,merged,l,owner);
+    incoming95(u,merged,r,owner);
+    await keep119(u,n,l,r,rev);
+    return merged
+  }
+  async function showBackups119(){
+    const u=currentUser,acct=loadAccounts()[u],id=acct?.pid96;
+    const panel=field('backups119');
+    panel.hidden=true;
+    if(!validPid96(id)||!acct.net100?.crypt)return;
+    const row=await backups119(id);
+    if(currentUser!==u||id!==loadAccounts()[u]?.pid96)return;
+    let old;
+    try{old=JSON.parse(localStorage.getItem(backupKey(u)))}catch{}
+    const usable=old?.pid96===id;
+    field('recover119').hidden=!usable;
+    field('saveLocal119').hidden=field('saveCloud119').hidden=!row;
+    field('backupInfo119').textContent=row?'合并前两份原档 · 云端 R'+row.rev+' · '+new Date(row.at).toLocaleString()+'。在上方输入原密码，再分别保存文件。':'发现本机覆盖前的备份。';
+    panel.hidden=!row&&!usable
+  }
+  field('tools100').addEventListener('toggle',()=>{if(field('tools100').open)showBackups119()});
+  for(const [key,label,btn] of [['local','本机','saveLocal119'],['cloud','云端','saveCloud119']]){
+    bindTransfer(btn,async()=>{
+      const {p,u}=await authorize(),g=epoch,a=loadAccounts()[u],id=a.pid96;
+      const row=await backups119(id);
+      if(!row?.[key]||!a.net100?.crypt)throw Error('请先登录此账号并核对云档');
+      const {b}=await read100(id,a.net100,{payload:row[key]});
+      const raw=await seal(p,u,b);
+      if(!here100(u,g))return;
+      const el=document.createElement('a');
+      el.href=URL.createObjectURL(new Blob([raw],{type:'application/octet-stream'}));
+      el.download='万界狂想曲_合并前_'+label+'_R'+row.rev+'.wss';el.click();
+      setTimeout(()=>URL.revokeObjectURL(el.href),60000);
+      field('backupInfo119').textContent='已生成合并前的'+label+'加密档。可用原密码导入。'
+    })
+  }
+  bindTransfer('recover119',async()=>{
+    const {u}=await authorize();
+    if(inflight100)await inflight100;
+    const a=loadAccounts()[u],n=a?.net100,g=epoch;
+    if(!here100(u,g)||!n?.rev||!n.key||working100||readBusy100||running100())throw Error('请先登录并退出当前对局');
+    working100=true;
+    try{
+      const previous=checkBundle(JSON.parse(localStorage.getItem(backupKey(u))));
+      if(previous.pid96!==a.pid96)throw Error('旧档与当前玩家 ID 不同，已保留两份原档');
+      const current=checkBundle(captureActiveBundle());
+      const result=checkBundle(WssUnion119.combine(null,previous,current));
+      if(sig100(current)===sig100(result)){showToast('旧备份的资源已包含在当前进度中');return}
+      if(!confirm('找回旧版覆盖前的资源？\n现有 '+summary(current)+'\n合并后 '+summary(result)+'\n将补回较高数量，可能包含已消费的物品。'))return;
+      incoming95(u,result,current,a);
+      await keep119(u,n,previous,current,n.rev);
+      window.__wssFlush95?.();
+      if(!here100(u,g)||running100()||sig100(current)!==sig100(captureActiveBundle()))throw Error('本机有新进度，请重新点击找回');
+      install(u,result,a,!!loadSession()?.autoLogin,false);Credit89.reset();window.dispatchEvent(new CustomEvent('wss-cloud-applied'));
+      schedule();showToast('已找回覆盖前资源，正在同步')
+    }finally{working100=false}
+  });
+
   async function migrateClosed100(u,n,b,manual){
     const a=read95(u),old=a?.retired?.account,id=old?.retiredId96;
     if(!id||!b.profile.retired96?.includes(id)||receipts95(b)[ref95(a.source)]!==a.receipt||n.closed===id)return n;
@@ -29580,8 +29776,9 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       showAcctStatus('正在核对玩家 ID 与云端进度…');
       rememberLocal();
       let b=old||!login?initialAccountBundle67(u):null;
+      if(b?.pid96&&b.pid96!==id)throw Error('本机存档的玩家 ID 不一致，已保留原档');
       if(b)b.pid96=id;
-      let backup=false,n=old?.net100,online=true,warning='';
+      let backup=false,n=old?.net100,online=true,warning='',joined119=false;
       const original101=currentUser===u&&b?sig100(b):null;
       const same=()=>{
         if(epoch!==gen||frozen95||running100())throw Error('账号状态变化，请重新登录');
@@ -29603,6 +29800,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
             n=await write100('create',u,n,first108,{legacy:await legacy100(id,await hashPwdStrong(u,p))});
             b=first108
           }else{
+            for(let race119=0;;race119++){
             const r=await api100('login',id,{key:n.key}),data=await read100(id,n,r);
             same();
             u=target98(data.name,id,loadAccounts());
@@ -29610,19 +29808,30 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
             const dirty=b&&n.base!==await base100(b)&&sig100(b)!==sig100(data.b);
             if(n.rev>r.rev)throw Error('云端版本较旧，请稍后重试');
             let result=data.b;
-            if(dirty&&!downloadEntry100){
-              result=n.rev===r.rev?b:reconcile101(await prior101(n,id),b,data.b);
+            if(dirty){
+              const cleanBase=n.rev===r.rev&&n.base&&n.base===await base100(data.b);
               same();
-              if(!result)result=select100(b,data.b)==='local'?b:data.b
+              if(cleanBase)result=b;
+              else{
+                showAcctStatus('正在保留两份原档，并合并同一 ID 的进度…');
+                result=await join119(u,n,b,data.b,r.rev);joined119=true;
+                same()
+              }
             }
-            backup=!!b&&sig100(b)!==sig100(result);
+            backup=!joined119&&!!b&&sig100(b)!==sig100(result);
             if(result!==data.b&&sig100(result)!==sig100(data.b)){
               incoming95(u,result,data.b,old);
-              atomic({[backupKey(u)]:data.b});
-              n=await write100('push',u,{...n,rev:r.rev},result);
+              same();
+              try{n=await write100('push',u,{...n,rev:r.rev},result)}
+              catch(err){
+                if(err.code!=='CONFLICT'||race119>=4)throw err;
+                same();showAcctStatus('另一台设备有新进度，正在重新合并…');continue
+              }
               b=result
             }else{
               b=data.b;n=await receipt100(n,b,r)
+            }
+            break
             }
           }
         }catch(e){
@@ -29640,9 +29849,9 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       if(online)storeBase101(u,n,b).catch(()=>{});
       Credit89.reset();
       if(downloadEntry100)history.replaceState(null,'',location.pathname);
-      paint100(warning||(online?'自动同步 · '+noteCloud100(n,b):'当前离线 · 保存到本机，联网后再同步'));
+      paint100(warning||(online?(joined119?'已自动合并 · ':'自动同步 · ')+noteCloud100(n,b):'当前离线 · 保存到本机，联网后再同步'));
       closeAccountModal();
-      showToast(warning||('欢迎【'+u+'】 · '+(online?'已同步 R'+n.rev:'仅保存在本机')));
+      showToast(warning||('欢迎【'+u+'】 · '+(online?(joined119?'两端已合并 R':'已同步 R')+n.rev:'仅保存在本机')));
       if(enter&&window.__WSS_TITLE_ACTIVE)triggerDirectStart()
     }finally{working100=false}
   }
@@ -29688,54 +29897,18 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   }
   function forget101(id){
     if(!id)return;
+    try{localStorage.removeItem(fallback119(id))}catch{}
     if(mem101?.id===id)mem101=null;
-    cache101().then(db=>db.transaction('bases','readwrite').objectStore('bases').delete(id)).catch(()=>{})
+    cache101().then(db=>{const s=db.transaction('bases','readwrite').objectStore('bases');s.delete(id);s.delete(pairKey119(id))}).catch(()=>{})
   }
-  function reconcile101(base,local,remote){
-    if(!base||base.pid96!==local.pid96||base.pid96!==remote.pid96)return null;
-    // Equal balances may result from separate purchases.
-    for(const k of ['yuanbao','diamonds','reputation','deposit']){
-      if(local.profile[k]!==base.profile[k]&&remote.profile[k]!==base.profile[k])return null
-    }
-    const eq=(l,r)=>JSON.stringify(l)===JSON.stringify(r);
-    const bad=Symbol('overlap');
-    function choose(o,l,r,path){
-      if(eq(l,r)||eq(o,l))return r;
-      if(eq(o,r))return l;
-      if(path==='profile.unlockedIds'&&[o,l,r].every(Array.isArray)&&o.every(x=>l.includes(x)&&r.includes(x)))
-        return [...new Set([...r,...l])];
-      if(path==='matches'||path==='plays'){
-        if(![l,r].every(v=>v.length&&(!o.length||v.some(x=>eq(x,o[0])))))throw bad;
-        const seen=new Map();
-        for(const entry of [...r,...l])seen.set(JSON.stringify(entry),entry);
-        return [...seen.values()].sort((a,b)=>b.ts-a.ts).slice(0,path==='matches'?100:300)
-      }
-      // Only independently addressable entries may be combined. Ledgers, balances,
-      // claim chains, currencies, tower saves and inventory transactions stay atomic.
-      if(['profile','profile.stats','profile.stats.heroesPlayed','profile.stats.roleWins'].includes(path)&&[o,l,r].every(x=>x&&typeof x==='object'&&!Array.isArray(x))){
-        const out={};
-        for(const k of new Set([...Object.keys(r),...Object.keys(l),...Object.keys(o)])){
-          if(path==='profile'&&k==='lastFinanceSettleTs'){out[k]=Math.max(l[k]||0,r[k]||0);continue}
-          const v=choose(o[k],l[k],r[k],path+'.'+k);
-          if(v!==undefined)out[k]=v
-        }
-        return out
-      }
-      throw bad
-    }
-    try{
-      const out={...remote,ts:Date.now()};
-      for(const k of ['profile','matches','plays','star93'])out[k]=choose(base[k],local[k],remote[k],k);
-      return checkBundle(out)
-    }catch(e){if(e!==bad)throw e;return null}
-  }
-
-  let watcher101=null,wakeTimer101=0,retry101=0,conflict101='',deferred101=false;
+  let watcher101=null,wakeTimer101=0,retry101=0,deferred101=false;
   function indicator101(message,state='live'){
     const el=field('live101');el.hidden=!currentUser||!loadAccounts()[currentUser]?.net100?.key;
     if(el.hidden)return;
-    el.dataset.state=state;el.textContent=message
+    el.dataset.state=state;el.textContent=message;
+    WssSyncView119.status(message,state)
   }
+  window.__wssQuota119=msg=>{if(currentUser){indicator101(msg,'hold');paint100(msg)}};
   function cancel101(){
     clearTimeout(wakeTimer101);
     if(watcher101){watcher101.abort();watcher101=null}
@@ -29747,9 +29920,9 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     wakeTimer101=setTimeout(listen101,delay)
   }
   function attached101(){
-    cancel101();retry101=0;deferred101=false;conflict101='';
+    cancel101();retry101=0;deferred101=false;
     const a=loadAccounts()[currentUser];
-    if(!a?.net100?.key){field('live101').hidden=true;return}
+    if(!a?.net100?.key){field('live101').hidden=true;WssSyncView119.status('','');return}
     indicator101('正在连接同账号设备…');
     wake101(120)
   }
@@ -29758,22 +29931,16 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     indicator101('连接中断 · 本机保留进度，约 '+Math.ceil(ms/1000)+' 秒后重试','hold');
     wake101(ms)
   }
-  function hold101(id){
-    if(conflict101!==id)showToast('同一账号两端改了相同进度，请在账号页点「核对差异」');
-    conflict101=id;cancel101();paint100('两端存档都已保留，核对后继续同步。');
-    indicator101('进度冲突 · 已暂停自动覆盖','hold');
-    return {error:fail100('CONFLICT')}
-  }
   let lastRevisionCheck108=Date.now();
   async function listen101(){
     if(document.hidden||!navigator.onLine||!currentUser||downloadEntry100)return;
     const u=currentUser,g=epoch,a=loadAccounts()[u],n=a?.net100,id=a?.pid96;
-    if(!n?.key||!validPid96(id)||!here100(u,g)||conflict101===id)return;
+    if(!n?.key||!validPid96(id)||!here100(u,g))return;
     // A short revision request also detects edits made while the phone was asleep.
     if(Date.now()-lastRevisionCheck108>45000&&!running100()&&!inflight100&&!working100&&!readBusy100&&!cloudBusy){
       lastRevisionCheck108=Date.now();
       await sync100(false,'check');
-      if(here100(u,g)&&!watcher101&&!inflight100&&conflict101!==id&&!retry101)wake101(300);
+      if(here100(u,g)&&!watcher101&&!inflight100&&!retry101)wake101(300);
       return
     }
     if(inflight100||working100||cloudBusy||readBusy100||running100()&&deferred101)return wake101(700);
@@ -29795,7 +29962,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       retry101=0;
       indicator101('实时同步中 · R'+n.rev+' · '+new Date().toLocaleTimeString()+' 已核对');
       // Covers writes made by legacy modules without calling the save hook.
-      if(!running100()&&await base100(captureActiveBundle())!==n.base&&still())return await sync100(false,'save');
+      if(await base100(captureActiveBundle())!==n.base&&still())return await sync100(false,'save');
       if(still())wake101(180)
     }catch(e){
       if(!still()){
@@ -29815,7 +29982,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if(working100||readBusy100||cloudBusy){if(mode==='save'||mode==='resume')wake101(900);return}
     if(!crypto.subtle){if(manual)showAcctErr('请用系统浏览器打开 HTTPS 游戏主页进行云同步');return}
     let n=a.net100;
-    if(!manual&&conflict101===id)return {error:fail100('CONFLICT')};
+
     const allowed=()=>here100(u,g)&&!readBusy100&&!downloadEntry100&&loadAccounts()[u]?.pid96===id;
     const unchanged=b=>{
       if(!allowed())throw fail100('CONFLICT');
@@ -29838,30 +30005,35 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
         if(s.rev)paint100('已有云档 R'+s.rev+'，请登录以启用自动同步');
         return s.rev?{login:true}:{ready:true}
       }
-      const tower=!!field('star93')?.open||!!window.TideRelay100?.playing();
-      if(running100()&&!tower){
-        deferred101=true;
-        indicator101('对局中 · 结算后自动同步','hold');return
+      // A committed local snapshot can be uploaded during play with a revision check.
+      // Never replace the active board or a dialog's working copy in place.
+      if(running100()&&(!n.rev||transfer)){
+        deferred101=true;indicator101('对局或换机中 · 结束后自动核对','hold');return
       }
       window.__wssFlush95?.();
       const b=checkBundle(captureActiveBundle()),base=await base100(b);
       if(!allowed())return;
       // Local edits go straight to a conditional write. A racing device cannot
       // overwrite the server revision and the loser immediately fetches again.
-      const direct=mode==='save'&&n.rev&&conflict101!==id&&!retry101;
-      if(direct&&base===n.base){storeBase101(u,n,b).catch(()=>{});return {ready:true,noop:true}}
-      const s=observed?{rev:observed}:direct?{rev:n.rev}:await api100('status',id);
+      const direct=mode==='save'&&n.rev&&n.base&&!retry101;
+      if(direct&&base===n.base){
+        storeBase101(u,n,b).catch(()=>{});
+        if(!deferred101&&allowed()&&field('live101').dataset.state==='pending')indicator101('云档 R'+n.rev+' · 本机已保存');
+        return {ready:true,noop:true}
+      }
+      // An earlier watch may finish while a newer conditional write is in flight.
+      const s=observed&&observed>n.rev?{rev:observed}:direct?{rev:n.rev}:await api100('status',id);
       if(!allowed())return;
       if(!Number.isSafeInteger(s.rev)||s.rev<0)throw fail100('SERVER');
       if(s.rev&&s.rev<n.rev)throw Error('云端版本较旧，请稍后重试');
-      if(running100()&&(!tower||!n.rev||s.rev!==n.rev)){
+      if(running100()&&(!n.rev||s.rev!==n.rev)){
         deferred101=true;indicator101('结算后自动核对另一端的进度','hold');return
       }
       deferred101=false;
       if(!s.rev){
         if(n.rev)throw fail100('absent');
         persist(await write100('create',u,n,b,{legacy:await legacy100(id,a.cloudHash)}),b)
-      }else if(s.rev!==n.rev){
+      }else if(s.rev!==n.rev||!n.base){
         const r=await api100('pull',id,{key:n.key}),data=await read100(id,n,r);
         if(!allowed())return;
         if(!Number.isSafeInteger(r.rev)||r.rev<s.rev)throw fail100('SERVER');
@@ -29874,19 +30046,15 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
           const changed=base!==n.base;
           let result=remote;
           if(changed){
-            result=reconcile101(await prior101(n,id),b,remote);
-            unchanged(b);
-            if(!result){
-              if(!manual)return hold101(id);
-              result=select100(b,remote)==='local'?b:remote
-            }
+            indicator101('正在合并两端进度 · 保存两份原档','pending');
+            result=await join119(u,n,b,remote,r.rev);
+            unchanged(b)
           }
           if(running100()){deferred101=true;return}
           unchanged(b);incoming95(u,result,b,a);
           let next;
           if(sig100(result)!==sig100(remote)){
             incoming95(u,result,remote,a);
-            atomic({[backupKey(u)]:remote});
             next=await write100('push',u,{...n,rev:r.rev},result)
           }else next=await receipt100(n,remote,r);
           if(!allowed())return;
@@ -29895,33 +30063,38 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
           if((loadAccounts()[u]?.net100?.rev||0)!==(n.rev||0))throw fail100('CONFLICT');
           if(sig100(result)===sig100(b))persist(next,b);
           else{
-            install(u,result,{...a,net100:next},!!loadSession()?.autoLogin,changed);
+            install(u,result,{...a,net100:next},!!loadSession()?.autoLogin,false);
             Credit89.reset();window.refreshBag891?.();
             window.dispatchEvent(new CustomEvent('wss-cloud-applied'));
             storeBase101(u,next,result).catch(()=>{});
           }
-          conflict101='';
-          paint100((changed&&result!==remote?'已合并两端改动':'已接收其他设备进度')+' · R'+next.rev);
+
+          paint100((changed?'已自动合并两端进度':'已接收其他设备进度')+' · R'+next.rev);
           indicator101('已同步 · R'+next.rev+' · '+new Date().toLocaleTimeString());
-          conflict101='';retry101=0;return {ready:true}
+          retry101=0;return {ready:true}
         }
       }else if(base!==n.base){
         indicator101('正在上传本机进度…');
         persist(await write100('push',u,n,b),b)
       }else storeBase101(u,n,b).catch(()=>{});
       if(!allowed())return;
+      // A second save can land while a push is waiting for its acknowledgement.
+      if(againAuto||_syncDebounceTimer&&lastLocalWrite){
+        window.__wssFlush95?.();
+        if(sig100(b)!==sig100(captureActiveBundle())){againAuto=true;indicator101('新进度待上传','pending');return {pending:true}}
+      }
       if(b.profile.retired96?.length){
         const updated=await migrateClosed100(u,n,b,manual);
         if(updated!==n)persist(updated,b)
       }
       if(n.rev&&n.base===base)window.TideRelay100?.received(u,b,n.rev);
-      conflict101='';retry101=0;
+      retry101=0;
       if(manual||mode==='enter'||mode==='save')paint100('已同步 · '+noteCloud100(n,b));
       indicator101('实时同步中 · R'+n.rev+' · '+new Date().toLocaleTimeString()+' 已核对');
       return {ready:true}
     }catch(e){
       if(allowed()&&!retired100(id,e)){
-        if(e.code==='CONFLICT'&&manual)return hold101(id);
+        if(e.code==='CONFLICT'){indicator101('收到另一端新进度，正在重新合并','pending');return {error:e}}
         window.TideRelay100?.warn('本机已存 · 待重试');paint100(e.message);
         if(manual)showToast(e.message)
       }
@@ -29939,13 +30112,13 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     let result;
     inflight100=(async()=>{
       result=await tick100(manual,mode,observed);
-      if(result?.error?.code==='CONFLICT'&&!conflict101&&owner===currentUser)
+      if(result?.error?.code==='CONFLICT'&&owner===currentUser)
         result=await tick100(false,'retry',0);
       return result
     })().finally(()=>{
       inflight100=null;
       if(againAuto){againAuto=false;schedule()}
-      if(currentUser!==owner||!owner||conflict101)return;
+      if(currentUser!==owner||!owner)return;
       if(result?.error){
         if(['AUTH','LIMIT','absent'].includes(result.error.code)){
           indicator101(result.error.message,'hold');wake101(result.error.code==='LIMIT'?301000:30000)
@@ -29977,7 +30150,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if(!currentUser||readBusy100)return;
     const typed=field('acct-username').value.trim();
     if(downloadEntry100||typed&&typed!==currentUser&&pidText96(typed)!==loadAccounts()[currentUser]?.pid96){
-      if(validPid96(pidText96(typed)))field('acct-form').requestSubmit();
+      if(validPid96(pidText96(typed))){setAcctTab('login');field('acct-form').requestSubmit()}
       else showAcctErr('切换账号请使用玩家 ID 和密码登录');
       return
     }
@@ -30066,7 +30239,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     group('外币',cycle(l)?.deriv.wallet,cycle(r)?.deriv.wallet);
     row('贷款本金',l.finance?.loan?.principal||0,r.finance?.loan?.principal||0);
     row('定期本金',...[l,r].map(p=>(p.finance?.fixedDeposits||[]).reduce((a,v)=>a+v.principal,0)));
-    return rows
+    return WssSyncView119.compare(local,remote,rows)
   }
   compare108.onclick=async()=>{
     const u=currentUser,g=epoch,acct=loadAccounts()[u],n=acct?.net100;
@@ -30090,7 +30263,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       add('h2','资源核对');
       add('p',report);
       for(const pack of [local,b])add('p',(pack===local?'本机　':'云端　')+summary(pack));
-      add('p','核对元宝、钻石、声望、武将、背包、产业、股数、基金份额、外币、备付金、存贷款和成长进度。');
+      add('p','下表只列不同项，包含资源、武将、经营、对战、模式存档与研习。切换前请确认两端玩家 ID 一致。');
       const list=add('div','');
       const show=(name,x,y)=>{
         const tr=add('div','',list);add('span',name,tr);add('b',String(x),tr);add('b',String(y),tr)
@@ -30130,7 +30303,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       await sync100(true);
       if(currentUser&&account.pid96===loadAccounts()[currentUser]?.pid96){
         const latest=loadAccounts()[currentUser].net100;
-        field('hint108').textContent=running100()?'结算后自动核对进度':conflict101?'两端均有改动，请核对差异':field('state100').textContent;
+        field('hint108').textContent=running100()?'结算后自动核对进度':field('state100').textContent;
         if(!latest?.rev)field('hint108').textContent='首次上传尚未完成，请保持联网后重试'
       }
     }finally{verify108.disabled=false}
@@ -30175,6 +30348,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     try{rememberLocal()}catch(e){return showAcctErr(e.message)}
     if(readBusy100||working100||btnLogout.disabled)return;
     const leaving=currentUser;
+    if(!leaving||busyGame()||running100()){showAcctErr('请先退出当前玩法或换机连接，再退出账号');return}
     if(loadAccounts()[leaving]?.net100?.key&&navigator.onLine){
       btnLogout.disabled=true;
       try{
@@ -30183,17 +30357,20 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
         if(currentUser!==leaving||frozen95||!done?.ready){showAcctErr(done?.error?.message||'账号状态已改变，请稍后重试');return}
       }finally{btnLogout.disabled=false}
     }
-    cancel101();conflict101='';field('live101').hidden=true;
-    halt94();stopTransfer();epoch++;clearTimeout(_syncDebounceTimer);clearTimeout(retryTimer);lastSyncTs=0;cloudNote='';
-    const db100=loadAccounts(),last100=db100[currentUser]?.net100;
-    if(last100){delete last100.key;delete last100.crypt;atomic({[STORE_ACCTS]:db100})}
-    currentUser = null;
-    currentCloudHash = null;
-    window.__WSS_CURRENT_USER = null;
-    saveSession(null);
-    syncAccountUI();
-    closeAccountModal();
-    if (typeof showToast === 'function') showToast('已退出当前账号，下次进入需重新登录');
+    if(!here100(leaving,epoch))return;
+    try{
+      window.__wssFlush95?.();
+      const own=checkBundle(captureActiveBundle()),db100=loadAccounts(),last100=db100[leaving]?.net100;
+      if(last100){delete last100.key;delete last100.crypt}
+      const values={[slotKey(leaving)]:own,[STORE_ACCTS]:db100,[STORE_SESSION]:null};
+      for(const k of keys)values[k]=null;
+      atomic(values);
+    }catch(e){showAcctErr('无法保存退出前的进度。'+e.message);return}
+    cancel101();field('live101').hidden=true;
+    frozen95=changing=true;halt94();stopTransfer();epoch++;clearTimeout(_syncDebounceTimer);clearTimeout(retryTimer);
+    currentUser=currentCloudHash=window.__WSS_CURRENT_USER=null;
+    WssSide119.invalidate();
+    closeAccountModal();location.reload();
   });
   if (acctModal) acctModal.addEventListener('click', function(e) { if (e.target === acctModal) closeAccountModal(); });
 
@@ -31905,8 +32082,8 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 
   // Live sync active mode & draft count badges in the compact top command bar
   const MODE_LABELS = {
-    '5p': '👑 五人身份', '8p': '🏛️ 八人身份', 'guozhan': '🏮 国战双将', 'doudizhu': '🐉 斗地主',
-    'boss': '👹 挑战Boss', 'endless': '🔥 血战到底', '3p': '⚔️ 三人乱斗', '1v1': '⚡ 1v1单挑'
+    '5p': '五人身份', '8p': '八人身份', 'guozhan': '国战双将', 'doudizhu': '斗地主',
+    'boss': '挑战Boss', 'endless': '血战到底', '3p': '三人乱斗', '1v1': '1v1单挑'
   };
   const modePill = document.getElementById('lobby-active-mode-pill');
   const dcountPill = document.getElementById('lobby-active-dcount-pill');
@@ -31922,14 +32099,14 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   });
   document.querySelectorAll('.dcount-chip').forEach(btn => {
     btn.addEventListener('click', () => {
-      if (dcountPill) dcountPill.textContent = `🎲 点将 ${document.getElementById("draft-count-input").value} 选 1`;
+      if (dcountPill) dcountPill.textContent = `点将 ${document.getElementById("draft-count-input").value} 选 1`;
     });
   });
   const dInp = document.getElementById('draft-count-input');
   if (dInp) {
     dInp.addEventListener('input', () => {
       const v = Math.max(1, Math.min(Number(dInp.max)||50, parseInt(dInp.value, 10) || 5));
-      if (dcountPill) dcountPill.textContent = `🎲 点将 ${v} 选 1`;
+      if (dcountPill) dcountPill.textContent = `点将 ${v} 选 1`;
     });
   }
 
@@ -31968,7 +32145,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 
   if (openDrawerBtn) {
     openDrawerBtn.addEventListener('click', (e) => {
-      if (e.target.closest('#gate-shanhai,#btn-stage-quick-match,#gate-shan113,#gate-edge')) return;
+      if (e.target.closest('button')) return;
       openBattleDrawer();
     });
     openDrawerBtn.addEventListener('keydown', (e) => {
@@ -35887,16 +36064,21 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   const _origSaveProfileV31 = window.saveProfile;
   if (typeof _origSaveProfileV31 === 'function') {
     let _saveRaf = null;
-    let _saveDiskTimer = null;
+    let _saveDiskTimer = null,unsaved119=false;
     window.__wssFlush95=()=>{
-      if(!_saveDiskTimer)return;
+      if(!_saveDiskTimer&&!unsaved119)return;
       clearTimeout(_saveDiskTimer);flushDisk(true)
     };
     const flushDisk = (strict=false) => {
       _saveDiskTimer = null;
       if(window.__wssCanWrite81?.()===false||Credit89.stale)return;
       try { if (typeof PROFILE !== 'undefined') localStorage.setItem('wanshisha_profile_v3', JSON.stringify(PROFILE)); }
-      catch (_) {if(strict)throw Error('当前进度保存失败，请检查存储空间');return}
+      catch (_) {
+        const message='当前进度保存失败，请检查存储空间';
+        if(!unsaved119)showToast(message);unsaved119=true;
+        window.__wssQuota119?.(message);if(strict)throw Error(message);return
+      }
+      unsaved119=false;
       if (typeof window.__wssScheduleAccountSync === 'function') window.__wssScheduleAccountSync();
       // schedule() 在写盘后统一保存账号槽，避免每次 HUD 刷新都重复序列化。
       if (typeof window.scheduleGlobalClaimDotRefresh === 'function') window.scheduleGlobalClaimDotRefresh();
@@ -37771,7 +37953,7 @@ const HandTools = (() => {
 <script src="weapons89.js?v=91"></script>
 <link rel="stylesheet" href="market99.css?v=river110"><script src="market99.js?v=river110"></script>
 <script src="twins83.js?v=roads1111&items=1-quill1181"></script>
-<script src="guide89.js?v=91"></script>
+<script src="guide89.js?v=119"></script>
 <link rel="stylesheet" href="scenery89.css?v=92">
 <script src="celbook89.js?v=891"></script>
 <script src="relay93.js?v=lantern1"></script>
@@ -37937,7 +38119,7 @@ window.League95=(()=>{
 <link rel="stylesheet" href="lantern-garden.css?v=1">
 <link rel="stylesheet" href="lantern-foyer.css?v=2">
 <script src="lantern-rules.js?v=1"></script>
-<script src="lantern-kit.js?v=1"></script>
+<script src="lantern-kit.js?v=119"></script>
 <script src="lantern-art.js?v=1-quill1181"></script>
 <script src="lantern-menu.js?v=1"></script>
 <script src="lantern-play.js?v=2-quill1181"></script>
@@ -37948,8 +38130,8 @@ window.League95=(()=>{
 <link rel="stylesheet" href="crane-entry.css">
 <script src="crane-core.js"></script>
 <script src="crane-view.js?v=quill1181"></script>
-<script src="crane-vault.js"></script>
-<script src="crane-edge.js?v=quill1181"></script>
+<script src="crane-vault.js?v=119"></script>
+<script src="crane-edge.js?v=119"></script>
 <style id="sky-controls1125">
 /* 万界同庆。保留现有按钮节点与手势，入口按主玩法和常用操作分组。 */
 #title-splash-screen #chase-shot1125{display:none}
@@ -38113,5 +38295,11 @@ window.League95=(()=>{
 #title-splash-screen #btn-title-settings{--banner:#172856;--shine:#cfe9ff75;--symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20stroke%3D%22%23cfe9ff%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.9%22%3E%3Cpath%20d%3D%22m12%206%201-4h6l1%204%203%202%204-1%203%205-3%203v3l3%203-3%205-4-1-3%202-1%203h-6l-1-3-3-2-4%201-3-5%203-3v-3l-3-3%203-5%204%201Z%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%225.5%22%2F%3E%3C%2Fsvg%3E")}
 #title-splash-screen #btn-title-announcements{--banner:#172856;--shine:#ffe2a575;--symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20stroke%3D%22%23ffe2a5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.9%22%3E%3Cpath%20d%3D%22M3%2012h6L23%205v22L9%2020H3zM9%2012v8l3%209H7l-2-9m22-4h4m-4-5%203-3m-3%2013%203%203%22%2F%3E%3C%2Fsvg%3E")}
 </style>
+<link rel="stylesheet" href="sync-view119.css?v=1">
+<script src="school-data119.js?v=1"></script>
+<script src="school119.js?v=1"></script>
+<link rel="stylesheet" href="school119.css?v=1">
+<link rel="stylesheet" href="mobile119.css?v=1">
+<script src="connect119.js?v=1"></script>
 </body>
 </html>

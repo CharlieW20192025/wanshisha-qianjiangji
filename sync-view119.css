@@ -1,0 +1,79 @@
+/* 账号页优先呈现当前 ID、同步状态和操作。 */
+body #account-modal [hidden],body #account-modal[data-owner=no] :is(#net100,.rename-bar92),body #account-modal[data-owner=yes] :is(#acct-modal-sub,#verify108),body #account-modal[data-owner=no] #acct-modal-sub{display:none!important}
+body #account-modal>div:first-child{padding:12px!important;scroll-padding:56px 0 14px}
+body #account-modal>div:first-child>div:first-child{position:sticky;top:-12px;z-index:7;isolation:isolate;background-color:#0f1e2e!important;padding:6px 10px!important;border-radius:12px}
+body #account-modal #btn-close-account{flex:none;min-width:42px;padding-inline:6px;margin-left:4px}
+body #account-modal #acct-modal-title{white-space:nowrap;font-size:15px}
+body #account-modal :is(.id96,.rename-bar92){padding:5px 9px;margin:7px 0;gap:6px}
+body #account-modal .id96 b{font:700 clamp(14px,3vw,18px)/1.5 ui-monospace,monospace;letter-spacing:.03em;color:#ffe1a0}
+body #account-modal .id96 button{padding-inline:12px}
+body #account-modal #net100{margin:8px 0 0;border-radius:12px 12px 0 0;border-bottom:0;padding:10px 12px 6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+body #account-modal #net100 strong{letter-spacing:.1em;font-size:13px;color:#8fe9d8}
+body #account-modal #net100 #live101{color:#c7fbf2;font-size:13px;flex:1 1 235px;margin:0}
+body #account-modal #net100[data-tone=hold] #live101,body #account-modal #net100[data-tone=pending] #live101{color:#ffd692}
+body #account-modal #state100{font-size:12px;color:#bfd1da;margin:0;flex:1 0 100%}
+body #account-modal #net100 button:not([hidden]){flex:1;margin:0;padding:8px 6px;font-size:13px;white-space:nowrap}
+body #account-modal #pairOpen119{background:#f6d597!important;color:#302211!important}
+body #account-modal :is(button,input):disabled{opacity:.58;cursor:wait}
+body #account-modal #bridge108{margin:7px 0;gap:8px;padding:7px 11px;font-size:12px}
+body #account-modal[data-owner=yes] #bridge108{margin:0 0 8px;border-radius:0 0 12px 12px;border-top:0;background:#0f2532}
+body #account-modal #bridge108 button{font-size:12px;padding:8px 10px;flex:none}
+body #account-modal #compare108{background:#213c51;color:#bbecff}
+body #account-modal #acct-form, body #account-modal #acct-form>*+*,body #account-modal .rename-bar92+div{margin-top:8px}
+body #account-modal #acct-form>label{padding:7px 10px;min-height:37px}
+body #account-modal #acct-form label{font-size:13px}
+body #account-modal :is(#acct-password,#acct-username){min-width:0;line-height:1.4;scroll-margin:10px}
+body #account-modal .retire119{margin:10px auto 0;border-top:1px solid #643c40;text-align:right}
+body #account-modal #delete100{color:#ffb4b4;font-size:12px;padding:8px 12px}
+body #account-modal #tools100>summary{min-height:40px;color:#c2d9e6}
+body #account-modal button{touch-action:manipulation}
+body :is(#btn-header-account,#btn-mnav-acct)[data-sync119]{box-shadow:inset 0 -3px #78e5c9!important}
+body :is(#btn-header-account,#btn-mnav-acct)[data-sync119=hold]{box-shadow:inset 0 -3px #ff9458!important}
+body :is(#btn-header-account,#btn-mnav-acct)[data-sync119=pending]{box-shadow:inset 0 -3px #ffcf6b!important}
+body #resources108>div>div:first-child{position:sticky;top:0;background:#152f3e;z-index:2}
+body #resources108>div>div{grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr))}
+body #resources108>div>div b{font-variant-numeric:tabular-nums}
+body #pair119{width:min(94vw,560px);max-height:92dvh;overscroll-behavior:contain;border:1px solid #67838a;border-radius:18px;background:linear-gradient(140deg,#153443,#0a1525);color:#e4f3f3;padding:15px;margin:auto;overflow:auto;line-height:1.55}
+#pair119::backdrop{background:#010914da}
+body #pair119 header{display:flex;align-items:center;justify-content:space-between;background:transparent!important;position:static!important;padding:0!important;height:auto!important;border:none!important;box-shadow:none!important}
+#pair119 h2{font-size:20px;font-weight:800;color:#ffe2a5}
+#pair119 .pairGrid119{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:16px;font-size:14px;margin:12px auto}
+#pair119 canvas{width:clamp(160px,min(48vw,47dvh),225px);aspect-ratio:1;height:auto;image-rendering:pixelated;border-radius:8px;margin:auto}
+#pair119 p{margin:.5em auto}
+#pair119 strong{display:block;font:700 17px/2 monospace;color:#ffdf9f;letter-spacing:.04em}
+#pair119 button{min-height:42px;min-width:42px;padding:6px 13px;border-radius:10px;background:#285068;font-weight:700}
+#pair119 [data-link]{background:#a6eddb;color:#09272b}
+#pair119 small{font-size:12px;color:#b9cbdb;overflow-wrap:anywhere}
+@media(max-width:490px){
+ body #account-modal>div:first-child{padding:9px!important}
+ body #account-modal>div:first-child>div:first-child{top:-9px}
+ body #account-modal #net100{padding:9px;gap:5px}
+ body #account-modal #bridge108{padding:7px 9px}
+ body #account-modal #bridge108 span{flex:1 1 125px}
+ body #account-modal #net100 #live101{flex:1 1 180px}
+ body #account-modal .worlds-account{width:92px}
+ #pair119 .pairGrid119{grid-template-columns:1fr;gap:5px;text-align:center}
+}
+@media(max-width:365px){
+ body #account-modal .worlds-account{display:none}
+ body #account-modal #net100 button:not([hidden]){font-size:12px;padding-inline:4px}
+ body #account-modal #acct-form label{font-size:12px}
+}
+@media(min-width:530px) and (max-height:570px){
+ body #account-modal>div:first-child{padding:6px 10px!important;max-width:min(850px,100%)!important;scroll-padding:46px 0 8px}
+ body #account-modal>div:first-child>div:first-child{padding:2px 8px!important;top:-6px}
+ body #account-modal #acct-form{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;align-items:end}
+ body #account-modal #acct-form>*{margin:0!important}
+ body #account-modal #acct-form :is(#acct-error,#acct-status){grid-column:1/-1;grid-row:3}
+ body #account-modal #acct-form>div:last-child{grid-row:2;grid-column:2;padding:0}
+ body #account-modal #acct-form>label{height:100%;padding-block:3px}
+ body #account-modal #net100{display:grid;grid-template-columns:1fr auto auto auto;gap:4px 8px}
+ body #account-modal #net100 strong{display:none}
+ body #account-modal #net100 #live101{grid-area:1/1}
+ body #account-modal #net100 #state100{grid-area:2/1;font-size:11px}
+ body #account-modal #net100 button:not([hidden]){grid-row:1/3;padding:8px}
+ body #account-modal #bridge108{margin:4px 0;padding:5px 10px}
+ body #account-modal :is(.id96,.rename-bar92){padding:2px 8px}
+}
+
+body #account-modal #backups119{border:1px solid #427273;padding:10px;background:#0b2731;border-radius:12px;font-size:13px;color:#bee6e0;line-height:1.6}body #account-modal #backups119 button{border-radius:9px;padding:7px 10px;background:#244b5d;color:#d1f4fa;margin:7px 3px 0 0;font-weight:700}body #account-modal #recover119{color:#ffe4a6!important}body #account-modal #net100 #live101{flex-basis:100%}

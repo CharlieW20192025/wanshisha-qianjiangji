@@ -1,4 +1,4 @@
-/* 鹤刃行本机档。和本篇共享账号标识，不触碰本篇货币、参战、云档或登录状态。 */
+/* 鹤刃行按账号保存，成功写入后交给现有加密云档。访客独立。 */
 (function(root,factory){
   'use strict';
   if(typeof module==='object'&&module.exports)module.exports=factory(require('./crane-core.js'));
@@ -141,7 +141,9 @@ function open(storage,user){
       }
       d.tick++;
       const data=JSON.stringify(d,(k,v)=>k==='events'?[]:v);
-      storage.setItem(k,data);prev=data;return '';
+      storage.setItem(k,data);prev=data;
+      if(user&&typeof window!=='undefined')window.WssSide119?.saved(k);
+      return '';
     }catch{return '未能写入本机档，请检查浏览器存储空间。'}
   }
   return {d,k,write,get warning(){return warning}};

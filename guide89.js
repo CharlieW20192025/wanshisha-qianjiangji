@@ -29,7 +29,7 @@ const mark=()=>PROFILE.guide89||[];
 function school(n=-1,msg=''){
  host=PROFILE;chapter=n;
  const row=chapters[n];
- if(!row)guide.innerHTML=head('万史学堂')+'<div class="body89"><div class="school89">研习进度　'+mark().length+' / '+chapters.length+'</div><p>任意选章练习。演练不会扣除道具或信用额度。</p><div class="chapters89">'+chapters.map(([t],i)=>btn('lesson:'+i,(mark().includes(i)?'✓ ':String(i+1).padStart(2,'0')+'　')+t)).join('')+'</div></div>';
+ if(!row)guide.innerHTML=head('万史学堂')+'<div class="body89"><div class="school89">研习进度　'+mark().length+' / '+chapters.length+'</div><p>任意选章练习。每章首通得 8,888 元宝、88 声望、点将卡、换将卡和 RTX 5090。全章通关另有钻石奖励。演练不会扣除道具或信用额度。</p><div class="chapters89">'+chapters.map(([t],i)=>btn('lesson:'+i,(mark().includes(i)?'✓ ':String(i+1).padStart(2,'0')+'　')+t)).join('')+'</div></div>';
  else{
  const ok=msg==='ok',answers=[btn('correct',row[3]),btn('wrong',row[4])];if(n%3!==0)answers.reverse();
  guide.innerHTML=head((n+1)+' · '+row[0])+'<div class="body89"><div class="school89">'+row[0]+'</div><p>'+row[1]+'</p><h3>'+row[2]+'</h3>'+
@@ -40,17 +40,29 @@ function school(n=-1,msg=''){
 }
 function exercise(phase){
  const sub=chapter===7;
- guide.innerHTML=head('演示余额 · 不计入存档')+'<div class="body89">'+Skins89.card({issued:true,number:'0000000000000089'},0,true)+
+ guide.innerHTML=head('模拟收银 · 仅首通奖励入账')+'<div class="body89">'+Skins89.card({issued:true,number:'0000000000000089'},0,true)+
  (phase===0&&sub?'<p>缺少 300,000 元宝。使用 30 额度补差？</p>'+btn('trial:1','确认等比兑换','primary89'):phase===2?'<div class="victory89"><strong>成</strong><p>'+(sub?'演示会籍生效 · 剩余 34':'演示到账 2 钻 · 剩余 32')+'</p></div>':'<p>演示余额 100，'+(sub?'会籍 36 ＋ 补差 30，共 66。':'首充 68 额度，获得 2 钻。')+'使用演示密码，无需输入个人信息。</p>'+btn('trial:2','演示密码 ••••••　确认','primary89'))+btn('lesson:'+chapter,'返回')+'</div>'
 }
 guide.onclick=e=>{
  const el=e.target.closest('[data-g89]');if(!el)return;const [k,v]=el.dataset.g89.split(':');
  if(k==='close'||host!==PROFILE)return guide.close();
  if(k==='lesson')school(+v);
- if(k==='correct'){if(!mark().includes(chapter))W81.persist({guide89:[...mark(),chapter]});school(chapter,'ok')}
+  if(k==='correct'&&chapters[chapter]){
+  const r=WssScholar119.settle({guide89:[...new Set([...mark(),chapter])]});
+  school(chapter,r.ok?'ok':r.note);
+  if(r.ok&&r.note){const el=document.createElement('p');el.textContent=r.note;el.style.color='#ffda88';guide.querySelector('.body89 .school89')?.after(el)}
+ }
  if(k==='wrong')school(chapter,'再看看上面的提示，重新试一次。');
- if(k==='actual'){guide.close();$('admin-modal').classList.add('hidden');launchTutorialMatch()}
- if(k==='demo')exercise(0);if(k==='trial')exercise(+v)
+ if(k==='actual'){guide.close();$('admin-modal').classList.add('hidden');$('btn-rules-launch-tut').click()}
+ if(k==='demo')exercise(0);
+ if(k==='trial'){
+  exercise(+v);
+  if(+v===2&&(chapter===6||chapter===7)){
+   const r=WssScholar119.settle({checkout119:[...new Set([...(PROFILE.checkout119||[]),chapter-6])]});
+   const msg=document.createElement('p');msg.textContent=r.note||'本项首通奖励已领。';msg.style.color='#ffda88';
+   guide.querySelector('.victory89')?.after(msg)
+  }
+ }
 };
 document.addEventListener('click',e=>{if(e.target.closest('[data-guide89]')){$('wss-toolbox-pop').classList.add('hidden');school()}});
 const input=(id,v,max=1000000)=>'<input id="'+id+'" type="number" min="0" max="'+max+'" value="'+v+'" inputmode="decimal" step="any">';

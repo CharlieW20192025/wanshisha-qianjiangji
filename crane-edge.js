@@ -557,12 +557,13 @@ function finishPage(){
   const won=s.phase==='won';
   if(s.practice===true)data.lesson=true;
   else S.finish(data,s);
-  persist();
+  const saved=persist();
+  const gift=saved&&s.practice===true?(window.__WSS_CURRENT_USER?window.WssScholar119?.settle({},true):{note:localStorage.getItem('wss_guest_edge_reward119')?'本机访客首通已登记，每个账号可登录后通关一次领取。':'访客首通礼已保留，登录后到「模式学堂 → 奖簿」即可领取。'}):null;
   const note=s.practice?'招架与闪身都能蓄墨。来试试把刚才的连招刻成自己的第一份影谱。':
     won?'山河记得每一步。把这局最好的三秒，留给下一次相逢。':
     '最后一击来自「'+s.cause+'」。'+STAGES[s.stage][2];
   page('end',frame(outcome(),'<div class="result"><div class="mark">'+(s.practice?'试刃教学':modeTag(s)+'　'+WEAPONS[s.weapon].name)+'</div>'+
-    '<strong>'+(s.practice?'七式皆通':sc(C.score(s))+' 分')+'</strong><p>'+note+'</p>'+stats(s)+
+    '<strong>'+(s.practice?'七式皆通':sc(C.score(s))+' 分')+'</strong><p>'+note+'</p>'+(gift?.note?'<p>'+gift.note+'</p>':'')+stats(s)+
     '<div class="line">'+btn(s.practice?'start':'again',s.practice?'正式出阵':'再战同图','go','data-focus')+btn('cut','截取影谱')+
     (!s.practice?btn('newRun','另起一局'):'')+btn('home','回到山门')+'</div></div>',time(s.elapsed),'narrow'),home,true);
   lockTill=performance.now()+320;

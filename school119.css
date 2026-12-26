@@ -1,0 +1,204 @@
+/* 星河藏书阁 */
+dialog#school119{
+ --paper:#ffedc7;--muted:#a6bcd0;--leaf:#72e0cb;--line:1px solid #90bbdf30;--gold:#f8ce89;
+ position:fixed!important;inset:0!important;margin:auto!important;padding:0!important;z-index:2147483000;
+ width:min(1100px,96vw);height:min(760px,94vh);height:min(760px,94dvh);max-width:100%;max-height:100%;
+ border-radius:22px;border:1px solid #c39e69;background:#0c1e31;color:#ebf3ff;
+ box-shadow:0 25px 100px #010913b0,0 0 0 4px #080e19b0;
+ font:15px/1.55 "PingFang SC","Microsoft Yahei",sans-serif;letter-spacing:0;text-align:left;color-scheme:dark;overflow:hidden;isolation:isolate
+}
+#school119:not([open]){display:none!important}
+#school119::backdrop{background:rgba(1,8,20,.79)}
+#school119 *{box-sizing:border-box;min-width:0;scrollbar-color:#52718c transparent;scrollbar-width:thin}
+#school119 :is(h2,h4,p,b,i){margin:0;font-style:normal;letter-spacing:0;text-shadow:none;white-space:normal;overflow-wrap:anywhere}
+#school119 :is(button,input,select){font:inherit;line-height:1.4;letter-spacing:0;cursor:pointer;touch-action:manipulation;box-shadow:none;border:var(--line);background:#14304a;border-radius:10px;color:inherit;padding:8px 12px;min-height:38px;max-width:100%;text-align:center;outline-offset:-3px}
+#school119 button:enabled:active{filter:brightness(1.28)}
+#school119 :is(button,select,input):focus-visible{outline:2px solid #98eaff}
+#school119 :disabled{opacity:.35;cursor:default}
+#school119 .s119shell,#school119 .s119nav,#school119 .s119lesson{display:flex;flex-direction:column;height:100%;min-height:0}
+#school119 .s119shell{background:radial-gradient(ellipse at 73% 24%,#1b3950,transparent 62%),linear-gradient(130deg,#0b1527,#10283e)}
+#school119 .s119head,#school119 .s119brand,#school119 #learnTotal119,#school119 .s119chips,#school119 #learnFoot119,#school119 .s119tools,#school119 .s119variant{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+#school119 .s119head{padding:11px 19px;flex:none;border-bottom:var(--line);background:linear-gradient(102deg,#1a344c,#102034)}
+#school119 .s119brand{font:700 23px/1.4 "Songti SC","SimSun",serif;color:var(--paper)}
+#school119 svg{fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;width:30px;height:30px;color:var(--gold)}
+#school119 #learnTotal119{margin-left:auto;gap:5px;font-size:13px;color:#b7cee1;font-variant-numeric:tabular-nums}
+#school119 #learnTotal119 b{color:var(--leaf);font-size:16px}
+#school119 progress{height:6px;width:100px;margin:0 10px;border:0;border-radius:4px;overflow:hidden;background:#405367}
+#school119 progress::-webkit-progress-bar{background:#405367}
+#school119 progress::-webkit-progress-value{background:var(--leaf)}
+#school119 .s119close{width:39px;height:39px;min-height:0;font:normal 25px/1 sans-serif;background:#0d2032b3;color:var(--paper);padding:0;border-radius:50%}
+#school119 .s119back{display:none}
+#school119 .s119main{display:grid;grid-template-columns:clamp(236px,27vw,308px) minmax(0,1fr);flex:1;min-height:0}
+#school119 .s119nav{background:#08172799;border-right:var(--line)}
+#school119 .s119filters{padding:14px 14px 10px;display:grid;gap:8px;border-bottom:var(--line);font-size:14px}
+#school119 .s119filters label{position:relative}
+#school119 .s119filters svg{position:absolute;left:12px;top:10px;width:18px;height:18px}
+#school119 .s119filters input{background:#041423b3;cursor:text;padding-left:37px;width:100%;text-align:left;font-size:15px;user-select:text}
+#school119 input::placeholder{color:var(--muted)}
+#school119 select{text-align:left;color:#fbe8c3;font-weight:600}
+#school119 .s119chips{gap:5px}
+#school119 .s119chips button{flex:1 0 auto;font-size:13px;padding:6px 4px;min-height:32px;background:#162a3e}
+#school119 .s119chips [aria-pressed=true]{background:#23465b;border-color:#68bbbc;color:#b1ffeb}
+#school119 #learnRows119,#school119 #learnBody119{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;outline:0;scroll-padding:6px}
+#school119 #learnRows119{padding:8px}
+#school119 .s119row{display:grid;grid-template-columns:52px minmax(0,1fr) 14px;gap:10px;align-items:center;width:100%;margin:0 0 4px;padding:9px 8px;background:transparent;border:1px solid transparent;text-align:left;content-visibility:auto;contain-intrinsic-size:auto 65px}
+#school119 .s119row img{width:52px;height:45px;object-fit:cover;border-radius:6px;background:#173955}
+#school119 .s119row small{display:block;font-size:12px;color:#99bcd3;margin-bottom:2px}
+#school119 .s119row b{display:block;color:#dce9f4;font-size:14px;font-weight:600}
+#school119 .s119row i{text-align:right;color:#8eabc3;font-size:17px}
+#school119 .s119row i[aria-label="已完成"]{color:var(--leaf)}
+#school119 .s119row[aria-current=true]{background:linear-gradient(108deg,#503f2d99,#21384c);border-color:#d3af70}
+#school119 .s119row[aria-current=true] :is(b,small){color:var(--paper)}
+#school119 .s119empty{text-align:center;color:var(--muted);padding:50px 8px}
+#school119 .s119empty button{display:block;margin:14px auto}
+#school119 .s119hero{padding:clamp(19px,3.1vh,32px) clamp(18px,2.35vw,32px);background:linear-gradient(90deg,#06172af7,#07172dd4 40%,#07172d14),linear-gradient(0deg,#0d253bee,transparent 86%),var(--ink) 65% 45%/cover;border-bottom:1px solid #f5c98255;min-height:145px;display:flex;flex-direction:column;justify-content:center}
+#school119 .s119rubric{color:var(--gold);font-size:13px;letter-spacing:.08em;font-weight:600}
+#school119 .s119rubric span{color:#baa47b;margin:0 4px}
+#school119 .s119hero h2{font:700 clamp(23px,2.25vw,34px)/1.3 "Songti SC",SimSun,serif;color:#fff0d0;text-shadow:0 2px 7px #0008;margin:5px 0 8px}
+#school119 .s119hero p{font-size:15px;max-width:85%;text-shadow:0 1px 3px #071827;color:#f3f8fe}
+#school119 .s119work{padding:20px clamp(15px,2.3vw,32px);display:grid;gap:18px}
+#school119 .s119steps{display:grid;gap:13px;align-content:start}
+#school119 .s119steps>div:not(.s119variant){display:grid;grid-template-columns:32px 1fr;align-items:baseline;gap:8px}
+#school119 .s119steps i{font:italic bold 17px/1.5 Georgia,serif;color:var(--gold);text-align:center;border-bottom:1px solid #f3ca8c4d}
+#school119 .s119steps p{color:#dceaf7;line-height:1.65}
+#school119 .s119quiz{background:linear-gradient(132deg,#173654,#12283d);border:1px solid #7dbbd64d;border-radius:15px;padding:16px 18px}
+#school119 .s119q{display:flex;align-items:baseline;gap:10px;font-size:16px}
+#school119 .s119q small{flex:none;font-size:13px;color:var(--leaf);font-weight:700;letter-spacing:.05em}
+#school119 .s119choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+#school119 .s119choices button{background:#0a1b2f;text-align:left;display:flex;gap:8px;align-items:baseline;min-height:45px;padding:10px;font-size:14px}
+#school119 .s119choices i{font-weight:bold;color:var(--gold);flex:none}
+#school119 [data-state=ok]{background:#185c54!important;color:#defff5!important;border-color:#78e3ca!important}
+#school119 [data-state=no]{background:#603341!important;color:#ffe0da!important;border-color:#ec907c!important}
+#school119 .s119result{font-size:14px;color:#ffcfab}
+#school119 .s119result:not(:empty){margin-top:12px;border-top:var(--line);padding:10px 0 1px}
+#school119 .s119result[data-ok=true]{color:#9cf6df}
+#school119 #learnFoot119{background:#0d1c2eeb;border-top:var(--line);padding:12px 23px;flex:none}
+#school119 #learnFoot119 button{font-size:14px;min-height:42px;padding:8px 17px}
+#school119 #learnFoot119 .s119enter{margin-left:auto;font-weight:bold;color:#392914;background:linear-gradient(150deg,#ffedb8,#e7ac5a);border:1px solid #f6ce8b}
+#school119 .s119isGrid .s119work{grid-template-columns:minmax(155px,.82fr) minmax(292px,1.3fr);gap:14px}
+#school119 .s119variant{justify-content:space-between;font-size:14px}
+#school119 .s119steps b{color:var(--gold)}
+#school119 .s119isGrid .s119quiz{padding:12px;align-self:start}
+#school119 .s119boards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#school119 .s119boards h4{font-size:13px;color:#cfdfef;margin:0 0 7px;text-align:center}
+#school119 .s119grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#school119 .s119stone{display:grid;place-content:center;width:100%;min-height:0;aspect-ratio:1;padding:0;border:1px solid #b2dcff47;border-radius:6px;font:600 15px/1 system-ui;background:#0a1929;color:#c3d6e8}
+#school119 .s119stone[data-v="1"]{background:#11575c;color:#b4ffed}
+#school119 .s119stone[data-v="2"]{background:#453771;color:#e9d9ff}
+#school119 .s119stone[data-v="3"]{background:#75442d;color:#fff0b6}
+#school119 .s119stone.s119changed{border-color:var(--gold)}
+#school119 .s119stone.s119hint{outline:3px solid #fff088;outline-offset:-2px}
+#school119 .s119tools{margin-top:12px;justify-content:center}
+#school119 .s119tools button{min-height:34px;font-size:13px}
+.roomHelp119{color:#ffdfa1!important;text-decoration:underline;text-underline-offset:4px}
+@media(hover:hover){
+ #school119 button:enabled:hover{border-color:#e6c488;filter:brightness(1.17)}
+}
+
+#school119 .s119awards{font-size:14px;font-weight:bold;color:#ffe0a2;background:#48341f;border-color:#f3be7299}
+#school119 .s119prize{font-size:13px;line-height:1.6;font-weight:600;color:#ffdc98;margin-top:9px;text-shadow:0 1px 6px #060d14}
+#school119 .s119prize.paid{color:var(--leaf)}
+#school119 .s119notice{padding:8px 16px;background:#25444d;color:#ffe2a2;border-bottom:var(--line);font-size:13px;max-height:72px;overflow:auto;flex:none}
+#school119 .s119notice:empty{display:none}
+dialog#school119 #learnAwards119{animation:none!important;position:fixed;inset:0;margin:auto;padding:0;max-width:96vw;width:530px;max-height:90vh;max-height:90dvh;background:#0d2032;border:1px solid #d5a665;border-radius:20px;color:#eef7ff;overflow:hidden;font:inherit}
+#school119 #learnAwards119[open]{display:flex;flex-direction:column}
+#school119 #learnAwards119::backdrop{background:#010714a8}
+#school119 #learnAwards119 .s119head{justify-content:space-between;font-size:19px;color:var(--paper)}
+#school119 .s119rewards{overflow:auto;overscroll-behavior:contain;padding:16px;font-size:14px;min-height:0}
+#school119 .s119rewards h4{margin:18px auto 4px;color:var(--gold);font-size:16px}
+#school119 .s119rewards p{color:#c4d7eb}
+#school119 .s119bounty{border:1px solid #eec88080;border-radius:14px;padding:18px;background:linear-gradient(98deg,#231c22fa,#231c22aa),url('ink/bg_ev_market.webp') 50% 50%/cover}
+#school119 .s119bounty p{margin-top:4px;font-size:16px;font-weight:bold;color:#ffe6ab}
+#school119 .s119award{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:var(--line)}
+#school119 .s119award small{display:block;font-size:13px;color:#b5c8da}
+#school119 .s119award strong{flex:none;font-size:13px;color:var(--gold)}
+#school119 .s119award .s119paid{color:var(--leaf)}
+#school119 .s119old{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+@media (max-width:980px) and (min-width:701px) and (min-height:481px){
+ #school119 .s119isGrid .s119work{grid-template-columns:1fr}
+ #school119 .s119isGrid .s119steps{gap:6px}
+ #school119 .s119boards{max-width:390px;margin-inline:auto}
+ #school119 .s119isGrid .s119variant{justify-content:flex-start}
+ #school119 .s119variant select{padding-block:6px;min-height:34px}
+}
+@media (max-height:720px){
+ #school119 .s119hero{padding-block:14px;min-height:0}
+ #school119 .s119hero h2{font-size:23px;margin-block:4px}
+ #school119 .s119work{padding-block:12px;gap:13px}
+ #school119 .s119steps{gap:8px}
+ #school119 .s119steps p{line-height:1.5}
+ #school119 #learnFoot119{padding-block:7px}
+ #school119 .s119head{padding-block:7px}
+}
+@media(max-width:700px),(max-height:480px){
+ dialog#school119{width:100vw;height:100vh;height:100dvh;margin:0!important;border:0!important;border-radius:0;box-shadow:none;font-size:14px;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)!important}
+ #school119 .s119main{grid-template-columns:100%;grid-template-rows:minmax(0,1fr)}
+ #school119[data-view="detail"] .s119nav,#school119[data-view="catalog"] .s119lesson,#school119[data-view="detail"] .s119brand,#school119 progress{display:none}
+ #school119[data-view="detail"] .s119back{display:block;font-size:14px;font-weight:bold;min-height:36px;padding:6px 10px}
+ #school119 .s119head{gap:8px;padding:9px 11px}
+ #school119 .s119brand{font-size:18px;gap:6px}
+ #school119 .s119brand svg{width:23px;height:23px}
+ #school119 #learnTotal119{font-size:12px;gap:3px}
+ #school119 .s119head .s119close{width:36px;height:36px;font-size:23px}
+ #school119 .s119awards{font-size:13px;min-height:36px;padding:5px 10px}
+ #school119 .s119hero{padding:17px 16px 14px;min-height:0}
+ #school119 .s119hero h2{margin:3px 0 6px;font-size:23px}
+ #school119 .s119hero p{font-size:14px;line-height:1.55;max-width:95%}
+ #school119 .s119rubric,#school119 .s119prize{font-size:12px}
+ #school119 .s119filters{grid-template-columns:1.2fr 1fr;gap:9px;padding:12px}
+ #school119 .s119filters input{font-size:16px}
+ #school119 .s119filters select{padding-inline:7px;font-size:13px}
+ #school119 .s119chips{grid-column:1/-1}
+ #school119 .s119chips button{min-height:37px}
+ #school119 .s119work,#school119 .s119isGrid .s119work{grid-template-columns:1fr;padding:14px;gap:14px}
+ #school119 .s119steps{gap:10px}
+ #school119 .s119steps>div:not(.s119variant){gap:7px;grid-template-columns:24px 1fr}
+ #school119 .s119steps p{line-height:1.55}
+ #school119 .s119isGrid .s119steps{gap:6px}
+ #school119 .s119quiz,#school119 .s119isGrid .s119quiz{padding:12px}
+ #school119 .s119choices{grid-template-columns:1fr;gap:7px;margin-top:10px}
+ #school119 .s119choices button{min-height:42px;padding-block:9px}
+ #school119 .s119q{font-size:15px;gap:8px}
+ #school119 .s119boards{max-width:400px;margin-inline:auto}
+ #school119 #learnFoot119{padding:9px 12px;gap:7px;justify-content:space-between}
+ #school119 #learnFoot119 button{font-size:14px;min-height:43px;padding:7px 11px}
+ #school119 #learnFoot119 [data-do=prev]{font-size:21px;min-width:42px}
+ #school119 #learnFoot119 button span{display:none}
+ #school119 #learnFoot119 .s119enter{min-width:42%}
+}
+@media(max-width:355px){
+ #school119 .s119brand svg{display:none}
+ #school119 .s119head{gap:6px;padding:7px 8px}
+ #school119 .s119head .s119back{font-size:13px!important;padding-inline:6px!important}
+ #school119 .s119work,#school119 .s119isGrid .s119work{padding:10px 9px}
+ #school119 .s119isGrid .s119quiz{padding:8px}
+ #school119 .s119grid{gap:3px}
+ #school119 #learnFoot119 button{font-size:13px;padding-inline:9px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #school119 .s119head{padding:4px 11px;gap:9px}
+ #school119 .s119brand{font-size:17px}
+ #school119 .s119hero{padding:8px 16px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 12px;align-items:center;justify-content:start}
+ #school119 .s119hero .s119rubric{font-size:12px}
+ #school119 .s119hero h2{font-size:17px;margin:0}
+ #school119 .s119hero p,#school119 .s119hero .s119prize{grid-column:1/-1;max-width:none;font-size:12px;margin:0}
+ #school119 .s119work,#school119 .s119isGrid .s119work{grid-template-columns:1fr minmax(255px,1fr);gap:11px;padding:10px 13px;font-size:13px}
+ #school119 .s119quiz,#school119 .s119isGrid .s119quiz{padding:8px;align-self:start}
+ #school119 .s119q{font-size:13px}
+ #school119 .s119choices button{min-height:36px;font-size:13px;padding:6px 8px}
+ #school119 .s119steps{gap:5px}
+ #school119 .s119steps p{line-height:1.5}
+ #school119 .s119isGrid .s119steps{font-size:13px;gap:4px}
+ #school119 .s119variant select{padding:4px 12px;min-height:32px}
+ #school119 .s119boards{max-width:302px}
+ #school119 #learnFoot119{padding:5px 12px}
+ #school119 #learnFoot119 button{min-height:35px;padding-block:4px}
+ #school119 .s119filters{grid-template-columns:1.2fr 1fr minmax(190px,1.4fr);padding:7px 10px}
+ #school119 .s119chips{grid-column:auto}
+ #school119 #learnRows119{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:5px}
+ #school119 .s119row{margin:0}
+}
+
+#school119 .s119guest{display:grid;gap:6px;background:#182d37;border:1px solid #7bdacf88;border-radius:12px;margin:10px 0;padding:12px;color:#b2f4de}
+#school119 .s119guest p{margin:0}
+#school119 .s119guest button{min-height:44px;font-weight:700;color:#412019;background:#ffd67e;white-space:normal}

@@ -6,8 +6,8 @@ const clamp=(x,l=0,h=1)=>Math.min(h,Math.max(l,x)),num=(x,hi=99999999)=>clamp(Ma
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const lean=()=>!!window.__WSS_PERF_ECO||document.documentElement.classList.contains('w66-dry');
 const profile=()=>String(window.__WSS_CURRENT_USER||'guest');
-const entry=()=>'wss_lantern1_'+encodeURIComponent(profile());
-const oldKey=()=>'wss_chase89_'+(window.__WSS_CURRENT_USER||'local');
+const entry=()=>window.__WSS_CURRENT_USER&&window.WssSide119?WssSide119.keys(profile()).lantern:'wss_lantern1_'+encodeURIComponent(profile());
+const oldKey=()=>window.__WSS_CURRENT_USER&&window.WssSide119?WssSide119.keys(profile()).chase:'wss_chase89_'+(window.__WSS_CURRENT_USER||'local');
 const records=()=>read(oldKey());
 const memory=new Map();
 function read(key){
@@ -16,7 +16,8 @@ function read(key){
  return memory.get(key)||(obj&&typeof obj==='object'&&!Array.isArray(obj)?obj:{})
 }
 function store(key,obj){
- try{localStorage.setItem(key,JSON.stringify(obj));memory.delete(key);return true}
+ if(window.__WSS_CURRENT_USER&&window.__wssCanWrite81?.()===false)return false;
+ try{localStorage.setItem(key,JSON.stringify(obj));memory.delete(key);window.WssSide119?.saved(key);return true}
  catch{memory.set(key,obj);return false}
 }
 const vec=(arr,n,hi)=>Array.from({length:n},(_,i)=>num(Array.isArray(arr)?arr[i]:0,hi));
@@ -89,7 +90,7 @@ function earn(s,owner,isDaily=false){
   b.relay[i]=Math.max(b.relay[i],s.score);
   if(s.win)b.relayWins[i]++;
   // A legacy relay score belongs to this device. It is only displayed separately and is never credited as a win.
-  if(profile()==='guest'){
+  if(!window.__WSS_CURRENT_USER){
    const oldRelay=read('wss-relay93');oldRelay[i]=Math.max(num(oldRelay[i]),s.score);saved=store('wss-relay93',oldRelay)
   }
  }
@@ -202,6 +203,6 @@ function sfx(kind,weight=1){
   }
  }catch{}
 }
-return {$,R,clamp,num,reduced,lean,read,store,profile,records,book,commit,roster,name,tone,poseNames:poses,active,petOpen,bond,earn,
+return {resetAccount(){loaded="";data=undefined;memory.delete(entry());memory.delete(oldKey())},$,R,clamp,num,reduced,lean,read,store,profile,records,book,commit,roster,name,tone,poseNames:poses,active,petOpen,bond,earn,
  lv,levels,labels,tricks,presentNames,icon,token,button,ib,image,art,preload,sfx,date,daily}
 })();

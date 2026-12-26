@@ -42,7 +42,7 @@ function action(B,k,i){
    if(b===4&&j!==i&&B[i]&&B[j]<3){B[i]--;B[j]++}
   })
  }else if(a===4){
-  const pair=g.filter(j=>j>i);
+  const pair=g.filter(j=>j>i&&g.includes(2*i-j));
   for(const j of pair){
    const u=2*i-j;
    if(b===0)[B[u],B[j]]=[B[j],B[u]];
@@ -65,7 +65,7 @@ function explain(k){
  if(a===2)return '整列'+['总数均分，余数从上分','各加一，封顶 3','从同列各取一补至 3','全部清零','从此格依次分一给其余格'][b];
  if(a===4)return '周围对称格两两'+['交换','清零','复制中心值','改为两格之和','加上中心值'][b]+'，越界忽略';
  if(a===9)return '按 0右 1下 2左 3上 穿边行走 '+[1,2,3,1,2][b]+' 步，沿途'+(b===3?'减':'加')+'一，终点加'+(b===4?'三':'二');
- if(k===44)return "同色格依列分别加 1、2、3、1（按点击列）";
+ if(k===44)return "按从左到右、从上到下将格子依次标为 1、2、3，循环标记。同色格都加上所点位置的标记";
  return tracks[a]+'，按从左到右、从上到下'+effects[b+([1,5,7].includes(a)?5:0)]
 }
 function advance(B,k,m,i,last){
@@ -308,5 +308,17 @@ function mount(root,state){
  };
  render()
 }
-return {mount,stageName,openStage}
+function practice119(k,m=0){
+ if(!Number.isInteger(k)||k<0||k>=titles.length||!Number.isInteger(m)||m<0||m>=styles.length)return null;
+ let seed=437+k*7919+m*371;
+ for(let z=0;z<18;z++){
+  const board=cells.map(()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed>>>30});
+  const outcomes=cells.map(i=>advance(board,k,m,i,-1));
+  const hits=cells.filter(i=>outcomes[i]);if(!hits.length)continue;
+  const goal=outcomes[hits[seed%hits.length]];
+  const fits=cells.filter(i=>outcomes[i]?.every((v,t)=>v===goal[t]));
+  if(fits.length<16)return {board,goal,outcomes,fits,rule:explain(k),aim:missions[m]+(m>=15?["","，禁连点","，每步后首行右移","，同时触发镜像格","，每步后全盘倒序"][m%5]:""),title:titles[k],family:groups[Math.floor(k/5)],variants:styles.slice()}
+ }return null
+}
+return {mount,stageName,openStage,practice119}
 })();
