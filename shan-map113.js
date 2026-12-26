@@ -149,7 +149,7 @@ function sea(c,random,shore){
  for(const [w,a] of [[78,'#7ce3d210'],[56,'#7ce3d214'],[36,'#7ce3d21c'],[21,'#7ce3d227'],[7,'#ffd77b80']])line(c,shore,a,w);
  line(c,shore,'#ffe2a1',3.7);
  vessel(c,1843,833,.82);vessel(c,1776,796,.54,-1);vessel(c,1843,387,.66,-1);vessel(c,1690,1173,.72);
- c.font='italic 28px KaiTi,STKaiti,serif';c.fillStyle='#cbe9df60';
+ c.font='italic 28px '+window.WssLetter.face;c.fillStyle='#cbe9df60';
  c.textAlign='center';c.fillText('東',1814,687);c.fillText('海',1813,724);
 }
 
@@ -252,7 +252,7 @@ function waters(c,rnd){
  }
 }
 function province(c){
- c.save();c.textAlign='center';c.textBaseline='middle';c.font='bold 48px STKaiti,KaiTi,serif';
+ c.save();c.textAlign='center';c.textBaseline='middle';c.font='bold 48px '+window.WssLetter.face;
  for(const [s,x,y] of provinceLabels){
   c.fillStyle='#dfd7a736';c.fillText(s,x,y+2);
   c.fillStyle='#06262f7d';c.fillText(s,x,y);

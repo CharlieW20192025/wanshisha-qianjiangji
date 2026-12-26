@@ -194,6 +194,11 @@ function refresh(){
 let dlg,root,owner,slot,selected=1,mode='all',kind='',query='',page=0,subset=[],ticket=0,token=0,preview=-1,scroll=0;
 const $=s=>root.querySelector(s),pageSize=8;
 const same=()=>dlg?.open&&owner===PROFILE&&slot===actor();
+window.Credit89?.watch?.('sky',()=>{
+ if(!dlg?.open||!root||$('#sky')?.hidden)return null;
+ const grid=$('.sk-deck');
+ return same()&&grid&&!grid.dataset.end?'sky':''
+});
 const act=(action,txt,cls='',off=false,attr='')=>`<button type="button" class="${cls}" data-op="${action}" ${off?'disabled':''} ${attr}>${txt}</button>`;
 const icon=s=>Atlas110.glyph(s);
 const symbols={star:'hull',tide:'sail',poker:'seal',trial:'sword',crane:'leaf',ink:'clue',arcade:'lamp',festival:'map',relay:'wind',chase:'bow',main:'flag',sky:'star'};
@@ -209,7 +214,7 @@ function mount(){
  document.body.append(dlg);
  const host=document.createElement('div');host.style.height='100%';dlg.append(host);
  root=host.attachShadow({mode:'open'});
- root.innerHTML=`<style>*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#627c85 #06182936}
+ root.innerHTML=(window.WssLetter?.shadow||'')+`<style>*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#627c85 #06182936}
 [hidden]{display:none!important}
 main{
  --paper:#fff2d6;--gold:#ffda90;--sea:#85ebd1;--ash:#b5cada;--line:#b6d6e03d;--brush:Yun110,KaiTi,serif;--rim:#f4cd794d;

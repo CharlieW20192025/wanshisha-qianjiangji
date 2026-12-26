@@ -141,9 +141,9 @@ function extended(c,w,h,f){
  F.front(c,w,h,ch,local);
  c.save();c.textAlign='center';c.textBaseline='middle';
  c.fillStyle='#040a1eee';c.fillRect(0,h*.859,w,h*.141);
- c.font='bold '+Math.min(h*.048,w*.057)+'px Chiling, KaiTi,serif';c.fillStyle='#ffdd91';
+ c.font='bold '+Math.min(h*.048,w*.057)+'px '+window.WssLetter.face;c.fillStyle='#ffdd91';
  c.fillText(M.names[id]+'　·　'+M.moves[id]+'　'+String(p.j+1).padStart(2,'0')+' 式',w*.5,h*.907,w*.96);
- c.font=Math.max(12,Math.min(w*.034,h*.029))+'px system-ui';c.fillStyle='#bceafa';
+ c.font=Math.max(12,Math.min(w*.034,h*.029))+'px '+window.WssLetter.face;c.fillStyle='#bceafa';
  c.fillText(M.steps[p.k]+'　'+M.forms[p.r]+'　　'+(f+1).toLocaleString()+' / 384,900',w*.5,h*.96);c.restore()
 }
 function short(c,w,h,ch,s,fx){

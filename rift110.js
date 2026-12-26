@@ -62,7 +62,7 @@ function create(host,api){
  const nextLevel=()=>levels.findIndex((_,i)=>!p.stars[i]);
  const levelName=a=>a.mode==='versus'?S.strongpoints[a.duel?.index??a.arena][0]:a.mode==='story'?levels[a.level][0]:a.mode==='endless'?'无尽围城':a.sandbox?'自由演练':'自定遭遇战';
  let cfg={mode:'story',level:g?.mode==='story'&&!finished()?g.level:Math.max(0,nextLevel()),officer:p.officer,difficulty:p.difficulty,perk:p.perk,waves:8,mods:[],sandbox:false,custom:null};
- root.innerHTML='<style>'+css+'</style><div id="app"><div id="page"></div><div id="shade" hidden><section role="dialog" aria-modal="true" aria-labelledby="popTitle" id="pop"></section></div><div id="tip" hidden></div><div id="toast" role="status" aria-live="polite" hidden></div></div>';
+ root.innerHTML=(window.WssLetter?.shadow||'')+'<style>'+css+'</style><div id="app"><div id="page"></div><div id="shade" hidden><section role="dialog" aria-modal="true" aria-labelledby="popTitle" id="pop"></section></div><div id="tip" hidden></div><div id="toast" role="status" aria-live="polite" hidden></div></div>';
  const note=(s,ms=2450)=>{
   clearTimeout(toaster);const el=$('#toast');if(!el)return;
   el.textContent=s;el.hidden=!s;toaster=setTimeout(()=>{el.hidden=true},ms)
@@ -1118,7 +1118,11 @@ function create(host,api){
  on(window,'focus',visible);
  home();
  V.icon(root);
- return {escape,hidden,visible,save,close:()=>sendBack()}
+ function creditMode(){
+  if(!active||screen!=='battle'||!g)return null;
+  return !popup&&!paused&&!g.sandbox&&['plan','live'].includes(g.phase)?'tower':''
+ }
+ return {escape,hidden,visible,save,creditMode,close:()=>sendBack()}
 }
 window.Rift110={create};
 })(window.RiftSim,window.RiftView);

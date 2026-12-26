@@ -82,7 +82,7 @@ function glow(c,x,y,r,col,power=1){
 }
 function line(c,a,b,col,size=1){c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.strokeStyle=col;c.lineWidth=size;c.stroke()}
 function text(c,x,y,v,color,size,align='center'){
- c.font='700 '+size+'px "Microsoft YaHei UI",sans-serif';c.textBaseline='middle';c.textAlign=align;c.lineWidth=3;c.strokeStyle='#08101ae0';c.strokeText(v,x,y);c.fillStyle=color;c.fillText(v,x,y)
+ c.font='700 '+size+'px '+window.WssLetter.face;c.textBaseline='middle';c.textAlign=align;c.lineWidth=3;c.strokeStyle='#08101ae0';c.strokeText(v,x,y);c.fillStyle=color;c.fillText(v,x,y)
 }
 function shadow(c,x,y,r,k=.65){
  c.save();c.translate(x+2,y+3);c.scale(1,k);glow(c,0,0,r,'#010409',1);glow(c,2,2,r,'#04050a',.93);c.restore()

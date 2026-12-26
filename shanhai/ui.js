@@ -5,7 +5,7 @@ const A=new URL('.',document.currentScript.src).href,standalone=document.body.ha
 const {heroes,cards,items,relics,seas,foes,events,trials,chants,duo,talents,modes,winds}=S;
 const dlg=document.createElement('dialog');dlg.id='seaGate';dlg.setAttribute('aria-label','山海劫 · 万界狂想曲');document.body.append(dlg);
 const host=document.createElement('div');dlg.append(host);
-const root=host.attachShadow({mode:'open'});root.innerHTML='<link rel="stylesheet" href="'+A+'sea.css"><main></main><div id="toast" role="status"></div>';
+const root=host.attachShadow({mode:'open'});root.innerHTML=(window.WssLetter?.shadow||'')+'<link rel="stylesheet" href="'+A+'sea.css"><main></main><div id="toast" role="status"></div>';
 const main=root.querySelector('main'),$=q=>root.querySelector(q),$$=q=>Array.from(root.querySelectorAll(q));
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const btn=(action,body,cl='',disabled=false,title='')=>'<button type="button" class="'+cl+'" data-a="'+action+'" '+(disabled?'disabled ':'')+(title?'title="'+esc(title)+'" aria-label="'+esc(title)+'"':'')+'>'+body+'</button>';
@@ -25,6 +25,10 @@ let owner,bk,r,view='home',modal='',tab='cards',query='',page=0,filter=-1,focuse
 const cfg={mode:0,diff:1,hero:0,sail:0,trial:0,memoryMode:0,memoryId:0,seed:0};
 const seed=()=>Math.floor(Math.random()*899999)+100000;
 const key='shanhai_standalone_v1';
+if(!standalone)window.Credit89?.watch?.('sea',()=>{
+ if(!dlg.open||view!=='run'||!r)return null;
+ return owner===PROFILE&&r.screen!=='result'&&!['settings','help','guide','history','confirm','abandon','partners','charts','rules','log'].includes(modal)?'sea':''
+});
 function tell(msg){const el=$('#toast');el.textContent=msg;el.classList.add('shown');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('shown'),2600)}
 function writable(){
  return standalone||owner===PROFILE&&window.__wssCanWrite81?.()!==false&&!(typeof Credit89!=='undefined'&&Credit89.stale)

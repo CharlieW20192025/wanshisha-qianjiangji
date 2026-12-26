@@ -31,7 +31,7 @@ function star(c,x,y,r,col,ang=0){
  c.closePath();c.fill()
 }
 function label(c,str,x,y,px,col='#fff6cc',wid=980,brush=false){
- c.save();c.font=brush?px+'px Chiling,KaiTi,serif':'bold '+px+'px "Microsoft YaHei",system-ui,sans-serif';
+ c.save();c.font=px+'px '+window.WssLetter.face;
  c.textBaseline='middle';c.textAlign='center';c.fillStyle=col;c.strokeStyle='#07132bec';c.lineJoin='round';
  c.lineWidth=max(2,px*.18);c.strokeText(str,x,y,wid);c.fillText(str,x,y,wid);c.restore()
 }

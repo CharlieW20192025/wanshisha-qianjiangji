@@ -32,6 +32,12 @@ const account=()=>String(window.__WSS_CURRENT_USER||'local'),data=()=>PROFILE.tw
 let owner,book,table,run,timer,frame,sheet,launchTicket94=0;
 window.testWave89=()=>!!(root.open&&book==='tide'&&run?.lab89);
 window.Wave89Active=()=>!!(root.open&&book==='tide'&&run&&!run.paused&&!run.done&&owner===account()&&!run.lab89);
+window.Credit89?.watch?.('tide ink',()=>{
+ if(!root.open||!run&&!table)return null;
+ if(owner!==account())return '';
+ if(book==='tide')return window.Wave89Active()?'tide':'';
+ return book==='ink'&&table&&!table.done&&!sheet?'ink':''
+});
 function reward(win,kills=0,exit=false){
  if(run?.lab89)return '掌印试炼 · 不计入成绩与奖励';
  if(owner!==account())return '账号已切换，本局未入账';
@@ -177,7 +183,7 @@ function deal(){
  });
  table={people,me:people[0],lord:people.find(p=>p.role==='主公'),deck:shuffle(cards.flatMap((c,i)=>Array(c[2]).fill(i))),used:[],round:0,logs:[],pick:-1};
  for(const p of people)draw(p,p.k==='arsenal'?5:3);
- begin(table.lord);
+ begin(table.lord);window.Credit89?.sync?.();
 }
 function draw(p,n=1){
  while(n--){
@@ -205,7 +211,7 @@ function pass(){
  begin(people[i]);
 }
 function endInk(red){
- const s=table;if(s.done)return;s.done=true;clearTimeout(timer);paintInk();
+ const s=table;if(s.done)return;s.done=true;window.Credit89?.sync?.();clearTimeout(timer);paintInk();
  const win=s.me.red===red;const prize=reward(win);
  modal(`<small>第 ${s.round} 轮　·　${red?'反贼破城':'主忠守成'}</small><h1>${win?'旗开得胜':'惜败'}</h1><p>${s.people.map(p=>p.name+' · '+p.role).join('　')}</p><b>${prize}</b><div class="row">${button('home','返回选将')}${button('deal','再来一局','gold')}</div>`);
 }
@@ -2714,7 +2720,7 @@ function pop90(f,v){
  ctx.translate(f.text==='咻！'?58:0,-63-24*(1-v));ctx.rotate(-.12);ctx.scale(s,s);
  const w=Math.max(44,txt.length*12+13);
  for(let j=0;j<3;j++)star90((j-1)*w,-20+(j%2)*37,10+3*Math.sin(12*v),'#ffe767');
- ctx.font='1000 24px "Microsoft YaHei",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+ ctx.font='1000 24px '+window.WssLetter.face;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
  for(const [width,col] of [[9,'#fffaf1'],[6,ink90]]){ctx.strokeStyle=col;ctx.lineWidth=width;ctx.strokeText(txt,0,0)}
  ctx.fillStyle=f.color;ctx.fillText(txt,0,0)
 }
@@ -2738,9 +2744,9 @@ function cameo90(r){
  ctx.save();ctx.rotate(.075);
  WSSMotion84.draw(ctx,fighter,93,-17,145+14*Math.sin(t*Math.PI),{t:r.t,moving:false,walk:0,attack:1,cast:age,hit:2,dash:2},1,outfit===1);
  ctx.restore();
- ctx.font='900 16px "Microsoft YaHei",sans-serif';ctx.fillStyle=ink90;
+ ctx.font='900 16px '+window.WssLetter.face;ctx.fillStyle=ink90;
  ctx.fillText('绝  技  ★  '+r.f.h.n,177,-19,163);
- const txt=kit88()[5];ctx.lineJoin='round';ctx.font='36px Chiling,KaiTi,serif';
+ const txt=kit88()[5];ctx.lineJoin='round';ctx.font='36px '+window.WssLetter.face;
  ctx.lineWidth=8;ctx.strokeStyle=ink90;ctx.strokeText(txt,159,25,177);ctx.fillStyle='#fffbd8';ctx.fillText(txt,159,25,177);
  for(const [x,y] of [[12,-47],[159,-54],[343,35],[66,66]]){const z=12+4*Math.sin(age*11+x);star90(x,y,z+4,ink90);star90(x,y,z,'#ffed80')}
  ctx.restore()
@@ -3433,7 +3439,7 @@ function effect(f){
   ctx.rotate(v*.7);circle(0,0,d*(1-v),c,3);circle(0,0,d*(1-v)*.95,'#fff2d5',1.5);
   for(let i=0;i<14;i++){ctx.rotate(TAU/14);const x=d*(1-v)*(i%2?1:.67);path([x-18,0,x,-6,x+28*v,0,x,6],i%2?c:'#fff4cf')}
  }else if(f.kind==='num'){
-  ctx.font='900 '+d+'px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#1a1428';ctx.fillStyle=c;ctx.strokeText(f.text,0,-56+v*36);ctx.fillText(f.text,0,-56+v*36);
+  ctx.font='900 '+d+'px '+window.WssLetter.face;ctx.lineWidth=3;ctx.strokeStyle='#1a1428';ctx.fillStyle=c;ctx.strokeText(f.text,0,-56+v*36);ctx.fillText(f.text,0,-56+v*36);
  }else if(['beam','ray','spark','drain'].includes(f.kind)){
   path([0,0,d,0],c,(f.kind==='beam'?49:10)*v);
   path(f.kind==='spark'?[0,0,d*.3,9,d*.7,-10,d,0]:[0,0,d,0],'#fff',2);
@@ -5065,7 +5071,7 @@ const Journey109=(()=>{
   }
  }
  function label(x,y,txt,col){
-  ctx.save();ctx.font='bold 16px Chiling,KaiTi,serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.save();ctx.font='bold 16px '+window.WssLetter.face;ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.strokeStyle='#0d1426';ctx.lineWidth=4;ctx.strokeText(txt,x,y);
   ctx.fillStyle=col;ctx.fillText(txt,x,y);ctx.restore()
  }

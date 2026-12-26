@@ -76,6 +76,10 @@ function report(s=read()){
 let host,root,slot,user,baseDay,chapter=0,weekly=false,view='map',run=null,arm='',tip=-1,preview=null,guide=false,confirm='',page=0,delay=0,routeMap=null;
 const $=s=>root.querySelector(s),el=s=>doc.getElementById(s);
 const ok=()=>host?.open&&slot===PROFILE&&user===id();
+window.Credit89?.watch?.('ferry',()=>{
+ if(!host?.open||view!=='board'||!run)return null;
+ return ok()&&!run.won&&!R.grade(run.g,run.state)&&!guide&&!confirm&&!$('.history')?'ferry':''
+});
 const motion=()=>A.motion();
 const say=(text,ms=2700)=>{
  const box=$('output');if(!box)return;
@@ -233,7 +237,7 @@ function mount(){
  host.style.cssText='border:0;padding:0;inset:0;margin:auto;max-width:100vw;max-height:100dvh;width:min(1640px,100vw);height:min(1060px,100dvh);background:#071921;color:#fff1cc;box-shadow:0 25px 120px #000d;overflow:hidden;';
  const frame=doc.createElement('div');frame.style.height='100%';host.append(frame);doc.body.append(host);
  root=frame.attachShadow({mode:'open'});
- root.innerHTML=`<link rel="stylesheet" href="ferry110.css?v=river110"><main><header></header><section id="page"></section><output role="status" aria-live="polite" hidden></output></main>`;
+ root.innerHTML=(window.WssLetter?.shadow||'')+`<link rel="stylesheet" href="ferry110.css?v=river110"><main><header></header><section id="page"></section><output role="status" aria-live="polite" hidden></output></main>`;
  root.addEventListener('click',event);
  root.addEventListener('keydown',e=>{
   if(!ok()||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;

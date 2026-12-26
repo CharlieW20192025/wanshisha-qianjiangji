@@ -17,6 +17,10 @@ const short=t=>t.hall==='festival'?WSS_EVENTS.getById(t.mode).actionLabel:t.hall
 const cardScene=ev=>ev.kind===1||ev.kind===9?[20,26,23,29,19,24][ev.edition]:ev.kind===7?[36,63,67,71,54,52][ev.edition]:ev.kind===5||ev.kind===6?[2,4,18,27,62,31][ev.edition]:ev.kind===10?[5,16,1,17,38,37][ev.edition]:ev.kind===8||ev.kind===3?[64,65,68,66,35,30][ev.edition]:V.ports[ev.land][3];
 let api,pane='',timer=0,mounted=false,boat=null,selectedPort=0,liveHash='',bookOpen=false;
 const currentPlayer=()=>String(window.__WSS_CURRENT_USER||'guest');
+window.Credit89?.watch?.('voyage',()=>{
+ if(!boat||el('wss-calendar-modal').classList.contains('hidden')||el('sailing110').hidden)return null;
+ return boat.owner===PROFILE&&boat.who===currentPlayer()&&!boat.guide&&!boat.finished89?'voyage':''
+});
 const state=()=>PROFILE.voyage110||{};
 const nowDay=()=>getTodayKey();
 const ready=()=>window.__wssCanWrite81?.()!==false&&!Credit89.stale;
@@ -308,6 +312,7 @@ function guide(game){
 }
 function river(prev){
  const b=boat,{game:g,moves,land}=b,s=V.replay(g,moves),port=V.ports[land],wind=V.winds[g.wind],panel=el('sailing110');
+ b.finished89=!!s.end;
  const visible=6,cells=[],round=s.y,bar=(name,n,ic)=>`<span>${glyph(ic)}${name} <b>${n}</b></span>`;
  for(let j=visible-1;j>=0;j--){
   const row=g.deck[round+j];

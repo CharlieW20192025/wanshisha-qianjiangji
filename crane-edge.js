@@ -10,6 +10,10 @@ let s=null,screen='',subBack=null,clock=0,acc=0,anim=0,preview=null,lastSave=0,t
 let pad=null,mouse=null,mouseFocus=false,touch=false,pressed={},held=new Set(),cursors=new Map(),aimStick=null;
 let queue=[],nextAlert=0,timer=0,recording=0,loading=false,lastHud=0,duel=0,lockTill=0;
 const profile=()=>window.__WSS_CURRENT_USER||'';
+window.Credit89?.watch?.('edge',()=>{
+ if(!dlg?.open||!s)return null;
+ return screen==='fight'&&s.phase==='fight'&&!s.practice&&owner===profile()?'edge':''
+});
 const time=n=>String(Math.floor(n/3600)).padStart(2,'0')+':'+String(Math.floor(n/60)%60).padStart(2,'0');
 const ico=n=>'<i class="icon" aria-hidden="true" style="--x:'+n%4*100/3+'%;--y:'+Math.floor(n/4)*100/3+'%"></i>';
 const sc=n=>Number(n||0).toLocaleString('zh-CN');
@@ -30,7 +34,7 @@ function mount(){
   document.body.appendChild(dlg);
   const host=document.createElement('div');host.id='edge-root';dlg.appendChild(host);
   root=host.attachShadow({mode:'open'});$=sel=>root.querySelector(sel);
-  root.innerHTML='<link rel="stylesheet" href="crane-edge.css"><div class="world" id="world">'+
+  root.innerHTML=(window.WssLetter?.shadow||'')+'<link rel="stylesheet" href="crane-edge.css"><div class="world" id="world">'+
     '<div id="match" hidden><div class="board"><canvas id="battle" width="1120" height="630" aria-label="鹤刃行战场"></canvas></div><div id="hud"></div><div id="inputs"></div></div>'+
     '<main id="page"></main><div id="toast" role="status" hidden></div><div id="badge" hidden></div></div>';
   canvas=$('#battle');arena=$('#match');layer=$('#page');notice=$('#toast');

@@ -27,6 +27,11 @@ let owner,user,heroes,slot,selected,mode='',layer='',map=null,timer=0,locker=fal
 let config={},target=-1,amountSent=1,picked=0,echo=-1,field='home',tab=0,search='',page=0;
 const newBook=()=>({rev:0,slots:[null,null,null],last:0,cards:[0,1],medals:{},seals:0});
 const book=()=>PROFILE.shan113||newBook(),camp=()=>book().slots[slot],state=()=>camp().lines[camp().active];
+window.Credit89?.watch?.('shan',()=>{
+ if(!root.open||!['game','battle'].includes(field))return null;
+ if(accountChanged||owner!==PROFILE||user!==window.__WSS_CURRENT_USER||!camp()||state().ended)return '';
+ return ['summary','overwrite','rules'].includes(layer)?'':'shan'
+});
 function notice(text){
  const tip=$('.sm-toast');if(!tip)return;
  tip.textContent=text;tip.hidden=false;clearTimeout(timer);timer=setTimeout(()=>{tip.hidden=true},3400);

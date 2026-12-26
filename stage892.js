@@ -169,7 +169,7 @@ function cards(c,s,idx){
   path(c,p,back?'#3e1221':'#ffeac0','#452033',2);
   c.strokeStyle='#d9934b';c.lineWidth=2;c.strokeRect(-32,-52,64,104);
   c.fillStyle=back?'#ffca78':i%2?'#15192e':'#ba2440';
-  c.font='48px serif';c.textAlign='center';c.textBaseline='middle';c.fillText(back?'✧':['♦','♠','♥','♣'][i],0,1);c.restore()
+  c.font='48px '+window.WssLetter.face;c.textAlign='center';c.textBaseline='middle';c.fillText(back?'✧':['♦','♠','♥','♣'][i],0,1);c.restore()
  }
 }
 function tide(c,t,s,idx,front){

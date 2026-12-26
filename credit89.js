@@ -2,7 +2,8 @@
 window.Credit89=(()=>{
 'use strict';
 const config={
- rates:{round:100,tide:60,poker:30,idle:20},secondsPerSeat:60,cap:360,
+ rates:{round:100,tide:60,tower:60,ink:60,edge:60,shan:60,sea:60,chase:40,relay:40,garden:40,
+        festival:40,arcade:40,sky:40,ferry:40,voyage:40,poker:30,idle:20},secondsPerSeat:60,cap:360,
  fees:{sign:[6,18],draw:[12,36],vip:[12,36],svip:[0,60],pokerV:[4,12],pokerS:[8,24]},
  gold:[[6,60000],[30,330000],[68,800000],[128,1600000],[328,4500000],[648,10000000]],
  gems:[[68,1],[128,2],[198,3],[328,5],[648,10]],
@@ -70,7 +71,7 @@ let stale=false;
 const current=()=>!stale&&window.__wssCanWrite81?.()!==false;
 function check(){
  if(!current())return false;
- try{const saved=JSON.parse(localStorage.getItem('wanshisha_profile_v3')||'{}');return (saved.credit89?.revision||0)===read().revision}
+ try{const saved=JSON.parse(localStorage.getItem('wanshisha_profile_v3')||'{}');return (saved.credit89?.revision||0)===(read().revision||0)}
  catch{return false}
 }
 window.addEventListener('storage',e=>{
@@ -78,60 +79,139 @@ window.addEventListener('storage',e=>{
  try{const v=JSON.parse(e.newValue);if(window.Wishes&&!Wishes.matches(v)){
   if(!stale&&typeof showToast==='function')showToast('其他页面已更新存档，请刷新此页后继续');
   stale=true
- }else if((v.credit89?.revision||0)!==read().revision)stale=true}catch{}
+ }else if((v.credit89?.revision||0)!==(read().revision||0))stale=true}catch{}
 });
-let epoch=0,active=false,last=0,previous='',timer,owner,delta=0,release,front=false;
+// 额度均为游戏内数值。所有计时入口共用同一个前台时钟。
+const labels={
+ round:'常规牌局 · 按轮折算',tide:'鹤影潮生',tower:'星际塔防 · 经典与裂星远征',ink:'一纸风云',
+ edge:'鹤刃行',shan:'万史山河',sea:'山海劫 · 卡组远征',chase:'双城追逐',relay:'追鹤令',garden:'双人游园',
+ festival:'万史历挑战',arcade:'千戏馆',sky:'星轨联灯',ferry:'十六渡 · 归信',voyage:'十六港航行',
+ poker:'扑克馆',idle:'前台在线'
+};
+const probes=new Map(),available=new Set(['round','idle']);
+function watch(keys,test){
+ if(typeof test!=='function')return;
+ for(const k of keys.split(' '))if(Object.hasOwn(config.rates,k))available.add(k);
+ probes.set(keys,test)
+}
+let epoch=0,active=false,last=0,previous='',timer,owner,slot,release,front=false;
+const waiting=new Map();
+const ourSlot=()=>owner===PROFILE&&slot===who();
+function battle(){
+ return typeof G!=='undefined'&&G&&document.getElementById('battle-screen')?.classList.contains('hidden')===false
+}
 function mode(){
- if(!front||document.hidden||!read().issued||PROFILE.adminMode||!current()||window.Lab89?.testing)return '';
- if(window.Wave89Active?.())return 'tide';
- if(window.Poker89Active?.())return 'poker';
- if(typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('battle-screen')?.classList.contains('hidden'))return '';
+ if(!front||document.hidden||!read().issued||PROFILE.adminMode||!current()||window.Lab89?.testing||window.testWave89?.())return '';
+ if(battle())return '';
+ // null 表示未在该玩法；空串表示正在暂停、结算或演练，不领在线额度。
+ for(const test of probes.values()){
+  const key=test();
+  if(key!=null)return key!=='round'&&Object.hasOwn(config.rates,key)?key:''
+ }
  return 'idle'
 }
-function accrue(c,key,ms){
- const t=(c.remainders[key]||0)+ms,n=Math.floor(t/60000);
- c.remainders[key]=t%60000;
- if(n){const add=n*config.rates[key];c.balance+=add;c.earned[key]=(c.earned[key]||0)+n}
- return n
+// 每 60,000 个「毫秒 × 千分额度/分」记 0.001。跨玩法共用整数余数。
+// 旧存档不足一分钟的时间尚未结算。首次记时或合并时折入一次，原时长仍用于展示。
+function carry(c){
+ if(Number.isSafeInteger(c.timeFraction)&&c.timeFraction>=0&&c.timeFraction<60000)return c.timeFraction;
+ let value=0;
+ for(const [k,ms] of Object.entries(c.remainders||{})){
+  if(Object.hasOwn(config.rates,k)&&Number.isSafeInteger(ms)&&ms>0)value+=ms*config.rates[k]
+ }
+ return value
 }
-function add(key,ms){
- if(!key||ms<1||!check())return;
- const c=copy();if(!c.issued)return;
- const n=accrue(c,key,ms);c.revision++;
- if(W81.persist({credit89:c},true)&&n)window.Vault89?.hud()
+function post(c,value){
+ const add=Math.floor(value/60000),field=c.issued?'balance':'pending';
+ c.timeFraction=value%60000;
+ if(add)c[field]=(c[field]||0)+add;
+ return add
+}
+function mergeTime(c,x,y){
+ for(const [k,t] of Object.entries(c.remainders)){
+  if(t<60000||!Object.hasOwn(config.rates,k))continue;
+  c.earned[k]=(c.earned[k]||0)+Math.floor(t/60000);c.remainders[k]=t%60000
+ }
+ post(c,carry(x)+carry(y))
+}
+function accrue(c,key,ms){
+ if(!Object.hasOwn(config.rates,key)||!Number.isSafeInteger(ms)||ms<=0)return 0;
+ const value=carry(c)+ms*config.rates[key];
+ c.remainders??={};c.earned??={};
+ const t=(c.remainders[key]||0)+ms;
+ c.remainders[key]=t%60000;
+ if(t>=60000)c.earned[key]=(c.earned[key]||0)+Math.floor(t/60000);
+ return post(c,value)
+}
+function stage(key,ms){
+ if(key&&ms>0)waiting.set(key,(waiting.get(key)||0)+ms)
+}
+function flush(){
+ if(!waiting.size||!ourSlot()||!current()||!read().issued||!check())return;
+ const c=copy();let added=0;
+ for(const [k,ms] of waiting)added+=accrue(c,k,ms);
+ c.revision=(c.revision||0)+1;
+ if(!W81.persist({credit89:c},true))return;
+ waiting.clear();
+ if(added)window.Vault89?.hud()
 }
 function sample(force=false){
- const t=Math.floor(performance.now()),k=mode();
- if(owner!==PROFILE){owner=PROFILE;delta=0;previous='';last=t;stale=false}
- if(previous&&t-last<5000)delta+=Math.max(0,t-last);
- if(previous&&(force||k!==previous||delta>=10000||delta+(read().remainders[previous]||0)>=60000)){
-  add(previous,delta);delta=0
+ const t=Math.floor(performance.now());
+ if(!ourSlot()){
+  owner=PROFILE;slot=who();waiting.clear();previous='';last=t
  }
- last=t;previous=k
+ const key=mode(),elapsed=t-last;
+ if(previous&&elapsed>0&&elapsed<5000)stage(previous,elapsed);
+ const changed=key!==previous;
+ last=t;previous=key;
+ if(force||changed||(waiting.get(key)||0)>=10000)flush();
+ if(changed||force)window.Vault89?.tick?.()
+}
+function clock(){
+ const c=read(),key=ourSlot()?previous:'',rows=[];
+ for(const k of Object.keys(labels)){
+  const ms=(c.earned?.[k]||0)*60000+(c.remainders?.[k]||0)+(ourSlot()?waiting.get(k)||0:0);
+  if(available.has(k)||ms)rows.push({key:k,name:labels[k],rate:config.rates[k],ms})
+ }
+ return {key,issued:c.issued,rows}
 }
 function stop(){
- epoch++;if(!active)return;sample(true);front=false;active=false;previous='';clearInterval(timer);release?.();release=null
+ epoch++;
+ if(active)sample(true);
+ front=false;active=false;previous='';clearInterval(timer);release?.();release=null
 }
 function start(){
- if(active||document.hidden||!read().issued)return;
- active=true;const serial=++epoch;
- const take=()=>{if(serial!==epoch||front||!active)return;front=true;sample();timer=setInterval(()=>sample(),1000)};
+ if(active||document.hidden||!read().issued||stale)return;
+ active=true;const serial=++epoch,id=who();
+ const take=()=>{
+  if(serial!==epoch||front||!active||document.hidden||id!==who())return;
+  front=true;sample();timer=setInterval(()=>{sample();window.Vault89?.tick?.()},1000)
+ };
  if(!navigator.locks){take();return}
- const id=who();
  navigator.locks.request('wss-credit89-'+id,{ifAvailable:true},lock=>{
   if(serial!==epoch||!active||document.hidden||id!==who())return;
-  if(!lock){active=false;setTimeout(start,2000);return}
+  if(!lock){active=false;setTimeout(()=>{if(epoch===serial)start()},2000);return}
   take();return new Promise(res=>release=res)
  }).catch(()=>{if(active)take()})
 }
-function reset(){stop();owner=PROFILE;stale=false;delta=0;start()}
+function reset(){
+ stop();owner=PROFILE;slot=who();stale=false;last=Math.floor(performance.now());start()
+}
+// 点击切场或按键暂停后即刻切换，非交互结算另有 1 秒兜底。
+let due=false;
+function sync(){
+ if(!front||due)return;
+ due=true;setTimeout(()=>{due=false;if(front)sample()},0)
+}
+document.addEventListener('click',sync,true);
+document.addEventListener('keydown',e=>{if(!e.repeat)sync()},true);
+document.addEventListener('close',sync,true);
 document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
 window.addEventListener('pagehide',stop);window.addEventListener('pageshow',start);
 function round(g){
- if(!g||g.isTutorial||g.over||PROFILE.adminMode||document.hidden||!front||!read().issued||g.creditRound89===g.round||g.creditOwner89!==who()||window.Lab89?.testing)return;
+ if(!g||g.isTutorial||g.lab112||g.over||PROFILE.adminMode||document.hidden||!front||!ourSlot()||!read().issued||!current()||g.creditRound89===g.round||g.creditOwner89!==who()||window.Lab89?.testing)return;
  g.creditRound89=g.round;
- add('round',config.secondsPerSeat*1000*(g.seats89||g.players.filter(x=>x.alive&&!x.isDragon).length));
- g.seats89=g.players.filter(x=>x.alive&&!x.isDragon).length
+ const seats=g.players.filter(x=>x.alive&&!x.isDragon).length;
+ stage('round',config.secondsPerSeat*1000*(g.seats89??seats));g.seats89=seats;flush()
 }
-return {config,read,copy,fresh,fmt,num,who,check,fee,quote,refund,migrate,letters,reward,trace,random,digest,salt,charge,start,reset,sample,round,accrue,mode,get stale(){return stale}}
+return {config,read,copy,fresh,fmt,num,who,check,fee,quote,refund,migrate,letters,reward,trace,random,digest,salt,charge,start,reset,sample,round,accrue,mode,watch,clock,mergeTime,sync,get stale(){return stale}}
 })();

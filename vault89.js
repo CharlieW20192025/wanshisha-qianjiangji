@@ -46,9 +46,39 @@ async function issue(){
  const c=C.copy();Object.assign(c,{number,salt,hash,issued:true,balance:c.pending,pending:0});
  if(saved({credit89:C.trace(c,'免费开卡 · 待领额度到账',c.balance)})){C.reset();success('开卡成功','印')}
 }
+const timeText=ms=>{
+ const n=Math.floor(ms/1000),h=Math.floor(n/3600),m=Math.floor(n/60)%60;
+ return (h?h+' 时 ':'')+m+' 分 '+String(n%60).padStart(2,'0')+' 秒'
+};
+function clockHTML(){
+ const view=C.clock();
+ return '<section class="clock89"><div class="clock89-top"><div><small>游玩时长　/　实玩累计</small><h3 data-clock-sum></h3></div><span data-clock-now></span></div>'+
+ '<p>下列费率按分钟显示，实玩累计不含牌局折算及前台在线。每秒只计一档，跨玩法保留零头，约每 10 秒或切换玩法时入账。</p>'+
+ '<div class="clock89-grid">'+view.rows.map(r=>'<div class="clock89-row" data-clock="'+r.key+'"><div><b>'+r.name+'</b><small data-clock-total>'+timeText(r.ms)+'</small></div><strong>+'+fmt(r.rate)+'<small>每分钟</small></strong></div>').join('')+'</div>'+
+ '<details><summary>计时规则与例子</summary><p>塔防打 30 秒，切到千戏馆解题 30 秒，共得 0.050 额度。游戏速度不影响计时。活动中进入其他玩法，按实际进入的玩法计算。</p>'+
+ '<p>常规牌局、十境战局、鹤引三境及活动对战沿用按轮折算。每完成一轮，轮初每名存活玩家计 1 分钟，巨龙及额外回合不另计。这里的牌局时长是折算值。</p>'+
+ '<p>浏览大厅和图鉴按前台在线计。暂停、后台、未开卡、教学及测试不计。旧版不足一分钟的余时按原费率补算一次。</p></details></section>'
+}
+function tick(opening=false){
+ if(tab!=='time'||!page?.isConnected||!opening&&!$('shop82')?.open)return;
+ const box=page.querySelector('.clock89');if(!box)return;
+ const {rows,key,issued}=C.clock();
+ const now=box.querySelector('[data-clock-now]'),label=!issued?'未开卡':rows.find(r=>r.key===key)?.name||'计时暂停';
+ if(now.textContent!==label)now.textContent=label;
+ const total=box.querySelector('[data-clock-sum]'),time=timeText(rows.reduce((n,r)=>n+(['round','idle'].includes(r.key)?0:r.ms),0));
+ if(total.textContent!==time)total.textContent=time;
+ for(const el of box.querySelectorAll('[data-clock]')){
+  const k=el.dataset.clock,r=rows.find(v=>v.key===k);if(!r)continue;
+  const small=el.querySelector('[data-clock-total]'),value=timeText(r.ms);
+  if(small.textContent!==value)small.textContent=value;
+  el.classList.toggle('on89',k===key)
+ }
+}
+
 function render(k,p){
  page=p;tab=k;
  if(!['bank','skins','book','time'].includes(k))return false;
+ if(k==='time')C.sample(true);
  const c=C.read(),balance='<span>额度 <b data-balance89>'+fmt(c.balance)+'</b> CNY</span>';
  const head='<div class="head89">'+btn('zoom',S.card(c,c.skin,true),'teaser89')+'<div><small>凌霄信用卡　/　仅游戏内有效</small><h3>'+(c.issued?balance:'开卡后开始积累额度')+'</h3>'+(c.issued?btn('zoom','管理卡片'):btn('apply','免费开卡'+(c.pending?' · 待领 '+fmt(c.pending):''),'primary89'))+'</div></div>';
  let html='';
@@ -64,9 +94,9 @@ function render(k,p){
  }else if(k==='book'){
  html=head+'<h3>近期账单 · 最多 80 项</h3>'+(c.ledger.map(receipt).join('')||'<p>暂无交易</p>')
  }else{
- html=head+'<h3>额度明细 · 每满一分钟入账</h3>'+Object.keys(C.config.rates).map((x,i)=>'<div class="log89"><span>'+['常规对局','鹤影潮生','扑克馆','前台在线'][i]+'　累计 '+(c.earned[x]||0)+' 分 '+Math.floor((c.remainders[x]||0)/1000)+' 秒</span><b>+'+fmt(C.config.rates[x])+' / 分</b></div>').join('')+'<p>常规对局每轮按本轮开始时存活玩家数 × 1 分钟估算，额外回合不计。对局与在线互斥。未开卡、后台、教学局和掌印测试不累计。</p>'
+ html=head+clockHTML()
  }
- page.innerHTML='<div class="vault89">'+html+'</div>';return true
+ page.innerHTML='<div class="vault89">'+html+'</div>';if(k==='time')tick(true);return true
 }
 function receipt(x,i){
  const price=Math.abs(x.amount),d=new Date(x.time);
@@ -174,5 +204,5 @@ function init(){
  C.migrate();hud();C.start()
 }
 document.addEventListener('DOMContentLoaded',init);
-return {subscribe,render,hud,open,zoom}
+return {subscribe,render,hud,open,zoom,tick}
 })();

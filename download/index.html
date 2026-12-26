@@ -8,8 +8,35 @@
 <title>万界狂想曲｜下载游戏</title>
 <link rel="icon" type="image/png" href="icon-192.png?v=stars-57a60d00">
 <link rel="preload" as="image" href="worlds-title.webp" fetchpriority="high">
+<!-- 同一套字形用于正文、按钮、弹窗与画布。保留系统彩色表情和图标。 -->
+<style id="wss-ink-vars">
+:root{--wss-ink:Chiling,WanjieInk,"STKaiti","KaiTi","PingFang SC","Microsoft YaHei",system-ui,sans-serif;--ink89:var(--wss-ink);--text89:var(--wss-ink)}
+</style>
+<style id="wss-ink-type">
+/* 旧版 WebView 使用第一条规则。首层的 important 防止各玩法的 font 简写覆盖字体。 */
+*,*::before,*::after{font-family:var(--wss-ink)!important;font-synthesis:none}
+@layer wss-ink{
+ *,*::before,*::after{font-family:var(--wss-ink)!important;font-synthesis:none!important}
+ #wss-skill-cutin .w66-name,#wss-qb-title,#wss-reveal-heading,#shop82 .head89 h3,#shop82 .head89 h3 *{text-shadow:0 2px 3px #090d1b,0 0 9px #1c1727!important}
+ ::placeholder{font-family:var(--wss-ink)!important;font-synthesis:none!important}
+ ::file-selector-button{font-family:var(--wss-ink)!important}
+}
+</style>
+<script>
+window.WssLetter=Object.freeze({
+ face:document.getElementById('wss-ink-vars').sheet.cssRules[0].style.getPropertyValue('--wss-ink').trim(),
+ shadow:'<style>'+document.getElementById('wss-ink-type').textContent+'</style>'
+});
+if(location.protocol==='file:'){
+ document.write('<link rel="stylesheet" href="../font-local113.css">');
+}else{
+ document.write('<link rel="preload" href="../ink/ma89.woff2" as="font" type="font/woff2" crossorigin>'+
+  '<link rel="preload" href="../ink/wanjie-ink.woff2" as="font" type="font/woff2" crossorigin>'+
+  '<style>@font-face{font-family:Chiling;src:url(../ink/ma89.woff2) format("woff2");font-display:swap;unicode-range:U+3400-9FFF,U+F900-FAFF;font-weight:100 900}'+
+  '@font-face{font-family:WanjieInk;src:url(../ink/wanjie-ink.woff2) format("woff2");font-display:swap;font-weight:100 900}</style>');
+}
+</script>
 <style>
-@font-face{font-family:Wss;src:url("title.woff") format("woff");font-display:swap}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 :root{color-scheme:dark;--cream:#fff0cf;--gold:#efc482;--muted:#bcc3ce;--dim:#9ea9ba;--line:rgba(248,207,151,.24)}

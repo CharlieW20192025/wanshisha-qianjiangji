@@ -99,10 +99,7 @@ function mergeCredit(p,q){
  const total=positive(positive(x.balance,x.pending),positive(y.balance,y.pending));
  const c={...x,balance:x.issued?total:0,pending:x.issued?0:total,first:flags(x.first,y.first),skins:unique(x.skins,y.skins),
   earned:sumMap(x.earned,y.earned),remainders:sumMap(x.remainders,y.remainders),revision:max(x.revision,y.revision)};
- for(const k of Object.keys(c.remainders))if(c.remainders[k]>=60000&&Object.hasOwn(Credit89.config.rates,k)){
-  const n=Math.floor(c.remainders[k]/60000);c.remainders[k]%=60000;c.earned[k]=add(c.earned[k],n);
-  const field=c.issued?'balance':'pending';c[field]=positive(c[field],n*Credit89.config.rates[k])
- }
+ Credit89.mergeTime(c,x,y);
  p.credit89=Credit89.trace(c,'账号合并',positive(y.balance,y.pending))
 }
 function carryIncome(bundle,now){

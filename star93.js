@@ -337,7 +337,7 @@ function glow(c,x,y,r,color){
 function poly(c,n,r,f,s,w=1,angle=0){
  let p=[];for(let i=0;i<n;i++)p.push(K(angle+i*TAU/n)*r,S(angle+i*TAU/n)*r);path(c,p,f,s,w)
 }
-function label(c,x,y,s,color,size=14){c.font='700 '+size+'px system-ui';c.textAlign='center';c.fillStyle=color;if(tall95.matches){c.save();c.translate(x,y);c.rotate(PI/2);c.fillText(s,0,0);c.restore()}else c.fillText(s,x,y)}
+function label(c,x,y,s,color,size=14){c.font='700 '+size+'px '+window.WssLetter.face;c.textAlign='center';c.fillStyle=color;if(tall95.matches){c.save();c.translate(x,y);c.rotate(PI/2);c.fillText(s,0,0);c.restore()}else c.fillText(s,x,y)}
 // 预烘焙星云、城市行星、星冕、轨道残骸及远景母舰。
 const tall95=matchMedia('(orientation:portrait) and (max-width:1050px),(max-aspect-ratio:4/5)')
 const orbit95=new Image(),parts95=new Image(),discs95=[]
@@ -684,7 +684,7 @@ function battlefield101(c,t){
     const price=net99(g,preview.k,preview.id),low=price>g.gold;
     c.save();c.translate(x,y);if(tall95.matches)c.rotate(PI/2);
     path(c,[-49,30,49,30,44,53,-44,53],'#041120ef',low?red:cyan);
-    c.font='bold 15px system-ui';c.textAlign='center';c.fillStyle=low?'#ffaf96':white;
+    c.font='bold 15px '+window.WssLetter.face;c.textAlign='center';c.fillStyle=low?'#ffaf96':white;
     c.fillText(low?'差 '+(price-g.gold)+' 晶矿':'部署 '+price,0,47);c.restore()
    }else{
     const l=7.5+S(3*t+i*.3);
@@ -1092,7 +1092,7 @@ function aim104(c,p,t){
  c.save();c.translate(x,y);if(tall95.matches)c.rotate(PI/2);
  const a=tall95.matches?(p.x>777?69:-69):(p.y<223?69:-69);
  c.translate(0,a);path(c,[-56,-13,56,-13,50,13,-50,13],'#26141cef',amber,1);
- c.font='800 16px system-ui';c.textAlign='center';c.fillStyle='#ffdf9b';c.fillText('锁定 '+count+' 艘',0,6);c.restore()
+ c.font='800 16px '+window.WssLetter.face;c.textAlign='center';c.fillStyle='#ffdf9b';c.fillText('锁定 '+count+' 艘',0,6);c.restore()
 }
 function silhouette104(c,e,l,t){
  if(!e.big&&!e.elite&&e.freeze<=0&&e.shield<=0&&e.fire<=0)return;
@@ -1218,7 +1218,7 @@ function point104(c,t){
   path(c,[37,0,47,-6,47,6],amber)
  }
  path(c,[-38,-67,38,-67,34,-48,-34,-48],'#281a0ff2',amber);
- c.fillStyle=amber;c.font='bold 14px system-ui';c.textAlign='center';c.fillText('泊位 '+pad(pin104+1),0,-52);
+ c.fillStyle=amber;c.font='bold 14px '+window.WssLetter.face;c.textAlign='center';c.fillText('泊位 '+pad(pin104+1),0,-52);
  c.restore()
 }
 function updateStats104(){
@@ -1278,7 +1278,7 @@ function hull101(c,e,l){
  c.fillStyle=e.big?amber:red;c.fillRect(-w/2,y,w*clamp(e.hp/e.max,0,1),4);
  if(e.shield>0){c.fillStyle=cyan;c.fillRect(-w/2,y-4,w*Math.min(1,e.shield/e.max),2.8)}
  if(e.elite||e.big){
-  c.fillStyle=amber;c.font='800 13px system-ui';c.textAlign='center';c.fillText(e.big?'首领':'精锐',0,y-6)
+  c.fillStyle=amber;c.font='800 13px '+window.WssLetter.face;c.textAlign='center';c.fillText(e.big?'首领':'精锐',0,y-6)
  }
  c.restore()
 }
@@ -1707,6 +1707,14 @@ function notify(s){
 }
 const account=()=>window.__WSS_CURRENT_USER?'user:'+window.__WSS_CURRENT_USER:'guest';
 let frontier=null,classicHost=null,riftHost=null;
+window.Credit89?.watch?.('tower',()=>{
+ if(!dlg?.open)return null;
+ if(user!==account())return '';
+ if(frontier)return frontier.creditMode();
+ if(!g)return null;
+ if(g.mode===2||paused||!['live','plan'].includes(g.phase))return '';
+ return overlay?'':'tower'
+});
 function ownsRift(){
  return account()===user&&window.__wssCanWrite81?.()!==false
 }
@@ -1776,7 +1784,7 @@ function tone(freq=560,dur=.08){
 function mount(){
  dlg=document.createElement('dialog');dlg.id='star93';dlg.setAttribute('aria-label','星门防线 · 星际塔防');
  const host=document.createElement('div');classicHost=host;dlg.append(host);document.body.append(dlg);root=host.attachShadow({mode:'open'});
- root.innerHTML='<style>'+style+extra95+`
+ root.innerHTML=(window.WssLetter?.shadow||'')+'<style>'+style+extra95+`
 :host{--a:#74edff;--dim:#9bb4cc;--line:#30455f;--b:#ffd48a;--side:clamp(274px,22vw,362px);--gap:10px;--glass:linear-gradient(120deg,#142740,#071222 85%);font:14px/1.45 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
 main{background:radial-gradient(ellipse at 75% 0,#15315080,transparent 70%),#040b16;gap:var(--gap);padding:0 var(--gap) var(--gap)}
 button,h1,h2,h3{font-family:inherit;font-weight:650}
@@ -2304,7 +2312,7 @@ function update(){
  $('#info').innerHTML=info();$('#incoming').innerHTML=intel();drawIcons($('aside'));$('aside').scrollTop=0;hud()
 }
 function modal(id,title,body,narrow=false,locked=false){
- overlay=id;const p=$('.panel');p.className='panel'+(narrow?' narrow':'');p.dataset.view=id;
+ overlay=id;window.Credit89?.sync?.();const p=$('.panel');p.className='panel'+(narrow?' narrow':'');p.dataset.view=id;
  p.innerHTML='<div class="bar"><h2>'+title+'</h2>'+(locked?btn('exit','存档退出'):btn('back','返回 ×'))+'</div>'+body;
  $('#veil').hidden=false;$('main').inert=true;p.scrollTop=0;drawIcons(p)
 }

@@ -8,6 +8,10 @@ let type='chase',opts={},mode='',owner='',s=null,w=0,h=0,raf=0,prev=0,debt=0,dra
 let daily=false,lastEvent=null,cache={},playback=null,speed=1,idx=0,resume=0,tap=null,afterClose=null,asked=false,modal=null;
 const race=()=>type==='chase',name=()=>race()?'双城追逐':'追鹤令',key=()=> 'wss_lantern_replay1_'+owner+'_'+type;
 const num=(a,b)=>Number.isInteger(a)&&a>=0&&a<=b;
+window.Credit89?.watch?.('chase relay',()=>{
+ if(!isOpen()||!s||mode==='menu')return null;
+ return mode==='run'&&!playback&&owner===K.profile()?type:''
+});
 function getReplay(){
  const p=K.read(key());if(!p.opts||!num(p.step,120*86400)||!Array.isArray(p.actions)||!p.actions.length||p.actions.length>6000)return null;
  let last=-1;for(const row of p.actions){
@@ -198,7 +202,7 @@ function toggle(){
 }
 function result(){
  if(mode==='result')return;
- stop();mode='result';el.dataset.state=mode;
+ stop();mode='result';window.Credit89?.sync?.();el.dataset.state=mode;
  if(owner!==K.profile())return close();
  const q=race(),i=s.opts.track,city=R.routes[i],earned=playback?null:K.earn(s,owner,daily);
  const grade=s.win?(s.miss===0&&s.perfect>=s.hits*.6?'S':s.miss<2?'A':'B'):'';

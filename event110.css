@@ -1,7 +1,6 @@
 /* 山河行旅 · 黛青、铜金、朱印。所有选择器限定在万史历，不改变战局和封面。 */
-@font-face{font-family:Yun110;src:url(ink/ma89.woff2) format('woff2');font-display:swap}
 body #wss-calendar-modal{
- --title110:Yun110,'STKaiti','KaiTi',serif;--face110:'Microsoft YaHei UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif;
+ --title110:Chiling,WanjieInk,'STKaiti','KaiTi',serif;--face110:'Microsoft YaHei UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif;
  --ink110:#081d23;--line110:rgba(227,203,143,.34);--ivory110:#fff3d5;--gold110:#ffdc94;--jade110:#87e7cc;--gray110:#c1d1ce;
  --pad110:clamp(16px,2.4vw,38px);--radius110:11px;
  background:radial-gradient(ellipse at 52% 50%,#082428de,#030b12fa)!important;

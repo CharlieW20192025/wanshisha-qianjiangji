@@ -104,7 +104,7 @@ function glow(c,x,y,r,col,alpha=1,squash=1){
   c.fillStyle=g;c.fillRect(-r,-r,r*2,r*2);c.restore();
 }
 function label(c,text,x,y,size=18,color=white,font='Chiling,"KaiTi",serif'){
-  c.save();c.font='bold '+size+'px '+font;c.lineJoin='round';c.textAlign='center';c.textBaseline='middle';
+  c.save();c.font='bold '+size+'px '+window.WssLetter.face;c.lineJoin='round';c.textAlign='center';c.textBaseline='middle';
   c.strokeStyle='#08131ef0';c.lineWidth=Math.max(3,size*.14);c.strokeText(text,x,y);c.fillStyle=color;c.fillText(text,x,y);c.restore();
 }
 function bar(c,x,y,w,h,t,col){

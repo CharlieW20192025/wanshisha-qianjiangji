@@ -22,6 +22,7 @@ let mode='home',p=null,owner='',clock=0,w=0,h=0,ratio=1,frame=0,last=0,paused=fa
 let chosenSlot=0,drawer='',backFocus=null;
 const still=()=>K.reduced.matches||book().quiet;
 const alive=()=>root.open&&owner===K.profile();
+window.Credit89?.watch?.('garden',()=>!root.open||!p||mode==='home'?null:ready()&&!p.done?'garden':'');
 const face=(i,action=7)=>pose[i]={action,t:clock};
 function hint(msg,x=.5,y=.16){
  if(mode==='gem'){
@@ -52,7 +53,7 @@ function box(x,y,a,b,r,color,edge){
  if(edge){c.strokeStyle=edge;c.lineWidth=1;c.stroke()}
 }
 function txt(text,x,y,sz,col='#fff7e2',width=w*.93){
- c.font='700 '+sz+'px "Microsoft YaHei",system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;
+ c.font='700 '+sz+'px '+window.WssLetter.face;c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;
  c.strokeStyle='#08142e';c.lineWidth=3;c.strokeText(text,x,y,width);c.fillText(text,x,y,width)
 }
 function glowAt(x,y,r,col,a=.65){
@@ -204,7 +205,7 @@ function pause(){
 }
 function finish(){
  if(!p||p.done)return;
- p.done=true;keys.clear();press=null;status();
+ p.done=true;window.Credit89?.sync?.();keys.clear();press=null;status();
  const b=book(),best=b.garden[chosen],medal=games[chosen].marks.filter(v=>(mode==='echo'?p.round:p.score)>=v).length;
  const first=medal>0&&!K.petOpen(chosen+1),extra=mode==='echo'?'完整通过 '+p.round+' 轮':mode==='catch'?'接住 '+p.count+' 个 · 最长 '+p.best+' 连击':'最长 '+p.best+' 颗 · 全消 '+p.count+' 次';
  let saved=false;

@@ -144,7 +144,7 @@ function makeTicket109(){
   const im=new Image();im.src='ink/'+k+'.webp';return im
  });
  Promise.all(photos.map(im=>im.decode())).then(()=>{
-  const draw=(txt,x,y,px,col='#f8daa2',font='KaiTi,serif')=>{g.font='bold '+px+'px '+font;g.textAlign='center';g.fillStyle=col;g.fillText(txt,x,y,995)};
+  const draw=(txt,x,y,px,col='#f8daa2',font='KaiTi,serif')=>{g.font='bold '+px+'px '+window.WssLetter.face;g.textAlign='center';g.fillStyle=col;g.fillText(txt,x,y,995)};
   const crop=(im,y,h,bias)=>{
    g.save();g.beginPath();g.moveTo(0,y+120);g.lineTo(1080,y);g.lineTo(1080,y+h-120);g.lineTo(0,y+h);g.closePath();g.clip();
    const sc=Math.max(h/im.height,1080/im.width);g.drawImage(im,(1080-im.width*sc)*bias,y,im.width*sc,im.height*sc);g.restore()

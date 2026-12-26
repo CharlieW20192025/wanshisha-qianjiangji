@@ -138,6 +138,11 @@ function replay(g,moves){
 }
 
 let openIndex=null;
+window.Credit89?.watch?.('arcade',()=>{
+ const pane=document.getElementById('cal-pane-arcade'),modal=document.getElementById('wss-calendar-modal');
+ if(!pane||!modal||pane.classList.contains('hidden')||modal.classList.contains('hidden')||modal.classList.contains('playing-festival')||modal.classList.contains('sailing110'))return null;
+ return pane.dataset.arcClock==='play'?'arcade':pane.dataset.arcClock==='end'?'':null
+});
 function stageName(id){
  const v=Number(id)-1;
  return Number.isInteger(v)&&v>=0&&v<1000?titles[Math.floor(v/20)]+' · '+styles[v%20]:''
@@ -204,8 +209,10 @@ function mount(root,state){
   }).join('')}</div>`
  }
  function render(){
+  delete root.dataset.arcClock;
   if(selected===null){listing();return}
   const g=game(selected),now=replay(g,moves),{B,stage,won,lost}=now;
+  root.dataset.arcClock=won||lost?'end':'play';
   const target=g.goals[won?stage-1:stage],n=moves.length;
   const projected=pick>=0?advance(B,g.k,g.m,pick,moves.at(-1)):null;
   const extra=g.m%5===3||g.m>=15?g.k===13&&g.m%5===3?'先在所选处加一，清列后保留一个 1。':'先给落点加一。':'';
