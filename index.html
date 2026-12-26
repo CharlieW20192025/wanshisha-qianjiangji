@@ -8914,7 +8914,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <button id="btn-title-account"><i id="title-acct-dot"></i><span id="title-acct-label">登录</span></button>
       <button id="btn-title-music-toggle" aria-label="切换音乐"><span id="title-music-ico">♫</span><span id="title-music-label">奏响战歌</span></button>
       <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V119 更新公告</button>
-      <button id="btn-title-settings" title="设置">设置</button>
+      <button id="btn-title-settings" aria-keyshortcuts="Escape" title="设置">设置</button>
     </nav>
   </div>
   <div class="pv-bottom">
@@ -9071,15 +9071,33 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
 </div>
 
 <!-- ==================== V7 UNIVERSAL SETTINGS MODAL (START SCREEN + IN-GAME) ==================== -->
-<div id="settings-modal" class="hidden fixed inset-0 z-[9800] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+<style id="desktop-home-style">
+#settings-modal:not(.hidden){z-index:99997!important}
+#settings-modal>div>div:first-child{display:flex;align-items:center;gap:9px;flex-wrap:wrap;top:-1.25rem;margin-top:-.3rem;padding-top:.55rem;z-index:6}
+#settings-modal>div>div:first-child>div:first-child{min-width:0;flex:1 0 157px}
+#desk-settings-layer{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:none;padding:0;margin:0;background:none;overflow:hidden;color:inherit}
+#desk-settings-layer::backdrop{background:transparent}
+#desk-settings-layer #btn-back-to-title,#desk-settings-layer :is(#btn-settings-account,#app-open104,#check951){display:none!important}
+.desk-home-actions{display:flex;gap:7px;align-items:stretch;flex-wrap:wrap;justify-content:flex-end}
+#settings-modal .desk-home-actions button{display:inline-flex;align-items:center;justify-content:center;gap:.32rem;min-height:38px;padding:7px 11px;border-radius:11px;border:1px solid #86b8d768;background:#16243a;color:#deedf4;line-height:1.3;font-size:13px;font-weight:700;cursor:pointer;white-space:normal}
+#settings-modal .desk-home-actions #btn-settings-home{background:linear-gradient(145deg,#3b2832,#382039 62%,#713451);color:#ffdf9d;border-color:#dda858aa;box-shadow:0 1px 8px #ce54632b,inset 0 0 14px #ee9f4530}
+#settings-modal .desk-home-actions button:is(:hover,:focus-visible){outline:2px solid #ffe3a3;outline-offset:2px;filter:brightness(1.16)}
+#btn-close-settings kbd{font:11px/1.3 system-ui;border:1px solid #a1c8e972;padding:1px 4px;border-radius:4px;opacity:.85}
+@media(max-width:639px){#settings-modal>div>div:first-child{top:-1rem}.desk-home-actions{flex:1 0 auto;justify-content:space-between}.desk-home-actions #btn-settings-home{flex:1}}
+@media(pointer:coarse),(max-width:480px){#btn-close-settings kbd{display:none}}
+</style>
+<div id="settings-modal" role="dialog" aria-labelledby="settings-heading" aria-modal="true" class="hidden fixed inset-0 z-[9800] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
   <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto custom-scroll rounded-2xl bg-[#101524] border border-amber-400/45 shadow-2xl shadow-black/80 p-4 sm:p-5 text-slate-100">
     <div class="flex items-center justify-between pb-3 border-b border-slate-700/80">
       <div>
-        <h3 class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
+        <h3 id="settings-heading" class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
         <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V119</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
         <p id="art951" class="text-xs text-slate-300" hidden></p>
       </div>
-      <button id="btn-close-settings" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕ 关闭</button>
+      <div class="desk-home-actions">
+        <button id="btn-settings-home" type="button" title="返回游戏大厅"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7M5 9v11h5v-6h4v6h5V9"/></svg>返回主界面</button>
+        <button id="btn-close-settings" type="button" aria-label="关闭设置" aria-keyshortcuts="Escape" title="关闭设置 (Esc)">关闭 <kbd>Esc</kbd></button>
+      </div>
     </div>
     <button type="button" data-open-announcements class="mt-3 px-3 py-2 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-100 text-xs font-bold">公告与更新日志</button>
     <label class="lang97" translate="no">🌐 Language <select aria-label="Language" id="lang97"></select></label>
@@ -9314,7 +9332,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <button id="btn-open-cal-pop" type="button" class="wss-pop-item" onclick="if(window.openWssCalendar)window.openWssCalendar()"><svg class="wss-ico text-rose-300"><use href="#ico-calendar"/></svg><span>万史历活动</span></button>
     <button id="btn-open-studio" type="button" class="wss-pop-item"><svg class="wss-ico text-fuchsia-300"><use href="#ico-brush"/></svg><span>丹青画坊</span></button>
     <button id="btn-admin-modal" type="button" class="wss-pop-item"><span class="text-purple-300">🔑</span><span>掌印特权</span></button>
-    <button id="btn-ingame-settings" type="button" class="wss-pop-item"><svg class="wss-ico text-amber-300"><use href="#ico-settings"/></svg><span>游戏设置</span></button>
+    <button id="btn-ingame-settings" aria-keyshortcuts="Escape" type="button" class="wss-pop-item"><svg class="wss-ico text-amber-300"><use href="#ico-settings"/></svg><span>游戏设置</span></button>
     <button id="btn-install-app" type="button" class="wss-pop-item"><span>📲</span><span id="app-label104">下载 App</span></button>
     <button id="btn-sound" type="button" class="wss-pop-item"><span>🔊</span><span>音效开关</span></button>
     <button id="btn-rules" type="button" class="wss-pop-item col-span-2 justify-center"><span>📖</span><span>速查规则手册</span></button>
@@ -10917,7 +10935,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">当前版本与历史更新。点开版号查看更新内容。</p>
-    <details data-release="V119" open><summary><strong>V119</strong> 万境同游 · 跨端同步与学堂结业礼</summary><div class="release-note">
+    <details data-release="V119" open><summary><strong>V119</strong> 万境同游 · 跨端同步与学堂结业礼</summary><p id="desk-home-news">电脑端按 Esc 打开或关闭设置。点「返回主界面」回到大厅，对局中的退出操作会先提示确认。</p><div class="release-note">
       <p>在电脑和手机上登录同一玩家 ID，进度会自动同步。账号页可扫码填写 ID，仍需原密码。离线修改会在联网后继续同步。正在对战时，请先回到大厅接收另一台设备的存档。</p>
       <p>两端同时有新进度时，合并武将、收藏、任务与领奖记录。余额和同种道具数量冲突保留较高值，单端消费照常扣除。账号备用工具可下载最近一次云端合并前的两份原档。灯会、跑酷与鹤刃行也加入了同账号云档。</p>
       <p>大厅「模式学堂」有 16 类 184 课。每课首通发 8,888 元宝、88 声望、1 张点将卡、2 张换将卡和 5 张 RTX 5090。千戏馆的 1,000 种赛制组合可试走，每种首次解出再得 888 元宝和 1 张 RTX 5090。</p>
@@ -26796,6 +26814,7 @@ window.addEventListener('DOMContentLoaded', () => {
    const examples=ALL_HEROES.filter(h=>h.s.some(sk=>PRIMITIVES[sk.e]?.chronicle?.[0]===key));
    sections.push(['史传',name,[rule,'可在武将库搜索「'+name+'」。代表武将有'+examples.slice(0,5).map(h=>h.n).join('、')+'。具体的条件奖励请看个人技能。']]);
  }
+ sections.push(["操作","电脑端快捷设置",["在封面、大厅或牌局按 Esc 打开设置，再按一次关闭。正在输入、修改按键或查看独立弹窗时，Esc 优先处理当前窗口。","点设置顶部的「返回主界面」回到游戏大厅。中途离桌请看清确认提示，斗地主和联机沿用原有结算或离房规则。要看开场动画，请选「返回开始画卷」。"]]);
  sections.push(...[["操作","开场追逐怎么玩",["封面点搭档、摸摸头、拖动或长按蓄力。把中间的牌拖给其中一人，或点两人一起出招。「游园」能选搭档、换灵兽和玩三项小游戏。原版追逐仍可切换。","双城追逐用跳跃跨地障，连跳两次越过叠障，下滑躲悬锁。对准兽门换位突进，四枚星印发动合击。岔路口跳上高路得双倍，滑向低路补给。成功躲避可反击守关兽。","追鹤令在目标入圈时操作。金鹤、地障用跃起，赤印用射击，双靶分两次射击，紫阵可单键合击。无尽达标后可主动结算。按键可以在设置里调整。"]], ["操作", "手牌拖动、翻组和读牌", ["按下一张牌，移到另一张牌上松手，交换它们的位置。只改变显示顺序。拖到边缘稍停可翻组。", "长按不移动读说明。手牌多时用箭头翻组。横屏时点自己的名字查看装备，点技能或谋略展开按钮。"]], ["操作", "手选与智能弃牌怎么搭配", ["假设需要弃 3 张。想自己决定就点满 3 张，核对后确认。翻组仍保留选择。", "如果只确定要弃的 1 张，先点它，再点智能弃牌。系统将补选 2 张，立即弃掉这 3 张。不要先勾想保留的牌。"]], ["操作", "播报一闪而过，怎样复盘", ["先核对目标的体力和护甲，再查战报。穿甲可能让盾保持原值，灼烧等状态会延后扣血。", "手机横屏可以从菜单找战报。连续触发技能时，画面会限制同时出现的提示数，实际结算照常进行。"]], ["玩法", "不同人数怎样配牌", ["常规牌共 250 种，每副另加 2 张巨龙降临。按基础配额，单挑与同屏为 302 张，三人和斗地主为 462 张，五人、国战和首领为 682 张，八人与无尽为 962 张。", "万象牌谱可查单牌数量。点数 A 至 K 按 1 至 13 计算。摸牌堆和弃牌堆分开查找。"]], ["玩法", "先选职业，还是先看史传", ["先看你准备靠什么赢。点职业查常用节奏，再点史传看触发条件与代表武将。拿到武将后读本人技能，核对目标、次数和加成。", "以一鼓作气为例，想吃到首杀相关的收益，就得在出杀前发动。能发动不代表能拿到全部条件奖励。"]], ["玩法", "对手有盾，先出什么", ["准备穿甲后，把最重要的伤害留给下一击。先用其他伤害技能可能提前消耗破阵。", "对方仍能闪时，优先考虑必中或消耗对方手牌。对手有甲时再用火杀，留意下一次准备阶段的灼烧。"]], ["玩法", "身份局和组队局的目标", ["身份局先看自己的身份与胜利条件，再决定救谁。公开队伍的玩法看队标，目标能被点选不代表值得攻击。", "单挑只有一个对手。多人时先看谁接下来行动，再决定是压低他的体力，还是留防御牌等下一轮。"]], ["玩法", "从哪里找关卡与小玩法", ["大厅点「任务」查看征程录，点「万史历」看限时活动。点「鹤引三境」跟随孙宏祥挑战凯特琳、金克丝与乐芙兰。", "「扑克馆」有 45 种玩法，「十境战局」有 10 项挑战。先在各自入口看规则、奖励和限制，结算时核对本局进度。"]], ["联机", "八位房号，和朋友开一局", ["双方用同一版本，分别登录。房主在联机大厅创建房间，客人输入 8 位房号加入。也可用房主的邀请链接或扫码入房。", "双方各选已拥有的武将。客人准备后房主开战。房主设备负责发牌和结算，建议只与信任的朋友对战。"]], ["联机", "断线重连与手动交换连接码", ["短时断线先保持两端页面打开，客人会尝试重连。房主刷新或关闭会结束牌局。", "连接超时可换网络，也可手动交换邀请和应答。手动方式没有自动重连。网络限制可能阻止直连。"]], ["联机", "换机码只在 5 分钟内有效", ["旧机登录，在账号页重新填原密码，生成 12 位换机码。新机填写同一密码与换机码，点接收存档。两端保持在线。", "旧机确认发送，新机核对账号、等级和资源后确认。旧机保留原档。同名账号需密码匹配，覆盖前会备份。"]], ["联机", "同账号换机与自动合档", ["在原设备的账号页启用云同步，等到已同步。在另一台设备选跨设备密码登录，填同一个 16 位玩家 ID 和原密码。也可以扫账号页的登录码填入 ID。两端使用 V119，同名账号请核对 ID。", "对局时先保存在本机，回到大厅接收另一端进度。冲突会自动合并，武将和收藏去重，每种资源分别保留较高值。正常消费照常同步。自定义立绘和设备偏好留在本机。"]], ["联机", "离线备份与云库", ["无法直连时，旧机填写原密码，保存加密文件。把 .wss 文件转到新机，填原密码后导入。先核对新档，再决定如何处理旧档。", "联网登录后会自动同步。合档前的两份存档可以在发生合并的设备上从账号备用工具导出。清除浏览器数据、换网址或换设备前请备份。不要分享密码、换机码或引渡码。"]]]);
  quiz.push(...[["要弃三张，只先点了桃，再点智能弃牌会怎样？", "保留桃", "桃也会被弃掉", 1, "手选的是弃牌。系统补足并立即确认。"], ["想换手牌顺序，应该怎么做？", "拖到另一张上松手", "点重铸", 0, "换位只改变显示顺序。重铸会消耗原牌。"], ["准备穿甲后，对方还能正常出闪吗？", "能", "不能", 0, "穿甲处理护甲。想封住闪，还需对应的必中效果。"], ["要问一张牌在八人局有几张，先去哪里？", "换机与同步", "万象牌谱", 1, "各人数使用的配额不同。"], ["客人网络中断，房主该怎么做？", "刷新页面", "保持页面打开", 1, "房主保留牌局，普通房间可以等待客人重连。"], ["哪一个号码用于邀请好友？", "8 位房号", "12 位换机码", 0, "换机码用于传送个人进度，不能分享。"], ["想换到手机接着玩，先做什么？", "两边同时开局", "等原设备已同步，用同一玩家 ID 登录", 1, "两端登录同一 ID 后自动同步。同时有新进度会自动合并。"], ["准备清理浏览器缓存和站点数据，怎样保护本地档？", "先导出加密备份并保管原密码", "只记住昵称", 0, "站点数据包含本机存档。请先确认已同步，再导出加密备份。"]]);
  sections.push(
@@ -27652,6 +27671,220 @@ const tutBtn1 = document.getElementById('btn-start-tutorial');
   const btnCloseSet = document.getElementById('btn-close-settings');
   const btnDoneSet = document.getElementById('btn-settings-done');
   const btnBackTitle = document.getElementById('btn-back-to-title');
+  /* desk-home:start */
+  // Desktop Esc and the visible Settings buttons share the same panel.
+  (() => {
+    const by = id => document.getElementById(id);
+    const menu = settingsModal, panel = menu.firstElementChild, home = by('btn-settings-home');
+    const visible = el => !!el && !el.hidden && !el.classList.contains('hidden') && el.getClientRects().length > 0;
+    const battleVisible = () => !by('battle-screen').classList.contains('hidden');
+    const titleVisible = () => !by('title-splash-screen').classList.contains('title-hidden');
+    const hasDesktopKeys = () => matchMedia('(any-pointer:fine)').matches || !navigator.maxTouchPoints;
+    const open = () => !menu.classList.contains('hidden');
+    const node = document.createComment('settings panel anchor');
+    menu.before(node);
+    let origin = null, layer = null, child = null, resume = null, navigating = false;
+    function focus(el) {
+      if (el?.isConnected && visible(el)) el.focus({preventScroll:true});
+    }
+    function shown() {
+      origin = document.activeElement;
+      panel.scrollTop = 0;
+      btnBackTitle.hidden = !!child;
+      home.title = titleVisible() ? '返回游戏封面' : battleVisible() ? '退出本局，返回游戏大厅' : '返回游戏大厅';
+      focus(btnCloseSet);
+    }
+    function hidden() {
+      const restore = origin, play = resume;
+      origin = child = resume = null;
+      if (layer) {
+        node.after(menu);
+        layer.close();
+        layer.remove();
+        layer = null;
+      }
+      btnBackTitle.hidden = false;
+      if (!navigating) { focus(restore); play?.() }
+    }
+    new MutationObserver(() => {
+      if (open() && !origin) shown();
+      if (!open() && (origin || layer)) hidden();
+    }).observe(menu, {attributes:true,attributeFilter:['class']});
+    // Native modal games live in the browser's top layer. Respect their own
+    // secondary dialogs and use their own pause, resume and exit controls.
+    function fromGame(g) {
+      const q = s => g.querySelector(s);
+      if (g.id === 'show89') {
+        if (g.classList.contains('cinema89')) {
+          if (!g.classList.contains('stopped89')) {
+            q('[data-scene="pause"]')?.click();
+            if (!g.classList.contains('stopped89')) return false;
+            resume = () => q('[data-scene="pause"]')?.click();
+          }
+        } else if (g.dataset.state === 'run') {
+          q('[data-scene="pause"]')?.click();
+          if (g.dataset.state !== 'paused') return false;
+          resume = () => q('[data-scene="resume"]')?.click();
+        } else return false;
+      } else if (g.id === 'pavilion67') {
+        if (q('[data-act="stay"],[data-act="leave"],.p78-shop,.p78-help')) return false;
+      } else if (g.id === 'twins83' && g.classList.contains('tide')) {
+        if (q('.veil')) return false;
+        if (g.classList.contains('live')) {
+          q('[data-do="pause"]')?.click();
+          if (!q('.veil [data-do="resume"]')) return false;
+          resume = () => q('.veil [data-do="resume"]')?.click();
+        }
+      } else if (g.id === 'crane-edge') {
+        const shadow = q('#edge-root')?.shadowRoot;
+        const pause = shadow?.querySelector('#match:not([hidden]) [data-a="pause"]');
+        if (!visible(pause)) return false;
+        pause.click();
+        if (!shadow.querySelector('[data-a="unpause"]')) return false;
+        resume = () => shadow.querySelector('[data-a="unpause"]')?.click();
+      } else return false;
+      child = g;
+      layer = document.createElement('dialog');
+      layer.id = 'desk-settings-layer';
+      layer.setAttribute('aria-label','游戏设置');
+      document.body.append(layer);
+      layer.append(menu);
+      layer.addEventListener('cancel', e => { e.preventDefault(); closeSettings() });
+      layer.showModal();
+      return true;
+    }
+    function leaveChild(game) {
+      if (game.id === 'show89') {
+        game.querySelector('.lampVeil [data-scene="leave"],.story89 [data-scene="leave"]')?.click();
+      } else if (game.id === 'pavilion67') {
+        // The real exit may ask the player to leave the table and settle.
+        game.dispatchEvent(new Event('cancel',{cancelable:true}));
+      } else if (game.id === 'twins83') {
+        if (game.classList.contains('live')) {
+          const save = game.querySelector('.veil [data-do="suspend89"]');
+          if (save) save.click();
+          else if (confirm('结束本次练习并返回大厅？')) game.querySelector('.veil [data-do="home"]')?.click();
+          if (game.classList.contains('live')) return;
+        }
+        game.querySelector('button[data-do="back"]')?.click();
+      } else if (game.id === 'crane-edge') {
+        const root = game.querySelector('#edge-root')?.shadowRoot;
+        root?.querySelector('[data-a="leave"]')?.click();
+        root?.querySelector('[data-a="exit"]')?.click();
+      }
+    }
+    function cleanBoard() {
+      for (const id of ['response-modal','target-card-picker-modal','hotseat-curtain','gameover-modal','wss-log-drawer','opp-detail-modal','props-modal']) {
+        by(id)?.classList.add('hidden');
+      }
+      document.body.classList.remove('wss-dying-active','wss-in-battle');
+      window.phoneBoard?.close();
+      hideResponseBanner();
+      hideTutorialSpotlight();
+    }
+    function leaveMatch() {
+      if (!battleVisible()) return true;
+      const game = G;
+      if (game && !game.over) {
+        // Ranked and connected games already have their own confirmation.
+        if (!game.isOnlineMatch && game.mode !== 'doudizhu' &&
+            !confirm('退出当前牌局并返回主界面？未完成的进度将丢失。')) return false;
+        if (game !== G) return false;
+        by('btn-quit-match').click();
+        if (G && !G.over && battleVisible()) return false;
+      }
+      if (battleVisible() && G?.over) by('btn-back-lobby').click();
+      if (battleVisible() && !G) by('btn-back-lobby').click();
+      if (battleVisible()) return false;
+      cleanBoard();
+      return true;
+    }
+    function toLobby() {
+      if (!open() || navigating) return;
+      const game = child;
+      navigating = true;
+      try {
+        if (game?.id === 'show89' && game.dataset.state === 'paused' &&
+            !confirm('结束当前挑战并返回主界面？')) return;
+        if (!game && !leaveMatch()) return;
+        closeSettings(); hidden();
+        if (game?.open) {
+          leaveChild(game);
+          if (game.open) return;
+        }
+        if (titleVisible()) {
+          // The main screen before sign-in is the interactive cover.
+          const splash = by('title-splash-screen');
+          if (!splash.classList.contains('classic-open')) by('pv-mode').click();
+          focus(by('btn-start-game-hero'));
+          return;
+        }
+        if (!battleVisible()) {
+          switchTab('play');
+          by('lobby-screen').classList.remove('hidden');
+          window.scrollTo(0,0);
+          by('view-play').scrollTop = 0;
+          focus(document.querySelector('button.nav-btn[data-tab="play"]'));
+        }
+      } finally { navigating = false }
+    }
+    home.addEventListener('click',toLobby);
+    const consume = e => { e.preventDefault(); e.stopImmediatePropagation() };
+    window.addEventListener('keydown', e => {
+      if (e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
+      const esc = e.key === 'Escape' || e.code === 'Escape';
+      if (!esc && !open()) return;
+      const dialogs = [...document.querySelectorAll('dialog[open]')].filter(d => d !== layer && d !== child);
+      if (open()) {
+        if (dialogs.length || visible(by('account-modal'))) return;
+        if (visible(by('install-modal'))) {
+          if (esc) { consume(e); if (!e.repeat) { by('btn-close-install').click();focus(by('app-open104')) } }
+          return;
+        }
+        // Keyboard input in Settings never reaches a running game below.
+        if (!esc) {
+          if (e.key === 'Tab' && !layer) {
+            const items = [...menu.querySelectorAll('button,a[href],input,textarea,select,summary,[tabindex="0"]')].filter(b=>visible(b)&&!b.disabled);
+            const first = items[0], last = items.at(-1);
+            if (!menu.contains(e.target) || e.target === (e.shiftKey ? first : last)) {
+              consume(e); (e.shiftKey ? last : first)?.focus(); return;
+            }
+          }
+          if (layer) e.stopImmediatePropagation();
+          return;
+        }
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        if (e.target.closest?.('input[type="text"],input[type="search"],textarea,select,[contenteditable="true"]')) {
+          e.stopImmediatePropagation(); if (!e.repeat) e.target.blur(); return;
+        }
+        consume(e);
+        if (!e.repeat) closeSettings();
+        return;
+      }
+      if (!esc || !hasDesktopKeys() || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.repeat) { consume(e); return }
+      if (e.composedPath().some(t => t?.matches?.('input:not([type=button]):not([type=checkbox]):not([type=range]),textarea,select,[contenteditable]:not([contenteditable=false]),[role=textbox]'))) return;
+      if (by('wss-boot') || document.body.classList.contains('wss-zen-bg') ||
+          by('title-splash-screen')?.matches('.title-exiting:not(.title-hidden)')) return;
+      if (dialogs.length) {
+        if (dialogs.length !== 1 || !fromGame(dialogs[0])) return;
+      } else {
+        if (document.querySelector('.wss-popover-menu:not(.hidden),#wss-skill-cutin:not(.hidden),#phone-sheet:not([hidden]),.dragging-card')) return;
+        const dismissible = [['account-modal','btn-close-account'],['install-modal','btn-close-install'],['admin-modal','btn-close-admin'],
+          ['rules-modal','btn-close-rules'],['hero-modal','btn-close-hero-modal'],['opp-detail-modal','btn-close-opp-detail'],
+          ['props-modal','btn-close-props'],['wss-history-modal','btn-close-history'],['wss-battle-drawer','btn-close-battle-drawer'],
+          ['wss-calendar-modal','btn-close-calendar'],['wss-bg-gallery-modal','btn-close-bg-gallery'],['wss-studio-modal','btn-close-studio'],
+          ['wss-bag-modal','btn-close-bag'],['journey-modal','journey-close'],['wss-showcase-picker-modal','btn-close-showcase-picker'],['prematch-draft-modal','btn-prematch-close']];
+        const popup = dismissible.find(([id,button]) => visible(by(id)) && visible(by(button)));
+        if (popup) { consume(e); by(popup[1]).click(); return }
+        if ([...document.querySelectorAll('body > [id$="-modal"]:not(.hidden)')].some(el =>
+            !['settings-modal','response-modal','target-card-picker-modal','gameover-modal'].includes(el.id) && visible(el))) return;
+      }
+      consume(e);
+      openSettings();
+    },true);
+  })();
+  /* desk-home:end */
   if (btnTitleSet) btnTitleSet.addEventListener('click', openSettings);
   if (btnInGameSet) btnInGameSet.addEventListener('click', openSettings);
   if (btnCloseSet) btnCloseSet.addEventListener('click', closeSettings);

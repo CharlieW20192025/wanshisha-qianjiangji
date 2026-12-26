@@ -1,5 +1,5 @@
 // 万界狂想曲 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v119-cache';
+const CACHE_NAME = 'wanshisha-v119-desk119-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -88,7 +88,7 @@ async function download951(url){
      if(inkMarker&&!code.includes(inkMarker))throw Error('界面更新尚未就绪 '+url);
      if(url.endsWith('/lantern-foyer.js')&&(!code.includes('双人合击与送鹤')||!code.includes('coverPaint1181')))throw Error('灯会尚未就绪');
    if(['market99.js','cross96.js','twins83.js'].includes(url.slice(base.length))&&!code.includes('Treasury113'))throw Error('行囊组件尚未就绪 '+url);
-     if(url.endsWith('/index.html')&&!code.includes('BagUI113.install()'))throw Error('行囊入口尚未就绪 '+url);
+     if(url.endsWith('/index.html')&&(!code.includes('btn-settings-home')||!code.includes('BagUI113.install()')))throw Error('行囊入口尚未就绪 '+url);
      if((url.endsWith('/silk88.js')&&(!code.includes('skyPaint1181')||!code.includes('function nightRiver(t)')||!code.includes('function silk(j,t,col)')))||(marker&&!code.includes(marker))||!code.trim()||(!url.endsWith('.html')&&/^\s*(?:<!doctype html|<html)/i.test(code))||
         (url.endsWith('/index.html')&&(!code.includes('heyin-duet.mp4?v=quay114')||!code.includes('enterHall1181')||!code.includes('worlds1125')||!code.includes('chase-shot1125')||!code.includes('ink/worlds-title.webp')||!code.includes('ferry110.js?v=river110')||!code.includes('companion119.js')||!code.includes('lantern-play.js')||!code.includes('rift110.js?v=rift112.1')||!code.includes('wishes.js?v=hire2')||!code.includes('crane-edge.js')||!code.includes('shan113.js')||!code.includes('cinema109.js?v=quay114')||!code.includes('function listen101()')||!code.includes('id="apk-native104"')||!code.includes('function enterAuto()')||!code.includes('twins83.js?v=roads1111')||!code.includes('id="settings-version" class="text-amber-200">V'+CACHE_NAME.match(/-v([\d.]+)/)[1]+'</strong>'))))throw Error('版本尚未就绪 '+url);
    }
