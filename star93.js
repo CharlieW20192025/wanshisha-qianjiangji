@@ -12,7 +12,7 @@ const chassis=[
 [['斥候',76,73,.03,1,'低于半血后加速'],['甲虫',162,43,.31,2,'正面复合装甲'],['群蜂',49,93,0,1,'体积小，抵抗溅射'],['隐翼',91,63,.06,1,'周期隐形，近处可索敌'],['护盾舰',111,51,.07,2,'自带额外力场盾'],['孵化舰',140,44,.12,2,'阵亡分裂为两艘幼舰'],['修复舰',117,54,.07,2,'持续修复相邻船体'],['跃迁舰',77,55,.04,1,'周期向前短距跃迁'],['干扰舰',100,49,.05,2,'降低周边防线攻速'],['突击舰',96,72,.12,2,'冲撞星门时额外损伤'],['母舰',225,36,.19,3,'持续为同伴补盾'],['歼星舰',290,31,.24,4,'巨型船体降低减速效果']]];
 const weapon=[
  ['光矛','聚焦目标，单体伤害 +26%'],['燃星','附加持续 2.6 秒的灼烧'],['霜束','降低航速 36%，持续 1.6 秒'],['裂甲','忽略装甲并削减护甲'],['雷网','向附近两艘舰艇传导 32% 伤害'],['虚空','额外造成当前船体百分比伤害'],['磁轨','对护盾造成 2.4 倍伤害'],['震波','命中产生 46 半径爆炸'],['蚀光','使目标受到的伤害增加 23%'],['追魂','目标船体低于 35% 时伤害翻倍'],['星砂','对未受损船体的首击伤害 +95%'],['禁锢','每 5 次攻击造成短暂定身']];
-const tactical=[['猎首','锁定最靠近星门的敌人，伤害 +9%'],['斩将','锁定船体上限最高者，对精锐增伤'],['补刀','追击残血敌人，低血时增伤'],['就近','攻击最近目标，近距离增伤'],['拦截','优先打击高速舰，对快舰增伤'],['破阵','优先攻击护盾最厚的船，强化破盾'],['封锁','优先攻击后队，伤害 +17%'],['狙击','锁定最远目标，远距离增伤'],['群猎','优先攻击密集编队，附近敌军越多伤害越高']];
+const tactical=[['猎首','锁定最靠近星门的敌人，伤害 +9%'],['斩将','先猎护航舰，再锁定最厚船体，对精锐增伤'],['补刀','追击残血敌人，低血时增伤'],['就近','攻击最近目标，近距离增伤'],['拦截','优先打击高速舰，对快舰增伤'],['破阵','优先攻击护盾最厚的船，强化破盾'],['封锁','优先攻击后队，伤害 +17%'],['狙击','锁定最远目标，远距离增伤'],['群猎','优先攻击密集编队，附近敌军越多伤害越高']];
 const moduleList=[['增幅','攻击 +23%'],['疾射','攻击间隔缩短 19%'],['鹰眼','射程 +30%'],['节能','造价与升级费降低 20%'],['过载','每第 4 次开火伤害翻倍'],['余震','主目标周围附加 27% 溅射'],['汲取','每次击杀多获 2 晶矿'],['灼核','命中附加灼烧']];
 const hull=[['玄铁','装甲 +16%'],['蓝晶','额外 45% 护盾'],['赤潮','船体 +29%'],['白矮','免疫灼烧'],['折光','承受的溅射伤害减半'],['中子','减速效果减半'],['反应','第一次受击减伤 85%'],['幽能','每秒修复 2% 船体'],['棱彩','受到光矛与裂甲伤害降低 35%'],['薄翼','速度 +24%，船体 −12%'],['屏障','每 5 秒重新充盾'],['共振','附近有同伴时减伤 20%']];
 const behavior=[['巡猎','匀速推进，船体 +9%'],['突进','每 4 秒短暂加速'],['蛰伏','前慢后快，航程过半加速'],['闪击','头 3 秒以 1.65 倍航速冲锋'],['铁壁','前半段额外减伤 30%'],['背水','船体低于 40% 时增加减伤'],['曲速','每 6 秒相位跳跃'],['鼓舞','周围同伴获得加速'],['诱饵','间歇隐匿，减少被锁定机会']];
@@ -76,9 +76,9 @@ const commands=[['超频','全军射速 +20%'],['棱镜','全军射程 +16%'],['
 // 作战星图与远征沿用同一套难度名称。原有续战默认巡航，模拟靶场保留基准靶值。
 const fleets120=[
  {name:'巡航',hull:1.15,speed:1.045,more:2,gap:.95,note:'精锐领航，首领身后跟进护卫。'},
- {name:'标准',hull:1.32,speed:1.09,more:4,gap:.88,note:'舰队分组突进，精锐更常见。'},
- {name:'铁血',hull:1.53,speed:1.145,more:6,gap:.81,note:'每组六舰一名精锐，护航舰分担火力。'},
- {name:'深渊',hull:1.78,speed:1.2,more:8,gap:.75,note:'密集双翼，四舰成团，首领率队强袭。'}
+ {name:'标准',hull:1.32,speed:1.09,more:4,gap:.88,note:'突击舰两段冲锋。沿航道分段布防，用霜束拖慢冲锋。'},
+ {name:'铁血',hull:1.53,speed:1.145,more:7,gap:.81,note:'金环护航舰掩护同路僚舰。切换斩将，或用裂甲穿透。'},
+ {name:'深渊',hull:1.78,speed:1.2,more:12,gap:.75,note:'护航舰掩护跃迁。紫色倒计时结束前用减速、定身或轨道炮打断。'}
 ];
 const fleetLevel=g=>Number.isInteger(g?.fleetTier)&&fleets120[g.fleetTier]?g.fleetTier:0;
 const newProfile=()=>({fleetTier:0,deck:defaults.slice(),fav:[[],[],[]],stars:{},best:0,coins:0,tech:[0,0,0],sound:true,run:null});
@@ -94,7 +94,15 @@ function wavePlan(g,w){
   const big=boss&&i===commandAt,r=hash(g.seed+Math.imul(w,49231)+(i%4===0?1:w>3&&i%4===2?2:0));
   let id=trial?g.custom:level===0&&w<=2&&g.mode===0?code(w===1?0:2,2,0,1):code(big?11:w<4?[0,1,2,3,4,7,9][r%7]:r%12,(r>>>7)%12,(r>>>11)%9,(r>>>17)%8);
   const stride=[8,7,6,4][tier],elite=trial?w>=3&&i%8===7:(w>1||tier>=2)&&i%stride===Math.min(2,stride-1);
-  arr.push({id,big,elite:!big&&elite,lane:i%2})
+  const item={id,big,elite:!big&&elite,lane:i%2};
+  if(!trial&&tier&&!big){
+   // 两条路交替放出先导与僚舰。首领、分裂出的子舰均不获得编队能力。
+   const p=i%8;
+   if(tier>=2&&p===(w%2?0:1)){item.drill121=2;item.elite=true}
+   else if(tier===3&&p===(w%2?2:3))item.drill121=3;
+   else if(i%4===1||i%4===2)item.drill121=1
+  }
+  arr.push(item)
  }return arr
 }
 function spawn(g,map,item){
@@ -103,6 +111,7 @@ function spawn(g,map,item){
  const conf=fleets120[fleetLevel(g)],scale=g.mode===2?1:conf.hull*(item.big?1.09:item.elite?1.04:1);
  const hp=Math.ceil(m.hp*rank*factor*scale),lane=item.lane%map.roads.length;
  const e={id:item.id,uid:g.uid++,lane,big:item.big,elite:item.elite,hp,max:hp,shield:Math.round(hp*m.shield),armor:m.armor,d:0,age:0,spd:m.spd*(g.mode===2?1:conf.speed)*(item.big?.73:1)*(1+Math.min(.4,g.level*.006+wave*.009)),slow:0,freeze:0,vuln:0,fire:0,dot:0,slowPower:0,child:false,...map.roads[lane].lut[0]};
+ if(g.mode!==2&&item.drill121)e.drill121=item.drill121;
  g.enemies.push(e);return e
 }
 const costUp=u=>Math.round(model(u.k,u.id).cost*(.62+.29*u.level));
@@ -135,6 +144,7 @@ function harm(e,n,kind,aoe=false){
  if(e.hp<=0)return 0;
  const m=model(2,e.id);
  let d=n*(1-(kind===3?0:e.armor))*(e.vuln>0?1.23:1);
+ if(e.escort121&&kind!==3)d*=.62;
  if(aoe){if(m.b===2)d*=.65;if(m.w===4)d*=.5}
  if(m.w===6&&!e.hit)d*=.15;
  if(m.w===8&&(kind===0||kind===3))d*=.65;
@@ -164,7 +174,7 @@ function battery(g,u,map,dt,fx){
   if(d> (u.k?reach+134:reach)||u.k&&dist(e,home)>reach+160)continue;
   if(e.cloak&&d>97)continue;
   if(m.b===3&&d<=reach)slow(e,.25,u.k?.47:.29);
-  const rank=[e.progress,e.max,-e.hp,-d,e.spd,e.shield,-e.progress,d,e.near][style]+(u.k&&m.b===8&&e.elite?1000:0);
+  const rank=[e.progress,e.max,-e.hp,-d,e.spd,e.shield,-e.progress,d,e.near][style]+(u.k&&m.b===8&&e.elite?1000:0)+(style===1&&e.drill121===2?1e12:0);
   if(rank>score){score=rank;target=e}
  }
  if(u.k){
@@ -226,6 +236,26 @@ function battery(g,u,map,dt,fx){
  }
 }
 const K=Math.cos,S=Math.sin;
+// 位置和技能计时均属于战局，暂停、切速、读档不重置跃迁。
+const wind121=1.85;
+function leap121(e,r,dt,fx){
+ if(e.done121||e.d<r.len*.216)return;
+ if(e.jump121==null){
+  e.jump121=wind121;e.to121=Math.min(r.len*.76,e.d+Math.max(e.spd*(wind121+.8),r.len*.18));
+  if(e.to121<=e.d){e.done121=true;return}
+ }
+ e.jump121=Math.max(0,e.jump121-dt);
+ if(e.slow>0||e.freeze>0){
+  e.done121=true;e.jump121=0;e.vuln=Math.max(e.vuln,2.2);
+  fx('wave',e.x,e.y,0,0,'#79ffff',54);return
+ }
+ if(e.jump121>0)return;
+ e.done121=true;
+ if(e.to121>e.d){
+  const p=r.lut[Math.min(r.lut.length-1,Math.floor(e.to121))];
+  fx('arc',e.x,e.y,p.x,p.y,'#e693ff',4);e.d=e.to121
+ }
+}
 function tick(g,map,dt,fx=()=>{}){
  if(g.phase!=='live')return;
  g.time+=dt;g.cd=Math.max(0,g.cd-dt);g.timer-=dt;
@@ -240,8 +270,10 @@ function tick(g,map,dt,fx=()=>{}){
   const m=model(2,e.id),r=map.roads[e.lane],a=e.age;e.age+=dt;
   e.near=0;e.pop=Math.max(0,(e.pop||0)-dt);
   let fast=false;
+  if(e.escort121)e.escort121=0;
   for(const ally of g.enemies)if(e!==ally&&ally.hp>0&&Math.abs(e.x-ally.x)<108&&dist(e,ally)<108){
    e.near++;const v=model(2,ally.id);
+   if(ally.drill121===2&&e.lane===ally.lane&&e.drill121!==2&&!e.child)e.escort121=ally.uid;
    if(v.a===7)fast=true;
    if(v.b===6)e.hp=Math.min(e.max,e.hp+e.max*.027*dt);
    if(v.b===10)e.shield=Math.min(Math.max(e.shield,e.max*.34),e.shield+dt*e.max*.04)
@@ -252,6 +284,14 @@ function tick(g,map,dt,fx=()=>{}){
   if(e.fire>0){e.hp-=e.dot*dt;e.fire-=dt;if(e.hp<=0){e.killer=e.burner;continue}}else e.dot=0;
   e.vuln-=dt;e.slow-=dt;e.freeze-=dt;
   let v=e.spd*(fast?1.24:1)*(m.b===0&&e.hp<e.max/2?1.35:1)*Math.pow(.87,g.perks[5]);
+  if(e.drill121===1){
+   e.burst121=(e.progress>.15&&e.progress<.28||e.progress>.61&&e.progress<.74)&&e.slow<=0&&e.freeze<=0;
+   if(e.burst121)v*=1.72
+  }
+  if(e.drill121===3){
+   leap121(e,r,dt,fx);
+   if(e.jump121>0)v*=.28
+  }
   if(m.a===1&&e.age%4<1)v*=1.62;
   if(m.a===2)v*=e.progress>.5?1.64:.81;
   if(m.a===3&&e.age<3)v*=1.65;
@@ -275,7 +315,7 @@ function tick(g,map,dt,fx=()=>{}){
    if(u)u.kills++;
    g.kills++;g.gold+=(e.big?65:e.child?2:e.elite?12:6)+(u&&model(u.k,u.id).m===6?2:0);
    fx('burst',e.x,e.y,0,0,e.big?'#fff2ac':'#ff8a4d',e.big?76:25);
-   if(!e.child)for(let i=0;i<(m.b===5?2:0)+(m.m===4?1:0);i++)born.push({...e,uid:g.uid++,d:Math.max(0,e.d-26*i),hp:e.max*.21,max:e.max*.21,shield:0,child:true,big:false,elite:false,fire:0,age:0,spd:e.spd*1.21})
+   if(!e.child)for(let i=0;i<(m.b===5?2:0)+(m.m===4?1:0);i++)born.push({...e,uid:g.uid++,d:Math.max(0,e.d-26*i),hp:e.max*.21,max:e.max*.21,shield:0,child:true,big:false,elite:false,fire:0,age:0,drill121:0,escort121:0,burst121:false,jump121:0,to121:0,done121:true,spd:e.spd*1.21})
   }return false
  });
  g.enemies.push(...born);
@@ -1122,6 +1162,32 @@ function aim104(c,p,t){
  c.translate(0,a);path(c,[-56,-13,56,-13,50,13,-50,13],'#26141cef',amber,1);
  c.font='800 16px '+window.WssLetter.face;c.textAlign='center';c.fillStyle='#ffdf9b';c.fillText('锁定 '+count+' 艘',0,6);c.restore()
 }
+function convoy121(c,e,l,t){
+ c.save();c.translate(e.x,e.y);
+ if(e.drill121===2){
+  const r=l*.84;
+  circle(c,0,0,108,'#f9c9700c','#ffd57b63',1.3);
+  for(let i=0;i<3;i++)circle(c,0,0,r,null,'#ffd375',3,t*1.7+TAU*i/3,t*1.7+TAU*i/3+1.64);
+  path(c,[-9,-r,0,-r-4,9,-r,7,9-r,0,14-r,-7,9-r,-9,-r],'#473359','#ffe298',2)
+ }else if(e.burst121){
+  c.rotate(e.r);for(let i=0;i<2;i++){
+   const x=-l-10*i;path(c,[x,-9,x+7,0,x,9],null,'#ffb078',3)
+  }
+ }
+ if(e.escort121)circle(c,0,0,l*.9,null,'#ffe5a7',2.2,1.13,4.51);
+ if(e.drill121===3&&!e.done121){
+  const r=l*.95;
+  if(e.jump121>0){
+   const road=map.roads[e.lane],p=road.lut[Math.min(road.lut.length-1,Math.floor(e.to121))],x=p.x-e.x,y=p.y-e.y;
+   c.setLineDash([6,6]);c.lineDashOffset=-t*27;path(c,[0,0,x,y],null,'#f0b0ff',2.6);c.setLineDash([]);
+   circle(c,x,y,19+S(t*9)*3,'#dd71ff40','#f7bdff',2);
+   path(c,[x-9,y,x+9,y],null,'#ffe0ff',2);path(c,[x,y-9,x,y+9],null,'#ffe0ff',2);
+   circle(c,0,0,r,null,'#321b4d',6);
+   circle(c,0,0,r,null,'#f0a2ff',4,-PI/2,TAU*e.jump121/wind121-PI/2)
+  }else for(let i=0;i<4;i++)circle(c,0,0,r,null,'#d193ff',2,t+PI*i/2,t+PI*i/2+.66)
+ }
+ c.restore()
+}
 function silhouette104(c,e,l,t){
  if(!e.big&&!e.elite&&e.freeze<=0&&e.shield<=0&&e.fire<=0)return;
  c.save();c.translate(e.x,e.y);c.rotate(e.r);
@@ -1369,6 +1435,7 @@ function render(t,dt){
 
   if(e.vuln>0)circle(c,x,y,l*.83,null,'#ec749d',2,-t*2,-t*2+PI);
   if(e.slow>0)circle(c,x,y,l,null,'#7caeff',3,t*3,t*3+PI);
+  if(e.drill121||e.escort121)convoy121(c,e,l,t);
   hull101(c,e,l)
  }
  for(const u of g.units){
@@ -1713,7 +1780,9 @@ function validStar(p){
  if(![r.life,r.gold,r.time,r.kills,r.cd,r.maxLife,r.timer,r.uid,r.boost].every(Number.isFinite)||!Array.isArray(r.choice)||r.choice.length>3||!r.choice.every(n=>num(n,9)))return false;
  const map=mapFor(r.level);
  if(!Array.isArray(r.units)||r.units.length>map.pads.length||!r.units.every(u=>num(u?.pos,map.pads.length)&&num(u.k,2)&&id(u.id)&&num(u.level-1,5)&&num(u.stance+1,10)&&[u.x,u.y,u.r,u.cd,u.spent,u.damage,u.kills].every(Number.isFinite)))return false;
- return Array.isArray(r.queue)&&r.queue.length<=56&&r.queue.every(e=>id(e?.id)&&num(e.lane,2))&&Array.isArray(r.enemies)&&r.enemies.length<=224&&r.enemies.every(e=>id(e?.id)&&num(e.lane,map.roads.length)&&[e.x,e.y,e.r,e.d,e.hp,e.max,e.spd].every(Number.isFinite))
+ const tactic=e=>num(e.drill121??0,4)&&num(e.escort121??0,Number.MAX_SAFE_INTEGER)&&
+  (e.jump121==null||Number.isFinite(e.jump121)&&e.jump121>=0&&e.jump121<=wind121&&Number.isFinite(e.to121)&&e.to121>=0&&e.to121<=map.roads[e.lane].len);
+ return Array.isArray(r.queue)&&r.queue.length<=56&&r.queue.every(e=>id(e?.id)&&num(e.lane,2)&&num(e.drill121??0,4))&&Array.isArray(r.enemies)&&r.enemies.length<=224&&r.enemies.every(e=>id(e?.id)&&num(e.lane,map.roads.length)&&tactic(e)&&[e.x,e.y,e.r,e.d,e.hp,e.max,e.spd].every(Number.isFinite))
 }
 window.__wssValidStar94=p=>validStar(p)&&(!p.frontier110||!window.RiftSim||window.RiftSim.validate(p.frontier110));
 
@@ -2330,7 +2399,7 @@ function hud(){
  write(a,glyph101('aim')+(aim?'取消瞄准':(g.aid96&&!g.aided96?'援·轨道炮':'轨道炮')+'<span>'+(g.cd>0?Math.ceil(g.cd)+' 秒':'范围打击')+'</span>'));
  write(b,glyph101('launch')+(live?(paused?'继续作战':'交战中')+'<span>剩余 '+(g.enemies.length+g.queue.length)+' 艘</span>':'迎击第 '+(g.wave+1)+' 波<span>启动航线</span>'));
  b.disabled=live&&!paused;
- textAt('#hint',paused?'已暂停 · 点「继续」返回战场':aim?'点选目标或拖动轨道炮，松开施放':scan101?'绿色为现有火网 · 浅蓝为预览':!g.units.length?'已选 '+chosen().short+(tall95.matches?' · 拖至 ＋ 部署':' · 点 ＋ 或拖动蓝图部署'):live?'击破 '+g.kills+' 艘 · '+(tall95.matches?$('#readout').textContent:'点击泊位可升级'):'点 ＋ 继续部署，点已有单位升级或回收');
+ textAt('#hint',paused?'已暂停 · 点「继续」返回战场':aim?'点选目标或拖动轨道炮，松开施放':scan101?'绿色为现有火网 · 浅蓝为预览':live&&g.enemies.some(e=>e.jump121>0)?'紫环跃迁 · 减速或轨道炮打断':live&&g.enemies.some(e=>e.drill121===2)?'金环护航 · 斩将优先集火':!g.units.length?'已选 '+chosen().short+(tall95.matches?' · 拖至 ＋ 部署':' · 点 ＋ 或拖动蓝图部署'):live?'击破 '+g.kills+' 艘 · '+(tall95.matches?$('#readout').textContent:'点击泊位可升级'):'点 ＋ 继续部署，点已有单位升级或回收');
  all('.card').forEach((el,i)=>{el.classList.toggle('on',i===g.chosen);el.classList.toggle('poor',g.gold<net99(g,i<4?0:1,g.deck[i]))});
  if(selected){textAt('#kills',selected.kills);textAt('#damage',Math.round(selected.damage));const up=$('#info [data-act=up]');if(up)up.disabled=selected.level>=5||g.gold<costUp(selected)}
 }
@@ -2433,7 +2502,7 @@ function preview(){
  drawIcons(s)
 }
 function help(){
- modal('help','指挥手册','<div class="stack"><h3>01　布防</h3><p>星图可选巡航、标准、铁血、深渊。难度随战局保存，切换只影响新局和未布防的首波。数字 1 至 6 选择蓝图，空格开波或暂停。轨道炮瞄准时按右键取消。</p><p>从快捷栏选择蓝图，点击蓝色加号部署。也可以把蓝图拖到空泊位上松手部署，移出战场松手取消。右侧或「详情」中的「定位」按照蓝图射程内各航道的覆盖百分比之和推荐空泊位。前四格是固定防御塔，后两格是能离开泊位追敌的友军。鼠标悬停或触屏长按泊位可预览，松开不扣晶矿。「火网」以浅蓝标出预览航段，以绿色标出己方单位当前基础射程覆盖的航段，舰载机追击和隐身会影响实际交火位置。建议先在拐角建星爆井，附近再补脉冲塔。</p><h3>02　迎击</h3><p>敌舰沿箭头向星门进发，漏过首领会损失 10 耐久。交战时点轨道炮再点战场，可引发范围伤害及减速。也可拖动轨道炮，预览命中数并松手施放。每守住三波可三选一补给。</p><h3>03　临场改装</h3><p>点已有泊位升至五级、八折回收或切换索敌战术与对应加成。图鉴按 12 基型 × 12 武装或船体 × 9 战术 × 8 改装构成每类 10,368 种配置。可随时替换快捷栏，模拟靶场起始 9,999 晶矿。</p><h3>04　远征</h3><p>星图可选 48 关。通关星章可用于科研，无尽每五波出现首领。每个本地账号独立保存最近一局，退出后可续战。数字键 1–6 选蓝图。</p>'+btn('account','保存并打开账号同步')+btn('sound','战斗音效　'+(profile.sound?'开启':'关闭'))+btn('again','重新开始本局')+'</div>',true)
+ modal('help','指挥手册','<div class="stack"><h3>01　布防</h3><p>星图可选巡航、标准、铁血、深渊。难度随战局保存，切换只影响新局和未布防的首波。数字 1 至 6 选择蓝图，空格开波或暂停。轨道炮瞄准时按右键取消。</p><p>标准起有两段冲锋的突击舰，用减速压制。铁血起，金环护航舰让同路近邻少受 38% 直接伤害。切斩将优先击破它，裂甲与轨道炮可穿透。深渊的紫环舰蓄力后跃至十字标记，倒计时内减速、定身或轨道炮可中断并使其易伤。</p><p>从快捷栏选择蓝图，点击蓝色加号部署。也可以把蓝图拖到空泊位上松手部署，移出战场松手取消。右侧或「详情」中的「定位」按照蓝图射程内各航道的覆盖百分比之和推荐空泊位。前四格是固定防御塔，后两格是能离开泊位追敌的友军。鼠标悬停或触屏长按泊位可预览，松开不扣晶矿。「火网」以浅蓝标出预览航段，以绿色标出己方单位当前基础射程覆盖的航段，舰载机追击和隐身会影响实际交火位置。建议先在拐角建星爆井，附近再补脉冲塔。</p><h3>02　迎击</h3><p>敌舰沿箭头向星门进发，漏过首领会损失 10 耐久。交战时点轨道炮再点战场，可引发范围伤害及减速。也可拖动轨道炮，预览命中数并松手施放。每守住三波可三选一补给。</p><h3>03　临场改装</h3><p>点已有泊位升至五级、八折回收或切换索敌战术与对应加成。图鉴按 12 基型 × 12 武装或船体 × 9 战术 × 8 改装构成每类 10,368 种配置。可随时替换快捷栏，模拟靶场起始 9,999 晶矿。</p><h3>04　远征</h3><p>星图可选 48 关。通关星章可用于科研，无尽每五波出现首领。每个本地账号独立保存最近一局，退出后可续战。数字键 1–6 选蓝图。</p>'+btn('account','保存并打开账号同步')+btn('sound','战斗音效　'+(profile.sound?'开启':'关闭'))+btn('again','重新开始本局')+'</div>',true)
 }
 function command(action){
  const [a,s]=action.split(' '),n=Number(s);

@@ -1,5 +1,5 @@
 // 万界狂想曲 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v121-cache';
+const CACHE_NAME = 'wanshisha-v122-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -95,7 +95,22 @@ const inputRevision={
  "rift110.js": "inField:()=>",
  "school-data119.js": "简易操作下按住左键"
 };
-const tideAssets={'twins83.js':'function tideAutoRise(','twins83.css':'.tideChoice','guide89.js':'切换化简版','school-data119.js':'守关将接战','locale97.js':'万妖夜渡','index.html':'V121 云阙新章','manifest.webmanifest':'V121 云阙新章'};
+const tacticRevision={
+ "index.html": "杏坛宗师",
+ "manifest.webmanifest": "V122 见招拆招",
+ "crane-edge.css": ".sparLayout121",
+ "crane-core.js": "function crossfire121(",
+ "crane-edge.js": "function recap121(",
+ "crane-view.js": "z.smart121",
+ "twins83.js": "function advanceHunt121(",
+ "star93.js": "function convoy121(",
+ "rift-sim110.js": "function siege121(",
+ "rift-view110.js": "function warnings122(",
+ "rift110.js": "const assault121",
+ "locale120.js": "V122 见招拆招",
+ "school-data119.js": "双环预示追击"
+};
+const tideAssets={'twins83.js':'function tideAutoRise(','twins83.css':'.tideChoice','guide89.js':'切换化简版','school-data119.js':'守关将接战','locale97.js':'万妖夜渡','index.html':'V122 见招拆招','manifest.webmanifest':'V122 见招拆招'};
 async function download951(url){
  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),30000);
  try{
@@ -107,6 +122,8 @@ async function download951(url){
      const fresh120={"arcade91.js":"searchStage121","world-gallery.js":"galleryText121","world-gallery.css":"--focus120","twins83.js":"w.count%5===0","school-data119.js":"trialSteps","union119.js":"bgPref.galleryStars","celadon120.css":"--cloud120","locale120.js":"WssLex120","locale97.js":"WssLex120","school119.js":"matches120(","school119.css":"data-complete="}[url.slice(base.length)];
      if(fresh120&&!code.includes(fresh120))throw Error("版本尚未就绪 "+url);
      const marker=markers[url.slice(base.length)];
+     const tactical=tacticRevision[url.slice(base.length)];
+     if(tactical&&!code.includes(tactical))throw Error('战术更新尚未就绪 '+url);
      const tideMarker=tideAssets[url.slice(base.length)];
      if(tideMarker&&!code.includes(tideMarker))throw Error('鹤影潮生更新尚未就绪 '+url);
      const controlMarker=inputRevision[url.slice(base.length)];

@@ -12,7 +12,7 @@ let queue=[],nextAlert=0,timer=0,recording=0,loading=false,lastHud=0,duel=0,lock
 const profile=()=>window.__WSS_CURRENT_USER||'';
 window.Credit89?.watch?.('edge',()=>{
  if(!dlg?.open||!s)return null;
- return screen==='fight'&&s.phase==='fight'&&!s.practice&&owner===profile()?'edge':''
+ return screen==='fight'&&s.phase==='fight'&&!s.practice&&!s.spar121&&owner===profile()?'edge':''
 });
 const time=n=>String(Math.floor(n/3600)).padStart(2,'0')+':'+String(Math.floor(n/60)%60).padStart(2,'0');
 const ico=n=>'<i class="icon" aria-hidden="true" style="--x:'+n%4*100/3+'%;--y:'+Math.floor(n/4)*100/3+'%"></i>';
@@ -34,7 +34,7 @@ function mount(){
   document.body.appendChild(dlg);
   const host=document.createElement('div');host.id='edge-root';dlg.appendChild(host);
   root=host.attachShadow({mode:'open'});$=sel=>root.querySelector(sel);
-  root.innerHTML=(window.WssLetter?.shadow||'')+'<link rel="stylesheet" href="crane-edge.css?v=120"><div class="world" id="world">'+
+  root.innerHTML=(window.WssLetter?.shadow||'')+'<link rel="stylesheet" href="crane-edge.css?v=122"><div class="world" id="world">'+
     '<div id="match" hidden><div class="board"><canvas id="battle" width="1120" height="630" aria-label="鹤刃行战场"></canvas></div><div id="hud"></div><div id="inputs"></div></div>'+
     '<main id="page"></main><div id="toast" role="status" hidden></div><div id="badge" hidden></div></div>';
   canvas=$('#battle');arena=$('#match');layer=$('#page');notice=$('#toast');
@@ -74,7 +74,7 @@ function persist(){
   return true;
 }
 function saveFight(){
-  if(!s||s.practice||!['fight','pick'].includes(s.phase))return;
+  if(!s||s.practice||s.spar121||!['fight','pick'].includes(s.phase))return;
   S.tally(data,s);data.run=s;lastSave=performance.now();return persist();
 }
 function stopInput(){
@@ -87,7 +87,7 @@ function shutdown(){
   if(!data)return;
   token++;cancelAnimationFrame(anim);anim=0;stopInput();
   clearTimeout(timer);loading=false;
-  if(s&&!s.practice&&['fight','pick'].includes(s.phase)&&profile()===owner&&window.__wssCanWrite81?.()!==false&&!window.Credit89?.stale){
+  if(s&&!s.practice&&!s.spar121&&['fight','pick'].includes(s.phase)&&profile()===owner&&window.__wssCanWrite81?.()!==false&&!window.Credit89?.stale){
     S.tally(data,s);data.run=s;vault.write();
   }
   layer.replaceChildren();$('#inputs').replaceChildren();$('#hud').replaceChildren();arena.hidden=true;
@@ -157,7 +157,7 @@ function home(){
     '<div class="entryset">'+
     btn('loadout',roleIcon(data.weapon)+'<strong>'+w.name+'</strong><span>'+mode.name+'　·　'+DIFFICULTY[data.mode===1?1:data.diff].name+'</span><b>选人 ›</b>','build')+
     '<div class="begin">'+resume+play+(!run?btn('lesson','试刃教学','secondary'):'')+'</div>'+
-    '<nav>'+btn('vault',ico(12)+'影谱阁')+btn('dojo',ico(4)+'演武场')+btn('loadout',ico(7)+'角色选择')+(run?btn('lesson','教学'):'')+'</nav></div></div>'+
+    '<nav>'+btn('vault',ico(12)+'影谱阁')+btn('dojo',ico(4)+'演武场')+btn('spar',ico(8)+'拆招','sparGate121')+btn('loadout',ico(7)+'角色选择')+(run?btn('lesson','教学'):'')+'</nav></div></div>'+
     '<div class="bottom"><span>'+(owner?'当前账号':'访客')+' · 本机记录</span><i></i><span>'+source+'</span><i></i><span>印记 '+medal.filter(m=>m.won).length+' / '+medal.length+'</span></div>',exit);
   layout();
 }
@@ -177,9 +177,68 @@ function loadout(){
     '<h3>随身印</h3><div class="switch">'+sp+'</div><p>'+now[1]+'</p><h3>出战影谱 <small>'+(!daily?deck.length:0)+' / 3</small></h3>'+
     '<div class="rack">'+(daily?'<p>今日使用双鹤印与实录，所有人从空白影谱开始。</p>':
      deck.length?deck.map((c,i)=>'<span>'+roleIcon(c.w)+'<b>'+(i+1)+'　'+C.describe(c).name+'</b></span>').join(''):'<p>空栏使用实录。出招后召唤，影子会复演你最近三秒的动作。</p>')+'</div>'+
-    '<div class="line">'+btn('vault','装配影谱')+btn('dojo','去演武场')+simpleOption()+'</div>'+
+    '<div class="line">'+btn('vault','装配影谱')+btn('dojo','去演武场')+btn('spar','拆招对练','secondary')+simpleOption()+'</div>'+
     '<p>选择当局生效，续战沿用原配置。</p></section></div>',
     btn('start',data.run?'新开一局':'出阵','go'),'wide'),home);
+}
+let sparChoice121;
+const sparIntel121=[
+ ['截步刺 · 绊马扫 · 藏锋斩','后退容易被突刺追上。见金线可架，若刚弹反过，留意贴身的红色扫腿。'],
+ ['崩弦退 · 落雁 · 追星矢 · 剪翼箭','横跑会被预判，站定会招来落箭。等箭道亮起再转向，贴身后防它后撤。'],
+ ['回身踏 · 横江撞 · 贯阵','红色冲撞要横移，金色冲撞可以弹反。擦身后别急着追，先看有没有余震。'],
+ ['离魂环 · 断桥符 · 散萤','看到空心环先收步。断桥符会封住前路，亮招后折返再切近身。'],
+ ['震盾 · 拦锋 · 旋盾','它会挡在后排身前。用影子夹击，绕背或招架金招，别一直砍盾面。'],
+ ['回身月 · 斜影袭 · 断后镰','隐身时它会从侧翼追上来。斜影袭锁定后再转向，落地后的横扫可以架。'],
+ ['裂地吼 · 吞山 · 猛虎回头','先横移避开山君的越涧扑，再架原路折返的金线。绝境还要退开躲震岳。'],
+ ['冰河断 · 碎玉 · 霜羽','寒螭收招时先走出霜心，再回到同一个青圈。绝境提防第三段霜刃。'],
+ ['截影 · 焚心斩 · 掠阵戟 · 旋戟','烬侯会封住你和影子之间的路线。两次斜斩分开锁定，连换两次方向，绝境最后一戟可架。']
+];
+function sparMenu121(){
+  s=null;duel=0;
+  const q=sparChoice121,f=FOES[q.type],last=q.type>=6&&q.diff>=2;
+  if(!last&&q.form===2)q.form=0;
+  const row=(a,arr,val)=>'<div class="switch">'+arr.map((label,i)=>opt(a+':'+i,label,i===val)).join('')+'</div>';
+  const foes=FOES.map((m,i)=>opt('sparType:'+i,'<canvas data-bout="'+i+'" width="160" height="156" aria-hidden="true"></canvas><b>'+m.name+'</b>',i===q.type,i>=6?'leader121':'')).join('');
+  const intro=q.form===2?'守将从三分之一气血起手。':q.form===1?'另有两名同伴。侠客起可练破阵。':'一对一，观察对手如何变招。';
+  page('spar',frame('拆招对练',
+    '<div class="sparLayout121"><div class="roster121">'+foes+'</div><section class="sparInfo121">'+
+    '<h3>'+f.name+' <small>'+sparIntel121[q.type][0]+'</small></h3><p>'+sparIntel121[q.type][1]+'</p>'+
+    row('sparRank',DIFFICULTY.map(x=>x.name),q.diff)+
+    row('sparForm',last?['单挑','合阵','残血绝式']:['单挑','合阵'],q.form)+
+    '<p class="sparTip121">'+intro+(q.type>=6&&q.diff<2?'修罗起可单练残血绝式。':'')+'</p>'+
+    row('sparWeapon',WEAPONS.map(w=>w.name),q.weapon)+
+    '<p>对练不计战绩，不替换正式续战。</p></section></div>',
+    btn('sparStart','开练','go'),'wide'),home);
+  V.preload(['guard','shadow','lords']).then(assets=>{
+    for(const c of root.querySelectorAll('[data-bout]'))V.foe(c.getContext('2d'),assets,+c.dataset.bout,0,80,145,119,1)
+  }).catch(()=>{});
+}
+function startSpar121(seed=0){
+  launch('spar',false,0,{...sparChoice121,seed:seed||1+Math.floor(Math.random()*2147483646)})
+}
+function recap121(a){
+  const z=a.last;
+  let cue='';
+  if(z){
+    const who=FOES[z.type]?.name||'敌阵';
+    const note=z.projectile?'箭近身时再招架，能反射飞矢。':
+      z.parryable?'金圈收紧时招架。':z.shape==='ring'?'进入内圈，别停在红环上。':
+      z.shape==='lane'?'横穿红线，别沿着线跑。':z.shape==='sector'?'绕到背后或向外闪身。':'先离开红圈，落招后再回身。';
+    cue='上次受击　'+who+'「'+z.name+'」 −'+z.hp+' 气血。'+(z.reply?'这是追击，先破势或架住起手就能截断。':'')+note;
+  }
+  const learned=a.adjust?FOES[a.adjust.type].name+(a.adjust.reverse?'看你刚才折返，这次瞄向身后。继续往前走。':'见你在亮招后变速，下一招少算了提前量。试试匀速穿过。'):
+    a.flank?FOES[a.flank[0]].name+'和'+FOES[a.flank[1]].name+'从两侧夹击。向一侧绕行，让他们站到同一边。':'';
+  return '<p>'+(cue||sparIntel121[a.type][1])+'</p>'+(learned?'<p class="read121">'+learned+'</p>':'')
+}
+function endSpar121(){
+  const a=s.spar121,win=s.phase==='won',title=FOES[a.type].name;
+  page('sparEnd',frame(win?'切磋得胜':'再拆一招','<div class="result">'+
+    '<div class="mark">'+DIFFICULTY[s.diff].name+' · '+title+' · '+WEAPONS[s.weapon].name+'</div>'+
+    '<p>受击 '+s.roomHits+' 次　·　'+(a.names.length?'见招 '+a.names.length+' 式':'对手未及出招')+'</p>'+
+    recap121(a)+stats(s)+'<div class="line">'+
+    btn('sparAgain','再练一次','go','data-focus')+btn('sparBack','换对手')+btn('home','回到山门')+
+    '</div>'+(a.names.length?'<p class="seen121">'+a.names.join('、')+'</p>':'')+'</div>',time(s.elapsed),'narrow'),sparMenu121,true);
+  lockTill=performance.now()+240
 }
 function launch(practice=false,resume=false,seed=0,previous=null){
   if(loading)return;
@@ -205,6 +264,7 @@ async function prepare(practice,resume,seed,previous){
   if(id!==token||!dlg.open)return;
   loading=false;
   if(resume)s=data.run;
+  else if(practice==='spar')s=C.spar121(previous);
   else{
     const mode=previous?.mode??(duel?3:data.mode),daily=mode===1;
     const random=seed||(daily?+S.day():1+Math.floor(Math.random()*2147483646));
@@ -223,7 +283,9 @@ function fight(newRoom=false,resuming=false){
   $('#world').dataset.screen='fight';notice.hidden=!vault.warning;queue=[];nextAlert=0;
   if(newRoom){
     painter.fx=[];painter.bits=[];
-    if(!s.practice){
+    if(s.spar121){
+      ping('拆招 · '+FOES[s.spar121.type].name+'　'+DIFFICULTY[s.diff].name,1000)
+    }else if(!s.practice){
       const [place,chapter,note]=STAGES[s.stage];
       ping(place+'　·　'+chapter,1460);
       if(C.isBoss(s.stage)||s.stage!==0&&data.hints)ping(note,3100);
@@ -264,12 +326,13 @@ function tick(now){
   }
   painter.tick(dt*.001);painter.draw(s,look());
   if(s.phase!=='fight'){
-    if(s.phase==='pick'){saveFight();pickPage()}
+    if(s.spar121)endSpar121();
+    else if(s.phase==='pick'){saveFight();pickPage()}
     else finishPage();
     return;
   }
   if(now-lastHud>39)updateHud();
-  if(!s.practice&&now-lastSave>8500)saveFight();
+  if(!s.practice&&!s.spar121&&now-lastSave>8500)saveFight();
   anim=requestAnimationFrame(tick);
 }
 function events(items){
@@ -316,10 +379,11 @@ function updateHud(){
   const boss=s.enemies.find(e=>e.type>=6),center=$('#centerText');
   $('#lord').hidden=!boss;
   if(boss){
-    change(center,FOES[boss.type].name+'　'+(boss.break?'破势':boss.move?.name||Math.ceil(100*boss.hp/boss.max)+'%'));
+    change(center,C.orderHint121(s)||(FOES[boss.type].name+'　'+(boss.break?'破势':boss.move?.name||Math.ceil(100*boss.hp/boss.max)+'%')));
     fill('.bossbar',boss.hp/boss.max);fill('.stance',boss.poise/(boss.posture||FOES[boss.type].poise));
   }else{
-    change(center,stageTitle(s)+(s.practice?'':('　'+Math.max(1,s.wave+1)+'/'+s.waves.length+' 波')));
+    const action=s.spar121&&s.enemies.find(e=>e.move);
+    change(center,C.orderHint121(s)||(s.spar121?(FOES[action?action.type:s.spar121.type].name+' · '+(action?action.move.name:'拆招')):stageTitle(s))+(s.practice||s.spar121?'':('　'+Math.max(1,s.wave+1)+'/'+s.waves.length+' 波')));
   }
   $('#stamp').hidden=!s.ward;
   if(s.ward)change($('#stamp'),'护印　'+C.WARD_TEXT[s.ward.type-6]+'　'+(2-s.ward.left)+'/2');
@@ -522,11 +586,11 @@ function up(e){if(e.pointerType!=='mouse')release(e.pointerId,e.type!=='pointeru
 function pause(){
   if(!s||s.phase!=='fight')return;
   saveFight();
-  const w=WEAPONS[s.weapon],note=s.practice?'练习不计入战绩，也不会替换正式续战。':STAGES[s.stage][2];
-  page('pause',frame('暂息片刻','<p class="eyebrow">'+stageTitle(s)+'　'+w.name+'　'+time(s.elapsed)+'</p>'+
-    '<h3>'+w.art+'</h3><p>'+w.fin+'</p><p>'+note+'</p><p>'+(s.books.map(bookName).join('　')||'尚未取得武诀')+'</p>'+
+  const w=WEAPONS[s.weapon],note=(s.practice||s.spar121)?'练习不计入战绩，也不会替换正式续战。':STAGES[s.stage][2];
+  page('pause',frame('暂息片刻','<p class="eyebrow">'+(s.practice?'':DIFFICULTY[s.diff].name+' · ')+stageTitle(s)+'　'+w.name+'　'+time(s.elapsed)+'</p>'+
+    '<h3>'+w.art+'</h3><p>'+w.fin+'</p><p>'+note+'</p>'+(s.order121?'<p>'+C.orderHint121(s)+'　·　破阵 '+(s.stats.ordersBroken||0)+' 次</p>':'')+'<p>'+(s.books.map(bookName).join('　')||'尚未取得武诀')+'</p>'+
     '<div class="line">'+btn('unpause','继续','go','data-focus')+btn('cut','截取影谱')+simpleOption()+btn('settings','操作设置')+btn('help','招式谱')+
-    btn('leave',s.practice?'结束练习':'保存离开')+'</div>',volume(),'narrow'),()=>fight(false,true),true);
+    (s.spar121?btn('sparBack','换对手'):btn('leave',s.practice?'结束练习':'保存离开'))+'</div>',volume(),'narrow'),()=>fight(false,true),true);
 }
 function basicHint(){
   const shot=WEAPONS[s?.weapon??data.weapon];
@@ -557,6 +621,13 @@ function help(){
     ['破势','敌人下方金条','打空架势条，敌人会短暂停手并受到额外伤害。首领的护印持续最多 16 秒，提前击碎会造成重创。'],
     ['武诀','过阵三选一','同门两本激活组合。可放弃武诀改为疗伤。签下悬赏，下一阵会增加一名敌人和机关，打赢再回 25 血并多一次重抽。'],
     ['援军与朱印','先断后排','清到最后一名时，若拖得太久，下一波会提前入阵。「锐」印敌人血厚、架势高，出手更快。留意箭手预判，等预警出现再转向。'],
+    ['拆招','拉开再回头','绯刃会追刺，鹰弓受压会震退，铁角会横撞截路。持续横跑会引来预判，等对方亮招再转向。'],
+    ['拆阵','绕盾切后排','玄盾会回援弓手和狐祝，影镰绕侧。狐祝的空心环可留在中间。连续招架后要提防红色扫击，留一次闪身。'],
+    ['走位','急停和折返也会被识破','修罗起，敌人会根据上一招落下时的位置调整下一次预判。绝境的前后排会错开角度夹击。金色交叉箭能反射，绕向一侧可以把敌人引到同一边。'],
+    ['连招','双环是追击信号','修罗起，空挥或连续强攻会引来追击。金招弹反、反射飞矢和击破架势能截断追击。第二击会重新判断方向，等亮招再换向。'],
+    ['阵令','金环标记阵主','侠客起，阵主会下令攻击。架住金线，或先击杀、打空阵主架势，能中断后续阵令。修罗和绝境的蓝线会保护周围同伴，破阵后他们暂时更易受伤。'],
+    ['合围与锁阵','留一手闪身','首章先架金线，再躲横扫。雪岭先出霜圈，烽火道先避斜斩，再架金线。绝境第三击向青圈内移动。'],
+    ['守将绝式','修罗两段 · 绝境三段','守将最后三分之一气血时，山君会扑出再折返，寒螭先逼你出圈再回圈，烬侯会交错两次斜斩。绝境追加震岳、霜刃或收戟。破势可提前截断。'],
     ['问影塔','无尽挑战','可指定一份影谱让敌方复演，未指定时取你本局的出招。看到紫边金线时招架，直接击碎敌影。'],
     ['暂息',keyName('KeyP')+' / Esc','离开页面自动暂停。正式战斗可保存续战。练习与本篇货币、胜场互不影响。']
   ];
@@ -605,9 +676,9 @@ function finishPage(){
   const gift=saved&&s.practice===true?(window.__WSS_CURRENT_USER?window.WssScholar119?.settle({},true):{note:localStorage.getItem('wss_guest_edge_reward119')?'本机访客首通已登记，每个账号可登录后通关一次领取。':'访客首通礼已保留，登录后到「模式学堂 → 奖簿」即可领取。'}):null;
   const note=s.practice?'招架与闪身都能蓄墨。来试试把刚才的连招刻成自己的第一份影谱。':
     won?'山河记得每一步。把这局最好的三秒，留给下一次相逢。':
-    '最后一击来自「'+s.cause+'」。'+STAGES[s.stage][2];
+    '最后一击来自「'+s.cause+'」。'+(s.order121?.final?'金招可架，红招要躲。守将残血时，击破架势能中断绝式。':s.order121?'优先攻击带金环的阵主。破势或招架金线能破阵。':STAGES[s.stage][2]);
   page('end',frame(outcome(),'<div class="result"><div class="mark">'+(s.practice?'试刃教学':modeTag(s)+'　'+WEAPONS[s.weapon].name)+'</div>'+
-    '<strong>'+(s.practice?'七式皆通':sc(C.score(s))+' 分')+'</strong><p>'+note+'</p>'+(gift?.note?'<p>'+gift.note+'</p>':'')+stats(s)+
+    '<strong>'+(s.practice?'七式皆通':sc(C.score(s))+' 分')+'</strong><p>'+note+'</p>'+(s.stats.ordersCast?'<p>破阵 '+(s.stats.ordersBroken||0)+' 次　·　见招 '+s.stats.ordersCast+' 式</p>':'')+(gift?.note?'<p>'+gift.note+'</p>':'')+stats(s)+
     '<div class="line">'+btn(s.practice?'start':'again',s.practice?'正式出阵':'再战同图','go','data-focus')+btn('cut','截取影谱')+
     (!s.practice?btn('newRun','另起一局'):'')+btn('home','回到山门')+'</div></div>',time(s.elapsed),'narrow'),home,true);
   lockTill=performance.now()+320;
@@ -697,6 +768,14 @@ function act(text){
       case 'resume':return launch(false,true);
       case 'lesson':return launch(true);
       case 'dojo':return launch('dojo');
+      case 'spar':sparChoice121={weapon:data.weapon,diff:data.mode===1?1:data.diff,type:0,form:0};return sparMenu121();
+      case 'sparBack':return sparMenu121();
+      case 'sparType':sparChoice121.type=i;return sparMenu121();
+      case 'sparRank':sparChoice121.diff=i;return sparMenu121();
+      case 'sparForm':sparChoice121.form=i;return sparMenu121();
+      case 'sparWeapon':sparChoice121.weapon=i;return sparMenu121();
+      case 'sparStart':return startSpar121();
+      case 'sparAgain':return startSpar121(s.seed);
       case 'leave':return saveAndHome();
       case 'pause':return pause();
       case 'unpause':return fight(false,true);

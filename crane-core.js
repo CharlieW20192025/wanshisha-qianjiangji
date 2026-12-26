@@ -41,7 +41,7 @@ const WEAPONS=[
   {id:'pike',name:'惊鸿枪',kind:'中距 · 贯穿',art:'白虹贯日',reach:207,arc:.37,
    note:'枪尖命中伤害提高 55%，让敌人留在白线末端。',fin:'朝前突进一段，沿枪路连续贯穿，重创敌人架势。'},
   {id:'bow',name:'听风弓',kind:'远程 · 蓄射',art:'万羽归林',reach:530,arc:.1,
-   note:'点按速射，按住蓄力，满弦松手可穿透敌人。',fin:'锁定前方落点，四轮箭雨压制范围内的敌人。'},
+   note:'满弦穿透。招架成功或极限闪避后 2 秒内，下一箭从半弦起蓄。',fin:'锁定前方落点，四轮箭雨压制范围内的敌人。'},
   {id:'powder',name:'祝焰',kind:'火器师 · 连爆',art:'千灯破阵',reach:375,arc:.2,
    note:'按住普攻连发，第三炮命中后引爆周围。主动闪身或走位抵消后坐力。',fin:'沿瞄准方向依次爆开五枚火雷，压住敌人的进攻路线。'},
   {id:'marshal',name:'沈砚秋',kind:'女巡捕 · 穿射',art:'一线天',reach:710,arc:.08,
@@ -49,9 +49,9 @@ const WEAPONS=[
 ];
 const DIFFICULTY=[
   {name:'初行',hp:1.05,damage:.90,speed:1.04,tell:1.10,parry:17,pace:1,limit:2,desc:'分批合围，金招可架。中场起提防朱印精锐。'},
-  {name:'侠客',hp:1.19,damage:1.08,speed:1.13,tell:.99,parry:14,pace:.90,limit:3,desc:'箭手预判走位，精锐提前登场，首领怒后追加追击。'},
-  {name:'修罗',hp:1.36,damage:1.29,speed:1.22,tell:.92,parry:12,pace:.79,limit:3,desc:'侧翼夹击，铁角截路，首领从第一轮起就会追击。'},
-  {name:'绝境',hp:1.54,damage:1.49,speed:1.32,tell:.85,parry:10,pace:.70,limit:4,desc:'每阵加一波。精锐轮番压阵，四路同时出手，守将变招更快。'}
+  {name:'侠客',hp:1.19,damage:1.08,speed:1.13,tell:.99,parry:14,pace:.90,limit:3,desc:'鸣金令 · 招架金线可破阵。箭手会预判，守将怒后追击。'},
+  {name:'修罗',hp:1.36,damage:1.29,speed:1.22,tell:.92,parry:12,pace:.79,limit:3,desc:'合围令 · 铁角先登，阵主护卫。第二章起先红后金，守将残血出两招。'},
+  {name:'绝境',hp:1.54,damage:1.49,speed:1.32,tell:.85,parry:10,pace:.70,limit:4,desc:'锁阵令 · 每阵多一波。横扫后进青圈，守将残血三连。破势可截招。'}
 ];
 const MODES=[
   {name:'闯三关',note:'踏过九阵，夺回三枚鹤印。每局敌阵和武诀都会变化。'},
@@ -151,8 +151,9 @@ const COLUMNS=[[3,3,3],[3,4,4],[],[4,4,4],[4,5,5],[],[5,5,5],[5,5,5,5],[]];
 const RESERVES=[[0,0,1],[2,0,1,0],[],[0,3,1,2],[0,4,1,2,3],[],[5,0,4,1,2,3],[2,5,4,3,1,0],[]];
 function formation(stage,diff){
   if(isBoss(stage))return [];
-  const sizes=COLUMNS[stage].map((n,i)=>n+(diff>0?1:0)+(diff>=2&&i%2===0?1:0));
-  if(diff===3)sizes.push(sizes[0]);
+  const sizes=COLUMNS[stage].map(n=>Math.min(7,n+diff));
+  if(diff===2&&(stage===3||stage===6))sizes.push(stage===3?6:7);
+  if(diff===3)sizes.push(7);
   return sizes;
 }
 function troops(diff){
@@ -171,6 +172,13 @@ function reinforce(s){
       const type=pool[j%pool.length];
       if(type===3&&row.includes(3)||type===4&&row.includes(4))continue;
       row.push(type);
+    }
+    // 变阵替换末位援军，不挤掉原领兵。只在首阵与强攻波引入下一类对手。
+    if(s.diff>=2&&(i===0||i===plan.length-1)){
+      if(s.stage===0)row[n-1]=2;
+      if(s.stage===3&&!row.includes(4))row[n-1]=4;
+      if(s.stage===6&&!row.includes(3))row[n-1]=3;
+      if(s.diff===3&&s.stage===0)row[n-2]=i===0?0:5;
     }
     return row;
   });
@@ -257,18 +265,30 @@ function enter(s){
   s.waves=clone((rnd(s)<.5?WAVES:VARIANTS)[s.stage]);
   if(s.practice)s.waves=[[]];
   else if(!isBoss(s.stage))reinforce(s);
-  s.formedAt=0;
+  s.formedAt=0;s.order121=null;s.observe121=null;
   if(s.bounty)s.waves[0].push(isBoss(s.stage)?1:[0,1,5][chapter(s.stage)]);
   s.enemies=[];s.shots=[];s.zones=[];s.events=[];s.freeze=0;s.wave=-1;
   s.next=15;s.phase='fight';s.roomTime=0;s.roomHits=0;s.roomKills=0;s.roomParry=0;s.choices=[];
   const p=s.p;
   Object.assign(p,{ink:Math.max(45,p.ink??100),swap:0,x:isBoss(s.stage)?294:W*.5,y:342,vx:0,vy:0,dir:0,face:1,walk:0,
     dash:maxDash(s),dashClock:0,evading:0,immune:0,exposed:0,guard:0,guardCd:0,
-    attack:null,lock:0,chain:0,link:0,streak:0,qi:clamp(p.qi,0,100),charge:0,shotHeld:false,
+    attack:null,lock:0,chain:0,link:0,streak:0,draw121:0,qi:clamp(p.qi,0,100),charge:0,shotHeld:false,
     bonus:0,perfect:false,perfectDash:false,dashHit:[],combo:0,queued:null,hit:0,lastHit:0});
   if(pair(s,3))heal(s,12);
   if(!s.cleared&&s.seal===3){p.qi=100;p.max=96;p.hp=Math.min(p.max,p.hp)}
   if(s.practice){s.goal=at(738,328);s.next=-1}
+}
+// 对练从正式模拟器建立临时战局，不进入正式档案、战绩或结算。
+function spar121({type=0,diff=1,weapon=0,form=0,seed=1}={}){
+  if(!FOES[type]||!DIFFICULTY[diff]||!WEAPONS[weapon]||![0,1,2].includes(form)||
+    form===2&&(type<6||diff<2))throw Error('请选择有效的对练配置');
+  const s=create({weapon,diff,seed});
+  s.cleared=[0,0,1,3,4,6,2,5,8][type];
+  enter(s);
+  const allies=[[1,2],[0,4],[0,1],[5,4],[1,3],[3,0],[0,1],[3,4],[4,5]];
+  s.spar121={type,form,names:[]};s.field=0;s.objects=[];s.p.ink=100;s.p.qi=55;
+  s.waves=[form===1?[type,...allies[type]]:[type]];
+  return s
 }
 function addFoe(s,type,x,y,index=0) {
   const f=FOES[type],dif=DIFFICULTY[s.diff];
@@ -282,6 +302,7 @@ function addFoe(s,type,x,y,index=0) {
 function spawn(s){
   s.wave++;s.next=-1;s.formedAt=s.roomTime;
   const list=s.waves[s.wave],start=rnd(s)*TAU;
+  const old=s.enemies.length;
   for(let i=0;i<list.length;i++){
     const type=list[i];
     let a=start+TAU*i/list.length,o;
@@ -296,7 +317,125 @@ function spawn(s){
     if(type>5)events(s,'boss',{id:type});
     effect(s,'spawn',e,{r:e.r+12});
   }
+  if(s.spar121?.form===2){
+    const lord=s.enemies[old];lord.hp=Math.floor(lord.max/3);lord.enraged=true
+  }
+  if(!s.practice&&s.diff>0&&s.enemies[old]&&(!s.spar121||s.spar121.form===1)){
+    // 一波只有一位阵主。标记存 ID，断线续战不需要重建对象引用。
+    if(s.order121)for(const z of s.zones)if(z.order121===s.order121.id)z.cancelled=true;
+    const e=s.enemies[old];
+    s.order121={id:e.id,beat:0,wait:e.spawn+4,axis:angle(e,s.p)};
+  }
   if(!isBoss(s.stage))events(s,'wave',{current:s.wave+1,total:s.waves.length});
+}
+const ORDER121=['','鸣金','合围','锁阵'];
+function captain121(s){
+  const a=s.order121;
+  return a&&s.enemies.find(e=>e.id===a.id&&e.hp>0&&!e.break);
+}
+function breakOrder121(s,e){
+  if(!s.order121||s.order121.id!==e.id)return;
+  s.order121=null;
+  for(const z of s.zones)if(z.order121===e.id)z.cancelled=true;
+  s.stats.ordersBroken=(s.stats.ordersBroken||0)+1;
+  // 成功打断给短暂窗口，不能靠阵法无限攒气，也不会打断独立的首领护印。
+  for(const ally of s.enemies)if(ally!==e&&ally.hp>0&&ally.type<6){
+    ally.routed121=64;
+    if(!ally.move)ally.cd=Math.max(ally.cd,22);
+  }
+  if(Number.isFinite(e.x)){effect(s,'break',e,{r:41});pop(s,e,'阵破','#9cffe0')}
+}
+// 三位守将最后三分之一血各有一次专属连招。须等当前招式收势才会发动。
+function lastStand121(s){
+  if(s.diff<2||!isBoss(s.stage))return;
+  const e=s.enemies.find(v=>v.type>=6&&v.hp>0&&v.hp*3<=v.max&&!v.last121);
+  if(!e||e.spawn||e.stun||e.break||e.recover||e.move)return;
+  e.last121=true;
+  const a=angle(e,s.p);
+  s.order121={id:e.id,final:e.type,beat:0,wait:1,axis:a,x:e.x,y:e.y};
+  s.stats.finals=(s.stats.finals||0)+1;
+  effect(s,'warn',e,{parryable:false,kind:'rage'})
+}
+function finishMove121(s,cmd,e,phase){
+  const p=s.p,t=s.diff===3?0:7;
+  const pulse=(z,time,n,can,name,tip,extra={})=>{
+    const q=hostile(s,z,time+t,n,e,can,name,extra);
+    q.tip121=tip;return q
+  };
+  if(cmd.final===6){
+    if(phase===0){
+      const aim=aimAhead(p,7);
+      const to=bound({...offset(aim,angle(e,aim),94),r:e.r});
+      return pulse(lane(e,to,61),52,22,false,'越涧扑','横移让扑',{kind:'rush'})
+    }
+    if(phase===1)return pulse(lane(e,pos(cmd),60),45,22,true,'折返爪','回扑可架',{kind:'rush'});
+    return pulse(disc(e,172),49,23,false,'震岳','离开虎身')
+  }
+  if(cmd.final===7){
+    if(phase===0){
+      cmd.x=p.x;cmd.y=p.y;
+      return pulse(disc(cmd,119),59,19,false,'霜心','先出红圈')
+    }
+    if(phase===1)return pulse(ring(cmd,119,1280),58,22,false,'逆霜','再回青圈');
+    return pulse(sector(e,angle(e,p),530,1.1),47,20,true,'霜刃','招架霜刃')
+  }
+  if(phase<2){
+    const a=cmd.axis+(phase===0?1:-1)*PI*.25,o=aimAhead(p,phase?5:0);
+    return pulse(lane(offset(o,a,-822),offset(o,a,822),55),phase===0?52:43,21,false,
+      phase===0?'断影':'分焰',phase===0?'横切过线':'换向避斩')
+  }
+  return pulse(lane(e,offset(e,angle(e,p),1060),69),44,25,true,'收戟','招架收戟')
+}
+function advanceOrder121(s){
+  if(!s.order121)lastStand121(s);
+  const cmd=s.order121;
+  if(!cmd)return;
+  const e=captain121(s);
+  if(!e){breakOrder121(s,cmd);return}
+  if(--cmd.wait>0)return;
+  if(cmd.beat>=s.diff){
+    if(cmd.final)e.recover=Math.max(e.recover,35);
+    s.order121=null;return
+  }
+  const p=s.p,phase=cmd.beat++,chapterNo=chapter(s.stage);
+  const aim=aimAhead(p,phase===0?Math.min(13,4*s.diff):9);
+  // 每次亮招后位置锁定。第二章起先封路再出金线，弹反会终结尚未出手的追招。
+  let z;
+  if(cmd.final)z=finishMove121(s,cmd,e,phase);
+  else if(chapterNo>0&&s.diff>=2&&phase===0){
+    if(chapterNo===1){
+      z=hostile(s,disc(aim,112),63,18,e,false,'踏霜令');
+      z.tip121='先出霜圈'
+    }else{
+      const a=angle(e,aim)+PI*.25;
+      z=hostile(s,lane(offset(aim,a,-750),offset(aim,a,750),56),55,20,e,false,'断路令');
+      z.tip121='先避斜斩'
+    }
+  }else if(phase===0||phase===1&&chapterNo>0){
+    cmd.axis=angle(e,aim);
+    z=hostile(s,lane(e,offset(e,cmd.axis,Math.max(286,distance(e,aim)+136)),43),
+      [0,76,67,58][s.diff]-chapterNo*3,16,e,true,'鸣金令');
+    effect(s,'warn',e,{parryable:true,kind:'hit'});
+  }else if(phase===1){
+    const a=cmd.axis+PI*.5;
+    z=hostile(s,lane(offset(aim,a,-480),offset(aim,a,480),53),55-3*chapterNo,19,e,false,'合围令');
+  }else{
+    // 安全眼放在角色前方一小段，近战或远程都能步行进圈；边缘向场内移。
+    let eye=bound({...offset(p,angle(p,e),146),r:88});
+    if(distance(p,eye)<119)eye=bound({...offset(p,angle(p,at(W/2,H/2)),139),r:88});
+    z=hostile(s,ring(eye,104,1280),57-2*chapterNo,21,e,false,'锁阵令');
+  }
+  if(s.spar121&&!s.spar121.names.includes(z.name))s.spar121.names.push(z.name);
+  z.order121=e.id;z.ordinal121=phase+1;
+  cmd.wait=z.life-(!cmd.final&&cmd.beat<s.diff?11:0);
+  s.stats.ordersCast=(s.stats.ordersCast||0)+1;
+}
+function orderHint121(s){
+  if(!s.order121)return '';
+  const z=s.zones.find(q=>q.order121===s.order121.id&&!q.cancelled&&q.life>0);
+  if(s.order121.final)return ['山君','寒螭','烬侯'][s.order121.final-6]+' · '+(z?.tip121||'破势截招');
+  const cue=z?z.tip121||(z.parryable?'招架金线':z.shape==='ring'?'进入青圈':'避开红线'):'击破阵主';
+  return ORDER121[s.diff]+' · '+cue;
 }
 function offer(s,reroll=false){
   const last=s.choices, t={rng:seedFor(s.seed,137+s.cleared*37+s.draft*7+s.rolls)};
@@ -331,6 +470,7 @@ function pick(s,id,bounty=false){
   return true;
 }
 function clearRoom(s){
+  if(s.spar121){s.phase='won';events(s,'won');return}
   s.cleared++;s.p.charge=0;s.p.shotHeld=false;s.p.queued=null;
   if(!s.roomHits)s.stats.noHit++;
   if(s.bounty){s.rolls++;s.stats.wagers++;heal(s,25)}
@@ -627,6 +767,11 @@ function strike(s,e,dmg,poise,source,impact={}){
     if(p.perfect){dmg+=60;p.perfect=false}
     if(s.seal===3&&p.fervor>0)dmg*=1.3;
   }
+  if(s.diff>=2&&s.order121&&s.order121.id!==e.id){
+    const chief=captain121(s);
+    if(chief&&distance(chief,e)<=272){dmg*=.76;poise*=.66}
+  }
+  if(e.routed121>0){dmg*=1.16;poise*=1.4}
   if(e.break)dmg*=has(s,9)?2:1.45;
   if(has(s,1)&&e.burn>0)dmg*=1.32;
   if(has(s,4)&&e.hp/e.max<.35)dmg*=1.45;
@@ -668,6 +813,7 @@ function strike(s,e,dmg,poise,source,impact={}){
       pop(s,e,'破势','#ffe595');effect(s,'break',e,{r:e.r});
     }
   }
+  if((e.break||e.hp<=0)&&s.order121?.id===e.id)breakOrder121(s,e);
   if(source!=='burn'||!s.practice)effect(s,'impact',e,{n,source,fin:!!impact.fin,blocked,tip:!!impact.tip});
   if(s.practice===true&&s.step===1&&stats.hits>=3){
     s.step=2;e.stun=0;e.break=0;e.cd=34;e.move=null;e.poise=e.posture||FOES[e.type].poise;
@@ -698,13 +844,24 @@ function reflect(s,b){
   b.a=a;b.speed=10;b.damage=48*(has(s,11)?2:1);b.r=10;b.life=100;
   b.friendly=true;b.source='return';b.poise=48;b.pass=false;b.struck=[];
 }
+function preserveDraw121(s){
+  if(s.weapon!==2||s.practice)return;
+  s.p.draw121=s.tick+120;pop(s,s.p,'半弦','#8effea')
+}
 function deflect(s,e,obj){
   const p=s.p;
   p.immune=13;p.guard=0;p.guardCd=0;p.hit=0;p.lock=0;
   p.attack={age:0,wind:0,n:1,sent:true,end:11};p.dir=e?angle(p,e):p.dir;
+  preserveDraw121(s);
+  if(s.observe121)s.observe121.parry=Math.min(2,s.observe121.parry+1);
   s.stats.parries++;s.stats.score+=60;s.roomParry++;
   qi(s,24+(has(s,11)?20:0));ink(s,28);
   s.freeze=4;effect(s,'clash',p);pop(s,p,'弹反','#ffecac');
+  if(e){
+    e.follow121=0;
+    if(obj.projectile&&e.move?.reply121){e.move=null;e.cd=20}
+  }
+  if(obj.order121&&e)breakOrder121(s,e);
   if(obj.ghost){
     s.mirror=null;s.stats.mirrorBreaks++;s.stats.score+=200;crack(s,8,2);
     s.zones.forEach(z=>{if(z.ghost)z.cancelled=true});
@@ -726,6 +883,8 @@ function hurt(s,damage,e,parryable,name,obj={}){
   if(s.phase!=='fight'||obj.cancelled)return false;
   if(p.evading>0){
     if(!p.perfectDash&&p.evading>=4){
+      preserveDraw121(s);
+      if(s.observe121)s.observe121.evade=Math.min(2,s.observe121.evade+1);
       p.perfectDash=true;s.stats.evades++;s.stats.score+=52;crack(s,6);
       qi(s,20);ink(s,22);p.immune=Math.max(p.immune,16);s.freeze=2;
       effect(s,'perfect',p);pop(s,p,'掠影','#a4fffc');
@@ -748,6 +907,12 @@ function hurt(s,damage,e,parryable,name,obj={}){
   n=Math.round(n);s.stats.combo=0;p.streak=0;
   s.roomHits++;p.hp=Math.max(0,p.hp-n);p.immune=37;p.hit=13;p.guard=0;cancel(p);
   s.freeze=3;effect(s,'wound',p,{n});s.cause=name;
+  if(s.spar121){
+    const a=s.spar121;
+    a.last={name,type:e?.type,shape:obj.shape,projectile:!!obj.projectile,parryable,
+      reply:!!obj.reply121,follow:!!obj.link121,hp:n};
+    if(!a.names.includes(name))a.names.push(name)
+  }
   if(p.hp<=0){
     if(has(s,23)&&!s.revived){
       s.revived=true;heal(s,35);p.immune=130;events(s,'warning',{text:'涅槃 · 复起'});
@@ -780,7 +945,7 @@ function fly(s,b){
     }
   }else if(lineDist(old,b,s.p)<s.p.r+b.r){
     const e=s.enemies.find(e=>e.id===b.owner);
-    if(hurt(s,b.damage,e,true,'飞矢',b))reflect(s,b);
+    if(hurt(s,b.damage,e,true,b.moveName121||'飞矢',b))reflect(s,b);
     else b.life=0;
   }
   if(b.x<left-28||b.x>right+28||b.y<top-25||b.y>bottom+25)b.life=0;
@@ -901,7 +1066,10 @@ function controls(s,c){
     const repeat=c.held&&(s.weapon===3||c.simple&&!p.lock&&!p.guard&&!p.shotHeld&&s.weapon!==4);
     if((c.attack||repeat)&&(!school||s.step===1||s.step>=5))p.queued={life:9,dir:c.aim??null};
     if(p.queued&&!p.guard&&!p.lock&&p.hit<8){
-      if(s.weapon===2||s.weapon===4){p.shotHeld=true;p.queued=null}
+      if(s.weapon===2||s.weapon===4){
+        if(s.weapon===2&&!p.shotHeld&&p.draw121>s.tick){p.charge=20;p.draw121=0}
+        p.shotHeld=true;p.queued=null
+      }
       else beginAttack(s,p.queued.dir);
     }
     if(p.shotHeld){
@@ -936,16 +1104,237 @@ function hostile(s,z,life,damage,owner,parryable,name,opts={}){
 function wind(s,e,zone,name,frames,damage,parryable,kind='hit',extra={}){
   const time=Math.max(24,Math.round(frames*(s.practice?1.22:DIFFICULTY[s.diff].tell)*(e.enraged?.88:e.elite?.96:1)));
   if(e.elite)damage=Math.round(damage*1.18);
+  if(s.spar121&&!s.spar121.names.includes(name))s.spar121.names.push(name);
   e.move={...zone,name,life:time,max:time,damage,parryable,kind,...extra};
+  const v=s.observe121;
+  if(s.diff>=2&&v&&v.vx*v.vx+v.vy*v.vy>1.44&&['shoot','rush','leap','rune'].includes(kind))
+    e.move.track121={x:s.p.x,y:s.p.y,vx:v.vx,vy:v.vy,swaps:s.stats.swaps};
+  // 可连携的起手亮出双环。打空的玩家会引来补刀，招架和破势可以截断。
+  if(!s.practice&&s.diff>=2&&!extra.reply121){
+    const r=s.observe121;
+    e.move.link121=!!(r&&(r.miss>0||s.diff===3&&r.press>0||
+      e.elite&&e.step%2===1||e.type>=6&&e.enraged&&e.step%2===1))
+  }
   e.speed=0;
   effect(s,'warn',e,{parryable,kind});
 }
+// 只记录已经发生过的位移与招架。战术选招不读取按键、玩家冷却或将来输入。
+function observe121(s){
+  const p=s.p;
+  const r=s.observe121||(s.observe121={x:p.x,y:p.y,vx:0,vy:0,still:0,parry:0,evade:0,arc:0,focus:0});
+  let x=p.x-r.x,y=p.y-r.y;
+  r.x=p.x;r.y=p.y;
+  // 易位、大幅突进不能算作匀速。追击者得重新观察。
+  if(x*x+y*y>49){r.vx=r.vy=r.still=0;x=y=0}
+  r.vx=.89*r.vx+.11*x;r.vy=.89*r.vy+.11*y;
+  r.still=x*x+y*y<.4?Math.min(240,r.still+1):Math.max(0,r.still-4);
+  r.parry=Math.max(0,r.parry-.006);r.evade=Math.max(0,r.evade-.006);
+  // 错开大范围压制，保留读招的空隙。
+  if(r.arc>0)r.arc--;
+  if(r.press>0)r.press--;
+  if(r.miss>0)r.miss--;
+  if(r.check&&s.tick>=r.check){
+    if(r.hits===s.stats.hits)r.miss=64;
+    r.check=0
+  }
+  if(s.stats.attacks>(r.attacks||0)){
+    if(!r.check){r.check=s.tick+(s.weapon<2?14:32);r.hits=s.stats.hits}
+    if(s.tick-r.swing<28)r.press=53;
+    r.swing=s.tick;r.attacks=s.stats.attacks
+  }
+  // 只每 10 帧重选一次护卫目标，护住最接近玩家的弓手或狐祝。
+  if(s.roomTime%10===0){
+    let focus=null,best=Infinity;
+    for(const q of s.enemies)if(q.hp>0&&!q.break&&(q.type===1||q.type===3)){
+      const d=distance(q,p);
+      if(d<best){best=d;focus=q}
+    }
+    r.focus=focus?.id||0
+  }
+}
+// 记住上一招亮起后目标是否急停、折返。只影响下一次瞄准，不修正飞行中的箭或已画出的招式。
+function readStep121(s,n,e=null){
+  const r=s.observe121,p=s.p;
+  if(e&&e.watch121>s.tick&&s.diff>=2&&r.vx*r.vx+r.vy*r.vy>1.44){
+    const reverse=s.diff===3&&e.turn121===2;
+    n*=reverse?-.55:.15;
+    if(s.spar121)s.spar121.adjust={type:e.type,reverse}
+  }
+  return bound(at(p.x+r.vx*n,p.y+r.vy*n))
+}
+function remember121(s,e,z){
+  const o=z.track121;
+  if(!o||s.practice||s.diff<2)return;
+  const x=s.p.x-o.x,y=s.p.y-o.y;
+  // 换位与长距离闪身不参与推断。普通变向与原先方向的位移投影分开计算。
+  if(x*x+y*y>Math.pow(z.max*5.3,2)||s.p.evading||o.swaps!==s.stats.swaps)return;
+  const projection=(x*o.vx+y*o.vy)/(o.vx*o.vx+o.vy*o.vy);
+  e.turn121=projection< -4?2:projection<z.max*.18?1:0;
+  e.watch121=e.turn121?s.tick+228:0
+}
+// 绝境的交叉掩护。另一方已经亮招且夹角足够时才出手，约四秒内全队仅能配合一次。
+function crossfire121(s,e,d){
+  if(s.diff!==3||s.practice||s.order121||e.type>=6||e.routed121>0||e.previous121==='交叉掩护')return false;
+  const r=s.observe121,p=s.p;
+  if(!r||r.cover121>s.tick||d<96||s.enemies.length<2)return false;
+  const rear=e.type===1||e.type===3;
+  if(!rear&&d>275)return false;
+  const a=angle(p,e),other=s.enemies.find(q=>q!==e&&q.hp>0&&!q.stun&&q.move&&q.move.life>=12&&
+    q.move.max-q.move.life>=6&&q.move.kind!=='ring'&&!q.move.reply121&&
+    (q.type===1||q.type===3||q.type===7)!==rear&&delta(a,angle(p,q))>.86);
+  if(!other)return false;
+  const aim=readStep121(s,rear?29:17,e),b=angle(e,aim);
+  e.dir=b;
+  // 金招可弹反。双环追击和另一轮配合不会叠在这次攻击上。
+  if(rear)wind(s,e,{...pos(e),shape:'rays',a:b,count:3,spread:.21,speed:6.1},'交叉箭',49,13,true,'shoot',{smart121:true,cover121:true});
+  else wind(s,e,lane(e,bound({...offset(e,b,d+57),r:e.r}),34),'夹锋刺',48,16,true,'rush',{smart121:true,cover121:true});
+  e.move.link121=false;
+  r.cover121=s.tick+226;
+  e.older121=e.previous121||'';e.previous121='交叉掩护';
+  s.stats.flanks=(s.stats.flanks||0)+1;
+  if(s.spar121)s.spar121.flank=[other.type,e.type];
+  return true
+}
+// 同一局、同一时机必得同一招。与选书、下一波阵型的随机流分开。
+function plan121(s,e,n,d){
+  const r=s.observe121,p=s.p,t=e.type;
+  if(!r||s.practice)return '';
+  const grade=s.diff;
+  const roll=seedFor((s.seed^Math.imul(2654435761,e.id))>>>0,19*s.stage+n+13*t);
+  const boss=t>=6;
+  if(!boss&&roll%100>=[35,57,78,94][grade])return '';
+  // 固定保留招牌招式。绝式、护印和炎狱不能被常规变招覆盖。
+  if(boss&&(n===0||n%3===2&&n<5||
+     t===6&&n%(e.enraged?6:5)===(e.enraged?5:4)||
+     t===7&&(n%5===1&&n>1||n%5===4)||
+     t===8&&(n%(e.enraged?7:6)===3||n%(e.enraged?7:6)===5)))return '';
+  const a=angle(e,p),along=r.vx*Math.cos(a)+r.vy*Math.sin(a),across=r.vy*Math.cos(a)-r.vx*Math.sin(a);
+  const strafe=Math.abs(across)>1.2,flee=along>1,still=r.still>=23;
+  const block=r.parry>.68,evade=r.evade>.6;
+  let best='',score=boss?2.9:1.9,i=0;
+  const offer=(name,weight,wide=false)=>{
+    i++;
+    if(weight<=0||name===e.previous121||wide&&r.arc>0)return;
+    const value=weight+((roll>>>(i*4))&15)*.092-(name===e.older121?1.4:0);
+    if(value>score){best=name;score=value}
+  };
+  switch(t){
+    case 0: // 绯刃：追赶逃跑的目标。玩家频繁弹反时改用扫腿，有意延迟第二刀。
+      offer('截步刺',d>91||flee?5:0);
+      offer('绊马扫',d<112&&(block||still)?6:0,true);
+      offer('藏锋斩',d<=135?(evade?5:2):0);
+      break;
+    case 1: // 鹰弓：受压反冲，预判横走，落箭逼开长期停留的人。
+      offer('崩弦退',d<151?8:0);
+      offer('落雁',still||block?6:0,true);
+      offer('追星矢',strafe||flee?6:d>260?3:1);
+      offer('剪翼箭',strafe?4:2);
+      break;
+    case 2:
+      offer('回身踏',d<=152?7:0,true);
+      offer('横江撞',d>120&&(strafe||block)?7:0,true);
+      offer('贯阵',d>135?(flee?6:3):0);
+      break;
+    case 3:
+      offer('离魂环',evade||strafe?6:2,true);
+      offer('断桥符',flee||still?7:2,true);
+      offer('散萤',d<215?7:2);
+      break;
+    case 4:
+      offer('震盾',d<=123&&(block||still)?7:0,true);
+      offer('拦锋',d>89||r.focus?6:0);
+      offer('旋盾',d<148?3:0);
+      break;
+    case 5:
+      offer('回身月',d<125?7:0);
+      offer('斜影袭',d>89&&(strafe||flee)?7:0,true);
+      offer('断后镰',d>92?(evade?6:3):0);
+      break;
+    case 6:
+      offer('裂地吼',d<167&&block?7:0,true);
+      offer('吞山',d>151||flee?6:0,true);
+      offer('猛虎回头',d<207?(strafe||evade?7:3):0);
+      break;
+    case 7:
+      offer('冰河断',strafe||flee?7:0,true);
+      offer('碎玉',d<175||still?6:0,true);
+      offer('霜羽',d>188?4:2);
+      break;
+    case 8:
+      offer('截影',s.echo&&distance(ghostAt(s.echo),p)<401?9:0,true);
+      offer('焚心斩',d<215&&(block||still)?8:0,true);
+      offer('掠阵戟',flee||strafe?7:0);
+      offer('旋戟',d<225?4:0);
+      break
+  }
+  return best
+}
+function tactical121(s,e,n,d){
+  const name=plan121(s,e,n,d);
+  if(!name)return false;
+  const p=s.p,r=s.observe121;
+  const lead=['截步刺','追星矢','剪翼箭','贯阵','横江撞','断桥符','散萤','拦锋','斜影袭','断后镰','吞山','冰河断','碎玉','霜羽','掠阵戟'].includes(name);
+  const aim=readStep121(s,[5,12,21,28][s.diff],lead?e:null),a=angle(e,aim),here=angle(e,p);
+  const mark=(zone,time,dmg,can,kind='hit',opts={})=>{
+    wind(s,e,zone,name,time,dmg,can,kind,{smart121:true,...opts});
+    if(!can)r.arc=[59,44,32,23][s.diff]
+  };
+  const strike=(radius,arc,time,dmg,can=true)=>mark(sector(e,here,radius,arc),time,dmg,can);
+  const dash=(width,reach,time,dmg,can=true)=>{
+    const to=bound({...offset(e,a,Math.min(reach,distance(e,aim)+98)),r:e.r});
+    mark(lane(e,to,width),time,dmg,can,'rush')
+  };
+  const fire=(count,spread,speed,time,dmg)=>{
+    const dir=angle(e,readStep121(s,Math.min(43,[8,19,30,41][s.diff]+d/68),e));
+    mark({...pos(e),shape:'rays',a:dir,count,spread,speed},time,dmg,true,'shoot')
+  };
+  const wall=(size,width,time,dmg)=>{
+    const b=Math.atan2(r.vy,r.vx)+PI/2;
+    mark(lane(offset(aim,b,-size),offset(aim,b,size),width),time,dmg,false,'rune')
+  };
+  e.dir=a;
+  switch(name){
+    case '截步刺':dash(31,276,37,16);break;
+    case '绊马扫':strike(118,1.69,48,15,false);break;
+    case '藏锋斩':strike(144,1.55,52,18);break;
+    case '崩弦退':mark(disc(e,128),43,13,true,'hit',{retreat121:here+PI});break;
+    case '落雁':mark(disc(p,78),52,14,false,'rune');break;
+    case '追星矢':fire(1,0,8.9,35,16);break;
+    case '剪翼箭':fire(4,.168,5.6,43,11);break;
+    case '回身踏':mark(disc(e,151),54,21,false,'slam');break;
+    case '横江撞':dash(45,466,55,20,false);break;
+    case '贯阵':dash(39,478,37,19);break;
+    case '离魂环':mark(ring(p,85,228),61,17,false,'ring');break;
+    case '断桥符':wall(174,45,57,16);break;
+    case '散萤':fire(5,.32,4.8,46,12);break;
+    case '震盾':mark(disc(e,131),49,17,false,'slam');break;
+    case '拦锋':dash(43,232,44,17);break;
+    case '旋盾':strike(150,2.04,46,18);break;
+    case '回身月':strike(138,2.28,35,16);break;
+    case '斜影袭':mark(disc(aim,84),41,16,false,'leap');break;
+    case '断后镰':dash(31,269,33,17);break;
+    case '裂地吼':mark(disc(e,176),52,21,false,'slam');break;
+    case '吞山':mark(disc(aim,132),51,22,false,'leap');break;
+    case '猛虎回头':strike(201,2.19,41,21);break;
+    case '冰河断':wall(277,59,54,22);break;
+    case '碎玉':mark(disc(aim,117),55,22,false,'rune');break;
+    case '霜羽':fire(e.enraged?8:6,.176,6.54,44,15);break;
+    case '截影':mark(lane(p,ghostAt(s.echo),55),59,21,false,'rune');break;
+    case '焚心斩':strike(186,1.73,49,22,false);break;
+    case '掠阵戟':dash(45,546,36,22);break;
+    case '旋戟':strike(226,2.42,36,21);break;
+    default:return false
+  }
+  e.older121=e.previous121||'';e.previous121=name;
+  return true
+}
 function prepare(s,e){
   const p=s.p,d=distance(e,p),n=e.step++,rage=e.enraged;
+  if(crossfire121(s,e,d)||tactical121(s,e,n,d))return;
   // 预测只取亮招前一帧的移动方向。出招后绝不修正预警位置。
   const lead=s.practice?0:e.type===1?Math.min(18,s.diff*5+(e.elite?5:0)):
     (e.type===2||FOES[e.type].boss)&&s.diff>=2?Math.min(11,s.diff*3):0;
-  const a=angle(e,lead?aimAhead(p,lead):p);
+  const a=angle(e,lead?(e.watch121>s.tick?readStep121(s,lead,e):aimAhead(p,lead)):p);
   const pursuit=s.diff>=2||s.diff===1&&rage;
   const trail=(r,delay,name)=>{
     const aim=aimAhead(p,16+s.diff*4);
@@ -1044,12 +1433,19 @@ function zoneHit(s,z,e){
   if(z.cancelled)return;
   if(z.good){friendly(s,z,z.damage,z.poise,z.source,z.source==='art');return}
   if(z.kind==='shoot'){
-    for(let i=0;i<z.count;i++)
+    for(let i=0;i<z.count;i++){
       shoot(s,z,z.a+(i-(z.count-1)/2)*z.spread,z.speed,z.damage,e.id,'hostile',8);
+      const arrow=s.shots[s.shots.length-1];
+      arrow.moveName121=z.name;
+      if(z.reply121)arrow.reply121=true
+    }
     effect(s,'loose',e,{a:z.a,enemy:true});return;
   }
   effect(s,'area',z,{zone:z,source:z.parryable?'enemy':'danger'});
   const parry=inside(z,s.p)&&hurt(s,z.damage,e,z.parryable,z.name,z);
+  if(e&&!parry&&Number.isFinite(z.retreat121)){
+    e.back121=17;e.retreat121=z.retreat121;
+  }
   if(e&&!parry&&(z.kind==='rush'||z.kind==='leap')){
     if(z.to){e.x=z.to.x;e.y=z.to.y}
     else{e.x=z.x;e.y=z.y}
@@ -1086,26 +1482,60 @@ function crack(s,type,n=1){
   ink(s,32);qi(s,30);effect(s,'break',e,{r:63});
   events(s,'warning',{text:'封印已破 · 追击！'});
 }
+function pursuit121(s,e){
+  // 第二拍重新观察走位，仍须排队占用一个攻击位，并给出完整预警。
+  const p=s.p,d=distance(e,p),a=angle(e,p);
+  const next=(z,name,frames,dmg,can,kind='hit')=>{
+    e.dir=z.a??a;wind(s,e,z,name,frames,dmg,can,kind,{reply121:true,smart121:true});
+    e.follow121=0
+  };
+  if(e.type===1||e.type===3||e.type===7){
+    if(d>510)return false;
+    const b=angle(e,readStep121(s,s.diff===3?27:16,e));
+    next({...pos(e),shape:'rays',a:b,count:e.type===7?5:3,spread:.19,speed:6.3},'截行箭',37,13,true,'shoot')
+  }else if(d<=145){
+    if(e.type===2||e.type===4)next(disc(e,135),'余震',46,17,false,'slam');
+    else next(sector(e,a,e.type>=6?194:148,1.77),'追身斩',37,17,true)
+  }else{
+    if(d>324)return false;
+    const q=readStep121(s,s.diff===3?18:11,e),b=angle(e,q);
+    next(lane(e,bound({...offset(e,b,d+53),r:e.r}),35),'追缝刺',42,17,true,'rush')
+  }
+  return true
+}
 function enemyStep(s,e){
   const p=s.p,dif=DIFFICULTY[s.diff],f=FOES[e.type],d=distance(e,p);
   e.speed=0;
   if(e.spawn>0){e.spawn--;return}
+  if(e.routed121>0)e.routed121--;
   if(e.burn>0&&--e.burn%30===0)strike(s,e,5,0,'burn');
   if(e.hp<=0)return;
   for(const key of ['hit','recover','flash','slow','stun','blink'])if(e[key]>0)e[key]--;
   if(e.break>0&&--e.break===0)e.poise=e.posture||f.poise;
   if(f.boss&&!e.enraged&&e.hp<=e.max*.64)activateWard(s,e);
-  if(e.stun||e.recover)return;
+  if(e.stun||e.recover){if(e.stun)e.follow121=0;return}
+  if(s.order121?.final&&s.order121.id===e.id)return;
+  if(e.back121>0){
+    e.back121--;let dir=e.retreat121;
+    const pos=offset(e,dir,21);
+    if(pos.x<=left+e.r||pos.x>=right-e.r||pos.y<=top+e.r||pos.y>=bottom-e.r)
+      dir=angle(e,at(W/2,H/2))+(e.id%2?1:-1)*.86;
+    nudge(e,dir,4.5);e.speed=4.5;e.walk+=1.5;return
+  }
   if(e.slow&&s.tick%2===0)return;
   if(e.move){
     if(--e.move.life<=0){
       const z=e.move;e.move=null;e.last=z.kind;e.flash=15;
+      remember121(s,e,z);
       zoneHit(s,z,e);
       e.recover=s.practice?19:Math.round((f.boss?10:e.elite?11:15)*dif.pace);
       e.cd=s.practice?36:Math.round((f.boss?(e.enraged?18:28):[26,42,41,43,34,19][e.type])*dif.pace*(e.elite?.81:1));
       if(e.type===0&&z.kind==='rush')e.cd=4;
       if(f.boss&&((e.type===6&&e.enraged&&e.step%6===1)||(e.type===8&&z.kind==='hit')))e.cd=5;
       if(e.type===5&&z.kind==='leap')e.cd=2;
+      if(z.link121&&e.hp>0&&!e.break&&!e.stun){
+        e.follow121=s.tick+54;e.cd=5;
+      }
     }
     return;
   }
@@ -1118,8 +1548,13 @@ function enemyStep(s,e){
     e.dir=Math.atan2(Math.sin(e.dir+turn),Math.cos(e.dir+turn));
   }else e.dir=a;
   if(Math.abs(Math.cos(e.dir))>.05)e.face=Math.cos(e.dir)<0?-1:1;
+  if(e.follow121>s.tick&&!e.cd&&attackSlot(s,e)&&pursuit121(s,e))return;
   const melee=e.type===0||e.type===4;
-  const range=s.practice?140:f.range+[7,27,20,22,6,13,16,24,18][e.type];
+  let range=s.practice?140:f.range+[7,27,20,22,6,13,16,24,18][e.type];
+  // 开阔处的绯刃截击撤退路线。先验证这次确实会突刺，以免近战在射程外空挥。
+  if(!s.practice&&e.type===4&&s.observe121?.focus&&d>range&&d<=177&&
+      plan121(s,e,e.step,d)==='拦锋')range=d;
+  if(!s.practice&&e.type===0&&d>range&&d<174+18*s.diff&&!e.cd&&plan121(s,e,e.step,d)==='截步刺')range=d;
   if(!e.cd&&d<=range&&(e.type!==4||delta(a,e.dir)<.7)&&attackSlot(s,e)){
     prepare(s,e);return;
   }
@@ -1141,6 +1576,26 @@ function enemyStep(s,e){
       rate=1.08;
     }else if(e.type===5&&d>range){
       dir=angle(e,aimAhead(p,21))-side*.24;rate=1.22;
+    }
+    const read=s.observe121;
+    if(e.type===4&&read?.focus&&d>132){
+      const ally=s.enemies.find(b=>b.id===read.focus&&b.hp>0);
+      if(ally&&distance(ally,p)>108&&distance(ally,p)<413){
+        const cover=offset(ally,angle(ally,p),Math.min(114,distance(ally,p)*.47));
+        const gap=distance(e,cover);
+        dir=angle(e,cover);rate=gap>40?1.35:gap>10?.78:.16
+      }
+    }else if(e.type===5&&d>range){
+      const prey=readStep121(s,16+6*s.diff);
+      const flank=bound(offset(prey,a+side*PI/2,117));
+      dir=angle(e,flank);rate=1.3
+    }else if(ranged&&e.cd>0&&d>=237&&d<=413){
+      // 后排分开角度，避免挤成同一条箭道。边线处朝场内展开。
+      const twin=s.enemies.find(b=>b!==e&&b.hp>0&&(b.type===1||b.type===3)&&distance(b,e)<151);
+      if(twin){
+        const center=e.x<left+93||e.x>right-93||e.y<top+77||e.y>bottom-77;
+        dir=center?angle(e,at(W/2,H/2))+side*.74:angle(twin,e);rate=1.24
+      }
     }
     if(d>420&&!ranged)rate*=1.23;
     if(e.elite)rate*=1.13;
@@ -1245,7 +1700,7 @@ function step(s,c={}){
   controls(s,c);
   if(s.phase!=='fight')return;
   record(s);
-  if(!s.practice)roomMechanic(s);
+  if(!s.practice){observe121(s);roomMechanic(s);advanceOrder121(s)}
   stepGhost(s,s.echo);stepGhost(s,s.mirror);
   for(const e of s.enemies)if(e.hp>0)enemyStep(s,e);
   separate(s);
@@ -1269,7 +1724,7 @@ function step(s,c={}){
 function validRun(s){
   if(s?.objects!==undefined&&(!Array.isArray(s.objects)||s.objects.length>2||
      !s.objects.every(o=>o&&[1,3,7,10].includes(o.id)&&Number.isFinite(o.x)&&Number.isFinite(o.y)&&typeof o.spent==='boolean')))return false;
-  if(!s||s.rev!==1||s.practice||!['pick','fight'].includes(s.phase)||
+  if(!s||s.rev!==1||s.practice||s.spar121||!['pick','fight'].includes(s.phase)||
      !WEAPONS[s.weapon]||!DIFFICULTY[s.diff]||!MODES[s.mode]||!STAGES[s.stage]||
      !Number.isInteger(s.stage)||!Number.isInteger(s.cleared)||s.cleared<0||s.cleared>=maxStages(s)||
      !(s.p?.hp>0&&s.p.hp<=s.p.max)||!Number.isFinite(s.p.x)||!Number.isFinite(s.p.y)||
@@ -1278,12 +1733,28 @@ function validRun(s){
      !s.choices.every(i=>Number.isInteger(i)&&BOOKS[i])||!Array.isArray(s.enemies)||
      !s.enemies.every(e=>Number.isInteger(e.type)&&FOES[e.type])||
      ![s.moves,s.track,s.shots,s.zones,s.waves].every(Array.isArray))return false;
+  const observation=s.observe121;
+  if(observation!=null&&![observation.x,observation.y,observation.vx,observation.vy,observation.still,
+      observation.parry,observation.evade,observation.arc,observation.focus].every(Number.isFinite))return false;
+  if(observation!=null&&['cover121','miss','press','check','hits','attacks','swing'].some(k=>
+      observation[k]!=null&&!Number.isFinite(observation[k])))return false;
+  for(const e of s.enemies){
+    if(e.watch121!=null&&!Number.isFinite(e.watch121)||e.turn121!=null&&![0,1,2].includes(e.turn121))return false;
+    const t=e.move?.track121;
+    if(t!=null&&(![t.x,t.y,t.vx,t.vy,t.swaps].every(Number.isFinite)||t.vx*t.vx+t.vy*t.vy<1))return false
+  }
+  const order=s.order121;
+  if(order!=null&&(!Number.isInteger(order.id)||order.id<1||!Number.isInteger(order.beat)||
+    order.beat<0||order.beat>s.diff||!Number.isFinite(order.axis)||!Number.isInteger(order.wait)||
+    order.wait<1||order.wait>120||!s.enemies.some(e=>e.id===order.id)||
+    (order.final!=null&&(![6,7,8].includes(order.final)||!Number.isFinite(order.x)||!Number.isFinite(order.y)||
+      !s.enemies.some(e=>e.id===order.id&&e.type===order.final)))))return false;
   if(s.echo&&!validClip(s.echo.clip)||s.mirror&&!validClip(s.mirror.clip)||s.rival&&!validClip(s.rival))return false;
   return true;
 }
 const score=s=>s.stats.score+Math.max(0,s.stats.streak*4);
 return {W,H,LEN,WEAPONS,DIFFICULTY,MODES,BOOKS,SETS,SEALS,FIELDS,FOES,STAGES,LESSON,
-  create,step,redAlert,troops,pick,reroll,validRun,cut,describe,sample,validClip,ghostAt,currentClip,nextCard,fieldFor,WARD_TEXT,
+  create,spar121,step,redAlert,troops,orderHint121,captain121,pick,reroll,validRun,cut,describe,sample,validClip,ghostAt,currentClip,nextCard,fieldFor,WARD_TEXT,
   seedFor,inside,pose,score,chapter,isBoss,maxStages,maxDash,dashCd,guardTime,countSet,pair,choose,
   at,offset,angle,distance,delta,clamp};
 });

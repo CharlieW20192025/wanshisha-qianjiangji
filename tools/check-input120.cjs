@@ -51,7 +51,7 @@ function crane(){
  const restored=V.normalize(old);
  assert.equal(restored.diff,2);assert(restored.simple&&restored.tower===26);
  assert.equal(V.normalize({...old,simple:false}).simple,false);
- assert.deepEqual(C.DIFFICULTY.map((_,i)=>C.troops(i)),[81,100,112,148]);
+ assert.deepEqual(C.DIFFICULTY.map((_,i)=>C.troops(i)),[81,100,132,171]);
  assert.equal(C.create({mode:1,diff:3}).diff,1);
  for(const diff of [0,1,2,3]){
   const s=C.create({diff,seed:314159});
@@ -94,7 +94,7 @@ function fleets(){
    }
   }
   const g=T.game(m),map=T.mapFor(0);assert(T.build(g,map,0));T.launch(g);
-  assert.equal(g.queue.length,9+2*tier);T.tick(g,map,1/60);
+  assert.equal(g.queue.length,[9,11,14,19][tier]);T.tick(g,map,1/60);
   const leader=g.enemies[0];assert(leader.max>hp&&leader.spd>speed);hp=leader.max;speed=leader.spd;
   assert.equal(T.wavePlan(T.game(m,0,2,7),1).length,7);
   for(let level=0;level<16;level++){
@@ -104,7 +104,7 @@ function fleets(){
    S.launch(q);for(let j=0;j<30;j++)S.tick(q);
    assert(S.validate(copy(meta)));
    if(!level){
-    assert.equal(S.wave(q,1).length,9+tier);
+    assert.equal(S.wave(q,1).length,[9,10,13,17][tier]);
     assert(q.foes[0].max>hull);hull=q.foes[0].max
    }
   }

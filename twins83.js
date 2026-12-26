@@ -736,8 +736,15 @@ function isLeader89(n,q){return n===q.waves||n%(q.j===3?10:20)===0}
 function isFlag89(n){return n%5===0}
 // 常驻军与突袭分开计数。换波保留在途攻击、旗卫、首领和未击败的敌军。
 // 游兵密度和额外波次分开控制。保留同屏预算，优先轮换外围旧兵。
-const surgeSize90=(r,n)=>r.lab89?88+14*r.rank+Math.min(60,Math.floor(n/3)+10*Math.floor(n/20)):
- 132+12*(r.road109?.heat||0)+21*r.rank+Math.min(90,Math.floor(n/2)+15*Math.floor(n/20));
+// 先为常驻游兵、军官和首领留位。强攻和整队波交替，后期按同屏余量分档。
+function surgeSize90(r,n){
+ if(r.lab89)return 88+14*r.rank+Math.min(60,Math.floor(n/3)+10*Math.floor(n/20));
+ const heat=r.road109?.heat||0,base=132+21*r.rank+Math.min(90,Math.floor(n/2)+15*Math.floor(n/20));
+ if(!heat)return base;
+ const bonus=[0,22,72,150][heat]+(n%5===4?[0,14,32,54][heat]:n>1&&n%5===1?-[0,6,13,24][heat]:0);
+ const room=armyCap101(r)-Math.ceil(5.5*roamBase101(r))-16-base;
+ return base+Math.min(bonus,Math.floor(room*[0,.4,.7,1][heat]))
+}
 const roamBase101=r=>74+14*r.rank+Math.min(42,Math.floor(r.round87/4)+6*Math.floor(r.round87/20));
 const armyCap101=r=>r.lab89?424+3*roamBase101(r):552+4*roamBase101(r);
 function muster87(r){
@@ -894,7 +901,7 @@ function setBoon(n){
  r.inv=Math.max(r.inv,1.5);if(r.paused)resume();
 }
 const legend92='<p><b style="color:#ff9671">◆ 赤金黑边 · 敌方</b>　侧移躲开预警，借墙挡弹。红圈合拢时离开。<br><b style="color:#86efff">✦ 蓝紫光带 · 己方</b>　可以穿过掩体。白点是受击中心。移动擦身避弹 4 次回复 5 点生命，间隔至少 0.42 秒。每波开始时恢复 6 点，上一波无伤则恢复 15 点（首波除外）。</p>';
-const tideRules='<p>选将或暂停时可切换「手选版」「化简版」。化简版自动配武器、进化、修习千机术，代选奇遇、刻印、免费遗珍、试炼和无尽强化。</p><p>每 10 级的天命进阶、九渡选路和交易仍由你决定。自动选择不消耗刷新、存点或货币。暂停可查最近六次选择。</p><p>升到 2、3、4、5 级分别需要 20、34、51、130 点经验。升级至少间隔 4 秒，超出门槛的经验会保留。</p><p>升到尾数为 5 的等级时额外提高门槛，整十级进一步提高并自选进阶。50 级后每级常规增量为 142 点，关口另计。</p><p>每次首领战改为两将接力。开阵将先出，击败后守关将登场。图鉴可查 60 位首领和各自招式。</p><p>看准弧线和折返弹，侧移避开连弩。空心红环的中央安全，注意随后引爆的内圈。</p><p>每波增援 132 至 300 名，常驻游兵 407 至 792 名。怪潮随难度、委托和波次增强。</p>'+legend92+'<p>方向键或拖动走位。点左键或轻触战场空地可快速出招，依次尝试绝技、战技、秘技，每次只放一招。右键沿移动方向闪身。拖动不会误放技能。仍可用技能按钮逐个施放。</p>'+'<p>秘技 · 每位英雄都有专属第四招，点击紫色按钮或按 R 释放。天劫 · 三门绝式自动出招，击杀、闪身、秘技与绝技能蓄势。首次 8 点、此后每 24 点势引动 6 秒天威。击败前六名星使各得一印，同类至多两重。选原阵可关闭天劫。</p>'+'<p>敌军逐波增强。常驻游兵被击败后自动补充。每 20 级自动扩一栏，孤锋从一栏起步。高等级、技能和额外装备会提高新敌人的生命和攻击。开局已有先锋、预判冲锋和封路，随后更多杂兵也会加入包抄、冲锋与合围。第 6 波起少量精锐混入，80 波后大批精锐出阵，100 波首领齐射。每 20 波敌人额外增加基础生命 28%、攻击 18%，移速也会跃升。千机术从 3 级起每 3 级获得一点。手选版可三选一或存点，暂停可补学。学会后自动施法。可放弃本次选择，保留升级成长。每局最多使用 3 张复活卡。</p>'+`<p>每位英雄有独立主武器、战技和绝技。战技开局可用，冷却结束且主武器再命中 3 次即可重用。绝技需主武器命中 5 次并充满，最短间隔 9 秒。每 0.4 秒至多计一次，技能击杀不回能。暂停可查技能说明。</p><p>常驻游兵持续补充。易、中、难委托分别迎战 80、140、288 波怪潮，间隔 9、8、7 秒。前后两波可重叠。完成双目标、夺旗并击败全部首领即可获胜。每 5 波有旗卫，沿青色箭头靠近掉落的旗帜，夺旗可恢复 12% 生命并获得经验。常规委托每 20 波、讨伐每 10 波及最终波各迎战两位首领。旧档已登场的首领按原数结算。每波自动保存，暂停、切后台时补存。任务、闯关和无尽均可跨设备续战。登录云账号后请等到「云端已存」再换设备。战册优先同步最近战局，过多的旧档留在原机。阵亡、放弃或结算会清除本局存档。</p><p>相邻同阶等值光玉自动四合一，依次为蓝、紫、橙、红，分别计 1、4、16、64 枚。白色十字代表额外回血。合成后经验、治疗与拾玉进度不变。</p><p>闯关与无尽保留 12 秒一轮。前两波按英雄配置小怪。</p><p>按住屏幕任意位置拖动移动。自动瞄准，点「闪身」冲刺，冷却 11 秒，最低 8 秒。近战要靠近敌人。持续用主武器命中、击败敌人为绝技充能。每 25 连斩吸取全场光玉。</p><p>靠近经验玉升级。手选版可三选一，连续选择会错开出现。开局四个副武器位，每局两次刷新机会。汲能与守护只在装备期间生效。红圈是危险区，首领半血后会变招。</p><p>行装可切换 5 种画风、2 种战斗形象与 6 种流派。等级 3、6、9 可进化主武器。16 秒起触发奇遇。画面上方显示首领血量，场外箭头指向首领。</p><p>委托榜有 540 项任务。守阵站进金圈可减伤 12%，巡游要沿金色箭头点亮灯笼。三档均须达成双目标与夺旗要求。任务获胜按易中难获得 8、13、18 元宝。闯关常规胜利 +12，额外挑战胜利 +18。无尽每击败一位首领取一次强化，阵亡或撤离每位首领 +4 元宝，上限 24。满槽时可指定替换，旧装备的属性会一起移除。</p>`;
+const tideRules='<p>选将或暂停时可切换「手选版」「化简版」。化简版自动配武器、进化、修习千机术，代选奇遇、刻印、免费遗珍、试炼和无尽强化。</p><p>每 10 级的天命进阶、九渡选路和交易仍由你决定。自动选择不消耗刷新、存点或货币。暂停可查最近六次选择。</p><p>升到 2、3、4、5 级分别需要 20、34、51、130 点经验。升级至少间隔 4 秒，超出门槛的经验会保留。</p><p>升到尾数为 5 的等级时额外提高门槛，整十级进一步提高并自选进阶。50 级后每级常规增量为 142 点，关口另计。</p><p>每次首领战改为两将接力。开阵将先出，击败后守关将登场。图鉴可查 60 位首领和各自招式。</p><p>看准弧线和折返弹，侧移避开连弩。空心红环的中央安全，注意随后引爆的内圈。</p><p>基础首波增援 132、154、204、282 名，另有常驻游兵 407 至 792 名。后期按同屏余量安排增援。破阵横移避开截路线，修罗进入青扇，无间第一击后折返躲第二击。</p>'+legend92+'<p>方向键或拖动走位。点左键或轻触战场空地可快速出招，依次尝试绝技、战技、秘技，每次只放一招。右键沿移动方向闪身。拖动不会误放技能。仍可用技能按钮逐个施放。</p>'+'<p>秘技 · 每位英雄都有专属第四招，点击紫色按钮或按 R 释放。天劫 · 三门绝式自动出招，击杀、闪身、秘技与绝技能蓄势。首次 8 点、此后每 24 点势引动 6 秒天威。击败前六名星使各得一印，同类至多两重。选原阵可关闭天劫。</p>'+'<p>敌军逐波增强。常驻游兵被击败后自动补充。每 20 级自动扩一栏，孤锋从一栏起步。高等级、技能和额外装备会提高新敌人的生命和攻击。开局已有先锋、预判冲锋和封路，随后更多杂兵也会加入包抄、冲锋与合围。第 6 波起少量精锐混入，80 波后大批精锐出阵，100 波首领齐射。每 20 波敌人额外增加基础生命 28%、攻击 18%，移速也会跃升。千机术从 3 级起每 3 级获得一点。手选版可三选一或存点，暂停可补学。学会后自动施法。可放弃本次选择，保留升级成长。每局最多使用 3 张复活卡。</p>'+`<p>每位英雄有独立主武器、战技和绝技。战技开局可用，冷却结束且主武器再命中 3 次即可重用。绝技需主武器命中 5 次并充满，最短间隔 9 秒。每 0.4 秒至多计一次，技能击杀不回能。暂停可查技能说明。</p><p>常驻游兵持续补充。易、中、难委托分别迎战 80、140、288 波怪潮，间隔 9、8、7 秒。前后两波可重叠。完成双目标、夺旗并击败全部首领即可获胜。每 5 波有旗卫，沿青色箭头靠近掉落的旗帜，夺旗可恢复 12% 生命并获得经验。常规委托每 20 波、讨伐每 10 波及最终波各迎战两位首领。旧档已登场的首领按原数结算。每波自动保存，暂停、切后台时补存。任务、闯关和无尽均可跨设备续战。登录云账号后请等到「云端已存」再换设备。战册优先同步最近战局，过多的旧档留在原机。阵亡、放弃或结算会清除本局存档。</p><p>相邻同阶等值光玉自动四合一，依次为蓝、紫、橙、红，分别计 1、4、16、64 枚。白色十字代表额外回血。合成后经验、治疗与拾玉进度不变。</p><p>闯关与无尽保留 12 秒一轮。前两波按英雄配置小怪。</p><p>按住屏幕任意位置拖动移动。自动瞄准，点「闪身」冲刺，冷却 11 秒，最低 8 秒。近战要靠近敌人。持续用主武器命中、击败敌人为绝技充能。每 25 连斩吸取全场光玉。</p><p>靠近经验玉升级。手选版可三选一，连续选择会错开出现。开局四个副武器位，每局两次刷新机会。汲能与守护只在装备期间生效。红圈是危险区，首领半血后会变招。</p><p>行装可切换 5 种画风、2 种战斗形象与 6 种流派。等级 3、6、9 可进化主武器。16 秒起触发奇遇。画面上方显示首领血量，场外箭头指向首领。</p><p>委托榜有 540 项任务。守阵站进金圈可减伤 12%，巡游要沿金色箭头点亮灯笼。三档均须达成双目标与夺旗要求。任务获胜按易中难获得 8、13、18 元宝。闯关常规胜利 +12，额外挑战胜利 +18。无尽每击败一位首领取一次强化，阵亡或撤离每位首领 +4 元宝，上限 24。满槽时可指定替换，旧装备的属性会一起移除。</p>`;
 
 const styles=['青绿丹彩','朱砂泼墨','幻彩霓虹','鎏金夜','素纸淡墨'];
 const outfits=['灵动战装','鎏金战装'];
@@ -3482,7 +3489,7 @@ function tick(dt){
     warn(origin,151,1.32,12);r.zones.at(-1).hole92=83;break
   }
  }
- Journey109.tick(r,dt);
+ Journey109.tick(r,dt);if(r.hp<=0)return finish(false);
  skyTick(r);
  if(r.t>=r.bossAt)summonPairTide(r);
  else if(r.lordQueue)relayTide(r);
@@ -4156,7 +4163,7 @@ const lacquer101=(()=>{
 // visits never consume it. Save only ids and combat data, never dynamic code.
 const Journey109=(()=>{
  const bands=['游历','破阵','修罗','无间'];
- const tradeoffs=['132 人起。两翼聚拢，先锋预警更长。','144 人起。先锋先手，连斩招来援军。','156 人起。预判夹击，九渡通关多得 6 元宝。','168 人起。开局一咒，狂暴双护卫，九渡多得 12 元宝。'];
+ const tradeoffs=['132 人起。两翼聚拢，先锋预警更长。','154 人起。截路阵沿行进方向落下，横移出线。','204 人起。夹击封路，朝青色生门突围。九渡多 6 元宝。','282 人起。两次合围，生门转向。开局一咒，九渡多 12 元宝。'];
  const chapters=['渡烟津','踏雪岭','上天阙'];
  const schools=['焚羽','玄霜','震雷','流影','岩卫','引灵'];
  const runes='焰霜雷影岩灵';
@@ -4326,6 +4333,11 @@ const Journey109=(()=>{
   if(s==null)return true;
   const ids=(a,n,lim)=>Array.isArray(a)&&a.length<=lim&&a.every(i=>okay(i,n));
   const coord=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
+  const h=s?.hunt121;
+  if(s?.wheel121!=null&&!okay(s.wheel121,2))return false;
+  if(h!=null&&(!coord(h)||![h.a,h.start,h.end].every(Number.isFinite)||!s.heat||
+    !okay(h.step,s.heat===3?2:1)||h.end<=h.start||h.end-h.start>2))return false;
+  if(s?.nextHunt121!=null&&!Number.isFinite(s.nextHunt121))return false;
   if(!s||!okay(s.heat,4)||!okay(s.seed,1000000)||s.seed<100000||!okay(s.depth,9)||
    !okay(s.weather??0,8)||!okay(s.edict??0,7)||!okay(s.vows??0,64)||
    !ids(s.items,3,36)||s.items.length!==36||!ids(s.taken,36,96)||!ids(s.stars,3,9)||
@@ -4359,10 +4371,10 @@ const Journey109=(()=>{
   const extra=mode===3?.11*chapter+.022*s.total:0;
   // Let a powerful build keep most of its advantage. Reinforcements and their
   // officers should live long enough to act, even after a lucky early drop.
-  s.vital=[1.16,1.32,1.48,1.65][heat]*(1+extra+progress*late*(built*.24+pressure*.045));
+  s.vital=[1.16,1.36,1.74,r.round87<2?1.94:r.round87<4?2.09:2.28][heat]*(1+extra+progress*late*(built*.24+pressure*.045));
   s.pace=[1.025,1.08,1.125,1.17][heat]*(1+progress*late*(.042*pressure+.033*built+extra*.28))*(hex(s,3)?1.14:1)*(s.weather===7?1.12:1);
-  s.fury=[.97,1.105,1.215,1.35][heat]*(1+progress*(.045*pressure+.038*built)*late)*(hex(s,2)?1.16:1);
-  s.chief=(1.21+heat*.11)*(1+Math.min(1.22,built*.31+extra+.07*pressure)*(late*.8+.2));
+  s.fury=[.97,1.105,1.27,r.round87<2?1.36:1.48][heat]*(1+progress*(.045*pressure+.038*built)*late)*(hex(s,2)?1.16:1);
+  s.chief=[1.21,1.37,1.70,2.17][heat]*(1+Math.min(1.22,built*.31+extra+.07*pressure)*(late*.8+.2));
   if(mode===3){
    const scaleByChapter=[.84,1.06,1.23][Math.min(2,chapter)];
    s.chief*=scaleByChapter;
@@ -4418,15 +4430,16 @@ const Journey109=(()=>{
    const i=Math.floor(n/5)-1;
    assignOrder(r,s,1+permutation(6,mix(s.seed,413+Math.floor(i/6)))[i%6])
   }
+  if(s.heat&&!s.hunt121)s.nextHunt121=r.t+(s.heat===3?.48:.75);
   const high=s.heat>1||s.danger>=2;
   const count=+(s.heat!==0||n>1)+Number(n>=3&&high)+Number(s.heat===3)+Number(hex(s,1))+Number(s.nemesis>0);
   s.nemesis=0;
   const k=(n+s.seed+s.order)%8;
   for(let i=0;i<count;i++)formation(r,(k+i*3)%8,r.heading90+Math.PI*(.5+i*.71));
   const boss=r.enemies.some(b=>b.boss&&b.hp>0);
-  if(s.heat&&n>=2&&!boss){
+  if(s.heat&&(n>=2||s.heat>=2)&&!boss){
    const aim=r.dir+(n%2?1.1:-1.1);
-   for(let j=0;j<Math.min(r.enemies.length,10+2*s.heat);j++){
+   for(let j=0;j<Math.min(r.enemies.length,[10,12,19,30][s.heat]);j++){
     const b=r.enemies[r.enemies.length-1-j];if(ranker(b)||b.tiny)continue;
     b.flank109=(j%2?1:-1);b.until109=r.t+3;
    }
@@ -4855,7 +4868,7 @@ const Journey109=(()=>{
   r.x=0;r.y=0;terrain92.probe(r,16,true);s.lx=r.x;s.ly=r.y;r.history88=[{x:r.x,y:r.y,hp:r.hp,t:r.t}];
   r.inv=1.18;r.dash=0;r.cool=Math.min(r.cool,1.2);r.heading90=k.type*TAU/8;
   r.waveStart89=r.t-5;r.next90=r.t+1.7;r.nextRoam91=r.t;
-  r.eliteAt99=Math.max(r.eliteAt99,r.t+4.2);s.pulses=[];s.anchor=0;s.order++;
+  r.eliteAt99=Math.max(r.eliteAt99,r.t+4.2);s.pulses=[];s.hunt121=null;s.nextHunt121=null;s.anchor=0;s.order++;
   s.weather=k.weather;s.shatter=0;assignOrder(r,s,k.edict);s.storm=r.t+3.45;s.first=r.t;s.born=r.t;s.patrol=r.t+7.75;
   s.rage*=.6;s.page=null;s.note='';s.recent=[];s.claimed=false;s.shown=true;s.message='';
   if(hex(s,0))r.hp=Math.max(1,r.hp-Math.ceil(r.hp*.12));
@@ -4940,9 +4953,55 @@ const Journey109=(()=>{
   s.depth++;s.page={kind:'map'};s.weather=0;s.edict=0;s.locked=false;r.ui=0;
   present(r)
  }
+ // 每段只锁定一次世界坐标。预警与命中共用边界，续战保留原方位和剩余时间。
+ const lane121=66,reach121=443,inner121=43,outer121=339;
+ const span121=s=>s.heat===2?.91:.72;
+ function beginHunt121(r,s,prev){
+  const step=prev?1:0,dir=r.dir||0,side=(s.seed+r.round87+(s.wheel121||0))%2?1:-1;
+  let a=dir;
+  if(s.heat>=2){
+   // 先探路，避开山壁。回潮重新取位，也保留完整反应时间。
+   const origin=prev?prev.a+side*2.44:dir+side*(s.heat===2?1.36:1.98);
+   a=angle(r,pos(r,origin,114,17))
+  }
+  const delay=[0,1.58,1.46,step?1.22:1.34][s.heat];
+  s.hunt121={x:r.x,y:r.y,a,start:r.t,end:r.t+delay,step};
+  r.ui=0
+ }
+ function huntZone121(s,p){
+  const h=s.hunt121,dx=p.x-h.x,dy=p.y-h.y,x=dx*Math.cos(h.a)+dy*Math.sin(h.a),y=dy*Math.cos(h.a)-dx*Math.sin(h.a);
+  if(s.heat===1)return Math.abs(x)<=reach121&&Math.abs(y)<=lane121?1:0;
+  const d2=dx*dx+dy*dy;
+  if(d2>outer121*outer121)return 0;
+  return d2>=inner121*inner121&&x>=Math.sqrt(d2)*Math.cos(span121(s))?2:1
+ }
+ function advanceHunt121(r,s){
+  const h=s.hunt121;
+  if(!h){
+   if(s.nextHunt121!=null&&r.t>=s.nextHunt121)beginHunt121(r,s);
+   return
+  }
+  if(r.t<h.end)return;
+  const zone=huntZone121(s,r);
+  if(zone===1){
+   hurt([0,13,18,23][s.heat]);fx('puff90',r,'#ff704c',33,.29)
+  }else if(zone===2){
+   // 守住生门，清掉身边的矢弹。高档仍需折返躲开下一拍。
+   for(const b of r.bullets)if(dist(b,r)<124)b.life=0;
+   r.inv=Math.max(r.inv,.57);shield(s,3);fx('wave',r,'#80ffdb',121,.33,0,{spread:Math.PI})
+  }
+  if(r.hp>0&&s.heat===3&&!h.step){beginHunt121(r,s,h);return}
+  s.hunt121=null;s.wheel121=((s.wheel121||0)+1)%2;
+  s.nextHunt121=r.t+[0,9.5,7.6,5.4][s.heat];r.ui=0
+ }
+ function huntText121(s){
+  return s.heat===1?'截路 · 横移出线':s.heat===2?'合围 · 进青扇':s.hunt121.step?'回潮 Ⅱ · 折返':'回潮 Ⅰ · 留好闪避'
+ }
  function tick(r,dt){
   const s=r.road109;if(!s)return;
   const t=r.t;
+  if(s.heat)advanceHunt121(r,s);
+  if(r.hp<=0)return;
   const moved=dist(r,{x:s.lx??r.x,y:s.ly??r.y});
   s.lx=r.x;s.ly=r.y;
   if(moved>.37){s.anchor=0;s.walk+=Math.min(18,moved)}
@@ -5404,7 +5463,7 @@ const Journey109=(()=>{
   return button('jCure:0',free?'回复 45%':used?'已疗伤':'疗伤 24% · 23 砂','',used||r.hp>=r.max||!free&&s.jade<23)+button('jCure:1',free?'净化一咒':'净咒 · 30 砂','',!s.hexes.length||!free&&s.jade<30)
  }
  const rules=`<h3>九渡 · 三章九战</h3><p>选将后点「九渡」，从三个开局遗珍中选一件。上、中、下三路可以直行或向相邻路线转移，每章第三渡会合迎战两位首领。每次选择前都能看到战场、胜利条件、天气与战后地点。金箭指向任务位置，护送青灯时留在青圈内。</p><p>普通渡口连战两阵，第一阵及时完成得 3 星砂和 5 护盾。转阵时增加 11 至 14 秒。守关将在生命低于 68% 和 32% 时召唤护卫，为其减伤 68%。无间的第二次变招会同时召出两名护卫。清除全部护卫会破盾清弹，随后 3.5 秒内对首领多造成 35% 伤害。每战倒计时是速胜时限。超时仍可取胜，但会持续增援，失去额外的 9 星砂与 8.5% 生命回复。击败前两位首领各解一咒，另得 10 星砂与一次重抽。最后一战胜利才结算元宝。未过关的构筑会在结束时消散，收集图鉴与战绩保留。图号决定路径与初始遗珍，同图的武器升级和战场变化仍有随机性。</p>
- <p>前两次镇关胜利可选择战魂，也可改去锻炉。战魂的强化与代价持续整局。第二章起，每渡有一项军令，选路时可先查看。其余三种玩法每五波轮换一次军令。到行囊的「敌情」查看应对方式。</p><h3>四种玩法共用</h3><p>敌方随波数、武器、技能与流派变强。连续击杀会提高战意，最多三阶；停止收割会回落。久站会招雷，及时离开红圈。击破先锋获星砂。选路或暂停可进营地花星砂淬炼、补血、解咒。营地疗伤九渡每渡限一次，其他模式每五波一次。每间行商可再疗伤一次。星砂只在本局使用，不消耗账户财产。</p><p>六系各 6 件遗珍。同系三件触发觉醒，两系各两件触发联动，可以并存。淬炼升至二重，不重复计件。开局免费重抽两次，用完后每次消耗 12 星砂。任务、闯关、无尽在集结后开匣，第三波起每隔五波遇到一次短试炼。旧战册可继续，沿用游历强度。</p>`;
+ <p>前两次镇关胜利可选择战魂，也可改去锻炉。战魂的强化与代价持续整局。第二章起，每渡有一项军令，选路时可先查看。其余三种玩法每五波轮换一次军令。到行囊的「敌情」查看应对方式。</p><h3>四档风浪 · 破围</h3><p>游历没有阵法。破阵沿前进方向截路，侧移出红线。修罗首波起就会夹击，冲进青色扇面或跑出外圈。无间在第一击后按新位置再落一阵，留好闪避折返。倒计时结束时身在青扇，清除身边飞弹并得 3 点护盾和短暂无敌。后三档每五波的第 4 波强攻，下一轮第 1 波减兵。</p><h3>四种玩法共用</h3><p>敌方随波数、武器、技能与流派变强。连续击杀会提高战意，最多三阶；停止收割会回落。久站会招雷，及时离开红圈。击破先锋获星砂。选路或暂停可进营地花星砂淬炼、补血、解咒。营地疗伤九渡每渡限一次，其他模式每五波一次。每间行商可再疗伤一次。星砂只在本局使用，不消耗账户财产。</p><p>六系各 6 件遗珍。同系三件触发觉醒，两系各两件触发联动，可以并存。淬炼升至二重，不重复计件。开局免费重抽两次，用完后每次消耗 12 星砂。任务、闯关、无尽在集结后开匣，第三波起每隔五波遇到一次短试炼。旧战册可继续，沿用游历强度。</p>`;
  const modeName=()=>mapCode===-1?'今日同图':mapCode?'图号 '+mapCode:'随机地图';
  function previewInfo(){
   const a=stats(),p=a.daily;
@@ -5534,10 +5593,10 @@ const Journey109=(()=>{
   const enemy=s.danger?'战意 '+['','Ⅰ','Ⅱ','Ⅲ'][s.danger]:'';
   const text=stage+progress;
   if(mode===3)$('.goal').textContent=text;
-  const brief=(mode!==3&&f?text+' · ':s.until>r.t?s.message+' · ':'')+
+  const brief=s.hunt121?bands[s.heat]+' · '+huntText121(s):bands[s.heat]+' · '+(mode!==3&&f?text+' · ':s.until>r.t?s.message+' · ':'')+
     (s.weather?weathers[s.weather][0]+' · ':'')+(s.edict?'令 '+orders[s.edict][0]+' · ':'')+(enemy?enemy+'　':'')+'砂 '+s.jade+'　珍 '+s.total+(s.protected?'　盾 '+Math.ceil(s.protected):'');
   if(el.textContent!==brief)el.textContent=brief;
-  el.style.color=s.until>r.t?s.tint:s.danger>=3?'#ffbf85':'#b7eee0';
+  el.style.color=s.hunt121?'#ffdaa1':s.until>r.t?s.tint:s.danger>=3?'#ffbf85':'#b7eee0';
   if(mode===3){
    const b=r.enemies.find(b=>b.hp>0&&b.boss),banner=$('.boss84');
    if(!b)banner.hidden=!r.lordQueue;
@@ -5583,6 +5642,45 @@ const Journey109=(()=>{
    const f=r.road109.field;
    objectiveGlyph(f.id,c,f.id===5&&f.score>0);ctx.restore()
   }
+ }
+ function paintHunt121(r,s){
+  const h=s.hunt121,left=Math.max(0,h.end-r.t),q=Math.min(1,left/(h.end-h.start));
+  const green='#76ffdc',red='#ff8059',ink='#142039',near=huntZone121(s,r);
+  ctx.save();ctx.translate(h.x,h.y);ctx.rotate(h.a);
+  ctx.fillStyle='rgba(236,54,28,'+(.105+.14*(1-q))+')';
+  ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=red;ctx.lineWidth=3;
+  if(s.heat===1){
+   ctx.beginPath();ctx.rect(-reach121,-lane121,reach121*2,lane121*2);ctx.fill();ctx.stroke();
+   for(const k of [-1,1]){
+    ctx.setLineDash([18,12]);ctx.lineDashOffset=q*80;
+    const y=k*lane121*q;
+    ctx.beginPath();ctx.moveTo(-reach121,y);ctx.lineTo(reach121,y);ctx.stroke();
+    ctx.setLineDash([]);ctx.fillStyle=green;
+    for(let x=-315;x<=315;x+=105)path([x-11,k*75,x,k*83,x+11,k*75,x,k*93],green)
+   }
+  }else{
+   const a=span121(s);
+   ctx.beginPath();ctx.arc(0,0,outer121,a,TAU-a);
+   ctx.arc(0,0,inner121,-a,a);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.beginPath();ctx.arc(0,0,outer121,-a,a);ctx.arc(0,0,inner121,a,-a,true);ctx.closePath();
+   ctx.fillStyle='rgba(35,226,187,.22)';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle=green;ctx.stroke();
+   ctx.beginPath();ctx.arc(0,0,inner121+(outer121-inner121)*q,a,TAU-a);ctx.strokeStyle=red;ctx.lineWidth=2;ctx.stroke();
+   for(let i=0;i<4;i++){
+    const x=54+42*i;
+    path([x,-12,x+9,0,x,12,x+8,12,x+18,0,x+8,-12],green)
+   }
+  }
+  ctx.restore();
+  // 到计时结束才判定。处于危险区时在角色脚下补一支方向箭头，窄屏也能辨向。
+  const a=s.heat===1?h.a+Math.PI*.5*(Math.sin(angle(h,r)-h.a)<0?-1:1):angle(r,point(h,h.a,105));
+  if(near===1){
+   ctx.save();ctx.translate(r.x,r.y);ctx.rotate(a);ctx.fillStyle=ink;
+   path([37,-15,64,0,37,15,41,0],ink);path([41,-10,59,0,41,10,45,0],green);ctx.restore()
+  }
+  const x=r.x,y=r.y-60;
+  ctx.save();ctx.lineWidth=4;ctx.beginPath();ctx.arc(x-35,y,9,0,TAU);ctx.strokeStyle=ink;ctx.stroke();
+  ctx.beginPath();ctx.arc(x-35,y,9,-Math.PI/2,TAU*q-Math.PI/2);ctx.strokeStyle=near===1?red:green;ctx.lineWidth=3;ctx.stroke();ctx.restore();
+  label(x+8,y,(near===1?(s.heat===1?'横移':'突围'):'安全')+' '+left.toFixed(1),near===1?'#ffcc91':green)
  }
  function paint(r){
   const s=r.road109;if(!s)return;
@@ -5649,7 +5747,7 @@ const Journey109=(()=>{
    }
    if(f.id===3||f.id===11){const b=r.enemies.find(b=>b.hp>0&&b.marked109);if(b&&dist(b,r)>105)sign(r,b,'#ffba7f','',36)}
   }
-  ctx.restore()
+  ctx.restore();if(s.hunt121)paintHunt121(r,s)
  }
  return {init,valid,scale,enlist,reinforce,wave,captain,march,defend,counter,adjust,impact,attack,down,action,collect,tick,post,book:recordJourney,previewInfo,rules,
    atPause,report,command,startJourney,hud,paint,tier,name:()=>bands[tier()],node,lanes,goals,officers,orders,oaths,schools,loot,bonds,events,task,formation,

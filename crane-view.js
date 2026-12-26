@@ -460,7 +460,38 @@ class Painter{
       circle(c,stone.x,stone.y,50,null,col,2);glow(c,stone.x,stone.y,42,col,.58);
       this.upright(stone.x,stone.y,c=>label(c,stone.on?'明':'踏',0,0,34,col));
     }
-    for(const z of s.zones)telegraph(c,z);
+    const chief=C.captain121(s);
+    if(chief){
+      c.save();
+      if(s.diff>=2){
+        c.setLineDash([8,9]);
+        for(const e of s.enemies)if(e!==chief&&e.hp>0&&distance(e,chief)<=272){
+          line(c,e.x,e.y,chief.x,chief.y,'#8ce4ffb8',2.2);
+          circle(c,e.x,e.y,e.r+5,null,'#84d5ffc4',2);
+        }
+        c.setLineDash([]);
+      }
+      c.translate(chief.x,chief.y);c.rotate(this.reduced?0:s.tick*.021);
+      const radius=chief.r+14;
+      for(let i=0;i<4;i++){
+        c.rotate(PI*.5);
+        c.beginPath();c.arc(0,0,radius,.12,1.31);c.lineWidth=3;c.strokeStyle=gold;c.stroke();
+        c.fillStyle=white;c.fillRect(radius-4,-3,7,6)
+      }
+      c.restore();
+    }
+    for(const e of s.enemies){
+      const q=e.move;
+      if(q?.shape==='ring'&&q.smart121)circle(c,q.x,q.y,q.inner-4,'#20edbd26',ice,3);
+    }
+    for(const z of s.zones){
+      if(z.cancelled)continue;
+      telegraph(c,z);
+      if(z.order121&&z.shape==='ring'){
+        circle(c,z.x,z.y,z.inner-4,'#20edbd26',ice,4);
+        this.upright(z.x,z.y,c=>label(c,'生门',0,0,24,ice));
+      }
+    }
     for(const e of s.enemies)if(e.move)telegraph(c,e.move);
     for(const g of [s.echo,s.mirror]){
       if(!g)continue;
@@ -562,14 +593,18 @@ class Painter{
         bar(c,-24,yy+6,48,2,e.poise/(e.posture||C.FOES[e.type].poise),gold);
       }
       if(e.break)badge(c,0,yy-13,'破',gold);
+      else if(e.id===s.order121?.id)badge(c,0,yy-14,e.id===s.mark?'令':'阵',gold);
       else if(e.id===s.mark)badge(c,0,yy-14,'令',gold);
       if(e.move){
         const z=e.move,ready=z.life<=C.guardTime(s),col=z.parryable?gold:red;
-        const tx=e.id===s.mark?33:0;
+        const tx=e.id===s.mark||e.id===s.order121?.id?33:0;
         yy-=boss?2:16;
         if(!this.portrait&&y+yy<99)yy=103-y;
         if(boss&&!this.portrait&&y<212)yy=-69;
         const rad=11+13*z.life/z.max;
+        if(z.link121)circle(c,tx,yy,rad+5,null,col,2.3);
+        if(z.smart121&&!boss&&z.life>13&&z.life>z.max-27)
+          label(c,z.name,tx,yy-25,18,col);
         if(ready)glow(c,tx,yy,34,col,.7);
         circle(c,tx,yy,rad,'#1e1923c4',ready?white:col,ready?3:1.6);
         label(c,z.kind==='shoot'?'矢':z.parryable?'架':'闪',tx,yy,ready?20:17,ready?white:col);

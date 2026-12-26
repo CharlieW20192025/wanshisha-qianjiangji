@@ -362,9 +362,15 @@ function make(canvas,mini,audio,preferences){
    c.restore()
   }
   for(const a of g.hazards){
-   const p=pos(a),r=a.r,f=1-a.wait/a.span,col=a.type==='orbit'?cold:'#ff654b';
+   const p=pos(a),r=a.r,f=1-a.wait/a.span,col=a.type==='orbit'?cold:a.type==='raid121'?'#df82ff':'#ff654b';
    ellipse(p,r,col+'27',col,1.4);ellipse(p,(1-f)*r,null,col+'ce',1.2);
-   if(a.type==='orbit')bracket(c,p.x,p.y,r*s*.78,col);
+   if(a.type==='siege121'){
+    const leader=g.foes.find(e=>e.uid===a.source);
+    if(leader){
+     c.save();c.setLineDash([5,5]);c.lineDashOffset=-t*24;line(c,pos(leader),p,'#ffb059',2);c.restore()
+    }
+   }
+   if(a.type==='orbit'||a.type==='raid121')bracket(c,p.x,p.y,r*s*.78,col);
    else text(c,p.x,p.y,'!',gold,clamp(s*.46,13,24))
   }
  }
@@ -484,7 +490,10 @@ function make(canvas,mini,audio,preferences){
    }
   }
   c.globalAlpha=1;
-  health({x,y},e,true,d*.55,e.elite||focus||k>=8)
+  health({x,y},e,true,d*.55,e.elite||focus||k>=8);
+   if(e.gunner121&&(!e.fired121||shown.hazards.some(a=>a.source===e.uid&&a.type==='siege121'))){
+    bracket(c,x,y,d*.63,gold,2);text(c,x,y-d*.78,'标兵',gold,clamp(s*.44,12,17))
+   }
  }
  function fxPass(g){
   c.save();c.globalCompositeOperation='lighter';c.lineCap='round';
@@ -674,6 +683,38 @@ function make(canvas,mini,audio,preferences){
   if(e.stun>g.time||e.slow>0)ellipse(p,.49,'#45d4f02a',cold,1.2);
   health({x,y},e,true,d*.61,focus||e.site===0)
  }
+ // 倒计时只画一遍，避开落点、左右工具栏和另一条同时生效的预警。
+ function warnings122(g){
+  let last=null;
+  for(const a of g.hazards){
+   if(a.type!=='siege121'&&a.type!=='raid121')continue;
+   const air=a.type==='raid121',p=pos(a),sz=Math.round(clamp(s*.41,12,17));
+   const tint=air?'#edafff':'#ffd487',stroke=air?'#d389ff':'#ff9956';
+   const label=(air?'天眼阻断 ':'击破或开盾 ')+(Math.ceil(Math.max(.01,a.wait)*10)/10).toFixed(1);
+   const radius=sz*.5+6,half=sz*(air?3.34:3.84)+8,anchor=clamp(s*1.32,20,h*.26);
+   let y=p.y-anchor-radius;
+   if(y<radius+4)y=p.y+anchor+radius;
+   y=clamp(y,radius+4,h-radius-4);
+   const pad=w>330&&y<203?42:5;
+   const x=clamp(p.x,half+pad,w-half-pad);
+   if(last&&Math.abs(x-last.x)<last.half+half+5&&Math.abs(y-last.y)<radius*2+4){
+    const other=last.y+(last.y>h*.5?-1:1)*(radius*2+6);
+    y=clamp(other,radius+4,h-radius-4)
+   }
+   last={x,y,half};
+   c.save();
+   const left=x-half,right=x+half,top=y-radius,bottom=y+radius;
+   if(Math.abs(x-p.x)>5||Math.abs(y-p.y)>radius+10)
+    line(c,{x,y},{x:p.x,y:p.y+(y<p.y?-1:1)*Math.min(anchor*.8,s)},stroke,1.25);
+   c.beginPath();c.moveTo(left+5,top);c.lineTo(right,top);c.lineTo(right,bottom-5);
+   c.lineTo(right-5,bottom);c.lineTo(left,bottom);c.lineTo(left,top+5);c.closePath();
+   c.fillStyle=air?'#1a0c2cf5':'#281814f5';c.fill();
+   c.strokeStyle=stroke;c.lineWidth=1.1;c.stroke();
+   c.fillStyle=stroke;c.fillRect(left+5,bottom-3,(half*2-10)*clamp(a.wait/a.span,0,1),2);
+   text(c,x,y-1,label,a.wait<=1?'#fff':tint,sz);
+   c.restore()
+  }
+ }
  function draw(g,ui,t,dt=0){
   if(!w||!h)return;
   shown=g;reduced=reduce();if(reduced)t=(g.time||0)*.1;
@@ -717,7 +758,8 @@ function make(canvas,mini,audio,preferences){
     else building(u,p,t,dt,u.uid===ui.b?.uid);
     c.restore()
    }
-   fxPass(g)
+   fxPass(g);
+   warnings122(g)
   }
   if(!reduced){
    const bio=g.map.bio,col=['#ff9735','#c8f5ff','#ffde80','#c1ff58'][bio];

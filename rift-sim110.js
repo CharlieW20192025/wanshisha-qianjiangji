@@ -102,7 +102,7 @@ const cards=[
 const skills=[
  ['轨道灼击',35,13,2.1,0,'短暂预警后造成大范围穿甲伤害。'],
  ['屏障穹顶',28,15,3.35,1,'8 秒内，区域内所有友军减伤 80%。'],
- ['天眼扫描',12,7,4.5,7,'扫描 12 秒，暴露隐形并使敌军多受 30% 伤害。'],
+ ['天眼扫描',12,7,4.5,7,'扫描 12 秒，暴露隐形、阻断空降并使敌军多受 30% 伤害。'],
  ['熔星齐射',55,27,2.8,4,'连续发射五枚高爆弹，清除集群。'],
  ['隼群突袭',50,25,3.2,2,'召唤三架临时战机，在目标区域作战 18 秒。'],
  ['奇点牵引',46,24,3.25,3,'制造引力场，牵引敌军并持续撕裂装甲 7 秒。']
@@ -460,7 +460,7 @@ function game(options={}){
 function wave(g,w=g.wave+1){
  const fin=g.limit?w===g.limit:w%5===0;
  const rank=g.difficulty;
- const n=Math.min(80,5+2*w+Math.floor(g.level/3)+2+rank+Math.floor(w/4)),a=[];
+ const n=Math.min(80,5+2*w+Math.floor(g.level/3)+[2,3,6,10][rank]+Math.floor(w/4)),a=[];
  const pack=[[0,0,1,0,5],[1,0,4,3,0],[2,3,5,1,6],[7,2,0,3,4]][g.map.bio];
  for(let i=0;i<n;i++){
   const mix=(Math.imul(i+1,37)+g.level*17+w*19)%31;
@@ -470,7 +470,15 @@ function wave(g,w=g.wave+1){
   if(i%4===0&&g.level===6)k=3;
   if(i%5===0&&g.level===5&&w>=2)k=4;
   if(i%7===0&&g.level===10)k=6;
-  a.push({k,l:(i+w-1)%g.map.doors.length,elite:w>=Math.max(2,4-rank)&&i%(9-rank)===3})
+  // 低档保留原编队。后面三档改变进攻方式，首波就会遇到。
+  const item={k,l:(i+w-1)%g.map.doors.length,elite:w>=Math.max(2,4-rank)&&i%(9-rank)===3};
+  if(rank){
+   if(i===Math.floor(n*.42)&&!item.elite&&k===0)item.k=1;
+   if(i===n-2&&k===0)item.k=3;
+   if(rank>=2&&i===0){item.k=1;item.gunner121=true}
+   if(rank===3&&i===Math.floor(n*.48))item.beacon121=true
+  }
+  a.push(item)
  }
  if(fin){a.splice(Math.floor(n*.65),0,{k:8,l:(w-1)%g.map.doors.length});if(g.mods.includes(5))a.push({k:8,l:w%g.map.doors.length})}
  return a
@@ -481,6 +489,7 @@ function spawn(g,item,p=null){
  const scale=(.7+.09*g.wave+.014*g.wave*g.wave)*(1+.033*g.level)*difficulties[g.difficulty][1]*(elite?1.68:k===8?1.1:1);
  const max=Math.round(hp*scale*(item.child?.55:1));
  const e={uid:g.uid++,x:loc.x,y:loc.y,hp:max,max,kind:k,v:v*(1.035+.025*g.difficulty)*(g.mods.includes(0)&&k!==3?1.28:1)*(1+Math.min(.42,.012*g.wave)),armor:armor+(g.mods.includes(1)?.15:0),air:k===3,elite:!!elite,child:!!item.child,cd:0,age:0,dir:1.57,side:l%2,slow:0,dot:0,spawn:3.5,phase:0,hidden:false,barrage:5,offset:((g.uid%3)-1)*.26+rng(g)*.12-.06};
+ if(item.gunner121)e.gunner121=true;
  g.foes.push(e);return e
 }
 function launch(g){
@@ -799,12 +808,42 @@ function traffic(g,e){
  }
  return pace
 }
+// 炮击瞄准最高输出的在役炮塔。只保存开火者编号和落点，避免把整个实体写入存档。
+function siege121(g,e,fx){
+ let best=-1,target;
+ for(const u of g.buildings){
+  if(!u.on||u.hp<=0||!kb[u.k].gun||u.k==='hq')continue;
+  const score=(u.damage||0)+firepower(g,u);
+  if(score>best){target=u;best=score}
+ }
+ if(!target)return;
+ const wait=3.65;
+ g.hazards.push({x:target.x,y:target.y,type:'siege121',source:e.uid,r:1.48,span:wait,wait,power:76+Math.min(34,g.wave*4)});
+}
+// 在中枢外围挑较少对空火力覆盖的位置，空降不会把地面单位塞进障碍。
+function raid121(g,fx){
+ const h=stronghold(g);
+ let score=Infinity,landing=null;
+ for(let i=0;i<12;i++){
+  const a=(i+g.wave)*TAU/12,p=at(Math.round(h.x+6.7*Math.cos(a)),Math.round(h.y+6.7*Math.sin(a)));
+  if(!inside(p.x,p.y)||busy(g,ix(p.x,p.y)))continue;
+  let pressure=0;
+  for(const u of g.buildings)if(u.on&&u.hp>0&&kb[u.k].gun&&!kb[u.k].ground){
+   if(near(u,p,range(g,u)))pressure++;
+   if(near(u,at((p.x+h.x)/2,(p.y+h.y)/2),range(g,u)))pressure+=.5
+  }
+  if(pressure<score){score=pressure;landing=p}
+ }
+ if(!landing)return;
+ hazard(g,landing,'raid121',1.38,3.9,0);
+}
 function attack(g,e,dt,friends,fx){
  const k=e.kind,h=stronghold(g),boss=k===8;
  if(e.hp<=0)return;
  e.age+=dt;e.cd-=dt;e.spawn-=dt;
  if(e.stun>g.time)return;
  if(e.dot>0){e.dot-=dt;hitEnemy(g,e,dt*e.burn,fx,null,true);if(e.hp<=0)return}
+ if(e.gunner121&&!e.fired121&&e.age>=3.55){e.fired121=true;siege121(g,e,fx)}
  if((k===7||boss)&&e.spawn<=0){e.spawn=boss?8:6;spawn(g,{k:0,l:0,child:true},e);fx('pulse',e,null,'#de68ff',.9)}
  if(boss){
   const stage=e.hp<e.max*.32?2:e.hp<e.max*.68?1:0;
@@ -887,7 +926,20 @@ function envTick(g,dt,targets,friends,fx){
   }
  }
  for(const a of g.hazards){
+  if(a.type==='siege121'&&!g.foes.some(u=>u.uid===a.source&&u.hp>0)){
+   a.wait=0;fx('note',a,null,'标兵击破 · 炮击取消');continue
+  }
+  if(a.type==='raid121'&&g.fields.some(f=>f.type===2&&near(f,a,f.r))){
+   a.wait=0;fx('pulse',a,null,'#6afffa',1.4);fx('note',a,null,'信标已阻断');continue
+  }
   a.wait-=dt;if(a.wait>0)continue;
+  if(a.type==='raid121'){
+   for(let i=0;i<(g.wave%3===0?3:2);i++){
+    const u=spawn(g,{k:3,l:0},at(clamp(a.x+.4*(i-1),0,W-1),a.y));
+    if(u)fx('entry',u,null,'#e98aff',.85)
+   }
+   continue
+  }
   const env=a.type==='lava'||a.type==='sweep';
   if(a.type==='orbit'||env){
    fx('orbital',a,null,env?'#ff8650':'#6edfff',a.r);
@@ -904,6 +956,7 @@ function tick(g,dt=STEP,fx=noop){
  if(g.queue.length&&g.spawnClock<=0){
   const item=g.queue.shift(),e=spawn(g,item);
   if(e)fx('entry',e,null,'#ff5651',item.k===8?1.45:.5);
+  if(item.beacon121)raid121(g,fx);
   g.spawnClock=Math.max(.22,.69-g.wave*.026)*(.965-.042*g.difficulty)
  }
  if(!g.duel&&g.lastHive<=0){
@@ -935,7 +988,7 @@ function tick(g,dt=STEP,fx=noop){
  if(g.phase==='lost')return;
  g.buildings=g.buildings.filter(u=>u.hp>0);
  // 末波清空后仍允许完成地面任务，持续增援防止无限安全采矿。
- if(!g.queue.length&&!g.foes.length){
+ if(!g.queue.length&&!g.foes.length&&!g.hazards.some(a=>a.type==='raid121')){
   if(g.wave===g.limit&&!objectives(g)){
    if(!g.overtime){g.overtime=true;g.reinforce=g.time+8;fx('note',stronghold(g),null,'完成战场目标才能撤离')}
    if(g.time>=g.reinforce){
@@ -966,7 +1019,7 @@ function validRun(g){
  if(!vec(g.foes,170,e=>thing(e)&&int(e.kind,0,8)&&finite(e.age)&&finite(e.v)&&finite(e.dir))||!vec(g.queue,100,j=>int(j.k,0,8)&&int(j.l,0,g.map.doors.length-1)))return false;
  if(!vec(g.spots,g.duel?18:3,t=>thing(t)&&t.kind===9)||!vec(g.nodes,3,n=>coords(n)&&finite(n.progress))||!vec(g.weather,3,coords))return false;
  if(!vec(g.bombs,24,o=>coords(o)&&finite(o.armed))||!finite(g.revive))return false;
- if(!vec(g.fields,32,t=>coords(t)&&[1,2,5].includes(t.type))||!vec(g.hazards,100,t=>finite(t.x)&&finite(t.y)&&finite(t.wait)&&finite(t.r)&&finite(t.span))||!vec(g.missiles,160,t=>coords(t)&&finite(t.X)&&finite(t.Y)&&finite(t.wait)&&['salvo','sun','mortar','sky'].includes(t.type)))return false;
+ if(!vec(g.fields,32,t=>coords(t)&&[1,2,5].includes(t.type))||!vec(g.hazards,100,t=>finite(t.x)&&finite(t.y)&&finite(t.wait)&&finite(t.r)&&finite(t.span)&&(t.type!=='siege121'||int(t.source,1,g.uid-1)))||!vec(g.missiles,160,t=>coords(t)&&finite(t.X)&&finite(t.Y)&&finite(t.wait)&&['salvo','sun','mortar','sky'].includes(t.type)))return false;
  if(!vec(g.tech,6,t=>int(t,0,5))||!vec(g.mods,6,t=>int(t,0,5))||!vec(g.choice,3,t=>int(t,0,7))||!vec(g.groups,4,a=>vec(a,110,finite))||g.groups.length!==4)return false;
  if(g.phase==='pick'&&(g.choice.length!==3||new Set(g.choice).size!==3))return false;
  if(!int(g.formation,0,2)||!int(g.uid,1,Number.MAX_SAFE_INTEGER)||!int(g.kills,0,Number.MAX_SAFE_INTEGER)||!int(g.losses,0,Number.MAX_SAFE_INTEGER)||!int(g.used,0,Number.MAX_SAFE_INTEGER))return false;
@@ -1089,7 +1142,7 @@ function initDuel(g,opt){
  g.nodes=g.map.spots.map(i=>({...point(i),progress:0,side:0,owned:false}));
  g.duel={
   index,rule,style,shroud:opt.fog!==false,fog:opt.fog!==false,lance:145,ore:[300,415,510,585][g.difficulty],gas:45,score:[0,0],income:0,downs:0,trained:0,
-  gold:g.map.ore.slice(-2),contacts:[],memory:[],seen:Array(N).fill(0),survey:0,think:1,raid:style===0?13:21,
+  gold:g.map.ore.slice(-2),contacts:[],memory:[],seen:Array(N).fill(0),survey:0,think:1,raid:(style===0?13:21)-[0,1,3,5][g.difficulty],
   rush:0,directive:'侦察',evolve:0,endeavor:0,record:[],recall:0,nextLog:0,signals:[],expense:0,project:null,
   attacks:0,counter:'',seed:g.seed
  };
@@ -1200,7 +1253,7 @@ function redCommand(g,fx){
      if(army.length>=4+Math.floor(t/80)||workers.length<3||d.ore<86)continue
     }else if(group===2){
      k=air&&army.filter(e=>e.kind===2).length<air+1?2:
-       holding>=3&&d.gas>=22&&rn<.5?6:
+       holding>=(aiLevel>=2?2:3)&&d.gas>=22&&rn<(aiLevel===3?.86:aiLevel===2?.69:.5)?6:
        leader===0&&rn<.32?5:rn<.57?1:rn<.81?2:6
     }else if(group===4){
      if(planes>3&&army.some(v=>v.kind===3)&&leader!==1)continue;
@@ -1226,18 +1279,34 @@ function redCommand(g,fx){
  }
  const scouts=d.contacts.filter(c=>c.k==='mine'||c.k==='drone'||c.k==='power'||c.k==='port');
  if(t>=d.raid&&available.length){
-  d.attacks++;d.raid=t+[21,24,27][leader]-aiLevel*1.55;
+  d.attacks++;d.raid=t+[21,24,27][leader]-[0,1.55,4.8,7.9][aiLevel];
   const rush=leader===1||d.attacks%3===2;
   const target=scouts.length&&rush?tile(scouts[Math.floor(rng(g)*scouts.length)]):g.map.core;
-  const flank=d.attacks%2?2:10;
+  // 只依据红方侦察记录分兵。铁血绕过已发现的高火力一侧，深渊另派快队去截补给。
+  let flank=d.attacks%2?2:10;
+  const split=aiLevel>=2&&available.length>=2;
+  if(split){
+   let top=0,bottom=0;
+   for(const p of d.contacts)if(kb[p.k].gun&&t-p.time<32){if(p.y<6)top++;else if(p.y>6)bottom++}
+   if(top!==bottom)flank=top<bottom?2:10
+  }
+  const supply=aiLevel===3&&split&&scouts.filter(p=>t-p.time<32).sort((a,b)=>b.time-a.time)[0];
+  const raider=supply&&(available.find(u=>u.air||u.kind===0)||available.at(-1));
   for(const [n,e] of available.entries()){
-   if(available.length>6&&n===0)continue;
+   if(available.length>6&&n===0&&e!==raider)continue;
    e.task=rush&&target!==g.map.core?'raid':'strike';e.goal=target;
    e.via=leader===1&&e.air?ix(13,flank):available.length>=5&&n%3===0?ix(10,flank):null;
+   if(split){
+    e.via=n%2?ix(11,flank):null;
+    if(raider){
+     e.task=e===raider?'raid':'strike';e.goal=e===raider?tile(supply):g.map.core;
+     if(e===raider)e.via=ix(14,supply.y<6?2:10)
+    }else if(aiLevel===3&&available.length>=3&&n===2)e.via=ix(12,12-flank)
+   }
    e.next=null;e.deadline=t+32
   }
-  d.directive=rush&&target!==g.map.core?'截断补给':'强攻防线';
-  if(!d.fog||rivalSpotted(g)||g.nodes.some(n=>n.side===1))radio(g,d.directive==='截断补给'?'截获敌方调令　·　守住矿线':'侦察预警　·　敌方纵队出击',fx)
+  d.directive=raider?'正面佯攻 · 奇袭补给':split?'侧翼包抄':rush&&target!==g.map.core?'截断补给':'强攻防线';
+  if(!d.fog||rivalSpotted(g)||g.nodes.some(n=>n.side===1))radio(g,raider?'截获调令　·　分兵截断补给':split?'纵队分进　·　留意侧翼':d.directive==='截断补给'?'截获敌方调令　·　守住矿线':'侦察预警　·　敌方纵队出击',fx)
  }else if(t>10&&!army.some(u=>u.task==='recon'||u.x>11)&&available.length>=2&&t>d.recall){
   d.recall=t+23;const u=available.find(a=>a.kind===0||a.kind===3)||available[0];
   u.task='recon';u.goal=ix(17,rng(g)>.5?3:9);d.directive='侦察侧翼'
@@ -1355,7 +1424,7 @@ function rivalry(g,dt,fx,friends){
  d.gas+=dt*.25;
  d.survey-=dt;d.think-=dt;
  if(d.survey<=0){survey(g);d.survey=.18}
- if(d.think<=0){redCommand(g,fx);d.think=1.15}
+ if(d.think<=0){redCommand(g,fx);d.think=[1.15,1.08,.86,.6][g.difficulty]}
  for(const e of [...g.spots,...g.foes])redCombat(g,e,dt,friends,fx);
  for(const n of g.nodes){
   const blue=total(g.units,u=>liveUnit(u)&&near(n,u,1.65)?1:0);

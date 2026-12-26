@@ -348,3 +348,46 @@ textarea{display:block;background:#041419b0;width:100%;resize:vertical;border:va
 .levels button.on:last-child{color:#ffddca;border-color:#f5957a;background:linear-gradient(#792f2b,#401b1c)}
 .loadcols .levelNote{color:var(--gold);min-height:2.8em}
 @media(max-width:950px){.footnote{display:none}}
+/* 拆招对练 */
+.entryset nav{gap:.32em}
+.entryset nav button{white-space:nowrap}
+.entryset nav button.sparGate121{color:var(--jade)}
+.sparLayout121{display:grid;grid-template-columns:1.04fr 1fr;gap:clamp(18px,3vw,38px);align-items:center}
+.roster121{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6em;align-content:center}
+.roster121 button{display:grid;justify-items:center;gap:.12em;padding:.13em .14em .52em;border:1px solid #8198a556;min-height:0;
+ background:radial-gradient(ellipse at 54% 75%,#35605c5c,transparent 75%),linear-gradient(140deg,#192d39b0,#0818248f)}
+.roster121 button.leader121{background:radial-gradient(ellipse at 50% 70%,#ab45394d,transparent 70%),linear-gradient(140deg,#50262e99,#101e2c)}
+.roster121 button.on{outline:1px solid #ffe39d;outline-offset:-4px;border-color:var(--gold);box-shadow:inset 0 0 28px #f4c2823b;background-color:#93632b43}
+.roster121 canvas{display:block;width:min(88%,14vh,126px);height:auto;filter:drop-shadow(0 4px 4px #030a13aa)}
+.roster121 b{font:400 clamp(16px,2.2vw,24px)/1.03 var(--script);letter-spacing:.09em}
+.sparInfo121 h3{margin:.2em 0 0;font-size:1.8em}
+.sparInfo121 h3 small{display:block;color:var(--jade);font-size:.61em;line-height:1.7;margin-top:.3em}
+.sparInfo121 .switch{margin:.64em 0;gap:.35em}
+.sparInfo121 .switch button{padding:.55em .38em}
+.sparInfo121 .switch:last-of-type button{font-family:var(--script);font-size:1.15em;padding:.49em .27em}
+.sparInfo121 .sparTip121{font-size:.9em;color:var(--gold)}
+.sparInfo121 p:last-child{color:var(--sub);font-size:.87em;margin:1em 0 0}
+@media(max-aspect-ratio:1/1),(max-width:650px){
+ .sparLayout121{grid-template-columns:1fr;gap:1em}
+ .roster121{gap:6px}
+ .roster121 canvas{width:min(23vw,9vh,98px)}
+ .sparInfo121 p{margin:.43em 0;line-height:1.45}
+ .sparInfo121 h3{font-size:1.5em}
+ .sparInfo121 h3 small{display:inline;margin-left:.35em}
+}
+@media(max-height:540px) and (min-aspect-ratio:13/10){
+ .sparLayout121{grid-template-columns:1.05fr 1fr;gap:1.45em}
+ .roster121 canvas{width:clamp(41px,13vh,68px)}
+ .sparInfo121 p{margin:.37em 0;line-height:1.4}
+ .sparInfo121 h3{font-size:1.5em;margin:0}
+ .sparInfo121 h3 small{display:inline;font-size:.74em;margin-left:.2em}
+ .sparInfo121 .switch button{min-height:31px;padding:.33em}
+ .sparInfo121 .switch{margin:.42em 0}
+}
+@media(max-width:360px),(max-height:465px){
+ .entryset nav button .icon{width:1.39em;height:1.39em}
+ .entryset nav button{gap:.13em;font-size:11px;padding-inline:0}
+}
+
+[data-screen="sparEnd"] .result p.read121{color:#a9e7dd}
+[data-screen="sparEnd"] .result p.seen121{font-size:.88em;color:#e7c495;line-height:1.65}

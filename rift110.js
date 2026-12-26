@@ -8,6 +8,8 @@ const pad=n=>String(n).padStart(2,'0'),fmt=n=>Math.floor(n).toLocaleString('zh-C
 const safe=x=>String(x??'').replace(/[&<>"']/g,t=>'&#'+t.charCodeAt(0)+';');
 const num=(v,n,m)=>Math.max(n,Math.min(m,Math.floor(+v)||0));
 const letters=['A','B','C','D','E'];
+const assault121=['正面推进。守住弯道，准备迎战首领。','盾甲与刃翼提前加入，留出防空火力。','标兵锁定强火力塔。击破金框标兵，或在红圈里开屏障。','标兵炮击后还有侧翼空降。在紫圈施放天眼扫描阻断空降。'];
+const rival121=['侦察前线，依指挥官风格进兵。','侦察更密，增援提前抵达。','侦察炮塔分布，分兵绕侧翼。','同时强攻与截击补给，保护采集机和供电。'];
 const tag=(a,label,cls='',title='',disabled=false)=>'<button type="button" class="'+cls+'" data-cmd="'+a+'"'+(title?' title="'+title+'" aria-label="'+title+'"':'')+(disabled?' disabled':'')+'>'+label+'</button>';
 const svg=(path,cls='')=>'<svg class="ico '+cls+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
 const symbols={
@@ -148,6 +150,7 @@ function create(host,api){
    '<section class="setup"><div class="caption">指挥官</div><div class="leaders">'+officers.map((o,n)=>tag('leader '+n,officer(n)+'<span>'+o[0]+'</span>',n===cfg.officer?'active':'')).join('')+
    '</div><div class="trait">'+art('powers',ch[4],true)+'<p><b>'+ch[1]+'　·　'+ch[3]+'</b><br>'+ch[2]+'</p></div>'+
    '<div class="caption">作战难度</div><div class="difficulty">'+difficulties.map((a,n)=>tag('diff '+n,a[0],n===cfg.difficulty?'active':'')).join('')+'</div>'+
+   '<small class="warning">'+assault121[cfg.difficulty]+'</small>'+
    '<div class="caption">出征补给 <i>'+sumStars()+' ★</i></div>'+tag('traits','<b>'+perks[cfg.perk][0]+'</b>　'+perks[cfg.perk][1]+ic('arrow'),'techLine')+
    (!story?tag('settings',ic('tech')+'规则设置　'+(cfg.mode==='custom'?cfg.waves+' 波　':'')+cfg.mods.length+' 异变 '+ic('arrow'),'techLine'):'')+
    '</section></div></div>'+
@@ -509,7 +512,7 @@ function create(host,api){
  function intel(){
   if(g.duel)return clashIntel();
   const data=g.phase==='live'?[...g.foes.map(e=>({k:e.kind})),...g.queue]:S.wave(g),rows=enemies.map((e,k)=>[e,k,data.filter(v=>v.k===k).length]).filter(a=>a[2]>0);
-  pop('intel',(g.phase==='live'?'本波剩余':'下波来袭')+'　·　'+data.length+' 只','<div class="techGrid">'+rows.map(([e,k,n])=>'<div class="enemyRow">'+art('hostiles',k)+'<div><b>'+e[0]+' × '+n+'</b><small>'+e[6]+'</small></div></div>').join('')+'</div><p>'+biomes[g.map.bio][2]+'　'+biomes[g.map.bio][3]+'</p>','wide')
+  pop('intel',(g.phase==='live'?'本波剩余':'下波来袭')+'　·　'+data.length+' 只','<p class="warning">'+difficulties[g.difficulty][0]+' · '+assault121[g.difficulty]+'</p><div class="techGrid">'+rows.map(([e,k,n])=>'<div class="enemyRow">'+art('hostiles',k)+'<div><b>'+e[0]+' × '+n+'</b><small>'+e[6]+'</small></div></div>').join('')+'</div><p>'+biomes[g.map.bio][2]+'　'+biomes[g.map.bio][3]+'</p>','wide')
  }
  function objectivePanel(){
   if(g.duel)return clashObjectives();
@@ -796,6 +799,7 @@ function create(host,api){
    '<section class="setup crew"><div class="caption">我方指挥官</div>'+mains(false,officers,cfg.officer)+'<p><b>'+friend[1]+'</b>　'+friend[2]+'</p>'+
    '<div class="caption redText">敌方指挥官</div>'+mains(true,rivals,rival)+'<p><b class="redText">'+foe[1]+'</b>　'+foe[2]+'</p>'+
    '<div class="difficulty">'+difficulties.map(([n],j)=>tag('hard '+j,n,j===cfg.difficulty?'active':'')).join('')+'</div>'+
+   '<p>'+rival121[cfg.difficulty]+'</p>'+
    '<div class="pair">'+tag('fog',ic(fog?'check':'plus')+'战争迷雾',fog?'active':'')+tag('duelHelp',ic('book')+'交战规则')+'</div></section></div></div>'+
    '<div class="foot"><div>'+(resumable()?'当前存档　'+levelName(g)+' · '+runText(g):'单人对抗电脑　·　局内实时生产　·　最长 12 分钟')+'</div>'+tag('clash',ic('play')+'部署前线','primary')+'</div>');
   $('.briefScroll').scrollTop=top;
