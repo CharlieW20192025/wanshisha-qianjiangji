@@ -794,6 +794,7 @@ function strike(s,e,dmg,poise,source,impact={}){
     p.combo=105;
   }
   if(e.type>=6&&s.ward){dmg*=.25;poise*=.34}
+  if(s.build127){const b=s.build127;dmg*=(1+b.v[1]/100)*(b.mask&2?10:1);poise*=1+b.v[4]/100}
   const n=Math.max(1,Math.round(dmg));
   stats.damage+=Math.min(n,e.hp);
   e.hp-=n;e.hit=6;
@@ -904,6 +905,8 @@ function hurt(s,damage,e,parryable,name,obj={}){
   }
   let n=damage*DIFFICULTY[s.diff].damage*(s.mode===3?Math.min(3,1+s.cleared*.04):1);
   if(has(s,19)&&s.roomHits<2)n*=.5;
+  if(s.build127?.mask&1)return false;
+  if(s.build127)n*=1-s.build127.v[2]/100;
   n=Math.round(n);s.stats.combo=0;p.streak=0;
   s.roomHits++;p.hp=Math.max(0,p.hp-n);p.immune=37;p.hit=13;p.guard=0;cancel(p);
   s.freeze=3;effect(s,'wound',p,{n});s.cause=name;
@@ -1047,6 +1050,8 @@ function controls(s,c){
     if(p[key]>0)p[key]--;
   if(!p.combo)p.streak=0;
   if(p.dash<maxDash(s)&&++p.dashClock>=dashCd(s)){p.dash++;p.dashClock=0}
+  if(s.build127?.mask&4){p.qi=100;p.ink=100}
+  if(s.build127?.mask&8)p.dash=maxDash(s);
   if(s.practice==='dojo'){p.qi=100;p.ink=100;p.dash=maxDash(s)}
   if(p.queued&&--p.queued.life<=0)p.queued=null;
   if(c.cycle)nextCard(s);
@@ -1081,7 +1086,7 @@ function controls(s,c){
       if(!a.sent&&a.age>=a.wind)release(s,a);
       if(++a.age>=a.end)p.attack=null;
     }
-    const speed=4.16*(has(s,13)?1.14:1)*(p.guard?.32:p.charge?.7:a?(a.art?.16:.59):1);
+    const speed=4.16*(1+(s.build127?.v[5]||0)/100)*(has(s,13)?1.14:1)*(p.guard?.32:p.charge?.7:a?(a.art?.16:.59):1);
     p.walking=magnitude>.12;
     p.vx=p.vy=0;
     if(p.walking){
@@ -1722,6 +1727,7 @@ function step(s,c={}){
   }
 }
 function validRun(s){
+  if(s?.build127&&(s.mode===1||s.build127.mask!==0||!Array.isArray(s.build127.v)||s.build127.v.length!==6||s.build127.v.some((x,i)=>!Number.isInteger(x)||x<0||x>[360,120,55,75,240,45][i])))return false;
   if(s?.objects!==undefined&&(!Array.isArray(s.objects)||s.objects.length>2||
      !s.objects.every(o=>o&&[1,3,7,10].includes(o.id)&&Number.isFinite(o.x)&&Number.isFinite(o.y)&&typeof o.spent==='boolean')))return false;
   if(!s||s.rev!==1||s.practice||s.spar121||!['pick','fight'].includes(s.phase)||

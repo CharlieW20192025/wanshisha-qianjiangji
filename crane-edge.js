@@ -34,7 +34,7 @@ function mount(){
   document.body.appendChild(dlg);
   const host=document.createElement('div');host.id='edge-root';dlg.appendChild(host);
   root=host.attachShadow({mode:'open'});$=sel=>root.querySelector(sel);
-  root.innerHTML=(window.WssLetter?.shadow||'')+'<link rel="stylesheet" href="crane-edge.css?v=125"><div class="world" id="world">'+
+  root.innerHTML=(window.WssLetter?.shadow||'')+'<link rel="stylesheet" href="crane-edge.css?v=126"><div class="world" id="world">'+
     '<div id="match" hidden><div class="board"><canvas id="battle" width="1120" height="630" aria-label="鹤刃行战场"></canvas></div><div id="hud"></div><div id="inputs"></div></div>'+
     '<main id="page"></main><div id="toast" role="status" hidden></div><div id="badge" hidden></div></div>';
   canvas=$('#battle');arena=$('#match');layer=$('#page');notice=$('#toast');
@@ -74,7 +74,7 @@ function persist(){
   return true;
 }
 function saveFight(){
-  if(!s||s.practice||s.spar121||!['fight','pick'].includes(s.phase))return;
+  if(!s||s.build127?.mask||s.practice||s.spar121||!['fight','pick'].includes(s.phase))return;
   S.tally(data,s);data.run=s;lastSave=performance.now();return persist();
 }
 function stopInput(){
@@ -87,7 +87,7 @@ function shutdown(){
   if(!data)return;
   token++;cancelAnimationFrame(anim);anim=0;stopInput();
   clearTimeout(timer);loading=false;
-  if(s&&!s.practice&&!s.spar121&&['fight','pick'].includes(s.phase)&&profile()===owner&&window.__wssCanWrite81?.()!==false&&!window.Credit89?.stale){
+  if(s&&!s.build127?.mask&&!s.practice&&!s.spar121&&['fight','pick'].includes(s.phase)&&profile()===owner&&window.__wssCanWrite81?.()!==false&&!window.Credit89?.stale){
     S.tally(data,s);data.run=s;vault.write();
   }
   layer.replaceChildren();$('#inputs').replaceChildren();$('#hud').replaceChildren();arena.hidden=true;
@@ -107,7 +107,7 @@ function loseFocus(){
 function open(from){
   if(!dlg)mount();
   if(dlg.open)return;
-  entry=from;owner=profile();
+  mask127=0;slot127=0;tab127=0;entry=from;owner=profile();
   let storage=null;try{storage=localStorage}catch{}
   vault=S.open(storage,owner);data=vault.d;audio.enabled=data.sound;audio.wake();
   touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&innerWidth<1080;
@@ -142,6 +142,53 @@ function confirmBox(caption,text,yes,no,accept='确定'){
   page('confirm','<section class="ask">'+title('令')+'<h2>'+caption+'</h2><p>'+text+
     '</p><div class="line">'+btn('back','取消')+btn('accept',accept,'go')+'</div></section>',no,!arena.hidden);
 }
+let mask127=0,slot127=0,tab127=0;
+const gearName=j=>j<0?'空置':S.Forge.clans[Math.floor(j/6)]+S.Forge.slots[j%6];
+function workshop127(tab=tab127,keep=false){
+ const y=keep?$('.scroll')?.scrollTop||0:0;
+ tab127=tab;
+ const g=data.growth,F=S.Forge,b=F.build(g),left=Math.min(260,6+g.xp)-g.pts.reduce((a,n)=>a+n,0);
+ const tag=data.mode===1?'每日同图 · 强制原始':!g.enabled?'原始属性':mask127?'秘籍局':'成长属性';
+ const tabs=['修行配点','装备库','秘籍','百炼'].map((n,i)=>opt('tab127:'+i,n,i===tab)).join('');
+ const lines=F.stats.map((n,i)=>'<div class="row127"><strong>'+n+'</strong><span>'+g.pts[i]+' / '+F.caps[i]+'</span>'+btn('minus127:'+i,'−','',g.pts[i]?'':'disabled')+btn('plus127:'+i,'＋','',left&&g.pts[i]<F.caps[i]?'':'disabled')+'<b>+'+b.v[i]+([0,3].includes(i)?'':'%')+'</b></div>').join('');
+ let body;
+ if(!tab)body='<p>可分配 '+left+' 点　·　累计修行 '+g.xp+'　·　末列含装备与套装加成</p><div class="grid127">'+lines+'</div><div class="line">'+opt('auto127','自动分配 '+(g.auto?'开':'关'),g.auto)+btn('reset127','免费洗点')+btn('balance127','均匀分配')+'</div><p>初始 6 点。正式落败至少 +1，获胜至少 +6，每过两阵额外 +1，最多分配 260 点。自动分配只处理新获得的点数。原始模式仍能积累奖励。</p>';
+ else if(tab===1){
+ const j=slot127;
+ body='<div class="grid127">'+F.slots.map((n,i)=>opt('slot127:'+i,n+' · '+gearName(g.wear[i]),j===i)).join('')+'</div><p>落败掉落 1 件，胜利 4 件。首次填入空位，同款自动升阶，最高十阶。'+btn('off127','卸下此位')+'</p><div class="grid127">'+F.clans.map((name,k)=>{
+ const id=k*6+j,r=g.rank[id],n=b.sets[k];
+ return opt('wear127:'+id,'<b>'+gearName(id)+' · '+(r?r+' 阶':'未获得')+'</b><small>主加'+F.stats[j]+'，副加'+F.stats[k%6]+'　'+n+'/6 件</small><small>集齐 2 / 4 / 6 件依次强化 '+[0,1,2].map(t=>F.stats[(k+t)%6]).join('、')+'</small>',g.wear[j]===id,'item127',r?'':'disabled')
+ }).join('')+'</div>'
+ }else if(tab===3){
+  const levels=g.progress.map(F.level);
+  body='<p>百炼录 · '+levels.reduce((a,n)=>a+n,0)+' / 100　每达成一阶，结算额外获得 2 点修行和 1 件装备。练习与秘籍局不计。</p><div class="grid127">'+F.goals.map(([name,key,step],i)=>{
+   const t=levels[i],goal=step*(t+1)*(t+2)/2;
+   return '<div class="item127" style="padding:12px"><b>'+name+' · '+t+' / 10 阶</b><progress style="width:100%;accent-color:#e0b771" value="'+(t===10?goal:g.progress[i])+'" max="'+goal+'"></progress><small>累计 '+g.progress[i]+(t===10?' · 已圆满':'　下一阶 '+goal)+'</small></div>'
+  }).join('')+'</div>'
+ }else body='<p>仅限本次打开鹤刃行。秘籍局不写战绩、不掉落、不占用续战。原始属性与每日同图禁用秘籍。</p><div class="grid127">'+['金钟罩 · 免伤','破军 · 十倍伤害','气墨无限','连续闪身'].map((n,i)=>opt('cheat127:'+i,n,mask127&(1<<i),'',g.enabled&&data.mode!==1?'':'disabled')).join('')+'</div><div class="line">'+btn('clear127','全部关闭')+'</div>';
+ page('forge127',frame('修行阁','<div class="line">'+tabs+'</div><div class="bar127">'+opt('enable127','使用属性加成 · '+(g.enabled?'开':'关'),g.enabled)+'<strong>'+tag+'</strong></div>'+body+'<p>下局生效，续战保留开局配置。关闭加成将停用配点、装备和秘籍，保留收藏。教学、拆招和演武不结算。</p>',btn('home','完成','go'),'wide'),home);
+ if(y)$('.scroll').scrollTop=y
+}
+function edit127(a,i){
+ const g=data.growth,F=S.Forge;
+ let left=Math.min(260,6+g.xp)-g.pts.reduce((a,n)=>a+n,0);
+ switch(a){
+ case 'tab127':return workshop127(i);
+ case 'enable127':g.enabled=!g.enabled;mask127=0;break;
+ case 'auto127':g.auto=!g.auto;break;
+ case 'reset127':g.pts.fill(0);g.auto=false;break;
+ case 'balance127':g.pts.fill(0);for(let n=0;n<Math.min(260,6+g.xp);n++){let k=n%6;while(g.pts[k]>=F.caps[k])k=(k+1)%6;g.pts[k]++}break;
+ case 'plus127':if(left&&g.pts[i]<F.caps[i])g.pts[i]++;break;
+ case 'minus127':if(g.pts[i])g.pts[i]--;break;
+ case 'slot127':slot127=i;break;
+ case 'wear127':if(g.rank[i]&&i%6===slot127)g.wear[slot127]=i;break;
+ case 'off127':g.wear[slot127]=-1;break;
+ case 'cheat127':if(g.enabled&&data.mode!==1)mask127^=1<<i;break;
+ case 'clear127':mask127=0;break;
+ }
+ persist();workshop127(tab127,true)
+}
+
 function home(){
   s=null;duel=0;loading=false;
   const run=data.run,w=WEAPONS[data.weapon],mode=MODES[data.mode];
@@ -157,7 +204,7 @@ function home(){
     '<div class="entryset">'+
     btn('loadout',roleIcon(data.weapon)+'<strong>'+w.name+'</strong><span>'+mode.name+'　·　'+DIFFICULTY[data.mode===1?1:data.diff].name+'</span><b>选人 ›</b>','build')+
     '<div class="begin">'+resume+play+(!run?btn('lesson','试刃教学','secondary'):'')+'</div>'+
-    '<nav>'+btn('vault',ico(12)+'影谱阁')+btn('dojo',ico(4)+'演武场')+btn('spar',ico(8)+'拆招','sparGate121')+btn('loadout',ico(7)+'角色选择')+(run?btn('lesson','教学'):'')+'</nav></div></div>'+
+    '<nav>'+btn('vault',ico(12)+'影谱阁')+btn('dojo',ico(4)+'演武场')+btn('spar',ico(8)+'拆招','sparGate121')+btn('tab127:0',data.mode===1?'修行阁 · 每日':!data.growth.enabled?'修行阁 · 原始':mask127?'秘籍已开':'修行阁 · 装备')+(run?btn('lesson','教学'):'')+'</nav></div></div>'+
     '<div class="bottom"><span>'+(owner?'当前账号':'访客')+' · 本机记录</span><i></i><span>'+source+'</span><i></i><span>印记 '+medal.filter(m=>m.won).length+' / '+medal.length+'</span></div>',exit);
   layout();
 }
@@ -242,7 +289,7 @@ function endSpar121(){
 }
 function launch(practice=false,resume=false,seed=0,previous=null){
   if(loading)return;
-  if(!practice&&!resume&&data.run&&!previous){
+  if(!practice&&!resume&&data.run&&!previous&&!(mask127&&data.mode!==1&&data.growth.enabled)){
     confirmBox('替换续战记录？','当前还在「'+STAGES[data.run.stage][0]+'」。新开一局会替换这次续战，已收录的影谱会保留。',()=>prepare(false,false,seed,null),home,'新开一局');
     return;
   }
@@ -271,7 +318,7 @@ async function prepare(practice,resume,seed,previous){
     const rival=data.library.find(c=>c.id===(duel||data.rival))?.clip;
     s=C.create({weapon:previous?.weapon??data.weapon,diff:previous?.diff??data.diff,mode,seed:random,practice,
       deck:daily&&!practice?[]:S.current(data),rival:mode===3?rival:null,seal:daily?0:data.seal});
-    if(!practice){data.visits++;data.run=s;saveFight()}
+    if(!practice){S.Forge.equip(data,s,mask127);if(!s.build127?.mask){data.visits++;data.run=s;saveFight()}}
   }
   painter=new V.Painter(canvas,img);
   layout();hud();
@@ -287,7 +334,7 @@ function fight(newRoom=false,resuming=false){
       ping('拆招 · '+FOES[s.spar121.type].name+'　'+DIFFICULTY[s.diff].name,1000)
     }else if(!s.practice){
       const [place,chapter,note]=STAGES[s.stage];
-      ping(place+'　·　'+chapter,1460);
+      ping((s.build127?.mask?'秘籍 · ':s.build127?'成长 · ':'原始 · ')+place+'　·　'+chapter,1460);
       if(C.isBoss(s.stage)||s.stage!==0&&data.hints)ping(note,3100);
       if(s.field)ping(FIELDS[s.field].join(' · '),2700);
       if(s.stage===0&&!data.lesson&&data.hints)ping(data.simple?(touch?'按住「攻」出招 · 红招临身按「架」可闪':'按住左键出招 · 右键架金招，红招临身时改闪'):'金招可架，红圈要闪。墨满后按'+(touch?'「影」':keyName('KeyE'))+'唤影。',4200);
@@ -590,7 +637,7 @@ function pause(){
   page('pause',frame('暂息片刻','<p class="eyebrow">'+(s.practice?'':DIFFICULTY[s.diff].name+' · ')+stageTitle(s)+'　'+w.name+'　'+time(s.elapsed)+'</p>'+
     '<h3>'+w.art+'</h3><p>'+w.fin+'</p><p>'+note+'</p>'+(s.order121?'<p>'+C.orderHint121(s)+'　·　破阵 '+(s.stats.ordersBroken||0)+' 次</p>':'')+'<p>'+(s.books.map(bookName).join('　')||'尚未取得武诀')+'</p>'+
     '<div class="line">'+btn('unpause','继续','go','data-focus')+btn('cut','截取影谱')+simpleOption()+btn('settings','操作设置')+btn('help','招式谱')+
-    (s.spar121?btn('sparBack','换对手'):btn('leave',s.practice?'结束练习':'保存离开'))+'</div>',volume(),'narrow'),()=>fight(false,true),true);
+    (s.spar121?btn('sparBack','换对手'):btn('leave',s.build127?.mask?'退出秘籍局':s.practice?'结束练习':'保存离开'))+'</div>',volume(),'narrow'),()=>fight(false,true),true);
 }
 function basicHint(){
   const shot=WEAPONS[s?.weapon??data.weapon];
@@ -674,13 +721,14 @@ function finishPage(){
   else S.finish(data,s);
   const saved=persist();
   const gift=saved&&s.practice===true?(window.__WSS_CURRENT_USER?window.WssScholar119?.settle({},true):{note:localStorage.getItem('wss_guest_edge_reward119')?'本机访客首通已登记，每个账号可登录后通关一次领取。':'访客首通礼已保留，登录后到「模式学堂 → 奖簿」即可领取。'}):null;
+  const reward=s.build127?.mask?'秘籍局 · 无奖励与战绩':s.reward127?(saved?'':'仅本次有效 · ')+(s.reward127.medals?'百炼 +'+s.reward127.medals+' 阶 · ':'')+'修行 +'+s.reward127.gain+'　'+s.reward127.loot.map(j=>gearName(j)+' '+data.growth.rank[j]+'阶').join(' · '):'';
   const note=s.practice?'招架与闪身都能蓄墨。来试试把刚才的连招刻成自己的第一份影谱。':
     won?'山河记得每一步。把这局最好的三秒，留给下一次相逢。':
     '最后一击来自「'+s.cause+'」。'+(s.order121?.final?'金招可架，红招要躲。守将残血时，击破架势能中断绝式。':s.order121?'优先攻击带金环的阵主。破势或招架金线能破阵。':STAGES[s.stage][2]);
   $('#world').style.setProperty('--end125','url("ink/crane-edge/'+['maple','snow','ember'][C.chapter(s.stage)]+'.webp")');
   page('end',frame(outcome(),'<div class="result"><div class="mark">'+(s.practice?'试刃教学':modeTag(s)+'　'+WEAPONS[s.weapon].name)+'</div>'+
-    '<strong>'+(s.practice?'七式皆通':sc(C.score(s))+' 分')+'</strong><p>'+note+'</p>'+(s.stats.ordersCast?'<p>破阵 '+(s.stats.ordersBroken||0)+' 次　·　见招 '+s.stats.ordersCast+' 式</p>':'')+(gift?.note?'<p>'+gift.note+'</p>':'')+stats(s)+
-    '<div class="line">'+btn(s.practice?'start':'again',s.practice?'正式出阵':'再战同图','go','data-focus')+btn('cut','截取影谱')+
+    '<strong>'+(s.practice?'七式皆通':sc(C.score(s))+' 分')+'</strong>'+(reward?'<p style="color:#ffdc91">'+reward+'</p>':'')+'<p>'+note+'</p>'+(s.stats.ordersCast?'<p>破阵 '+(s.stats.ordersBroken||0)+' 次　·　见招 '+s.stats.ordersCast+' 式</p>':'')+(gift?.note?'<p>'+gift.note+'</p>':'')+stats(s)+
+    '<div class="line">'+btn(s.practice?'start':'again',s.practice?'正式出阵':'再战同图','go','data-focus')+(s.build127?.mask?'':btn('cut','截取影谱'))+
     (!s.practice?btn('newRun','另起一局'):'')+btn('home','回到山门')+'</div></div>',time(s.elapsed),'narrow'),home,true);
   lockTill=performance.now()+320;
 }
@@ -758,6 +806,7 @@ function click(e){
 function act(text){
   const [a,t]=text.split(':'),i=Number(t);
   try{
+    if(a.endsWith('127'))return edit127(a,i);
     switch(a){
       case 'back':return back();
       case 'exit':return exit();

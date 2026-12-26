@@ -75,6 +75,10 @@
  }
  function edge(a,b){
   const e={...a,...b};
+  if(a.growth||b.growth){
+   const x=a.growth||{},y=b.growth||{};
+   e.growth={...(b.growth&&(!a.growth||n(b.tick)>=n(a.tick))?y:x),xp:max(x.xp,y.xp),rank:vector(x.rank,y.rank),progress:vector(x.progress,y.progress)}
+  }
   for(const k of ['tick','visits','conquests','tower','peak'])e[k]=max(a[k],b[k]);
   for(const k of ['lesson','wonHard'])e[k]=!!(a[k]||b[k]);
   for(const k of ['setList','pages'])e[k]=unique(b[k],a[k]);

@@ -14,8 +14,64 @@ const dayscore=(s)=>s.mode===1?String(s.seed):'';
 const ranks=(s)=>s.mode+'-'+s.weapon+'-'+s.diff;
 const stamp=s=>({mode:s.mode,w:s.weapon,d:s.diff,stage:s.cleared,score:C.score(s),time:s.elapsed,seed:s.seed,win:s.phase==='won',date:day()});
 const cleanClip=c=>C.validClip(c)?{v:1,w:c.w,path:c.path.map(a=>a.slice()),moves:c.moves.map(a=>a.slice())}:null;
+// 行囊只保存已取得的品阶与配装，战斗使用开局快照。
+const stats127=['气血','伤害','减伤','初气','破势','身法'],slots127=['衣','刃','腕','坠','冠','履'];
+const clans127=['青岚','烬羽','玄岩','鸣泉','碎玉','逐风','金乌','霜月','雷泽','流霞'];
+const cap127=[60,60,30,25,60,25],unit127=[3,1,1,3,2,1];
+const vec127=(a,n,limit)=>Array.from({length:n},(_,i)=>Math.min(limit,count(a?.[i])));
+function growth127(x={}){
+ x=x||{};
+ const xp=Math.min(count(x.xp),10000000),rank=vec127(x.rank,60,10);
+ let left=Math.min(260,6+xp);
+ const pts=vec127(x.pts,6,60).map((v,i)=>{let n=Math.min(left,v,cap127[i]);left-=n;return n});
+ const wear=Array.from({length:6},(_,i)=>{let j=x.wear?.[i];return Number.isInteger(j)&&j>=0&&j<60&&j%6===i&&rank[j]?j:-1});
+ return {xp,rank,pts,wear,progress:vec127(x.progress,10,1000000),enabled:x.enabled!==false,auto:x.auto!==false}
+}
+function build127(g,mask=0){
+ const v=g.pts.slice(),sets=Array(10).fill(0);
+ for(const j of g.wear)if(j>=0){
+  const k=Math.floor(j/6),r=g.rank[j];sets[k]++;
+  v[j%6]+=r;v[k%6]+=Math.ceil(r/2)
+ }
+ sets.forEach((n,k)=>{for(let t=1;t<=n/2;t++)v[(k+t-1)%6]+=t*3});
+ return {v:v.map((n,i)=>Math.min([120,120,55,25,120,45][i],n)*unit127[i]),sets,mask}
+}
+function equip127(d,s,mask=0){
+ if(s.practice||s.spar121||s.mode===1||s.build127||!d.growth.enabled)return;
+ const b=s.build127=build127(d.growth,mask&15);
+ s.p.hp+=b.v[0];s.p.max+=b.v[0];s.p.qi=Math.min(100,s.p.qi+b.v[3])
+}
+const goals127=[
+ ['斩敌','kills',10],['招架','parries',3],['极闪','evades',3],['合璧','links',2],['易位','swaps',2],
+ ['破势','breaks',3],['绝技','arts',3],['无伤过阵','noHit',1],['通阵','cleared',2],['原始属性出战','raw',1]
+];
+const level127=(v,i)=>{let n=0;while(n<10&&v>=goals127[i][2]*(n+1)*(n+2)/2)n++;return n};
+function earn127(d,s){
+ let medals=0;
+ goals127.forEach(([name,key],i)=>{
+  const old=d.growth.progress[i],inc=key==='raw'?Number(!s.build127):key==='cleared'?count(s.cleared):count(s.stats[key]);
+  const now=d.growth.progress[i]=Math.min(1000000,old+inc);
+  medals+=level127(now,i)-level127(old,i)
+ });
+ const g=d.growth,win=s.phase==='won',gain=medals*2+(win?6:1)+Math.min(6,Math.floor(s.cleared/2))+ (win?s.diff:0);
+ g.xp=Math.min(10000000,g.xp+gain);
+ if(g.auto)for(let i=0;i<gain&&total(g.pts)<260;i++){
+  let k=total(g.pts)%6;while(g.pts[k]>=cap127[k])k=(k+1)%6;g.pts[k]++
+ }
+ const loot=[];
+ for(let i=0;i<(win?4:1)+medals;i++){
+  let j=((s.seed>>>0)+17*g.xp+13*i)%60;
+  for(let t=0;t<60&&g.rank[j]>=10;t++)j=(j+1)%60;
+  if(g.rank[j]>=10)break;
+  g.rank[j]++;loot.push(j);
+  if(g.wear[j%6]<0)g.wear[j%6]=j
+ }
+ s.reward127={gain,loot,medals}
+}
+const Forge={goals:goals127,level:level127,stats:stats127,slots:slots127,clans:clans127,caps:cap127,units:unit127,build:build127,equip:equip127,clean:growth127};
+
 function blank(){
-  return {version:1,tick:0,weapon:0,diff:0,simple:true,mode:0,seal:0,sound:true,hints:true,still:false,lesson:false,
+  return {growth:growth127({pts:[1,1,1,1,1,1]}),version:1,tick:0,weapon:0,diff:0,simple:true,mode:0,seal:0,sound:true,hints:true,still:false,lesson:false,
     tally:{},best:{},recent:[],wins:[0,0,0,0,0],visits:0,tower:0,peak:0,library:[],deck:[],rival:0,nextId:1,
     run:null,last:null,daily:null,setList:[],pages:[],conquests:0,wonHard:false};
 }
@@ -51,7 +107,7 @@ function cleanStamp(a){
 function normalize(x){
   if(!x||x.version!==1)throw Error('存档不是当前版本，已保留原件');
   const d=blank();
-  d.tick=count(x.tick);d.weapon=select(C.WEAPONS,x.weapon);d.mode=select(C.MODES,x.mode);d.diff=select(C.DIFFICULTY,x.diff);
+  if(x.growth)d.growth=growth127(x.growth);d.tick=count(x.tick);d.weapon=select(C.WEAPONS,x.weapon);d.mode=select(C.MODES,x.mode);d.diff=select(C.DIFFICULTY,x.diff);
   for(const k of ['lesson','sound','hints','still','simple','wonHard'])if(typeof x[k]==='boolean')d[k]=x[k];
   for(const k of ['tower','peak','visits','conquests'])d[k]=count(x[k]);
   for(const k of numbers)d.tally[k]=count(x.tally?.[k]);
@@ -76,7 +132,7 @@ function normalize(x){
   return d;
 }
 function tally(d,s){
-  if(s.practice)return;
+  if(s.practice||s.build127?.mask)return;
   const marks=s.savedStats||(s.savedStats={});
   for(const k of numbers){
     d.tally[k]=count(d.tally[k])+Math.max(0,count(s.stats[k])-count(marks[k]));
@@ -90,7 +146,7 @@ function tally(d,s){
 }
 function finish(d,s){
   if(s.practice||s.recorded||!['lost','won'].includes(s.phase))return;
-  tally(d,s);s.recorded=true;
+  if(s.build127?.mask)return; tally(d,s);s.recorded=true;earn127(d,s);
   const a=stamp(s);
   if(a.win){d.wins[s.weapon]++;if(s.diff>=2)d.wonHard=true;d.conquests++}
   const k=ranks(s),b=d.best[k];
@@ -148,5 +204,5 @@ function open(storage,user){
   }
   return {d,k,write,get warning(){return warning}};
 }
-return {day,key,blank,seals,medals,current,normalize,tally,finish,add,remove,encode,decode,open};
+return {Forge,day,key,blank,seals,medals,current,normalize,tally,finish,add,remove,encode,decode,open};
 });
