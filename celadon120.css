@@ -479,3 +479,20 @@
   :root:lang(zh) body #lobby-screen #btn-open-battle-drawer .guofeng-title{font-size:clamp(17px,5.1vw,22px)!important}
  }
 }
+
+
+@layer wss-ink{
+ :root body #lobby-screen .wss-stage-chip:is([onclick],#btn-stage-perf){--art123:var(--folio123)}
+ :root body #lobby-screen #btn-stage-perf[aria-pressed=true]{background:linear-gradient(115deg,#063426bf,#0726388c),var(--folio123) center/cover!important}
+ :root body #lobby-screen .wss-stage-chip[onclick*="btn-stage-gallery"]{--folio123:url(ink/bg_spring.webp)}
+ :root body #lobby-screen .wss-stage-chip[onclick*="btn-open-studio"]{--folio123:url(ink/bg_summer.webp)}
+ :root body #lobby-screen .wss-stage-chip[onclick*="btn-open-history"]{--folio123:url(ink/bg_lol_freljord.webp)}
+ :root body #lobby-screen .wss-stage-chip[onclick*="reputation"]{--folio123:url(ink/bg_lol_piltover.webp)}
+ :root body #lobby-screen .wss-stage-chip[onclick*="cards"]{--folio123:url(ink/scene92-63-s.webp)}
+ :root body #lobby-screen #btn-stage-perf{--folio123:url(ink/scene92-64-s.webp)}
+ :root body #lobby-screen #btn-stage-zen-footer{--folio123:url(ink/scene92-65-s.webp)}
+ @media(orientation:landscape) and (max-height:520px){
+  :root body #lobby-screen .wss-rail-btn{padding-inline:2px!important;gap:2px!important}
+  :root body #lobby-screen .wss-rail-btn .wss-rail-dot{right:2px!important}
+ }
+}
