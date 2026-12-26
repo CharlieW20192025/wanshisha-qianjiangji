@@ -3842,7 +3842,8 @@ const Journey109=(()=>{
     field:null,page:null,vows:0,edict:0,taken:[],recent:[],stars:[],protected:0,timers:{},pulses:[],
     rage:0,anchor:0,born:r.t,danger:0,patrol:r.t+6,procs:0,beat:0,elite:0,first:r.t+4.3,nextFork:r.round87+3,
     shown:!!saved,hard:0,renown:0,walk:0,spent:0,storm:0,order:0,clash:0,skill:0,fire:0,grace:0,combo:0};
-   if(heat===3)s.hexes.push(1+next(s)%5);
+   // The starting curse must not advance the draft and reroll sequence.
+   if(heat===3)s.hexes.push(openingCurse109(seed));
    if(mode===3){s.daily=mapCode===-1;s.day=today();s.jade=18;r.bossAt=Infinity;r.next90=Infinity}
   }
   const s=r.road109;study(s);scale(r);
@@ -4917,9 +4918,18 @@ const Journey109=(()=>{
   return button('jConfig',`<small>${bands[tier()]} · ${modeName()}</small><h2>九渡　<span>择路入山</span></h2><b>设置 ›</b>`,'land wide fordHome109')+
    `<p>三章九战，择路夺宝　·　最高 ${a.best||0} / 9 渡</p><small class="desc84">${p?.day===today()?'今日同图最高 '+p.points+' 分':'通关 +'+[18,24,30,36][tier()]+' 元宝'} · 发现 ${a.found?.length||0} / 36 件遗珍</small>`
  }
+ const openingCurse109=seed=>1+step(mix(seed,111))%5;
+ function previewHand109(heat){
+  if(!mapCode)return '';
+  const seed=mapCode===-1?daily():mapCode;
+  const draft={random:mix(seed,111),items:Array(36).fill(0),counts:Array(6).fill(0)};
+  const hand=offers(draft).map(i=>loot[i][0]).join('、');
+  const curse=heat===3?curses[openingCurse109(seed)]:null;
+  return '<br>起手三选一 · '+hand+(curse?'<br>开局诅咒 · '+curse[0]+'　'+curse[1]:'')
+ }
  function menu(){
   const a=stats(),v=tier();
-  const seeds=mode!==3?'':`<section class="seed109"><h3>九渡图号</h3><p>同一图号有相同的道路与开局遗珍。每日按北京时间换图。</p><div>${button('jSeed:0','随机',mapCode===0?'gold':'')}${button('jSeed:-1','今日 '+daily(),mapCode===-1?'gold':'')}${okay(a.last,1000000)&&a.last>=100000?button('jSeed:'+a.last,'上局 '+a.last):''}</div><div><input aria-label="六位图号" placeholder="输入六位图号" inputmode="numeric" maxlength="6" value="${mapCode>0?mapCode:''}">${button('jCode','采用图号')}</div><small role="status">当前 · ${modeName()}</small></section>`;
+  const seeds=mode!==3?'':`<section class="seed109"><h3>九渡图号</h3><p>同一图号有相同的道路与开局遗珍。每日按北京时间换图。</p><div>${button('jSeed:0','随机',mapCode===0?'gold':'')}${button('jSeed:-1','今日 '+daily(),mapCode===-1?'gold':'')}${okay(a.last,1000000)&&a.last>=100000?button('jSeed:'+a.last,'上局 '+a.last):''}</div><div><input aria-label="六位图号" placeholder="输入六位图号" inputmode="numeric" maxlength="6" value="${mapCode>0?mapCode:''}">${button('jCode','采用图号')}</div><small role="status">当前 · ${modeName()}${previewHand109(v)}</small></section>`;
   modal(mast('风浪与行记',modes[mode]+'　/　仅调整新开战局',9)+`<div class="mid109"><div class="heat109">${bands.map((x,i)=>button('jHeat:'+i,`<b>${x}${i===v?'　✓':''}</b><small>${tradeoffs[i]}</small>`,i===v?'pressed109':'')).join('')}</div>${seeds}<p class="note109">${a.clears||0} 次通关　·　${a.masters?.length||0} 位英雄登顶　·　${a.found?.length||0} / 36 遗珍</p></div><footer class="foot109">${button('jBook','图鉴与搭配')}${mode===3?button('jReview','行记'):''}${button('jApply','完成','gold')}</footer>`,'route109 opt109')
  }
  function journal(tab=0){

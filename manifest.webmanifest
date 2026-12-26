@@ -1,7 +1,7 @@
 {
   "name": "万史杀 · 千将纪",
   "short_name": "万史杀",
-  "description": "V111 双城映卷 · 双端同档 · 九州万业 · 万境星途 · 超级活动 · 万象奇物 · 祥学赐福 · 追鹤令 · 双城追逐",
+  "description": "V111.1 双城映卷 · 双端同档 · 九州万业 · 万境星途 · 超级活动 · 万象奇物 · 祥学赐福 · 追鹤令 · 双城追逐",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
