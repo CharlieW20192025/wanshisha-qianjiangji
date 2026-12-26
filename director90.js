@@ -226,3 +226,55 @@ window.Director90=(()=>{
  },true);
  return {watch,stop,stream,release,focus,handoff,subtitle,gallery,saveVideo}
 })();
+
+// During a session only the foreground film owns its audio. Poster previews stay silent.
+window.MeridianPV=(()=>{
+ 'use strict';
+ const key='wss-film-size-meridian';
+ let pref='auto',sound=false,owner=null;
+ try{const a=localStorage.getItem(key);if(['auto','hd','eco'].includes(a))pref=a}catch{}
+ const constrained=()=>!!(navigator.connection?.saveData||['slow-2g','2g','3g'].includes(navigator.connection?.effectiveType)||window.__WSS_PERF_ECO||matchMedia('(pointer:coarse)').matches);
+ const lite=()=>pref==='eco'||pref==='auto'&&constrained();
+ function file(name,low=lite()){
+   return low?name.replace(/^(heyin-duet)\.mp4(?=\?|$)/,'$1-lite.mp4'):name
+ }
+ const quality=()=>lite()?'720p · 30 帧':'1080p · 60 帧';
+ function select(el){
+   if(!el)return;
+   el.value=pref;el.onchange=()=>{
+    pref=el.value;try{localStorage.setItem(key,pref)}catch{}
+    document.dispatchEvent(new Event('wss-film-size'));
+   }
+ }
+ function check(v){
+  const playing=!v.muted&&v.volume>0&&!v.paused&&!v.ended&&v.isConnected&&!document.hidden;
+  if(playing&&owner!==v){if(owner&&!owner.paused)owner.pause();owner=v}
+  if(owner===v&&!playing)owner=null;
+  document.dispatchEvent(new CustomEvent('wss-film-sound',{detail:!!owner}))
+ }
+ const mark=b=>{
+  if(!b)return;
+  b.setAttribute('aria-pressed',String(sound));
+  b.setAttribute('aria-label',sound?'静音影片':'开启影片声音');
+  b.title=sound?'静音影片':'开启影片声音';
+  b.textContent=sound?'有声':'静音'
+ };
+ function attach(v,b){
+  v.muted=!sound;
+  mark(b);
+  if(!v.hasAttribute('data-film-bound')){
+   v.dataset.filmBound='1';
+   for(const e of ['playing','volumechange','pause','ended','emptied','abort','error'])v.addEventListener(e,()=>check(v))
+  }
+  return v
+ }
+ function toggle(v,b){
+   if(!v)return;
+   sound=v.muted;v.muted=!sound;mark(b);check(v)
+ }
+ function fallback(v,b){sound=false;v.muted=true;mark(b);check(v)}
+ function low(v){return /-lite\.mp4(?:\?|$)/.test(v.currentSrc||v.src)}
+ function stride(v){return low(v)?2:1}
+ document.addEventListener('visibilitychange',()=>{if(owner)check(owner)});
+ return Object.freeze({file,select,quality,lite,constrained,attach,toggle,fallback,low,stride,mark,get pref(){return pref}})
+})();

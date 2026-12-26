@@ -13,7 +13,7 @@ function message(title,sub,action,preview=false){
   const button=document.createElement('button');button.type='button';button.textContent='继续补看';
   button.onclick=e=>{e.stopPropagation();node.remove();action()};node.append(button)
  }
- const screen=document.querySelector('#show89[open]');
+ const screen=document.querySelector('#show89[open],#screen109[open]');
  (screen||document.body).append(node);
  clearTimeout(timer);timer=setTimeout(()=>node.remove(),action?5600:3450)
 }
@@ -91,23 +91,34 @@ function advance(from,to){
  const next=merge(r.ranges,from,to,r.duration);
  if(next!==r.ranges){r.ranges=next;r.changed=true;flush()}
 }
-function bind(film){
- const beginMovie=()=>begin('intro','quay114',film.duration,t=>{film.currentTime=t});
+function bind(film,id='intro'){
+ // A decoder may send late events after a source switch. Only the session
+ // that opened the reward may save its ranges or close the record.
+ const controller=new AbortController(),options={signal:controller.signal};
+ let session=null;
+ const beginMovie=()=>{
+  begin(id,'meridian1',film.duration,t=>{if(session===record&&film.isConnected)film.currentTime=t});
+  session=record
+ };
  const read=()=>{
-  const r=record;
-  if(!owned(r)||r.id!=='intro')return;
-  const played=film.played;
+  if(!session||session!==record||!owned(session)||session.id!==id)return;
+  const r=session,played=film.played;
   for(let j=0;j<played.length;j++){
    const next=merge(r.ranges,played.start(j),played.end(j),r.duration);
    if(next!==r.ranges){r.ranges=next;r.changed=true}
   }
   flush()
  };
- film.addEventListener('loadedmetadata',beginMovie);
- for(const type of ['timeupdate','seeked','pause','ended'])film.addEventListener(type,read);
- window.addEventListener('pagehide',()=>{read();flush(true)});
- document.addEventListener('visibilitychange',()=>{if(document.hidden){read();flush(true)}});
- return ()=>{read();finish()}
+ film.addEventListener('loadedmetadata',beginMovie,options);
+ for(const type of ['timeupdate','seeked','pause','ended'])film.addEventListener(type,read,options);
+ function store(){if(session&&session===record){read();flush(true)}}
+ window.addEventListener('pagehide',store,options);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)store()},options);
+ return ()=>{
+  if(film.id!=='pv-film')controller.abort();
+  if(session&&session===record){read();finish()}
+  session=null
+ }
 }
 return {bind,begin,advance,finish}
 })();

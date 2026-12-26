@@ -71,7 +71,7 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
 <link rel="manifest" href="manifest.webmanifest?v=123.4" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=stars-57a60d00" />
 
-<title>万界狂想曲 | V123.4 锦绣重开</title>
+<title>万界狂想曲 | V124 鹤引三境</title>
 <link rel="preload" href="festival/gifts.webp" as="image" fetchpriority="high">
 <script>if(location.protocol!=='file:')for(const i of [1,0])document.write('<link rel="preload" href="ink/puppet84-'+i+'.webp" as="image" fetchpriority="high">')</script>
 <link rel="preload" href="ink/worlds-title.webp" as="image" fetchpriority="high">
@@ -553,7 +553,7 @@ body #clearing101 select{font-size:16px;min-height:42px}
 }
 @media(max-width:374px){body #clearing101 nav.econNav{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-height:500px) and (orientation:landscape){body #clearing101 header{position:static}body #clearing101 .xnote{top:0}body #account-modal>div:first-child{max-width:94vw!important}body #account-modal #acct-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}body #account-modal #acct-form>*{min-width:0}body #account-modal #acct-form>:nth-child(n+3){grid-column:1/-1}}
-</style><link rel="stylesheet" href="cinema109.css?v=1">
+</style><link rel="stylesheet" href="cinema109.css?v=meridian1">
 <style id="study112">
 /* 研习室共用标准对话框。列表与详情各自滚动，手机下将目录收在顶部。 */
 #damage112,.lab-entry112{border:1px solid #9b844c;border-radius:9px;padding:7px 12px;background:linear-gradient(125deg,#49391e,#242031);color:#ffe6a2;font-weight:800;cursor:pointer;font-size:13px}
@@ -8365,10 +8365,10 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
 <script src="vault89.js?v=92-quill1181"></script>
 <script src="keys90.js?v=crane-edge&ops=120"></script>
 <script src="draw89.js?v=92&items=1"></script>
-<script src="director90.js?v=93hd4"></script>
+<script src="director90.js?v=meridian1"></script>
 <script src="ritual90.js?v=92"></script>
-<script src="pvCut90.js?v=quay114"></script>
-<script src="pvGifts90.js?v=quay114"></script>
+<script src="pvCut90.js?v=meridian1"></script>
+<script src="pvGifts90.js?v=meridian1"></script>
 <script src="baigong113.js?v=1"></script>
 <script src="atlas-bag113.js?v=1"></script>
 <script src="treasury113.js?v=1-gift1125"></script>
@@ -9223,30 +9223,31 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <canvas id="petals81" aria-hidden="true" hidden></canvas>
   <div id="pv-notice" role="status"></div>
-  <video id="pv-film" data-src="heyin-duet.mp4?v=quay114" poster="ink/heyin114.webp" muted playsinline webkit-playsinline preload="none" aria-hidden="true"></video>
+  <video id="pv-film" data-src="heyin-duet.mp4?v=meridian1" poster="ink/heyin114.webp?v=meridian1" muted playsinline webkit-playsinline preload="none" aria-hidden="true"></video>
   <button type="button" id="sg-cover" aria-haspopup="dialog" translate="no"><span aria-hidden="true">✦</span> Starglade <b>5v5</b></button>
   <button type="button" id="edge-cover" aria-label="鹤刃行 · 单机动作闯关" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 21 5-5m-3-3 6 6M8 13l10-10 3-1-1 4L10 16M4 19l1 1"/></svg>鹤刃行</button>
-  <button type="button" id="premiere109" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" width="20" height="20" stroke="currentColor" stroke-width="1.7"><path d="M3 6h18v14H3zm0 4h18M7 6l4 4m2-4 4 4"/><path d="M10 12v6l5-3z" fill="currentColor"/></svg>双片影院</button><div class="pv-top">
+  <button type="button" id="premiere109" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" width="20" height="20" stroke="currentColor" stroke-width="1.7"><path d="M3 6h18v14H3zm0 4h18M7 6l4 4m2-4 4 4"/><path d="M10 12v6l5-3z" fill="currentColor"/></svg>光影剧场</button><div class="pv-top">
     <div class="pv-left">
       <div class="pv-logo"><h1><img class="worlds-sign" src="ink/worlds-small.webp" width="486" height="162" alt="万界狂想曲" translate="no" draggable="false"></h1></div>
       <button id="pv-mode" type="button" aria-controls="pv-film" aria-expanded="false" title="序章 · 鹤引三境">序章 PV</button>
+      <button id="pv-sound" type="button" aria-controls="pv-film" aria-label="开启影片声音" aria-pressed="false">静音</button>
       <button type="button" id="sakura81" aria-label="樱花飘落" aria-pressed="true"><svg viewBox="-14 -14 28 28" aria-hidden="true"><path transform="rotate(0)" d="M0 -1C-3 -3 -7 -9 -2 -12L0 -10L2 -12C7 -9 3 -3 0 -1Z"/><path transform="rotate(72)" d="M0 -1C-3 -3 -7 -9 -2 -12L0 -10L2 -12C7 -9 3 -3 0 -1Z"/><path transform="rotate(144)" d="M0 -1C-3 -3 -7 -9 -2 -12L0 -10L2 -12C7 -9 3 -3 0 -1Z"/><path transform="rotate(216)" d="M0 -1C-3 -3 -7 -9 -2 -12L0 -10L2 -12C7 -9 3 -3 0 -1Z"/><path transform="rotate(288)" d="M0 -1C-3 -3 -7 -9 -2 -12L0 -10L2 -12C7 -9 3 -3 0 -1Z"/><circle r="2" fill="#ffda83"/></svg><span>樱花 · 开</span></button>
     </div>
     <nav>
       <button id="btn-title-account"><i id="title-acct-dot"></i><span id="title-acct-label">登录</span></button>
       <button id="btn-title-music-toggle" aria-label="切换音乐"><span id="title-music-ico">♫</span><span id="title-music-label">奏响战歌</span></button>
-      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V123.4 更新公告</button>
+      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V124 更新公告</button>
       <button id="btn-title-settings" aria-keyshortcuts="Escape" title="设置">设置</button>
     </nav>
   </div>
   <div class="pv-bottom">
-    <div class="pv-dialog"><img id="pv-face" alt="" class="object-cover object-top"><div><strong id="pv-name">凯特琳</strong><p id="pv-line">金克丝！把封书的牌还给我！</p></div></div>
+    <div class="pv-dialog"><img id="pv-face" alt="" class="object-cover object-top"><div><strong id="pv-name">凯特琳</strong><p id="pv-line">一人一张。你先。</p></div></div>
     <div class="pv-row">
       <div class="pv-controls">
         <button id="pv-toggle" aria-label="暂停预告片">Ⅱ</button><button id="pv-reset" aria-label="重新播放">↺</button>
         <button id="pv-back5" aria-label="后退 5 秒">−5 秒</button><button id="pv-more5" aria-label="前进 5 秒">+5 秒</button>
         <button id="pv-prev" aria-label="上一帧" title="上一帧" hidden>‹</button><button id="pv-next" aria-label="下一帧" title="下一帧" hidden>›</button>
-        <a class="pvSave8" href="heyin-duet-cn.mp4?v=quay114" download="万界狂想曲·鹤引三境-雨港重剪-中字1080p.mp4" title="下载《鹤引三境》全动态重制版 · 1080p 中文字幕 MP4" aria-label="下载《鹤引三境》到本地"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>下载本地</span></a><div class="pv-scrub"><div><span id="pv-chapter">序章　追牌</span><small id="pv-time">0:00</small></div>
+        <a class="pvSave8" href="heyin-duet-cn.mp4?v=meridian1" download="万界狂想曲·鹤引三境-中字1080p.mp4" title="下载《鹤引三境》 · 1080p 中文字幕 MP4" aria-label="下载《鹤引三境》到本地"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>下载本地</span></a><div class="pv-scrub"><div><span id="pv-chapter">序章　鹤引三境</span><small id="pv-time">0:00</small></div>
         </div>
       </div>
 
@@ -9319,7 +9320,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     </style>
     <style>#net100 #live101{font-size:14px;color:#89e8cd;flex:1 0 100%;margin:5px 0;line-height:1.45}#net100 #live101[data-state="hold"]{color:#ffd492}#net100 #live101[hidden]{display:none}</style>
 
-    <div class="edition121" id="edition-account121"><span>游戏版本</span> <strong translate="no">V123.4</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
+    <div class="edition121" id="edition-account121"><span>游戏版本</span> <strong translate="no">V124</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
 <details id="tools100"><summary>备用工具 · 直连换机、离线备份与注销</summary>
     <section hidden id="backups119"><p id="backupInfo119" role="status"></p>
 <button type="button" id="saveLocal119" hidden>保存合并前本机档</button>
@@ -9414,7 +9415,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="flex items-center justify-between pb-3 border-b border-slate-700/80">
       <div>
         <h3 id="settings-heading" class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
-        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V123.4</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
+        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V124</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
         <p id="art951" class="text-xs text-slate-300" hidden></p>
       </div>
       <div class="desk-home-actions">
@@ -9458,11 +9459,14 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="pv-dl-box100" aria-label="高清 PV 视频本地下载">
       <div class="pv-dl-head100">
         <strong>🎬 高清 PV 视频直下（1080p 60fps）</strong>
-        <small>手机 / 电脑均可直接保存本地</small>
+        <small>下载均为 1080p。序章画质在下次播放时生效。</small>
+        <label class="filmPrefsPV">序章画质
+        <select aria-label="序章画质" id="pv-quality" class="qualityPV"><option value="auto">自动（手机省流）</option><option value="hd">高清 1080p · 60 帧</option><option value="eco">省流 720p · 30 帧</option></select>
+        </label>
       </div>
       <div class="pv-dl-grid100">
-        <a class="pvSave8 pv-dl-card100" href="heyin-duet-cn.mp4?v=quay114" download="万界狂想曲·鹤引三境-雨港重剪中字1080p.mp4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><div><b>序章 · 鹤引三境（中字版）</b><small>全22镜全动态 · 1080p 60fps</small></div><span>下载</span></a>
-        <a class="pvSave8 pv-dl-card100" href="heyin-duet.mp4?v=quay114" download="万界狂想曲·鹤引三境-雨港重剪无字1080p.mp4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><div><b>序章 · 鹤引三境（无字版）</b><small>全22镜全动态 · 纯净画面</small></div><span>下载</span></a>
+        <a class="pvSave8 pv-dl-card100" href="heyin-duet-cn.mp4?v=meridian1" download="万界狂想曲·鹤引三境-中字1080p.mp4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><div><b>序章 · 鹤引三境（中字版）</b><small>1 分 21 秒 · 41 镜 · 1080p 60fps</small></div><span>下载</span></a>
+        <a class="pvSave8 pv-dl-card100" href="heyin-duet.mp4?v=meridian1" download="万界狂想曲·鹤引三境-无字1080p.mp4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><div><b>序章 · 鹤引三境（无字版）</b><small>1 分 21 秒 · 41 镜 · 纯净画面</small></div><span>下载</span></a>
         <a class="pvSave8 pv-dl-card100" href="crossing-film.mp4?v=pv112" download="万界狂想曲·第十二响-2分42秒中字1080p.mp4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><div><b>剧场版 · 第十二响（中字版）</b><small>2分42秒导演剪辑 · 1080p 60fps</small></div><span>下载</span></a>
         <a class="pvSave8 pv-dl-card100" href="crossing90.mp4?v=pv112" download="万界狂想曲·第十二响-2分42秒无字1080p.mp4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><div><b>剧场版 · 第十二响（无字版）</b><small>2分42秒导演剪辑 · 纯净画面</small></div><span>下载</span></a>
       </div>
@@ -9890,7 +9894,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="wss-stage-bottombar">
         <div class="wss-stage-summary">
           <span class="worlds-bar"><img class="worlds-sign" src="ink/worlds-small.webp" width="486" height="162" alt="万界狂想曲" translate="no" draggable="false"></span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V123.4 锦绣重开</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V124 鹤引三境</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万境星途 · 一万场超级活动已开放，进入「万史历」追踪</span>
         </div>
@@ -11322,8 +11326,14 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">当前版本与历史更新。点开版号查看更新内容。</p>
-    <div class="edition121" id="edition-news121"><span>游戏版本</span> <strong translate="no">V123.4</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
-    <details data-release="V123.4" open><summary><strong>V123.4</strong> 锦绣重开</summary><div class="release-note">
+    <div class="edition121" id="edition-news121"><span>游戏版本</span> <strong translate="no">V124</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
+    <details data-release="V124" open><summary><strong>V124</strong> 鹤引三境 · 序章重绘</summary><div class="release-note">
+      <p>点封面「序章 PV」观看新版《鹤引三境》。落日下的一局杀与闪结束后，金克丝从画册里抽走了黑色羽封，凯特琳一路追到桥上。两人得和孙宏祥一起把墨龙引开。</p>
+      <p>「光影剧场」只保留序章和《第十二响》，撤下交叉混剪。选择序章里的「踏墨合拍」，跟着动作点按十二次。剧情寻物保留八条线索，已按新镜头重新定位。</p>
+      <p>序章提供高清和省流两档。手机默认按需播放 720p 30 帧，电脑默认 1080p 60 帧。想听序章配乐和动作音效，播放时点「静音」。设置可下载高清中字版和无字版。</p>
+      <p>保留《第十二响》的原片、断点和剧照收藏。旧序章的定位单独保存。已领取的首映礼不重复发放。电脑按 Esc 可打开设置，点「返回主界面」离开当前页面。</p>
+    </div></details>
+    <details data-release="V123.4"><summary><strong>V123.4</strong> 锦绣重开</summary><div class="release-note">
     <p>大厅、钱庄、招募、行囊、设置和玩法菜单按主题配图，绿色和半透明按钮选用万境画集。保留登录页「开始游戏」、原有非绿色实心按钮和卡面。</p>
     <p>请到邮箱领取「锦绣重开」补偿。内含 3,888,888 元宝、38,888 声望、9 钻石、四款显卡各 129 张（合计 516 张）、16 个至臻宝箱等。永久有效，每个账号限领一次。</p>
     <button type="button" id="mail-jump123">前往邮箱领取补偿</button>
@@ -27588,6 +27598,13 @@ const tutBtn1 = document.getElementById('btn-start-tutorial');
   let synthTimer = null;
   let synthStep = 0;
   let localAudioEl = new Audio();
+  let filmAudible=false,filmPreviousMute=false;
+  document.addEventListener('wss-film-sound',e=>{
+   if(filmAudible===!!e.detail)return;
+   if(e.detail)filmPreviousMute=localAudioEl.muted;
+   filmAudible=!!e.detail;
+   localAudioEl.muted=filmAudible||filmPreviousMute
+  });
   localAudioEl.preload = 'auto';
 
   window.wssVol821=()=>cfg.sfxOn?cfg.sfxVol:0;
@@ -27755,7 +27772,7 @@ const tutBtn1 = document.getElementById('btn-start-tutorial');
     const stepMs = Math.round((60000 / tr.bpm) / 2);
 
     function tickNote() {
-      if (!cfg.bgmOn || document.hidden) return;
+      if (!cfg.bgmOn || document.hidden || filmAudible) return;
       const c = getAudioCtx();
       if (!c) return;
       const now = c.currentTime + 0.02;
@@ -35471,13 +35488,28 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       if(film.networkState===HTMLMediaElement.NETWORK_IDLE)film.load();
       // Some mobile browsers defer loading until a play request, even when preload is auto.
       primeTimer92=setTimeout(()=>{
-        if(ticket===prime92&&visible()&&!stopped&&!splash.classList.contains('classic-open'))film.play().catch(updateButton)
+        if(ticket===prime92&&visible()&&!stopped&&!splash.classList.contains('classic-open'))film.play().catch(attemptOpening)
       },850)
-    }else film.play().catch(updateButton);
+    }else film.play().catch(attemptOpening);
     updateButton();
   }
   const endIntro90=PvGifts90.bind(film);
-  film.muted=true;film.autoplay=false;
+  const media=MeridianPV;
+  media.select($('quality'));
+  document.addEventListener('wss-film-size',()=>{$('quality').value=media.pref});
+  media.attach(film,$('sound'));film.autoplay=false;
+  $('sound').onclick=()=>{media.toggle(film,$('sound'));showTools()};
+  function loadOpening(){
+    delete film.dataset.tried;
+    film.dataset.start='0';media.attach(film,$('sound'));
+    film.src=media.file(film.dataset.src)
+  }
+  function attemptOpening(err){
+    if(err.name==='NotAllowedError'&&!film.muted&&!stopped&&visible()&&!splash.classList.contains('classic-open')){
+      media.fallback(film,$('sound'));film.play().catch(updateButton);return
+    }
+    updateButton()
+  }
   film.addEventListener('play',updateButton);film.addEventListener('pause',updateButton);
   if(!film.requestVideoFrameCallback)film.addEventListener('timeupdate',caption);
   const mode=$('mode'),start=document.getElementById('btn-start-game-hero');
@@ -35498,7 +35530,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if(useMovie){
       row.append(start);
       start.innerHTML='进入游戏 <b>❯</b>';
-      if(!film.hasAttribute('src')||film.error)film.src=film.dataset.src;
+      if(!film.hasAttribute('src')||film.error)loadOpening();
     }else{
       home.append(start);
       start.innerHTML='<span class="wss-btn-sheen" aria-hidden="true"></span><span class="wss-btn-text">开始游戏</span><span class="wss-btn-seal" aria-hidden="true">启</span>';
@@ -35511,7 +35543,12 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     sync();
   }
   function fallback(){
-    if(splash.classList.contains('classic-open'))return;
+    if(splash.classList.contains('classic-open')||!film.hasAttribute('src'))return;
+    if(!film.dataset.tried){
+      film.dataset.tried='1';
+      film.dataset.start=String(Number.isFinite(film.currentTime)?film.currentTime:0);
+      film.src=media.file(film.dataset.src,!media.low(film));sync();return
+    }
     selectMode(false,true);
     $('notice').textContent='PV 暂时无法播放，已恢复互动追逐';
     clearTimeout(noticeTimer);
@@ -35524,13 +35561,18 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     }
   });
 
+  film.addEventListener('loadedmetadata',()=>{
+    const t=Number(film.dataset.start);
+    if(t>0&&t<film.duration)film.currentTime=t;
+    film.dataset.start='0'
+  });
   film.addEventListener('error',fallback);
   film.addEventListener('ended',()=>{if(!splash.classList.contains('classic-open')){selectMode(false,false);mode.focus({preventScroll:true})}});
   $('toggle').onclick=()=>{stopped=!film.paused;sync()};
   function stepShot(delta){
     if(!film.paused||splash.classList.contains('classic-open')||!visible())return;
     stopped=true;
-    const dest=Math.max(0,Math.min(filmFrames-1,frameAt(film.currentTime)+delta));
+    const dest=Math.max(0,Math.min(filmFrames-1,frameAt(film.currentTime)+delta*media.stride(film)));
     if(dest===frameAt(film.currentTime))return;
     film.currentTime=(dest+.25)/filmFps;
     caption();
@@ -35546,7 +35588,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   $('more5').onclick=()=>seekFilm(5);
   function syncFilmMemory(){
     clearTimeout(releaseMovie);
-    if(!splash.classList.contains('classic-open') && visible() && !film.hasAttribute('src'))film.src=film.dataset.src;
+    if(!splash.classList.contains('classic-open') && visible() && !film.hasAttribute('src'))loadOpening();
     sync();
     if(splash.classList.contains('title-hidden') && film.hasAttribute('src')){
       releaseMovie=setTimeout(()=>{if(splash.classList.contains('title-hidden')){film.removeAttribute('src');film.load()}},1800);
@@ -35557,13 +35599,19 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   watcher.observe(document.getElementById('game-announcements'),{attributes:true,attributeFilter:['open']});
   document.addEventListener('visibilitychange',syncFilmMemory);
   selectMode(false,false);
+  if(new URL(location.href).searchParams.get('pv')==='intro'){
+    const openIntro=()=>{if(splash.isConnected&&splash.classList.contains('classic-open'))selectMode(true,false)};
+    if(document.getElementById('wss-boot'))window.addEventListener('wss-cover-ready',openIntro,{once:true});
+    else openIntro();
+  }
   if(location.protocol!=='file:'&&'serviceWorker' in navigator){
     const pack=$('pack');
     navigator.serviceWorker.ready.then(reg=>{
       pack.hidden=false;
       const films=document.createElement('button');
       films.type='button';films.id='pv-offline92';films.style.cssText=pack.style.cssText;
-      films.textContent='离线保存双 PV 与抽卡演出（约 340 MB）';
+      const labelFilm=()=>films.textContent='离线保存序章（'+media.quality()+'）、剧场版与抽卡演出';
+      labelFilm();document.addEventListener('wss-film-size',()=>{if(!films.disabled)labelFilm()});
       pack.after(films);
       films.onclick=()=>{
        if(!reg.active||films.disabled)return;
@@ -35576,7 +35624,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
          if(d.done)end92(d.failed?'尚缺 '+d.failed+' 部，点击续传':'已离线保存 '+d.count+' 部演出');
          else{wait92();films.textContent='离线影片　'+d.count+' / '+d.total}
        };
-       reg.active.postMessage('film92',[ch.port2])
+       reg.active.postMessage(media.lite()?'film92-eco':'film92',[ch.port2])
       };
       pack.onclick=async()=>{
         pack.disabled=true;pack.textContent='正在检查离线资源…';
@@ -38887,9 +38935,9 @@ window.League95=(()=>{
 <script src="puzzle104.js?v=river110"></script>
 <link rel="stylesheet" href="wishes.css?v=hire2"><script src="wishes.js?v=hire2"></script>
 <script src="super104.js?v=river110-quill1181"></script>
-<script src="locale120.js?v=121&tactics=122&accounts=1&layout=122.2&art=123.4"></script>
+<script src="locale120.js?v=meridian1"></script>
 <script src="locale97.js?v=121"></script>
-<script src="cinema109.js?v=quay114-quill1181"></script>
+<script src="cinema109.js?v=meridian1"></script>
 <link rel="stylesheet" href="shan-map113.css">
 <link rel="stylesheet" href="shan-battle113.css">
 <link rel="stylesheet" href="shan113.css">
@@ -39081,7 +39129,7 @@ window.League95=(()=>{
 #title-splash-screen #btn-title-announcements{--banner:#172856;--shine:#ffe2a575;--symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20stroke%3D%22%23ffe2a5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.9%22%3E%3Cpath%20d%3D%22M3%2012h6L23%205v22L9%2020H3zM9%2012v8l3%209H7l-2-9m22-4h4m-4-5%203-3m-3%2013%203%203%22%2F%3E%3C%2Fsvg%3E")}
 </style>
 <link rel="stylesheet" href="sync-view119.css?v=1">
-<script src="school-data119.js?v=121&ops=120&tide=120.1&tactics=122"></script>
+<script src="school-data119.js?v=meridian1"></script>
 <script src="school119.js?v=120"></script>
 <link rel="stylesheet" href="school119.css?v=120">
 <link rel="stylesheet" href="mobile119.css?v=1">

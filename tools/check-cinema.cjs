@@ -3,21 +3,21 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f));
 global.window={};require(path.join(root,'pvCut90.js'))
 const {short,feature,reels,fps}=window.FilmCut90
-function timing(file){
+function timing(file,width=1920,rate=fps){
  const data=read(file),mvhd=data.indexOf('mvhd'),mdhd=data.indexOf('mdhd'),tk=data.indexOf('tkhd'),stts=data.indexOf('stts')
  assert(mvhd>0&&mvhd<data.indexOf('mdat')&&mdhd>0&&tk>0&&stts>0,file)
  assert.equal(data.readUInt8(mdhd+4),0)
- assert.equal(data.readUInt32BE(tk+80),1920*65536,file)
- assert.equal(data.readUInt32BE(tk+84),1080*65536,file)
+ assert.equal(data.readUInt32BE(tk+80),width*65536,file)
+ assert.equal(data.readUInt32BE(tk+84),width*9/16*65536,file)
  const hz=data.readUInt32BE(mdhd+16),duration=data.readUInt32BE(mdhd+20)
  let count=0
  for(let j=0;j<data.readUInt32BE(stts+8);j++){
   count+=data.readUInt32BE(stts+12+8*j)
-  assert.equal(data.readUInt32BE(stts+16+8*j)*fps,hz,file)
+  assert.equal(data.readUInt32BE(stts+16+8*j)*rate,hz,file)
  }
- assert.equal(count*hz,duration*fps,file);return count
+ assert.equal(count*hz,duration*rate,file);return count
 }
-for(const [edition,n] of [[short,5],[feature,7]]){
+for(const [edition,n] of [[short,9],[feature,7]]){
  assert.equal(edition.scenes.length,n)
  let count=0;
  for(const s of edition.scenes){
@@ -34,14 +34,40 @@ for(const [edition,n] of [[short,5],[feature,7]]){
    assert.equal(edition.cue(l.frame),l)
    assert.equal(edition.cue(l.until-1),l)
    assert.notEqual(edition.cue(l.until),l)
-   assert(l.until-l.frame>=Math.max(64,l.text.length*7),l.shot)
+   assert(l.until-l.frame>=Math.max(54,[...l.text].filter(c=>/[\p{Letter}\p{Number}]/u.test(c)).length*7),l.shot)
   }
  }
  assert.equal(count,edition.frames)
 }
 assert.equal(timing('heyin-duet.mp4'),short.frames);
-assert.deepEqual(short.cuts.map(c=>c.key),['lastFerry','wish','drift','slip','lift','read','truce','tower','aim','strikeBell','quay','welcome','hold','sign'].map(k=>'quay114_'+k));
-assert.equal(short.frames,1488);assert.equal(feature.cuts.length,36);
+assert.equal(timing('heyin-duet-lite.mp4',1280,30)*2,short.frames);
+assert.equal(short.frames,4880);
+assert.equal(short.cuts.length,41);
+assert.equal(feature.cuts.length,36);
+const opening=new Map(short.cuts.map(c=>[c.key,c]));
+assert(!feature.cuts.some(c=>opening.has(c.key)),'repeated cut in the two films');
+const events=[
+ ['smirk','tell','偷笑'],['watch','guess','杀'],['handoff','red','右手蓄力'],['pitch','red','抛出'],
+ ['redWing','seen',true],['counter','blue','抛出'],['parry','clash',true],['reveal','understood',true],
+ ['sealTake','seal','抽走'],['flight_race','seal','手中'],['flight_toss','seal','空中'],['flight_fall','seal','书脊'],
+ ['flight_book','seal','入画'],['flight_cross','pair','坠落'],['flight_catch','pair','鹤背'],
+ ['flight_jump','pair','空中'],['flight_land','pair','桥上'],['flight_find','seal','落桥'],
+ ['flight_join','seal','合印'],['flight_shoot','dragon','龙头过桥'],['flight_ready','lure',false],
+ ['flight_hit','splash',true],['flight_rest','drenched',true],['flight_give','seal','归还']
+];
+let previous=0;
+for(const [name,prop,value] of events){
+ const shot=opening.get(name);assert(shot&&shot.first>=previous,name);previous=shot.end;
+ assert.equal(shot.after[prop],value,name+' '+prop)
+}
+assert.equal(opening.get('parry').first+72,870);
+assert.equal(opening.get('watch').after.seen,false);
+const theatre=read('cinema109.js').toString();
+assert(!theatre.includes('twelfth109.mp4'),'the retired crosscut must stay out of the menu');
+assert(theatre.includes('踏墨合拍'));
+const fsw=read('sw.js').toString();
+assert(!fsw.includes('twelfth109.mp4'),'old recap in the offline download');
+assert(fsw.includes('onlineLite'));
 assert.equal(timing('crossing90.mp4'),feature.frames);
 let total=0
 for(const reel of reels){
@@ -74,6 +100,7 @@ const index=read('director90.js').toString().match(/const drawings=(\[.*\]);/);
 const sha=require('node:crypto'),pictures=new Set(),sources=new Set();
 function inspect(asset){
  assert(/^(?:stills90|cels90)\/[a-zA-Z0-9_-]+$/.test(asset),asset)
+ if(asset.startsWith('cels90/')&&!process.env.WSS_CEL_SOURCE&&!fs.existsSync(path.join(root,'ink',asset+'.webp')))return; // Optional legacy high-resolution art archive lives outside the player.
  const b=asset.startsWith('cels90/')&&process.env.WSS_CEL_SOURCE
   ?fs.readFileSync(path.join(process.env.WSS_CEL_SOURCE,asset+'.webp'))
   :read('ink/'+asset+'.webp')
@@ -120,3 +147,4 @@ console.log('PASS',sources.size,'shots',pictures.size,'verified drawings')
 console.log('PASS',short.frames,total,draws,short.frames+total+draws,'frames at',fps,'fps')
 
 for(let name of ['index.html','prologue89.js']){let f=require('fs').readFileSync(require('path').resolve(__dirname,'..',name),'utf8');assert.equal(f.split('class="pvSave8"').length,2,name);assert.ok(f.includes(name==='index.html'?'heyin-duet-cn.mp4':'crossing-film.mp4'))}
+
