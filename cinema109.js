@@ -175,8 +175,8 @@ function browse(i=choice){
  '<div class="rail109"><h3>选场</h3><span>'+film.time.scenes.length+' 场</span>'+button('quest','剧情寻物','剧情寻物　'+Object.keys(store.wins).length+' / 8')+'</div><div class="cells109">'+sceneStrip(i)+'</div>'+
   '<div class="info109"><span>'+(i?film.time.cuts.length+' 镜　·　'+film.time.scenes.reduce((n,c)=>n+c.lines.length,0)+' 句对白':'光圈缩到金圈时点击，也可以按空格击钟。')+'</span>'+
   (i?button('lines','从台词选片段','对白索引'):'')+
-  (i?'<a href="'+film.src.replace('.mp4',i===1?'-cn.mp4':'-film.mp4')+'?v=pv111" download="'+film.name+'-中字版.mp4">'+icon('save')+'中字版</a>':'')+
-  '<a href="'+film.src+'?v=pv111" download="'+film.name+'.mp4">'+icon('save')+(i?'无字版':'下载短片')+'</a></div>'+
+  (i?'<a href="'+film.src.replace('.mp4',i===1?'-cn.mp4':'-film.mp4')+'?v=pv112" download="'+film.name+'-中字版.mp4">'+icon('save')+'中字版</a>':'')+
+  '<a href="'+film.src+'?v=pv112" download="'+film.name+'.mp4">'+icon('save')+(i?'无字版':'下载短片')+'</a></div>'+
   '<div class="cue109" hidden></div>';
   const words=find('.cue109');
   film.time.scenes.forEach(scene=>scene.lines?.forEach(l=>{
@@ -224,7 +224,7 @@ function shelf(){
    if(pic){const can=document.createElement('canvas');can.width=288;can.height=162;can.getContext('2d').drawImage(v,0,0,288,162);pic.style.backgroundImage='url('+can.toDataURL('image/jpeg',.88)+')'}
    next()
   };
-  v.src=titles[id].src+'?v=pv111'
+  v.src=titles[id].src+'?v=pv112'
  }
 }
 function askQuestion(id){
@@ -367,7 +367,7 @@ function start(i,frame=0,kind='single',paused=false){
    case 'carry':ask=null;find('.puzzle109').hidden=true;resume();break
   }
  };
- v.src=film.src+'?v=pv111';
+ v.src=film.src+'?v=pv112';
  if(!paused)resume()
 }
 node.addEventListener('click',e=>{

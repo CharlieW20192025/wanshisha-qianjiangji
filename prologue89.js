@@ -59,7 +59,7 @@ const subtitles=document.createElement('div');
 subtitles.className='movieLine90';subtitles.setAttribute('aria-live','off');
 el.insertBefore(subtitles,ui);
 // Keep a single decoder clock across chapter boundaries on broadband.
-const fullMovie109={first:0,end:scenes.length,src:'crossing90.mp4?v=pv111',start:0,stop:feature.duration};
+const fullMovie109={first:0,end:scenes.length,src:'crossing90.mp4?v=pv112',start:0,stop:feature.duration};
 let continuous109=false;
 const chapterFiles=scenes.map((_,i)=>chapters.find(a=>i>=a.first&&i<a.end));
 const transfer=Director90.handoff(el);
@@ -147,7 +147,7 @@ function panel(){
  const best=save[record()]||{};
  ui.innerHTML='<div class="story89">'+btn('leave','返回封面')+btn('film','绘卷长篇')+'</div><div class="routes89"><h2>双城追逐</h2><div>飞越木栅，滑过光锁，完美闪避为合击蓄力。</div><div class="paths89">'+tracks.map((s,i)=>btn('path'+i,s,track===i?'sel89':'')).join('')+'</div><div class="paths89">'+pick(['金克丝','凯特琳'],'领跑',hero)+pick(['漫游','疾风','绝影'],'速度',heat)+pick(feats,'目标',goal)+'</div><div id="best89">'+(best.won?'✦ 已达成 · ':'')+'最高 '+(best.score||0)+' 分　藏印 '+Object.values(save).filter(s=>s.won).length+' / 144</div>'+btn('go',goal===5?'无尽出发':'出发 · 60 秒','sel89')+'</div>'
 }
-const bar=()=>'<div class="story89">'+btn('leave','返回封面')+(kind==='film'?btn('edition',extended?'剧情版':'百式长篇')+btn('art','原画')+(extended?'':'<a class="pvSave8" href="crossing-film.mp4?v=pv111" download="万史杀·第十二响-2分42秒完整剧场版1080p.mp4" title="下载《第十二响》2分42秒完整剧场版 · 1080p 中文字幕 MP4" aria-label="下载《第十二响》到本地"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>下载本地</span></a>'):btn('menu','选关'))+btn('pause','暂停')+'</div>';
+const bar=()=>'<div class="story89">'+btn('leave','返回封面')+(kind==='film'?btn('edition',extended?'剧情版':'百式长篇')+btn('art','原画')+(extended?'':'<a class="pvSave8" href="crossing-film.mp4?v=pv112" download="万史杀·第十二响-2分42秒完整剧场版1080p.mp4" title="下载《第十二响》2分42秒完整剧场版 · 1080p 中文字幕 MP4" aria-label="下载《第十二响》到本地"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>下载本地</span></a>'):btn('menu','选关'))+btn('pause','暂停')+'</div>';
 let hideControls;
 function reveal(on=true){
  clearTimeout(hideControls);el.classList.toggle('chrome89',on);
