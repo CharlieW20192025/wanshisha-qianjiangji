@@ -382,12 +382,12 @@
  #game-announcements .announcement-heading h2{font-size:16px}
  #game-announcements .release-list .release-help{font-size:12px;line-height:1.5}
 }
-/* V123 锦绣重开。只画按钮本身，保留图标、已选态、触控区和独立画布。 */
+/* V123.4 配图。只画按钮本身，保留图标、已选态、触控区和独立画布。 */
 @layer wss-ink {
  :root body #lobby-screen #btn-open-battle-drawer {
   background:linear-gradient(100deg,#140e1be0 0%,#110d1ac2 35%,#12091d30 87%),url(ink/bg_lol_noxus.webp) center 49%/cover no-repeat #181122!important;
-  border:1px solid #deb46fa8!important;border-left:5px solid #ff688b!important;
-  border-radius:9px 20px 8px 21px!important;box-shadow:inset 0 0 0 1px #ffe9a51c,0 5px #080e21bc,0 9px 20px #02071270!important
+  border:1px solid #deb46fa8!important;border-left-color:#ff688b!important;
+  border-radius:9px 20px 8px 21px!important;box-shadow:inset 4px 0 #ff688b,inset 0 0 0 1px #ffe9a51c,0 5px #080e21bc,0 9px 20px #02071270!important
  }
  :root body #btn-open-battle-drawer .guofeng-title{
   color:#fff1bf!important;text-shadow:0 2px #8c294a,0 3px 5px #0a030e!important;letter-spacing:.015em!important
@@ -397,11 +397,8 @@
   background:linear-gradient(120deg,#0e1c30b8,#150d21b0),url(ink/bg_classical.webp) center 54%/cover!important;
   color:#ffe7b0!important;border-color:#e0bc7a9a!important;text-shadow:0 1px 3px #080310!important
  }
- :root body #lobby-screen #btn-stage-quick-match{
-  background:linear-gradient(115deg,#ffb72edb,#ffe789ca 55%,#ffb639d1),url(ink/bg_autumn.webp) center/cover!important;color:#281c25!important;border-color:#ffeab3!important;
-  border-radius:5px 12px 5px 12px!important;box-shadow:inset 0 -3px #e65369,0 2px #301029b8!important
- }
- #school-open119{--art123:url(ink/bg_ev_quiz.webp);--at123:48% 51%}
+
+
  #gate-edge{--art123:url(ink/crane-edge/cover.webp);--at123:55% 42%}
  #gate-shanhai{--art123:url(shanhai/art/voyage.webp);--at123:48% 48%}
  #gate-ink{--art123:url(ink/bg_ev_war.webp);--at123:50% 54%}
@@ -412,19 +409,19 @@
  #gate-star93{--art123:url(ink/frontier110/overture.webp);--at123:50% 53%}
  #league95{--art123:url(ink/bg_lol_ionia.webp);--at123:50% 55%}
  #gate-shan113{--art123:url(ink/bg_ev_expedition.webp);--at123:50% 45%}
- :root body #lobby-screen #btn-open-battle-drawer :is(.modeRail119,.modes120)>button:is([id]){
+ :root body #lobby-screen #btn-open-battle-drawer :is(.modeRail119,.modes120)>button:is([id]):not(#school-open119){
   background:linear-gradient(110deg,#0612259e,#070b1a52 53%,#020c176e),var(--art123,var(--bg95,url(ink/bg_classical.webp))) var(--at123,center)/cover no-repeat #11192c!important;
   color:#fff1c8!important;text-shadow:0 1px 2px #030313,0 0 5px #040615,1px 1px 1px #0d0616!important;
   border:1px solid #e7bf7eac!important;box-shadow:0 2px 4px #050b1bb0,inset 0 0 0 1px #fff1c615,inset 0 -8px 14px #05082161!important;
   border-radius:9px 11px 8px 10px!important;
  }
- :root body #lobby-screen #btn-open-battle-drawer .modeRail119>button#school-open119{border-color:#ffda8e!important;background:linear-gradient(105deg,#0b102785,#1f102751),url(ink/bg_ev_quiz.webp) center/cover!important}
+
  :root body #lobby-screen #btn-open-battle-drawer .modes120>button .caption120,
- :root body #lobby-screen #btn-open-battle-drawer .modeRail119>button .caption120{
+ :root body #lobby-screen #btn-open-battle-drawer .modeRail119>button:not(#school-open119) .caption120{
   color:inherit!important;text-shadow:inherit!important;line-height:1.22!important
  }
- :root body #lobby-screen #btn-open-battle-drawer .emblem120,
- :root body #lobby-screen #btn-open-battle-drawer .modeRail119 svg{
+ :root body #lobby-screen #btn-open-battle-drawer :is(.modes120,.modeRail119)>button:not(#school-open119) .emblem120,
+ :root body #lobby-screen #btn-open-battle-drawer .modeRail119>button:not(#school-open119) svg{
   color:#ffe9ae!important;filter:drop-shadow(0 1px 2px #030413)!important;pointer-events:none
  }
  :root body #lobby-screen #btn-open-battle-drawer .modes120 :is(#gate-star93,#gate-tide) .emblem120{color:#acf7ff!important}
@@ -464,11 +461,11 @@
  }
  :root body #lobby-screen #btn-stair-gacha{--venue123:url(ink/bg_lol_shurima.webp);border-left-color:#67e5e8!important}
  :root body #lobby-screen :is(.wss-stair-card,.wss-stair-mini) .tracking-wide{color:#fff0c4!important}
- :root body #lobby-screen #btn-open-battle-drawer :is(.modes120,.modeRail119)>button[id]:is(:hover,:focus-visible),
+ :root body #lobby-screen #btn-open-battle-drawer :is(.modes120,.modeRail119)>button[id]:not(#school-open119):is(:hover,:focus-visible),
  :root body #lobby-screen :is(.wss-rail-btn,.wss-stair-card,.wss-stair-mini,.wss-stage-chip):is(:hover,:focus-visible){
   border-color:#fff4cb!important;box-shadow:inset 0 0 0 1px #fff0a585,0 1px 8px #fdb34e6b!important
  }
- :root body #lobby-screen button:active:not(:disabled){filter:brightness(1.2)!important}
+ :root body #lobby-screen button:active:not(:disabled,#school-open119,#btn-stage-quick-match):is([data-folio124],.wss-rail-btn,.wss-stage-chip,.wss-stair-card,.wss-stair-mini,.modes120>button){filter:brightness(1.2)!important}
  @media(min-width:1000px) and (min-height:610px){
   :root:lang(zh) body #lobby-screen #btn-open-battle-drawer .modes120>button[id]{font-size:15px!important}
   :root:lang(zh) body #lobby-screen .wss-rail-btn>span:not([class]){font-size:16px!important}
@@ -495,27 +492,4 @@
   :root body #lobby-screen .wss-rail-btn{padding-inline:2px!important;gap:2px!important}
   :root body #lobby-screen .wss-rail-btn .wss-rail-dot{right:2px!important}
  }
-}
-
-@layer wss-ink{
-:root body #topGem81{--plate123:url(ink/scene92-33-s.webp)!important}
-:root body #topCredit89 button{--plate123:url(ink/scene92-34-s.webp)!important}
-:root body #inbox81{--plate123:url(ink/scene92-35-s.webp)!important}
-:root body #btn-global-claim-all{--plate123:url(ink/scene92-36-s.webp)!important}
-:root body #btn-toolbox-more{--plate123:url(ink/scene92-37-s.webp)!important}
-:root body #btn-header-account{--plate123:url(ink/scene92-38-s.webp)!important}
-:root body .wss-bamboo-fav-btn{--plate123:url(ink/scene92-39-s.webp)!important}
-:root body #btn-mnav-more{--plate123:url(ink/scene92-40-s.webp)!important}
-:root body .tiny89{--plate123:url(ink/scene92-41-s.webp)!important}
-:root body button[title*="开卡"]{--plate123:url(ink/scene92-42-s.webp)!important}
-:root body :is(.nav-btn,.mnav-btn):not(.wss-pop-item):nth-of-type(1){--plate123:url(ink/scene92-49-s.webp)!important}
-:root body :is(.nav-btn,.mnav-btn):not(.wss-pop-item):nth-of-type(2){--plate123:url(ink/scene92-50-s.webp)!important}
-:root body :is(.nav-btn,.mnav-btn):not(.wss-pop-item):nth-of-type(3){--plate123:url(ink/scene92-51-s.webp)!important}
-:root body :is(.nav-btn,.mnav-btn):not(.wss-pop-item):nth-of-type(4){--plate123:url(ink/scene92-52-s.webp)!important}
-:root body :is(.nav-btn,.mnav-btn):not(.wss-pop-item):nth-of-type(5){--plate123:url(ink/scene92-53-s.webp)!important}
-:root body :is(.nav-btn,.mnav-btn):not(.wss-pop-item):nth-of-type(6){--plate123:url(ink/scene92-54-s.webp)!important}
-:root body :is(.nav-btn,.mnav-btn):not(.wss-pop-item):nth-of-type(7){--plate123:url(ink/scene92-55-s.webp)!important}
-:root body :is(.nav-btn,.mnav-btn):not(.wss-pop-item):nth-of-type(8){--plate123:url(ink/scene92-56-s.webp)!important}
-:root body :is(.nav-btn,.mnav-btn):not(.wss-pop-item):nth-of-type(9){--plate123:url(ink/scene92-57-s.webp)!important}
-:root body :is(.nav-btn,.mnav-btn):not(.wss-pop-item):nth-of-type(10){--plate123:url(ink/scene92-58-s.webp)!important}
 }

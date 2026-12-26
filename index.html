@@ -68,10 +68,10 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
 <meta name="application-name" content="万界狂想曲" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=stars-57a60d00" />
 <link rel="icon" type="image/x-icon" href="app_5a.ico?v=stars-57a60d00" />
-<link rel="manifest" href="manifest.webmanifest?v=123.3" />
+<link rel="manifest" href="manifest.webmanifest?v=123.4" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=stars-57a60d00" />
 
-<title>万界狂想曲 | V123.3 锦绣重开</title>
+<title>万界狂想曲 | V123.4 锦绣重开</title>
 <link rel="preload" href="festival/gifts.webp" as="image" fetchpriority="high">
 <script>if(location.protocol!=='file:')for(const i of [1,0])document.write('<link rel="preload" href="ink/puppet84-'+i+'.webp" as="image" fetchpriority="high">')</script>
 <link rel="preload" href="ink/worlds-title.webp" as="image" fetchpriority="high">
@@ -82,128 +82,66 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
 :root{--ink-title120:Chiling,WanjieInk,"STKaiti","KaiTi","PingFang SC","Microsoft YaHei",system-ui,sans-serif;--ink-body120:"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Hiragino Sans","Yu Gothic UI","Malgun Gothic",system-ui,sans-serif;--wss-ink:"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Hiragino Sans","Yu Gothic UI","Malgun Gothic",system-ui,sans-serif;--ink89:var(--wss-ink);--text89:var(--wss-ink)}
 </style>
 <style id="wss-ink-type">
-@layer wss-ink{
- :is(button,[role=button],[role=tab],summary,h1,h2,h3,h4,.guofeng-title,.caption120,.nav-btn,.mnav-btn,.wss-rail-btn,.wss-stage-chip,.wss-btn-text,.wss-stair-card,.wss-stair-mini):lang(zh){
-  --wss-ink:var(--ink-title120,Chiling,WanjieInk,KaiTi,serif)!important
+@layer wss-folio124 {
+ :is(summary,h1,h2,h3,h4,.guofeng-title,[data-folio124]):lang(zh):where(:not(#btn-start-game-hero,#btn-start-game-hero *)),
+ #lobby-screen :is(.wss-stage-chip,.wss-rail-btn,.wss-stair-card,.wss-stair-mini,.c70-launch,.modes120>button,.modeRail119>button:not(#school-open119)):lang(zh) {
+  --wss-ink:var(--ink-title120,Chiling,WanjieInk,KaiTi,serif)!important;
  }
- :is(button,[role=button],summary):lang(zh) :is(small,kbd,.wss-rail-sub,.price,.desc){
+ :is([data-folio124],.wss-rail-btn,.wss-stage-chip,.wss-stair-card,.wss-stair-mini) :is(small,kbd,.wss-rail-sub,.price,.desc):lang(zh){
   --wss-ink:var(--ink-body120,system-ui,sans-serif)!important
  }
- :is(:root body:not(#skip-plate123),:host) :is(button,[role=button],[role=tab]):lang(zh):not([style*="url("],[disabled][hidden],.card,.playing-card,.wss-stair-primary,.wss-stair-card,.wss-stair-mini,.wss-rail-btn,.wss-stage-chip,.c70-launch,#btn-stage-quick-match,.modes120>button,.modeRail119>button):not(:has(>img:only-child)):not([class*="poker-card"],[class*="hand-card"],[class*="joystick"],[class*="portrait"],[class*="card-face"]){
-  background-image:linear-gradient(108deg,#091527b3,#0d142585 55%,#120e21a8),var(--plate123,url(ink/scene92-0-s.webp))!important;
-  background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;
-  color:#ffedc1!important;text-shadow:0 1px 2px #020514,0 0 4px #060720!important
+ :is(:root body,:host) :is(button,[role=button],[role=tab])[data-folio124]:lang(zh):not(#btn-start-game-hero,.lfTouchable) {
+  background-image:linear-gradient(111deg,#051626a8,#06142578 48%,#180e21a1),var(--folio-image124)!important;
+  background-size:100% 100%,var(--tile124,800% 400%)!important;
+  background-position:center,var(--xy124,center)!important;
+  background-origin:border-box!important;background-repeat:no-repeat!important;
+  color:#ffefc6!important;text-shadow:0 1px 2px #000818,0 0 4px #030617,1px 1px 1px #120919!important
  }
- :is(button,[role=button],[role=tab]):lang(zh):is([aria-pressed=true],[aria-selected=true],.selected,.active,.on,:focus-visible){
-  outline:1px solid #ffdd87!important;outline-offset:-2px!important
+ :is(:root body,:host) [data-folio124]:lang(zh):is([aria-pressed=true],[aria-selected=true],.selected,.active,.on,:focus-visible){
+  outline:1px solid #ffde8b!important;outline-offset:-2px!important
  }
+ :is(:root body,:host) [data-folio124]:lang(zh):is(:disabled,[aria-disabled=true]){filter:saturate(.56) brightness(.91)}
+ [data-folio124="1"]{--folio-image124:url(ink/realms/vol01.webp)}
+ [data-folio124="2"]{--folio-image124:url(ink/realms/vol02.webp)}
+ [data-folio124="3"]{--folio-image124:url(ink/realms/vol03.webp)}
+ [data-folio124="4"]{--folio-image124:url(ink/realms/vol04.webp)}
+ [data-folio124="5"]{--folio-image124:url(ink/realms/vol05.webp)}
+ [data-folio124="6"]{--folio-image124:url(ink/realms/vol06.webp)}
+ [data-folio124="7"]{--folio-image124:url(ink/realms/vol07.webp)}
+ [data-folio124="8"]{--folio-image124:url(ink/realms/vol08.webp)}
+ [data-folio124="9"]{--folio-image124:url(ink/realms/vol09.webp)}
+ [data-folio124="10"]{--folio-image124:url(ink/realms/vol10.webp)}
+ [data-folio124="11"]{--folio-image124:url(ink/realms/vol11.webp)}
+ [data-folio124="12"]{--folio-image124:url(ink/realms/vol12.webp)}
+ [data-folio124="13"]{--folio-image124:url(ink/realms/vol13.webp)}
+ [data-folio124="14"]{--folio-image124:url(ink/realms/vol14.webp)}
+ [data-folio124="15"]{--folio-image124:url(ink/realms/vol15.webp)}
+ [data-folio124="16"]{--folio-image124:url(ink/realms/vol16.webp)}
+ [data-folio124="17"]{--folio-image124:url(ink/realms/vol17.webp)}
+ [data-folio124="18"]{--folio-image124:url(ink/realms/vol18.webp)}
+ [data-folio124="19"]{--folio-image124:url(ink/realms/vol19.webp)}
+ [data-folio124="20"]{--folio-image124:url(ink/realms/vol20.webp)}
+ [data-folio124="21"]{--folio-image124:url(ink/realms/vol21.webp)}
+ [data-folio124="22"]{--folio-image124:url(ink/realms/vol22.webp)}
+ [data-folio124="23"]{--folio-image124:url(ink/realms/vol23.webp)}
+ [data-folio124="24"]{--folio-image124:url(ink/realms/vol24.webp)}
+ [data-folio124="25"]{--folio-image124:url(ink/realms/vol25.webp)}
+ [data-folio124="26"]{--folio-image124:url(ink/realms/vol26.webp)}
+ [data-folio124="27"]{--folio-image124:url(ink/realms/vol27.webp)}
+ [data-folio124="28"]{--folio-image124:url(ink/realms/vol28.webp)}
+ [data-folio124="29"]{--folio-image124:url(ink/realms/vol29.webp)}
+ [data-folio124="30"]{--folio-image124:url(ink/realms/vol30.webp)}
+ [data-folio124="31"]{--folio-image124:url(ink/realms/vol31.webp)}
+ [data-folio124="32"]{--folio-image124:url(ink/realms/vol32.webp)}
+ [data-folio124="33"]{--folio-image124:url(ink/realms/vol33.webp)}
+ [data-folio124="34"]{--folio-image124:url(ink/realms/vol34.webp)}
+ [data-folio124="35"]{--folio-image124:url(ink/realms/vol35.webp)}
+ [data-folio124="36"]{--folio-image124:url(ink/realms/vol36.webp)}
+ [data-folio124="37"]{--folio-image124:url(ink/realms/vol37.webp)}
+ [data-folio124="38"]{--folio-image124:url(ink/realms/vol38.webp)}
+ [data-folio124="39"]{--folio-image124:url(ink/realms/vol39.webp)}
+ [data-folio124="40"]{--folio-image124:url(ink/realms/vol40.webp)}
 }
-
-:where(button,[role=button],[role=tab]):nth-child(72n+1){--plate123:url(ink/scene92-7-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+2){--plate123:url(ink/scene92-30-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+3){--plate123:url(ink/scene92-53-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+4){--plate123:url(ink/scene92-4-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+5){--plate123:url(ink/scene92-27-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+6){--plate123:url(ink/scene92-50-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+7){--plate123:url(ink/scene92-1-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+8){--plate123:url(ink/scene92-24-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+9){--plate123:url(ink/scene92-47-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+10){--plate123:url(ink/scene92-70-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+11){--plate123:url(ink/scene92-21-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+12){--plate123:url(ink/scene92-44-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+13){--plate123:url(ink/scene92-67-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+14){--plate123:url(ink/scene92-18-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+15){--plate123:url(ink/scene92-41-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+16){--plate123:url(ink/scene92-64-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+17){--plate123:url(ink/scene92-15-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+18){--plate123:url(ink/scene92-38-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+19){--plate123:url(ink/scene92-61-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+20){--plate123:url(ink/scene92-12-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+21){--plate123:url(ink/scene92-35-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+22){--plate123:url(ink/scene92-58-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+23){--plate123:url(ink/scene92-9-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+24){--plate123:url(ink/scene92-32-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+25){--plate123:url(ink/scene92-55-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+26){--plate123:url(ink/scene92-6-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+27){--plate123:url(ink/scene92-29-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+28){--plate123:url(ink/scene92-52-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+29){--plate123:url(ink/scene92-3-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+30){--plate123:url(ink/scene92-26-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+31){--plate123:url(ink/scene92-49-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+32){--plate123:url(ink/scene92-0-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+33){--plate123:url(ink/scene92-23-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+34){--plate123:url(ink/scene92-46-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+35){--plate123:url(ink/scene92-69-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+36){--plate123:url(ink/scene92-20-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+37){--plate123:url(ink/scene92-43-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+38){--plate123:url(ink/scene92-66-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+39){--plate123:url(ink/scene92-17-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+40){--plate123:url(ink/scene92-40-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+41){--plate123:url(ink/scene92-63-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+42){--plate123:url(ink/scene92-14-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+43){--plate123:url(ink/scene92-37-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+44){--plate123:url(ink/scene92-60-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+45){--plate123:url(ink/scene92-11-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+46){--plate123:url(ink/scene92-34-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+47){--plate123:url(ink/scene92-57-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+48){--plate123:url(ink/scene92-8-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+49){--plate123:url(ink/scene92-31-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+50){--plate123:url(ink/scene92-54-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+51){--plate123:url(ink/scene92-5-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+52){--plate123:url(ink/scene92-28-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+53){--plate123:url(ink/scene92-51-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+54){--plate123:url(ink/scene92-2-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+55){--plate123:url(ink/scene92-25-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+56){--plate123:url(ink/scene92-48-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+57){--plate123:url(ink/scene92-71-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+58){--plate123:url(ink/scene92-22-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+59){--plate123:url(ink/scene92-45-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+60){--plate123:url(ink/scene92-68-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+61){--plate123:url(ink/scene92-19-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+62){--plate123:url(ink/scene92-42-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+63){--plate123:url(ink/scene92-65-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+64){--plate123:url(ink/scene92-16-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+65){--plate123:url(ink/scene92-39-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+66){--plate123:url(ink/scene92-62-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+67){--plate123:url(ink/scene92-13-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+68){--plate123:url(ink/scene92-36-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+69){--plate123:url(ink/scene92-59-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+70){--plate123:url(ink/scene92-10-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+71){--plate123:url(ink/scene92-33-s.webp)}
-:where(button,[role=button],[role=tab]):nth-child(72n+72){--plate123:url(ink/scene92-56-s.webp)}
-
-@layer wss-ink{
-:root body :is(.mnav-btn,.nav-btn):nth-of-type(1){--plate123:url(ink/scene92-49-s.webp)}
-:root body :is(.mnav-btn,.nav-btn):nth-of-type(2){--plate123:url(ink/scene92-50-s.webp)}
-:root body :is(.mnav-btn,.nav-btn):nth-of-type(3){--plate123:url(ink/scene92-51-s.webp)}
-:root body :is(.mnav-btn,.nav-btn):nth-of-type(4){--plate123:url(ink/scene92-52-s.webp)}
-:root body :is(.mnav-btn,.nav-btn):nth-of-type(5){--plate123:url(ink/scene92-53-s.webp)}
-:root body :is(.mnav-btn,.nav-btn):nth-of-type(6){--plate123:url(ink/scene92-54-s.webp)}
-:root body :is(.mnav-btn,.nav-btn):nth-of-type(7){--plate123:url(ink/scene92-55-s.webp)}
-:root body :is(.mnav-btn,.nav-btn):nth-of-type(8){--plate123:url(ink/scene92-56-s.webp)}
-:root body :is(.mnav-btn,.nav-btn):nth-of-type(9){--plate123:url(ink/scene92-57-s.webp)}
-
-:root body #mail81 :is(#claim81,#claim822){background-image:linear-gradient(120deg,#fead40cc,#ffe699dd),var(--plate123)!important;color:#331924!important;text-shadow:0 1px 2px #ffdea8!important}
-}
-@layer wss-ink{
-:root body #topGem81{--plate123:url(ink/scene92-33-s.webp)}
-:root body #topCredit89 button{--plate123:url(ink/scene92-34-s.webp)}
-:root body #inbox81{--plate123:url(ink/scene92-35-s.webp)}
-:root body #btn-global-claim-all{--plate123:url(ink/scene92-36-s.webp)}
-:root body #btn-toolbox-more{--plate123:url(ink/scene92-37-s.webp)}
-:root body #btn-header-account{--plate123:url(ink/scene92-38-s.webp)}
-:root body #btn-title-account{--plate123:url(ink/scene92-39-s.webp)}
-:root body #btn-title-settings{--plate123:url(ink/scene92-40-s.webp)}
-:root body #btn-title-announcements{--plate123:url(ink/scene92-41-s.webp)}
-:root body #btn-title-sound{--plate123:url(ink/scene92-42-s.webp)}
-:root body #btn-title-music-toggle{--plate123:url(ink/scene92-43-s.webp)}
-:root body #btn-start-game-hero{--plate123:url(ink/scene92-44-s.webp)}
-:root body #claim81{--plate123:url(ink/scene92-45-s.webp)}
-:root body #claim822{--plate123:url(ink/scene92-46-s.webp)}
-:root body #read822{--plate123:url(ink/scene92-47-s.webp)}
-:root body #mail-jump123{--plate123:url(ink/scene92-48-s.webp)}
-}
-
 /* 旧版 WebView 使用第一条规则。首层的 important 防止各玩法的 font 简写覆盖字体。 */
 *,*::before,*::after{font-family:var(--wss-ink)!important;font-synthesis:none}
 @layer wss-ink{
@@ -215,6 +153,140 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
 </style>
 <script>
 try{if(localStorage.getItem("wss_type120")==="script")document.documentElement.dataset.type120="script"}catch{}
+// 中文按钮取自万境画集。用可视区分配格位，独立画面不做逐帧扫描。
+(()=>{
+ const root=document.documentElement;
+ if(!window.IntersectionObserver||!window.MutationObserver)return;
+ const controls='button,[role="button"],[role="tab"]';
+ const protectedUI='#btn-start-game-hero,.wss-start-btn-5a,.lfTouchable,.wss-stair-primary,.wss-stair-card,.wss-stair-mini,.wss-rail-btn,.wss-stage-chip,.c70-launch,#btn-stage-quick-match,.modes120>button,.modeRail119>button,.card,.playing-card,.hero-art-card,[class*="poker-card"],[class*="hand-card"],[class*="joystick"],[class*="portrait"],[class*="card-face"],.wss-bamboo-slip,[data-no-art],[data-perf-toggle][hidden]';
+ const volumes=[
+ ['#title-splash-screen',1],['#account-modal',2],['#settings-modal',13],['#mail81',18],['#game-announcements',28],
+ ['#view-finance',5],['#view-gacha',30],['#view-owned',16],['#view-heroes',6],['#view-rules',35],['#view-cards',3],
+ ['#view-reputation',8],['#view-achievements',23],['#view-online',27],['#wss-bag-modal',20],['#wss-calendar-modal',40],
+ ['#school119,#academy112',24],['#pavilion67',4],['#worldGallery,#wss-bg-gallery-modal',21],['#twins83',22],
+ ['#crane-edge',9],['#star93,#star-td,#stellar93',11],['#battle-screen,#wss-battle-drawer',34],['#journey-shell',15],
+ ['#mobile-bottom-nav,header.sticky',14],['#lobby-screen',17],['dialog',19]
+ ];
+ const occupied=new Set(),live=new Map(),remember=new WeakMap(),pending=new Set(),scanned=new WeakSet(),roots=new WeakSet();
+ function themed(b){
+  const host=b.getRootNode().host||b;
+  for(const [selector,book] of volumes)if(host.closest(selector))return book;
+  return 7;
+ }
+ function colored(s){
+  const colors=[...(s.backgroundColor+' '+s.backgroundImage).matchAll(/rgba?\(([^)]+)\)/g)].map(m=>m[1].split(',').map(Number));
+  const green=([r,g,b])=>g>r+7&&g>=b*.76&&b-g<14;
+  // 纯色实底、金红主按钮与非青绿色的实心渐变，完整保留原来的绘制。
+  const solid=([r,g,b,a=1])=>a>=.94;
+  return (colors.length===1&&solid(colors[0])&&!green(colors[0])) ||
+   (colors.length>1&&colors.slice(1).every(c=>solid(c)&&!green(c)));
+ }
+ function allowed(b){
+  if(!root.lang.startsWith('zh')||b.matches(protectedUI)||b.closest('#btn-start-game-hero,.lfTouchable'))return false;
+  if(!b.textContent.trim()&&!b.querySelector('svg')&&!b.getAttribute('aria-label')&&!b.title)return false;
+  if(b.children.length===1&&b.firstElementChild.tagName==='IMG')return false;
+  const s=getComputedStyle(b);
+  if(/url\(|image-set\(/.test(s.backgroundImage)||colored(s))return false;
+  if(!b.textContent.trim()&&!b.querySelector('svg')&&s.backgroundImage==='none'&&s.backgroundColor==='rgba(0, 0, 0, 0)'&&parseFloat(s.borderTopWidth)===0)return false;
+  return true;
+ }
+ function reserve(b,book){
+  let p=remember.get(b);
+  if(p!=null&&!occupied.has(p))return p;
+  let seed=0;
+  const key=b.id||b.getAttribute('data-tab')||b.title||b.textContent.trim().slice(0,15);
+  for(const letter of key)seed=(seed*31+letter.charCodeAt(0))&31;
+  for(let i=0;i<1280;i++){
+   p=(((book-1+(i>>5))%40)<<5)+((seed+i*13)&31);
+   if(!occupied.has(p))return p;
+  }
+  return null;
+ }
+ // 使用真实宽高居中裁切一格，窄按钮和长条都不拉伸、也不露相邻图。
+ function frame(b,w,h){
+  const p=live.get(b);if(p==null||w<1||h<1)return;
+  const scale=Math.ceil(Math.max((w+2)/16,(h+2)/9));
+  const a=16*scale,f=9*scale;
+  const x=(w-a)/2-(p%8)*a,y=(h-f)/2-((p>>3)&3)*f;
+  b.style.setProperty('--tile124',8*a+'px '+4*f+'px');
+  b.style.setProperty('--xy124',x.toFixed(1)+'px '+y.toFixed(1)+'px');
+ }
+ const resize=window.ResizeObserver&&new ResizeObserver(entries=>{
+  for(const e of entries){
+   const r=e.borderBoxSize?.[0]||e.borderBoxSize;
+   frame(e.target,r?.inlineSize||e.target.offsetWidth,r?.blockSize||e.target.offsetHeight);
+  }
+ });
+ function drop(b){
+  const p=live.get(b);if(p==null)return;
+  occupied.delete(p);live.delete(b);resize?.unobserve(b);
+  b.removeAttribute('data-folio124');b.style.removeProperty('--tile124');b.style.removeProperty('--xy124');
+ }
+ function paint(list){
+  const picked=[];
+  for(const b of list)if(b.isConnected&&!live.has(b)&&allowed(b))picked.push([b,themed(b),b.offsetWidth,b.offsetHeight]);
+  for(const [b,book,w,h] of picked){
+   if(live.has(b))continue;const p=reserve(b,book);if(p==null)continue;
+   occupied.add(p);remember.set(b,p);live.set(b,p);
+   frame(b,w,h);b.setAttribute('data-folio124',String(1+(p>>5)));resize?.observe(b);
+  }
+ }
+ const watch=new IntersectionObserver(entries=>{
+  const add=[];
+  for(const e of entries){
+   if(!e.isIntersecting||!e.target.isConnected){drop(e.target);pending.delete(e.target)}
+   else add.push(e.target);
+  }
+  paint(add);
+ },{rootMargin:'36px 0px'});
+ function mark(b){
+  if(scanned.has(b)||b.matches(protectedUI))return;
+  scanned.add(b);watch.observe(b);
+ }
+ let queued=false;
+ function refresh(){
+  queued=false;
+  const list=[...pending];pending.clear();
+  for(const b of list)drop(b);
+  paint(list);
+ }
+ function collect(n){
+  if(n.nodeType!==1&&n.nodeType!==11)return;
+  if(n.matches?.(controls))mark(n);
+  if(n.shadowRoot)mount(n.shadowRoot);
+  if(!n.firstElementChild)return;
+  for(const b of n.querySelectorAll(controls))mark(b);
+  if(n.tagName==='DIALOG')for(const c of n.children)if(c.shadowRoot)mount(c.shadowRoot);
+  if(n===document.body||n.tagName==='DIALOG')for(const h of n.querySelectorAll('dialog>div,#edge-root,#rift-fleet'))if(h.shadowRoot)mount(h.shadowRoot);
+ }
+ const stateClass=/(?:^|\s)(?:active|is-active|on|current|chosen|selected|is-selected|primary|gold|danger|pressed|locked|disabled|bg-(?:red|rose|amber|yellow|orange|blue|indigo|purple|emerald|green|slate)-[\w/]+)(?=\s|$)/g;
+ function mount(node){
+  if(roots.has(node))return;roots.add(node);
+  const changes=new MutationObserver(batch=>{
+   for(const m of batch){
+    if(m.type==='attributes'){
+     if(!scanned.has(m.target))continue;
+     if(m.attributeName==='class'&&String((m.oldValue||'').match(stateClass))===String((m.target.getAttribute('class')||'').match(stateClass)))continue;
+     if(live.has(m.target))pending.add(m.target);
+     else if(scanned.has(m.target)){watch.unobserve(m.target);watch.observe(m.target)}
+    }else for(const n of m.addedNodes)if(n.nodeType===1)collect(n);
+   }
+   if(pending.size&&!queued){queued=true;requestAnimationFrame(refresh)}
+  });
+  changes.observe(node,{childList:true,subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['aria-selected','aria-pressed','aria-current','class']});
+  collect(node);
+ }
+ const init=()=>{
+  mount(document.body);
+  new MutationObserver(()=>{
+   for(const b of [...live.keys()])drop(b);
+   if(root.lang.startsWith('zh')){
+    for(const b of document.querySelectorAll(controls))if(scanned.has(b)){watch.unobserve(b);watch.observe(b)}
+   }
+  }).observe(root,{attributes:true,attributeFilter:['lang']});
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
 window.WssLetter=Object.freeze({
  face:document.getElementById('wss-ink-vars').sheet.cssRules[0].style.getPropertyValue('--wss-ink').trim(),
  shadow:'<style>'+document.getElementById('wss-ink-type').textContent+'</style>'
@@ -9163,7 +9235,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <nav>
       <button id="btn-title-account"><i id="title-acct-dot"></i><span id="title-acct-label">登录</span></button>
       <button id="btn-title-music-toggle" aria-label="切换音乐"><span id="title-music-ico">♫</span><span id="title-music-label">奏响战歌</span></button>
-      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V123.3 更新公告</button>
+      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V123.4 更新公告</button>
       <button id="btn-title-settings" aria-keyshortcuts="Escape" title="设置">设置</button>
     </nav>
   </div>
@@ -9247,7 +9319,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     </style>
     <style>#net100 #live101{font-size:14px;color:#89e8cd;flex:1 0 100%;margin:5px 0;line-height:1.45}#net100 #live101[data-state="hold"]{color:#ffd492}#net100 #live101[hidden]{display:none}</style>
 
-    <div class="edition121" id="edition-account121"><span>游戏版本</span> <strong translate="no">V123.3</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
+    <div class="edition121" id="edition-account121"><span>游戏版本</span> <strong translate="no">V123.4</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
 <details id="tools100"><summary>备用工具 · 直连换机、离线备份与注销</summary>
     <section hidden id="backups119"><p id="backupInfo119" role="status"></p>
 <button type="button" id="saveLocal119" hidden>保存合并前本机档</button>
@@ -9342,7 +9414,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="flex items-center justify-between pb-3 border-b border-slate-700/80">
       <div>
         <h3 id="settings-heading" class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
-        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V123.3</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
+        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V123.4</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
         <p id="art951" class="text-xs text-slate-300" hidden></p>
       </div>
       <div class="desk-home-actions">
@@ -9818,7 +9890,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="wss-stage-bottombar">
         <div class="wss-stage-summary">
           <span class="worlds-bar"><img class="worlds-sign" src="ink/worlds-small.webp" width="486" height="162" alt="万界狂想曲" translate="no" draggable="false"></span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V123.3 锦绣重开</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V123.4 锦绣重开</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万境星途 · 一万场超级活动已开放，进入「万史历」追踪</span>
         </div>
@@ -11250,9 +11322,9 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">当前版本与历史更新。点开版号查看更新内容。</p>
-    <div class="edition121" id="edition-news121"><span>游戏版本</span> <strong translate="no">V123.3</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
-    <details data-release="V123.3" open><summary><strong>V123.3</strong> 锦绣重开</summary><div class="release-note">
-    <p>中文按钮、页签和标题恢复书法字。大厅各玩法重新配上独立画景，星际塔防使用星舰全景。说明与数值仍用清晰正文。</p>
+    <div class="edition121" id="edition-news121"><span>游戏版本</span> <strong translate="no">V123.4</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
+    <details data-release="V123.4" open><summary><strong>V123.4</strong> 锦绣重开</summary><div class="release-note">
+    <p>大厅、钱庄、招募、行囊、设置和玩法菜单按主题配图，绿色和半透明按钮选用万境画集。保留登录页「开始游戏」、原有非绿色实心按钮和卡面。</p>
     <p>请到邮箱领取「锦绣重开」补偿。内含 3,888,888 元宝、38,888 声望、9 钻石、四款显卡各 129 张（合计 516 张）、16 个至臻宝箱等。永久有效，每个账号限领一次。</p>
     <button type="button" id="mail-jump123">前往邮箱领取补偿</button>
     </div></details>
@@ -13480,7 +13552,7 @@ function initPwaSupport() {
     if (!document.querySelector('link[rel="manifest"]')) {
       const link = document.createElement('link');
       link.rel = 'manifest';
-      link.href = 'manifest.webmanifest?v=123.3';
+      link.href = 'manifest.webmanifest?v=123.4';
       document.head.appendChild(link);
     }
     // Register Service Worker on HTTPS/localhost so mobile Chrome/Edge enables native "Download Shortcut / Install App"
@@ -17031,7 +17103,7 @@ const W81=window.W81=(()=>{
   const gap1125=(full,paid)=>Object.fromEntries(Object.entries(full)
     .map(([id,n])=>[id,n-(paid[id]||0)]).filter(([,n])=>n>0));
   function brushGift123(){
-    return {id:'brush123',date:'2026-12-26',title:'V123.3 锦绣重开 · 更新补偿',season:'stars',comp:true,full1125:true,
+    return {id:'brush123',date:'2026-12-26',title:'V123.4 锦绣重开 · 更新补偿',season:'stars',comp:true,full1125:true,
       text:'主公，先前的界面更新遮住了按钮画景，也让书法字失去了原来的笔锋。感谢你提醒我们。随信奉上元宝、声望、钻石、四款显卡各 129 张（合计 516 张）和至臻宝箱等好礼。此信永久有效，同一账号限领一次。',
       gold:3888888,rep:38888,gems:9,items:{...cards1125(129),...Seals86.pack(128,256),...premium1125(123,16)}};
   }
@@ -38815,7 +38887,7 @@ window.League95=(()=>{
 <script src="puzzle104.js?v=river110"></script>
 <link rel="stylesheet" href="wishes.css?v=hire2"><script src="wishes.js?v=hire2"></script>
 <script src="super104.js?v=river110-quill1181"></script>
-<script src="locale120.js?v=121&tactics=122&accounts=1&layout=122.2&art=123.3"></script>
+<script src="locale120.js?v=121&tactics=122&accounts=1&layout=122.2&art=123.4"></script>
 <script src="locale97.js?v=121"></script>
 <script src="cinema109.js?v=quay114-quill1181"></script>
 <link rel="stylesheet" href="shan-map113.css">
@@ -39014,7 +39086,7 @@ window.League95=(()=>{
 <link rel="stylesheet" href="school119.css?v=120">
 <link rel="stylesheet" href="mobile119.css?v=1">
 <script src="connect119.js?v=1"></script>
-<link rel="stylesheet" href="celadon120.css?v=123.3">
+<link rel="stylesheet" href="celadon120.css?v=123.4">
 <script>
 (()=>{
  const el=document.getElementById("type120"),root=document.documentElement;
