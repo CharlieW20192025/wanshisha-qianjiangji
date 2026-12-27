@@ -706,7 +706,9 @@ function cascade(t,fall,id){
   intense=fight||!modal&&battle&&!coverOn||!!modal?.querySelector('.desk,.p67table');
   theme=themeOf(twins?modal.className:modal?.id||surface?.id||'');
   // 实时战斗已有逐帧绘制，进入战场时释放整块装饰画布，弹出升级面板时再启用。
-  const stop=by('crane-edge')?.open||(!modal&&activeTab==='view-finance'&&!coverOn)||(modal?.matches('#show89.cinema89,#ritual90,#star93,#wss-calendar-modal,#arc104,#ferry110')||!modal&&battle&&!coverOn)||document.hidden||!surface||WssMotion.reduced()||fight||coverOn&&cover.classList.contains('chase-paused')||!titleUp&&!title.classList.contains('title-hidden')&&!modal;
+  // Both surfaces already paint the available screen. A second animated full-screen layer burns mobile GPU time.
+  const selfPainted=modal?.matches('#show89.lampArcade,#seaGate')&&(matchMedia('(pointer: coarse)').matches||!matchMedia('(pointer: fine)').matches&&navigator.maxTouchPoints>0&&Math.min(innerWidth,innerHeight)<=800);
+  const stop=by('crane-edge')?.open||selfPainted||(!modal&&activeTab==='view-finance'&&!coverOn)||(modal?.matches('#show89.cinema89,#ritual90,#star93,#wss-calendar-modal,#arc104,#ferry110')||!modal&&battle&&!coverOn)||document.hidden||!surface||WssMotion.reduced()||fight||coverOn&&cover.classList.contains('chase-paused')||!titleUp&&!title.classList.contains('title-hidden')&&!modal;
   const wash=!stop&&!modal&&overlay&&!battle&&!WssMotion.eco();
   if(wash&&stage.dataset.glow88!==theme){
    stage.dataset.glow88=theme;

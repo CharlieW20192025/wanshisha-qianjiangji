@@ -11,6 +11,59 @@ const WorldGallery=(()=>{
  const lastList=()=>safeList(pref().galleryRecent);
  const starSet=()=>new Set(starList());
  const remember=()=>{if(typeof saveProfile==='function')saveProfile()};
+ // 万境画集 · 画卷独立计价。预览、收藏、信用卡皮肤和离线文件都不代表购买。
+ const entrance134=Object.freeze({id:'foyer134',name:'初见大厅',base:'ink/worlds-sky.webp',season:'spring',variant:0,weather:'crane'});
+ const steps134=[
+   [18000,45,2],[45000,60,5],[98000,80,9],[168000,110,15],
+   [288000,150,23],[468000,210,35],[788000,300,50],[1288000,420,72]
+ ];
+ const prices134=new Map();
+ function assign134(b){
+   // 每一卷都有低阶和高阶作品。依据固定编号分级，筛选、翻页、导入和换语言不影响价格。
+   const code=b.ordinal?b.ordinal-1:b.edition120?2:b.variant;
+   const tier=b.ordinal?(b.pos+3*(b.vol-1))%8:code%8;
+   const [gold,achievements,level]=steps134[tier];
+   prices134.set(b.id,Object.freeze({gold,achievements,level}))
+ }
+ const quote134=id=>prices134.get(id);
+ function owned134(id){
+   if(!prices134.has(id)||typeof PROFILE==='undefined'||!PROFILE)return false;
+   const paid=PROFILE.galleryPaid134?.[id];
+   return Number.isSafeInteger(paid)&&paid>0
+ }
+ function valid134(id){return owned134(id)?catalog.get(id):entrance134}
+ function goals134(){
+   buildAchievementsCatalog();
+   let done=0;
+   for(const a of eligible85())if(isAchievementDone(a))done++;
+   const level=Number(PROFILE.level);
+   return {gold:Number.isSafeInteger(PROFILE.yuanbao)?PROFILE.yuanbao:0,achievements:done,
+     level:level>0?Math.min(Math.floor(level),Number.MAX_SAFE_INTEGER):1}
+ }
+ const enough134=(p,q)=>p.gold>=q.gold&&p.level>=q.level&&p.achievements>=q.achievements;
+ const cash134=n=>n.toLocaleString('zh-CN');
+ let shelf134,offer134=()=>false,reset134=()=>{};
+ function walletCurrent134(){
+   if(!Credit89.check())return false;
+   try{
+     const stored=JSON.parse(localStorage.getItem('wanshisha_profile_v3')||'null');
+     return !!stored&&stored.yuanbao===PROFILE.yuanbao&&String(stored.level||1)===String(PROFILE.level||1)
+       &&JSON.stringify(stored.galleryPaid134||{})===JSON.stringify(PROFILE.galleryPaid134||{})
+   }catch{return false}
+ }
+ function pay134(b,holder,account){
+   if(!b||catalog.get(b.id)!==b||holder!==PROFILE||account!==Credit89.who())return '账号已切换，请重新打开画集。';
+   if(owned134(b.id))return '已购入这幅画卷，无需再付费。';
+   const price=quote134(b.id),now=goals134();
+   if(!price||!enough134(now,price))return '条件已变化，请核对元宝、成就和等级。';
+   if(!walletCurrent134())return '存档已变动，请刷新后再购买。';
+   const bgPref={...pref(),activeId:b.id};
+   note(b,bgPref);
+   // 一次提交扣款、永久购买记录和当前背景，失败时三者均不改变。
+   if(!W81.persist({yuanbao:now.gold-price.gold,bgPref,
+     galleryPaid134:{...PROFILE.galleryPaid134,[b.id]:price.gold}}))return '保存失败，未扣元宝，请重试。';
+   return ''
+ }
  const codes='crane leaf lantern mist bloom snow aurora ember gear sand neon rain dawn tides storm stars'.split(' ');
  function extend(bgs){
    library=bgs;
@@ -53,7 +106,7 @@ const WorldGallery=(()=>{
    for(let row=0;row<Math.max(...groups.map(v=>v.length));row++)for(const group of groups)if(group[row])selection.push(group[row]);
    frames.set('selection',selection);
    for(const b of bgs){
-     catalog.set(b.id,b);b.lookup=(b.num||'')+' '+b.pack+' '+b.name+' '+(b.tags||b.prompt||'');
+     assign134(b);catalog.set(b.id,b);b.lookup=(b.num||'')+' '+b.pack+' '+b.name+' '+(b.tags||b.prompt||'');
      b.lookup=b.lookup.toLowerCase();
    }
    frames.set('all',onlyNew.concat(library.filter(x=>!x.vol)));
@@ -61,6 +114,8 @@ const WorldGallery=(()=>{
    for(const tag of ['season','china','world','lol','special','credit'])frames.set(tag,library.filter(x=>x.cat===tag));
  }
  function filter(k){
+   if(k==='paid134')return library.filter(b=>owned134(b.id));
+   if(k==='ready134')return library.filter(b=>!owned134(b.id)&&enough134(shelf134,quote134(b.id)));
    if(k==='stars')return starList().map(x=>catalog.get(x));
    if(k==='recent')return lastList().map(x=>catalog.get(x));
    if(k==='custom')return library.filter(x=>custom[x.id]);
@@ -68,10 +123,11 @@ const WorldGallery=(()=>{
  }
  function scope(all,p){
    const key=p.galleryRange||'selection';
-   if(key&&key!=='all'){
-     const list=filter(key);if(list.length)return list
-   }
-   return all
+   const owned=all.filter(b=>owned134(b.id));
+   if(!owned.length)return [];
+   if(!key||key==='all'||key==='paid134'||key==='ready134')return owned;
+   const picks=filter(key).filter(b=>owned134(b.id));
+   return picks.length?picks:owned
  }
  function note(b,p){
    p.galleryRecent=[b.id,...safeList(p.galleryRecent).filter(id=>id!==b.id)].slice(0,32)
@@ -133,15 +189,82 @@ const WorldGallery=(()=>{
    const elem=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n};
    const btn=(s,cls,tip)=>{const n=elem('button',cls,s);n.type='button';if(tip){n.title=tip;n.setAttribute('aria-label',tip)}return n};
    const pressed=(n,on)=>n.setAttribute('aria-pressed',String(!!on));
+   function hint134({el}){
+     const id=el.dataset.bgPick,b=catalog.get(id);
+     if(!b)return;
+     const q=quote134(id),owned=owned134(id),p=shelf134;
+     const gap=(n,d)=>n>=d?'已满足':'还差 '+cash134(d-n);
+     return {title:b.name,seal:owned?'已购':'画卷',meta:'万境画集 · '+b.pack,portrait:el.querySelector('.waThumb'),image:'ink/worlds-sky.webp',
+       lead:owned?'已永久购入，轻点可直接使用。':cash134(q.gold)+' 元宝 · '+gap(p.gold,q.gold),
+       body:owned?['无需再次付款。']:['成就 '+q.achievements+' 项 · '+gap(p.achievements,q.achievements),'等级 '+q.level+' 级 · '+gap(p.level,q.level)],
+       foot:owned?'收藏后可加入放映。':'轻点查看详情，确认购买时才会扣款。'}
+   }
+   const addHints=()=>window.WssInkTips?.register(pane,hint134);
+   if(window.WssInkTips)addHints();else window.addEventListener('DOMContentLoaded',addHints,{once:true});
+   const sale=elem('dialog','waTrade134');
+   sale.id='waTrade134';sale.setAttribute('aria-labelledby','waTradeName134');
+   sale.innerHTML='<section class="waBill134"><div class="waArt134"><div id="waTradeArt134"></div><div class="waCaption134"><small id="waBook134"></small><h3 id="waTradeName134"></h3></div></div>'+
+    '<div class="waTerms134"><div class="waKicker134">购入画卷 <span>永久使用</span></div><div id="waGoals134"></div>'+
+    '<p id="waTradeHint134" role="status"></p><div class="waActions134"><button type="button" id="waCancel134">取消</button><button type="button" id="waBuy134"></button></div></div></section>';
+   document.body.append(sale);
+   const buy=$('waBuy134'),hint=$('waTradeHint134');
+   let order=null;
+   function drawOrder(b,error=''){
+     const q=quote134(b.id),w=goals134(),fit=enough134(w,q),lines=$('waGoals134');
+     $('waTradeName134').textContent=b.name;
+     $('waBook134').textContent=b.pack+(b.num?'  /  '+b.num:'');
+     tile($('waTradeArt134'),b);
+     lines.replaceChildren();
+     for(const [key,label,unit] of [['gold','元宝',''],['achievements','成就',' 项'],['level','等级',' 级']]){
+       const have=w[key],need=q[key],ok=have>=need,line=elem('div','waGate134');
+       line.dataset.satisfied=String(ok);line.dataset.requirement=key;
+       const numbers=elem('div','waValues134');
+       numbers.append(elem('span','',label),elem('b','',cash134(have)+' / '+cash134(need)+unit),
+         elem('small','',ok?'已满足':'差 '+cash134(need-have)+unit));
+       const bar=elem('div','waTrack134'),ink=elem('i');
+       ink.style.width=Math.max(0,Math.min(100,100*have/need))+'%';bar.append(ink);line.append(numbers,bar);lines.append(line)
+     }
+     hint.textContent=error||(fit?'付款后剩 '+cash134(w.gold-q.gold)+' 元宝，立即设为背景。':'三项需同时满足。成就按已达成数量计算，无需先领奖。');
+     buy.textContent=fit?'支付 '+cash134(q.gold)+' 元宝':'暂不可购';
+     buy.disabled=!!error||!fit;
+     sale.dataset.ready=String(fit&&!error);
+   }
+   offer134=id=>{
+     const b=catalog.get(id);
+     if(!b||sale.open||owned134(id))return false;
+     order={b,holder:PROFILE,account:Credit89.who()};
+     drawOrder(b);sale.showModal();$('waCancel134').focus({preventScroll:true});return true
+   };
+   reset134=()=>{order=null;if(sale.open)sale.close()};
+   $('waCancel134').onclick=reset134;
+   sale.addEventListener('cancel',()=>{order=null});
+   buy.onclick=()=>{
+     if(!order||!sale.open||buy.disabled)return;
+     const {b,holder,account}=order;
+     buy.disabled=true;
+     const reason=pay134(b,holder,account);
+     if(reason){drawOrder(b,reason);return}
+     reset134();owner=pref();apply(b.id,false);restart();
+     if(!peek.hidden)hidePeek();else if(!pane.classList.contains('hidden'))render(false);
+     const creditButton=document.querySelector('#vault89[open] [data-v89="wall"]');
+     if(creditButton)creditButton.textContent='已设为大厅背景';
+     if(typeof showToast==='function')showToast('已购入「'+b.name+'」并设为大厅背景')
+   };
+   window.addEventListener('wss-profile-loaded',()=>{
+     reset134();owner=null;
+     if(!peek.hidden){serialHD++;peek.hidden=true;hd.removeAttribute('src');release(handle);handle=''}
+     if(!pane.classList.contains('hidden')){cat=prior='selection';page=0;search.value=''}
+   });
+
    const byAlbum=()=>covers.has(cat)?cat:list.find(b=>b.vol)?.key||(covers.has(catalog.get(pref().activeId)?.key)?catalog.get(pref().activeId).key:covers.keys().next().value);
    const options=[...covers].map(([k,title])=>[k,serial(+k.slice(1))+'  '+title]);
-   for(const [k,s] of [...misc.slice(0,6),...options,...misc.slice(6)]){
+   for(const [k,s] of [...misc.slice(0,2),['paid134','已购画卷'],['ready134','现在可购'],...misc.slice(2,6),...options,...misc.slice(6)]){
      index.add(new Option(s,k));
-     if(!['recent','custom'].includes(k))range.add(new Option(s,k));
+     if(!['recent','custom','ready134'].includes(k))range.add(new Option(s,k));
      if(misc.slice(8).some(([id])=>id===k))continue;
      const el=btn(s,'waVol');el.dataset.waVol=k;catalogBar.append(el)
    }
-   const title=k=>options.concat(misc).find(([id])=>id===k)?.[1]||'全部画卷';
+   const title=k=>({paid134:'已购画卷',ready134:'现在可购'}[k]||options.concat(misc).find(([id])=>id===k)?.[1]||'全部画卷');
    $('worldTotal').textContent=covers.size+' 卷 · '+library.length+' 景';
    function prefsInfo(){
      const p=pref(),auto=!!p.randomMode;
@@ -149,14 +272,17 @@ const WorldGallery=(()=>{
      if(range.selectedIndex<0)range.value='selection';
      pressed($('btn-bg-random-toggle'),auto);
      $('btn-bg-random-toggle').textContent=auto?'随机放映已开启':'开启随机放映';
-     $('waRestore').hidden=!custom[p.activeId];
+     const usable=owned134(p.activeId);
+     $('waRestore').hidden=!usable||!custom[p.activeId];
+     $('waImport').disabled=$('btn-bg-copy-gemini').disabled=!usable;
+     $('waUse134').textContent=usable?'放映和导入仅使用已购画卷。':'请先购入一幅画卷，再放映或导入图片。';
      const album=filter(byAlbum()).filter(b=>b.vol),un=album.filter(b=>!isSaved(b)),rest=onlyNew.filter(b=>!isSaved(b));
      $('waSaved').textContent=(onlyNew.length-rest.length)+' / '+onlyNew.length;
      $('waSize').textContent=(album[0]?.pack||'')+' · '+(un.length?'本卷剩余 '+labelBytes(total(un)):'本卷已保存')+' · '+(rest.length?'全部剩余 '+labelBytes(total(rest)):'全部已保存');
      $('waPack').textContent=saving?'暂停下载':'保存本卷';
      $('waAll').disabled=saving||!rest.length||local;
      $('waPack').disabled=!saving&&(!un.length||local);
-     if(local)$('waStatus').textContent='本地版所有原画均可直接离线使用。'
+     if(local)$('waStatus').textContent='本地画卷可直接预览。离线保存不会解锁大厅使用权。'
    }
    function selectNow(b){
      $('bg-gallery-current-name').textContent=b.name;
@@ -181,14 +307,26 @@ const WorldGallery=(()=>{
      if(!prefs.hidden)prefsInfo()
    }
    function makeTile(b,i,stars){
-     const card=elem('article','waCard'),main=btn('','waMain','应用 '+b.name);
+     const got=owned134(b.id),q=quote134(b.id),ok=enough134(shelf134,q);
+     const tip=got?'应用 '+b.name:b.name+' · '+cash134(q.gold)+' 元宝 · 成就 '+q.achievements+' 项 · 等级 '+q.level+' 级';
+     const card=elem('article','waCard'),main=btn('','waMain',tip);
      const pic=elem('span','waThumb'),mark=elem('span','waOn','使用中');
      main.dataset.bgPick=b.id;tile(pic,b);
      if(b.edition120&&!custom[b.id])card.dataset.edition120='1';
      main.append(pic);
      const row=elem('span','waName');
      row.append(elem('b','',b.name),elem('small','',custom[b.id]?'导入':b.num||b.pack));
-     pic.append(mark);main.append(row);
+     const tag=elem('span','waTag134',got?'已购':cash134(q.gold)+' 元宝');
+     tag.dataset.state=got?'owned':ok?'ready':'locked';
+     pic.append(mark,tag);main.append(row);
+     const mini=elem('span','waGoalsMini134');
+     if(got)mini.append(elem('span','','永久使用'),elem('span','','切换背景'));
+     else{
+       for(const [key,value] of [['level',q.level+' 级'],['achievements','成就 '+q.achievements+' 项'],['gold',ok?'可购':shelf134.gold>=q.gold?'已备款':'差元宝']]){
+         const t=elem('span','',value);t.dataset.ok=String(shelf134[key]>=q[key]);mini.append(t)
+       }
+     }
+     main.append(mini);
      const view=btn('放大','waZoom','预览 '+b.name),fav=btn(stars.has(b.id)?'★':'☆','waMark','收藏 '+b.name);
      pressed(fav,stars.has(b.id));fav.dataset.waStar=b.id;view.dataset.waZoom=String(i);
      card.append(main,view,fav);return card
@@ -208,20 +346,24 @@ const WorldGallery=(()=>{
    }
    window.addEventListener('wss-language',()=>{if(search.value.trim()&&grid.isConnected)render(false)});
    function render(scroll=true){
+     shelf134=goals134();
+     const paidCount=Object.keys(PROFILE.galleryPaid134||{}).filter(owned134).length;
+     $('worldTotal').textContent='已购 '+paidCount+' / '+library.length;
+     $('worldTotal').title='成就 '+shelf134.achievements+' 项 · 等级 '+shelf134.level+' 级 · '+cash134(shelf134.gold)+' 元宝';
      const words=fold121(search.value.trim()).split(/\s+/).filter(Boolean);
      list=words.length?filter('all').filter(b=>words.every(t=>/^\d{1,4}$/.test(t)?b.num===fmt(+t):b.lookup.includes(t)||galleryText121(b).includes(t)||(/^[一-鿿]+$/.test(t)&&[...t].every(s=>b.lookup.includes(s))))):filter(cat);
      const pages=Math.max(1,Math.ceil(list.length/size));
      page=Math.min(pages-1,Math.max(0,page));start=page*size;
      const frag=document.createDocumentFragment(),stars=starSet();
      list.slice(start,start+size).forEach((b,i)=>frag.append(makeTile(b,start+i,stars)));
-     if(!list.length)frag.append(elem('p','waBlank',words.length?'没有搜到匹配的画卷，试试「雪山」或「灯火」。':cat==='stars'?'点画面右上角的星，收藏喜欢的风景。':cat==='custom'?'先选一幅背景，再从「放映与离线」中导入图片。':'这里还没有画卷。'));
+     if(!list.length)frag.append(elem('p','waBlank',words.length?'没有搜到匹配的画卷，试试「雪山」或「灯火」。':cat==='paid134'?'还没有已购画卷。可先预览，再查看购买条件。':cat==='ready134'?'暂时没有满足全部购买条件的画卷。':cat==='stars'?'点画面右上角的星，收藏喜欢的风景。':cat==='custom'?'先选一幅背景，再从「放映与离线」中导入图片。':'这里还没有画卷。'));
      grid.replaceChildren(frag);if(scroll)grid.scrollTop=0;
      index.value=words.length?'all':cat;
      for(const y of catalogBar.querySelectorAll('button'))pressed(y,y.dataset.waVol===index.value);
      pressed(star,!words.length&&cat==='stars');star.textContent=(cat==='stars'?'★ ':'☆ ')+'收藏';
      $('waCount').textContent=(list.length?start+1+'–'+Math.min(start+size,list.length):'0')+' / '+list.length;
      $('waPrev').disabled=$('waNext').disabled=pages===1;
-     const b=catalog.get(pref().activeId)||library[0];selectNow(b);
+     const b=valid134(pref().activeId);selectNow(b);
      if(!prefs.hidden)prefsInfo()
    }
    function to(k,at=0){
@@ -230,7 +372,8 @@ const WorldGallery=(()=>{
      if(tag)catalogBar.scrollTop=Math.max(0,tag.offsetTop-catalogBar.clientHeight*.36)
    }
    function locate(){
-     const b=catalog.get(pref().activeId)||library[0];
+     const b=valid134(pref().activeId);
+     if(b===entrance134){to('selection');return}
      to(b.key||(b.cat==='credit'?'credit':'classic'));
      page=Math.max(0,Math.floor(list.indexOf(b)/size));render();
      grid.querySelector('.active')?.scrollIntoView({block:'nearest'})
@@ -243,7 +386,10 @@ const WorldGallery=(()=>{
    act('waFavFilter',()=>to(cat==='stars'&&prior!=='stars'?prior:cat==='stars'?'all':'stars'));
    search.oninput=()=>{page=0;if(renderClock)cancelAnimationFrame(renderClock);renderClock=requestAnimationFrame(()=>{renderClock=0;render()})};
    function choose(b){
-     if(!b)return;apply(b.id,true);restart();
+     if(!b)return;
+     if(!owned134(b.id)){offer134(b.id);return}
+     if(!apply(b.id,true))return;
+     restart();
      if(!peek.hidden)hidePeek();
      if(typeof showToast==='function')showToast('已换上「'+b.name+'」')
    }
@@ -260,6 +406,7 @@ const WorldGallery=(()=>{
      const b=list[preview],token=++serialHD;
      peek.hidden=false;peek.focus({preventScroll:true});
      $('waName').textContent=(b.num?b.num+'  ':'')+b.name+' · '+b.pack;
+     $('waUse').textContent=owned134(b.id)?'设为背景':'购买 · '+cash134(quote134(b.id).gold)+' 元宝';
      $('waStar').textContent=starSet().has(b.id)?'★ 已收藏':'☆ 收藏';
      pressed($('waStar'),starSet().has(b.id));
      $('waNote').textContent='载入中…';
@@ -303,21 +450,23 @@ const WorldGallery=(()=>{
      if(show){prefsInfo();syncSaved().then(prefsInfo);$('waDone').focus({preventScroll:true})}
    }
    act('waOptions',()=>toggle(prefs.hidden));act('waDone',()=>toggle(false));
-   act('waImport',()=>$('bg-custom-file-input').click());
+   act('waImport',()=>{if(owned134(pref().activeId))$('bg-custom-file-input').click()});
    act('waRestore',async()=>{
-     const id=pref().activeId;if(!custom[id])return;
+     const id=pref().activeId;if(!owned134(id)||!custom[id])return;
      try{
        await opts.restore(id);delete custom[id];apply(id,false);render(false);
        $('waStatus').textContent='已还原内置画卷'
      }catch{$('waStatus').textContent='未能还原，请检查本机存储'}
    });
-   timer.onchange=()=>{const p=pref();p.interval=timer.value;p.randomMode=true;remember();restart();prefsInfo()};
+   timer.onchange=()=>{const p=pref();p.interval=timer.value;p.randomMode=scope(library,p).length>0;remember();restart();prefsInfo()};
    range.onchange=()=>{
      if(range.value==='stars'&&!starList().length){$('waStatus').textContent='先收藏一幅画再选择这个范围';prefsInfo();return}
      pref().galleryRange=range.value;remember();prefsInfo();restart()
    };
    act('btn-bg-random-toggle',()=>{
-     const p=pref();p.randomMode=!p.randomMode;
+     const p=pref();
+     if(!p.randomMode&&!scope(library,p).length){$('waStatus').textContent='请先购入一幅画卷。';return}
+     p.randomMode=!p.randomMode;
      if(p.randomMode)opts.shuffle(true);else remember();
      restart();prefsInfo()
    });
@@ -391,9 +540,9 @@ const WorldGallery=(()=>{
      lastActive=document.activeElement;
      if(owner!==pref()){owner=pref();cat=prior='selection';page=0;search.value=''}
      pane.classList.remove('hidden');render(false);
-     $('btn-close-bg-gallery').focus({preventScroll:true})
+     pane.tabIndex=-1;pane.focus({preventScroll:true})
    };
    return {selectNow,refresh:()=>{if(!pane.classList.contains('hidden'))render(false)}}
  }
- return {mount,extend,fill,note,scope,media,release}
+ return {mount,extend,fill,note,scope,media,release,quote134,owned134,valid134,offer134:id=>offer134(id),entrance134}
 })();

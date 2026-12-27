@@ -82,6 +82,7 @@ function apply(store,rows){
  // Replacing a smaller value before growing another avoids a temporary peak.
  // Publish the login session only after all expanding writes succeed.
  rows=rows.filter(r=>r.old!==r.val);
+ if(typeof store.batch130==='function'&&rows.length)return store.batch130(rows);
  const priority=r=>r.bytes<=0?0:r.k==='wss_device_session_v8'?2:1;
  rows.sort((a,b)=>priority(a)-priority(b)||a.bytes-b.bytes);
  let i=0;
@@ -114,7 +115,7 @@ function plan(store,values){
   }
   if(managed(k)&&packed(old)){
    const prior=unpack(old);
-   if(val!=null)val=val===prior?old:compact(val);
+   if(val!=null&&typeof store.batch130!=='function')val=val===prior?old:compact(val);
   }
   rows.push(row(k,old,val));
  }
@@ -164,3 +165,4 @@ const api=Object.freeze({read,commit,organize});
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else root.WssDisk130=api;
 })(globalThis);
+

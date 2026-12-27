@@ -140,7 +140,7 @@ function create(host,api){
    sectors()+'<div class="briefGrid"><div class="stages"><div class="caption">'+(story?'战区任务':'基础布局')+' <i>0'+(i+1)+'</i></div>'+
    levels.slice(i*4,i*4+4).map(([n,kind,w],j)=>{
     const x=i*4+j;
-    return tag('level '+x,'<em>'+pad(x+1)+'</em><div><b>'+n+'</b><small>'+ (story?[{hold:'防守',outpost:'前哨',relay:'占领',siege:'强袭',escort:'护送'}[kind],w+' 波'].join('　·　'):'虫洞 × '+S.mapFor(x).doors.length)+'</small></div>'+(story?star(p.stars[x]||0):ic('arrow')),'stage '+(l===x&&!cfg.custom?'active':''))
+    return tag('level '+x,'<em>'+pad(x+1)+'</em><div><b>'+n+'</b><small>'+ (story?[{hold:'防守',outpost:'前哨',relay:'占领',siege:'强袭',escort:'护送'}[kind],w+' 波'].join('　·　'):'虫洞 '+S.mapFor(x).doors.length+' 个')+'</small></div>'+(story?star(p.stars[x]||0):ic('arrow')),'stage '+(l===x&&!cfg.custom?'active':''))
    }).join('')+
    (!story?tag('maps','我的地图（'+p.maps.length+'）',cfg.custom?'active':''):tag('classic','经典星门　48 关 '+ic('arrow'),'link'))+'</div>'+
    '<section class="intel"><div class="mapPreview"><canvas width="780" height="425" id="recon"></canvas>'+(story&&viz==='scene'?vignette(l):'')+'<span>'+biomes[reg][0]+'　/　'+m.doors.length+' 个虫洞</span>'+(story?tag('flipArt',ic(viz==='scene'?'grid':'planet')+(viz==='scene'?'查看地形':'剧情插画'),'flipArt'):'')+'</div>'+
@@ -374,7 +374,7 @@ function create(host,api){
    act.classList.toggle('running',fight&&!paused);
    $('[data-cmd="pause"]').innerHTML=ic(paused?'play':'pause')
   }
-  const speed=$('.speed');speed.textContent=g.speed+'×';
+  const speed=$('.speed');speed.textContent=g.speed+' 倍速';
   toggle('label',paused);text('label','战术暂停　·　仍可下达指令');
   for(const el of all('.skill')){
    const i=+el.dataset.cmd.split(' ')[1];
@@ -512,7 +512,7 @@ function create(host,api){
  function intel(){
   if(g.duel)return clashIntel();
   const data=g.phase==='live'?[...g.foes.map(e=>({k:e.kind})),...g.queue]:S.wave(g),rows=enemies.map((e,k)=>[e,k,data.filter(v=>v.k===k).length]).filter(a=>a[2]>0);
-  pop('intel',(g.phase==='live'?'本波剩余':'下波来袭')+'　·　'+data.length+' 只',(S.orders129.enabled(g)?tag('ops129','战令　'+S.orders129.status(g)+(g.phase==='plan'?'　选择挑战':'　临场支援'),'primary'):'')+'<p class="warning">'+difficulties[g.difficulty][0]+' · '+assault121[g.difficulty]+'</p><div class="techGrid">'+rows.map(([e,k,n])=>'<div class="enemyRow">'+art('hostiles',k)+'<div><b>'+e[0]+' × '+n+'</b><small>'+e[6]+'</small></div></div>').join('')+'</div><p>'+biomes[g.map.bio][2]+'　'+biomes[g.map.bio][3]+'</p>','wide')
+  pop('intel',(g.phase==='live'?'本波剩余':'下波来袭')+'　·　'+data.length+' 只',(S.orders129.enabled(g)?tag('ops129','战令　'+S.orders129.status(g)+(g.phase==='plan'?'　选择挑战':'　临场支援'),'primary'):'')+'<p class="warning">'+difficulties[g.difficulty][0]+' · '+assault121[g.difficulty]+'</p><div class="techGrid">'+rows.map(([e,k,n])=>'<div class="enemyRow">'+art('hostiles',k)+'<div><b>'+e[0]+' · '+n+' 个'+'</b><small>'+e[6]+'</small></div></div>').join('')+'</div><p>'+biomes[g.map.bio][2]+'　'+biomes[g.map.bio][3]+'</p>','wide')
  }
  function objectivePanel(){
   if(g.duel)return clashObjectives();
@@ -521,7 +521,7 @@ function create(host,api){
    ({escort:'清除运输车周围的敌人，车队会自动驶回基地。留出通向基地的道路。',relay:'派机动部队在金色光圈内驻留数秒，清除圈内敌军。占领后获得晶矿并提高燃料收入。',outpost:'前哨能为周围设施供电，失守会立刻战败。',siege:'选择机动部队后点红色母巢集火。末波清完仍有母巢时，敌军将不断增援。'}[g.kind]||'')+
    '<p><b>'+biomes[g.map.bio][2]+'</b>　'+biomes[g.map.bio][3]+'</p>'+
    (story?'<p>★ 完成主目标<br>★ 基地保留至少 60% 耐久<br>★ '+side.label+'　'+(side.met?'已达成':'当前 '+side.value)+'</p>':'')+
-   '<p>当前补给　'+(g.bonus.map((v,i)=>v?S.cards[i][0]+' ×'+v:'').filter(Boolean).join('、')||'每两波选择一次')+'</p></div><div class="pair">'+tag('info','指挥手册')+tag('dismiss','返回战场','primary')+'</div>','medium')
+   '<p>当前补给　'+(g.bonus.map((v,i)=>v?S.cards[i][0]+' '+v+' 张':'').filter(Boolean).join('、')||'每两波选择一次')+'</p></div><div class="pair">'+tag('info','指挥手册')+tag('dismiss','返回战场','primary')+'</div>','medium')
  }
 
  function clear(keep=false){
@@ -741,6 +741,14 @@ function create(host,api){
   '<div class="techGrid">'+(page==='enemy'?enemies.map((a,i)=>'<div class="enemyRow">'+art('hostiles',i)+'<div><b>'+a[0]+'</b><small>'+a[6]+'</small></div></div>'):(page==='3'?[...buildTabs[3],...S.eliteUnits.slice(1)]:buildTabs[+page]).map(k=>'<div class="enemyRow">'+picture(k)+'<div><b>'+kb[k].n+'</b><small>'+desc(k)+'</small></div></div>')).join('')+'</div>';
   pop('help','指挥手册','<div class="rulebar sticky">'+[['play','操作'],['0','防御'],['1','基地'],['2','部队'],['3','兵营'],['enemy','敌军']].map(([id,n])=>tag('chapter '+id,n,id===page?'active':'')).join('')+'</div>'+html,'wide')
  }
+ // 锦囊直接读取当前价格、前置建筑和生产队列，悬停不进入训练或购买路径。
+ window.WssInkTips?.register(root,({el})=>{
+  const k=el.dataset.purchase,m=kb[k];if(!m||!g||popup)return;
+  const price=S.price(g,k),cost='晶矿 '+price+(m.f?' · 燃料 '+m.f:'');
+  const reason=m.mobile?S.trainErr(g,k,ui.producer):m.req&&!S.building(g,m.req)?'需要先建造'+kb[m.req].n:g.ore<price?'还差 '+Math.ceil(price-g.ore)+' 晶矿':g.gas<m.f?'还差 '+Math.ceil(m.f-g.gas)+' 燃料':'';
+  return {title:m.n,lead:desc(k),meta:'裂星远征 · '+cost,seal:m.mobile?'训练':'建造',image:'ink/bg_ev_expedition.webp',
+   body:reason?[{text:String(reason),tone:'bad'}]:[],foot:m.mobile?'轻点下达训练指令。':'轻点选择蓝图，再在可用位置部署。'}
+ });
  function hideTip(){clearTimeout(hoverTimer);if($('#tip'))$('#tip').hidden=true}
  function tooltip(button){
   if(!button||!button.isConnected||popup)return;
@@ -827,7 +835,7 @@ function create(host,api){
   const d=g.duel,foe=rivals[d.style];
   const visible=[...g.foes,...g.spots].filter(o=>!o.hidden&&o.hp>0);
   const groups={};for(const e of visible){const n=S.enemyName(e);(groups[n]??={count:0,u:e}).count++}
-  const rows=Object.entries(groups).map(([n,{count,u}])=>'<div class="enemyRow">'+art(...S.enemyIcon(u))+'<div><b>'+n+' × '+count+'</b><small>'+duelDesc(u)+'</small></div></div>').join('');
+  const rows=Object.entries(groups).map(([n,{count,u}])=>'<div class="enemyRow">'+art(...S.enemyIcon(u))+'<div><b>'+n+' · '+count+' 个'+'</b><small>'+duelDesc(u)+'</small></div></div>').join('');
   pop('intel','战场侦察　·　'+foe[0],'<div class="article">'+duelFace(d.style,true)+'<p><b class="redText">'+foe[1]+'</b>　'+foe[2]+'<br>'+(!d.fog?'对手库存　'+money(d.ore,d.gas):'视野内 '+visible.length+' 个目标　·　发现建筑 '+d.memory.length+' 处')+'</p></div>'+
     (rows?'<div class="techGrid">'+rows+'</div>':'<p>尚未侦察到敌人。使用天眼扫描或在兵营训练斥候。</p>')+
     '<div class="pair">'+tag('redbook','完整图鉴')+tag('dismiss','返回战场','primary')+'</div>','wide')
@@ -1089,7 +1097,7 @@ function create(host,api){
   hideTip();release();ignoreNext=null;startAt={x:e.clientX,y:e.clientY};
   const a=e.target.closest('button');
   if(!a||popup||screen!=='battle')return;
-  if(a.matches('.squad')||(e.pointerType!=='mouse'&&a.dataset.purchase)){
+  if(a.matches('.squad')||(!window.WssInkTips&&e.pointerType!=='mouse'&&a.dataset.purchase)){
    longPress=setTimeout(()=>{
     if(!active||!a.isConnected||popup)return;
     ignoreNext=a;
@@ -1102,7 +1110,7 @@ function create(host,api){
  signal.addEventListener('abort',release);
  on(root,'pointerover',e=>{
   const a=e.target.closest('[data-purchase]');
-  if(e.pointerType==='mouse'&&a&&!a.contains(e.relatedTarget)){hideTip();hoverTimer=setTimeout(()=>tooltip(a),350)}
+  if(!window.WssInkTips&&e.pointerType==='mouse'&&a&&!a.contains(e.relatedTarget)){hideTip();hoverTimer=setTimeout(()=>tooltip(a),350)}
  });
  on(root,'pointerout',e=>{
   const a=e.target.closest('[data-purchase]');

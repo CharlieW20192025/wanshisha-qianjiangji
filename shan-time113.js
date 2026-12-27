@@ -227,3 +227,4 @@ function pairEffect(camp,s){
 
 globalThis.ShanTime113={week,race,points,pairBonus,lines,tactics,split,free,withGift,aim,use,forecast,echoes,bind};
 })();
+

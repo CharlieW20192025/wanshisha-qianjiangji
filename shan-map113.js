@@ -526,7 +526,7 @@ function mount(host,options={}){
   if(!active.has(e.pointerId))return;
   active.delete(e.pointerId);const t=tap;tap=null;
   if(!active.size)box.classList.remove('sm113-pan');
-  if(t&&e.type==='pointerup')pick(t.id);
+  if(t&&e.type==='pointerup'&&!window.WssInkTips?.held(e))pick(t.id);
  }
  for(const k of ['pointerup','pointercancel','lostpointercapture'])box.addEventListener(k,end);
  box.addEventListener('click',e=>{

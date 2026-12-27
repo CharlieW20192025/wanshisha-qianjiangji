@@ -38,10 +38,10 @@ function choose(){
  dialog();index=null;
  reveal('切换显卡','<div class="picker90">'+slots.map(j=>{
   const active=j===selected();
-  const note=['百工补给 · 无武将','百工定向 · 武将最高精良','十连含神话道具 · 武将最高史诗','全品质武将'][j];
+  const note=['百工补给 · 无武将','百工定向 · 武将最高精良','十连含神话道具 · 武将最高史诗','全品质 · 高阶凭证'][j];
   return '<button type="button" data-d89="tab:'+j+'" aria-pressed="'+active+'">'+art(j)+
    '<strong>'+model(j).name+'</strong><span>'+grade(j).name+'卡 · '+fmt(count(j))+' 张</span><span>'+note+'</span><b>'+(active?'✓ 使用中':'选用')+'</b></button>'
- }).join('')+'</div><p>各档库存与保底独立，点选后返回天机阁。</p>'+button('preview','预览当前演出 · '+Ritual90.titles[selected()]));
+ }).join('')+'</div><p>各档库存与保底独立。抽到至臻仅得凭证，须在图鉴达标后付钻招募。</p>'+button('preview','预览当前演出 · '+Ritual90.titles[selected()]));
 }
 function select(i){
  if(!slots.includes(i)||gachaBusy||Scroll821.busy())return false;
@@ -79,7 +79,7 @@ function syncView(){
  }
  const target=focusOf(PROFILE.draw89?.[1]);
  $('rates813').textContent=i===1?'定向与概率 ›':'奖池概率 ›';
- $('hint813').textContent=['每抽百工 1 件 · 十连集齐八类','每抽定向 '+classText(target)+' · 十连含传说','每抽史诗起 · 十连含神话道具','十连含传说奇物 · 每日赠 1 张 5090'][i];
+ $('hint813').textContent=['每抽百工 1 件 · 十连集齐八类','每抽定向 '+classText(target)+' · 十连含传说','每抽史诗起 · 十连含神话道具','每日赠 1 张 · 至臻仅得凭证，图鉴达标后付钻招募'][i];
  $('tickets813').textContent=fmt(count(i));
  $('log813').textContent=lite?'上次招募':'抽奖记录';
  const bar=$('gacha-pity-bar'),meter=bar.parentElement;
@@ -279,3 +279,5 @@ function roll(patch,count=1,chance=1){
 }
 return {open,item,art,cards,drawCounts,batch,pack,give,roll,select,selected,model,count,syncView,supply,odds,history,pull,premium}
 })();
+
+// 寰宇绝品 · 2177

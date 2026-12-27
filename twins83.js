@@ -121,7 +121,7 @@ root.onclick=e=>{
  if(a==='rules')return modal(`<h2>${book==='ink'?'四人身份局':'绘卷行军录'}</h2>${book==='ink'?inkRules:tideRules+Journey109.rules}<p>获胜结算元宝与声望，成就奖励请在成就殿堂领取。独立试用，遵守封将设置，不消耗或解锁常规英雄。</p>${button('dismiss','知道了','gold wide')}`);
  if(book==='ink')inkClick(a,v,n);else tideClick(a,n);
 };
-const tiers={epic:'红 · 史诗',mythic:'金 · 神将',prestige:'至臻'};
+const tiers={universe:'寰宇绝品',epic:'红 · 史诗',mythic:'金 · 神将',prestige:'至臻'};
 const litePool=ALL_HEROES.filter(h=>Object.hasOwn(tiers,h.q));
 const passives={
  draw:'回合开始多摸一张',volley:'每回合可以出两张杀',iron:'开局自带两层盾',
@@ -145,7 +145,7 @@ const cards=[
  ['杀','目标 −1 血',18,'斩'],['闪','自动抵消杀',7,'避'],['桃','自己回 1 血',4,'愈'],
  ['盾','挡一次伤害',4,'守'],['无中生有','摸 2 张',4,'策'],['过河拆桥','拆一张牌',3,'破']
 ];
-const inkRules=`<p>主公与忠臣要击败两名反贼。反贼只要击倒主公。主公 4 血，其余 3 血。主公明牌，反贼互认，其余身份阵亡后揭晓。留意谁在攻击主公。</p><p>点将领卡片查看简化技能，点倍速可加快电脑行动。起手三张，每回合摸两张。每局一次，点「整手」重抽手牌中的杀和闪以外的牌，最多三张。获胜 +10 元宝。杀通常每回合限一次，无距离。先自动出闪，再消耗盾。桃只能主动用。回合结束自动保留最多五张。盾最多两层。第 12 轮末主公存活则守方胜。</p><div class="rules">${cards.map(([name,desc,num])=>`<p><b>${name} ×${num}</b>　${desc}</p>`).join('')}</div>`;
+const inkRules=`<p>主公与忠臣要击败两名反贼。反贼只要击倒主公。主公 4 血，其余 3 血。主公明牌，反贼互认，其余身份阵亡后揭晓。留意谁在攻击主公。</p><p>点将领卡片查看简化技能，点倍速可加快电脑行动。起手三张，每回合摸两张。每局一次，点「整手」重抽手牌中的杀和闪以外的牌，最多三张。获胜 +10 元宝。杀通常每回合限一次，无距离。先自动出闪，再消耗盾。桃只能主动用。回合结束自动保留最多五张。盾最多两层。第 12 轮末主公存活则守方胜。</p><div class="rules">${cards.map(([name,desc,num])=>`<p><b>${name} · ${num} 张</b>　${desc}</p>`).join('')}</div>`;
 
 
 function inkHome(){
@@ -268,8 +268,8 @@ function paintInk(){
  const scroll=$('.hand')?.scrollLeft||0;
  const s=table,m=s.me,active=s.turn===m&&!s.done,c=m.hand[s.pick];
  const purpose=m.red?'击倒主公':'消灭双反';
- const vit=p=>`<span class="hp">${'♥'.repeat(p.hp)}${'♡'.repeat(p.max-p.hp)}</span> ${p.shield?'盾 ×'+p.shield:''}`;
- root.innerHTML=`<div class="desk"><div class="bar">${button('back','‹ 离局')}<b>第 ${s.round}/12 轮</b><span class="space"></span><small>牌堆 ${s.deck.length}</small>${button('pace','×'+pace)}${button('history','战报')}${button('rules','玩法')}</div>
+ const vit=p=>`<span class="hp">${'♥'.repeat(p.hp)}${'♡'.repeat(p.max-p.hp)}</span> ${p.shield?'护盾 '+p.shield+' 层':''}`;
+ root.innerHTML=`<div class="desk"><div class="bar">${button('back','‹ 离局')}<b>第 ${s.round}/12 轮</b><span class="space"></span><small>牌堆 ${s.deck.length}</small>${button('pace',pace+' 倍速')}${button('history','战报')}${button('rules','玩法')}</div>
  <div class="seats">${s.people.slice(1).map(p=>{
  const label=s.done||!p.hp||p===s.lord||m.red&&p.red?p.role:'暗将';
  const target=active&&p.hp&&(c===0||c===5&&p.hand.length);
@@ -731,7 +731,7 @@ function board(){
  const select=(id,name,opts,v)=>`<select id="${id}" aria-label="${name}">${opts.map((s,i)=>`<option value="${i}" ${v===i?'selected':''}>${s}</option>`).join('')}</select>`;
  modal(`<div class="label row"><h2>委托榜　<small>${Object.keys(data().records84||{}).length} / 540 完成</small></h2>${button('dismiss','返回')}</div>
  <div class="tabs row ranks">${grades84.map((g,i)=>button('rank:'+i,g+' · '+quests.filter(q=>q.rank===i&&doneQ(q)).length+'/180',rankFilter===i?'on':'')).join('')}</div>
- <p>${lengths89[rankFilter]} 波怪潮 · 夺旗 ${quests[rankFilter*180].flags}　生命 ×${grades89[rankFilter].hp} · 移速 ×${grades89[rankFilter].spd} · 伤害 ×${grades89[rankFilter].dmg}</p>
+ <p>${lengths89[rankFilter]} 波怪潮 · 夺旗 ${quests[rankFilter*180].flags}　生命 ${grades89[rankFilter].hp} 倍 · 移速 ${grades89[rankFilter].spd} 倍 · 伤害 ${grades89[rankFilter].dmg} 倍</p>
  <div class="filters">${select('land84','战场',['全部战场',...scenes],landFilter+1)}${select('job84','类别',['全部类别',...jobs],kindFilter+1)}${select('done84','进度',['全部进度','未完成','已完成'],statusFilter)}</div>
  <div class="missions">${arr.slice(qPage*9,qPage*9+9).map(q=>button('take:'+q.id,`<small>№ ${String(q.id+1).padStart(3,'0')}　${data().records89?.[q.id]?'✓ '+time(data().records89[q.id]):doneQ(q)?'旧版 ✓':q.waves+' 波'}</small><b>${q.title}</b><small>${taskText(q)}</small>`,mission===q.id?'on':'')).join('')||'<p>没有符合条件的委托。</p>'}</div>
  <div class="row pager">${button('qPage:-1','‹','',!qPage)}<small>${qPage+1} / ${pages}　共 ${arr.length}</small>${button('qPage:1','›','',qPage+1>=pages)}${button('roll84','随机选','',!arr.length)}</div>`,'big questBoard');
@@ -1779,7 +1779,7 @@ function preview(){
  (mode===3?Journey109.previewInfo():(mode===0?`<div class="brief84">${button('board',`<small>委托榜　${grades84[q.rank]} · № ${String(q.id+1).padStart(3,'0')}　${data().records89?.[q.id]?'✓ 已完成':doneQ(q)?'旧版 ✓':''}</small><h2>${q.title}</h2><b>选任务 ›</b>`,'land wide')}</div>`:
  button('map',`<small>战场 ${pad(scene+1)} / 30　·　切换 ›</small><h2>${scenes[scene]}</h2><small>${terrain92.layouts[scene][3]} · ${zoneRules[e]}</small>`,'land wide'))+
  (mode===1?`<div class="row tabs vows">${vows.map((s,i)=>button('vow:'+i,s+((d.seals84?.[scene]||0)&(1<<i)?'✓':''),i===vow?'on':'')).join('')}</div>`:'')+
- `<p>${objective()}</p><small class="desc84">${!mode?hints89[q.key]+' · '+hints89[q.aux]+' 胜 +'+[8,13,18][q.rank]+' 元宝':mode===1?vow?'挑战通关 +18 元宝':'通关 +12 元宝，解锁下一境':`每位首领 +4 元宝 · 最高击败 ${d.waves84||0} 位`}　·　${paths[route][0]}</small>`)+`${savedButton89()}${button('shop89','复活卡 × '+stock89()+'　补给 / 工坊 ›','stock89')}${button('start','出 战　›','gold wide',!f)}`;
+ `<p>${objective()}</p><small class="desc84">${!mode?hints89[q.key]+' · '+hints89[q.aux]+' 胜 +'+[8,13,18][q.rank]+' 元宝':mode===1?vow?'挑战通关 +18 元宝':'通关 +12 元宝，解锁下一境':`每位首领 +4 元宝 · 最高击败 ${d.waves84||0} 位`}　·　${paths[route][0]}</small>`)+`${savedButton89()}${button('shop89','复活卡 '+stock89()+' 张'+'　补给 / 工坊 ›','stock89')}${button('start','出 战　›','gold wide',!f)}`;
  $('.land').style.setProperty('--land',bg(mode===3?13:scene));
  if(f){preload94(fighter,scene);animate84($('.actor84 canvas'),-1)}
  hints87(root);
@@ -1832,7 +1832,7 @@ function buyLife89(){
  if(!q||q.owner!==PROFILE||owner!==account())return;
  if(q.day!==getTodayKey()||q.price!==Thursday86.price(28800))return lifePanel89(q.down,'优惠已变更，请核对新价格。');
  if(PROFILE.yuanbao<q.price||!W81.persist({yuanbao:PROFILE.yuanbao-q.price,bag:Gifts813.bagWith({[lifeID89()]:1}),...Thursday86.charge()}))return lifePanel89(q.down,'未能购入，元宝未扣除。');
- if(!q.down&&$('.stock89'))$('.stock89').textContent='复活卡 × '+stock89()+'　补给 ›';
+ if(!q.down&&$('.stock89'))$('.stock89').textContent='复活卡 '+stock89()+' 张'+'　补给 ›';
  lifePanel89(q.down,'已存入行囊。')
 }
 function revive89(){
@@ -2541,7 +2541,7 @@ function freeze(){releaseTide();run.paused=true;window.Credit89?.sample();run.st
 function pause(){
  const r=run;if(!r||r.paused)return;
  freeze();if(!r.lab89)checkpoint89(r,true);modal(`<small>${modes[mode]}　/　${scenes[scene]}　·　${time(r.t)}</small>${r.lab89?'':'<div data-sync100>'+esc(status100(relayPages100()[0]))+'</div>'}<h2>第 ${r.round87||1} ${mode===0?'波':'轮'} · ${r.round87?waveAt87(r.round87)[0]:'集结中'}</h2>${tideChoiceBar(r.simpleTide)}<div class="pauseBody121">${tideHistory(r)}${Journey109.atPause(r)}<p>等级 ${r.level}　经验 ${Math.floor(r.xp)} / ${r.need}　进阶 ${r.asc89.length} 次<br>下个门槛 · ${5*(1+Math.floor(r.level/5))} 级${Math.floor(r.level/5)%2?'大幅提升并进阶':'中幅提升'}</p><p>${objective()}　·　${zoneRules[zone(scene)]}</p>${mode===0?`<small>${taskText(currentQ(),true)} · 已夺 ${r.flags89} 旗 · 已破 ${r.bosses} 位首领<br>${hints89[currentQ().key]} · ${hints89[currentQ().aux]}<br>每波自动保存，暂停时记录当前战场。放弃或阵亡清除本局存档。</small>`:''}<details class="pauseFold121"><summary>招式与战斗提示</summary>${legend92}${skillsInfo88(true)}</details><details class="pauseFold121"><summary>武器与战斗属性</summary><small>${paths[route][0]} · ${styles[decor]}　${r.gifts.map(i=>gifts[i][0]).join(' / ')}</small>
- <p>${r.relic891?'奇物 · '+r.relic891+'　':''}复活 ${r.revived89}/3 · 武器 ${r.arms.length} / ${Weapons89.cap(r)}　${r.arms.map(w=>`<span class="arm94">${Weapons89.icon(w)}${w.name}</span>`).join('')}</p><small>闪身冷却 ${dashCooldown89(r).toFixed(1)} 秒　${r.asc89.map(i=>paths89[i][0]).join(' · ')}</small><p>伤害 ×${r.power.toFixed(2)}　攻速 ×${r.rate.toFixed(2)}　拾取 ${r.range}</p>
+ <p>${r.relic891?'奇物 · '+r.relic891+'　':''}复活 ${r.revived89}/3 · 武器 ${r.arms.length} / ${Weapons89.cap(r)}　${r.arms.map(w=>`<span class="arm94">${Weapons89.icon(w)}${w.name}</span>`).join('')}</p><small>闪身冷却 ${dashCooldown89(r).toFixed(1)} 秒　${r.asc89.map(i=>paths89[i][0]).join(' · ')}</small><p>伤害 ${r.power.toFixed(2)} 倍　攻速 ${r.rate.toFixed(2)} 倍　拾取 ${r.range}</p>
  ${report99(r)}</details>${button('arts91:'+Math.floor((r.learn91[0]?.id||0)/10),'千机术 · '+r.points91+' 点可用 · 已学 '+r.learn91.length+'/8','wide gold')}
  </div><div class="row exits94">${!r.lab89?button('suspend89','稍后续战'):''}${button(mode===2?'quit':'home',mode===2?'撤离结算':'放弃本局')}${button('resume','继续战斗','gold')}</div>`);
 }
@@ -2594,7 +2594,7 @@ function showChoices85(){
  const r=run,cap=Weapons89.cap(r),full=r.arms.length>=cap,old=full?r.arms[r.slot]:null;
  const dmg=w=>Math.round(w.dmg*(w.form?.94:1)*100)/100;
  const stat=w=>dmg(w)+' 伤害 · '+w.cd.toFixed(2)+' 秒 · '+(w.k===2?'广域':'标准');
- modal('<div class="row label"><h2>神兵 · '+r.level+' 级</h2>'+button('rollLoot85','刷新 ×'+(r.lab89?.roll?'∞':r.rolls),'',!r.rolls&&!r.lab89?.roll)+'</div>'+
+ modal('<div class="row label"><h2>神兵 · '+r.level+' 级</h2>'+button('rollLoot85','剩余刷新 '+(r.lab89?.roll?'∞':r.rolls),'',!r.rolls&&!r.lab89?.roll)+'</div>'+
  '<small>武器 '+r.arms.length+' / '+cap+'　·　升级恢复 '+grades89[r.rank].heal+' 生命</small>'+
  (full?'<div class="slots85">'+r.arms.slice(1).map((w,i)=>button('swap85:'+(i+1),w.name,r.slot===i+1?'on':'')).join('')+'</div><small>替换 '+old.name+'　'+stat(old)+'</small>':'')+
  '<div class="picks">'+r.picks.map((w,i)=>button('upgrade:'+i,Weapons89.icon(w)+'<div><b>'+esc(w.name)+'</b><small>'+esc(w.info)+'</small><small>'+stat(w)+'</small></div>','rank'+w.r)).join('')+'</div>'+button('skip89',full?'保留装备 · 放弃替换':'放弃本次武器','wide'),'forge89')
@@ -5827,3 +5827,5 @@ function render(){
 }
 
 })();
+
+// 寰宇绝品 · 2177

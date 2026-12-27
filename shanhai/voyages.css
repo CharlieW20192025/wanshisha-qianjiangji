@@ -1,0 +1,311 @@
+/* 千帆卷 · 通商行、猎航。金额列可换行，详情独立滚动，窄横屏保留最小触控尺寸。 */
+.tradeBtn.tradeGate{background:linear-gradient(125deg,#4d3722ed,#221f28ed);color:#ffdf9c;border-color:#c7a765}
+.tradeBtn:disabled{opacity:.76;color:#c5d9d6}
+.tradeBank{display:contents}
+.modal.tradeWindow{width:min(870px,96vw);padding:clamp(10px,2.2vw,23px)}
+.tradeWindow .inside{padding:5px 5px 10px}
+.tradeWindow button,.tradeConfirm button{min-height:38px}
+.tradeWindow .tradeBtn.on{background:linear-gradient(125deg,#185566,#11313d);color:#beffec;border-color:#75e6ca}
+.tradeVault{position:relative;display:grid;grid-template-columns:1.45fr 1.4fr 1.1fr repeat(2,1fr);align-items:center;gap:4px;padding:14px 10px;border:1px solid #c99d5e7a;border-radius:5px 16px;color:#fff1c3;background:linear-gradient(98deg,#142a37e8,#102531d9),url(art/sea17.webp) center 44%/cover}
+.tradeVault>div{text-align:center;padding-inline:5px;border-left:1px solid #dfcca64a;min-width:0}
+.tradeVault>div:first-child{border:0}
+.tradeVault b,.tradeVault strong{font-size:1.2em;line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.tradeVault strong{color:#fff4db}
+.tradeVault small{color:#b9ddd7;font-size:.88em}
+.tradeTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+.tradeTabs button{padding:5px 2px}
+.tradeLots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tradeLot,.tradeOrders article,.supplyLaunch{display:grid;align-items:center;gap:10px;background:linear-gradient(140deg,#183544,#071826cc);border:1px solid #8eaaab55;border-radius:4px 16px;padding:12px;grid-template-columns:auto 1fr;text-align:left;min-width:0}
+.tradeLot.loaded{border-color:#ffc764d4;box-shadow:inset 0 0 20px #eb8f2d20}
+.tradeLot strong,.tradeOrders b{font-size:1.12em}
+.tradeLot small,.tradeOrders small,.supplyLaunch small{font-size:.9em;color:#c9dbe0;line-height:1.5}
+.tradeLot footer{grid-column:1/-1;display:flex;gap:5px;flex-wrap:wrap;align-items:center;justify-content:flex-end;margin-top:auto}
+.tradeLot footer>:is(.tag,small){margin-right:auto}
+.tradeLot footer button{min-width:100px;padding:6px 12px}
+.tradeConfirm{text-align:center}
+.tradeConfirm>b{font-size:1.4em}
+.tradeConfirm p{line-height:1.65}
+.tradeOrders{display:grid;gap:7px}
+.tradeOrders article,.supplyLaunch{grid-template-columns:auto 1fr auto}
+.tradeOrders .obj{width:42px}
+.supplyLaunch{margin:12px 0;padding:8px}
+.supplyLaunch .obj{width:38px}
+.supplyLaunch button{padding:8px 10px}
+.tradeMsg,.tradeNote{font-size:.93em;text-align:center;line-height:1.52}
+.tradeMsg{padding:6px;border-radius:6px;background:#001a25;border:1px solid #6a9d9544}
+.tradeEntry,.tradeResult{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:space-between;padding:12px 7px;border-bottom:var(--edge)}
+.tradeEntry .delivery,.tradeResult .delivery{max-width:100%;flex:1 1 245px;text-align:end}
+.delivery .row{gap:5px;justify-content:flex-end;margin:5px 0}
+.delivery .tag{font-size:.9em;padding:3px 8px}
+.tradeResult{border:var(--edge);margin:10px auto;background:#122f38a6;border-radius:5px 13px;padding:10px}
+.tradeResult .delivery{text-align:start}
+.tradeResult .delivery .row{justify-content:flex-start}
+.tradeDonor{display:flex;align-items:center;gap:12px;justify-content:center}
+.tradeDonor .card{flex-shrink:0}
+.tradeCaptains{display:grid;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.tradeCaptains button{padding:2px 6px}
+.tradeCaptains .sprite{width:min(83px,9vw,11vh)}
+.tradeDonor+p{text-align:center}
+@media(max-width:590px){
+ .modal.tradeWindow{width:97vw;max-height:95dvh;padding:9px 5px}
+ .tradeWindow .inside{padding-inline:4px}
+ .tradeWindow .bar{margin:0 4px}
+ .tradeVault{grid-template-columns:repeat(4,minmax(0,1fr));padding:7px 2px;gap:4px 0}
+ .tradeVault>div{padding-inline:2px}
+ .tradeVault>div:first-child{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:12px}
+ .tradeVault>div:nth-child(2){border-left:0}
+ .tradeVault strong{font-size:1em}
+ .tradeTabs{gap:3px;margin:7px 0}
+ .tradeTabs button{font-size:12px;min-height:37px}
+ .tradeNote,.tradeMsg{margin:6px 2px;font-size:12px}
+ .tradeLots{grid-template-columns:1fr;gap:6px}
+ .tradeLot,.tradeOrders article,.supplyLaunch{padding:8px;gap:5px 8px}
+ .tradeLot .obj,.tradeOrders .obj{width:38px}
+ .tradeLot footer{margin-top:1px}
+ .tradeLot footer button{min-width:78px;padding-inline:10px}
+ .tradeDonor{flex-direction:column;gap:6px}
+ .tradeDonor .card{width:128px;height:172px}
+ .tradeCaptains{width:100%;gap:4px}
+ .tradeCaptains .sprite{display:block;width:clamp(32px,6vh,51px);margin:auto}
+ .tradeCaptains button{padding:3px}
+ .tradeEntry .delivery,.tradeResult .delivery{text-align:left}
+ .delivery .row{justify-content:flex-start}
+ .tradeResult button{margin-left:auto}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .modal.tradeWindow{max-height:96dvh;padding:6px 10px;width:95vw}
+ .tradeWindow .bar h2{font-size:25px}
+ .tradeWindow .bar{margin:0 4px}
+ .tradeWindow .inside{padding-block:2px}
+ .tradeVault{padding:5px 3px}
+ .tradeTabs,.tradeNote{margin:5px 0}
+ .tradeLot{padding:7px 8px;gap:5px}
+ .tradeLot .obj,.tradeOrders .obj{width:34px}
+ .tradeWindow button{min-height:33px}
+ .tradeCaptains .sprite{width:13vh}
+ .tradeTabs button{font-size:13px}
+ .tradeCaptains{gap:3px}
+ .tradeDonor .card{height:150px;width:116px}
+ .tradeDonor+p{margin:4px 0}
+}
+.huntSwitch,.huntHint{display:flex;align-items:center;text-align:left;justify-content:space-between;gap:10px;padding:8px 12px;margin:9px 0;border:1px solid #c9945559;background:linear-gradient(120deg,#5628309c,#0819289e);border-radius:6px 15px}
+.huntSwitch span{flex:1;color:#f0d6a9;line-height:1.5;font-size:.93em}
+.huntSwitch .huntBtn,.huntHint .huntBtn{flex-shrink:0;min-height:36px;color:#ffdda6;border-color:#eaaf6c80}
+.huntSwitch .huntBtn.on{background:linear-gradient(135deg,#a84a30,#512528);border-color:#e8bc74;color:#ffe6ad}
+.huntStrip{position:relative;flex:none;display:flex;justify-content:space-between;gap:6px;padding:8px 18px;width:100%;align-items:center;z-index:1;border-radius:0;border-width:0 0 1px;line-height:1.3;color:#f8e5bd;background:linear-gradient(103deg,#553428,#322633 40%,#0e3b43)}
+.huntStrip.hot{background:linear-gradient(103deg,#36212d,#7c302f 66%,#462634)}
+.huntStrip em{font-style:normal;color:#a2f4e4}
+.huntStrip span:first-child,.huntStrip em{white-space:nowrap}
+.huntStrip span:nth-child(2){font-size:.94em;font-weight:500}
+.atlasMap .waypoints button.port .riskLabel{display:block;position:absolute;top:auto;left:50%;right:auto;bottom:-13px;transform:translateX(-50%);color:#cfefef;border:1px solid #7eaab2;background:#092532f7;font:700 12px/1.4 system-ui,sans-serif;padding:0 6px;min-width:32px;border-radius:8px 3px;text-align:center;white-space:nowrap;box-shadow:0 2px 5px #0009;pointer-events:none}
+.atlasMap .waypoints button.port .riskLabel.red{color:#ffe1c6;border-color:#ff9992;background:#72282b}
+.atlasMap .waypoints button.port .riskLabel.jade{color:#c3ffde;border-color:#8ffec3;background:#0e483c}
+.atlasMap .waypoints button.port .riskLabel.gold{color:#ffe99e;border-color:#ffcf75;background:#5b3616}
+.atlasMap:has(.huntStrip) .trailMap{padding-bottom:8px}
+.modal.huntWindow{width:min(94vw,680px);padding:clamp(10px,2.4vw,23px)}
+.huntHeader{display:flex;align-items:center;gap:13px;background:linear-gradient(100deg,#351e29c7,#112834ae),url(art/sea12.webp) center 41%/cover;border-radius:6px 20px;padding:5px 16px;text-align:left;border:1px solid #e597658a;overflow:hidden}
+.huntHeader .sprite{width:clamp(64px,10vw,108px);aspect-ratio:1}
+.huntHeader strong{display:block;font-size:1.34em;line-height:1.45;color:#ffe0a3}
+.huntHeader small{color:#ffe4cc}
+.huntWindow .inside{padding-inline:4px;text-align:center}
+.huntWindow p{font-size:.96em;line-height:1.65}
+.huntWindow h3{margin:12px auto 4px}
+.huntWindow button{min-height:38px}
+.huntActions{margin:10px 0;display:grid;grid-template-columns:1fr 1.3fr;gap:7px}
+.huntActions .on{background:#783027;border-color:#ffc481}
+.huntChoice{display:grid;grid-template-columns:1.15fr 1fr .85fr;width:100%;gap:12px;align-items:center;text-align:left;line-height:1.45;margin:5px 0;border-color:#a5dfd848}
+.huntChoice b{text-align:right;white-space:nowrap;color:#c1f2ed}
+.huntChoice small{font-size:.87em}
+.riskGauge{height:9px;background:#00131d;box-shadow:0 0 0 1px #a3c9d533;border-radius:3px 8px;overflow:hidden}
+.riskGauge i{display:block;height:100%;background:linear-gradient(90deg,#33979a,#a9f5e0)}
+.riskGauge.red i{background:linear-gradient(90deg,#be4c3f,#ffa996)}
+.riskGauge.red+b{color:#ffac94}
+.riskGauge.gold i{background:linear-gradient(90deg,#a9703b,#ffd384)}
+.openOrders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:6px;margin:11px 0}
+.openOrders .on:disabled{opacity:1;color:#ffe7aa;border-color:#ffd580;box-shadow:inset 0 0 20px #fec65c1f}
+.huntWarning{border:1px solid #da735792;background:#8d3a2c40;border-radius:5px 14px;padding:11px}
+.huntWarning small{color:#f8ddd2;margin:4px 0}
+.huntRules{text-align:left;background:#02121a63;padding:7px 12px;border-radius:5px 10px}
+.huntRules summary{color:#9ce9df;cursor:pointer}
+.huntHistory>div{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:7px;font-size:.9em}
+.huntHistory>div .tag{white-space:nowrap}
+@media(max-width:590px),(max-height:520px){
+ .huntSwitch,.huntHint{padding:6px 8px;gap:7px}
+ .huntSwitch .huntBtn,.huntHint .huntBtn{padding:6px 9px;font-size:13px}
+ .huntStrip{padding:5px 10px;min-height:32px;font-size:12px}
+ .huntHeader .sprite{width:62px}
+ .huntHeader{padding:5px 10px}
+ .huntHeader small,.huntHeader span,.huntRules summary{font-size:12px}
+ .huntActions{margin-block:7px;gap:6px}
+ .huntActions button,.huntChoice{padding:6px 5px;font-size:12px}
+ .huntChoice{gap:9px;grid-template-columns:1.42fr 1fr 1fr}
+ .huntWindow p,.huntHistory>div{font-size:12px}
+ .huntHistory .tag{padding-inline:5px}
+ .huntHistory .tag,.huntChoice small{font-size:11.5px}
+ .huntRules{padding:7px}
+ .modal.huntWindow{max-height:94dvh;padding:8px}
+ .atlasMap .waypoints button.port .riskLabel{font-size:11px;min-width:26px;bottom:-10px;padding:0 3px}
+}
+@media(max-width:365px){
+ .huntStrip{padding-inline:5px;font-size:11.5px}
+ .huntChoice{grid-template-columns:1.4fr .5fr 1fr}
+ .huntActions button{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:405px) and (min-width:700px){
+ .tradeWindow .inside:has(.tradeLots){display:grid;grid-template-columns:minmax(160px,25%) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;align-content:start;align-items:start;gap:5px 10px}
+ .tradeWindow .inside:has(.tradeLots) .tradeBank{display:block;grid-column:1;grid-row:1/-1}
+ .tradeWindow .inside:has(.tradeLots) .tradeVault{grid-template-columns:1fr 1fr;padding:7px 3px;gap:6px 0}
+ .tradeWindow .inside:has(.tradeLots) .tradeVault div:first-child{grid-column:1/-1}
+ .tradeWindow .inside:has(.tradeLots) .tradeVault div:nth-child(even){border:0}
+ .tradeWindow .inside:has(.tradeLots) .tradeBank .tradeNote{margin:6px 0;line-height:1.45}
+ .tradeWindow .inside:has(.tradeLots) .tradeTabs{grid-row:1;grid-column:2;margin:0}
+ .tradeWindow .inside:has(.tradeLots) .tradeMsg{grid-row:2;grid-column:2;margin:0;padding:2px}
+ .tradeWindow .tradeLots{grid-row:3;grid-column:2;gap:5px}
+ .tradeWindow .tradeLot{padding:5px 7px;gap:2px 5px;grid-template-columns:auto 1fr}
+ .tradeWindow .tradeLot .obj{width:30px;margin:0}
+ .tradeWindow .tradeLot strong{font-size:13px}
+ .tradeWindow .tradeLot small{font-size:11.5px;line-height:1.31}
+ .tradeWindow .tradeLot footer button{min-width:66px;min-height:31px;padding:4px 8px}
+ .tradeWindow .tradeLots+.tradeNote{grid-row:4;grid-column:2;margin:0}
+}
+/* 印在万境画卷上的操作键。相邻格各留出一条裁边，避免小屏缩放时串图。 */
+[data-plate^="a"]{--ix:0.1397%}
+[data-plate^="b"]{--ix:14.3855%}
+[data-plate^="c"]{--ix:28.6313%}
+[data-plate^="d"]{--ix:42.8771%}
+[data-plate^="e"]{--ix:57.1229%}
+[data-plate^="f"]{--ix:71.3687%}
+[data-plate^="g"]{--ix:85.6145%}
+[data-plate^="h"]{--ix:99.8603%}
+[data-plate$="0"]{--iy:0.6329%}
+[data-plate$="1"]{--iy:33.5443%}
+[data-plate$="2"]{--iy:66.4557%}
+[data-plate$="3"]{--iy:99.3671%}
+main [data-plate]{
+ --sheet:url(../ink/realms/vol02.webp);
+ --wash:linear-gradient(105deg,#0614275e,#071224b5 45%,#080f23a8 61%,#15132963);
+ background-color:#1a2035!important;
+ background-image:var(--wash),var(--sheet)!important;
+ background-size:100% 100%,var(--trimSize,816% 416%)!important;
+ background-position:center,var(--focal,var(--ix) var(--iy))!important;
+ background-repeat:no-repeat!important;
+ background-origin:border-box!important;
+ color:#fff4d7;
+ border-color:#dcb27499;
+ text-shadow:0 1px 2px #060714,0 0 4px #070913,0 0 1px #000;
+}
+main :where(.tradeWindow,.crewTabs,.windLadder,.radioList,.watchPlan,.watchIndex,.mapKey,.tabs,.homebuttons,.turn,.support,.readHero,.movieBar,.duet,.helm) [data-plate],
+main [data-plate]:is(.huntBtn,.watchBtn,.tradeBtn,.on,.readLink){--sheet:url(../ink/realms/vol04.webp)}
+main [data-plate]:is(.outpost,.readLink,.treasure,.wide,.riddle),
+main [data-plate]:has(small:not(:only-child),.sprite,.art:not(.pic)){
+ --wash:linear-gradient(103deg,#040d1be3 9%,#061124c8 65%,#10182997)
+}
+main [data-plate] small{color:#e0e9f2}
+main [data-plate]:is(.on,[aria-pressed="true"],[aria-current="true"],.active){
+ --wash:linear-gradient(116deg,#641e1b88,#431526ca 50%,#67260c68);
+ color:#ffecc0!important;border-color:#ffce73!important;
+ box-shadow:inset 0 0 0 1px #592918,inset 0 0 0 2px #fedc89aa,0 0 8px #ef993b42;
+ filter:none
+}
+main [data-plate].prime{
+ --wash:linear-gradient(108deg,#7e29159c,#782415c9 40%,#3f111ab0 72%,#c1582540);
+ --sheet:url(../ink/realms/vol04.webp);
+ color:#fff4ca!important;border-color:#ffda87!important;
+ box-shadow:inset 0 0 0 1px #802e1777,inset 0 0 0 2px #ffd89077,0 3px 8px #02081575
+}
+main [data-plate].prime b,main [data-plate].prime small{color:#fff4cf}
+main [data-plate]:is(.prime,.on) :is(em,i):not(.art,.glyph,.obj,.dotLive){color:inherit}
+main [data-plate]:disabled:not(.on){filter:grayscale(.75);cursor:default}
+main [data-plate]:focus-visible{outline:2px solid #fff1bd;outline-offset:1px}
+main [data-plate]:not(:disabled):active{filter:brightness(1.29)}
+/* 主键与海报构图一一对应。正文保持在暗部，保留原有热区。 */
+main section.home :is(.homebuttons,.topright) [data-plate]{
+ --wash:linear-gradient(0deg,#020a19be,#07142883 48%,#04102530 96%);
+ border-color:#e6bf7cb0;color:#fff2ce;
+ text-shadow:0 1px 1px #080918,0 0 3px #070711,1px 1px 4px #020516;
+ box-shadow:inset 0 0 0 1px #1213207d,inset 0 0 0 2px #ffdaa42b,0 2px 4px #070f235e
+}
+main section.home .homebuttons [data-a="fort:open"]{
+ --sheet:url(art/garrison.webp);--trimSize:cover;--focal:center 38%;--wash:linear-gradient(113deg,#40121a50,#40111c90 60%,#52151b11);
+ color:#ffe7a6;border-color:#e89258
+}
+main section.home .homebuttons [data-a="new"]:not(.prime){
+ --sheet:url(art/horizon.webp);--trimSize:cover;--focal:50% 78%;
+ --wash:linear-gradient(100deg,#041b326e,#03142baa 55%,#0c1b3550);
+}
+main section.home .homebuttons [data-plate].prime,main .helm [data-a="begin"]{
+ --sheet:url(art/voyage.webp);--trimSize:cover;--focal:53% 43%;
+ --wash:linear-gradient(101deg,#832117ed 0%,#7b2117cc 31%,#5e1c1890 56%,#32152410 90%);
+ box-shadow:inset 0 0 0 1px #6a271a,inset 0 0 0 2px #ffc86eab,0 3px 9px #150818;
+ color:#fff0b5!important;text-shadow:0 1px 2px #371209,0 0 5px #310a05;
+}
+main section.home .homebuttons [data-plate].prime{padding-inline:6% 1%;text-align:left}
+main section.home .homebuttons [data-plate].prime small{color:#ffedcf}
+main section.home .topright [data-plate]{--wash:linear-gradient(120deg,#05152991,#090f22a9 62%,#27192d60)}
+main section.home .topright [data-plate].tradeGate{color:#ffedb0;border-color:#efbf78}
+main section.home .homebuttons .row [data-plate]:is([data-a="lab"],[data-a="history"],.partyBtn,[data-a="daily"]){--sheet:url(../ink/realms/vol02.webp)}
+main .waypoints [data-plate].port{
+ --wash:linear-gradient(120deg,#07101eb5 0%,#0a1429da 60%,#1a2039bf 100%);
+ text-shadow:0 1px 2px #05071b
+}
+main .waypoints [data-plate].port.reach{
+ --sheet:url(../ink/realms/vol04.webp);--wash:linear-gradient(100deg,#54321478,#362011b0 57%,#85341464);
+ color:#ffefbd
+}
+main .waypoints [data-plate].port:is(.boss,.elite){--wash:linear-gradient(120deg,#501020b0,#520f18ca)}
+main .waypoints [data-plate].port.passed{--wash:linear-gradient(120deg,#162035cb,#0b1429be)}
+main .turn .prime.end[data-plate]{--wash:linear-gradient(120deg,#86291480,#711e0edf,#782719a2);color:#fff0bf!important}
+main .labUnit [data-a^="swapEnemy:"]{--sheet:var(--bg);--trimSize:cover;--focal:center;--wash:radial-gradient(ellipse at 50% 35%,#16213755,#031322f0)}
+main .windLadder [data-plate].on em{color:#fff1bf!important}
+main .windLadder [data-plate].on{--wash:linear-gradient(110deg,#692213ac,#711d10c9 54%,#8b3a1893)}
+main .scoutTabs [data-plate],main [data-plate]:is(.readLink,.wide,.condition,.clockCmd,[data-a="dock:map"]){
+ --sheet:var(--bg);--focal:50% 33%;--trimSize:cover;
+ --wash:linear-gradient(100deg,#05102376,#070d21ce 51%,#080f2478)
+}
+main .scoutTabs [data-plate]:nth-child(2){--focal:50% 50%}
+main .scoutTabs [data-plate]:nth-child(3){--focal:50% 62%}
+main .scoutTabs [data-plate].on{--wash:linear-gradient(105deg,#80281d7c,#4e1212cf 50%,#80281d7c)}
+main .dockForm [data-a="dock:map"]{--sheet:url(art/voyage.webp)}
+main .dockForm .dockGrid>.dockSelect select{background:linear-gradient(90deg,#081727e1,#091931c9),var(--bg) center 37%/cover;color:#fff3db}
+main .dockForm .dockGrid>.dockSelect option{background:#0b1c2c;color:#ffefcf}
+main .tradeWindow .tradeTabs [data-plate]{--sheet:url(art/sea17.webp);--trimSize:cover;--focal:50% 36%}
+main .tradeWindow .tradeTabs [data-plate]:not(.on){--wash:linear-gradient(100deg,#07132971,#040e24cb 47%,#09102e7a)}
+main .tradeWindow .tradeTabs [data-plate]:nth-child(2){--sheet:url(art/horizon.webp);--focal:50% 72%}
+main .tradeWindow .tradeTabs [data-plate]:nth-child(3){--sheet:url(art/voyage.webp);--focal:50% 36%}
+main .tradeWindow .tradeTabs [data-plate]:nth-child(4){--sheet:url(art/garrison.webp);--focal:50% 68%}
+@media (forced-colors:active){
+ main [data-plate]{background:none!important;color:ButtonText!important;text-shadow:none}
+ main [data-plate].on{outline:2px solid Highlight}
+}
+/* 千相异禀 · 以实心朱印提示本轮即将觉醒，灰印表示已经消耗。 */
+.omenRoll{display:grid;gap:7px;margin:8px 0}
+.omenLine,.omenHero{display:flex;align-items:center;gap:11px;border:1px solid #d2a86870;border-radius:4px 14px;padding:9px 12px;text-align:left;color:#ffe1a5;background:linear-gradient(110deg,#2b424eaa,#0c1a24dd)}
+.omenRoll .omenLine.waking{border-color:#ffbe77;background:linear-gradient(115deg,#69231cae,#301923bf)}
+.omenRoll .omenLine.spent{border-color:#879da455;background:#142734a0;color:#b4c5cf}
+.omenLine>div,.omenEntry>div{min-width:0;flex:1}
+.omenLine small,.omenEntry small{display:block;font:normal 14px/1.5 system-ui,sans-serif;white-space:normal;color:#e5e8e3;margin:2px 0 0}
+.omenLine em{display:inline-block;margin-left:10px;color:#f6c987;font:normal 12px/1.45 system-ui,sans-serif}
+.omenHero{background:linear-gradient(95deg,#051626ed,#092130b2,#06203022),var(--land) 50% 42%/cover;padding:22px 16px}
+.omenPage p{line-height:1.6}.omenPage h3{margin:2px 0;font-size:26px}
+.omenEntry b,.omenPage b{color:#ffda9f}
+.omenLine small.breakSign{color:#98dfe1}
+main .omenSigil{position:relative;display:inline-grid;flex:0 0 48px;place-items:center;width:48px;height:48px;padding:2px;border-radius:50%;border:2px double #d1ad6b;box-shadow:inset 0 0 8px #ffbc5840,0 2px 6px #0006;background:#061320}
+main .omenSigil .obj{width:38px;height:38px;display:block;border:0;border-radius:50%;margin:0}
+main .omenSigil i{position:absolute;right:-5px;bottom:-4px;font:600 12px/18px system-ui;color:#ffeab9;background:#324c59;border:1px solid #e1ba79;border-radius:5px;width:20px;text-align:center}
+main .omenSigil:is(.grade2,.grade3,.grade4) i{background:#8f3727}
+main .omenSigil.grade4{border-color:#ffae8a}
+main .omenEntry{display:flex;align-items:center;gap:12px;text-align:left;padding:9px;white-space:normal;min-height:86px}
+main .omenEntry small{font-size:13px}
+main .omenCue{display:inline-block;vertical-align:middle;padding:1px 3px;margin-left:3px;border:1px solid #efc68499;background:linear-gradient(145deg,#385570e8,#102334);color:#ffedae;border-radius:4px 1px;font:600 11px/1.25 system-ui,sans-serif;letter-spacing:0}
+main .omenCue.waking{background:linear-gradient(135deg,#b93922,#69191a);color:#fff3b4;border-color:#ffcd80}
+main .omenCue.spent{color:#afc4ca;background:#182f3e}
+main .omenGuide{display:block;font-size:13px;line-height:1.45;color:#aad8e8;margin:6px 0}
+@media(max-height:450px),(max-width:530px){
+ .omenLine{gap:8px;padding:6px 8px}
+ main .omenSigil{width:35px;height:35px;flex-basis:35px}
+ main .omenSigil .obj{width:28px;height:28px}
+ main .omenSigil i{font-size:10px;width:16px;line-height:14px}
+ .omenLine small,.omenEntry small{font-size:12px}
+ main .omenCue{font-size:10px;padding:0 2px;margin-left:2px}
+ main .enemy .unitName:has(.omenCue) .eye{display:none}
+}

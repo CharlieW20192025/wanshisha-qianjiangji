@@ -62,13 +62,17 @@ const heroLabels=words('霸王 武圣 卧龙 剑仙 女帝 兵仙 诗圣 词宗 
 const champions=[102,207,204,357,342,103,358,423,0,0,209,45,15,39,0,127,35,0,1839,0,15,103,201,329,424,515,0,0,515,0];
 const clue=words('甲胄 镜影 星辰 断刃 凤羽 将符 残纸 玉环 机芯 风痕 残面 龙影 棋子 碎印 断匕 雀翎 灯火 陨石 手稿 钻芒 戈刃 臂甲 战旗 金鳞 笏簪 铳管 石像 银盔 海图 时计 轮轴 花瓣 战斧 翼盾 冰狼 日轮 裂隙 笔锋 燕扇 星图');
 const cultures=['hero','hero','hero','hero','hero','hero','hero','hero','warrior','assassin','general','monarch','strategist','diplomat','assassin','poet','scholar','titan','scientist','prestige'];
+function heroPool(profile=PROFILE){
+ const owned=new Set((profile.unlockedIds||[]).map(Number));
+ const passes=new Set(Array.isArray(profile.prestigePass)?profile.prestigePass:[]);
+ return ALL_HEROES.filter(h=>h.q!=='universe'&&!owned.has(h.id)&&h.f!=='special'&&!(passes.has(h.id)&&DiamondShop.isPrestige(h)))
+}
 function heroChoice(it,profile=PROFILE){
- const {n,e}=parts(it.id),owned=new Set(profile.unlockedIds||[]);
- const pool=ALL_HEROES.filter(h=>!owned.has(h.id)&&h.f!=='special');
+ const {n,e}=parts(it.id),pool=heroPool(profile);
  const main=heroTypes[n],f=factions[e],j=champions[n],r=seed(it.id*737);
  const mix=shuffle(pool,r),list=[];
  function add(test){const h=mix.find(h=>test(h)&&!list.includes(h));if(h)list.push(h)}
- const match=h=>[h.f,h.a,h.q].includes(main);
+ const match=h=>[h.f,h.a,h.q==='universe'?'prestige':h.q].includes(main);
  if(j)add(h=>h.id===j);
  add(h=>match(h)&&h.f===f);
  if(n>=30&&n<=36)add(h=>h.f==='lol'&&h.a===['scientist','assassin','warrior','warlord','titan','monarch','strategist'][n-30]);
@@ -129,7 +133,7 @@ function meta(it){
  const lead=[
   '择宝可以指定 '+a[0]+' 主题的物品，或'+bonus[a[3]]+'。',
   r.text+'，'+(r.op==='any'?'任选其一':r.op==='seq'?'依次':'分别')+'取胜可得'+r.label+'。未交付前可撤回。',
-  '以这件为主，凑齐 10 枚同朝或同名碎片，三选一招募未拥有武将。偏向'+heroLabels[n]+'和'+eras[e]+'。',
+  '凑齐 10 枚同朝或同名碎片，自选一位。偏向'+heroLabels[n]+'和'+eras[e]+'。至臻仅得招募凭证，须在图鉴达标后付钻招募。',
   '挑战「'+locks[lockKinds[n]]+'」。'+lockRules[lockKinds[n]]+'解开后额外获得同朝典藏，结算才扣钥匙。',
   n<3?'激活后，标准单机对局结算享受'+charms[n][1]+'，共 '+Math.max(2,Math.round(it.power))+' 场。':charms[n][1]+'。装备后，满足条件才消耗一枚。',
   clauses[n][2]+'。先签约，达成后领取 '+num(Math.round(it.sell*2.2))+' 元宝及额外报酬。',
@@ -140,7 +144,7 @@ function meta(it){
  const fast=[
  '元宝、声望、经验和随机物品，另有机会获得军令、招募卡和奇物。',
  '元宝 +'+Math.round(it.sell*1.4)+'，声望 +'+Math.round(40*it.power)+'。',
- '消耗同一编号 10 枚，招募一位随机未拥有武将。全收集时折为元宝。',
+ '每 10 枚同编号碎片随机合将一次。至臻仅得招募凭证，须在图鉴达标后付钻招募。无新武将或凭证时折为元宝。',
  '元宝 +'+Math.round(200*it.power)+'，声望 +'+Math.round(35*it.power)+'，同阶宝箱 ×1。',
  charms[buff][1]+' '+Math.max(2,Math.round(it.power))+' 场，经验 +'+Math.round(50*it.power)+'。',
  '即时获得 '+num(baseGold(it))+' 元宝。',
@@ -155,5 +159,7 @@ function enrich(it){
  it.iconImg='ink/baigong/'+Math.floor((it.id-1)%320/20)+'.webp';
  return it
 }
-return {words,eras,places,factions,venue,mats,cat,types,tiers,title,jobs,modes,quick,num,item,idOf,parts,pick,seed,shuffle,kind,rank,esc,baseGold,cases,bonus,routes,contractLoot,payout,route,heroTypes,heroLabels,heroChoice,locks,lockRules,lockKinds,charms,clauses,themes,exhibits,wing,museumBonus,craftSchools,schools,recipes,crafts,stampMeta,colors,blessings,meta,enrich}
+return {words,eras,places,factions,venue,mats,cat,types,tiers,title,jobs,modes,quick,num,item,idOf,parts,pick,seed,shuffle,kind,rank,esc,baseGold,cases,bonus,routes,contractLoot,payout,route,heroTypes,heroLabels,heroPool,heroChoice,locks,lockRules,lockKinds,charms,clauses,themes,exhibits,wing,museumBonus,craftSchools,schools,recipes,crafts,stampMeta,colors,blessings,meta,enrich}
 })();
+
+// 寰宇绝品 · 2177

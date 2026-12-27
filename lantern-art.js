@@ -4,6 +4,71 @@ window.LanternArt=(()=>{
 const K=LanternKit,{R,clamp,art}=K,pi=Math.PI,tau=pi*2,{sin,cos,min,max,abs}=Math;
 const quiet=()=>K.reduced.matches,focus=[.64,.68,.77,.54];
 const grid={beasts:[2,2],gifts:[4,4],traps:[4,3],fair:[3,3]};
+// Transient phone-only surfaces. The rules and hit windows always use the original simulation coordinates.
+let phone=false,level=0,savePower=false,scene=null;
+const shades=new Map(),steps=new Map(),gestures=new Map();
+function sheet(w,h=w){
+ const el=document.createElement('canvas');el.width=w;el.height=h;return el
+}
+function drop(el){if(el)el.width=el.height=0}
+function release(){
+ drop(scene?.tile);scene=null;
+ for(const pool of [shades,steps,gestures]){
+  for(const entry of pool.values())drop(entry.tile);
+  pool.clear()
+ }
+ phone=savePower=false;level=0
+}
+function viewport(on,tier,eco){
+ if(phone!==on||level!==tier||savePower!==eco)release();
+ phone=on;level=tier;savePower=eco
+}
+function scenery(c,w,h,id,time){
+ const im=art(R.routes[id].art),iw=im.naturalWidth,ih=im.naturalHeight;
+ if(!iw||!ih)return false;
+ const k=c.canvas.width+'x'+c.canvas.height+'-'+id+'-'+w+'x'+h;
+ if(scene?.key!==k){
+  drop(scene?.tile);
+  const z=max(w/iw,h/ih)*1.037,d=c.canvas.width/w,sw=w/z,sh=h/z;
+  // Crop just enough overscan to preserve the original slow horizontal and vertical drift.
+  const dx=min((iw-sw)*.075,sw*.15),dy=min((ih-sh)*.075,sh*.15);
+  const x=(iw-sw)*focus[id],y=(ih-sh)*.3;
+  const W=Math.ceil((w+2*dx*z)*d),H=Math.ceil((h+2*dy*z)*d);
+  const tile=sheet(W,H),ctx=tile.getContext('2d',{alpha:false});
+  ctx.drawImage(im,x-dx,y-dy,sw+2*dx,sh+2*dy,0,0,W,H);
+  shade(ctx,W,H,[[0,'#050d29a0'],[.2,'#08173115'],[.38,'#07152808'],[.73,'#02113291'],[1,'#000921d0']]);
+  scene={key:k,tile,dx:(W-c.canvas.width)/2,dy:(H-c.canvas.height)/2}
+ }
+ // One 1:1 blit instead of rescaling and blending multiple full-screen layers on every draw.
+ c.save();c.setTransform(1,0,0,1,0,0);
+ c.drawImage(scene.tile,-Math.round(scene.dx*(1+sin(time*.16))),-Math.round(scene.dy*(1+cos(time*.15))));
+ c.restore();return true
+}
+function actor(c,id,x,y,u,p,phase,state){
+ const atlas=WSSMotion84.load(id);
+ if(!atlas?.naturalWidth)return false;
+ const running=p===1,n=level>=2||savePower?12:16;
+ const frame=running?Math.round(state.walk*n/tau)%n:Math.round(phase*32);
+ const key=running?id*32+frame:id;
+ const pool=running?steps:gestures;
+ let entry=pool.get(key);
+ if(!entry){
+  const px=savePower||level>=2?192:256;
+  entry={tile:sheet(px),pose:-1,frame:-1};
+  pool.set(key,entry)
+ }
+ const tile=entry.tile,d=tile.width;
+ if(entry.pose!==p||frame!==entry.frame){
+  const g=tile.getContext('2d');
+  g.clearRect(0,0,d,d);g.lineJoin='round';g.lineCap='round';
+  if(running)state.walk=(frame||n)*tau/n;
+  state.lite=savePower||level>=2;
+  WSSMotion84.draw(g,id,d/2,d/2,d/2,state,1);
+  entry.pose=p;entry.frame=frame
+ }
+ // Only the local pose is reused. Position, collision height and effects move every frame.
+ c.drawImage(tile,x-u,y-u,u*2,u*2);return true
+}
 function sprite(c,id,n,x,y,w,h=w,a=0,flip=false){
  const im=art(id);if(!im.naturalWidth)return;
  const [cols,rows]=grid[id],sw=im.naturalWidth/cols,sh=im.naturalHeight/rows;
@@ -22,6 +87,18 @@ function ring(c,x,y,r,col,pen=1,start=0,end=tau){
 }
 function light(c,x,y,r,col,a=1){
  if(a<=0||r<=0)return;
+ if(phone){
+  let cached=shades.get(col);
+  if(!cached&&shades.size<24){
+   const tile=sheet(96),ctx=tile.getContext('2d'),g=ctx.createRadialGradient(48,48,0,48,48,48);
+   g.addColorStop(0,col);g.addColorStop(1,col+'00');ctx.fillStyle=g;ctx.fillRect(0,0,96,96);
+   shades.set(col,cached={tile})
+  }
+  if(cached){
+   const base=c.globalAlpha;c.globalAlpha=base*a;
+   c.drawImage(cached.tile,x-r,y-r,r*2,r*2);c.globalAlpha=base;return
+  }
+ }
  const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,col+'00');
  c.save();c.globalAlpha*=a;c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.restore()
 }
@@ -41,7 +118,7 @@ function burst(c,x,y,u,age,col='#ffe38a',count=18,life=.7){
  c.save();c.globalAlpha*=1-f;
  if(!quiet()){
   ring(c,x,y,(.09+d*.53)*u,col,u*.018);
-  const n=K.lean()?min(8,count):count;
+  const n=(phone?savePower||level>=2:K.lean())?min(8,count):count;
   for(let i=0;i<n;i++){
    const a=i*2.4,l=u*d*(.27+(i*7%11)*.068),xx=x+cos(a)*l,yy=y+sin(a)*l+u*.37*f*f;
    c.strokeStyle=i%3?col:'#fffacb';c.lineWidth=max(1,u*.012);c.beginPath();c.moveTo(xx-.17*l*cos(a),yy-.17*l*sin(a));c.lineTo(xx,yy);c.stroke();
@@ -65,12 +142,14 @@ function shade(c,w,h,stops){
 }
 function background(c,w,h,id,t){
  const time=quiet()?0:t;
- cover(c,art(R.routes[id].art),w,h,focus[id]+.075*sin(time*.16),.3+.075*cos(time*.15),1.037);
- shade(c,w,h,[[0,'#050d29a0'],[.2,'#08173115'],[.38,'#07152808'],[.73,'#02113291'],[1,'#000921d0']]);
+ if(!phone||!scenery(c,w,h,id,time)){
+  cover(c,art(R.routes[id].art),w,h,focus[id]+.075*sin(time*.16),.3+.075*cos(time*.15),1.037);
+  shade(c,w,h,[[0,'#050d29a0'],[.2,'#08173115'],[.38,'#07152808'],[.73,'#02113291'],[1,'#000921d0']]);
+ }
  if(quiet())return;
- const n=K.lean()?10:min(52,w/25+14);
+ const n=phone?(savePower?10:[30,24,16,10][level]):K.lean()?10:min(52,w/25+14);
  c.save();
- if(id===0&&!K.lean()){
+ if(id===0&&!(phone?savePower||level>=2:K.lean())){
   c.globalAlpha=.55;burst(c,w*(.12+.071*(Math.floor(t/3.9)%4)),h*.26,h*.17,t%3.9,'#ffcf93',31,1.23)
  }
  for(let k=0;k<n;k++){
@@ -106,7 +185,11 @@ function platform(c,w,h,id,t,floor,u,speed){
   c.drawImage(im,1,[9,323,636,949][id],im.naturalWidth-2,294,0,0,dw+1,dh);c.restore()
  }
  c.fillStyle='#fff3c58c';c.fillRect(0,top+1,w,1.8);c.restore();
- shade(c,w,h,[[0,'#000b2400'],[floor/h,'#05132c05'],[1,'#030f27ed']])
+ if(phone){
+  const g=c.createLinearGradient(0,floor,0,h);
+  g.addColorStop(0,'#05132c05');g.addColorStop(1,'#030f27ed');
+  c.fillStyle=g;c.fillRect(0,floor,w,h-floor)
+ }else shade(c,w,h,[[0,'#000b2400'],[floor/h,'#05132c05'],[1,'#030f27ed']])
 }
 function layout(w,h,s){
  const portrait=w<h*.91,relay=s.type==='relay',heat=s.opts.heat??1;
@@ -128,7 +211,8 @@ function runner(c,id,x,y,u,pose,phase,t,q=false){
   const qId=K.roster()[id===1?0:1],st=WSSMotion84.sample(p,p===1?t:phase);c.save();
   if(pose==='slide'){c.translate(x,y);c.rotate(.36);c.scale(.94,.65);x=0;y=-u*.06}
   Object.assign(st,{t,lite:K.lean(),walk:t*13});
-  WSSMotion84.draw(c,qId,x,y-u*.436,u,st,1);c.restore();return
+  if(!phone||!actor(c,qId,x,y-u*.436,u,p,phase,st))WSSMotion84.draw(c,qId,x,y-u*.436,u,st,1);
+  c.restore();return
  }
  const [sx,sy,sw,sh,base]=f,fx=im.naturalWidth/(name==='cait-leap'?1660:1659),fy=im.naturalHeight/948;
  const run=pose==='run',anchor=run?[.51,.585,.565,.56,.51,.585,.55,.56][frame]:.54,r=u/base;
@@ -337,5 +421,5 @@ function frame(c,w,h,s){
  else relay(c,s,l);
  fx(c,s,l);c.restore();return l
 }
-return {sprite,cover,ring,light,star,label,burst,beam,shade,background,platform,layout,runner,shadow,frame}
+return {viewport,release,sprite,cover,ring,light,star,label,burst,beam,shade,background,platform,layout,runner,shadow,frame}
 })();

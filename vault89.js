@@ -25,8 +25,10 @@ function saved(patch){
 function open(k){close();if($('shop82').open){$('shop82').querySelector('[data-tab82="'+k+'"]').click()}else Club82.open(k)}
 function zoom(id=C.read().skin){
  const c=C.read();preview=id;
- const s=S.skin(id),own=S.owned(c,id);
- popup(s.name,'<div class="zoom89">'+btn('flip',S.card(c,id,true,back),'large89')+'<small>轻触卡面翻转　·　游戏专用虚拟卡</small><p>可用额度 <b data-balance89>'+fmt(c.balance)+'</b> CNY</p></div><div class="buttons89">'+(!c.issued?btn('apply','免费申领','primary89'):!own?btn('buy','解锁 · '+num(s.price)+' 元宝','primary89')+(s.tier>=4?btn('buyGem','或 1 钻解锁'):''):id!==c.skin?btn('equip','装备卡面','primary89'):btn('go:bank','充值中心','primary89'))+btn('wall','设为大厅背景')+btn('go:skins','卡面典藏')+btn('go:book','查看账单')+'</div>')
+ const s=S.skin(id),own=S.owned(c,id),price=DiamondShop.skin(s,c),gap=price.wins-DiamondShop.wins();
+ const terms=own?'':'<p>'+s.quality+' · 同主题同品质 '+price.ids.length+' 张一起解锁<br>有效胜场 '+DiamondShop.wins()+' / '+price.wins+' · '+price.gems+' 钻<br>'+DiamondShop.remaining(price.gems)+'</p>';
+ const buy=btn('buyGem',gap>0?'还差 '+gap+' 胜':price.gems+' 钻购买并装备','primary89',gap>0||DiamondShop.balance()<price.gems);
+ popup(s.name,'<div class="zoom89">'+btn('flip',S.card(c,id,true,back),'large89')+'<small>轻触卡面翻转　·　游戏专用虚拟卡</small><p>可用额度 <b data-balance89>'+fmt(c.balance)+'</b> CNY</p>'+terms+'</div><div class="buttons89">'+(!c.issued?btn('apply','免费申领','primary89'):!own?buy:id!==c.skin?btn('equip','装备卡面','primary89'):btn('go:bank','充值中心','primary89'))+btn('wall',WorldGallery.owned134('credit-'+s.theme)?'设为大厅背景':'选购大厅背景')+btn('go:skins','卡面典藏')+btn('go:book','查看账单')+'</div>')
 }
 function apply(){
  if(C.read().issued)return zoom();
@@ -85,11 +87,11 @@ function render(k,p){
  if(k==='bank'){
  html=head+'<div class="buttons89">'+['gems','gold'].map((x,i)=>btn('type:'+x,i?'元宝':'钻石',x===type?'primary89':'')).join('')+'</div><div class="packs89">'+C.config[type].map((pair,i)=>{
  const o=C.charge(type,i,c);
- return btn('recharge:'+i,'<i class="'+type+'89"></i>'+(o.bonus?'<em>双倍 · 送 '+o.bonus+' 钻</em>':type==='gems'?'<em>本月已用</em>':'')+'<strong>'+num(o.qty+o.bonus)+(i>=0&&type==='gems'?' 钻石':' 元宝')+'</strong><span>'+pair[0]+' CNY</span>')
- }).join('')+'</div><p>纯游戏模拟，消耗虚拟额度。钻石每档每月首充双倍，每月一日重置。元宝不参与。</p>'
+ return btn('recharge:'+i,'<i class="'+type+'89"></i>'+(o.bonus?'<em>月首充 · 买 '+o.qty+' 送 '+o.bonus+'</em>':'')+'<strong>'+(o.bonus?'到账 ':'')+num(o.qty+o.bonus)+(type==='gems'?' 钻石':' 元宝')+'</strong><span>'+pair[0]+' CNY</span>')
+ }).join('')+'</div><p>纯游戏模拟，消耗虚拟额度。钻石每档每月首充双倍，买多少送多少。每月一日重置，元宝不参与。</p>'
  }else if(k==='skins'){
- html='<div class="buttons89">'+btn('prev','‹')+'<select id="themes89" aria-label="卡面主题">'+S.themes.map((n,i)=>'<option '+(theme===i?'selected':'')+' value="'+i+'">'+(i+1)+' / 40 · '+n+'</option>').join('')+'</select>'+btn('next','›')+'<small>已解锁 '+(100+c.skins.length)+' / 1000</small></div><div class="gallery89">'+Array.from({length:25},(_,i)=>{
- const id=theme*25+i,s=S.skin(id);return btn('view:'+id,S.card(c,id)+'<span>'+(c.issued&&id===c.skin?'装备中':S.owned(c,id)?'已解锁':num(s.price)+' 元宝'+(s.tier>=4?' / 1钻':''))+'</span>')
+ html='<div class="buttons89">'+btn('prev','‹')+'<select id="themes89" aria-label="卡面主题">'+S.themes.map((n,i)=>'<option '+(theme===i?'selected':'')+' value="'+i+'">'+(i+1)+' / 40 · '+n+'</option>').join('')+'</select>'+btn('next','›')+'<small>已解锁 '+(100+c.skins.length)+' / 1000 · '+DiamondShop.balance()+' 钻</small></div><p>基础卡面免费。达到有效胜场后，按同主题、同品质整组购买。点卡面查看条件与张数。</p><div class="gallery89">'+Array.from({length:25},(_,i)=>{
+ const id=theme*25+i,s=S.skin(id);return btn('view:'+id,S.card(c,id)+'<span>'+(c.issued&&id===c.skin?'装备中':S.owned(c,id)?'已解锁':DiamondShop.skin(s,c).gems+' 钻 / 组')+'</span>')
  }).join('')+'</div>'
  }else if(k==='book'){
  html=head+'<h3>近期账单 · 最多 80 项</h3>'+(c.ledger.map(receipt).join('')||'<p>暂无交易</p>')
@@ -108,6 +110,7 @@ function receipt(x,i){
  return '<div class="log89 entry90"><span>'+label+'<small>'+stamp+'</small></span><b>'+(price?(x.amount>0?'+':'')+fmt(x.amount)+' CNY':'未扣额度')+(Number.isFinite(x.after)?'<small>余额 '+fmt(x.after)+'</small>':'')+'</b></div>'
 }
 function subscribe(code){
+ order=null;
  C.sample(true);
  const q=C.quote(Club82.offer(code));
  if(q.error)return popup('无法订阅','<p>'+q.error+'</p>');
@@ -118,7 +121,8 @@ function subscribe(code){
 }
 function cashier(){
  const {q}=order,c=C.read();
- popup(q.gap?'信用卡收银台 · 第二次确认':'信用卡收银台','<div class="pay89">'+S.card(c,c.skin,true)+'<div><h3>'+q.label+'</h3><p>可用额度 '+fmt(c.balance)+' CNY<br>'+(q.key?'扣除 '+(q.gems?q.gems+' 钻石':num(q.gold)+' 元宝')+'<br>会籍 '+fmt(q.base)+(q.gap?' ＋ 补差 '+fmt(q.top):'')+'<br>有效至 '+Club82.date(q.end)+'<br>':q.bonus?'含本月首充赠送 '+q.bonus+' 钻<br>':'')+'<b>合计扣除 '+fmt(q.total)+' CNY</b></p></div></div>'+numberInput('pin89','游戏支付密码 · 纯模拟，无真实扣款')+'<div class="buttons89">'+btn('close','取消')+btn('pay','确认支付','primary89',c.balance<q.total)+'</div>');
+ const amount=q.gems?q.gems+' 钻石 · 支付后剩 '+num(q.after)+' 钻':num(q.gold)+' 元宝';
+ popup(q.gap?'信用卡收银台 · 第二次确认':'信用卡收银台','<div class="pay89">'+S.card(c,c.skin,true)+'<div><h3>'+q.label+'</h3><p>可用额度 '+fmt(c.balance)+' CNY<br>'+(q.key?'扣除 '+amount+'<br>会籍 '+fmt(q.base)+(q.gap?' ＋ 补差 '+fmt(q.top):'')+'<br>有效至 '+Club82.date(q.end)+'<br>':q.bonus?'含本月首充赠送 '+q.bonus+' 钻<br>':'')+'<b>'+(q.gems?'另扣额度 ':'合计扣除 ')+fmt(q.total)+' CNY</b></p></div></div>'+numberInput('pin89','游戏支付密码 · 纯模拟，无真实扣款')+'<div class="buttons89">'+btn('close','取消')+btn('pay','确认支付','primary89',c.balance<q.total)+'</div>');
  if(c.balance<q.total)note('额度不足，还差 '+fmt(q.total-c.balance)+' CNY。')
 }
 async function pay(){
@@ -132,20 +136,21 @@ async function pay(){
  if(!root.open||holder!==PROFILE||token!==t||order!==a)return;
  if(!C.check()||gachaBusy||!$('shop82').open)return note('存档已变化或正在抽奖，请刷新后重试。');
  const c=C.copy();if(h!==c.hash){$('pin89').value='';return note('支付密码错误。未扣款。')}
- const q=a.q,re=q.key?C.quote(Club82.offer(a.code)):C.charge(q.type,q.i,c);
+ const q=a.q,offer=q.key?Club82.offer(a.code):null,re=q.key?C.quote(offer):C.charge(q.type,q.i,c);
  if(a.day!==getTodayKey()||JSON.stringify(re)!==JSON.stringify(q))return note('价格、余额或日期已变化，请重新下单。');
+ if((q.gems||q.type==='gems')&&!DiamondShop.current(['club82']))return note('存档已变更，请刷新后重新下单。未扣款。');
  if(c.balance<q.total)return note('额度不足。');
  const patch={credit89:c};
  if(q.key){
   if(q.gap){c.balance-=q.top;C.trace(c,'等比补差 '+num(q.gap)+' 元宝',-q.top)}
   c.balance-=q.base;C.trace(c,q.label+' · '+(q.gems?q.gems+' 钻':num(q.gold)+' 元宝')+' · 至 '+Club82.date(q.end),-q.base);
-  if(q.gems){patch.diamonds=PROFILE.diamonds-q.gems;patch.source81=q.label}
+  if(q.gems){patch.diamonds=q.after;patch.source81=q.label}
   else patch.yuanbao=PROFILE.yuanbao-q.gold;
-  Club82.benefits(patch,Club82.offer(a.code))
+  Club82.benefits(patch,offer)
  }else{
   c.balance-=q.total;C.trace(c,q.label,-q.total);
   if(q.type==='gems'){
-   patch.diamonds=(PROFILE.diamonds||0)+q.qty+q.bonus;patch.source81='金库充值';(c.first??={})[q.i]=q.month
+   patch.diamonds=DiamondShop.balance()+q.qty+q.bonus;if(!Number.isSafeInteger(patch.diamonds))return note('钻石余额已达上限，未扣额度。');patch.source81='金库充值';c.first={...c.first,[q.i]:q.month}
   }else patch.yuanbao=PROFILE.yuanbao+q.qty
  }
  if(!saved(patch))return;
@@ -155,10 +160,15 @@ function wear(key){
  const c=C.copy(),s=S.skin(preview),p={credit89:c},owned=S.owned(c,s.id);
  if(!c.issued)return apply();
  if(!owned){
-  if(key==='buyGem'&&s.tier>=4){if(!PROFILE.diamonds)return note('钻石不足');p.diamonds=PROFILE.diamonds-1;p.source81='卡面典藏'}
-  else if(key==='buy'){if(PROFILE.yuanbao<s.price)return note('元宝不足');p.yuanbao=PROFILE.yuanbao-s.price}
-  else return;
-  c.skins.push(s.id);C.trace(c,s.name+' · '+(key==='buyGem'?'1 钻':num(s.price)+' 元宝'))
+  const {gems,wins,ids}=DiamondShop.skin(s,c);
+  if(key!=='buyGem'||!ids.includes(s.id)||DiamondShop.wins()<wins)return note('请先完成有效胜场要求。');
+  if(DiamondShop.balance()<gems)return note(DiamondShop.remaining(gems));
+  const group=S.themes[s.theme]+' · '+s.quality+' × '+ids.length;
+  if(!DiamondShop.ask(group,gems))return;
+  c.skins.push(...ids);c.skin=s.id;
+  C.trace(c,group+' · '+gems+' 钻');
+  if(holder!==PROFILE||!DiamondShop.pay(gems,'凌霄卡面 · '+group,p))return note('未能保存，未扣钻，请刷新重试。');
+  hud();Club82.refresh();return success('已收藏 '+group+'，已装备 '+s.name,'锦')
  }
  c.skin=s.id;c.revision++;if(saved(p))success('已装备 '+s.name,'锦')
 }
@@ -180,14 +190,14 @@ async function act(e){
   }
   case 'wall':{
    const scene=S.skin(preview);
-   window.applyWssThemeBackground('credit-'+scene.theme,true);
+   if(!window.applyWssThemeBackground('credit-'+scene.theme,true))break;
    note('已设为大厅背景 · '+S.themes[scene.theme]+'（无纹原景）');
    break
   }
    case 'apply':apply();break;
    case 'random':$('number89').value=C.random();break;
    case 'issue':await issue();break;
-   case 'equip':case 'buy':case 'buyGem':wear(key);break;
+   case 'equip':case 'buyGem':wear(key);break;
    case 'go':open(v);break;
    case 'next':case 'prev':theme=(theme+(key==='next'?1:39))%40;render(tab,page);page.scrollTop=0;break;
    case 'type':type=v;render(tab,page);break;

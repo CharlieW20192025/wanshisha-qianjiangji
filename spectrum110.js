@@ -1,4 +1,4 @@
-/* 万界狂想曲 · 百工绘牌 · painterly 4×4 cel sequences. All combat state remains in the caller. */
+/* 千将纪 · 百工绘牌 · painterly 4×4 cel sequences. All combat state remains in the caller. */
 const TablePaint110=(()=>{
  'use strict';
  const pi=Math.PI,TAU=2*pi,unit=t=>Math.max(0,Math.min(1,t)),mix=(x,y,t)=>x+(y-x)*t;
@@ -273,6 +273,7 @@ const PaintSalon110=(()=>{
    const skin=current(),def=CARD_MAP[cardId],effect=TablePaint110.artFor(cardId);
    const state=chosen(),cat=CAT_MAP[def.cat],isOwned=state.owned.has(skin.id);
    const preview=TablePaint110.table(skinNo);
+    ui.dataset.brush=String(skinNo);
    room.style.setProperty('--mat110','url('+preview+')');
    deck.innerHTML=PokerWardrobe.backHtml(skin)+'<em>牌堆</em>';
    node('.center110 strong').textContent=TablePaint110.tables[skinNo];

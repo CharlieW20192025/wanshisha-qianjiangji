@@ -9,7 +9,9 @@
 #show89.lampArcade>section{background:none!important;color:var(--laPaper);pointer-events:none;touch-action:none}
 #show89.lampArcade>canvas{pointer-events:auto;touch-action:none;display:block}
 #show89.lampArcade .movieLine90{display:none!important}
-#show89.lampArcade [hidden]{display:none!important}
+#show89.lampArcade :is([hidden],[data-lamp-off]){display:none!important}
+#show89.lampArcade .lampHud{contain:layout paint style}
+#show89.lampArcade .laWhere i{will-change:transform;transition:transform .13s linear}
 #show89.lampArcade :is(.lampHud,.lampVeil,.laContinue){position:absolute;inset:0;font:600 var(--laFont)/1.34 var(--laSans);box-sizing:border-box;letter-spacing:0}
 #show89.lampArcade :is(.lampHud,.lampVeil) *{box-sizing:border-box}
 #show89.lampArcade :is(.lampHud,.lampVeil) .lfToken{display:inline-block;background-repeat:no-repeat;width:1.42em;height:1.42em;vertical-align:middle;flex:none;pointer-events:none}
@@ -150,3 +152,49 @@
  #show89.lampArcade .lampSheet .laChecks button{padding:5px;min-height:35px}
 }
 @media(prefers-reduced-motion:reduce){#show89.lampArcade *{transition:none!important;animation:none!important}}
+/* 两款跑酷共用选路时已读入的四张底图。只有设置菜单与赛道切换才更新装饰。 */
+#show89.lampArcade button[data-scene]{
+ --route-ink:url(festival/harbor.webp);
+ --run-tint:linear-gradient(108deg,#11182d66,#061533b8 43%,#06122fbc 58%,#08142965);
+ --route-focus:50% 47%;
+}
+#show89.lampArcade :is(.lampHud,.lampVeil) button[data-scene],
+body dialog#show89.lampArcade[open] section .lampMenu :is(.lmGo,.lmCharm,.lmTabs button,.lfSquare){
+ background-image:var(--run-tint),var(--route-ink)!important;
+ background-size:100% 100%,cover!important;
+ background-position:center,var(--route-focus)!important;
+ background-repeat:no-repeat!important;
+ text-shadow:0 1px 3px #000215,0 0 3px #00041c;
+ color:#fff4d6;
+}
+#show89.lampArcade button:is([data-scene=down],[data-scene=shot],[data-scene=go],[data-scene=charm1],[data-scene=audio],[data-scene=daily],[data-scene=garden]){
+ --route-ink:url(festival/lantern.webp);--route-focus:65% 30%
+}
+#show89.lampArcade button:is([data-scene=swap],[data-scene=model],[data-scene=charm2],[data-scene=leave],[data-scene=pause]){
+ --route-ink:url(festival/night.webp);--route-focus:55% 38%
+}
+#show89.lampArcade button:is([data-scene=power],[data-scene=pair],[data-scene=charm3],[data-scene=menu],[data-scene=resume]){
+ --route-ink:url(festival/clock.webp);--route-focus:75% 40%
+}
+#show89.lampArcade .lampHud .lampAct[data-scene]{
+ --run-tint:radial-gradient(ellipse at center,#071124d9 5%,#071124ae 55%,#040b2638 95%),linear-gradient(110deg,var(--bg) -22%,transparent 60%);
+ background-size:100% 100%,100% 100%,cover!important;
+ background-position:center,center,var(--route-focus)!important;
+ color:#fff9eb
+}
+#show89.lampArcade .lampSheet footer .laGold[data-scene],
+body dialog#show89.lampArcade[open] section .lampMenu .lmGo[data-scene]{
+ --run-tint:linear-gradient(106deg,#79221365,#50101aae 33%,#601524c7 57%,#822d2357);
+ color:#fff2b8!important;box-shadow:inset 0 0 0 2px #4113118c,inset 0 0 0 3px #ffd99b7a,0 1px 9px #ef952646;
+ border-color:#ffdd8d
+}
+body dialog#show89.lampArcade[open] section .lampMenu .lmGo[data-scene]{--route-ink:var(--lm-image);--route-focus:var(--lm-focus) 42%}
+#show89.lampArcade .lampMenu .lmGo small{color:#fff1b8!important;background:#2a110a80!important}
+#show89.lampArcade .lampMenu .lmCharm[aria-pressed=true]{--run-tint:linear-gradient(136deg,#7b271c76,#65200eac);outline:2px solid #ffdf91;outline-offset:-2px}
+#show89.lampArcade .lampMenu .lmTabs [aria-pressed=true]{outline:2px solid #ffe09a;outline-offset:-2px}
+#show89.lampArcade .lampMenu .lmChoice select{
+ background-color:#08182c;background-image:linear-gradient(90deg,#0c1832bb,#0c1427a6),var(--lm-image);
+ background-position:center,center 43%;background-size:cover;color:#fff3d0;text-shadow:0 1px 3px #000
+}
+#show89.lampArcade .lampMenu .lmChoice option{background-color:#0a162b;color:#fff4da}
+@media(forced-colors:active){#show89.lampArcade button[data-scene]{--route-ink:none;--run-tint:none;text-shadow:none}}

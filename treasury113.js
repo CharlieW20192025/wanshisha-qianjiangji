@@ -215,10 +215,20 @@ function quote(o,p=PROFILE,commit=false){
   const m=patch.market99??={...p.market99,bin:{...p.market99?.bin}};
   m.bin[i]=(m.bin[i]||0)+qty;demand(check(m.bin[i]),'共仓余量超出范围');lines.push(B.mats[i]+' +'+qty)
  };
- const giveHero=h=>{
-  if(h){
-   patch.unlockedIds=[...(p.unlockedIds||[]),h.id];lines.push('解锁 '+h.n+' · '+getHeroQuality(h).short)
-  }else{gold+=Math.round(it.sell*15);lines.push('可招募武将已齐，转为元宝')}
+ const vouchers=[];
+ const giveHero=(h,show=true)=>{
+  if(DiamondShop.isPrestige(h)){
+   vouchers.push(h.n);
+   (patch.prestigePass??=[...new Set(Array.isArray(p.prestigePass)?p.prestigePass:[])]).push(h.id)
+  }else{
+   (patch.unlockedIds??=[...(p.unlockedIds||[])]).push(h.id);
+   if(show)lines.push('解锁 '+h.n+' · '+getHeroQuality(h).short)
+  }
+ };
+ const excess=(t,k)=>{
+  if(k<=0)return;
+  gold+=Math.round(t.sell*15)*k;
+  lines.push('可得武将与凭证已齐，'+num(k)+' 份碎片按组折为元宝')
  };
  function batchReady(){demand(Number.isSafeInteger(n)&&n>=1&&n<=9999)}
  if(['pin','keep','gear'].includes(op)){
@@ -250,8 +260,18 @@ function quote(o,p=PROFILE,commit=false){
   if(m.missing)bad('还缺 '+m.missing+' 件'+(x.c===2?'同朝或同名碎片':'材料'));
   if(x.c===2){
    const heroes=B.heroChoice(it,p);
-   if(heroes.length)demand(heroes[opt]&&(!o.hero||o.hero===heroes[opt].id),'候选已改变，请重新选择');
-   label='定向聚魂';giveHero(heroes[opt]);advance(s,'hero')
+   if(heroes.length||o.hero)demand(heroes[opt]&&(!o.hero||o.hero===heroes[opt].id),'候选已改变，请重新选择');
+   label='定向聚魂';
+   if(!heroes.length)excess(it,1);
+   else{
+    const h=heroes[opt];
+    giveHero(h);
+    if(DiamondShop.isPrestige(h)){
+     const {wins,gems}=DiamondShop.hero(h);
+     comment='仅获得凭证。累计 '+num(wins)+' 场有效胜利后，到图鉴支付 '+num(gems)+' 钻石招募。'
+    }
+   }
+   advance(s,'hero')
   }else{
    const v=craft(id,m.take);demand(opt===0||opt===1);
    label=opt?'改制 · '+B.craftSchools[v.school]:B.crafts[x.n];
@@ -368,16 +388,12 @@ function quote(o,p=PROFILE,commit=false){
    }else if(z.c===1||z.c===6){
     rep+=Math.round(40*t.power*k);gold+=Math.round(t.sell*1.4*k)
    }else if(z.c===2){
-    // 合将按实际库存决定，未拥有名单不含特殊体验将。
-    const heroes=ALL_HEROES.filter(h=>!(p.unlockedIds||[]).includes(h.id)&&h.f!=='special');
+    const heroes=B.heroPool(p),available=Math.min(k,heroes.length);
+    excess(t,k-available);
     if(commit){
-     const set=new Set(p.unlockedIds||[]);
-     for(let j=0;j<k;j++){
-      const h=heroes.splice(rnd(Math.max(1,heroes.length)),1)[0];
-      if(h){set.add(h.id);if(j<8)lines.push('解锁 '+h.n)}else gold+=Math.round(t.sell*15)
-     }
-     patch.unlockedIds=[...set]
-    }
+     for(let j=0;j<available;j++)giveHero(heroes.splice(rnd(heroes.length),1)[0],j<8);
+     if(available>8)lines.push('共解锁 '+num(available-vouchers.length)+' 位武将，获得 '+num(vouchers.length)+' 张凭证')
+    }else if(available)lines.push('随机合将 '+num(available)+' 次，至臻仅得招募凭证')
    }else if(z.c===3){
     gold+=Math.round(200*t.power*k);rep+=Math.round(35*t.power*k);
     if(commit)give(B.pick(pool(rank(t),0),rnd(pool(rank(t),0).length)),k)
@@ -436,9 +452,12 @@ function quote(o,p=PROFILE,commit=false){
   }
   for(const key of ['yuanbao','reputation','reputationTotalEarned'])demand(Number.isFinite(patch[key]),'余额过大，请分批处理')
  }
- if(rec)record(s,label+(it&&!label.includes(it.name)?' · '+it.name:'')+(n>1?' ×'+n:'')+(gold?'　+'+num(gold)+' 元宝':''));
+ const passNote=vouchers.length?'高阶招募凭证 · '+vouchers.join('、'):'';
+ if(passNote)lines.push(passNote+'。图鉴达标后付钻招募。');
+ if(rec)record(s,label+(it&&!label.includes(it.name)?' · '+it.name:'')+(n>1?' ×'+n:'')+(gold?'　+'+num(gold)+' 元宝':'')+(passNote?' · '+passNote:''));
  Object.assign(patch,patchState(s));
- const fingerprint=JSON.stringify([s.rev,cost,Object.keys(cost).map(i=>own(i)),gain,label,lines,missing,gold,xp,rep,patch.unlockedIds?.at(-1)]);
+ const roster=x?.c===2&&(op==='mix'||op==='quick')?[p.unlockedIds,p.prestigePass]:null;
+ const fingerprint=JSON.stringify([s.rev,cost,Object.keys(cost).map(i=>own(i)),gain,label,lines,missing,gold,xp,rep,patch.unlockedIds?.at(-1),roster]);
  return {label,lines,comment,cost,gain,patch,gold,xp,rep,missing,sound,fingerprint}
 }
 function execute(o,p,expected){
@@ -549,3 +568,5 @@ return {count,check,demand,copy,read,locked,free,record,advance,style,readyWing,
  compatible,blend,craft,contractNext,clause,signal,patchState,safe,persist,event,slot,slots,worn,chest,quote,execute,
  bind,tide,fire,settle,eligible}
 })();
+
+// 寰宇绝品 · 2177

@@ -137,3 +137,4 @@ const api={trip,step,replay,makeRoute,ports,perks,winds,tiles,dirs};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else scope.Voyage110=Object.freeze(api)
 })(globalThis);
+

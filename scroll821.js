@@ -20,9 +20,11 @@ const Scroll821=(()=>{
     return Array.isArray(PROFILE.scroll821)?PROFILE.scroll821.slice(0,limit).filter(valid):[];
   }
   // 各抽按奖档、道具号、数量、武将号、是否保底、抽后保底计数、可选互动道具号存储。旧批次不拆开。
-  function record(draws,exp){
+  function record(draws,exp,passes=[]){
     const t=new Date();
     const b={time:getTodayKey()+' '+pad(t.getHours())+':'+pad(t.getMinutes())+':'+pad(t.getSeconds()),end:PROFILE.gachaTotal,draws};
+    // 只记录本批次实际发放的凭证。旧记录及购买后的回放仍按抽取时的奖励显示。
+    if(passes.length)b.prestigePass=passes.slice();
     if(exp.leveledUp)b.level=String(PROFILE.level);
     let n=draws.length;
     const keep=[b];
@@ -38,9 +40,10 @@ const Scroll821=(()=>{
     const [k,id,n,h,hard,pity,prop]=b.draws[i],prize=GACHA_PRIZES[k],item=WSS_ITEMS.get(id);
     const hero=h?ALL_HEROES.find(x=>x.id===h):null;
     const extra=prop?WSS_ITEMS.get(prop):null;
-    return {b,i,k,hero,hard,pity,item,n,extra,color:tones[k],tier:prize.tier,serial:b.end-b.draws.length+i+1,
+    const pass=!!hero&&Array.isArray(b.prestigePass)&&b.prestigePass.includes(h);
+    return {b,i,k,hero,pass,hard,pity,item,n,extra,color:tones[k],tier:prize.tier,serial:b.end-b.draws.length+i+1,
       gold:prize.val||0,exp:!k&&!h?1815:15,
-      title:k?prize.val.toLocaleString()+' 元宝':h?(hero?.n||'武将 #'+h):'转 1,800 经验',
+      title:k?prize.val.toLocaleString()+' 元宝':h?(hero?.n||'武将 #'+h)+(pass?' · 凭证':''):'转 1,800 经验',
       gift:item.name+' ×'+n+(extra?' · '+extra.name+' ×1':'')};
   }
   function history(){
@@ -83,7 +86,7 @@ const Scroll821=(()=>{
     const bonus=r.extra?'<span class="plus822">'+Loot822.art(r.extra)+esc(r.extra.name)+' ×1</span>':'';
     return '<span class="foil821 '+(h?'portrait821':'')+(bonus?' extra822':'')+'">'+
       (h?portrait(h):'<span class="gem821">'+Loot822.art(it)+'</span>')+
-      '<em>'+(r.hard?'硬保底':h?getHeroQuality(h).label:r.tier)+'</em>'+
+      '<em>'+(r.pass?getHeroQuality(h).short+'凭证':r.hard?'硬保底':h?getHeroQuality(h).label:r.tier)+'</em>'+
       '<span class="label822"><b>'+(r.k?ingot(r):'')+esc(r.title)+'</b>'+
       '<span class="gift822">'+(h?Loot822.art(it):'')+'<span>'+esc(noun)+' <strong>×'+r.n+'</strong></span></span>'+
       bonus+'</span></span>';
@@ -95,7 +98,7 @@ const Scroll821=(()=>{
     const h=r.hero;
     $('prize821').innerHTML='<div style="--tone:'+r.color+'">'+
       (h?portrait(h):r.k?ingot(r):'')+'<section><small>第 '+r.serial+' 抽　'+r.tier+(r.hard?' · 128 抽保底':'')+'</small><h2>'+esc(r.title)+'</h2>'+
-      (h?'<p>'+esc(getHeroQuality(h).label)+' · '+esc(h.t)+' · 永久解锁</p>':!r.k?'<p>图鉴已满，武将已转为经验。</p>':'')+
+      (h?'<p>'+esc(getHeroQuality(h).label)+' · '+esc(h.t)+' · '+(r.pass?'本次获得招募凭证。有效胜场达标后，到武将图鉴付钻招募。':'永久解锁')+'</p>':!r.k?'<p>本次没有可发放的新武将或凭证，已折为经验。</p>':'')+
       '<p>经验 +'+r.exp+'　抽后保底 '+r.pity+'/128</p>'+
       '<div>'+Loot822.art(r.item)+'<b>'+esc(r.item.name)+' ×'+r.n+'</b></div><p>'+esc(r.item.desc)+'</p>'+
       (r.extra?'<div>'+Loot822.art(r.extra)+'<b>加赠 '+esc(r.extra.name)+' ×1</b></div><p>'+esc(r.extra.desc)+'</p>':'')+'</section></div>';
@@ -136,9 +139,9 @@ const Scroll821=(()=>{
   }
   function bulk92(cards,replay){
     const d=document.createElement('dialog');d.id='bulk92';document.body.append(d);
-    const sum=k=>cards.reduce((v,r)=>v+r[k],0),heroes=cards.filter(r=>r.hero);
+    const sum=k=>cards.reduce((v,r)=>v+r[k],0),heroes=cards.filter(r=>r.hero),passes=heroes.filter(r=>r.pass).length;
     d.innerHTML=`<header><small>天机阁　/　${replay?'回看':'已入账'}　·　${cards.length} 连抽</small><h2>百将入卷</h2><div>随礼 ${sum('n')+cards.filter(r=>r.extra).length} 件　·　第 ${cards[0].serial}–${cards.at(-1).serial} 抽</div>
-      <p>出将 ${heroes.length}　·　元宝 +${sum('gold').toLocaleString()}　·　经验 +${sum('exp').toLocaleString()}</p></header>
+      <p>出将 ${heroes.length}${passes?'（含 '+passes+' 张招募凭证）':''}　·　元宝 +${sum('gold').toLocaleString()}　·　经验 +${sum('exp').toLocaleString()}</p></header>
       <section></section><footer><button>上一页</button><span></span><button>下一页</button><button>只看出将</button><button>${replay?'返回':'完成'}</button></footer>`;
     const [prev,next,filter,end]=d.querySelectorAll('footer button');
     let p=0,only=false;
@@ -175,9 +178,9 @@ const Scroll821=(()=>{
     $('deck821').classList.toggle('one821',cards.length===1);
     const first=cards.filter(r=>r.hero).sort((a,b)=>(_QUALITY_RANK[b.hero.q]||0)-(_QUALITY_RANK[a.hero.q]||0))[0];
     $('arrival821').innerHTML=first?'<div class="scrollArt821">'+portrait(first.hero)+'</div><div class="call821"><small>'+
-      (first.hard?'保底天赐':esc(getHeroQuality(first.hero).label))+'</small><b>'+esc(first.hero.n)+'</b><span>'+esc(first.hero.t)+'</span></div>':'';
+      (first.pass?getHeroQuality(first.hero).short+'招募凭证':first.hard?'保底天赐':esc(getHeroQuality(first.hero).label))+'</small><b>'+esc(first.hero.n)+'</b><span>'+esc(first.hero.t)+'</span></div>':'';
     $('heading821').textContent=replay?(cards.length>1?'十连回看':'单抽回看'):cards.length===1?'单抽祈福':'十连天机';
-    $('verse821').textContent=hero?'名将降世':'山河入卷';
+    $('verse821').textContent=first?.pass?getHeroQuality(first.hero).short+'凭证 · 图鉴达标后付钻招募':hero?'名将降世':'山河入卷';
     $('result821').textContent=replay?'回看记录 · 不消耗 RTX 5090':'RTX 5090 −'+cards.length+'　奖品已入账';
     $('motion821').textContent=play.manual?'手动翻牌':'自动翻牌';
     $('motion821').setAttribute('aria-pressed',String(!play.manual));
@@ -241,7 +244,8 @@ const Scroll821=(()=>{
     play.turned++;
     if(play.turned===play.cards.length){
       const sum=key=>play.cards.reduce((n,x)=>n+x[key],0),heroes=play.cards.filter(x=>x.hero).length;
-      $('result821').textContent=(heroes?'出将 '+heroes+' · ':'')+'元宝 +'+sum('gold').toLocaleString()+' · 经验 +'+sum('exp').toLocaleString()+' · 随礼 '+(sum('n')+play.cards.filter(c=>c.extra).length)+' 件'+(play.b.level?' · Lv.'+play.b.level:'');
+      const passes=play.cards.filter(x=>x.pass).length;
+      $('result821').textContent=(heroes?'出将 '+heroes+(passes?'（含凭证 '+passes+'）':'')+' · ':'')+'元宝 +'+sum('gold').toLocaleString()+' · 经验 +'+sum('exp').toLocaleString()+' · 随礼 '+(sum('n')+play.cards.filter(c=>c.extra).length)+' 件'+(play.b.level?' · Lv.'+play.b.level:'');
       $('flip821').textContent=play.replay?'返回记录':'收下奖品';
       $('browse821').hidden=play.replay;
       play.stage='done';
@@ -375,3 +379,5 @@ const Scroll821=(()=>{
   }
   return {prepare,record,valid,show,history,reset,busy};
 })();
+
+// 寰宇绝品 · 2177

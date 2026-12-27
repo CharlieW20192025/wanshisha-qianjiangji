@@ -261,7 +261,7 @@ function updateCatch(dt){
      if(p.combo%5===0){face(0,7);face(1,7)}else if(o.kind===6)face(p.count%2,9);
      fx(cx,base,o.kind===1?'#ff8c48':'#ffde51',15);sfx(o.kind===6?'perfect':'star');
      if(p.combo%5===0){p.magnet=p.t+3;hint('五连击 · 吸星三秒',.5,.28);sfx('perk')}
-     else hint('+'+v+(p.combo>=2?'　×'+p.combo+' 连击':''),cx/w,.62)
+     else hint('+'+v+(p.combo>=2?'　连续 '+p.combo+' 次':''),cx/w,.62)
     }
    }else if(o.kind!==2)p.combo=0
   }
@@ -541,6 +541,7 @@ root.addEventListener('touchstart',e=>{
 root.addEventListener('touchcancel',()=>touchButton=null,{passive:true,capture:true});
 root.addEventListener('touchend',e=>{
  const down=touchButton,t=e.changedTouches[0];touchButton=null;
+ if(window.WssInkTips?.held(e))return;
  if(!down||!t||t.identifier!==down.id||e.touches.length||hypot(t.clientX-down.x,t.clientY-down.y)>14)return;
  if(e.cancelable)e.preventDefault();
  consumed={b:down.b,t:performance.now()};

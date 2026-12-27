@@ -1656,6 +1656,26 @@ function atlas101(){
 }
 function wire101(){
  const el=$('#space');
+ // 泊位与下栏蓝图共用当前战局的价格和射程。读取净价时不扣优惠。
+ function starTip(m,unit,pos){
+  const expense=unit?(unit.level>=5?'已满级':'升级需 '+costUp(unit)+' 晶矿'):'部署需 '+net99(g,m.k,m.id)+' 晶矿';
+  return {title:m.name,seal:unit?'驻守':'蓝图',meta:(pos!=null?'泊位 '+(pos+1):category[m.k])+' · '+expense,image:'ink/bg_prestige_neon.webp',
+   lead:'基础火力 '+(+m.power.toFixed(1))+' · 间隔 '+(+m.delay.toFixed(2))+' 秒 · 射程 '+(unit?Math.round(range(g,unit)):m.range),
+   body:[m.text[0],m.text[1]],foot:unit?'已部署 · '+unit.level+' 级 · 击破 '+unit.kills+' 艘':'轻点选择蓝图，再选择空泊位部署。'}
+ }
+ window.WssInkTips?.register(root,({el})=>{
+  const a=el.dataset.act?.split(' ');if(a?.[0]!=='slot'||!g||overlay)return;
+  const i=Number(a[1]);return starTip(model(i<4?0:1,g.deck[i]))
+ });
+ window.WssInkTips?.mark(el,e=>{
+  if(!g||!map||overlay||aim||frontier)return;
+  const {pos}=locate(e);if(pos<0)return;
+  return {key:pos,read(){
+   if(!g||overlay||aim||frontier)return false;
+   const u=g.units.find(v=>v.pos===pos);
+   return starTip(u?model(u.k,u.id):chosen(),u,pos)
+  }}
+ });
  const end=()=>{
   if(!touch101)return;
   clearTimeout(touch101.timer);touch101=null;hover=null;dirty=true;wake93()
@@ -2520,7 +2540,7 @@ function textAt(id,s){const a=$(id);if(a&&a.textContent!==String(s))a.textConten
 function hud(){
  textAt('#life',g.life+'/'+g.maxLife);textAt('#gold',g.gold);textAt('#wave',(g.mode===2?'靶场 ':'战令 ')+g.wave+(g.mode?'/∞':'/'+map.waves));
  textAt('#orderHint129',g.mode===2?'练习':orders129.status(g));
- textAt('#speed',g.speed+'×');textAt('#pause',paused?'继续':'暂停');
+ textAt('#speed',g.speed+' 倍速');textAt('#pause',paused?'继续':'暂停');
  const live=g.phase==='live';$('.field').classList.toggle('combat',live);
  radar101();
  status104(live);updateStats104();
@@ -2545,7 +2565,7 @@ function info(){
 function intel(){
  const live=g.phase==='live',n=g.wave+(live?0:1),fleet=new Map(),plan=wavePlan(g,n),boss=plan.find(e=>e.big);
  for(const e of plan)fleet.set(e.id,(fleet.get(e.id)||0)+1);
- return '<div class="cap">'+(live?'本波敌情':'下一波侦察')+'　/　'+pad(n)+(g.mode===2?'':'　'+fleets120[fleetLevel(g)].name)+'</div>'+[...fleet].map(([id,count])=>{const m=model(2,id);return btn('enemy '+id,icon(m)+(boss?.id===id?'首领 · ':'')+m.short+'<i>× '+count+'</i>',boss?.id===id?'enemy flag104':'enemy')}).join('')
+ return '<div class="cap">'+(live?'本波敌情':'下一波侦察')+'　/　'+pad(n)+(g.mode===2?'':'　'+fleets120[fleetLevel(g)].name)+'</div>'+[...fleet].map(([id,count])=>{const m=model(2,id);return btn('enemy '+id,icon(m)+(boss?.id===id?'首领 · ':'')+m.short+'<i>'+count+' 艘</i>',boss?.id===id?'enemy flag104':'enemy')}).join('')
 }
 function update(){
  dirty=true;wake93();
@@ -2597,7 +2617,7 @@ function start(l,m,id=0){
 function lab(){
  modal('tech','科研中心 · ★ '+profile.coins,'<div class="stack"><p>战役首次取得每颗星可获一枚星章。研究永久保留，下一局生效。</p>'+['晶矿储备 · 初始晶矿 +14','强化星门 · 耐久上限 +2','舰队火控 · 全军火力 +4%'].map((s,i)=>{
   let n=profile.tech[i];return '<div class="group row spread">'+s+'<i>Lv.'+n+'</i>'+btn('research '+i,n>=5?'已满级':'研发 ★ '+(n+1),'',n>=5||profile.coins<=n)+'</div>'
- }).join('')+'<p>本局指令　'+(g.perks.map((n,i)=>n?commands[i][0]+' ×'+n:'').filter(Boolean).join('、')||'尚未获得')+'</p></div>',true)
+ }).join('')+'<p>本局指令　'+(g.perks.map((n,i)=>n?commands[i][0]+' '+n+' 次':'').filter(Boolean).join('、')||'尚未获得')+'</p></div>',true)
 }
 let cat;
 function catalog(k,id=null){
@@ -2658,7 +2678,7 @@ function command(action){
  case 'exit':save();cancelAnimationFrame(raf);raf=0;dlg.close();window.dispatchEvent(new Event('wss-star-saved'));layer=null;effects=[];return;
  case 'back':if(['pick','result'].includes(overlay)){notify('请先选择下一步，或存档退出');return}hide();if(['won','lost','pick'].includes(g.phase))finish();return;
  case 'market99':Market99.open(0,'port');document.getElementById('foundry99').addEventListener('close',()=>{Market99.loadPort(g);deck();update()},{once:true});return;
- case 'orders':return modal('orders','星门防线 · '+map.name,'<div class="orders95">'+[['ops129','星门战令'],['scan',scan101?'关闭火网':'显示火网'],['market99','万象工坊'],['details','泊位详情'],['intel','来袭侦察'],['map','星图'],['hangar','星港'],['catalog','配装图鉴'],['tech','科研'],['help','帮助'],['speed','速度 '+g.speed+'×'],['expedition','裂星远征'],['exit','存档退出']].map(([id,name])=>btn(id,name)).join('')+'</div>',true);
+ case 'orders':return modal('orders','星门防线 · '+map.name,'<div class="orders95">'+[['ops129','星门战令'],['scan',scan101?'关闭火网':'显示火网'],['market99','万象工坊'],['details','泊位详情'],['intel','来袭侦察'],['map','星图'],['hangar','星港'],['catalog','配装图鉴'],['tech','科研'],['help','帮助'],['speed','速度 '+g.speed+' 倍速'],['expedition','裂星远征'],['exit','存档退出']].map(([id,name])=>btn(id,name)).join('')+'</div>',true);
  case 'map':return atlas();
  case 'fleet':
   if(!fleets120[n])return;

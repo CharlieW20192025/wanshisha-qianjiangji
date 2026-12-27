@@ -187,7 +187,7 @@ function ink(s){
  m.round=s.round;
  inkGoals.forEach(([, ,test],j)=>{
  if(!test(m))return;
- let k=[roles.indexOf(m.role),tiers.indexOf(m.h.q),j].join('_')+'_';
+ let k=[roles.indexOf(m.role),tiers.indexOf(m.h.q==='universe'?'prestige':m.h.q),j].join('_')+'_';
  flags[k+0]=true;flags[k+1]=s.round<=(j===5?3:6);flags[k+2]=!!m.hp&&!m.friendly
  });
  const news=earn(db,'ink',flags);PROFILE.honor85=db;return award(news)
@@ -302,3 +302,5 @@ return {active,books,base,index,battle,craneStart,ink,tide,festival,limits,event
  set stake(n){stake=mult(n)},set pledge(j){pledge=Number.isInteger(+j)&&pledges[+j]?+j:0}};
 
 })();
+
+// 寰宇绝品 · 2177

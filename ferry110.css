@@ -343,3 +343,4 @@ button.sq{position:relative;display:block;width:100%;height:100%;border-radius:0
 }
 @media(max-width:355px){.brand small,nav button svg:not(.exit svg){display:none}header,.brand{gap:3px}.brand b{font-size:18px}.brand button,.exit{width:28px;height:28px}nav button{font-size:11px;padding:6px 4px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+

@@ -5,7 +5,7 @@ const ranks=['基础','精良','史诗','传说','神话','至臻'];
 function skin(id){
  id=Number.isInteger(id)&&id>=0&&id<1000?id:0;
  const theme=Math.floor(id/25),m=Math.floor(id/5)%5,k=id%5,u=(id*137)%1000,tier=id===0?0:u<100?0:u<350?1:u<600?2:u<800?3:u<950?4:5;
- return {id,theme,m,k,tier,quality:ranks[tier],name:themes[theme]+' · '+mats[m]+marks[k],price:Credit89.config.skins[tier]}
+ return {id,theme,m,k,tier,quality:ranks[tier],name:themes[theme]+' · '+mats[m]+marks[k]}
 }
 function owned(c,id){return skin(id).tier===0||c.skins.includes(id)}
 function card(c,id=c.skin,big=false,back=false){

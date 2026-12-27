@@ -266,6 +266,7 @@ ui.addEventListener('pointerup',e=>{
  if(!allowed())return;
  const moved=g.move>10,heldFor=max(duration,clock-g.start);
  if(i===4){
+  if(window.WssInkTips?.held(e))return;
   if(!moved||target!==undefined)give(moved?target:who,g.n);
   else speak(who,'拖到我身边再松手。');return
  }

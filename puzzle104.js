@@ -197,7 +197,7 @@ function mount(container,id,done,cache={}){
  const shell=document.createElement('div');shell.className='sk104';
  shell.innerHTML='<style>'+css+'</style><div class="sk-wrap">'+
  '<div class="sk-deck" role="group" aria-label="星轨联灯，按方向键选择，回车旋转" style="grid-template-columns:repeat('+n+',minmax(0,1fr));grid-template-rows:repeat('+n+',minmax(0,1fr))"></div>'+
- '<div class="sk-info"><div class="sk-serial">星轨联灯 '+String(id).padStart(5,'0')+'<b>'+title+' · '+n+' × '+n+'</b></div>'+
+ '<div class="sk-info"><div class="sk-serial">星轨联灯 '+String(id).padStart(5,'0')+'<b>'+title+' · '+n+' 行 '+n+' 列'+'</b></div>'+
  '<div class="sk-rule">点按方格顺时针转 90°，让<b>金色恒星</b>的光点亮所有星星。<em>红点</em>是尚未接通的轨道。</div>'+
  '<div class="sk-stat"><div>点亮<strong></strong></div><div>剩余步数<strong></strong></div></div>'+
  '<div class="sk-track"><span></span></div>'+

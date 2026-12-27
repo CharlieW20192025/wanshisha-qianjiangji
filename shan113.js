@@ -69,7 +69,7 @@ function award(patch,a){
  patch.reputationTotalEarned=(PROFILE.reputationTotalEarned||0)+a.rep;
  Seals86.give(a.pick,a.swap,patch);
 }
-function rewardText(g,r,p,w){return `${g} 元宝 · ${r} 声望${p?' · 点将卡 ×'+p:''}${w?' · 换将卡 ×'+w:''}`}
+function rewardText(g,r,p,w){return `${g} 元宝 · ${r} 声望${p?' · 点将卡 '+p+' 张':''}${w?' · 换将卡 '+w+' 张':''}`}
 function wallet(){return `<span class="sm-wallet">主档　<b>${money(PROFILE.yuanbao)}</b> 元宝　<b>${Seals86.qty(0)}</b> 点将卡</span>`}
 function pageBase(html,name){
  map?.destroy();map=null;layer='';field=name;
@@ -122,7 +122,7 @@ function raceInfo(){
  ${row('另一段历史会反攻','两卷中仅在放弃的一卷被你攻下、且最终未能带走的城，合卷时增加 8 兵、1 级城防。是守住这一线，还是借城留下裂隙？')}
  ${row('八季后以版图计分','每城 100 分，州都另加 100。每化解一处裂隙加 80，每级国策加 15，每份生效和约加 50。覆灭为零分。')}
  ${row('本周个人最佳 · '+(best?.score??'尚无')+' 分',best?best.track.map(t=>t.score).join(' → '):'每周一按本地日期轮换。同周开局一致，挑战禁用军需。')}
- ${row(b.medals['race-'+w.id]?'本周已达成':'首次达到 1400 分','300 元宝 · 60 声望 · 点将卡 ×1。旧战局跨周仍能完成，重开会覆盖原挑战。')}
+ ${row(b.medals['race-'+w.id]?'本周已达成':'首次达到 1400 分','300 元宝 · 60 声望 · 点将卡 1 张。旧战局跨周仍能完成，重开会覆盖原挑战。')}
  ${s?row((s.race.id!==w.id?'往期':'本周')+' · '+nations[s.player].name+' · '+s.race.track.length+'/8 季',s.ended?'已结束 · '+T.points(s)+' 分':'挑战进行中，战况已保存'):''}`,btn('raceStart',current?'重开本周':'挑战本周',current?'':'sm-gold')+(s?btn('load:3',current?'继续挑战':'回顾','sm-gold'):''),true);
 }
 function raceStart(){
@@ -316,7 +316,7 @@ function cards(){
 function supply(){
  const s=state();if(s.race)return panel('racePay','八季定局',row('周挑战不开放军需调援','本周各次挑战采用相同开局。'+raceStatus(s)));
  panel('supply','军需 · 两卷同时生效',`${wallet()}<p class="sm-desc">每季只可调援一次，绯火、青策同时到账。点将驰援送到两卷各自的驻地，驻军上限 99。免费玩法不需要调援。</p>`+
- join(R.supplies,([name,desc],i)=>row(name,desc,btn('buy:'+i,s.supplied===s.turn?'已调援':i?'点将卡 ×1':'50 元宝','',s.ended||s.supplied===s.turn||(i?!Seals86.qty(0):PROFILE.yuanbao<50)))));
+ join(R.supplies,([name,desc],i)=>row(name,desc,btn('buy:'+i,s.supplied===s.turn?'已调援':i?'点将卡 1 张':'50 元宝','',s.ended||s.supplied===s.turn||(i?!Seals86.qty(0):PROFILE.yuanbao<50)))));
 }
 function buy(i){
  const p=R.supplies[i];

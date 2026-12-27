@@ -194,6 +194,11 @@ function complete(o,hash){
  const next=o.op==='exhibit'||o.op==='wing'?btn('gallery','看展馆'):['note','task','cancel','claim','arm'].includes(o.op)?btn('ledger','办事簿'):btn('travel','去行旅');
  sheet('已完成 · '+q.label,receipt(q,true)||line('已写入存档。'),next+btn('dismiss','收下','prime'),'bg-done')
 }
+// 随礼与节物沿用旧物品结构，只有合造与聚魂需要读取百工门类。
+function offerActionLabel(op,meta){
+ if(op==='mix')return meta.c===2?'聚魂':'合造';
+ return {quick:'使用',choose:'开箱',sell:'出售'}[op]
+}
 function offer(o){
  const {op,id}=o,t=item(id),x=t.bg113;form=o;
  let h=hero(id),n=o.n||1;
@@ -216,7 +221,7 @@ function offer(o){
   const m=T.blend(id,o);
   if(x.c===2){
    const list=B.heroChoice(t);
-   h+='<h4>招募目标 · 三选一</h4><div class="bg-choice">'+list.map((v,i)=>btn('opt:'+i,'<img alt="" src="'+esc(getHeroPortrait(v))+'"><b>'+esc(v.n)+'</b><small>'+getHeroQuality(v).short+'</small>',active(i===o.opt))).join('')+'</div>';
+   h+=list.length?'<h4>选择招募目标</h4><div class="bg-choice">'+list.map((v,i)=>btn('opt:'+i,'<img alt="" src="'+esc(getHeroPortrait(v))+'"><b>'+esc(v.n)+'</b><small>'+(DiamondShop.isPrestige(v)?getHeroQuality(v).short+'凭证':getHeroQuality(v).short)+'</small>',active(i===o.opt))).join('')+'</div>':'';
    o.hero=list[o.opt]?.id
   }else{
    const c=T.craft(id,m.take);
@@ -232,7 +237,7 @@ function offer(o){
  }
  const q=T.quote(o);
  confirming={o,q};back='';
- sheet(q.label,h+receipt(q),btn('dismiss','取消')+(q.missing.length?btn('find:'+id,'去工坊补货'):btn('commit','确认'+({quick:'使用',mix:x.c===2?'聚魂':'合造',choose:'开箱',sell:'出售'})[op],'prime')))
+ sheet(q.label,h+receipt(q),btn('dismiss','取消')+(q.missing.length?btn('find:'+id,'去工坊补货'):btn('commit','确认'+offerActionLabel(op,x),'prime')))
 }
 function ledger(v=tab){
  tab=v;const s=T.read();
@@ -338,7 +343,7 @@ function travel(){
 function guide(){
  sheet('百工行囊 · 玩法',[
   ['初次使用','领行囊后先选钥匙试试机关，或在任意基础道具的详情中点装入行装。百宝行旅无须消耗道具，每段可发动四种招式。'],
-  ['八种用途','宝箱能指定宝物。信物要去对应场馆取胜。碎片用一枚主材配九枚同朝或同名碎片，可自选候选名将。钥匙解机关可多得典藏。'],
+  ['八种用途','宝箱能指定宝物。信物要去对应场馆取胜。碎片用一枚主材配九枚同朝或同名碎片，可自选候选名将。至臻仅得招募凭证，须在图鉴达标后付钻招募。钥匙解机关可多得典藏。'],
   ['携带与合造','前三种双倍符按场次激活，其余符箓在触发时消耗。契约按实际交易或玩法进度结算。典藏永久留馆，满厅选特长。合造以第一件材料定原方，首件辅材影响改制。'],
   ['收藏和保护','收藏可快速查找。保护可防止使用、出售、合造、熔铸、铸印和工坊拆解。批量处理另外跳过收藏与行装。保护时自动卸下已装备的符箓。'],
   ['用途检索','输入“护甲”、“移印”、“武圣”或编号。图鉴中点击定向制备进入万象工坊。右下角的地标代表年代，同名器物可对照不同年代的品质与行旅能力。'],
@@ -437,3 +442,5 @@ function click(e){
 }
 return {install,refresh,open}
 })();
+
+// 寰宇绝品 · 2177

@@ -4,7 +4,7 @@ window.LanternPlay=(()=>{
 const K=LanternKit,{R,clamp,icon,token,button:btn,ib,$}=K,A=LanternArt;
 const el=$('show89'),cv=el.querySelector('canvas'),ui=el.querySelector('section'),c=cv.getContext('2d');
 const touch=matchMedia('(pointer: coarse)'),isOpen=()=>el.open&&el.classList.contains('lampArcade');
-let type='chase',opts={},mode='',owner='',s=null,w=0,h=0,raf=0,prev=0,debt=0,drawn=0,hudAt=-1;
+let type='chase',opts={},mode='',owner='',s=null,w=0,h=0,raf=0,prev=0,debt=0,hudAt=-1;
 let daily=false,lastEvent=null,cache={},playback=null,speed=1,idx=0,resume=0,tap=null,afterClose=null,asked=false,modal=null;
 const race=()=>type==='chase',name=()=>race()?'双城追逐':'追鹤令',key=()=> 'wss_lantern_replay1_'+owner+'_'+type;
 const num=(a,b)=>Number.isInteger(a)&&a>=0&&a<=b;
@@ -19,14 +19,42 @@ function getReplay(){
  }
  return p
 }
-function resize(){
+// Simulation still advances at 120 Hz. Only the backing store and decorative effects adapt.
+const precise=matchMedia('(pointer: fine)');
+const mobile=()=>touch.matches||!precise.matches&&navigator.maxTouchPoints>0&&Math.min(innerWidth,innerHeight)<=800;
+let quality=0,windowMs=0,samples=0,bad=0,stable=0,lastAdjust=-Infinity,until=0,lastEco=false;
+function tune(reset=false){
+ windowMs=samples=bad=stable=until=0;
+ if(reset){quality=0;lastAdjust=-Infinity}
+}
+function pace(ms,now,eco){
+ if(!mobile()||ms<=0||ms>350)return;
+ windowMs+=ms;samples++;if(ms>(eco?42:24))bad++;
+ if(windowMs<1250)return;
+ const slow=bad>samples*.21||windowMs/samples>(eco?37:22);
+ stable=bad<=samples*.06&&windowMs/samples<=(eco?34:18.2)?stable+windowMs:0;
+ const next=slow?Math.min(3,quality+1):stable>11500?Math.max(0,quality-1):quality;
+ if(next!==quality&&now-lastAdjust>2400){
+  quality=next;lastAdjust=now;stable=0;resize(false)
+ }
+ windowMs=samples=bad=0
+}
+function resize(paint=true){
  if(!isOpen())return;
  w=Math.max(1,el.clientWidth);h=Math.max(1,el.clientHeight);
- const eco=K.lean();
- const d=Math.min(devicePixelRatio||1,eco?1.15:2.5,(eco?1550:2400)/Math.max(w,h),Math.sqrt((eco?1520000:3600000)/(w*h)));
- cv.width=Math.round(w*d);cv.height=Math.round(h*d);c.setTransform(cv.width/w,0,0,cv.height/h,0,0);
- c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low';drawn=0;
- if(s&&mode!=='menu')A.frame(c,w,h,s)
+ const eco=lastEco=K.lean(),phone=mobile(),level=phone?quality:0;
+ const cap=phone?(eco?[1.15,1.08,1,.94]:[1.75,1.48,1.24,1])[level]:(eco?1.15:2.5);
+ const pixels=phone?(eco?510000:890000)*[1,.79,.62,.51][level]:(eco?1520000:3600000);
+ const length=phone?(eco?1220:1660):(eco?1550:2400);
+ const d=Math.min(devicePixelRatio||1,cap,length/Math.max(w,h),Math.sqrt(pixels/(w*h)));
+ const cw=Math.max(1,Math.round(w*d)),ch=Math.max(1,Math.round(h*d));
+ if(cv.width!==cw)cv.width=cw;
+ if(cv.height!==ch)cv.height=ch;
+ c.setTransform(cw/w,0,0,ch/h,0,0);
+ c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low';
+ A.viewport?.(phone,level,eco);
+ until=0;
+ if(paint&&s&&mode!=='menu')A.frame(c,w,h,s)
 }
 function stop(){
  clearMouse();
@@ -47,7 +75,7 @@ function open(which='chase',index){
  el.showModal();window.syncChase89?.();resize();menu()
 }
 function menu(){
- stop();s=null;mode='menu';playback=null;resume=0;
+ stop();s=null;mode='menu';playback=null;resume=0;A.release?.();
  el.dataset.state=mode;ui.innerHTML='';cache={};
  if(owner!==K.profile())return close();
  K.preload(type,opts.track);
@@ -59,7 +87,7 @@ function replay(){
 }
 function start(o=opts,day=false,p=null){
  if(!isOpen()||owner!==K.profile())return close();
- stop();playback=p;idx=0;speed=1;daily=day;resume=0;debt=0;prev=0;hudAt=-1;lastEvent=null;cache={};asked=false;
+ stop();playback=p;idx=0;speed=1;daily=day;resume=0;debt=0;prev=0;hudAt=-1;lastEvent=null;cache={};asked=false;tune(true);
  s=race()?R.initRace(o):R.initRelay(o);mode='run';el.dataset.state=mode;
  if(!p&&!day&&(!race()||!s.opts.seed)){
   opts={...s.opts};
@@ -84,8 +112,8 @@ function hud(){
    '<div class="laWhere"><b id="la-title">'+title+'</b><span id="la-target"></span><div><i id="la-route"></i></div></div>'+
    '<div class="laTrailing"><div class="laTime">'+icon('time')+'<b id="la-time"></b></div>'+ib('pause','pause','暂停')+'</div></header>'+
    '<div class="laSide"><span id="la-streak"></span><span id="la-wards"></span></div>'+
-   '<div class="laBoss" hidden id="la-boss"><b id="la-beast"></b><div><i id="la-hp"></i></div></div>'+
-   '<div class="laCoach" id="la-coach" hidden></div><div class="laPulse" id="la-pulse" role="status"></div>';
+   '<div class="laBoss" data-lamp-off id="la-boss"><b id="la-beast"></b><div><i id="la-hp"></i></div></div>'+
+   '<div class="laCoach" id="la-coach" data-lamp-off></div><div class="laPulse" id="la-pulse" role="status"></div>';
  let controls;
  if(playback)controls='<div class="laView"><b>'+icon('replay')+' 上一局回放</b>'+btn('rate','1 倍')+btn('menu','退出回放')+'</div>';
  else if(race())controls='<div class="laPads">'+
@@ -93,17 +121,41 @@ function hud(){
   actionButton('swap','swap','换位',keyLabel('KeyE'),'突进破门')+actionButton('power','power','合击',keyLabel('Space'),'0 / 4')+'</div>';
  else controls='<div class="laPads laRelay">'+actionButton('jump','up','跃起',keyLabel('KeyA'),touch.matches?'金鹤 · 地障':'左键 · '+keyLabel('ArrowLeft'))+
   actionButton('pair','power','合击',keyLabel('Space'),'紫阵双人')+actionButton('shot','aim','射击',keyLabel('KeyD'),touch.matches?'赤印 · 双靶':'右键 · '+keyLabel('ArrowRight'))+'</div>';
- ui.innerHTML=header+controls+'<div class="laCash" id="la-cash" hidden>'+btn('cash',icon('check')+' 达标结算')+'</div></div>';
+ ui.innerHTML=(header+controls+'<div class="laCash" id="la-cash" data-lamp-off>'+btn('cash',icon('check')+' 达标结算')+'</div></div>').replace(/<button /g,mobile()?'<button data-no-art ':'<button ');
  for(const item of ui.querySelectorAll('[id^="la-"]'))cache[item.id.slice(3)]=item;
  for(const item of ui.querySelectorAll('button[data-scene]'))cache['btn'+item.dataset.scene]=item;
+ // Keep the HUD tree stable. The main game observes inserted nodes and [hidden] on its panels.
+ for(const k of ['streak','wards','target','coach','pulse','beast']){
+  if(cache[k]&&!cache[k].firstChild)cache[k].append(document.createTextNode(''))
+ }
+ cache.life.innerHTML=(token(5)+'<i class="laEmpty">'+icon('heart')+'</i>').repeat(race()?4:3)+token(6);
+ cache.hearts=Array.from(cache.life.children);
 }
-const str=(id,x)=>{const target=cache[id];if(target&&target.textContent!==String(x))target.textContent=x};
-const progress=(id,x)=>{if(cache[id])cache[id].style.transform='scaleX('+clamp(x).toFixed(4)+')'};
+// Reassigning hidden/class on the same nodes invalidated the lobby's :has() selectors.
+function str(id,value){
+ const target=cache[id],text=String(value);
+ if(!target||target.textContent===text)return;
+ const node=target.firstChild;
+ if(node?.nodeType===3&&!node.nextSibling)node.data=text;
+ else target.textContent=text
+}
+function visible(target,on){
+ if(target&&target.hasAttribute('data-lamp-off')===!!on)target.toggleAttribute('data-lamp-off',!on)
+}
+function progress(id,x){
+ const node=cache[id],scale=clamp(x);
+ if(!node||node._value===scale)return;
+ // The bar spans about 200 CSS px. Only repaint for a visible change.
+ if(id==='route'&&scale!==1&&Math.abs(node._value-scale)<.0025)return;
+ node._value=scale;node.style.transform='scaleX('+scale.toFixed(4)+')'
+}
 function life(){
  const shield=!!s.shield,key=s.life+'-'+shield;
  if(cache.life.dataset.status===key)return;
  cache.life.dataset.status=key;
- cache.life.innerHTML=Array.from({length:race()?4:3},(_,i)=>i<s.life?token(5):'<i class="laEmpty">'+icon('heart')+'</i>').join('')+(shield?token(6):'')
+ const list=cache.hearts;
+ for(let i=0;i<list.length-1;i+=2){visible(list[i],i/2<s.life);visible(list[i+1],i/2>=s.life)}
+ visible(list.at(-1),shield)
 }
 function coaching(){
  const obj=race()?s.obstacles.find(o=>!o.done):s.notes[0];
@@ -140,7 +192,7 @@ function coaching(){
   }
  }
  const show=msg&&(!race()||K.book().showHints||['f','m','x'].includes(kind));
- cache.coach.hidden=!show;
+ visible(cache.coach,show);
  if(show){cache.coach.classList.toggle('hot',ready);str('coach',msg+(sub?'  ·  '+sub:''))}
  for(const cmd of ['up','down','swap','jump','pair','shot'])cache['btn'+cmd]?.classList.toggle('aim',ready&&cmd===aim)
 }
@@ -152,11 +204,11 @@ function eventUpdate(){
   if(!playback||speed===1)K.sfx(e.perfect?'perfect':e.type,e.type==='star'?.76:1);
   if(['fork','miss','guard','swap','warn','perk','power','victory','boss','charged','route'].includes(e.type)){
    cache.pulse.dataset.kind=e.type;cache.pulse.dataset.at=e.t;
-   cache.pulse.textContent=e.msg;cache.pulse.classList.add('visible')
+   str('pulse',e.msg);if(!cache.pulse.classList.contains('visible'))cache.pulse.classList.add('visible')
   }
  }
  lastEvent=s.events.at(-1);
- if(s.t-Number(cache.pulse.dataset.at)>(['victory','boss','fork'].includes(cache.pulse.dataset.kind)?1.28:.79))cache.pulse.classList.remove('visible')
+ if(cache.pulse.classList.contains('visible')&&s.t-Number(cache.pulse.dataset.at)>(['victory','boss','fork'].includes(cache.pulse.dataset.kind)?1.28:.79))cache.pulse.classList.remove('visible')
 }
 function refresh(force=false){
  if(!s||!cache.life)return;
@@ -167,26 +219,27 @@ function refresh(force=false){
  str('time',q&&s.opts.goal!==5?Math.max(0,Math.ceil(60-t))+'″':Math.floor(t)+'″');
  if(q){
   str('streak',s.combo>1?s.combo+' 连击':'星印 '+s.seals);
-  str('wards',s.bonus>t?'双倍 '+Math.ceil(s.bonus-t)+'″':s.magnet>t?'引星':s.streak?'完美 ×'+s.streak:'');
+  str('wards',s.bonus>t?'双倍 '+Math.ceil(s.bonus-t)+'″':s.magnet>t?'引星':s.streak?'连续完美 '+s.streak:'');
   str('target',R.goals[s.opts.goal]+'  ·  '+R.goalValue(s));
   progress('route',s.opts.goal===5?Math.min(1,t/90):t/60);
   str('swap',s.swapReady>t?(s.swapReady-t).toFixed(1)+' 秒':'突进破门');
   str('power',R.isPowered(s)?(s.powerTo-t).toFixed(1)+' 秒':s.power===4?'释放':s.power+' / 4');
   cache.btnpower?.classList.toggle('aim',s.power===4);
   cache.btnswap?.classList.toggle('waiting',s.swapReady>t);
-  if(b&&b.hp>0){cache.boss.hidden=false;str('beast',city.boss+'  '+b.hp+'/'+b.max);progress('hp',b.hp/b.max)}
-  else cache.boss.hidden=true
+  if(b&&b.hp>0){visible(cache.boss,true);str('beast',city.boss+'  '+b.hp+'/'+b.max);progress('hp',b.hp/b.max)}
+  else visible(cache.boss,false)
  }else{
   str('streak','连击 '+s.combo);str('wards',s.glow>t?'双倍 '+Math.ceil(s.glow-t)+'″':'完美 '+s.perfect);
   str('target',s.track===3?'命中 '+s.hits+' / 10':'接力 '+s.index+' / '+s.total+'  ·  命中 '+s.hits);
   progress('route',s.track===3?s.hits/10:s.index/s.total)
  }
- cache.cash.hidden=playback||!R.canCash(s);coaching()
+ visible(cache.cash,!playback&&R.canCash(s));coaching()
 }
 function toggle(){
  if(!isOpen()||!s||s.done)return;
  if(mode==='run'){
   stop();mode='paused';el.dataset.state=mode;
+  if(resume){resume=0;ui.querySelector('.laContinue')?.remove()}
   const mouseHelp=touch.matches?'':race()?'<p>左键跳跃，右键下滑，'+keyLabel('KeyE')+' 换位，'+keyLabel('Space')+' 合击。</p>':'<p>左键或 '+keyLabel('ArrowLeft')+' 跃起，右键或 '+keyLabel('ArrowRight')+' 射击，'+keyLabel('Space')+' 合击。</p>';
   const hint=race()?'<p>按跳跃跨地障，空中再按一次越过叠障。下滑能避开悬锁，也能从空中速降。换位有短暂无敌，可冲破兽门。用四枚星印发动合击。</p><p>分岔口跃起得限时双倍，下滑可补给。守关兽出现后，躲过攻击就能反击。</p>':'<p>等目标靠近金圈再按键。金鹤和地障用跃起，赤印用射击。双靶要分两次射击。紫阵可同时按跃起与射击，或单点合击。</p><p>每连续四次完美可获得五秒双倍。长夜行命中十次后可交令结算。</p>';
   ui.insertAdjacentHTML('beforeend','<div class="lampVeil"><div class="lampSheet"><small>'+name()+' · '+Math.floor(s.t)+' 秒</small><h2>稍作休整</h2>'+mouseHelp+hint+
@@ -198,13 +251,13 @@ function toggle(){
   modal=ui.querySelector('.lampVeil');ui.querySelector('.lampHud').inert=true;modal.querySelector('[data-scene=resume]').focus({preventScroll:true})
  }else if(mode==='paused'&&!document.hidden){
   modal?.remove();modal=null;ui.querySelector('.lampHud').inert=false;cv.focus({preventScroll:true});
-  mode='run';el.dataset.state=mode;resume=performance.now()+960;prev=0;raf=requestAnimationFrame(loop);
+  mode='run';el.dataset.state=mode;resume=performance.now()+960;prev=0;tune();raf=requestAnimationFrame(loop);
   ui.insertAdjacentHTML('beforeend','<div class="laContinue">准备</div>')
  }
 }
 function result(){
  if(mode==='result')return;
- stop();mode='result';window.Credit89?.sync?.();el.dataset.state=mode;
+ stop();mode='result';window.Credit89?.sync?.();el.dataset.state=mode;A.release?.();
  if(owner!==K.profile())return close();
  const q=race(),i=s.opts.track,city=R.routes[i],earned=playback?null:K.earn(s,owner,daily);
  const grade=s.win?(s.miss===0&&s.perfect>=s.hits*.6?'S':s.miss<2?'A':'B'):'';
@@ -240,7 +293,7 @@ function simulate(n){
 }
 function loop(now){
  raf=0;if(!isOpen()||mode!=='run')return;
- if(document.hidden||document.querySelector('dialog[open]:not(#show89)')||owner!==K.profile()){
+ if(document.hidden||otherPanel()||owner!==K.profile()){
   if(owner!==K.profile())return close();
   toggle();return
  }
@@ -254,9 +307,15 @@ function loop(now){
  debt+=Math.min(ms,120)*.12*speed;
  const ticks=Math.floor(debt);debt-=ticks;
  simulate(ticks);
- const budget=K.lean()?32:14;
- if(now-drawn>=budget||s.done){
-  A.frame(c,w,h,s);drawn=now;refresh()
+ const eco=K.lean();
+ if(lastEco!==eco){tune(true);resize(false)}
+ pace(ms,now,eco);
+ // Carry any fractional phase forward. A 90 / 120 Hz display should not lose a frame to rounding.
+ const span=1000/(eco?30:60);
+ if(now+.8>=until||s.done){
+  const goal=until||now;
+  A.frame(c,w,h,s);refresh();
+  until=goal+span;if(until<=now+.8)until=now+span
  }
  if(s.done)return result();
  raf=requestAnimationFrame(loop)
@@ -288,13 +347,26 @@ const clearMouse=Keys90.mousePair(el,e=>playing()&&(e.target===cv||!!e.target.cl
  const cmd=bit===1&&e.target.closest('.lampAct')?.dataset.scene;
  act(cmd||(race()?(bit===1?'up':'down'):(bit===1?'jump':'shot')))
 });
+// 短按暂停在松手时处理。长按看锦囊不暂停，跳跃、滑行等即时动作仍在按下时生效。
+let pauseTap=null;
+ui.addEventListener('pointerup',e=>{
+ const tap=pauseTap;if(!tap||tap.id!==e.pointerId)return;pauseTap=null;
+ if(mode==='run'&&!window.WssInkTips?.held(e)&&Math.hypot(tap.x-e.clientX,tap.y-e.clientY)<11){
+  if(e.cancelable)e.preventDefault();toggle()
+ }
+});
+ui.addEventListener('pointercancel',()=>{pauseTap=null});
 ui.addEventListener('pointerdown',e=>{
- if(!playing()||e.pointerType==='mouse'||e.button!==0)return;
+ if(e.pointerType==='mouse'||e.button!==0||!isOpen()||mode!=='run')return;
+ // WebView can suppress a compatibility click immediately after a swipe.
+ if(e.target.closest('[data-scene="pause"]')){e.preventDefault();pauseTap={id:e.pointerId,x:e.clientX,y:e.clientY};return}
+ if(!playing())return;
  const b=e.target.closest('.lampAct');if(!b)return;e.preventDefault();act(b.dataset.scene)
 });
 ui.addEventListener('click',e=>{
  if(!isOpen()||mode==='menu')return;
  const b=e.target.closest('[data-scene]');if(!b||b.matches('.lampAct')&&e.detail)return;
+ if(b.dataset.scene==='pause'&&mode!=='run')return;
  command(b.dataset.scene,b)
 });
 cv.addEventListener('pointerdown',e=>{
@@ -329,17 +401,23 @@ el.addEventListener('cancel',e=>{
 });
 el.addEventListener('close',()=>{
  if(!el.classList.contains('lampArcade')||el.open)return;
- stop();s=null;mode='';ui.innerHTML='';cache={};playback=null;
+ stop();s=null;mode='';ui.innerHTML='';cache={};playback=null;A.release?.();
  el.classList.remove('lampArcade');delete el.dataset.game;delete el.dataset.state;el.removeAttribute('aria-label');
  el.style.removeProperty('--lampColor');window.syncChase89?.();
  const next=afterClose;afterClose=null;if(next)next()
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&isOpen()&&mode==='run')toggle()});
 window.addEventListener('blur',()=>{if(isOpen()&&mode==='run'&&!document.hidden)toggle()});
+const panels=document.getElementsByTagName('dialog');
+function otherPanel(){
+ for(let i=0;i<panels.length;i++)if(panels[i]!==el&&panels[i].open)return true;
+ return false
+}
 window.addEventListener('resize',()=>{
  if(!isOpen())return;
  if(mode==='run'&&(Math.abs(w-innerWidth)>30||Math.abs(h-innerHeight)>100))toggle();
- resize()
+ tune();resize()
+ if(mode==='result'||mode==='menu')A.release?.()
 });
 return {open,close,get running(){return isOpen()&&mode==='run'}}
 })();

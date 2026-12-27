@@ -105,3 +105,76 @@
 /* 新绘画卷，主体偏左或偏右时保留窄屏焦点。 */
 @media(orientation:portrait){.wss-custom-bg-layer{background-position:var(--focus120,50%) center!important}.wss-custom-bg-layer .waFallback{left:var(--focus120,50%);transform:translate(calc(-1 * var(--focus120,50%)),-50%)}}
 #worldGallery article[data-edition120]{border-color:#b49c6f}#worldGallery article[data-edition120] .waName small{color:#ffdf98}
+
+/* 画卷购买 · 无须在缩略图上叠加三行小字。金额与状态常驻，详单逐项显示。 */
+#worldGallery .waTag134{position:absolute;top:6px;left:6px;max-width:calc(100% - 48px);padding:4px 7px;background:linear-gradient(112deg,#0b1c2cf5,#213049db);border:1px solid #c7a4709c;border-radius:4px 9px 4px 8px;box-shadow:0 2px 7px #05122560;color:#ffe2a4;text-shadow:0 1px 3px #080c17;white-space:nowrap;font:600 12px/1.25 system-ui;letter-spacing:.02em;pointer-events:none}
+#worldGallery .waTag134[data-state=ready]{background:linear-gradient(125deg,#82381c,#4c2034e8);border-color:#ffc576;color:#ffefbb}
+#worldGallery .waTag134[data-state=owned]{color:#c7e8ff;border-color:#7bb0cf}
+#worldGallery .waMain[aria-pressed=true] .waTag134{display:none}
+#worldGallery .waGoalsMini134{display:flex;align-items:center;gap:5px;justify-content:space-between;padding:0 9px 7px;color:#d4dfed;font-size:12px;line-height:1.5}
+#worldGallery .waGoalsMini134 [data-ok=false]{color:#ffb294}
+#worldGallery .waGoalsMini134 [data-ok=true]{color:#f4d69b}
+#worldGallery .waCard:has(.waGoalsMini134) .waZoom{bottom:69px}
+#worldGallery .waName b{min-width:0}
+#worldGallery .waName small{flex:none}
+#worldGallery #waUse134{font-size:12px;color:#f3d79b;white-space:normal;overflow-wrap:anywhere}
+#worldGallery .waFoot{justify-content:center}
+#waTrade134{position:fixed;margin:auto;inset:0;isolation:isolate;width:min(700px,calc(100vw - 26px));height:fit-content!important;max-width:none;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);padding:0;color:#ffedc5;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;border-radius:6px 19px 6px 19px;border:1px solid #e4c68c;background:#0d1b2b;box-shadow:0 20px 85px #010917ab,0 0 0 4px #071527ab;font:14px/1.5 system-ui,"Microsoft Yahei",sans-serif;text-align:left}
+#waTrade134:not([open]){display:none!important}
+#waTrade134::backdrop{background:#020a17bb;backdrop-filter:blur(5px)}
+#waTrade134 *{box-sizing:border-box}
+.waBill134{display:grid;grid-template-columns:42% minmax(0,1fr);isolation:isolate;width:100%;min-height:0}
+.waArt134{position:relative;min-height:0;isolation:isolate;overflow:hidden;background:#182b43}
+#waTradeArt134{position:absolute;inset:0;background-repeat:no-repeat;background-position:center;background-size:cover}
+.waArt134::after{position:absolute;content:'';inset:0;background:linear-gradient(180deg,#0d142000 25%,#0c1b2e33 52%,#091424fa);box-shadow:inset -1px 0 #ffe19780}
+.waCaption134{position:absolute;bottom:0;left:0;right:0;padding:20px 19px;z-index:1;text-shadow:0 2px 6px #000}
+#waBook134{display:block;font-size:12px;color:#ffdd9d;letter-spacing:.12em}
+#waTradeName134{margin:4px 0 0;font:normal clamp(23px,2.6vw,32px)/1.22 "Ma Shan Zheng",KaiTi,serif;color:#fff1ce}
+.waTerms134{display:grid;gap:14px;min-width:0;padding:22px;background:linear-gradient(130deg,#142536ee,#0a192bf9 70%),url("ink/worlds-sky.webp") center/cover}
+.waKicker134,.waActions134,.waValues134{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.waKicker134{font:normal 22px/1.4 KaiTi,serif;letter-spacing:.06em;border-bottom:1px solid #f0cc883f;padding-bottom:10px}
+.waKicker134 span{font:12px/1.5 system-ui;color:#fbd59b;background:#512737b3;border:1px solid #c5986e;padding:2px 8px;border-radius:3px 7px}
+#waGoals134{display:grid;gap:14px}
+.waValues134{line-height:1.35;flex-wrap:wrap;color:#d1dfed}
+.waValues134>span{font-weight:600;color:#f5dfb2;letter-spacing:.08em}
+.waValues134>b{min-width:0;overflow-wrap:anywhere;font:600 14px/1.35 system-ui;font-variant-numeric:tabular-nums}
+.waValues134>small{color:#ffb797;font-size:12px}
+.waGate134[data-satisfied=true] small{color:#e9d499}
+.waTrack134{margin-top:6px;background:#020b17;border:1px solid #314452;height:6px;border-radius:4px;overflow:hidden}
+.waTrack134 i{display:block;height:100%;background:linear-gradient(90deg,#827495,#a3cddd)}
+.waGate134[data-satisfied=true] i{background:linear-gradient(90deg,#bb743e,#ffe3a0)}
+#waTradeHint134{margin:0;min-height:2.9em;color:#b7cce0;font-size:13px;line-height:1.45}
+#waTrade134 .waActions134 button{appearance:none;cursor:pointer;flex:1;min-width:0;font:600 14px/1.25 system-ui;color:#ffe9bd;border:1px solid #b1976c;border-radius:4px 10px;background:linear-gradient(135deg,#101c32de,#1a3441ca),url("ink/worlds-sky.webp") center/cover;min-height:42px;padding:7px 9px;white-space:normal}
+#waTrade134 .waActions134 button:focus-visible{outline:2px solid #ffdf96;outline-offset:2px}
+#waTrade134 #waBuy134{flex:2;color:#31200f;border-color:#ffe6b0;background:linear-gradient(120deg,#ffedbd,#dda456)}
+#waTrade134 #waBuy134:disabled{background:#243345;color:#b7c3d1;border-color:#596578;cursor:default}
+@media(max-width:860px),(max-height:540px){
+ #worldGallery .waCard:has(.waGoalsMini134) .waZoom{bottom:62px}
+ #worldGallery .waTag134{font-size:11px;top:5px;left:5px;padding:4px 6px}
+ #worldGallery .waGoalsMini134{font-size:11px;padding:0 7px 6px}
+}
+@media(max-width:580px) and (min-height:481px){
+ #waTrade134{width:min(375px,calc(100vw - 24px))}
+ .waBill134{grid-template-columns:minmax(0,1fr)}
+ .waArt134{height:clamp(108px,22dvh,198px)}
+ .waTerms134{padding:17px}
+ .waCaption134{padding:14px 17px}
+}
+@media(max-height:480px){
+ .waBill134{grid-template-columns:38% minmax(0,1fr)}
+ .waCaption134{padding:12px}
+ .waTerms134{gap:8px;padding:11px 14px}
+ .waKicker134{font-size:18px;padding-bottom:5px}
+ #waGoals134{gap:8px}
+ .waTrack134{margin-top:4px;height:5px}
+ #waTradeHint134{font-size:12px;min-height:1.45em}
+ #waTrade134 .waActions134 button{min-height:36px}
+}
+@media(max-width:560px) and (max-height:480px){
+ .waBill134{grid-template-columns:minmax(0,1fr)}
+ .waArt134{height:64px}
+ .waCaption134{padding:5px 12px}
+ .waTerms134{gap:6px;padding:7px 10px}
+ .waKicker134{display:none}
+ #waTradeName134{font-size:18px}
+}

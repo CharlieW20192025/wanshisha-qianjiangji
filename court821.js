@@ -2,9 +2,24 @@
 const Court821=(()=>{
   'use strict';
   const poker=[
-    {key:'pokerV',name:'牌馆 VIP',tone:'#83f5d2',price:[44400,144400],gpu:0,hands:3,coin:12,renown:10,quality:'epic',box:'史诗',theme:'青玉'},
-    {key:'pokerS',name:'牌馆 SVIP',tone:'#ffdf9e',price:[94400,294400],gpu:0,hands:5,coin:24,renown:20,quality:'legendary',box:'传说',theme:'金鹤'}
+    {key:'pokerV',name:'牌馆 VIP',tone:'#83f5d2',gpu:0,hands:3,coin:12,renown:10,quality:'epic',box:'史诗',theme:'青玉'},
+    {key:'pokerS',name:'牌馆 SVIP',tone:'#ffdf9e',gpu:0,hands:5,coin:24,renown:20,quality:'legendary',box:'传说',theme:'金鹤'}
   ];
+  // 只统计桌规本身。每次结算另有武将和阵营两份副本，不能累加。
+  function gate(key,days){
+    if(!['vip','svip','pokerV','pokerS'].includes(key))return null;
+    const plan=DiamondShop.club(key,days);
+    if(!plan||!Number.isSafeInteger(plan.gems)||plan.gems<1||!Number.isSafeInteger(plan.wins)||plan.wins<1)return null;
+    const cards=key.startsWith('poker');
+    let won;
+    if(cards){
+      const t=PokerWardrobe.data(PROFILE.pavilion67?.stats,Poker67.list);
+      won=t.sum(t.entries,'won')
+    }else won=DiamondShop.wins();
+    if(!Number.isSafeInteger(won)||won<0)won=0;
+    const ok=won>=plan.wins;
+    return {gems:plan.gems,ok,text:(cards?'扑克胜场':'有效胜场')+' '+won+' / '+plan.wins+(ok?' · 可订阅':' · 还差 '+(plan.wins-won)+' 胜')}
+  }
   const day=()=>Math.floor(Date.parse(getTodayKey())/86400000);
   function live(k,d=day()){
     const a=PROFILE.club82?.[k];
@@ -87,7 +102,7 @@ const Court821=(()=>{
   function cover(tab){
     if(tab==='cards')return '';
     const club=tab==='poker',t=club?tag((live('pokerV')?1:0)+(live('pokerS')?2:0)):tag(tier());
-    return '<div class="silk821 '+(club?'crane821':'')+'"><div><small>'+(club?'群英扑克馆':'万界狂想曲')+'</small><h3>'+(club?'牌馆会籍':'天机会员')+'</h3><b>'+(t?'已开通 '+t:club?'独立会籍 · 仅用元宝':'1 钻月享 150 抽')+'</b></div></div>'+(club?deckOptions():'');
+    return '<div class="silk821 '+(club?'crane821':'')+'"><div><small>'+(club?'群英扑克馆':'万界狂想曲')+'</small><h3>'+(club?'牌馆会籍':'天机会员')+'</h3><b>'+(t?'已开通 '+t:club?'公平桌和将魂桌胜场均计入':'按钻石阁有效胜场开放订阅')+'</b></div></div>'+(club?deckOptions():'');
   }
   function perks(p){
     if(p.hands){
@@ -112,7 +127,8 @@ const Court821=(()=>{
     const intro=tab==='poker'?'牌馆 VIP 和 SVIP 各自结算，可叠加。公平、将魂、独玩正常完局都算，中途离桌不算。会籍不改变牌序、技能、战绩或藏品解锁条件。':
       tab==='passes'?'VIP 和 SVIP 可叠加，百分比相加后四舍五入。对局加成不含教学、投降。首胜限标准牌堆，排除同屏与管理模式。活动加成限有奖励的闯关。会员均有徽章和招募光效。':
       '两种卡可与会员叠加。';
-    return '<p class="fine821">'+intro+(tab==='poker'?'':' 订阅赠卡离线可补，签到奖励限当天。')+' 购买当日计入有效期，按本地自然日结算。续期延长时间，当日权益只发一次，到期不自动扣费。</p>';
+    const payment=tab==='cards'?'':' 开通和续期均需达到胜场要求，并支付钻石及游戏内额度。钻石不能用元宝或额度抵扣。已有会籍按原有效期保留。';
+    return '<p class="fine821">'+intro+payment+(tab==='poker'?'':' 订阅赠卡离线可补，签到奖励限当天。')+' 购买当日计入有效期，按本地自然日结算。续期延长时间，当日权益只发一次，到期不自动扣费。</p>';
   }
-  return {poker,upgrade,live,tag,plus,tier,battle,chest,pokerRank,table,score,cover,perks,terms,foot};
+  return {poker,gate,upgrade,live,tag,plus,tier,battle,chest,pokerRank,table,score,cover,perks,terms,foot};
 })();

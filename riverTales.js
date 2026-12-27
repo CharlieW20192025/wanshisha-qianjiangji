@@ -281,3 +281,5 @@ function describe(g,s,t){
 const api={chapters,ports,pos,acts,paint,tools,build,play,weekKey,weekly,grade,forecast,complete,cartOK,describe,coord,locked,replay,col,row,next,W,H,M};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else scope.RiverTales=Object.freeze(api)
 })(globalThis);
+
+

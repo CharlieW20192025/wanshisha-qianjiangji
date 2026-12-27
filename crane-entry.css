@@ -33,3 +33,4 @@ body #lobby-screen #btn-open-battle-drawer>div:nth-child(2)>button#gate-edge{
  #gate-edge svg{display:none}
  #lobby-screen #btn-open-battle-drawer>div:nth-child(2):has(#gate-edge)>span{font-size:10px!important;white-space:nowrap}
 }
+

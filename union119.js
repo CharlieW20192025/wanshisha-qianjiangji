@@ -186,7 +186,7 @@
   if(rates||a.timeFraction!=null||b.timeFraction!=null)c.timeFraction=chosen%60000;
   c.balance=c.issued?amount:0;c.pending=c.issued?0:amount;
   c.skins=unique(b.skins,a.skins);
-  c.first=map(a.first,b.first,(x,y)=>String(x)>String(y)?x:y);
+  c.first=map(a.first||{},b.first||{},(x,y)=>String(x)>String(y)?x:y);
   c.ledger=history(b.ledger,a.ledger,80);c.revision=max(a.revision,b.revision);
   return c
  }
@@ -284,6 +284,7 @@
   const q=result.profile;
   if(l.saga129||r.saga129)q.saga129=map(l.saga129,r.saga129,max);
   q.unlockedIds=unique(r.unlockedIds,l.unlockedIds,String);
+  if(l.prestigePass||r.prestigePass)q.prestigePass=unique(r.prestigePass,l.prestigePass).filter(Number.isSafeInteger);
   for(const k of ['school119','schoolGrids119','lessons119','manual119','checkout119','guide89','retired96','reverted95'])if(l[k]||r[k])q[k]=unique(r[k],l[k]);
   const scholar=root.WssScholar119||(typeof module!=='undefined'&&require('./scholar119.js'));
   scholar.reconcile(q,base?.profile,l,r);

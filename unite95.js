@@ -97,7 +97,7 @@ function mergeCredit(p,q){
  const x={...Credit89.fresh(),...p.credit89},y={...Credit89.fresh(),...q.credit89};
  // 仅沿用主账号卡号及支付验证。未开卡时新额度暂存为待领。
  const total=positive(positive(x.balance,x.pending),positive(y.balance,y.pending));
- const c={...x,balance:x.issued?total:0,pending:x.issued?0:total,first:flags(x.first,y.first),skins:unique(x.skins,y.skins),
+ const c={...x,balance:x.issued?total:0,pending:x.issued?0:total,first:join(x.first,y.first,(l,r)=>String(l)>String(r)?l:r),skins:unique(x.skins,y.skins),
   earned:sumMap(x.earned,y.earned),remainders:sumMap(x.remainders,y.remainders),revision:max(x.revision,y.revision)};
  Credit89.mergeTime(c,x,y);
  p.credit89=Credit89.trace(c,'账号合并',positive(y.balance,y.pending))
@@ -128,6 +128,7 @@ function combine(first,second,now=Date.now()){
  for(const [k,v] of [['buy82','qty'],['thurs86','used']])if(q[k]?.day===day)p[k]={...q[k],[v]:add(p[k]?.day===day?p[k][v]:0,q[k][v])};
  p.draw89=join(p.draw89,q.draw89,(x,y)=>({...x,draws:add(x.draws,y.draws),day,today:add(x.day===day?x.today:0,y.day===day?y.today:0),progress:max(x.progress,y.progress)}));
  p.unlockedIds=unique(p.unlockedIds,q.unlockedIds);p.favHeroIds=unique(p.favHeroIds,q.favHeroIds);
+ if(p.prestigePass||q.prestigePass)p.prestigePass=unique(p.prestigePass,q.prestigePass).filter(Number.isSafeInteger);
  p.stats=records(h,j);p.stats.winStreak=h.winStreak||0;
  experience(p,q);
  p.achievements={...p.achievements,claimed:flags(p.achievements?.claimed,q.achievements?.claimed),forcedDone:flags(p.achievements?.forcedDone,q.achievements?.forcedDone)};
@@ -214,7 +215,9 @@ function combine(first,second,now=Date.now()){
  // 同一天的签到与发放只计算一次。未到期的同种权益按剩余日数顺延。
  p.club82=join(p.club82,q.club82,(x,y)=>{
   if(x.end<d||y.end<d)return x.end>=y.end?x:y;
-  return {...y,...x,start:Math.min(x.start,y.start),end:d+(x.end-d+1)+(y.end-d+1)-1,paid:max(x.paid,y.paid),bonus:max(x.bonus,y.bonus),boxDay:max(x.boxDay,y.boxDay)}
+  const out={...y,...x,start:Math.min(x.start,y.start),end:d+(x.end-d+1)+(y.end-d+1)-1,paid:max(x.paid,y.paid),bonus:max(x.bonus,y.bonus),boxDay:max(x.boxDay,y.boxDay)};
+  if(x.termsGem||y.termsGem)out.termsGem=[...Credit89.terms(x,d),...Credit89.terms(y,d,x.end-d+1)];
+  return out
  });
  const refund=Credit89.refund(p.club82,d,Club82.plans);
  if(refund){

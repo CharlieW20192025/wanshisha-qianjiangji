@@ -176,6 +176,28 @@ function sceneStrip(id,active=-1){
  const book=titles[id];
  return book.time.scenes.map((sc,i)=>'<button data-cine="cue" data-frame="'+sc.first+'" class="cell109" aria-pressed="'+(active===sc.id)+'"><i style="background-image:url(ink/strip109.webp?v=meridian1);background-size:100% '+(sceneCount*100)+'%;background-position:50% '+((book.thumb+i)*100/(sceneCount-1))+'%"></i><span>'+sc.title+'</span><time>'+timecode(sc.first/fps)+'</time></button>').join('')
 }
+// 第十二响 · 独立的 45 秒剪辑。沿用剧场弹窗，不读写电影进度或剧情寻物记录。
+function openShort45(){
+ if(mode!=='browse'||choice!==2||!here())return;
+ release();
+ mode='short45';node.dataset.mode=mode;node.classList.add('wide109');
+ const frame=document.createElement('iframe'), shell=node.querySelector('.shell109');
+ frame.title='第十二响 · 45 秒版';
+ frame.allow='autoplay; fullscreen';frame.allowFullscreen=true;
+ frame.style.cssText='border:0;display:block;position:absolute;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#080c14;z-index:5';
+ frame.src='pv45/index.html?v=bell45a#play';
+ function receive(e){
+  if(e.source!==frame.contentWindow||e.data!=='pv45.close'||mode!=='short45')return;
+  if(!here()){release();if(node.open)node.close();return}
+  browse(2);find('[data-cine="short45"]')?.focus({preventScroll:true})
+ }
+ function cleanup(){
+  window.removeEventListener('message',receive);
+  frame.remove();shell.inert=false;offscreen109.delete(cleanup)
+ }
+ offscreen109.add(cleanup);window.addEventListener('message',receive);
+ shell.inert=true;node.append(frame);frame.focus({preventScroll:true})
+}
 function browse(i=choice){
  release();mode='browse';choice=i;film=titles[i];node.dataset.mode=mode;
  const saved=store.resume[i],canContinue=saved>120&&saved<frames(i)-90;
@@ -183,6 +205,7 @@ function browse(i=choice){
  '<section class="feature109" style="background-image:linear-gradient(90deg,#060e18f7 0%,#061320b5 33%,#09111c13 78%),linear-gradient(0deg,#040b18b5,transparent 46%),url(ink/'+film.poster+'.webp?v=meridian1)">'+
  '<div><small>'+film.tag+'　 /　'+timecode(Math.round(film.time.duration))+'　 /　'+(i===1?media.quality():'1080p · 60 帧')+'</small><h2>'+film.name+'</h2><p>'+film.note+'</p><footer>'+
  button('watch','播放'+film.name,icon('play')+(canContinue?'继续 '+timecode(saved/fps):'播放影片'),'gold109')+
+ (i===2?button('short45','播放第十二响 45 秒版',icon('play')+'45 秒版'):'')+
  (canContinue?button('start','从头开始','从头开始'):'')+(i===1?button('bells','跟随鹤引三境挑战十二次合拍','踏墨合拍'+(store.record?' · '+store.record+' 分':'')):'')+button('tour','双片连映','双片连映')+'</footer></div></section>'+
   '<div class="rail109"><h3>选场</h3><span>'+film.time.scenes.length+' 场</span>'+button('quest','剧情寻物','剧情寻物　'+Object.keys(store.wins).length+' / 8')+'</div><div class="cells109">'+sceneStrip(i)+'</div>'+
   '<div class="info109"><span>'+(i===2?film.time.cuts.length+' 镜　·　'+film.time.scenes.reduce((n,c)=>n+c.lines.length,0)+' 句对白':'41 镜　·　踏墨合拍时点按或按空格。')+'</span>'+
@@ -424,6 +447,7 @@ node.addEventListener('click',e=>{
   return
  }
  if(cmd==='pick'&&lineUp.includes(+b.dataset.i))return browse(+b.dataset.i);
+ if(cmd==='short45')return openShort45();
  if(cmd==='home')return browse();
  if(cmd==='shelf')return shelf();
  if(cmd==='ticket')return makeTicket109();

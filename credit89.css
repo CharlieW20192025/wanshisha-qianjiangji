@@ -93,3 +93,8 @@ body:is(body,#art89) :is(button,summary,[role=button]) :is(small,p,em,.desc,.det
  #shop82 .clock89-row strong small{display:none}
  #shop82 .clock89-top{padding:10px}
 }
+
+#vault89 .zoom89+.buttons89{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#vault89 .zoom89+.buttons89>button{min-height:42px}
+#shop82 .packs89 i.gems89{margin-top:20px}
+#shop82 .packs89 em{top:5px;right:5px;animation:none}

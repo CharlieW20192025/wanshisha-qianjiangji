@@ -6,8 +6,7 @@ const config={
         festival:40,arcade:40,sky:40,ferry:40,voyage:40,poker:30,idle:20},secondsPerSeat:60,cap:360,
  fees:{sign:[6,18],draw:[12,36],vip:[12,36],svip:[0,60],pokerV:[4,12],pokerS:[8,24]},
  gold:[[6,60000],[30,330000],[68,800000],[128,1600000],[328,4500000],[648,10000000]],
- gems:[[68,1],[128,2],[198,3],[328,5],[648,10]],
- skins:[0,18888,68888,188888,388888,688888]
+ gems:[[68,1],[128,2],[198,3],[328,5],[648,10]]
 };
 const fmt=n=>(n/1000).toFixed(3),num=n=>Number(n||0).toLocaleString('zh-CN'),who=()=>String(window.__WSS_CURRENT_USER||'local');
 const fresh=()=>({issued:false,number:'',balance:0,pending:0,remainders:{},earned:{},skins:[],skin:0,first:{},ledger:[],revision:0});
@@ -22,25 +21,60 @@ function split(gap){
  const [price,count]=config.gold.filter(a=>a[1]<=gap).pop()||config.gold[0];
  return {top:Math.ceil(gap*price*1000/count),price,count}
 }
-function quote(o,profile=PROFILE){
- if(!o?.p||o.end>=Club82.today()+config.cap)return {error:'本次续费将超过 360 天，未扣款。请在剩余期限缩短后再试。'};
- const gap=o.gem?0:Math.max(0,o.cost-profile.yuanbao),base=1000*fee(o.p.key,o.days);
- if(o.gem&&Number(profile.diamonds||0)<o.cost)return {error:'钻石不足，钻石不能补差。'};
+function quote(o){
+ if(!o?.p)return {error:'当前没有可购买的方案。'};
+ if(o.end>=Club82.today()+config.cap)return {error:'本次续费将超过 360 天，未扣款。请在剩余期限缩短后再试。'};
+ const key=o.p.key,base=1000*fee(key,o.days);
+ if(!['sign','draw'].includes(key)){
+  const g=Court821.gate(key,o.days),balance=DiamondShop.balance();
+  if(!g||!o.gem||g.gems!==o.cost)return {error:'会籍方案已变更，请重新选择。'};
+  if(!g.ok)return {error:g.text+'。满足后可购买。'};
+  if(balance<g.gems)return {error:'钻石不足，还差 '+(g.gems-balance)+' 钻。钻石不能补差。'};
+  return {label:o.label,key,days:o.days,end:o.end,cost:g.gems,gems:g.gems,after:balance-g.gems,base,total:base}
+ }
+ const gap=Math.max(0,o.cost-PROFILE.yuanbao);
  const parts=split(gap);
- return {label:o.label,key:o.p.key,days:o.days,end:o.end,cost:o.cost,gold:o.gem?0:o.cost-gap,gems:o.gem?o.cost:0,base,gap,...parts,total:base+parts.top}
+ return {label:o.label,key,days:o.days,end:o.end,cost:o.cost,gold:o.cost-gap,gems:0,base,gap,...parts,total:base+parts.top}
+}
+// 记录新订阅尚未用完的区间。合并两个独立账号时，副账号剩余天数排在主账号之后。
+function terms(a,d,shift=0){
+ const out=[];
+ let start=d;
+ for(const t of Array.isArray(a.termsGem)?a.termsGem:[]){
+  if(!t||![7,30].includes(t.days)||!Number.isSafeInteger(t.gems)||t.gems<1||
+     !Number.isSafeInteger(t.first)||!Number.isSafeInteger(t.last)||t.last-t.first>=t.days)continue;
+  const first=Math.max(start,t.first),last=Math.min(a.end,t.last);
+  if(last<first)continue;
+  out.push({...t,first:first+shift,last:last+shift});start=last+1
+ }
+ return out
+}
+function recordTerm(a,o,d){
+ a.termsGem=[...terms({...a,end:a.end-o.days},d),{first:a.end-o.days+1,last:a.end,days:o.days,gems:o.cost}]
 }
 function refund(club,d,plans){
  const rows=[];let gold=0,gems=0,credit=0;
  for(const p of plans){
   const a=club[p.key],extra=a?.end-d+1-config.cap;
   if(!Number.isSafeInteger(extra)||extra<=0||a.start>d)continue;
-  const g=p.key==='svip'?0:Math.round(extra*p.price[1]/30),j=p.key==='svip'?Math.floor(extra/30):0;
-  const k=Math.round((fee(p.key,30)*extra+(p.key==='svip'?68*(extra%30):0))*1000/30);
-  rows.push(p.name+' 超出 '+extra+' 天，退 '+(g?num(g)+' 元宝':'钻石 × '+j)+' 和 '+fmt(k)+' 额度');
+  // 7 天和 30 天以 210 为公分母，按超出的实付天数折算。旧档没有明细的部分沿用旧月费。
+  const end=d+config.cap-1,keep={...a,end};
+  let legacy=extra,units=0,fees=0;
+  for(const t of terms(a,d)){
+   const count=Math.max(0,t.last-Math.max(end,t.first-1));
+   legacy-=count;units+=count*t.gems*(210/t.days);fees+=count*fee(p.key,t.days)*(210/t.days)
+  }
+  const monthly=({vip:1244400,svip:0,pokerV:144400,pokerS:294400})[p.key]??p.price[1];
+  if(p.key==='svip')units+=legacy*7;
+  fees+=fee(p.key,30)*legacy*7;
+  const g=Math.round(legacy*monthly/30),j=Math.floor(units/210);
+  const k=Math.round((fees+config.gems[0][0]*(units%210))*1000/210);
+  rows.push(p.name+' 超出 '+extra+' 天，退 '+[g&&num(g)+' 元宝',j&&j+' 钻石',fmt(k)+' 额度'].filter(Boolean).join('、'));
   gold+=g;gems+=j;credit+=k;
-  club[p.key]={...a,end:d+config.cap-1};
+  if(a.termsGem)keep.termsGem=terms(keep,d);
+  club[p.key]=keep;
  }
- return rows.length?{gold,gems,credit,text:rows.join('\n')+'\n按新月价每 30 天折算。SVIP 不足整钻部分按每钻 68 额度返还。已保留每项 360 天权益。'}:null
+ return rows.length?{gold,gems,credit,text:rows.join('\n')+'\n钻石会籍按订单剩余天数折退，旧档按原月价折退。不足整钻部分按每钻 '+config.gems[0][0]+' 额度返还。已保留每项 360 天权益。'}:null
 }
 function migrate(){
  if(PROFILE.settled89)return true;
@@ -213,5 +247,5 @@ function round(g){
  const seats=g.players.filter(x=>x.alive&&!x.isDragon).length;
  stage('round',config.secondsPerSeat*1000*(g.seats89??seats));g.seats89=seats;flush()
 }
-return {config,read,copy,fresh,fmt,num,who,check,fee,quote,refund,migrate,letters,reward,trace,random,digest,salt,charge,start,reset,sample,round,accrue,mode,watch,clock,mergeTime,sync,get stale(){return stale}}
+return {config,read,copy,fresh,fmt,num,who,check,fee,quote,terms,recordTerm,refund,migrate,letters,reward,trace,random,digest,salt,charge,start,reset,sample,round,accrue,mode,watch,clock,mergeTime,sync,get stale(){return stale}}
 })();
