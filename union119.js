@@ -226,6 +226,7 @@
   const advanced=num(l.level)===num(r.level)?num(l.exp)>num(r.exp)?l:r:num(l.level)>num(r.level)?l:r;
   const result={...cloud,profile:{...p,level:advanced.level??1,exp:advanced.exp??0},ts:Math.max(n(cloud.ts),n(local.ts))};
   const q=result.profile;
+  if(l.saga129||r.saga129)q.saga129=map(l.saga129,r.saga129,max);
   q.unlockedIds=unique(r.unlockedIds,l.unlockedIds,String);
   for(const k of ['school119','schoolGrids119','lessons119','manual119','checkout119','guide89','retired96','reverted95'])if(l[k]||r[k])q[k]=unique(r[k],l[k]);
   const scholar=root.WssScholar119||(typeof module!=='undefined'&&require('./scholar119.js'));

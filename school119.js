@@ -2,7 +2,7 @@
 (function(root){
 'use strict';
 const by=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const routes={'5p':'five','8p':'eight','3p':'brawl','1v1':'duel',guozhan:'nation',doudizhu:'landlord',boss:'boss',endless:'endless'};
+const routes={tome:'tome',nian:'nian','5p':'five','8p':'eight','3p':'brawl','1v1':'duel',guozhan:'nation',doudizhu:'landlord',boss:'boss',endless:'endless'};
 const buttons={tutorial:'btn-start-tutorial',ink:'gate-ink',crane:'open-crane',edge:'gate-edge',tide:'gate-tide',sea:'gate-shanhai',league:'league95',star:'gate-star93',realm:'gate-shan113',bag:'btn-stage-bag',prison:'pr-open',account:'btn-header-account',journey:'journey-open',gallery:'btn-stage-gallery',vip:'vip89',mail:'inbox81'};
 const label={tutorial:'开始实战教学',academy:'打开武将研习',drawer:'打开战前设置',poker:'前往这桌',trial:'前往此境',arcade:'挑战本场',court:'设置身份局',mode:'去点将',cover:'回到封面',garden:'去游园',chase:'去跑酷',relay:'去追鹤',cinema:'去影院',account:'查看账号',journey:'查看征程',super:'前往星途',wish:'打开心愿簿',mail:'打开邮箱'};
 let data,all,route,display,card,modal,$,search,select,catalog,body,counter,foot,owner,completed=new Set(),variant=0,board,answer,selection;
