@@ -1190,3 +1190,16 @@ body #wss-calendar-modal :is(#wss-cal-shell,#festival-stage,#sailing110) :is(h2,
  #wss-calendar-modal #cal-pane-calendar>div:first-child,#wss-calendar-modal #cal-pane-calendar>div:last-child{grid-column:span 1;overflow:auto}
  #wss-calendar-modal #cal-pane-shop>div:first-child{min-height:85px}
 }
+
+/* A light reward strip cannot inherit the card artwork's stacked dark text shadows. */
+#wss-calendar-modal #cal-live-event-detail .prizes110 .claimable110>span{
+ --wss-ink:var(--ink-body120,"PingFang SC","Microsoft YaHei",sans-serif);
+ font-family:var(--wss-ink);font-size:16px;line-height:22px;font-weight:600;
+ letter-spacing:.06em;white-space:nowrap;color:#381b09;text-shadow:none;
+ background:linear-gradient(100deg,#ffeba8,#f2bc67);padding:5px 0;
+}
+@media(max-width:800px),(max-height:480px){
+ #wss-calendar-modal #cal-live-event-detail .prizes110 .claimable110>span{
+  font-size:15px;line-height:20px;padding:4px 0;letter-spacing:.04em;
+ }
+}

@@ -47,7 +47,7 @@ function mount(){
   document.body.appendChild(dlg);
   const host=document.createElement('div');host.id='edge-root';dlg.appendChild(host);
   root=host.attachShadow({mode:'open'});$=sel=>root.querySelector(sel);
-  root.innerHTML=(window.WssLetter?.shadow||'')+'<link rel="stylesheet" href="crane-edge.css?v=river27"><link rel="stylesheet" href="crane-road.css?v=rise132"><link rel="stylesheet" href="crane-armory.css?v=smith27"><link rel="stylesheet" href="crane-selection.css?v=ink133"><div class="world" id="world">'+
+  root.innerHTML=(window.WssLetter?.shadow||'')+'<link rel="stylesheet" href="crane-edge.css?v=river27"><link rel="stylesheet" href="crane-road.css?v=rise132"><link rel="stylesheet" href="crane-armory.css?v=smith27"><link rel="stylesheet" href="crane-selection.css?v=crisp134"><div class="world" id="world">'+
     '<div id="match" hidden><div class="board"><canvas id="battle" width="1120" height="630" aria-label="鹤刃行战场"></canvas></div><div id="hud"></div><div id="inputs"></div></div>'+
     '<main id="page"></main><div id="toast" role="status" hidden></div><div id="badge" hidden></div></div>';
   canvas=$('#battle');arena=$('#match');layer=$('#page');notice=$('#toast');
@@ -77,8 +77,21 @@ function showToast(text,ms=2450){
   clearTimeout(timer);notice.textContent=text;notice.hidden=false;
   if(ms)timer=setTimeout(()=>notice.hidden=true,ms);
 }
+// Coalesce menu preferences only. Checkpoints, inventory changes and rewards still write immediately.
+let pendingChoice=0;
+function queueChoice(){
+  clearTimeout(pendingChoice);
+  pendingChoice=setTimeout(flushChoice,240);
+}
+function flushChoice(){
+  if(pendingChoice&&data)return writeVault();
+}
 function persist(){
   if(!data||!dlg?.open)return;
+  return writeVault();
+}
+function writeVault(){
+  clearTimeout(pendingChoice);pendingChoice=0;
   if(profile()!==owner||window.__wssCanWrite81?.()===false||window.Credit89?.stale){
     showToast('账号正在切换，已暂停写入本机记录。',0);return false;
   }
@@ -98,6 +111,7 @@ function stopInput(){
 }
 function shutdown(){
   if(!data)return;
+  flushChoice();
   token++;cancelAnimationFrame(anim);anim=0;stopInput();
   clearTimeout(timer);loading=false;
   if(s&&!s.build127?.mask&&!s.practice&&!s.spar121&&['fight','pick'].includes(s.phase)&&profile()===owner&&window.__wssCanWrite81?.()!==false&&!window.Credit89?.stale){
@@ -105,16 +119,17 @@ function shutdown(){
   }
   layer.replaceChildren();$('#inputs').replaceChildren();$('#hud').replaceChildren();arena.hidden=true;
   s=null;data=null;preview=null;screen='';painter=null;
+  document.dispatchEvent(new Event('wss-crane-visibility'));
   entry?.focus({preventScroll:true});
 }
 function exit(){
   if(screen==='fight'&&!s.practice){pause();return}
   if(!arena.hidden)saveFight();
-  dlg.close();
+  flushChoice();dlg.close();
 }
 function loseFocus(){
   if(!dlg?.open)return;
-  stopInput();
+  flushChoice();stopInput();
   if(screen==='fight')pause();
 }
 function open(from){
@@ -125,7 +140,7 @@ function open(from){
   vault=S.open(storage,owner);data=vault.d;audio.enabled=data.sound;audio.wake();
   touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&innerWidth<1080;
   notice.hidden=true;$('#badge').hidden=true;
-  dlg.showModal();layout();home();
+  dlg.showModal();document.dispatchEvent(new Event('wss-crane-visibility'));layout();home();
   if(vault.warning)showToast(vault.warning,0);
   const id=++token;
   V.preload(V.common).then(all=>{if(token===id)Object.assign(img,all)}).catch(()=>{});
@@ -136,7 +151,7 @@ for(const el of [cover,lobby])if(el){
 }
 let loadoutScroll133=0;
 function page(name,markup,backFn=null,over=false){
-  // Tapping an option repaints the whole sheet. Keep the same row in reach.
+  // Restore scroll when returning from a subpage such as the forge or profession list.
   if(screen==='loadout')loadoutScroll133=layer.querySelector('.scroll')?.scrollTop||0;
   if(name==='home')loadoutScroll133=0;
   stopInput();cancelAnimationFrame(anim);anim=0;preview=null;subBack=backFn;
@@ -271,26 +286,64 @@ function routes(){
     return opt('route:'+i,(i>=4?head+'<small>'+(run?'续 · '+progress(run):label)+'</small>':name+(run?'<i>续</i>':'')),data.mode===i,
       'routeButton route'+i,'aria-label="'+name+'　'+label+'" title="'+MODES[i].note+'"');
   };
-  return '<div class="routeMain" role="group" aria-label="闯关、连战和无尽">'+menuOrder.slice(0,3).map(make).join('')+'</div>'+
-    '<div class="routeClassic" role="group" aria-label="经典模式">'+menuOrder.slice(3).map(make).join('')+'</div>';
+  return '<div class="routeMain" data-crane-panel role="group" aria-label="闯关、连战和无尽">'+menuOrder.slice(0,3).map(make).join('')+'</div>'+
+    '<div class="routeClassic" data-crane-panel role="group" aria-label="经典模式">'+menuOrder.slice(3).map(make).join('')+'</div>';
 }
-function home(switched=false){
-  s=null;duel=0;loading=false;
-  const run=S.saved(data),w=WEAPONS[data.weapon],mode=MODES[data.mode];
-  const medal=S.medals(data),best=data.best[data.mode+'-'+data.weapon+'-'+(data.mode===1?1:data.diff)];
+function pressedChoice(button,on){
+  if(button.classList.contains('on')===on)return;
+  button.classList.toggle('on',on);
+  button.setAttribute('aria-pressed',String(on));
+}
+function selectChoice(group,index){
+  const active=$('[data-a^="'+group+':"].on');
+  const next=$('[data-a="'+group+':'+index+'"]');
+  if(active===next||!next)return;
+  if(active)pressedChoice(active,false);
+  pressedChoice(next,true);
+}
+function homeInfo(){
+  const run=S.saved(data),mode=MODES[data.mode];
+  const best=data.best[data.mode+'-'+data.weapon+'-'+(data.mode===1?1:data.diff)];
   const source=data.mode===1?'每日同图 · '+S.day().slice(4,6)+' 月 '+S.day().slice(6)+' 日':data.mode===3?'已抵达 '+data.tower+' 层':data.mode===6?'无尽纪录 '+sc(data.endless)+' 层':best?'最高 '+sc(best.score)+' 分':mode.name;
+  const build=mode.name+'　·　'+DIFFICULTY[data.mode===1?1:data.diff].name;
+  const training=data.mode===1?'修行阁 · 每日':!data.growth.enabled?'修行阁 · 原始':mask127?'秘籍已开':'修行阁';
+  return {run,source,build,training,again:run?'续战 · '+(run.phase==='pick'?'选取武诀':progress(run)):'',play:run?'新开一局':'出战 · '+mode.name+' '};
+}
+function homeActions({run,again,play}){
+  const resume=run?btn('resume',ico(12)+'<span>'+again+'</span>','go resume','data-focus'):'';
+  const start=btn('start',play+(run?'':'<span class="arrow">›</span>'),run?'secondary':'go',run?'':'data-focus');
+  return resume+start+(!run?btn('lesson','试刃教学','secondary'):'');
+}
+function switchRoute(i){
+  if(screen!=='home'||!MODES[i]||data.mode===i)return;
+  data.mode=i;queueChoice();
+  // Keep the illustration, navigation, buttons and their focus in place.
+  selectChoice('route',i);
+  const info=homeInfo();
+  change($('.build>span'),info.build);
+  change($('.bottom>span:nth-of-type(2)'),info.source);
+  change($('[data-a="tab127:0"]'),info.training);
+  const resume=$('.begin .resume');
+  if(!!resume!==!!info.run){
+    $('.begin').innerHTML=homeActions(info);
+    if(info.run)$('.entryset nav').insertAdjacentHTML('beforeend',btn('lesson','教学'));
+    else $('.entryset nav [data-a="lesson"]')?.remove();
+  }else if(resume)change(resume.querySelector('span'),info.again);
+  else $('.begin [data-a="start"]').firstChild.nodeValue=info.play;
+}
+function home(){
+  s=null;duel=0;loading=false;
+  const info=homeInfo(),w=WEAPONS[data.weapon],medal=S.medals(data);
   const top=heading('',btn('sm-home','万锻阁','quiet sm-entry')+volume()+btn('help','招式谱','quiet')+btn('records','战绩','quiet'),'exit');
   const flowers=Array.from({length:10},(_,i)=>'<i style="--i:'+i+'"></i>').join('');
-  const resume=run?btn('resume',ico(12)+'<span>续战 · '+(run.phase==='pick'?'选取武诀':progress(run))+'</span>','go resume','data-focus'):'';
-  const play=btn('start',run?'新开一局':'出战 · '+mode.name+' <span class="arrow">›</span>',run?'secondary':'go',run?'':'data-focus');
-  page('home',top+'<div class="motif" aria-hidden="true">'+flowers+'</div><div class="hero routes'+(switched===true?' switched':'')+'">'+
+  page('home',top+'<div class="motif" aria-hidden="true">'+flowers+'</div><div class="hero routes">'+
     '<div class="mark"><i></i> 万界狂想曲　·　江湖异闻 <i></i></div>'+
     '<h1><span class="calligraphy">鹤刃行</span>'+title('独行')+'</h1>'+
     '<div class="entryset">'+routes()+
-    btn('loadout',roleIcon(data.weapon)+'<strong>'+w.name+'</strong><span>'+mode.name+'　·　'+DIFFICULTY[data.mode===1?1:data.diff].name+'</span><b>兵器与难度 ›</b>','build')+
-    '<div class="begin">'+resume+play+(!run?btn('lesson','试刃教学','secondary'):'')+'</div>'+Horizon.gate()+
-    '<nav>'+btn('vault',ico(12)+'影谱阁')+btn('dojo',ico(4)+'演武场')+btn('spar',ico(8)+'拆招','sparGate121')+btn('tab127:0',data.mode===1?'修行阁 · 每日':!data.growth.enabled?'修行阁 · 原始':mask127?'秘籍已开':'修行阁')+(run?btn('lesson','教学'):'')+'</nav></div></div>'+
-    '<div class="bottom"><span>'+(owner?'当前账号':'访客')+' · 本机记录</span><i></i><span>'+source+'</span><i></i><span>印记 '+medal.filter(m=>m.won).length+' / '+medal.length+'</span></div>',exit);
+    btn('loadout',roleIcon(data.weapon)+'<strong>'+w.name+'</strong><span>'+info.build+'</span><b>兵器与难度 ›</b>','build')+
+    '<div class="begin">'+homeActions(info)+'</div>'+Horizon.gate()+
+    '<nav>'+btn('vault',ico(12)+'影谱阁')+btn('dojo',ico(4)+'演武场')+btn('spar',ico(8)+'拆招','sparGate121')+btn('tab127:0',info.training)+(info.run?btn('lesson','教学'):'')+'</nav></div></div>'+
+    '<div class="bottom"><span>'+(owner?'当前账号':'访客')+' · 本机记录</span><i></i><span>'+info.source+'</span><i></i><span>印记 '+medal.filter(m=>m.won).length+' / '+medal.length+'</span></div>',exit);
   layout();
 }
 const emblems132=[
@@ -319,25 +372,59 @@ function jobs129(){
  const g=data.growth;
  page('forge127',frame('江湖职业','<p>十二种兵器均可搭配。切换免费，下局生效。'+(data.mode===1||!g.enabled?'当前为原始属性，职业暂停生效。':'练习与每日同图不触发职业。')+'</p><div class="grid127">'+C.JOBS129.map(([name,desc],i)=>opt('job129:'+i,emblem132(i)+'<b>'+(g.job===i?'◆ ':'')+name+'</b><small>'+desc+'</small>',g.job===i,'item127 job132')).join('')+'</div>',btn('loadout','完成','go'),'wide'),loadout)
 }
+function weaponInfo(w){return w.note+'<br><b>'+w.art+'</b>　'+w.fin}
+function levelHint(d,daily){
+  return daily?'每日一战固定侠客':data.mode===2?'三将连战':data.mode===3?'层数越高，敌阵越密':data.mode===4?'每关两阵一将，强度逐关提升':data.mode===5?'六位首领依次变强':data.mode===6?'层层变强，六将轮回后继续加难':C.troops(d)+' 名守军 · 六阵，不含首领与悬赏';
+}
+function jobNote(daily){
+  return daily||!data.growth.enabled?'原始属性 · 职业暂停':C.JOBS129[data.growth.job][1];
+}
+function rackInfo(deck,daily){
+  if(daily)return '<p>今日使用双鹤印与实录，所有人从空白影谱开始。</p>';
+  return deck.length?deck.map((c,i)=>'<span>'+roleIcon(c.w)+'<b>'+(i+1)+'　'+C.describe(c).name+'</b></span>').join(''):'<p>空栏使用实录。出招后召唤，影子会复演你最近三秒的动作。</p>';
+}
 function loadout(){
-  const daily=data.mode===1;
-  const w=WEAPONS[data.weapon],d=daily?1:data.diff;
+  const daily=data.mode===1,d=daily?1:data.diff,seal=daily?0:data.seal;
+  const deck=S.current(data),run=S.saved(data),unlocked=S.seals(data);
   const weaponButtons=WEAPONS.map((v,i)=>opt('weapon:'+i,'<i class="rolepic role'+i+'"></i><b>'+v.name+'</b><small>'+v.kind+'</small>',data.weapon===i,'arm')).join('');
   const modes=menuOrder.map(i=>opt('mode:'+i,MODES[i].name,data.mode===i)).join('');
   const groups=DIFFICULTY.map((m,i)=>opt('diff:'+i,m.name,d===i,'',daily?'disabled':'')).join('');
-  const seal=daily?0:data.seal;
-  const now=SEALS[seal];
-  const sp=SEALS.map(([n],i)=>opt('seal:'+i,(S.seals(data)[i]?'':'◇ ')+n,seal===i,'',daily?'disabled':'')).join('');
-  const deck=S.current(data);
+  const sp=SEALS.map(([n],i)=>opt('seal:'+i,(unlocked[i]?'':'◇ ')+n,seal===i,'',daily?'disabled':'')).join('');
   page('loadout',frame('点兵试刃','<div class="loadcols"><section><h3>角色与兵器 <small>十二式</small></h3><div class="arms">'+weaponButtons+
-    '</div><p class="weaponinfo">'+w.note+'<br><b>'+w.art+'</b>　'+w.fin+'</p><h3>出战模式</h3><div class="switch routeLoad">'+modes+'</div><p>'+MODES[data.mode].note+
-    '</p><h3>难度 <small>'+(daily?'每日一战固定侠客':data.mode===2?'三将连战':data.mode===3?'层数越高，敌阵越密':data.mode===4?'每关两阵一将，强度逐关提升':data.mode===5?'六位首领依次变强':data.mode===6?'层层变强，六将轮回后继续加难':C.troops(d)+' 名守军 · 六阵，不含首领与悬赏')+'</small></h3><div class="switch levels">'+groups+'</div><p class="levelNote">'+DIFFICULTY[d].desc+'</p></section><section>'+
-    '<div class="sm-ready">'+btn('sm-loadout','万锻阁 · '+ForgeUI.brief(data,daily),'secondary')+btn('sm-challenge','百劫难度 ›','quiet',daily?'disabled':'')+'</div><div class="line">'+btn('jobs129',emblem132(data.growth.job)+'职业 · '+C.JOBS129[data.growth.job][0]+'　更换 ›','secondary')+'</div><p>'+(daily||!data.growth.enabled?'原始属性 · 职业暂停':C.JOBS129[data.growth.job][1])+'</p><h3>随身印</h3><div class="switch">'+sp+'</div><p>'+now[1]+'</p><h3>出战影谱 <small>'+(!daily?deck.length:0)+' / 3</small></h3>'+
-    '<div class="rack">'+(daily?'<p>今日使用双鹤印与实录，所有人从空白影谱开始。</p>':
-     deck.length?deck.map((c,i)=>'<span>'+roleIcon(c.w)+'<b>'+(i+1)+'　'+C.describe(c).name+'</b></span>').join(''):'<p>空栏使用实录。出招后召唤，影子会复演你最近三秒的动作。</p>')+'</div>'+
+    '</div><p class="weaponinfo">'+weaponInfo(WEAPONS[data.weapon])+'</p><h3>出战模式</h3><div class="switch routeLoad">'+modes+'</div><p class="modeNote">'+MODES[data.mode].note+
+    '</p><h3>难度 <small class="levelHint">'+levelHint(d,daily)+'</small></h3><div class="switch levels">'+groups+'</div><p class="levelNote">'+DIFFICULTY[d].desc+'</p></section><section>'+
+    '<div class="sm-ready">'+btn('sm-loadout','万锻阁 · '+ForgeUI.brief(data,daily),'secondary')+btn('sm-challenge','百劫难度 ›','quiet',daily?'disabled':'')+'</div><div class="line">'+btn('jobs129',emblem132(data.growth.job)+'职业 · '+C.JOBS129[data.growth.job][0]+'　更换 ›','secondary')+'</div><p class="jobNote">'+jobNote(daily)+'</p><h3>随身印</h3><div class="switch">'+sp+'</div><p class="sealNote">'+SEALS[seal][1]+'</p><h3>出战影谱 <small class="deckCount">'+(!daily?deck.length:0)+' / 3</small></h3>'+
+    '<div class="rack">'+rackInfo(deck,daily)+'</div>'+
     '<div class="line">'+btn('vault','装配影谱')+btn('dojo','去演武场')+btn('spar','拆招对练','secondary')+simpleOption()+'</div>'+
     '<p>选择当局生效，续战沿用原配置。</p></section></div>',
-    (S.saved(data)?btn('resume','续战'):'')+btn('start',S.saved(data)?'新开一局':'出阵','go'),'wide'),home);
+    btn('resume','续战','',run?'':'hidden')+btn('start',run?'新开一局':'出阵','go'),'wide'),home);
+}
+function chooseLoadout(group,i){
+  if(screen!=='loadout'||data[group]===i)return;
+  const wasDaily=data.mode===1;
+  if(wasDaily&&(group==='diff'||group==='seal'))return;
+  data[group]=i;queueChoice();
+  selectChoice(group,i);
+  if(group==='weapon'){$('.weaponinfo').innerHTML=weaponInfo(WEAPONS[i]);return}
+  if(group==='seal'){change($('.sealNote'),SEALS[i][1]);return}
+  const daily=data.mode===1,d=daily?1:data.diff;
+  change($('.levelHint'),levelHint(d,daily));
+  change($('.levelNote'),DIFFICULTY[d].desc);
+  if(group==='diff')return;
+  change($('.modeNote'),MODES[i].note);
+  const run=S.saved(data);
+  $('[data-a="resume"]').hidden=!run;
+  change($('[data-a="start"]'),run?'新开一局':'出阵');
+  if(wasDaily===daily)return;
+  // Daily mode temporarily overrides the player's difficulty, seal and deck.
+  const seal=daily?0:data.seal,deck=S.current(data);
+  for(const el of layer.querySelectorAll('[data-a^="diff:"],[data-a^="seal:"],[data-a="sm-challenge"]'))el.disabled=daily;
+  selectChoice('diff',d);selectChoice('seal',seal);
+  change($('.sealNote'),SEALS[seal][1]);
+  change($('[data-a="sm-loadout"]'),'万锻阁 · '+ForgeUI.brief(data,daily));
+  change($('.jobNote'),jobNote(daily));
+  change($('.deckCount'),(daily?0:deck.length)+' / 3');
+  $('.rack').innerHTML=rackInfo(deck,daily);
 }
 let sparChoice121;
 const sparIntel121=[
@@ -763,7 +850,8 @@ function keyDown(e){
     if(screen==='pause'&&k==='KeyP')action='unpause';
     if(screen==='pick'&&/^Digit[12345]$/.test(k)&&s.choices.length>=+k.slice(-1))action='choose:'+s.choices[+k.slice(-1)-1];
     if(screen==='pick'&&k==='KeyR')action='reroll';
-    if(screen==='home'&&k==='Enter'&&!root.activeElement?.matches('button:not([data-focus])'))action=S.saved(data)?'resume':'start';
+    // Enter still starts the selected route after a click. Tab and Space can keep focus on the selector.
+    if(screen==='home'&&k==='Enter'&&!root.activeElement?.matches('button:not([data-focus],.routeButton.on)'))action=S.saved(data)?'resume':'start';
     if(action){e.preventDefault();e.stopImmediatePropagation();act(action)}
   }
 }
@@ -1108,16 +1196,20 @@ function act(text){
       case 'jobs129':return jobs129();
       case 'job129':if(C.JOBS129[i]){data.growth.job=i;persist();return loadout()}return;
       case 'loadout':return loadout();
-      case 'weapon':data.weapon=i;persist();return loadout();
-      case 'diff':data.diff=i;persist();return loadout();
-      case 'route':if(!MODES[i])return;data.mode=i;persist();return home(true);
-      case 'mode':data.mode=i;persist();return loadout();
+      case 'route':return switchRoute(i);
+      case 'weapon':case 'diff':case 'mode':return chooseLoadout(a,i);
       case 'seal':
         if(!S.seals(data)[i])return showToast(SEALS[i][2]+'解锁。'+SEALS[i][1],3400);
-        data.seal=i;persist();return loadout();
+        return chooseLoadout(a,i);
       case 'help':return help();
       case 'settings':return settings();
-      case 'toggle':data[t]=!data[t];persist();layout();return screen==='pause'?pause():screen==='loadout'?loadout():settings();
+      case 'toggle':
+        data[t]=!data[t];
+        if(screen==='loadout'&&t==='simple'){
+          const b=$('[data-a="toggle:simple"]');pressedChoice(b,data.simple);change(b,'简易操作 · '+(data.simple?'开':'关'));
+          queueChoice();return;
+        }
+        persist();layout();return screen==='pause'?pause():settings();
       case 'keys':return window.Keys90?.open('edge');
       case 'records':return records();
       case 'sound':

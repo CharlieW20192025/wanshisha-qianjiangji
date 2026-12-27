@@ -706,7 +706,7 @@ function cascade(t,fall,id){
   intense=fight||!modal&&battle&&!coverOn||!!modal?.querySelector('.desk,.p67table');
   theme=themeOf(twins?modal.className:modal?.id||surface?.id||'');
   // 实时战斗已有逐帧绘制，进入战场时释放整块装饰画布，弹出升级面板时再启用。
-  const stop=(!modal&&activeTab==='view-finance'&&!coverOn)||(modal?.matches('#show89.cinema89,#ritual90,#star93,#wss-calendar-modal,#arc104,#ferry110')||!modal&&battle&&!coverOn)||document.hidden||!surface||WssMotion.reduced()||fight||coverOn&&cover.classList.contains('chase-paused')||!titleUp&&!title.classList.contains('title-hidden')&&!modal;
+  const stop=by('crane-edge')?.open||(!modal&&activeTab==='view-finance'&&!coverOn)||(modal?.matches('#show89.cinema89,#ritual90,#star93,#wss-calendar-modal,#arc104,#ferry110')||!modal&&battle&&!coverOn)||document.hidden||!surface||WssMotion.reduced()||fight||coverOn&&cover.classList.contains('chase-paused')||!titleUp&&!title.classList.contains('title-hidden')&&!modal;
   const wash=!stop&&!modal&&overlay&&!battle&&!WssMotion.eco();
   if(wash&&stage.dataset.glow88!==theme){
    stage.dataset.glow88=theme;
@@ -750,6 +750,7 @@ function cascade(t,fall,id){
   if(dlg&&el.open)stack.push(el);
   observer.observe(el,{attributes:true,attributeFilter:['class','hidden','open'],childList:dlg||el===document.body})
  }
+ document.addEventListener('wss-crane-visibility',queue);
  stage.addEventListener('wssweather',queue);window.addEventListener('resize',queue);
  window.addEventListener('w66prefs',()=>{lite=WssMotion.eco();slow=0;queue()});
  window.addEventListener('scroll',()=>{if(overlay&&surface&&surface.matches('section[id^="view-"],#battle-screen'))queue()},{passive:true});

@@ -533,3 +533,47 @@
   #world #page.loadout .loadcols>section h3:not(:first-child){margin-top:.82em}
   #world #page.loadout .loadcols>section+section .line{margin-block-start:1.1em}
 }
+
+/* Match the host's ink headings, including when its type rules are projected into this shadow root.
+   Descriptions, mechanical values and keyboard legends keep their reading face. */
+#world #page:lang(zh){
+  --brush134:var(--ink-title120,var(--script));
+  --read134:var(--ink-body120,var(--ui));
+}
+#world #page:lang(zh) :is(
+  header button,.entryset button,.entryset .routeMain strong,.begin button span,.hr-gate strong,.hr-goOn>span,
+  .build>strong,.build>b,.switch button,.line button,.arm b,.sm-ready button,.sm-tabs button,
+  .sm-starters b,.item127>b,.book strong,.hr-reward strong,.hr-next button,.hr-tools button,.hr-top button,
+  .hr-bottom button,.hr-cta button,.hr-ranks button,.hr-forms button,.hr-stop>span:first-of-type,
+  .hr-options button,.hr-select strong,.hr-type,.hr-design button,.contract button,.go,.back,.ask button
+){
+  --wss-ink:var(--brush134);
+  font-family:var(--brush134);font-weight:400;font-synthesis:none;
+}
+#world #page:lang(zh) :is(button small,button p,button kbd,button em,.routeClassic i,.entryset .build>span,h3 small,.hr-reward small){
+  --wss-ink:var(--read134);
+  font-family:var(--read134);
+}
+#world #page.home .routeMain strong{color:#fff0cb;text-shadow:0 1px 2px #160d0d}
+#world #page.home .routeMain .on strong{color:#ffe4a2}
+#world #page.home .routeMain small{text-shadow:0 1px 2px #0c1016}
+#world #page.home .routeClassic button,#world #page.home .entryset nav button{line-height:1.18}
+#world #page.home :is(.routeButton,.build,.begin button),
+#world #page.loadout :is(.arm,.switch button){transition:none}
+#world #page.loadout :is(.switch button,.line button,.sm-ready button),#world #page.pick :is(.hr-tools,.hr-next) button{line-height:1.26}
+@media(min-width:920px) and (min-height:580px){
+  #world #page.home .routeClassic button{font-size:clamp(17px,1.42vw,23px);letter-spacing:.04em}
+  #world #page.home .entryset nav button{font-size:clamp(16px,1.34vw,21px)}
+  #world #page.home .build>b{font-size:1em}
+  #world #page.loadout .loadcols .switch button{font-size:clamp(15px,1.21vw,20px);padding-inline:.25em}
+  #world #page.loadout .loadcols .arm b{font-size:clamp(17px,1.32vw,23px)}
+  #world #page.loadout :is(.line,.sm-ready,header) button,#world #page.pick :is(.hr-tools,.hr-next) button{font-size:clamp(15px,1.21vw,20px)}
+}
+@media(max-width:919px),(max-height:579px){
+  #world #page.home .routeClassic button{font-size:clamp(13px,min(4.1vw,4.3vh),18px);letter-spacing:0}
+  #world #page.loadout .loadcols .switch button{font-size:clamp(14px,min(4.1vw,4.3vh),18px);padding-inline:.16em}
+}
+@media(max-width:359px),(max-height:360px){
+  #world #page.home .routeClassic button{font-size:13px;gap:.16em;padding-inline:.04em}
+  #world #page.loadout .loadcols .switch.routeLoad button{font-size:13px;letter-spacing:0}
+}

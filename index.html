@@ -68,10 +68,10 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
 <meta name="application-name" content="万界狂想曲" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=stars-57a60d00" />
 <link rel="icon" type="image/x-icon" href="app_5a.ico?v=stars-57a60d00" />
-<link rel="manifest" href="manifest.webmanifest?v=133" />
+<link rel="manifest" href="manifest.webmanifest?v=134" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=stars-57a60d00" />
 
-<title>万界狂想曲 | V133 暮山归鹤</title>
+<title>万界狂想曲 | V134 笔走轻锋</title>
 <link rel="preload" href="festival/gifts.webp" as="image" fetchpriority="high">
 <script>if(location.protocol!=='file:')for(const i of [1,0])document.write('<link rel="preload" href="ink/puppet84-'+i+'.webp" as="image" fetchpriority="high">')</script>
 <link rel="preload" href="ink/worlds-title.webp" as="image" fetchpriority="high">
@@ -241,7 +241,7 @@ try{if(localStorage.getItem("wss_type120")==="script")document.documentElement.d
   paint(add);
  },{rootMargin:'36px 0px'});
  function mark(b){
-  if(scanned.has(b)||b.matches(protectedUI))return;
+  if(scanned.has(b)||b.matches(protectedUI)||b.closest('[data-crane-panel]'))return;
   scanned.add(b);watch.observe(b);
  }
  let queued=false;
@@ -9363,7 +9363,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <nav>
       <button id="btn-title-account"><i id="title-acct-dot"></i><span id="title-acct-label">登录</span></button>
       <button id="btn-title-music-toggle" aria-label="切换音乐"><span id="title-music-ico">♫</span><span id="title-music-label">奏响战歌</span></button>
-      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V133 更新公告</button>
+      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V134 更新公告</button>
       <button id="btn-title-settings" aria-keyshortcuts="Escape" title="设置">设置</button>
     </nav>
   </div>
@@ -9451,7 +9451,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <button type="button" id="organize130" data-no-art style="flex:none;border:1px solid #81cdb599;background:#133743;color:#b7ffe9;border-radius:9px;padding:6px 11px;min-height:34px;font-weight:700">整理本机存档</button>
       <span id="usage130" role="status" style="flex:1;min-width:160px">只压缩本机副本，保留账号和进度。</span>
     </div>
-    <div class="edition121" id="edition-account121"><span>游戏版本</span> <strong translate="no">V133</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
+    <div class="edition121" id="edition-account121"><span>游戏版本</span> <strong translate="no">V134</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
 <details id="tools100"><summary>备用工具 · 直连换机、离线备份与注销</summary>
     <section hidden id="backups119"><p id="backupInfo119" role="status"></p>
 <button type="button" id="saveLocal119" hidden>保存合并前本机档</button>
@@ -9546,7 +9546,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="flex items-center justify-between pb-3 border-b border-slate-700/80">
       <div>
         <h3 id="settings-heading" class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
-        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V133</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="desk-install130" href="https://charliew20192025.github.io/wanshisha-qianjiangji/download/#windows" target="_blank" rel="noopener" translate="no">Windows 下载</a> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
+        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V134</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="desk-install130" href="https://charliew20192025.github.io/wanshisha-qianjiangji/download/#windows" target="_blank" rel="noopener" translate="no">Windows 下载</a> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
         <p id="art951" class="text-xs text-slate-300" hidden></p>
       </div>
       <div class="desk-home-actions">
@@ -10027,7 +10027,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="wss-stage-bottombar">
         <div class="wss-stage-summary">
           <span class="worlds-bar"><img class="worlds-sign" src="ink/worlds-small.webp" width="486" height="162" alt="万界狂想曲" translate="no" draggable="false"></span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V133 暮山归鹤</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V134 笔走轻锋</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万境星途 · 一万场超级活动已开放，进入「万史历」追踪</span>
         </div>
@@ -11465,8 +11465,9 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">当前版本与历史更新。点开版号查看更新内容。</p>
-    <div class="edition121" id="edition-news121"><span>游戏版本</span> <strong translate="no">V133</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
-    <details data-release="V133" open><summary><strong>V133</strong> 鹤刃行 · 暮山归鹤</summary><div class="release-note"><p><b>暮山选诀</b>　选武诀与灯诀时可见夕阳、双鹤与远山。各派武诀保留自己的印记和颜色，按键、效果和组合提示分开排列。</p><p><b>月下试刃</b>　角色、兵器和难度在月门武库里选择。保留原有出战、续战、关卡和无尽强化规则。</p></div></details>
+    <div class="edition121" id="edition-news121"><span>游戏版本</span> <strong translate="no">V134</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
+    <details data-release="V134" open><summary><strong>V134</strong> 鹤刃行 · 笔走轻锋</summary><div class="release-note"><p><b>切换更快</b>　逐关闯关、连战六将、无尽和经典模式切换时保留场景与按钮。点兵试刃里更换角色、兵器和难度时，列表停在当前行。连续调整只保存最后的选择，战斗进度与奖励仍即时保存。</p><p><b>书法与清晰度</b>　模式、兵器和选诀按钮沿用原有书法字，说明与数值分开排印。万史历限时活动的「立即领取」去掉重影，手机和电脑都能看清。</p></div></details>
+    <details data-release="V133"><summary><strong>V133</strong> 鹤刃行 · 暮山归鹤</summary><div class="release-note"><p><b>暮山选诀</b>　选武诀与灯诀时可见夕阳、双鹤与远山。各派武诀保留自己的印记和颜色，按键、效果和组合提示分开排列。</p><p><b>月下试刃</b>　角色、兵器和难度在月门武库里选择。保留原有出战、续战、关卡和无尽强化规则。</p></div></details>
     <details data-release="V132.1"><summary><strong>V132.1</strong> 霓城竞速</summary><div class="release-note"><p>四档显卡均可一次招募 640 抽。保底逐抽接续，RTX 5090 的随礼按 64 组十连结算。</p><p>天机阁奖池更新。5070 十连集齐百工八类。5070 Ti 可免费定向一类，每抽必得，每十连含一份定向传说。5080 每十连含神话道具，5090 每十连额外赠送七件道具。英雄概率和保底进度不变。</p><p>四段招募演出重新剪辑。修正万史历中「万境星途」的背景。</p></div></details>
     <details data-release="V132"><summary><strong>V132</strong> 鹤刃行 · 无尽进阶</summary><div class="release-note"><p><b>每五层大幅强化</b>　无尽模式逐层变难。第 5、10、15 层起，逢五的倍数，敌方伤害、普通敌人气血和架势的本层增幅变为平时的六倍。提升永久计入本局，换景后继续累积。更多波次会有精锐领队。</p><p><b>看清下一战</b>　选诀和暂停时可以看五层进度。每三层一位首领，第 15、30 层等会遇到强化首领。旧版无尽续战保留当前这一阵的强度，下一层接入新规则。</p></div></details>
     <details data-release="V131"><summary><strong>V131</strong> 鹤刃行 · 六关问锋</summary><div class="release-note"><p><b>逐关闯关</b>　山门直接选模式。每关先破两阵，再战一将，六关十八阵全部打完才通关。沉舟将、听篁君、金砂王、白露仙、铜心侯和司夜人依次登场。</p><p><b>连战六将</b>　连战跳过小怪。每次战胜首领可连续选两份奖励。首领越往后招式越密，变招时还会引来天险和敌影。</p><p><b>无尽模式</b>　每三层一将，换景后继续变难。余威出现时，架住敌人的进攻就能消解。层间可以保存离开，或收刀结算。</p><p><b>续战与旧版</b>　三条新路线分别保存。闯三关、连战三将、每日一战和问影塔仍保留在山门第二行，千里燃灯战役也可以继续。</p></div></details>
@@ -13721,7 +13722,7 @@ function initPwaSupport() {
     if (!document.querySelector('link[rel="manifest"]')) {
       const link = document.createElement('link');
       link.rel = 'manifest';
-      link.href = 'manifest.webmanifest?v=133';
+      link.href = 'manifest.webmanifest?v=134';
       document.head.appendChild(link);
     }
     // Register Service Worker on HTTPS/localhost so mobile Chrome/Edge enables native "Download Shortcut / Install App"
@@ -36506,7 +36507,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   // PV、弹窗、大厅与后台均停止追逐，回到封面后沿用原场景时间。
   const panels=['account-modal','settings-modal'].map(id=>document.getElementById(id)).filter(Boolean);
   function chaseActive(){
-    return !document.getElementById('show89')?.open&&!document.getElementById('lampGarden')?.open&&splash.classList.contains('classic-open')&&!document.hidden&&
+    return !document.getElementById('crane-edge')?.open&&!document.getElementById('show89')?.open&&!document.getElementById('lampGarden')?.open&&splash.classList.contains('classic-open')&&!document.hidden&&
       !splash.classList.contains('title-hidden')&&!splash.classList.contains('title-exiting')&&
       !document.getElementById('game-announcements').open&&panels.every(p=>p.classList.contains('hidden'));
   }
@@ -37071,6 +37072,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   for(const panel of [splash,...panels])chaseObserver.observe(panel,{attributes:true,attributeFilter:['class']});
   chaseObserver.observe(document.getElementById('game-announcements'),{attributes:true,attributeFilter:['open']});
   document.addEventListener('visibilitychange',syncChase);
+  document.addEventListener('wss-crane-visibility',syncChase);
   syncChase();
 })();
 </script>
@@ -39147,7 +39149,7 @@ const HandTools = (() => {
 <script src="saga129.js"></script>
 <script src="saga-view129.js"></script>
 <script src="orders86.js"></script>
-<script src="silk88.js?v=128.1"></script>
+<script src="silk88.js?v=crisp134"></script>
 <script src="folio89.js?v=923"></script>
 <script src="scenery89.js?v=92"></script>
 <style>
@@ -39271,11 +39273,11 @@ window.League95=(()=>{
 <script src="trade97.js"></script>
 <link rel="stylesheet" href="vista104.css?v=1">
 <link rel="stylesheet" href="regular110.css?v=1">
-<link rel="stylesheet" href="event110.css?v=river110-quill1181">
+<link rel="stylesheet" href="event110.css?v=crisp134">
 <script src="puzzle104.js?v=river110"></script>
 <link rel="stylesheet" href="wishes.css?v=hire2"><script src="wishes.js?v=hire2"></script>
 <script src="super104.js?v=river110-quill1181&race=131a"></script>
-<script src="locale120.js?v=133&race=131a"></script>
+<script src="locale120.js?v=134&race=131a"></script>
 <script src="locale97.js?v=121"></script>
 <script src="cinema109.js?v=meridian1"></script>
 <link rel="stylesheet" href="shan-map113.css">
@@ -39301,6 +39303,11 @@ window.League95=(()=>{
 <link rel="stylesheet" href="bag-ui113.css?v=1">
 <link rel="stylesheet" href="shanhai/gate.css"><script src="shanhai/cards.js"></script><script src="shanhai/world.js"></script><script src="shanhai/lore.js"></script><script src="shanhai/battle.js"></script><script src="shanhai/run.js"></script><script src="shanhai/ui.js?v=125"></script>
 <link rel="stylesheet" href="crane-entry.css?v=130">
+<!-- The mobile updater reads link targets before installing a version. Warm the game sheets at low priority. -->
+<link rel="prefetch" as="style" href="crane-edge.css?v=river27">
+<link rel="prefetch" as="style" href="crane-road.css?v=rise132">
+<link rel="prefetch" as="style" href="crane-armory.css?v=smith27">
+<link rel="prefetch" as="style" href="crane-selection.css?v=crisp134">
 <script src="crane-smith.js?v=gates131"></script>
 <script src="crane-arms.js?v=smith27"></script>
 <script src="crane-road.js?v=rise132"></script>
@@ -39310,7 +39317,7 @@ window.League95=(()=>{
 <script src="crane-vault.js?v=gates131"></script>
 <script src="crane-armory.js?v=gates131"></script>
 <script src="crane-horizon.js?v=ink133"></script>
-<script src="crane-edge.js?v=ink133"></script>
+<script src="crane-edge.js?v=crisp134"></script>
 <style id="sky-controls1125">
 /* 万界同庆。保留现有按钮节点与手势，入口按主玩法和常用操作分组。 */
 #title-splash-screen #chase-shot1125{display:none}
