@@ -472,6 +472,28 @@ output{position:absolute;bottom:10%;left:50%;transform:translateX(-50%);border-r
  .rail button small{display:none}
  .rail button i{width:22px;height:22px}
 }
+/* arc132 · 只有全宽浏览列表时才适合两列。 */
+.finder aside{min-width:0}
+#cards button>div{min-width:0}
+#cards button :is(b,small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-height:515px) and (min-width:881px){
+ .finder aside,.finder.browse aside{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:5px;padding:7px 10px}
+ .finder aside #cards{grid-column:1;display:flex;gap:6px;min-width:0;min-height:0;overflow-x:hidden}
+ .finder aside #cards button{flex:0 0 55px;gap:8px}
+ .finder aside .pager{grid-column:1}
+ .finder aside .find,.finder aside .tabs,.finder aside .pager{min-width:0;gap:4px}
+ .finder aside .tabs button{padding:5px 1px;white-space:nowrap;font-size:12px}
+ .find input,.find select{width:0}
+ .find select{width:43%}
+ .finder aside .pager button{font-size:12px;white-space:nowrap}
+}
+@media(max-height:515px) and (max-width:880px) and (min-width:540px){
+ .finder.browse aside{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+ .finder.browse aside #cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .find input{width:0}
+ .find select{width:44%}
+ .finder.browse .tabs button{padding:5px 0;white-space:nowrap;font-size:12px}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
  <main><header><div class="rose">${icon('compass')}</div><div class="mast"><strong>万境星途</strong><span id="total"></span></div>

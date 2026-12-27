@@ -82,70 +82,100 @@ function finale92(box,movie,index,ctl){
   }
  }
 }
+// The video is ornamental. Every exit path resolves once so the committed result can open.
+const reelVersion='race131a';
 let cancel=null,prepared=null;
-function release(movie){
- Director90.release(movie)
-}
+function release(movie){if(movie)Director90.release(movie)}
 function warm(i){
- if(!films[i]||cancel||document.hidden||WssMotion.reduced()||prepared?.dataset.index===String(i))return;
- release(prepared);
- const movie=prepared=document.createElement('video');
- movie.dataset.index=i;
- Director90.stream(movie,films[i]+'?v=92','metadata')
+ if(!films[i]||cancel||document.hidden||WssMotion.reduced()||prepared?.dataset.index===String(i)&&!prepared.error)return;
+ const next=document.createElement('video');
+ next.dataset.index=i;next.poster='ink/reel131-'+i+'.webp';
+ release(prepared);prepared=null;
+ try{Director90.stream(next,films[i]+'?v='+reelVersion,'metadata');prepared=next}
+ catch{release(next)}
 }
 function play(i,count=0){
- if(cancel||!films[i]||WssMotion.reduced()||document.hidden)return Promise.resolve(true);
+ if(cancel||!films[i]||document.hidden||WssMotion.reduced()){
+  if(!count&&WssMotion.reduced())showToast('已启用减少动态效果，可在设置中恢复演出');
+  return Promise.resolve(true)
+ }
  warm(i);
  const movie=prepared,owner=PROFILE;prepared=null;
+ if(!movie)return Promise.resolve(true);
  return new Promise(resolve=>{
-  const box=document.createElement('dialog');
-  box.id='ritual90';box.dataset.style=i;box.style.setProperty('--tone',tones[i]);box.setAttribute('aria-label',titles[i]);
-  box.innerHTML='<header><strong>'+Draw89.model(i).name+'</strong><button type="button">跳过</button></header><div class="turn90" aria-hidden="true">'+Draw89.art(i)+'</div><footer><small>'+['史诗','传说','神话','至臻'][i]+'　·　'+(count?count+' 抽':'演出预览')+'</small><strong>'+titles[i]+'</strong><span>'+(count?'奖励已入账':'免费预览 · 不抽取奖励')+'</span></footer>';
-  const light=document.createElement('canvas');
-  light.width=8;light.height=5;light.setAttribute('aria-hidden','true');
-  const context=light.getContext('2d',{alpha:false});
-  box.prepend(light,movie);document.body.append(box);
-  function reflect(){
-   if(!context||box.clientWidth>box.clientHeight||movie.readyState<2||WssMotion.eco())return;
-   context.drawImage(movie,0,0,8,5)
-  }
-  let settled=false,last=0,progress=performance.now(),watch;
-  const ctl=new AbortController(),signal=ctl.signal;
-  const coda=finale92(box,movie,i,ctl);
+  const box=document.createElement('dialog'),ctl=new AbortController(),signal=ctl.signal;
+  let settled=false,watch,last=0,progress=performance.now(),lastGlow=-1,ever=false,retried=false;
   function finish(fast=true){
    if(settled)return;
-   settled=true;cancel=null;clearInterval(watch);ctl.abort();
-   Director90.focus(box,false);if(box.open)box.close();box.remove();release(movie);resolve(fast)
+   settled=true;clearInterval(watch);ctl.abort();cancel=null;
+   try{Director90.focus(box,false);if(box.open)box.close()}catch{}
+   box.remove();
+   try{release(movie)}finally{resolve(fast)}
   }
   const skip=()=>finish(),fail=()=>{
    if(settled)return;
-   finish();if(typeof showToast==='function')showToast(count?'演出加载中断，奖励已保存':'演出暂时无法加载，请稍后再试')
+   finish();if(typeof showToast==='function')showToast(count?'演出中断，奖励已入账':'演出暂时无法加载，请稍后重试')
   };
   cancel=skip;
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)skip()},{signal});
-  window.addEventListener('pagehide',skip,{signal});
-  box.querySelector('button').onclick=skip;
-  box.oncancel=e=>{e.preventDefault();skip()};
-  box.onclose=skip;
-  movie.addEventListener('error',fail,{signal});
-  movie.addEventListener('ended',()=>finish(false),{signal});
-  movie.addEventListener('playing',()=>{reflect();box.classList.add('running90')},{signal});
-  Director90.watch(movie,time=>{
-   if(movie.duration-time<1.55){box.classList.add('out90');coda(time)}
-  });
-  // Some embedded browsers interrupt inline playback without emitting an ended event.
-  watch=setInterval(()=>{
-   if(!box.open||PROFILE!==owner||WssMotion.reduced()||(count&&currentTab!=='gacha'))return skip();
-   if(movie.ended)return finish(false);
-   if(movie.currentTime!==last){last=movie.currentTime;progress=performance.now();reflect()}
-   if(performance.now()-progress>6500)fail()
-  },240);
   try{
+   box.id='ritual90';box.dataset.style=i;box.style.setProperty('--tone',tones[i]);
+   box.setAttribute('aria-label',titles[i]);
+   box.innerHTML='<header><strong>'+Draw89.model(i).name+'</strong><button type="button" data-no-art>跳过</button></header><div class="turn90" aria-hidden="true">'+Draw89.art(i)+'</div><footer><small>'+['史诗','传说','神话','至臻'][i]+'　·　'+(count?count+' 抽':'演出预览')+'</small><strong>'+titles[i]+'</strong><span>'+(count?'奖励已入账':'免费预览 · 不抽取奖励')+'</span></footer><div class="reel131" aria-hidden="true"></div>';
+   const light=document.createElement('canvas'),meter=box.querySelector('.reel131');
+   light.width=8;light.height=5;light.setAttribute('aria-hidden','true');
+   const context=light.getContext('2d',{alpha:false});
+   box.prepend(light,movie);document.body.append(box);
+   let coda=null;
+   // Embedded browsers may lack ResizeObserver or Path2D. The film must still play.
+   if(window.ResizeObserver&&window.Path2D&&!WssMotion.eco()){
+    try{coda=finale92(box,movie,i,ctl)}catch{}
+   }
+   let lastFrame=-1;
+   function paint(time){
+    if(settled||!box.open||movie.readyState<2||!Number.isFinite(time))return;
+    if(!ever){ever=true;box.classList.add('running90')}
+    if(time!==lastFrame){
+     lastFrame=time;
+     if(context&&Math.abs(time-lastGlow)>.25&&innerWidth<innerHeight&&!WssMotion.eco()){
+      lastGlow=time;try{context.drawImage(movie,0,0,8,5)}catch{}
+     }
+     const dur=movie.duration;
+     if(!(dur>0&&Number.isFinite(dur)))return;
+     meter.style.transform='scaleX('+Math.min(1,time/dur)+')';
+     const out=dur-time<1.22;
+     box.classList.toggle('out90',out);
+     if(out&&coda){try{coda(time)}catch{coda=null}}
+    }
+   }
+   function attempt(){
+    if(settled)return;
+    const task=movie.play();if(task?.catch)task.catch(()=>{if(!settled&&movie.paused&&!movie.ended)fail()})
+   }
+   box.querySelector('button').addEventListener('click',skip,{signal});
+   box.addEventListener('cancel',e=>{e.preventDefault();skip()},{signal});
+   box.addEventListener('close',skip,{signal});
+   document.addEventListener('visibilitychange',()=>{if(document.hidden)skip()},{signal});
+   window.addEventListener('pagehide',skip,{signal});
+   movie.addEventListener('error',fail,{signal});
+   movie.addEventListener('ended',()=>finish(false),{signal});
+   movie.addEventListener('playing',()=>{progress=performance.now();paint(movie.currentTime)},{signal});
+   Director90.watch(movie,paint);
    box.showModal();Director90.focus(box,true);
+   // Monitor the media clock, never rely on the declared length to unlock the draw.
+   watch=setInterval(()=>{
+    if(!box.open||PROFILE!==owner||WssMotion.reduced()||document.hidden||(count&&currentTab!=='gacha'))return skip();
+    if(movie.ended)return finish(false);
+    const t=movie.currentTime,now=performance.now();
+    if(Math.abs(t-last)>.001){last=t;progress=now;retried=false}
+    if(ever&&now-progress>400&&movie.duration>0&&movie.duration-t<.09)return finish(false);
+    if(movie.paused&&ever&&now-progress>350&&!retried){retried=true;attempt()}
+    if(now-progress>(ever?5000:6500))return fail();
+    if(ever&&(!movie.requestVideoFrameCallback||movie.duration-t<1.32))paint(t)
+   },180);
    if(movie.error)movie.load();
-   movie.play().catch(fail)
+   attempt()
   }catch{fail()}
  })
 }
-return {titles,play,warm,stop(){cancel?.();release(prepared);prepared=null}}
+return {titles,play,warm,busy:()=>!!cancel,stop(){cancel?.();release(prepared);prepared=null}}
 })();

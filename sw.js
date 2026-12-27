@@ -1,5 +1,5 @@
 // 万界狂想曲 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v132-rise132-storage1-win1-web-cache';
+const CACHE_NAME = 'wanshisha-v132.1-race131a-rise132-storage1-win1-web-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -36,6 +36,7 @@ CORE.push('scene92.css',...Array.from({length:72},(_,i)=>'ink/scene92-'+i+'-s.we
 CORE.push(...onlineLite);
 CORE.push('ink/heyin109.mp4','ink/crossing109.mp4');
 CORE.push('ink/strip114.webp','ink/heyin114.webp','cinema109.js','cinema109.css','ink/heyin109.webp','ink/crossing109.webp','ink/strip109.webp');
+CORE.push('ink/reel131-0.webp','ink/reel131-1.webp','ink/reel131-2.webp','ink/reel131-3.webp');
 CORE.push('crossing90.mp4','crossing-p1.mp4','crossing-p2.mp4','crossing-p3.mp4','director90.js','screen90.css','pvCut90.js','ritual90.js','keys90.js','pvGifts90.js','pursuit90.mp4','crane90.mp4','tempest90.mp4','phoenix90.mp4');
 CORE.push('market99.js','market99.css','wishes.js','wishes.css');
 CORE.push('cross96.js');
@@ -111,7 +112,7 @@ const inputRevision={
 };
 const tacticRevision={
  "index.html": "杏坛宗师",
- "manifest.webmanifest": "V132 无尽进阶",
+ "manifest.webmanifest": "V132.1 霓城竞速",
  "crane-edge.css": ".sparLayout121",
  "crane-core.js": "function crossfire121(",
  "crane-edge.js": "function recap121(",
@@ -121,10 +122,10 @@ const tacticRevision={
  "rift-sim110.js": "function siege121(",
  "rift-view110.js": "function warnings122(",
  "rift110.js": "const assault121",
- "locale120.js": "V132 无尽进阶",
+ "locale120.js": "V132.1 霓城竞速",
  "school-data119.js": "双环预示追击"
 };
-const tideAssets={'star93.js':'const orders129=','rift-sim110.js':'const orders129=','rift110.js':'S.orders129.panel(','school119.js':"tome:'tome'",'saga129.js':'const Saga129=','saga-view129.js':'function burnArt129','saga129.css':'button[data-s129="use:drum"]','union119.js':'q.saga129','twins83.js':'function showKit121(','twins83.css':'.pauseBody121','exchange91.js':'Layout121?.market(','locale120.js':'V132 无尽进阶','guide89.js':'切换化简版','school-data119.js':'守关将接战','locale97.js':'万妖夜渡','index.html':'V132 无尽进阶','manifest.webmanifest':'V132 无尽进阶'};
+const tideAssets={'star93.js':'const orders129=','rift-sim110.js':'const orders129=','rift110.js':'S.orders129.panel(','school119.js':"tome:'tome'",'saga129.js':'const Saga129=','saga-view129.js':'function burnArt129','saga129.css':'button[data-s129="use:drum"]','union119.js':'q.saga129','twins83.js':'function showKit121(','twins83.css':'.pauseBody121','exchange91.js':'Layout121?.market(','locale120.js':'V132.1 霓城竞速','guide89.js':'切换化简版','school-data119.js':'守关将接战','locale97.js':'万妖夜渡','index.html':'V132.1 霓城竞速','manifest.webmanifest':'V132.1 霓城竞速'};
 async function download951(url){
  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),30000);
  try{
@@ -145,7 +146,9 @@ async function download951(url){
      const tactical=tacticRevision[url.slice(base.length)];
      if(tactical&&!code.includes(tactical))throw Error('战术更新尚未就绪 '+url);
      if(url.endsWith('/school-data119.js')&&!code.includes('天书乱斗|mode:tome'))throw Error('天书守岁课程尚未就绪');
-    if(url.endsWith('/index.html')&&(!code.includes('id="win-cover130"')||!code.includes('id="win-exe130"')||!code.includes('storage130.js?v=130a')||!code.includes('crane-tactics.js?v=steps27-22808413a')||!code.includes('V132 无尽进阶')))throw Error('无尽进阶尚未就绪');
+    if(url.endsWith('/index.html')&&(!code.includes('id="win-cover130"')||!code.includes('id="win-exe130"')||!code.includes('storage130.js?v=130a')||!code.includes('crane-tactics.js?v=steps27-22808413a')||!code.includes('V132.1 霓城竞速')))throw Error('无尽进阶尚未就绪');
+     const mark131={'index.html':'每十连另赠 7 件','mobile89.css':'target132','celadon120.css':'V132.1 · 万境星途','keys90.js':'#btn-gacha-draw640','ritual90.js':'race131a','scroll821.js':'goto131','super104.js':'arc132','draw89.js':'selectTarget','loot822.js':'provisions132','locale120.js':'V132.1 霓城竞速'}[url.slice(base.length)];
+     if(mark131&&!code.includes(mark131))throw Error('天机阁资源尚未同步');
      if(url.endsWith('/index.html')&&(!code.includes('saga129.js')||!code.includes('saga-view129.js')||!code.includes('saga129.css')))throw Error('天书守岁入口尚未就绪');
     const tideMarker=tideAssets[url.slice(base.length)];
      if(tideMarker&&!code.includes(tideMarker))throw Error('鹤影潮生更新尚未就绪 '+url);
@@ -220,6 +223,7 @@ async function prepareArt(){
      if(!(p.endsWith('.mp4')&&CORE.includes(p))&&!/^ink\/scene92-\d+\.webp$/.test(p))continue;
      if(p.endsWith('.mp4')&&/^wanshisha-v91[.-]/.test(oldName))continue;
      if(filmFile(p)&&!oldName.includes('-meridian1-'))continue;
+     if(['crane90.mp4','pursuit90.mp4','tempest90.mp4','phoenix90.mp4'].includes(p)&&!oldName.includes('-race131a-'))continue;
       try{
        if(await cache.match(req))continue;
        const res=await c.match(req);if(res?.status===200)await cache.put(req,res)

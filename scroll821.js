@@ -13,7 +13,7 @@ const Scroll821=(()=>{
   }
   function valid(b){
     return b&&Number.isSafeInteger(b.end)&&typeof b.time==='string'&&Array.isArray(b.draws)&&
-      [1,10,100,128].includes(b.draws.length)&&b.draws.every(a=>Array.isArray(a)&&[6,7].includes(a.length)&&a.every(Number.isSafeInteger)&&GACHA_PRIZES[a[0]]&&a[1]>0&&a[1]<Club82.id&&a[2]>0&&
+      Draw89.drawCounts.includes(b.draws.length)&&b.draws.every(a=>Array.isArray(a)&&[6,7].includes(a.length)&&a.every(Number.isSafeInteger)&&GACHA_PRIZES[a[0]]&&a[1]>0&&a[1]<Club82.id&&a[2]>0&&
         (a.length===6||a[6]>Club82.id&&a[6]<=WSS_ITEMS.TOTAL&&!!WSS_ITEMS.get(a[6])));
   }
   function batches(){
@@ -143,9 +143,18 @@ const Scroll821=(()=>{
     const [prev,next,filter,end]=d.querySelectorAll('footer button');
     let p=0,only=false;
     function paint(){
-      const list=only?heroes:cards,n=Math.ceil(list.length/8);
+      const list=only?heroes:cards,n=Math.max(1,Math.ceil(list.length/8));
       prev.disabled=p===0;next.disabled=p>=n-1;filter.disabled=!heroes.length;filter.textContent=only?'看全部':'只看出将';
-      d.querySelector('footer span').textContent=(p+1)+' / '+n;
+      const label=d.querySelector('footer span');
+      if(cards.length>128&&n>1){
+        let jump=label.querySelector('select');
+        if(!jump||jump.options.length!==n){
+          jump=document.createElement('select');jump.className='goto131';jump.setAttribute('aria-label','切换结果页');
+          for(let k=0;k<n;k++)jump.add(new Option((k+1)+' / '+n,String(k)));
+          jump.onchange=()=>{p=+jump.value;paint()};label.replaceChildren(jump)
+        }
+        jump.value=String(p)
+      }else label.textContent=(p+1)+' / '+n;
       const box=d.querySelector('section');
       box.innerHTML=list.slice(p*8,p*8+8).map(r=>`<button style="--tone:${r.color}" data-idx="${r.i}"><i>${r.hero?portrait(r.hero):Loot822.art(r.item)}</i><span><b>${r.i+1} · ${esc(r.title)} ${r.hard?'保底':''}</b><small>${esc(r.gift)}</small></span></button>`).join('');
       box.scrollTop=0

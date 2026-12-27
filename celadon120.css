@@ -195,14 +195,14 @@
  :is(#school119,#account-modal,#settings-modal,#view-online,#wss-bag-modal,#worldGallery,#wss-battle-drawer,#academy112) :is(input,select,textarea):focus{
   border-color:#93dfc8!important;outline:1px solid #8cdec8a1!important;outline-offset:1px!important
  }
- :is(#btn-start-match,#btn-acct-submit,#btn-start-hotseat,#room-new,#room-join,#claim81,#claim822,#journey-all,#craneGo85,#btn-rules-launch-tut,#pairOpen119,#arc104-open,#view-gacha #btn-gacha-draw10),
+ :is(#btn-start-match,#btn-acct-submit,#btn-start-hotseat,#room-new,#room-join,#claim81,#claim822,#journey-all,#craneGo85,#btn-rules-launch-tut,#pairOpen119,#view-gacha #btn-gacha-draw10),
  #school119 #learnFoot119 .s119enter,#wss-bag-modal button.prime,#pavilion67 button.gold,#twins83 button.gold,#wss-calendar-modal .primary110,#shan113 .sm-open{
   background:var(--paper120)!important;color:#472a0d!important;text-shadow:none!important;
   border-color:#ffe5af!important;box-shadow:0 2px 4px #030d1699,inset 0 0 0 2px #ac793584!important;
   border-radius:9px 5px 9px 5px!important;font-weight:700!important;letter-spacing:.01em!important
  }
  :is(#btn-acct-submit,#btn-start-hotseat,#room-new,#room-join,#claim81,#claim822,#btn-start-match)::after{display:none!important}
- :is(#btn-acct-submit,#btn-start-hotseat,#room-new,#room-join,#claim81,#claim822,#btn-start-match,#journey-all,#craneGo85,#btn-rules-launch-tut,#pairOpen119,#arc104-open,#view-gacha #btn-gacha-draw10):disabled,
+ :is(#btn-acct-submit,#btn-start-hotseat,#room-new,#room-join,#claim81,#claim822,#btn-start-match,#journey-all,#craneGo85,#btn-rules-launch-tut,#pairOpen119,#view-gacha #btn-gacha-draw10):disabled,
  #school119 .s119enter:disabled,#wss-bag-modal button.prime:disabled,#pavilion67 button.gold:disabled,#twins83 button.gold:disabled{
   filter:grayscale(.6) saturate(.65)!important;opacity:.58!important;box-shadow:none!important;cursor:not-allowed!important
  }
@@ -493,3 +493,5 @@
   :root body #lobby-screen .wss-rail-btn .wss-rail-dot{right:2px!important}
  }
 }
+
+/* V132.1 · 万境星途属于日历导航，交给同一套画集配图。 */

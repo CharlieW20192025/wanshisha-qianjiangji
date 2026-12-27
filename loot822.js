@@ -43,17 +43,80 @@ const Loot822=(()=>{
     }
     return pools;
   }
+  // 百工行囊沿用原编号。十连打乱整套配额，单抽/尾抽独立抽取同一套配额的一格。
+  const classes=[0,1,2,3,4,5,6,7];
+  const group=()=>[...classes,roll(8),roll(8)];
+  const drawOne=a=>a[roll(a.length)];
+  const lineup=(a,whole)=>whole?shuffle(a.slice()):[drawOne(a)];
+  const lives=()=>Relics891.base()-1;
+  const focus=s=>classes.includes(s?.focus132)?s.focus132:7;
+  const targetCount=c=>c===7?3:c===2?2:1;
+  const configs=[
+    {first:[0,0,0,0,0,0,0,1,1,1]},
+    {first:[0,0,1,1,1,1,1,2,2,3],other:[0,0,0,0,0,1,1,1,1,2],
+     support:['seal','life','order','social','social','gift','gift','gift','gift','gift']},
+    {first:[2,2,2,2,2,2,2,3,3,4],other:[1,1,1,1,1,1,2,2,2,3],
+     support:['road','wonder','pick','swap','life','social','gift','gift','gift','gift']},
+    {support:['pick','swap','social','social','wonder','life','ticket','','','']}
+  ];
+  function bonuses(i,whole){
+    const social=shuffle(keys.map((_,k)=>Club82.id+1+k)),r=Relics891.base();
+    return lineup(configs[i].support,whole).map(k=>{
+      switch(k){
+        case 'social':return social.pop();
+        case 'order':return Seals86.id(roll(2));
+        case 'pick':return Seals86.id(0);
+        case 'swap':return Seals86.id(1);
+        case 'seal':return r+8+roll(4);
+        case 'road':return r+roll(8);
+        case 'wonder':return r+12+roll(3);
+        case 'life':return lives();
+        case 'ticket':{const v=roll(100);return Draw89.item(v<59?0:v<88?1:2).id}
+        default:return 0
+      }
+    });
+  }
+  // 预先分配每个完整十连，尾数单抽各自独立，既不改变保底，也不改背包。
+  function provisions132(i,count,state){
+    const cfg=configs[i],f=focus(state),rows=[];
+    const regular=Gifts813.items.filter(h=>h.ranges&&tiers.indexOf(h.q)>=0&&tiers.indexOf(h.q)<=i).map(h=>h.id);
+    const gift=()=>drawOne(regular);
+    const item=(c,q)=>drawOne(catalog()[c][q]);
+    for(let start=0;start<count;){
+      const ten=count-start>=10,n=ten?10:1;
+      const main=lineup(cfg.first,ten);
+      const c1=i===1?null:lineup(group(),ten);
+      const c2=i?lineup(group(),ten):null,q2=i?lineup(cfg.other,ten):null;
+      const c3=i===2?lineup(group(),ten):null,q3=i===2?lineup(cfg.other,ten):null;
+      const bonus=i?bonuses(i,ten):null;
+      for(let j=0;j<n;j++){
+        const row=[[item(i===1?f:c1[j],main[j]),i===1?targetCount(f):1]];
+        if(!i){
+          if(roll(2))row.push([gift(),1]);
+          const seal=Relics891.draw(0);if(seal)row.push([seal,1])
+        }else{
+          row.push([item(c2[j],q2[j]),1]);
+          if(i===2)row.push([item(c3[j],q3[j]),1]);
+          row.push([bonus[j]||gift(),1])
+        }
+        rows.push(row)
+      }
+      start+=n;
+    }
+    return (j,completed,add)=>{
+      for(const [id,n] of rows[j])add(id,n);
+      if(completed)for(let k=0;k<3;k++)add(gift(),1)
+    };
+  }
+  // 5090 保留原主奖档和八类随礼，四种旧加赠均进入新的十连配额。
   function batch(count){
-    if(count===128||count===100){
+    if(count===128||count===100||count===640){
       const tens=Math.floor(count/10),split=tens*10;
       const groups=Array.from({length:tens+count%10},(_,i)=>batch(i<tens?10:1));
       return (i,p,loot)=>i<split?groups[Math.floor(i/10)](i%10,p,loot):groups[tens+i-split](0,p,loot)
     }
-    const plan=count===10?shuffle([0,1,2,3,4,5,6,7,roll(8),-1]):[roll(10)?roll(8):-1];
-    const slots=count===10?shuffle([0,1,2,3,4,5,6,7,8,9]).slice(0,2):roll(5)?[]:[0];
-    const orderSlots=count===10?shuffle([0,1,2,3,4,5,6,7,8,9].filter(i=>!slots.includes(i))).slice(0,2):!slots.length&&roll(4)===0?[0]:[];
-    const extras=shuffle(keys.map((_,i)=>Club82.id+1+i));
-    const seen=new Set();
+    const plan=count===10?shuffle([...classes,roll(8),-1]):[roll(10)?roll(8):-1];
+    const extra=bonuses(3,count===10),seen=new Set();
     return (index,p,loot)=>{
       const c=plan[index],rank=Gifts813.rank(p);
       let result;
@@ -66,20 +129,8 @@ const Loot822=(()=>{
         loot[id]=(loot[id]||0)+n;
         result={item:WSS_ITEMS.get(id),n};
       }
-      if(slots.includes(index)){
-        result.extra=extras.pop();
-        loot[result.extra]=(loot[result.extra]||0)+1;
-      }
-      if(orderSlots.includes(index)){
-        result.extra=Seals86.id(count===10?orderSlots.indexOf(index):roll(2));
-        loot[result.extra]=(loot[result.extra]||0)+1;
-      }
-      if(!result.extra&&Math.random()<.08){
-      result.extra=Relics891.base()+[4,5,6,7,12,13,14][roll(7)];
-      loot[result.extra]=(loot[result.extra]||0)+1
-    }
-    if(!result.extra&&Math.random()<.18){
-        const v=Math.random();result.extra=Draw89.item(v<.59?0:v<.88?1:2).id;
+      if(extra[index]){
+        result.extra=extra[index];
         loot[result.extra]=(loot[result.extra]||0)+1
       }
       return result;
@@ -110,7 +161,7 @@ const Loot822=(()=>{
     if(!W81.persist(patch)){showToast('保存失败，未消耗道具或元宝');return false}
     return true;
   }
-  return {keys,prop,art,sprite,batch,updateProps,spend};
+  return {keys,prop,art,sprite,batch,updateProps,spend,focus,targetCount,provisions132};
 })();
 
 
