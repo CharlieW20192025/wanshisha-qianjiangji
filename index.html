@@ -68,10 +68,10 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
 <meta name="application-name" content="万界狂想曲" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=stars-57a60d00" />
 <link rel="icon" type="image/x-icon" href="app_5a.ico?v=stars-57a60d00" />
-<link rel="manifest" href="manifest.webmanifest?v=129" />
+<link rel="manifest" href="manifest.webmanifest?v=130" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=stars-57a60d00" />
 
-<title>万界狂想曲 | V129 天书守岁</title>
+<title>万界狂想曲 | V130 守将变阵</title>
 <link rel="preload" href="festival/gifts.webp" as="image" fetchpriority="high">
 <script>if(location.protocol!=='file:')for(const i of [1,0])document.write('<link rel="preload" href="ink/puppet84-'+i+'.webp" as="image" fetchpriority="high">')</script>
 <link rel="preload" href="ink/worlds-title.webp" as="image" fetchpriority="high">
@@ -8451,7 +8451,8 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
 <script src="credit89.js?v=92-quill1181&double=128.1"></script>
 <script src="skins89.js?v=89a"></script>
 <script src="vault89.js?v=92-quill1181&double=128.1"></script>
-<script src="keys90.js?v=crane-edge&ops=120"></script>
+<script src="storage130.js?v=130a"></script>
+<script src="keys90.js?v=crane-edge&ops=120&river=27"></script>
 <script src="draw89.js?v=92&items=1"></script>
 <script src="director90.js?v=meridian1"></script>
 <script src="ritual90.js?v=92"></script>
@@ -9323,7 +9324,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <nav>
       <button id="btn-title-account"><i id="title-acct-dot"></i><span id="title-acct-label">登录</span></button>
       <button id="btn-title-music-toggle" aria-label="切换音乐"><span id="title-music-ico">♫</span><span id="title-music-label">奏响战歌</span></button>
-      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V129 更新公告</button>
+      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V130 更新公告</button>
       <button id="btn-title-settings" aria-keyshortcuts="Escape" title="设置">设置</button>
     </nav>
   </div>
@@ -9407,7 +9408,11 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     </style>
     <style>#net100 #live101{font-size:14px;color:#89e8cd;flex:1 0 100%;margin:5px 0;line-height:1.45}#net100 #live101[data-state="hold"]{color:#ffd492}#net100 #live101[hidden]{display:none}</style>
 
-    <div class="edition121" id="edition-account121"><span>游戏版本</span> <strong translate="no">V129</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
+    <div id="storage-help130" style="display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:8px 0;font-size:12px;color:#c3d6df">
+      <button type="button" id="organize130" data-no-art style="flex:none;border:1px solid #81cdb599;background:#133743;color:#b7ffe9;border-radius:9px;padding:6px 11px;min-height:34px;font-weight:700">整理本机存档</button>
+      <span id="usage130" role="status" style="flex:1;min-width:160px">只压缩本机副本，保留账号和进度。</span>
+    </div>
+    <div class="edition121" id="edition-account121"><span>游戏版本</span> <strong translate="no">V130</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
 <details id="tools100"><summary>备用工具 · 直连换机、离线备份与注销</summary>
     <section hidden id="backups119"><p id="backupInfo119" role="status"></p>
 <button type="button" id="saveLocal119" hidden>保存合并前本机档</button>
@@ -9502,7 +9507,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="flex items-center justify-between pb-3 border-b border-slate-700/80">
       <div>
         <h3 id="settings-heading" class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
-        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V129</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
+        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V130</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
         <p id="art951" class="text-xs text-slate-300" hidden></p>
       </div>
       <div class="desk-home-actions">
@@ -9983,7 +9988,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="wss-stage-bottombar">
         <div class="wss-stage-summary">
           <span class="worlds-bar"><img class="worlds-sign" src="ink/worlds-small.webp" width="486" height="162" alt="万界狂想曲" translate="no" draggable="false"></span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V129 天书守岁</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V130 守将变阵</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万境星途 · 一万场超级活动已开放，进入「万史历」追踪</span>
         </div>
@@ -11420,8 +11425,9 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">当前版本与历史更新。点开版号查看更新内容。</p>
-    <div class="edition121" id="edition-news121"><span>游戏版本</span> <strong translate="no">V129</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
-    <details data-release="V129" open><summary><strong>V129</strong> 天书守岁 · 双战役</summary><div class="release-note"><p><b>星门战令 · 六阵来袭</b>　经典塔防点顶部「战令」，裂星远征点波次查看敌情，或从作战菜单打开战令。电脑可按 J 快速打开。首波常规，之后轮换疾行、铁壁、潮涌、折返、背水和断后。防守战敌军基础耐久提高 2.5% 至 10.5%，第 4 波起常规出兵间隔缩短 3.5%。靶场、沙盒与对抗赛不变。</p><p>守住一波得 1 枚战令，最多积攒 6 枚。开波前可选无伤、静默或限时挑战，达成时改得 2 枚并奖励晶矿。交战中可消耗 2 枚支援一次，选择增伤、全场减速或抢修。打开战令时战斗暂停。</p><p>在「牌局对战」打开模式配置，选择天书乱斗或年兽讨伐。点将后可选择初照、惊变、天劫。</p><p>天书乱斗由两人携卷连战。朱玄接笔，拼成残页，消耗墨改写全场天律。三卷一起结算。</p><p>年兽讨伐由三人守住灯火。看年兽的下一招，凑齐爆竹谱，靠斩兽或封岁取胜。两种战役按难度分别记星。</p></div></details>
+    <div class="edition121" id="edition-news121"><span>游戏版本</span> <strong translate="no">V130</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
+    <details data-release="V130" open><summary><strong>V130</strong> 鹤刃行 · 守将变阵</summary><div class="release-note"><p><b>千里燃灯</b>　六章三十六关，每章守将都能变阵。从章节图选任一章，点「专练变阵」。四次机会破两阵，练习保留原有续战。</p><p><b>十二兵锋与万锻阁</b>　新增双刺、重锤、钩镰、战扇、飞轮、琴和盾。装备十二个部位，组合门派、铭文和玉契，可挑战百劫。</p><p><b>对战</b>　敌人头顶横条蓄满时按 K、右键或「架」。第三章起会遇到合击与远距截援。按 F 留灯，再用灯线切过援旗和阵眼。</p><p><b>本机登录</b>　浏览器存储紧张时会无损压缩存档副本并重试。也可在登录窗口点「整理本机存档」。旧账号仍用原来的入口登录，勿清除网站数据。</p></div></details>
+    <details data-release="V129"><summary><strong>V129</strong> 天书守岁 · 双战役</summary><div class="release-note"><p><b>星门战令 · 六阵来袭</b>　经典塔防点顶部「战令」，裂星远征点波次查看敌情，或从作战菜单打开战令。电脑可按 J 快速打开。首波常规，之后轮换疾行、铁壁、潮涌、折返、背水和断后。防守战敌军基础耐久提高 2.5% 至 10.5%，第 4 波起常规出兵间隔缩短 3.5%。靶场、沙盒与对抗赛不变。</p><p>守住一波得 1 枚战令，最多积攒 6 枚。开波前可选无伤、静默或限时挑战，达成时改得 2 枚并奖励晶矿。交战中可消耗 2 枚支援一次，选择增伤、全场减速或抢修。打开战令时战斗暂停。</p><p>在「牌局对战」打开模式配置，选择天书乱斗或年兽讨伐。点将后可选择初照、惊变、天劫。</p><p>天书乱斗由两人携卷连战。朱玄接笔，拼成残页，消耗墨改写全场天律。三卷一起结算。</p><p>年兽讨伐由三人守住灯火。看年兽的下一招，凑齐爆竹谱，靠斩兽或封岁取胜。两种战役按难度分别记星。</p></div></details>
         <details data-release="V128.2"><summary><strong>V128.2</strong> 钻石首充双倍 · 装备同步</summary><div class="release-note"><p>钻石每档每月首次充值双倍。跨端合并保留较新的首充月份，兼容旧版装备编号，三万件装备按件取较高阶数。</p></div></details>
 <details data-release="V128.1"><summary><strong>V128.1</strong> 万招可架 · 四门合鸣</summary><div class="release-note"><p>钻石每月各档首充双倍，1、2、3、5、10 钻首充到账 2、4、6、10、20 钻。每月一日重置，元宝不参与。装备扩至五千套三万件，五档品质分池掉落，配点原位更新。弹幕、红圈、机关、冲撞都可招架，简易操作不再自动消耗闪身。招架窗口延长 0.05 秒，修行阁秘籍可另加时。武诀同门两至六本逐级强化，跨门六种联动，三门与四门另有奖励。职业图标和暂停后半秒走位同步上线。</p></div></details>
 <details data-release="V128"><summary><strong>V128</strong> 三秒走位 · 六百装备</summary><div class="release-note"><p>职业新增专属图标，恢复对局时敌招暂缓半秒，玩家可走位。武诀强化，重抽优先提供不同流派，轻燕闪身显示实时次数与上限。修行上限提升到 2600 点，支持批量分配。百套装备共 600 件，新增部位图标、分页和收藏筛选。鹤刃行开场三秒可用摇杆、方向键或 WASD 自由走位。战斗计时与敌人暂停，到时再出招。钱庄导航、分类和分页使用清晰场景图，取消遮挡报价的边框特效。</p></div></details>
@@ -14649,7 +14655,7 @@ function saveMarketState(force = false) {
     // 只保存能从存档恢复的行情字段，避免百埠反复写入完整对象。
     const compact91={};
     for(const [id,m] of Object.entries(MARKET))compact91[id]=[m.price,m.prev,m.mom,m.high,m.low,m.history];
-    localStorage.setItem(MARKET_STORAGE_KEY, JSON.stringify({ market: compact91, meta: MARKET_META, selectedGoodId, savedAt: now }));
+    WssDisk130.commit(localStorage,{[MARKET_STORAGE_KEY]:{market:compact91,meta:MARKET_META,selectedGoodId,savedAt:now}});
   } catch (e) {}
 }
 window.addEventListener('pagehide', () => saveMarketState(true));
@@ -14665,8 +14671,7 @@ function initMarket() {
   Exchange91.reset();
   let loaded = null;
   try {
-    const raw = localStorage.getItem(MARKET_STORAGE_KEY);
-    if (raw) loaded = JSON.parse(raw);
+    loaded = WssDisk130.read(localStorage,MARKET_STORAGE_KEY);
   } catch (e) {}
 
   if (loaded && loaded.selectedGoodId && ANCIENT_GOODS.some(g => g.id === loaded.selectedGoodId)) {
@@ -27502,6 +27507,16 @@ window.addEventListener('DOMContentLoaded', () => {
     "鹤影潮生基础首波增援依次为 132、154、204、282 名。破阵横移避开截路线，修罗站进青色扇面，无间在第二次锁定后换向。进入青扇能清除身边飞弹、获得 3 点护盾和短暂无敌。",
     "星际塔防的经典星门第一关，四档首波依次有 9、11、14、19 艘敌舰。铁血可用斩将优先攻击金环护航舰，深渊用减速、定身或轨道炮打断紫色跃迁。裂星远征遇到炮击时击破标兵或开屏障，遇到空降时在紫圈施放天眼扫描。模拟靶场保留原数值。"
    ]]);
+   sections.push(["操作","鹤刃行 · 十二兵锋",[
+    "点兵器更换十二种攻击方式。双刺穿背，锤蓄力震地，镰钩敌近身，扇反射，轮刃折返，琴在金区松手，盾招架蓄印。",
+    "万锻阁领取出山礼。穿戴十二部位、凑门派、炼器、镶玉和编排双契。修行阁旧藏、配点及职业保留。每局出发时锁定配装。",
+    "百劫选层与装备保底取高。守将结阵时，抢入青色解印。新档默认侠客，仍可选初行。每日同图与每周守夜保留统一条件。"
+   ]]);
+   sections.push(["操作","鹤刃行 · 千里燃灯",[
+    "从鹤刃行进入「千里燃灯」。六章三十六关，二百七十四个小节。战役与经典九阵分别续战，初行可重试本节。试炼可自制战帖、每周守夜和挑战六将。",
+    "F 或点灯原地留灯，移动后再按一次收线，能打断敌势、反弹飞矢、穿钱和斩锁。双生阵可留灯压住一端。",
+    "嵌入版桌面按 P 暂停，Esc 打开全局设置。敌人头顶横条蓄满亮出「架」时用 K、右键或架。远处持续射击会招来截击和照箭壁，绕侧或近身踩破青印可打断。"
+   ]]);
    sections.push(["操作","鹤刃行 · 拆招与反制",[
     "从封面进入鹤刃行，点「拆招」。单挑看起手，合阵练夹击，修罗与绝境可让守将从三分之一气血开始出招。结束时查看最后受击的招式和应对办法。重试沿用同一个种子。对练不结算奖励，也不改正式续战。",
     "绯刃追撤退，鹰弓和狐祝会封路，铁角会在近身改用震地，玄盾会挡在远程同伴身前，影镰会绕向侧后。预警位置一旦出现就固定，等它亮起再改方向。双环表示还能追击。成功弹反、反射来箭或击破架势可以截断追击。",
@@ -28439,7 +28454,7 @@ const tutBtn1 = document.getElementById('btn-start-tutorial');
         }
       } else if (g.id === 'crane-edge') {
         const shadow = q('#edge-root')?.shadowRoot;
-        const pause = shadow?.querySelector('#match:not([hidden]) [data-a="pause"]');
+        const pause = shadow?.querySelector('#world[data-screen="fight"] #match:not([hidden]) [data-a="pause"]');
         if (!visible(pause)) return false;
         pause.click();
         if (!shadow.querySelector('[data-a="unpause"]')) return false;
@@ -28473,6 +28488,8 @@ const tutBtn1 = document.getElementById('btn-start-tutorial');
         const root = game.querySelector('#edge-root')?.shadowRoot;
         root?.querySelector('[data-a="leave"]')?.click();
         root?.querySelector('[data-a="exit"]')?.click();
+        // Campaign saves return to the map. Sparring has no save button.
+        if (game.open) game.close();
       }
     }
     function cleanBoard() {
@@ -28798,7 +28815,7 @@ const tutBtn1 = document.getElementById('btn-start-tutorial');
 
 <script src="companion119.js?v=1"></script>
 <script src="scholar119.js?v=1"></script>
-<script src="union119.js?v=126"></script>
+<script src="union119.js?v=126&river=27&forge=1"></script>
 <script src="sync-view119.js?v=1"></script>
 <script>
 // ==================== V27 CROSS-DEVICE CLOUD ACCOUNT DATABASE + MULTI-ACCOUNT SAVE ISOLATION ====================
@@ -29001,7 +29018,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       star93: starSave94(currentUser),
       ts: Date.now(),
       profile: WssSide119.capture(currentUser,safeGet('wanshisha_profile_v3')),
-      market: safeGet('wanshisha_market_v5'),
+      market: WssDisk130.read(localStorage,'wanshisha_market_v5'),
       matches: (safeGet('wanshisha_match_history_v1') || []).slice(0, 100),
       plays: (safeGet('wanshisha_play_history_v1') || []).slice(0, 300)
     };
@@ -29009,12 +29026,12 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 
   function saveUserLocalSlot(username, bundle) {
     if (!username) return;
-    try { localStorage.setItem(SAVE_SLOT_PREFIX + normUserKey(username), JSON.stringify(bundle || captureActiveBundle())); } catch (_) {}
+    try { WssDisk130.commit(localStorage,{[SAVE_SLOT_PREFIX+normUserKey(username)]:bundle||captureActiveBundle()}); } catch (_) {}
   }
 
   function loadUserLocalSlot(username) {
     if (!username) return null;
-    try { return JSON.parse(localStorage.getItem(SAVE_SLOT_PREFIX + normUserKey(username)) || 'null'); } catch (_) { return null; }
+    try { return WssDisk130.read(localStorage,SAVE_SLOT_PREFIX+normUserKey(username)); } catch (_) { return null; }
   }
 
   async function callCloudRpc(action, username, cloudHash, payload, revision=0) {
@@ -29119,16 +29136,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     return 'Lv.'+(p.level||1)+' · '+p.yuanbao+' 元宝 · '+p.unlockedIds.length+' 将'+assets108+' · '+(p.stats?.matches||0)+' 局'+(p.twins83?.relay100?.pages?.length?' · 鹤影第 '+(p.twins83.relay100.pages[0].wave||1)+' 波':'')+(b.star93?' · 塔防 '+Object.keys(b.star93.stars).length+' 关 / 第 '+(b.star93.run?.wave||0)+' 波':'');
   }
   function atomic(values){
-    const old=new Map();
-    try{
-      for(const [k,v] of Object.entries(values)){
-        old.set(k,localStorage.getItem(k));
-        if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));
-      }
-    }catch{
-      for(const [k,v] of [...old].reverse())if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);
-      throw Error('本机存储空间不足，未能写入。请先备份并腾出空间');
-    }
+    WssDisk130.commit(localStorage,values);
   }
   function refreshGame(){
     loadProfile();initMarket();updateTopHud();
@@ -29493,6 +29501,18 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     }, true);
   }
 
+  field('organize130').addEventListener('click',()=>{
+    const info=field('usage130');
+    if(working100||readBusy100||changing||busyGame()||field('btn-acct-submit').disabled){
+      info.textContent='请等当前操作结束后再整理。';return
+    }
+    try{
+      const saved=WssDisk130.organize(localStorage);
+      info.textContent=saved?'已压缩并核对，节省约 '+Math.round(saved/1024)+' 千字符。可以重新登录。':'已经整理好，没有可进一步压缩的副本。';
+    }catch(e){
+      info.textContent=e?.name==='SecurityError'?'浏览器不允许保存本机数据，请检查权限。':e.message;
+    }
+  });
   const form=field('acct-form');
   form.addEventListener('submit',async ev=>{
     ev.preventDefault();
@@ -29503,6 +29523,8 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if(btn.disabled)return;
     btn.disabled=true;
     try{
+      if(!window.WssDisk130)throw Error('存档组件尚未载入，请重新打开游戏。');
+      try{localStorage.getItem(STORE_SESSION)}catch{throw Error('浏览器不允许保存本机数据，请检查权限。')}
       if(busyGame())throw Error('请先退出牌局');
       if(!validName(u)||p.length<4)throw Error('请填写账号名或玩家 ID，密码至少 4 位');
       if(closedName98(db96,u))throw Error('副账号已合并并移除，请登录主账号');
@@ -30111,7 +30133,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if(raw)await restore(raw,p);
   });
   bindTransfer('transfer-undo',()=>{
-    const u=currentUser,b=checkBundle(JSON.parse(localStorage.getItem(backupKey(u))));
+    const u=currentUser,b=checkBundle(WssDisk130.read(localStorage,backupKey(u)));
     if(confirm('恢复【'+u+'】覆盖前的存档？\n'+summary(b)))install(u,b,loadAccounts()[u],!!loadSession()?.autoLogin,true);
   });
   window.addEventListener('wss-entered',()=>{if(transfer?.receiving&&!(transfer.direct&&transfer.complete))stopTransfer('新机开始游戏，已停止同步')});
@@ -30136,7 +30158,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if(cloudBusy)throw Error('正在同步，请稍后重试');
     if(window.Credit89?.stale||!Credit89.check())throw Error('本页存档已过期，请刷新后重试')
   }
-  const read95=u=>JSON.parse(localStorage.getItem(archive95(u))||'null');
+  const read95=u=>WssDisk130.read(localStorage,archive95(u));
   function choices95(undo){
     if(!currentUser)return [];
     const db=loadAccounts(),data=read95(currentUser);
@@ -30638,7 +30660,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const row=await backups119(id);
     if(currentUser!==u||id!==loadAccounts()[u]?.pid96)return;
     let old;
-    try{old=JSON.parse(localStorage.getItem(backupKey(u)))}catch{}
+    try{old=WssDisk130.read(localStorage,backupKey(u))}catch{}
     const usable=old?.pid96===id;
     field('recover119').hidden=!usable;
     field('saveLocal119').hidden=field('saveCloud119').hidden=!row;
@@ -30668,7 +30690,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if(!here100(u,g)||!n?.rev||!n.key||working100||readBusy100||running100())throw Error('请先登录并退出当前对局');
     working100=true;
     try{
-      const previous=checkBundle(JSON.parse(localStorage.getItem(backupKey(u))));
+      const previous=checkBundle(WssDisk130.read(localStorage,backupKey(u)));
       if(previous.pid96!==a.pid96)throw Error('旧档与当前玩家 ID 不同，已保留两份原档');
       const current=checkBundle(captureActiveBundle());
       const result=checkBundle(WssUnion119.combine(null,previous,current));
@@ -39171,7 +39193,7 @@ window.League95=(()=>{
 <script src="puzzle104.js?v=river110"></script>
 <link rel="stylesheet" href="wishes.css?v=hire2"><script src="wishes.js?v=hire2"></script>
 <script src="super104.js?v=river110-quill1181"></script>
-<script src="locale120.js?v=128.1"></script>
+<script src="locale120.js?v=130"></script>
 <script src="locale97.js?v=121"></script>
 <script src="cinema109.js?v=meridian1"></script>
 <link rel="stylesheet" href="shan-map113.css">
@@ -39196,11 +39218,17 @@ window.League95=(()=>{
 <script src="lantern-foyer.js?v=125"></script>
 <link rel="stylesheet" href="bag-ui113.css?v=1">
 <link rel="stylesheet" href="shanhai/gate.css"><script src="shanhai/cards.js"></script><script src="shanhai/world.js"></script><script src="shanhai/lore.js"></script><script src="shanhai/battle.js"></script><script src="shanhai/run.js"></script><script src="shanhai/ui.js?v=125"></script>
-<link rel="stylesheet" href="crane-entry.css">
-<script src="crane-core.js?v=128.1"></script>
-<script src="crane-view.js?v=127.1"></script>
-<script src="crane-vault.js?v=128.1"></script>
-<script src="crane-edge.js?v=128.1"></script>
+<link rel="stylesheet" href="crane-entry.css?v=130">
+<script src="crane-smith.js?v=steps27-22808413a"></script>
+<script src="crane-arms.js?v=smith27"></script>
+<script src="crane-road.js?v=steps27-22808413a"></script>
+<script src="crane-tactics.js?v=steps27-22808413a"></script>
+<script src="crane-core.js?v=steps27-22808413a"></script>
+<script src="crane-view.js?v=steps27-22808413a"></script>
+<script src="crane-vault.js?v=smith27"></script>
+<script src="crane-armory.js?v=smith27"></script>
+<script src="crane-horizon.js?v=steps27-22808413a"></script>
+<script src="crane-edge.js?v=steps27-22808413a"></script>
 <style id="sky-controls1125">
 /* 万界同庆。保留现有按钮节点与手势，入口按主玩法和常用操作分组。 */
 #title-splash-screen #chase-shot1125{display:none}

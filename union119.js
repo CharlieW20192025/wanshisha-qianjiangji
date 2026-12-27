@@ -73,8 +73,51 @@
   }
   return s
  }
+ // 千里燃灯与九阵分槽。星标和天律按位合并，最快用时取非零最小值。
+ // 续行采用较新的战役检查点，已结算的空槽不能被旧设备复活。
+ function craneJournal(a,b){
+  if(!obj(a))return b;
+  if(!obj(b))return a;
+  const preferB=n(b.updated)>n(a.updated)||n(b.updated)===n(a.updated)&&n(b.sequence)>=n(a.sequence);
+  const z=preferB?b:a,q={...z,v:1};
+  const series=(key,fn,size=36)=>Array.from({length:size},(_,i)=>fn(n(a[key]?.[i]),n(b[key]?.[i])));
+  q.stars=series('stars',(x,y)=>(x|y)&7);
+  q.oaths=series('oaths',(x,y)=>(x|y)&63);
+  q.scores=series('scores',max);
+  q.ascents=series('ascents',max);
+  q.times=series('times',bestTime);
+  q.best=series('best',bestTime,4);
+  for(const key of ['wins','lineHits','lines','returnShots','rescues','sequence'])q[key]=max(a[key],b[key]);
+  for(const key of ['seen','pages','ending'])q[key]=n(a[key])|n(b[key]);
+  for(let k=0;k<6;k++){
+    const total=q.stars.slice(k*6,k*6+6).reduce((sum,v)=>sum+(v&1)+(v>>1&1)+(v>>2&1),0);
+    if(total>=12)q.pages|=1<<k
+  }
+  if(q.stars[35]&1)q.ending|=q.stars.every(v=>v&1)?3:1;
+  const w=n(a.week)>n(b.week)?a:b;
+  q.week=n(w.week);
+  q.night=n(a.week)===n(b.week)?max(a.night,b.night):n(w.night);
+  q.nightTime=n(a.week)===n(b.week)?bestTime(n(a.nightTime),n(b.nightTime)):n(w.nightTime);
+  q.run=z.run||null;
+  return q
+ }
+
  function edge(a,b){
   const e={...a,...b};
+  if(a.journal||b.journal)e.journal=craneJournal(a.journal,b.journal);
+  if(a.smith||b.smith){
+   const x=a.smith,y=b.smith;
+   if(!x||!y)e.smith=x||y;
+   else if(globalThis.CraneSmith?.merge)e.smith=globalThis.CraneSmith.merge(x,y);
+   else{
+    // Account import may run before the game scripts finish loading.
+    const stamp=v=>[String(n(v.at)).padStart(16,'0'),String(n(v.rev)).padStart(12,'0'),String(n(v.seed)).padStart(10,'0'),n(v.serial)].join('/');
+    const l=stamp(x),r=stamp(y);
+    const z=e.smith={...(l>r||l===r&&JSON.stringify(x)>JSON.stringify(y)?x:y)};
+    for(const k of ['seen','pages','book','peaks','glyph','bands'])z[k]=vector(x[k],y[k]);
+    for(const k of ['floor','won','gained','spent','retired'])z[k]=max(x[k],y[k]);
+   }
+  }
   if(a.growth||b.growth){
    const x=a.growth||{},y=b.growth||{};
    e.growth={...(b.growth&&(!a.growth||n(b.tick)>=n(a.tick))?y:x),xp:max(x.xp,y.xp),rank:map(x.rank,y.rank,max),progress:vector(x.progress,y.progress)}

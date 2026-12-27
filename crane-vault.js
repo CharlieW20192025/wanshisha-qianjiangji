@@ -5,6 +5,7 @@
   else root.CraneVault=factory(root.CraneCombat);
 })(globalThis,function(C){
 'use strict';
+const M=typeof module==='object'&&module.exports?require('./crane-smith.js'):globalThis.CraneSmith;
 const numbers=['kills','parries','evades','links','echoes','swaps','breaks','seals','mirrorBreaks','arts','noHit'];
 const count=n=>Number.isSafeInteger(n)&&n>0?n:0;
 const select=(a,n)=>Number.isInteger(n)&&a[n]?n:0;
@@ -55,9 +56,10 @@ function build127(g,mask=0){
  return {v:v.map((n,i)=>Math.min([810,270,78,230,540,70][i],Math.round((Math.min(n,[60,60,30,25,60,25][i])+Math.max(0,n-[60,60,30,25,60,25][i])/[3,3,7,6,3,7][i])*unit127[i]))),sets,mask}
 }
 function equip127(d,s,mask=0){
- if(s.practice||s.spar121||s.mode===1||s.build127||!d.growth.enabled)return;
+ if(s.practice||s.spar121||s.mode===1||s.road?.kind===1||s.build127||!d.growth.enabled)return;
  const b=s.build127=build127(d.growth,mask&63);b.job=d.growth.job;
- s.p.hp+=b.v[0];s.p.max+=b.v[0];s.p.qi=Math.min(100,s.p.qi+b.v[3])
+ s.p.hp+=b.v[0];s.p.max+=b.v[0];s.p.qi=Math.min(100,s.p.qi+b.v[3]);
+ if(!b.mask)C.Smith.depart(d,s);
 }
 const goals127=[
  ['斩敌','kills',10],['招架','parries',3],['极闪','evades',3],['合璧','links',2],['易位','swaps',2],
@@ -88,8 +90,8 @@ function earn127(d,s){
 const Forge={quality,rates,tier,roll133,goals:goals127,level:level127,stats:stats127,slots:slots127,clans:clans127,caps:cap127,units:unit127,build:build127,equip:equip127,clean:growth127};
 
 function blank(){
-  return {growth:growth127({pts:[1,1,1,1,1,1]}),version:1,tick:0,weapon:0,diff:0,simple:true,mode:0,seal:0,sound:true,hints:true,still:false,lesson:false,
-    tally:{},best:{},recent:[],wins:[0,0,0,0,0],visits:0,tower:0,peak:0,library:[],deck:[],rival:0,nextId:1,
+  return {smith:M.fresh(),journal:C.Road.journal(),growth:growth127({pts:[1,1,1,1,1,1]}),version:1,tick:0,weapon:0,diff:1,simple:true,mode:0,seal:0,sound:true,hints:true,still:false,lesson:false,
+    tally:{},best:{},recent:[],wins:C.WEAPONS.map(()=>0),visits:0,tower:0,peak:0,library:[],deck:[],rival:0,nextId:1,
     run:null,last:null,daily:null,setList:[],pages:[],conquests:0,wonHard:false};
 }
 const seals=d=>[true,d.tally.links>=5,d.tally.swaps>=5,d.conquests>0];
@@ -124,6 +126,7 @@ function cleanStamp(a){
 function normalize(x){
   if(!x||x.version!==1)throw Error('存档不是当前版本，已保留原件');
   const d=blank();
+  d.smith=M.norm(x.smith);
   if(x.growth)d.growth=growth127(x.growth);d.tick=count(x.tick);d.weapon=select(C.WEAPONS,x.weapon);d.mode=select(C.MODES,x.mode);d.diff=select(C.DIFFICULTY,x.diff);
   for(const k of ['lesson','sound','hints','still','simple','wonHard'])if(typeof x[k]==='boolean')d[k]=x[k];
   for(const k of ['tower','peak','visits','conquests'])d[k]=count(x[k]);
@@ -133,7 +136,7 @@ function normalize(x){
   d.setList=C.SETS.flatMap((_,k)=>x.setList?.includes(k)?[k]:[]);
   d.seal=seals(d)[x.seal]?select(C.SEALS,x.seal):0;
   d.recent=(Array.isArray(x.recent)?x.recent:[]).slice(0,10).map(cleanStamp).filter(Boolean);
-  for(const [k,b] of Object.entries(x.best||{}))if(/^[0-3]-[0-4]-[0-3]$/.test(k)&&cleanStamp(b))d.best[k]=cleanStamp(b);
+  for(const [k,b] of Object.entries(x.best||{}))if(/^[0-3]-(?:[0-9]|1[01])-[0-3]$/.test(k)&&cleanStamp(b))d.best[k]=cleanStamp(b);
   d.daily=cleanStamp(x.daily);
   if(Array.isArray(x.library))for(const c of x.library.slice(0,12)){
     if(c&&count(c.id)&&C.validClip(c.clip)&&!d.library.some(r=>r.id===c.id)){
@@ -145,11 +148,12 @@ function normalize(x){
   d.deck=Array.isArray(x.deck)?Array.from(new Set(x.deck.filter(own))).slice(0,3):[];
   d.rival=own(x.rival)?x.rival:0;
   d.last=cleanClip(x.last);
-  if(C.validRun(x.run))d.run=x.run;
+  if(!x.run?.road&&C.validRun(x.run))d.run=x.run;
+  d.journal=C.Road.journal(x.journal,C.validRun);
   return d;
 }
 function tally(d,s){
-  if(s.practice||s.build127?.mask)return;
+  if(s.practice||s.spar121||s.build127?.mask)return;
   const marks=s.savedStats||(s.savedStats={});
   for(const k of numbers){
     d.tally[k]=count(d.tally[k])+Math.max(0,count(s.stats[k])-count(marks[k]));
@@ -161,9 +165,26 @@ function tally(d,s){
   for(let i=0;i<4;i++)if(C.pair(s,i)&&!d.setList.includes(i))d.setList.push(i);
   if(C.validClip(s.highlight))d.last=cleanClip(s.highlight);
 }
+function touchJournal(d){
+  const j=d.journal;
+  j.updated=Math.max(Date.now(),(j.updated||0)+1);
+  j.sequence=Math.min(1e9,(j.sequence||0)+1);
+}
 function finish(d,s){
-  if(s.practice||s.recorded||!['lost','won'].includes(s.phase))return;
+  if(s.practice||s.spar121||s.recorded||!['lost','won'].includes(s.phase))return;
+  if(s.road){
+    s.recorded=true;
+    if(!s.build127?.mask){
+      tally(d,s);
+      if(s.phase==='won'||s.cleared)earn127(d,s);
+      s.found=M.reward(d.smith,s);
+      C.Road.award(d.journal,s,C.score(s));
+      touchJournal(d);
+    }else s.road.result={assisted:true,score:C.score(s),won:s.phase==='won'};
+    return;
+  }
   if(s.build127?.mask)return; tally(d,s);s.recorded=true;earn127(d,s);
+  s.found=M.reward(d.smith,s);
   const a=stamp(s);
   if(a.win){d.wins[s.weapon]++;if(s.diff>=2)d.wonHard=true;d.conquests++}
   const k=ranks(s),b=d.best[k];
@@ -221,5 +242,5 @@ function open(storage,user){
   }
   return {d,k,write,get warning(){return warning}};
 }
-return {Forge,day,key,blank,seals,medals,current,normalize,tally,finish,add,remove,encode,decode,open};
+return {Smith:M,touchJournal,Forge,day,key,blank,seals,medals,current,normalize,tally,finish,add,remove,encode,decode,open};
 });

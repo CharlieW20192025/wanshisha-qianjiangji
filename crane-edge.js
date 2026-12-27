@@ -1,7 +1,7 @@
 /* 鹤刃行 · 本篇直达和大厅入口共用同一套操作、战斗与本机记录。 */
 (()=>{
 'use strict';
-const C=window.CraneCombat,V=window.CraneView,S=window.CraneVault;
+const C=window.CraneCombat,V=window.CraneView,S=window.CraneVault,R=C.Road;
 const {WEAPONS,MODES,DIFFICULTY,STAGES,BOOKS,SETS,SEALS,FIELDS,FOES}=C;
 const cover=document.getElementById('edge-cover'),lobby=document.getElementById('gate-edge');
 const audio=new V.Foley();
@@ -27,14 +27,27 @@ const keys=()=>['KeyW','KeyA','KeyS','KeyD'].map(keyName).join('');
 const title=n=>'<span class="seal">'+n+'</span>';
 const bookName=id=>'<b style="color:'+SETS[BOOKS[id].set].ink+'">'+BOOKS[id].name+'</b>';
 const modeTag=(g)=>MODES[g.mode].name+' · '+DIFFICULTY[g.diff].name;
-const stageTitle=g=>g.practice?(g.practice===true?'试刃教学':'演武场'):g.mode===3?'第 '+(g.cleared+1)+' 层':(g.cleared+1)+' / '+C.maxStages(g)+'　'+STAGES[g.stage][0];
+const stageTitle=g=>g.spar121?.roadSkin!=null?'敌谱对练':g.road?R.title(g.road)+' · 第 '+(g.cleared+1)+' 节':g.practice?(g.practice===true?'试刃教学':'演武场'):g.mode===3?'第 '+(g.cleared+1)+' 层':(g.cleared+1)+' / '+C.maxStages(g)+'　'+STAGES[g.stage][0];
 const volume=()=>btn('sound','音效 '+(data.sound?'开':'关'),'quiet','aria-pressed="'+data.sound+'"');
+const ForgeUI=window.CraneArmory({
+ d:()=>data,root:()=>root,page,btn,toast:showToast,persist,confirmBox,home,
+ cheat:()=>mask127!==0,clear:()=>{mask127=0},old:()=>workshop127(0),rush:back=>{
+  const start=()=>launch(false,false,0,{mode:2,weapon:data.weapon,diff:data.diff});
+  if(data.run)return confirmBox('改战三将？','将替换经典续战记录，战役续行不受影响。',start,back,'出战');
+  start()
+ }
+});
+const Horizon=window.CraneHorizon({
+  forge:ForgeUI,
+  d:()=>data,root:()=>root,page,btn,opt,confirmBox,toast:showToast,home,persist,launch,time,sc,ico,keyName,
+  preview:preview133,saveFight,fight,stats,leave:saveAndHome
+});
 function mount(){
   dlg=document.createElement('dialog');dlg.id='crane-edge';dlg.setAttribute('aria-label','鹤刃行 · 单机动作闯关');
   document.body.appendChild(dlg);
   const host=document.createElement('div');host.id='edge-root';dlg.appendChild(host);
   root=host.attachShadow({mode:'open'});$=sel=>root.querySelector(sel);
-  root.innerHTML=(window.WssLetter?.shadow||'')+'<link rel="stylesheet" href="crane-edge.css?v=128.1"><div class="world" id="world">'+
+  root.innerHTML=(window.WssLetter?.shadow||'')+'<link rel="stylesheet" href="crane-edge.css?v=river27"><link rel="stylesheet" href="crane-road.css?v=steps27b"><link rel="stylesheet" href="crane-armory.css?v=smith27"><div class="world" id="world">'+
     '<div id="match" hidden><div class="board"><canvas id="battle" width="1120" height="630" aria-label="鹤刃行战场"></canvas></div><div id="hud"></div><div id="inputs"></div></div>'+
     '<main id="page"></main><div id="toast" role="status" hidden></div><div id="badge" hidden></div></div>';
   canvas=$('#battle');arena=$('#match');layer=$('#page');notice=$('#toast');
@@ -75,7 +88,7 @@ function persist(){
 }
 function saveFight(){
   if(!s||s.build127?.mask||s.practice||s.spar121||!['fight','pick'].includes(s.phase))return;
-  S.tally(data,s);data.run=s;lastSave=performance.now();return persist();
+  S.tally(data,s);if(s.road){data.journal.run=s;S.touchJournal(data)}else data.run=s;lastSave=performance.now();return persist();
 }
 function stopInput(){
   clearMouse();
@@ -88,7 +101,7 @@ function shutdown(){
   token++;cancelAnimationFrame(anim);anim=0;stopInput();
   clearTimeout(timer);loading=false;
   if(s&&!s.build127?.mask&&!s.practice&&!s.spar121&&['fight','pick'].includes(s.phase)&&profile()===owner&&window.__wssCanWrite81?.()!==false&&!window.Credit89?.stale){
-    S.tally(data,s);data.run=s;vault.write();
+    S.tally(data,s);if(s.road){data.journal.run=s;S.touchJournal(data)}else data.run=s;vault.write();
   }
   layer.replaceChildren();$('#inputs').replaceChildren();$('#hud').replaceChildren();arena.hidden=true;
   s=null;data=null;preview=null;screen='';painter=null;
@@ -115,7 +128,7 @@ function open(from){
   dlg.showModal();layout();home();
   if(vault.warning)showToast(vault.warning,0);
   const id=++token;
-  V.preload().then(all=>{if(token===id)img=all}).catch(()=>{});
+  V.preload(V.common).then(all=>{if(token===id)Object.assign(img,all)}).catch(()=>{});
 }
 for(const el of [cover,lobby])if(el){
   el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();open(el)});
@@ -166,7 +179,7 @@ function workshop127(tab=tab127,keep=false){
  tab127=tab;
  const g=data.growth,F=S.Forge,b=F.build(g),left=Math.min(2600,6+g.xp)-g.pts.reduce((a,n)=>a+n,0);
  const tag=data.mode===1?'每日同图 · 强制原始':!g.enabled?'原始属性':mask127?'秘籍局':'成长属性';
- const tabs=['修行配点','装备库','秘籍','百炼'].map((n,i)=>opt('tab127:'+i,n,i===tab)).join('');
+ const tabs=['修行配点','旧藏装备','秘籍','百炼'].map((n,i)=>opt('tab127:'+i,n,i===tab)).join('')+btn('sm-workshop','万锻阁 · 新装备 ›','secondary');
  const lines=F.stats.map((n,i)=>'<div class="row127"><strong>'+n+'</strong><span>'+g.pts[i]+' / '+F.caps[i]+'</span>'+btn('minus127:'+i,'−','',g.pts[i]?'':'disabled')+btn('plus127:'+i,'＋','',left&&g.pts[i]<F.caps[i]?'':'disabled')+'<b>+'+b.v[i]+([0,3].includes(i)?'':'%')+'</b></div>').join('');
  let body;
  if(!tab)body='<div class="line">每次 '+[1,10,50,100].map(n=>opt('step131:'+n,n+' 点',step131===n)).join('')+'</div><p>可分配 <b id="left133">'+left+'</b> 点　·　累计修行 '+g.xp+'　·　末列含装备与套装加成</p><div class="grid127">'+lines+'</div><div class="line">'+opt('auto127','自动分配 '+(g.auto?'开':'关'),g.auto)+btn('reset127','免费洗点')+btn('balance127','均匀分配')+'</div><p>初始 6 点。正式落败至少 +1，获胜至少 +6，每过两阵额外 +1，最多分配 2600 点。超过原上限后每点收益递减，初气溢出每 5 点转为 1 点绝技回气。自动分配只处理新获得的点数。原始模式仍能积累奖励。</p>';
@@ -239,17 +252,17 @@ function home(){
   const run=data.run,w=WEAPONS[data.weapon],mode=MODES[data.mode];
   const medal=S.medals(data),best=data.best[data.mode+'-'+data.weapon+'-'+(data.mode===1?1:data.diff)];
   const source=data.mode===1?'每日同图 · '+S.day().slice(4,6)+' 月 '+S.day().slice(6)+' 日':data.mode===3?'已抵达 '+data.tower+' 层':best?'最高 '+sc(best.score)+' 分':'三关九阵';
-  const top=heading('',volume()+btn('help','招式谱','quiet')+btn('records','战绩','quiet'),'exit');
+  const top=heading('',btn('sm-home','万锻阁','quiet sm-entry')+volume()+btn('help','招式谱','quiet')+btn('records','战绩','quiet'),'exit');
   const flowers=Array.from({length:10},(_,i)=>'<i style="--i:'+i+'"></i>').join('');
   const resume=run?btn('resume',ico(12)+'<span>续战 · '+(run.phase==='pick'?'选取武诀':stageTitle(run))+'</span>','go resume','data-focus'):'';
   const play=btn('start',run?'新开一局':'即刻出阵 <span class="arrow">›</span>',run?'secondary':'go',run?'':'data-focus');
   page('home',top+'<div class="motif" aria-hidden="true">'+flowers+'</div><div class="hero">'+
     '<div class="mark"><i></i> 万界狂想曲　·　江湖异闻 <i></i></div>'+
     '<h1><span class="calligraphy">鹤刃行</span>'+title('独行')+'</h1><p class="verse">把三秒连招刻进影谱，与过去的自己并肩出刀。</p>'+
-    '<div class="entryset">'+
-    btn('loadout',roleIcon(data.weapon)+'<strong>'+w.name+'</strong><span>'+mode.name+'　·　'+DIFFICULTY[data.mode===1?1:data.diff].name+'</span><b>职业 ›</b>','build')+
+    '<div class="entryset">'+Horizon.gate()+
+    btn('loadout',roleIcon(data.weapon)+'<strong>'+w.name+'</strong><span>'+mode.name+'　·　'+DIFFICULTY[data.mode===1?1:data.diff].name+'</span><b>兵器 ›</b>','build')+
     '<div class="begin">'+resume+play+(!run?btn('lesson','试刃教学','secondary'):'')+'</div>'+
-    '<nav>'+btn('vault',ico(12)+'影谱阁')+btn('dojo',ico(4)+'演武场')+btn('spar',ico(8)+'拆招','sparGate121')+btn('tab127:0',data.mode===1?'修行阁 · 每日':!data.growth.enabled?'修行阁 · 原始':mask127?'秘籍已开':'修行阁 · 装备')+(run?btn('lesson','教学'):'')+'</nav></div></div>'+
+    '<nav>'+btn('vault',ico(12)+'影谱阁')+btn('dojo',ico(4)+'演武场')+btn('spar',ico(8)+'拆招','sparGate121')+btn('tab127:0',data.mode===1?'修行阁 · 每日':!data.growth.enabled?'修行阁 · 原始':mask127?'秘籍已开':'修行阁')+(run?btn('lesson','教学'):'')+'</nav></div></div>'+
     '<div class="bottom"><span>'+(owner?'当前账号':'访客')+' · 本机记录</span><i></i><span>'+source+'</span><i></i><span>印记 '+medal.filter(m=>m.won).length+' / '+medal.length+'</span></div>',exit);
   layout();
 }
@@ -277,7 +290,7 @@ function emblem132(i){
 
 function jobs129(){
  const g=data.growth;
- page('forge127',frame('江湖职业','<p>五种兵器均可搭配。切换免费，下局生效。'+(data.mode===1||!g.enabled?'当前为原始属性，职业暂停生效。':'练习与每日同图不触发职业。')+'</p><div class="grid127">'+C.JOBS129.map(([name,desc],i)=>opt('job129:'+i,emblem132(i)+'<b>'+(g.job===i?'◆ ':'')+name+'</b><small>'+desc+'</small>',g.job===i,'item127 job132')).join('')+'</div>',btn('loadout','完成','go'),'wide'),loadout)
+ page('forge127',frame('江湖职业','<p>十二种兵器均可搭配。切换免费，下局生效。'+(data.mode===1||!g.enabled?'当前为原始属性，职业暂停生效。':'练习与每日同图不触发职业。')+'</p><div class="grid127">'+C.JOBS129.map(([name,desc],i)=>opt('job129:'+i,emblem132(i)+'<b>'+(g.job===i?'◆ ':'')+name+'</b><small>'+desc+'</small>',g.job===i,'item127 job132')).join('')+'</div>',btn('loadout','完成','go'),'wide'),loadout)
 }
 function loadout(){
   const daily=data.mode===1;
@@ -289,10 +302,10 @@ function loadout(){
   const now=SEALS[seal];
   const sp=SEALS.map(([n],i)=>opt('seal:'+i,(S.seals(data)[i]?'':'◇ ')+n,seal===i,'',daily?'disabled':'')).join('');
   const deck=S.current(data);
-  page('loadout',frame('点兵试刃','<div class="loadcols"><section><h3>角色与兵器</h3><div class="arms">'+weaponButtons+
+  page('loadout',frame('点兵试刃','<div class="loadcols"><section><h3>角色与兵器 <small>十二式</small></h3><div class="arms">'+weaponButtons+
     '</div><p class="weaponinfo">'+w.note+'<br><b>'+w.art+'</b>　'+w.fin+'</p><h3>战帖</h3><div class="switch">'+modes+'</div><p>'+MODES[data.mode].note+
     '</p><h3>难度 <small>'+(daily?'每日一战固定侠客':data.mode===2?'三将连战':data.mode===3?'层数越高，敌阵越密':C.troops(d)+' 名守军 · 六阵，不含首领与悬赏')+'</small></h3><div class="switch levels">'+groups+'</div><p class="levelNote">'+DIFFICULTY[d].desc+'</p></section><section>'+
-    '<div class="line">'+btn('jobs129',emblem132(data.growth.job)+'职业 · '+C.JOBS129[data.growth.job][0]+'　更换 ›','secondary')+'</div><p>'+(daily||!data.growth.enabled?'原始属性 · 职业暂停':C.JOBS129[data.growth.job][1])+'</p><h3>随身印</h3><div class="switch">'+sp+'</div><p>'+now[1]+'</p><h3>出战影谱 <small>'+(!daily?deck.length:0)+' / 3</small></h3>'+
+    '<div class="sm-ready">'+btn('sm-loadout','万锻阁 · '+ForgeUI.brief(data,daily),'secondary')+btn('sm-challenge','百劫难度 ›','quiet',daily?'disabled':'')+'</div><div class="line">'+btn('jobs129',emblem132(data.growth.job)+'职业 · '+C.JOBS129[data.growth.job][0]+'　更换 ›','secondary')+'</div><p>'+(daily||!data.growth.enabled?'原始属性 · 职业暂停':C.JOBS129[data.growth.job][1])+'</p><h3>随身印</h3><div class="switch">'+sp+'</div><p>'+now[1]+'</p><h3>出战影谱 <small>'+(!daily?deck.length:0)+' / 3</small></h3>'+
     '<div class="rack">'+(daily?'<p>今日使用双鹤印与实录，所有人从空白影谱开始。</p>':
      deck.length?deck.map((c,i)=>'<span>'+roleIcon(c.w)+'<b>'+(i+1)+'　'+C.describe(c).name+'</b></span>').join(''):'<p>空栏使用实录。出招后召唤，影子会复演你最近三秒的动作。</p>')+'</div>'+
     '<div class="line">'+btn('vault','装配影谱')+btn('dojo','去演武场')+btn('spar','拆招对练','secondary')+simpleOption()+'</div>'+
@@ -339,8 +352,8 @@ function recap121(a){
   let cue='';
   if(z){
     const who=FOES[z.type]?.name||'敌阵';
-    const note=z.projectile?'箭近身时再招架，能反射飞矢。':
-      z.parryable?'金圈收紧时招架。':z.shape==='ring'?'进入内圈，别停在红环上。':
+    const note=z.projectile?'等射手头顶条蓄满亮出「架」，可反射飞矢。':
+      z.parryable?'头顶横条蓄满亮出「架」时招架。':z.shape==='ring'?'进入内圈，别停在红环上。':
       z.shape==='lane'?'横穿红线，别沿着线跑。':z.shape==='sector'?'绕到背后或向外闪身。':'先离开红圈，落招后再回身。';
     cue='上次受击　'+who+'「'+z.name+'」 −'+z.hp+' 气血。'+(z.reply?'这是追击，先破势或架住起手就能截断。':'')+note;
   }
@@ -367,11 +380,22 @@ function launch(practice=false,resume=false,seed=0,previous=null){
   prepare(practice,resume,seed,previous);
 }
 async function prepare(practice,resume,seed,previous){
-  const id=++token;
+  const id=++token,drill=practice==='roadSpar',isRoad=practice==='road'||drill;
   loading=true;
-  if(!img.maple){
+  const spec=isRoad?(resume?data.journal.run?.road:previous):null;
+  const where=drill?spec.foe%6:isRoad?(spec.kind===2&&!resume?R.decode(spec.code)?.area:spec.kind===1&&!resume?R.weekly(spec.week).area:spec.kind===3?0:R.MISSIONS[spec.id]?.area??spec.area):0;
+  const extra=isRoad?['lampworks',...V.sheets,...(spec.kind===3?R.REGIONS.map(v=>v.art):[R.REGIONS[where].art])]:practice?[]:[...V.sheets.slice(0,2),'lampworks'];
+  // A resumed run can still reference a removed clip or an older weapon.
+  // Fetch those exact sheets before rendering, independently of the current loadout.
+  const saved=resume?(isRoad?data.journal.run:data.run):null;
+  const w=saved?.weapon??previous?.weapon??data.weapon;
+  const clips=saved?[...saved.deck,saved.used,saved.highlight,saved.rival,saved.echo?.clip,saved.mirror?.clip]:
+    isRoad?(previous?.deck||[]):practice?[]:[...S.current(data),data.library.find(v=>v.id===(duel||data.rival))?.clip];
+  const fighters=new Set([w,...clips.filter(Boolean).map(v=>v.w)]);
+  for(const k of fighters)if(WEAPONS[k])extra.push(WEAPONS[k].id);
+  if(!img.maple||extra.some(k=>!img[k])){
     page('loading','<div class="ask"><h2>正在铺开武卷</h2><div class="loadbar"></div>'+btn('cancelLoad','返回')+'</div>',()=>{token++;home()});
-    try{img=await V.preload()}
+    try{const [base,added]=await Promise.all([img.maple?{}:V.preload(V.common),V.preload(extra)]);if(id===token)img={...img,...base,...added}}
     catch(err){
       if(id!==token)return;
       loading=false;
@@ -381,7 +405,17 @@ async function prepare(practice,resume,seed,previous){
   }
   if(id!==token||!dlg.open)return;
   loading=false;
-  if(resume)s=data.run;
+  if(drill)s=R.spar(previous);
+  else if(isRoad){
+    if(resume)s=data.journal.run;
+    else{
+      try{s=R.start(previous,data.journal)}catch(e){home();showToast(e.message);return}
+      if(s.road.kind!==1){S.Forge.equip(data,s,0);s.road.room.checkpoint.qi=s.p.qi}
+      if(!s.build127?.mask){data.visits++;saveFight()}
+    }
+    if(!s){home();return}
+  }
+  else if(resume)s=data.run;
   else if(practice==='spar')s=C.spar121(previous);
   else{
     const mode=previous?.mode??(duel?3:data.mode),daily=mode===1;
@@ -395,7 +429,7 @@ async function prepare(practice,resume,seed,previous){
   painter=new V.Painter(canvas,img);
   layout();hud();
   if(s.phase==='pick')pickPage();
-  else fight(!resume,resume);
+  else fight(!resume,!!resume);
 }
 let grace132=0,remain132=0;
 let readyLeft128=0,readyUntil128=0,first128=false;
@@ -415,14 +449,22 @@ function fight(newRoom=false,resuming=false){
   $('#world').dataset.screen='fight';notice.hidden=!vault.warning;queue=[];nextAlert=0;
   if(newRoom){
     painter.fx=[];painter.bits=[];
-    if(s.spar121){
+    if(s.spar121?.roadSkin!=null){
+      const a=s.spar121,i=a.roadSkin;
+      ping('对练 · '+(i>=6?R.LORDS[i-6]:R.CAPTAINS[i])[0]+'　'+(a.far?'远距':'近身'),1200);
+      if(data.hints)ping(a.focus===7?'四次破两阵 · '+C.Tactics.PLANS[i-6][1]:R.COUNTERS[a.focus]?.[1]||'头顶横条亮出「架」时招架，青色「破」印出现时踩入。',2900);
+    }else if(s.road){
+      const r=s.road,q=r.room;
+      ping('第 '+(s.cleared+1)+' / '+r.steps.length+' 节 · '+R.OBJECTIVES[q.m][0]+'　'+R.title(r),1450);
+      if(data.hints)ping(R.OBJECTIVES[q.m][1],3600);
+    }else if(s.spar121){
       ping('拆招 · '+FOES[s.spar121.type].name+'　'+DIFFICULTY[s.diff].name,1000)
     }else if(!s.practice){
       const [place,chapter,note]=STAGES[s.stage];
       ping((s.build127?.mask?'秘籍 · ':s.build127?'成长 · ':'原始 · ')+place+'　·　'+(s.build127?.job?C.JOBS129[s.build127.job][0]:chapter),1460);
       if(C.isBoss(s.stage)||s.stage!==0&&data.hints)ping(note,3100);
       if(s.field)ping(FIELDS[s.field].join(' · '),2700);
-      if(s.stage===0&&!data.lesson&&data.hints)ping(data.simple?(touch?'按住「攻」出招 · 按「架」可挡所有攻击':'按住左键出招 · 右键可架红招与弹幕'):'金招、红圈和弹幕都能架。墨满后按'+(touch?'「影」':keyName('KeyE'))+'唤影。',4200);
+      if(s.stage===0&&!data.lesson&&data.hints)ping(data.simple?(touch?'按住「攻」出招 · 头顶横条满了按「架」':'按住左键出招 · 敌人头顶横条满了按右键招架'):'敌人头顶横条亮出「架」时招架。墨满后按'+(touch?'「影」':keyName('KeyE'))+'唤影。',4200);
     }
   }
 
@@ -490,7 +532,8 @@ function tick(now){
   }
   painter.tick(dt*.001);painter.draw(s,look());
   if(s.phase!=='fight'){
-    if(s.spar121)endSpar121();
+    if(s.spar121?.roadSkin!=null){lockTill=performance.now()+240;Horizon.sparEnd(s)}
+    else if(s.spar121)endSpar121();
     else if(s.phase==='pick'){saveFight();pickPage()}
     else finishPage();
     return;
@@ -502,31 +545,34 @@ function tick(now){
 function events(items){
   for(const e of items){
     audio.play(e.type);
+    if(e.tactical){queue.length=0;nextAlert=0;continue}
     if(e.type==='warning'||e.type==='ultimate'||e.type==='clash'&&s.practice){
       let text=e.type==='warning'?e.text:e.type==='ultimate'?WEAPONS[s.weapon].art:'招架成功';
       queue.length=0;nextAlert=0;ping(text,e.type==='warning'?1720:780);
     }
-    if(e.type==='wave'&&e.current>1)ping('第 '+e.current+' 波',810);
+    if(e.type==='wave'&&e.current>1&&(!s.road||s.road.room.m==='b'))ping('第 '+e.current+' 波',810);
     if(e.type==='ready'&&s.practice!==true&&data.hints)ping('气满 · '+(touch?'绝技':keyName('KeyQ'))+' 可用',1100);
   }
 }
 
 const moves=[
   ['attack','KeyJ',4,'攻','普攻'],['guard','KeyK',5,'架','招架'],['dash','Space',6,'闪','闪身'],
-  ['art','KeyQ',7,'绝','绝技'],['echo','KeyE',3,'影','唤影']
+  ['art','KeyQ',7,'绝','绝技'],['echo','KeyE',3,'影','唤影'],['lamp','KeyF',3,'灯','系灯']
 ];
 function hud(){
   const w=WEAPONS[s.weapon];
+  arena.classList.toggle('on-road',!!s.road);
+  arena.classList.remove('hr-acting');
   $('#hud').innerHTML='<div class="upper"><div class="condition">'+roleIcon(s.weapon)+(s.build127?.job?emblem132(s.build127.job):'')+'<div class="health">'+
     '<div class="hpbar"><em></em><b id="hp"></b></div><div class="gauges"><div class="qibar"><em></em></div><div class="inkbar"><em></em></div></div></div></div>'+
     '<div class="centerhud"><div id="centerText"></div><div id="lord" hidden><div class="bossbar"><em></em></div><div class="stance"><em></em></div></div></div>'+
     '<div class="hudright"><span class="counter"><b id="score"></b><small id="timer"></small></span>'+
     btn('pause','<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>','pauseBtn','aria-label="暂停"')+'</div></div>'+
     '<div id="alert" hidden></div><div id="lesson" hidden></div><div id="chain" hidden></div>'+
-    '<div id="stamp" hidden></div><div id="lower">'+btn('cycle',ico(12)+'<span></span>','cycle','title="轮换影谱"')+
+    '<div id="stamp" hidden></div>'+(s.road?'<div id="hr-task"></div>':'')+'<div id="lower">'+btn('cycle',ico(12)+'<span></span>','cycle','title="轮换影谱"')+
     '<div class="footnote"></div></div>';
   $('#inputs').innerHTML='<div id="movefield"><div id="stick"><i></i></div></div><div class="actions">'+
-    moves.map(([id,k,i,a,desc])=>'<button type="button" data-pad="'+id+'" id="'+id+'" aria-label="'+desc+'" class="act">'+ico(i)+
+    moves.filter(v=>v[0]!=='lamp'||s.road).map(([id,k,i,a,desc])=>'<button type="button" data-no-art data-pad="'+id+'" id="'+id+'" aria-label="'+desc+'" class="act">'+ico(i)+
     '<b>'+a+'</b><span></span><small>'+key(k)+desc+'</small></button>').join('')+'</div>';
   $('.footnote').innerHTML=s.practice==='dojo'?'演武场　气墨无限 · 暂停后截取影谱':
     key('KeyW')+key('KeyA')+key('KeyS')+key('KeyD')+' 走位　'+basicHint()+'　'+key('KeyP')+' 暂停';
@@ -539,15 +585,25 @@ function updateHud(){
   change($('#hp'),p.hp+' / '+p.max);
   fill('.hpbar',p.hp/p.max);fill('.qibar',p.qi/100);fill('.inkbar',p.ink/100);
   $('.condition').classList.toggle('low',p.hp<=p.max*.3);
-  change($('#score'),sc(C.score(s)));change($('#timer'),time(s.elapsed));
+  change($('#score'),sc(C.score(s)));change($('#timer'),(s.smith?.env.t?s.smith.env.t+' 劫　':'')+time(s.elapsed));
   const boss=s.enemies.find(e=>e.type>=6),center=$('#centerText');
   $('#lord').hidden=!boss;
   if(boss){
-    change(center,C.orderHint121(s)||(FOES[boss.type].name+'　'+(boss.break?'破势':boss.move?.name||Math.ceil(100*boss.hp/boss.max)+'%')));
+    change(center,C.orderHint121(s)||((s.road?R.LORDS[s.road.area][0]+' · '+R.SIGN[1+boss.fury]+'式':FOES[boss.type].name)+'　'+(boss.break?'破势':s.road?.room.plan?C.Tactics.title(s.road.room.plan):boss.move?.name||Math.ceil(100*boss.hp/boss.max)+'%')));
     fill('.bossbar',boss.hp/boss.max);fill('.stance',boss.poise/(boss.posture||FOES[boss.type].poise));
   }else{
     const action=s.spar121&&s.enemies.find(e=>e.move);
-    change(center,C.orderHint121(s)||(s.spar121?(FOES[action?action.type:s.spar121.type].name+' · '+(action?action.move.name:'拆招')):stageTitle(s))+(s.practice||s.spar121?'':('　'+Math.max(1,s.wave+1)+'/'+s.waves.length+' 波')));
+    change(center,s.road?R.status(s):C.orderHint121(s)||(s.spar121?(FOES[action?action.type:s.spar121.type].name+' · '+(action?action.move.name:'拆招')):stageTitle(s))+(s.practice||s.spar121?'':('　'+Math.max(1,s.wave+1)+'/'+s.waves.length+' 波')));
+  }
+  if(s.road){
+    const r=s.road,q=r.room,info=R.OBJECTIVES[q.m];
+    const flag=s.zones.find(z=>z.peg&&!z.cancelled);
+    const lesson=s.spar121?.focus===7;
+    arena.classList.toggle('hr-acting',!!(q.plan||q.call));
+    const plan=lesson?(s.stats.solved||0)+'/2 · 第 '+((s.spar121.tried||0)+1)+' 试　'+(q.plan?C.Tactics.hint(q.plan):C.Tactics.PLANS[r.area][1]):
+      q.relay?C.Tactics.objective(s):q.call?R.status(s):q.plan?(q.plan.pair?'合击 · '+C.Tactics.hint(q.plan):R.status(s)):'';
+    change($('#hr-task'),plan|| (flag?(flag.name+'　进青圈 · 踩旗或灯线拆阵'):(s.spar121?'对练':(s.cleared+1)+'/'+r.steps.length)+'　'+(q.guardian?'破阵 · ':'')+info[0]+'　'+(q.m==='f'&&!q.lamp?(touch?'点灯留灯，绕过铜钱再收线':keyName('KeyF')+' 留灯 · 绕到钱后再收线'):
+      q.m==='p'?'一圈留灯，另一圈站人':q.m==='v'?'满条时架住金矢':q.m==='g'?'近灯修复':q.m==='t'?'七秒双杀或穿线断命':q.m==='k'?(s.smith?.sig?'踏入「解」印破阵':'侧后踩青印可打断'):q.m==='c'?'清敌后留在圈内':q.m==='x'?'冲向飞萤或收线拦截':q.m==='a'?'青圈护船，清船头':q.m==='o'?'拾火种，回中央':q.m==='d'?'攻击锁链或收线':q.m==='q'?'先杀令旗手':q.m==='l'||q.m==='w'?'走进发光处':'击破来敌')));
   }
   $('#stamp').hidden=!s.ward;
   if(s.ward)change($('#stamp'),'护印　'+C.WARD_TEXT[s.ward.type-6]+'　'+(2-s.ward.left)+'/2');
@@ -570,23 +626,31 @@ function updateHud(){
   const card=$('.cycle');
   change(card.querySelector('span'),(s.deck.length&&!touch?keyName('KeyR')+' · ':'')+slot+(s.deck.length?' ⇄':''));
   card.disabled=!s.deck.length;
+  const catchNow=C.guardPrompt(s);
   const powers={
     attack:[Math.max(0,1-p.lock/25),p.charge?Math.round(p.charge*2.5)+'%':''],
-    guard:[1-p.guardCd/(s.books.includes(7)?28:43),p.guardCd?(p.guardCd/60).toFixed(1):''],
+    guard:[1-p.guardCd/C.guardCd(s),catchNow?'':p.guard?'守':p.guardQueue?'候':p.guardCd?(p.guardCd/60).toFixed(1):''],
     dash:[p.dash?1:p.dashClock/C.dashCd(s),p.dash+'/'+C.maxDash(s)],
     art:[p.qi/100,p.qi===100?'':Math.floor(p.qi)+'%'],
     echo:[s.echo?(s.echo.swapped?0:1):p.ink/100,s.echo?(s.echo.swapped?'':Math.max(0,(180-s.echo.time)/60).toFixed(1)):p.ink<100?Math.floor(p.ink)+'%':!pack&&!live?'出招':'']
   };
+  if(s.road){
+    const r=s.road,q=r.room,L=q.lamp;
+    powers.lamp=[L?L.life/(r.gifts.includes(3)?660:420):q.cd?1-q.cd/(q.m==='p'||q.m==='f'?48:r.gifts.includes(0)?116:168):1,L?'收':q.cd?(q.cd/60).toFixed(1):''];
+    $('#lamp').classList.toggle('armed',!!L);
+    change($('#lamp b'),L?'收':'灯');
+  }
   for(const [id,[power,label]] of Object.entries(powers)){
     const act=$('#'+id);if(id==='dash'&&act.dataset.stock!==label){
       act.dataset.stock=label;act.setAttribute('aria-label','闪身 '+label)
     }act.classList.toggle('ready',power>=1);act.classList.toggle('cool',power<1&&id!=='attack');
-    act.style.setProperty('--fill',Math.round(360*power)+'deg');change(act.querySelector('span'),label);
+    const fill=Math.round(360*power)+'deg';
+    if(act.style.getPropertyValue('--fill')!==fill)act.style.setProperty('--fill',fill);
+    change(act.querySelector('span'),label);
   }
-  const slipping=false;
-  change($('#guard b'),slipping?'闪':'架');
-  $('#guard').classList.toggle('evade',slipping);
-  if(slipping)change($('#guard span'),'');
+  $('#guard').classList.toggle('catch-now',catchNow);
+  change($('#guard b'),catchNow?'可架':'架');
+  $('#guard').classList.toggle('guarding',!!p.guard);
   change($('#echo b'),s.echo&&!s.echo.swapped?'换':'影');
   const behind=touch&&p.x>785&&p.y>360&&!painter.portrait;
   $('.actions').classList.toggle('clear',behind);
@@ -611,9 +675,13 @@ function layout(){
   board.style.width=cw+'px';board.style.height=ch+'px';
   board.style.top=portrait?Math.max(44,(h-ch-(touch?Math.min(161,h*.19):56))*.5)+'px':(h-ch)*.5+'px';
   const ratio=Math.min(painter.eco?1.08:2,(devicePixelRatio||1)*cw/(portrait?C.H:C.W));
+  painter.cueScale=C.clamp((portrait?C.H:C.W)*.73/cw,1,1.78);
   painter.size(portrait,ratio);
+  const scale=(portrait?C.H:C.W)/cw,boardTop=Number.parseFloat(board.style.top)||0;
+  painter.hudTop=portrait?78:Math.max(42,(touch?45:64)*scale-boardTop*scale);
+  painter.footTask=touch&&!portrait?Math.max(18,(Math.max(49,h*.133)+14-boardTop)*scale):0;
   if(s) {
-    arena.style.setProperty('--land','url("ink/crane-edge/'+['maple','snow','ember'][C.chapter(s.stage)]+'.webp")');
+    arena.style.setProperty('--land',Horizon.asset(s.road?R.REGIONS[s.road.area].art:['maple','snow','ember'][C.chapter(s.stage)]));
     painter.draw(s);
   }
 }
@@ -645,7 +713,7 @@ function keyDown(e){
   if(!k){if(screen==='fight')e.preventDefault();return}
   if(screen==='fight'){
     e.stopImmediatePropagation();
-    const a=moves.find(row=>row[1]===k);
+    const a=moves.find(row=>row[1]===k&&(row[0]!=='lamp'||s.road));
     if(!a&&!['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowRight','ArrowLeft','KeyP','KeyR','Space'].includes(k))return;
     e.preventDefault();if(e.repeat||held.has(k))return;
     held.add(k);
@@ -658,7 +726,7 @@ function keyDown(e){
   }else if(!e.repeat){
     let action;
     if(screen==='pause'&&k==='KeyP')action='unpause';
-    if(screen==='pick'&&/^Digit[123]$/.test(k))action='choose:'+s.choices[+k.slice(-1)-1];
+    if(screen==='pick'&&/^Digit[12345]$/.test(k)&&s.choices.length>=+k.slice(-1))action='choose:'+s.choices[+k.slice(-1)-1];
     if(screen==='pick'&&k==='KeyR')action='reroll';
     if(screen==='home'&&k==='Enter'&&!root.activeElement?.matches('button:not([data-focus])'))action=data.run?'resume':'start';
     if(action){e.preventDefault();e.stopImmediatePropagation();act(action)}
@@ -768,16 +836,16 @@ function pause(){
     }
   }
   saveFight();
-  const w=WEAPONS[s.weapon],note=(s.practice||s.spar121)?'练习不计入战绩，也不会替换正式续战。':STAGES[s.stage][2];
+  const w=WEAPONS[s.weapon],note=(s.practice||s.spar121)?'练习不计入战绩，也不会替换正式续战。':s.road?R.OBJECTIVES[s.road.room.m][1]:STAGES[s.stage][2];
   page('pause',frame('暂息片刻','<p class="eyebrow">'+(s.practice?'':DIFFICULTY[s.diff].name+' · ')+stageTitle(s)+'　'+w.name+'　'+time(s.elapsed)+'</p>'+
-    '<h3>'+w.art+'</h3><p>'+w.fin+'</p><p>'+note+'</p>'+(s.order121?'<p>'+C.orderHint121(s)+'　·　破阵 '+(s.stats.ordersBroken||0)+' 次</p>':'')+'<p>'+(s.books.map(bookName).join('　')||'尚未取得武诀')+'</p><p>招架窗口 '+(C.guardTime(s)/60).toFixed(2)+' 秒</p>'+C.tones133(s).map(([n,t])=>'<div><b>'+n+'</b> · '+t+'</div>').join('')+
+    '<h3>'+w.art+'</h3><p>'+w.fin+'</p>'+ForgeUI.runText(s)+(s.road?Horizon.hint(s):'<p>'+note+'</p>')+(s.order121?'<p>'+C.orderHint121(s)+'　·　破阵 '+(s.stats.ordersBroken||0)+' 次</p>':'')+'<p>'+(s.books.map(bookName).join('　')||'尚未取得武诀')+'</p><p>招架窗口 '+(C.guardTime(s)/60).toFixed(2)+' 秒</p>'+C.tones133(s).map(([n,t])=>'<div><b>'+n+'</b> · '+t+'</div>').join('')+
     '<div class="line">'+btn('unpause','继续','go','data-focus')+btn('cut','截取影谱')+simpleOption()+btn('settings','操作设置')+btn('help','招式谱')+
-    (s.spar121?btn('sparBack','换对手'):btn('leave',s.build127?.mask?'退出秘籍局':s.practice?'结束练习':'保存离开'))+'</div>',volume(),'narrow'),()=>fight(false,true),true);
+    (s.spar121?.roadSkin!=null?btn('hr-setup','重选对练'):s.spar121?btn('sparBack','换对手'):btn('leave',s.build127?.mask?'退出秘籍局':s.practice?'结束练习':'保存离开'))+'</div>',volume(),'narrow'),()=>fight(false,true),true);
 }
 function basicHint(){
   const shot=WEAPONS[s?.weapon??data.weapon];
-  const action=shot.id==='marshal'?'左键蓄力松手':data.simple||shot.id==='powder'?'按住左键连攻':shot.id==='bow'?'左键蓄弓':'左键普攻';
-  return action+'　'+(data.simple?'右键架 / 闪':'右键招架');
+  const action=shot.id==='zither'?'金区松手合拍':shot.id==='maul'?'左键蓄力砸地':shot.id==='marshal'?'左键蓄力松手':data.simple||shot.id==='powder'?'按住左键连攻':shot.id==='bow'?'左键蓄弓':'左键普攻';
+  return action+'　'+(data.simple?'右键招架':'右键招架');
 }
 function simpleOption(){
   return opt('toggle:simple',data.simple?'简易操作 · 开':'简易操作 · 关',data.simple);
@@ -785,15 +853,15 @@ function simpleOption(){
 function settings(){
   page('settings',frame('操作设置','<div class="line">'+simpleOption()+volume()+opt('toggle:still','减少动效 '+(data.still?'开':'关'),data.still)+
     opt('toggle:hints','战斗提示 '+(data.hints?'开':'关'),data.hints)+btn('keys','修改按键')+
-    '</div><p>简易操作 · 按住普攻可连续出招，听风弓满弦即射，沈砚秋仍由你松手。按右键或点「架」，可以招架所有伤害，不消耗闪身。'+key('KeyK')+' 始终招架，'+key('Space')+' 始终闪身。</p><p>沿用本篇音效总开关。减少动效会关闭震屏、飘叶和火花，保留攻击预警。</p><p>本机记录按当前账号区分。封面访客独立留档，切换账号后不混用。影谱可以用招式码带走。</p>',
+    '</div><p>简易操作 · 按住普攻可连续出招，听风弓满弦即射，撼山锤满蓄砸地，七弦琴和沈砚秋由你松手。按右键或点「架」可挡下来招，不消耗闪身。战役中脚下出现红色斜纹时，走出斜纹区消除地险。'+key('KeyK')+' 始终招架，'+key('Space')+' 始终闪身。</p><p>沿用本篇音效总开关。减少动效会关闭震屏、飘叶和火花，保留攻击预警。</p><p>本机记录按当前账号区分。封面访客独立留档，切换账号后不混用。影谱可以用招式码带走。</p>',
     '','narrow'),s?pause:home,!!s);
 }
 function help(){
   const w=WEAPONS[s?.weapon??data.weapon];
   const items=[
     ['走位',keys()+' 或方向键','左手拖动。移动不出招，脚下白点是自己的判定位置。'],
-    ['普攻',keyName('KeyJ')+' 或左键','键盘自动锁敌，鼠标朝指针攻击。手机点「攻」，按住拖动可瞄准。简易操作下，按住近战普攻可连段，听风弓满弦连射，沈砚秋仍需松手。'+w.note],
-    ['招架',keyName('KeyK')+' 或右键','金色范围收拢、敌箭将至时按下。成功反击、回气、蓄墨，飞矢会弹回。红圈、弹幕与机关都可架。成功后约 0.22 秒内连续弹回飞矢。'],
+    ['普攻',keyName('KeyJ')+' 或左键','键盘自动锁敌，鼠标朝指针攻击。手机点「攻」，按住拖动可瞄准。简易操作下，按住近战普攻可连段，听风弓满弦连射，七弦琴和沈砚秋需松手。'+w.note],
+    ['招架',keyName('KeyK')+' 或右键','敌人头顶的横条蓄满亮出「架」时按下。飞矢的横条计入飞行时间。蓝色「守」表示已在防守，灰色「候」表示冷却。成功可反击、回气、蓄墨，并在 0.3 秒内连续弹回飞矢。红圈、弹幕与机关来招也可架。脚下红色斜纹会持续累积地险，离开即可清空。'],
     ['闪身',keyName('Space'),'沿移动方向闪避。最后一瞬躲开可触发极限闪避。次数会逐个恢复。'],
     ['绝技',keyName('KeyQ'),'命中蓄气，金条满后可放「'+w.art+'」。'+w.fin],
     ['唤影与易位',keyName('KeyE'),'墨满后按「影」复演三秒招式，再按一次与影子交换位置。双方在 0.22 秒内命中同一名敌人会触发合璧。'],
@@ -806,7 +874,7 @@ function help(){
     ['拆招','拉开再回头','绯刃会追刺，鹰弓受压会震退，铁角会横撞截路。持续横跑会引来预判，等对方亮招再转向。'],
     ['拆阵','绕盾切后排','玄盾会回援弓手和狐祝，影镰绕侧。狐祝的空心环可留在中间。连续招架后要提防红色扫击，留一次闪身。'],
     ['走位','急停和折返也会被识破','修罗起，敌人会根据上一招落下时的位置调整下一次预判。绝境的前后排会错开角度夹击。金色交叉箭能反射，绕向一侧可以把敌人引到同一边。'],
-    ['连招','双环是追击信号','修罗起，空挥或连续强攻会引来追击。金招弹反、反射飞矢和击破架势能截断追击。第二击会重新判断方向，等亮招再换向。'],
+    ['连招','双箭头是追击信号','修罗起，空挥或连续强攻会引来追击。金招弹反、反射飞矢和击破架势能截断追击。第二击会重新判断方向，等亮招再换向。'],
     ['阵令','金环标记阵主','侠客起，阵主会下令攻击。架住金线，或先击杀、打空阵主架势，能中断后续阵令。修罗和绝境的蓝线会保护周围同伴，破阵后他们暂时更易受伤。'],
     ['合围与锁阵','留一手闪身','首章先架金线，再躲横扫。雪岭先出霜圈，烽火道先避斜斩，再架金线。绝境第三击向青圈内移动。'],
     ['守将绝式','修罗两段 · 绝境三段','守将最后三分之一气血时，山君会扑出再折返，寒螭先逼你出圈再回圈，烬侯会交错两次斜斩。绝境追加震岳、霜刃或收戟。破势可提前截断。'],
@@ -828,6 +896,7 @@ function stats(g){
 let risk=false;
 function pickPage(keep=false){
   if(!keep)risk=false;
+  if(s.road){lockTill=performance.now()+200;return Horizon.pick(s,risk)}
   const next=s.mode===2?s.cleared*3+2:s.cleared%9;
   const h=s.p.hp+'/'+s.p.max;
   const f=FIELDS[C.fieldFor(s,s.cleared,risk)];
@@ -846,23 +915,32 @@ function pickPage(keep=false){
     btn('cut','截取影谱')+btn('leave','保存离开')+'</div>','第 '+s.cleared+' 阵','wide'),saveAndHome,true);
   lockTill=performance.now()+200;
 }
-function saveAndHome(){saveFight();home()}
+function saveAndHome(){
+  saveFight();
+  if(s?.road){const r=s.road;s=null;return r.kind?Horizon.side():Horizon.map(r.id)}
+  home();
+}
 function outcome(){
   return s.practice?'试刃有成':s.phase==='won'?'三印归一':s.mode===3?'止于第 '+(s.cleared+1)+' 层':'折戟'+STAGES[s.stage][0];
 }
 function finishPage(){
+  if(s.road){lockTill=performance.now()+280;return Horizon.end(s)}
   const won=s.phase==='won';
   if(s.practice===true)data.lesson=true;
   else S.finish(data,s);
   const saved=persist();
   const gift=saved&&s.practice===true?(window.__WSS_CURRENT_USER?window.WssScholar119?.settle({},true):{note:localStorage.getItem('wss_guest_edge_reward119')?'本机访客首通已登记，每个账号可登录后通关一次领取。':'访客首通礼已保留，登录后到「模式学堂 → 奖簿」即可领取。'}):null;
   const reward=s.build127?.mask?'秘籍局 · 无奖励与战绩':s.reward127?(saved?'':'仅本次有效 · ')+(s.reward127.medals?'百炼 +'+s.reward127.medals+' 阶 · ':'')+'修行 +'+s.reward127.gain+'　'+s.reward127.loot.map(j=>icon131(j)+S.Forge.quality[S.Forge.tier(j)]+' '+gearName(j)+' '+data.growth.rank[j]+'阶').join(' · '):'';
+  const loots=s.reward127?.loot?.length||0;
+  const legacy=!reward?'':loots>2?
+    '<details class="sm-legacy"><summary>'+reward.split('　')[0]+'　旧藏 '+loots+' 件</summary><p>'+reward.slice(reward.indexOf('　')+1)+'</p></details>':
+    '<p style="color:#ffdc91">'+reward+'</p>';
   const note=s.practice?'招架与闪身都能蓄墨。来试试把刚才的连招刻成自己的第一份影谱。':
     won?'山河记得每一步。把这局最好的三秒，留给下一次相逢。':
     '最后一击来自「'+s.cause+'」。'+(s.order121?.final?'金招红招皆可架。守将残血时，击破架势能中断绝式。':s.order121?'优先攻击带金环的阵主。破势或招架金线能破阵。':STAGES[s.stage][2]);
-  $('#world').style.setProperty('--end125','url("ink/crane-edge/'+['maple','snow','ember'][C.chapter(s.stage)]+'.webp")');
+  $('#world').style.setProperty('--end125',Horizon.asset(['maple','snow','ember'][C.chapter(s.stage)]));
   page('end',frame(outcome(),'<div class="result"><div class="mark">'+(s.practice?'试刃教学':modeTag(s)+'　'+WEAPONS[s.weapon].name)+'</div>'+
-    '<strong>'+(s.practice?'七式皆通':sc(C.score(s))+' 分')+'</strong>'+(reward?'<p style="color:#ffdc91">'+reward+'</p>':'')+'<p>'+note+'</p>'+(s.stats.ordersCast?'<p>破阵 '+(s.stats.ordersBroken||0)+' 次　·　见招 '+s.stats.ordersCast+' 式</p>':'')+(gift?.note?'<p>'+gift.note+'</p>':'')+stats(s)+
+    '<strong>'+(s.practice?'七式皆通':sc(C.score(s))+' 分')+'</strong>'+ForgeUI.spoils(s)+ForgeUI.runText(s)+legacy+'<p>'+note+'</p>'+(s.stats.ordersCast?'<p>破阵 '+(s.stats.ordersBroken||0)+' 次　·　见招 '+s.stats.ordersCast+' 式</p>':'')+(gift?.note?'<p>'+gift.note+'</p>':'')+stats(s)+
     '<div class="line">'+btn(s.practice?'start':'again',s.practice?'正式出阵':'再战同图','go','data-focus')+(s.build127?.mask?'':btn('cut','截取影谱'))+
     (!s.practice?btn('newRun','另起一局'):'')+btn('home','回到山门')+'</div></div>',time(s.elapsed),'narrow'),home,true);
   lockTill=performance.now()+320;
@@ -884,8 +962,12 @@ function clipBox(){
 function playClip(clip,extra={}){
   preview={clip,t:0,paused:false,...extra};clock=performance.now();
   if(clip)change($('#caption'),C.describe(clip).label);
-  if(img.blade)animate();
-  else V.preload(['blade','pike','bow','powder','marshal']).then(a=>{Object.assign(img,a);animate()}).catch(()=>showToast('未能载入动作图集'));
+  const key=WEAPONS[clip?.w]?.id,request=preview;
+  if(!key||img[key])animate();
+  else V.preload([key]).then(a=>{
+    Object.assign(img,a);
+    if(preview===request)animate()
+  }).catch(()=>{if(preview===request)showToast('未能载入动作图集')});
 }
 function cutPage(){
   const auto=s.highlight||C.cut(s);
@@ -941,6 +1023,19 @@ function click(e){
 function act(text){
   const [a,t]=text.split(':'),i=Number(t);
   try{
+    if(a.startsWith('sm-')){
+      if(screen==='end'&&performance.now()<lockTill)return;
+      if(a==='sm-home')return ForgeUI.open(0,home);
+      if(a==='sm-workshop')return ForgeUI.open(0,()=>workshop127(tab127));
+      if(a==='sm-loadout'||a==='sm-challenge')return ForgeUI.open(a==='sm-loadout'?0:5,loadout);
+      if(a==='sm-loot')return ForgeUI.open(0,()=>finishPage(),s.found);
+      if(screen==='armory')return ForgeUI.dispatch(text);
+      return;
+    }
+    if(a.startsWith('hr-')){
+      if(screen==='end'&&performance.now()<lockTill)return;
+      return Horizon.dispatch(a,t,s,screen);
+    }
     if(a.endsWith('127')||a.endsWith('131'))return edit127(a,i);
     switch(a){
       case 'back':return back();

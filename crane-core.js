@@ -53,6 +53,7 @@ const JOBS129=[
  ['连锋客','连续命中满 5 次后，后续攻击增伤 30%'],
  ['镇岳僧','气血低于三成时减伤 45%']
 ];
+const armPack=typeof module==='object'&&module.exports?require('./crane-arms.js'):globalThis.CraneArms;
 const WEAPONS=[
   {id:'blade',name:'照雪刀',kind:'近战 · 横斩',art:'月满长川',reach:121,arc:1.21,
    note:'连斩第三刀横扫一圈。闪身贴近后，出刀可追击。',fin:'回旋斩击两次，斩落周围飞矢。'},
@@ -64,9 +65,9 @@ const WEAPONS=[
    note:'按住普攻连发，第三炮命中后引爆周围。主动闪身或走位抵消后坐力。',fin:'沿瞄准方向依次爆开五枚火雷，压住敌人的进攻路线。'},
   {id:'marshal',name:'沈砚秋',kind:'女巡捕 · 穿射',art:'一线天',reach:710,arc:.08,
    note:'按住瞄准，蓄力到 70% 至 90% 之间松开，打出贯穿会心。过早或过晚只会普通射击。',fin:'一击贯穿整条直线，反弹沿途飞矢，随后后撤。'}
-];
+,...armPack.weapons];
 const DIFFICULTY=[
-  {name:'初行',hp:1.05,damage:.90,speed:1.04,tell:1.10,parry:17,pace:1,limit:2,desc:'分批合围，金招可架。中场起提防朱印精锐。'},
+  {name:'初行',hp:1.05,damage:.90,speed:1.04,tell:1.10,parry:17,pace:1,limit:2,desc:'分批合围，满条可架。中场起提防朱印精锐。'},
   {name:'侠客',hp:1.19,damage:1.08,speed:1.13,tell:.99,parry:14,pace:.90,limit:3,desc:'鸣金令 · 招架金线可破阵。箭手会预判，守将怒后追击。'},
   {name:'修罗',hp:1.36,damage:1.29,speed:1.22,tell:.92,parry:12,pace:.79,limit:3,desc:'合围令 · 铁角先登，阵主护卫。第二章起先红后金，守将残血出两招。'},
   {name:'绝境',hp:1.54,damage:1.49,speed:1.32,tell:.85,parry:10,pace:.70,limit:4,desc:'锁阵令 · 每阵多一波。横扫后进青圈，守将残血三连。破势可截招。'}
@@ -113,7 +114,104 @@ const BOOKS=[
 const has=(s,id)=>s.books.includes(id);
 const countSet=(s,k)=>s.books.reduce((n,id)=>n+(BOOKS[id].set===k),0);
 const pair=(s,k)=>countSet(s,k)>=2;
-const guardTime=s=>DIFFICULTY[s.diff].parry+3+(has(s,7)?6:0)+[0,9,18,36][((s.build127?.mask||0)>>4)&3];
+// The last 8 ticks before the bright cue are forgiving too. Do not advertise
+// a full bar until K can actually cover the strike. A missed tap can buffer
+// into the last part of a dodge or a nearly finished guard cooldown.
+const guardTime=s=>DIFFICULTY[s.diff].parry+14+Smith.get(s,'guard')+(has(s,7)?6:0)+[0,9,18,36][((s.build127?.mask||0)>>4)&3];
+const guardCd=s=>has(s,7)?29:38;
+const guardWindow=s=>guardTime(s)-8;
+const canBuffer=p=>p.guardCd<=8&&p.evading<=8;
+function arrowEta(b,p){
+  const x=p.x-b.x,y=p.y-b.y,d=x*Math.cos(b.a)+y*Math.sin(b.a);
+  const side=x*x+y*y-d*d,r=b.r+p.r;
+  if(d<0||side>=r*r)return Infinity;
+  const t=Math.max(1,Math.ceil((d-Math.sqrt(r*r-side))/b.speed));
+  return t<=b.life&&(!b.turn||t<=b.turn)?t:Infinity;
+}
+// A projectile cue follows its flight until impact. A long-distance shot
+// must not tell the player to parry while the bow is still being drawn.
+function moveDelay(s,e,z){
+  // The bamboo lamp refreshes slow while the enemy stands inside it.
+  // Count the next even ticks that the actual enemy step will skip.
+  const lamp=s.road?.rune===1&&s.road.room.lamp;
+  const spanSlow=lamp&&distance(e,lamp)<140?Math.max(e.slow,lamp.life+3):e.slow;
+  const odd=s.tick&1;
+  const slow=Math.max(0,Math.min(z.life-1+odd,Math.floor(((spanSlow||0)-1+odd)/2)));
+  return slow+flightDelay(z,s.p);
+}
+function flightDelay(z,p){
+  return z.kind==='shoot'?Math.max(0,Math.ceil((distance(z,p)-p.r-8)/z.speed)-1):0;
+}
+function parryCue(s,e){
+  const p=s.p;
+  let z=e.move,eta=Infinity,span=0;
+  if(z){
+    const extra=moveDelay(s,e,z);
+    eta=z.life+extra;span=z.max+extra;
+  }
+  for(const v of s.zones){
+    if(v.owner!==e.id||v.good||v.cancelled||v.life>=eta)continue;
+    const fly=v.kind==='shoot'?Math.max(0,Math.ceil((distance(v,p)-p.r-8)/v.speed)):0;
+    if(v.life+fly>=eta||(!fly&&!inside(v,p)&&z))continue;
+    eta=v.life+fly;span=v.max+fly;z=v;
+  }
+  for(const b of s.shots)if(b.owner===e.id&&!b.friendly){
+    const t=arrowEta(b,p);
+    if(t<eta){z=b;eta=t;span=Math.max(eta,b.cueSpan||56)}
+  }
+  if(!z||!Number.isFinite(eta))return null;
+  return cueState(s,z,eta,span);
+}
+function cueState(s,z,eta,span){
+  const p=s.p,win=guardWindow(s);
+  const queued=Math.max(p.guardCd,p.evading);
+  const held=p.guard>eta||p.immune>eta&&p.volley133>eta&&z.projectile;
+  const ready=eta<=win;
+  const available=held||p.guardCd<=1&&!p.evading||canBuffer(p)&&queued<=eta;
+  const fill=ready?1:clamp((span-eta)/Math.max(1,span-win),0,.985);
+  return {z,eta,fill,ready,available,held,shot:!!z.projectile||z.kind==='shoot'};
+}
+// The upper bar belongs to each opponent. The action button is a local
+// prompt, so an attacker in another lane must not spend the player's guard.
+function guardPrompt(s){
+  const p=s.p;
+  if(p.guard||p.guardQueue||!canBuffer(p)||s.practice===true&&s.step<2)return false;
+  const within=guardWindow(s);
+  for(const e of s.enemies){
+    const z=e.move;
+    if(!z||e.hp<=0||z.cancelled||z.life>within)continue;
+    const eta=z.life+moveDelay(s,e,z);
+    if(eta<=within&&cueState(s,z,eta,z.max).available&&
+       (z.kind==='shoot'?aimed(z,p,8):inside(z,p)))return true;
+  }
+  for(const z of s.zones){
+    if(z.good||z.cancelled||z.life>within)continue;
+    const eta=z.life+(z.kind==='shoot'?Math.max(0,Math.ceil((distance(z,p)-p.r-8)/z.speed)):0);
+    if(eta<=within&&cueState(s,z,eta,z.max).available&&
+       (z.kind==='shoot'?aimed(z,p,8):inside(z,p)))return true;
+  }
+  for(const b of s.shots){
+    if(b.friendly)continue;
+    const eta=arrowEta(b,p);
+    if(eta>within)continue;
+    const cue=cueState(s,b,eta,b.cueSpan||56);
+    if(cue.available&&!cue.held)return true;
+  }
+  const v=s.road?.room?.volley;
+  if(v&&v.life<=within&&aimed(v,p,11)){
+    const eta=v.life+flightDelay(v,p);
+    return eta<=within&&!!cueState(s,v,eta,v.max).available;
+  }
+  return false;
+}
+function aimed(z,p,r){
+  const x=p.x-z.x,y=p.y-z.y,n=z.count||1;
+  for(let i=0;i<n;i++){
+    const a=z.a+(i-(n-1)/2)*(z.spread||0),u=Math.cos(a),v=Math.sin(a);
+    if(x*u+y*v>=0&&Math.abs(x*v-y*u)<p.r+r)return true;
+  }
+  return false;
+}
 const mix133=[
  [0,1,'裂甲','普攻削势 +25%'],[0,2,'风火','闪后 1.5 秒普攻 +18%'],[0,3,'燃心','普攻回气 +3'],
  [1,2,'回风','招架补一次闪身'],[1,3,'金露','每阵前五次招架回血 5'],[2,3,'踏莲','极闪回气 +15']
@@ -128,8 +226,8 @@ function tones133(s){
 }
 const breadth133=s=>SETS.reduce((m,_,k)=>m+(countSet(s,k)>0),0);
 const maxDash=s=>has(s,12)?3:2;
-const dashCd=s=>has(s,13)?51:76;
-const maxStages=s=>s.mode===3?Infinity:s.mode===2?3:9;
+const dashCd=s=>Math.round((has(s,13)?51:76)*(1-Smith.get(s,'dash')/100));
+const maxStages=s=>s.road?s.road.steps.length:s.mode===3?Infinity:s.mode===2?3:9;
 const isBoss=i=>i%3===2;
 const chapter=i=>Math.floor(i/3);
 const STAGES=[
@@ -145,7 +243,7 @@ const STAGES=[
 ];
 // Row order also indexes the hand-drawn atlases. Distances are simulation units.
 const FOES=[
-  ['绯刃',85,84,17,84,70,'横刀近斩，金光收拢时招架。'],
+  ['绯刃',85,84,17,84,70,'横刀近斩，横条满时招架。'],
   ['鹰弓',67,74,16,400,58,'拉开距离射箭。招架可将箭反弹给射手。'],
   ['铁角',158,70,24,345,105,'蓄势后直线冲撞，向侧面移动。'],
   ['狐祝',88,66,18,405,68,'在脚下布阵，离开红圈后追击。'],
@@ -236,7 +334,7 @@ function aimAhead(p,frames){
 const LESSON=[
   ['走位','移动到青色光圈里。'],
   ['出手','用普攻命中三次。弓可以点按速射。'],
-  ['招架','站进金色扇面，等金光收拢时招架。'],
+  ['招架','站进扇面，头顶横条蓄满亮出「架」时按招架。'],
   ['闪身','留在红圈内，等边线亮起再闪身穿过。'],
   ['绝技','气已蓄满，朝陪练释放绝技。'],
   ['唤影','按下唤影，刚才的走位和进攻会重现。'],
@@ -264,6 +362,7 @@ function objectsFor(s){
   return coords.map(([x,y],n)=>({id:ids[n],x,y:flip?660-y:y,spent:false}));
 }
 function trigger(s,z){
+  if(s.road)Road.hitObj(s,z);
   for(const o of s.objects||[]){
     if(o.spent||!inside(z,o,29))continue;
     o.spent=true;
@@ -302,12 +401,14 @@ function enter(s){
   s.next=15;s.phase='fight';s.roomTime=0;s.roomHits=0;s.roomKills=0;s.roomParry=0;s.choices=[];
   const p=s.p;
   Object.assign(p,{ink:Math.max(45,p.ink??100),swap:0,x:isBoss(s.stage)?294:W*.5,y:342,vx:0,vy:0,dir:0,face:1,walk:0,
-    dash:maxDash(s),dashClock:0,evading:0,immune:0,exposed:0,guard:0,guardCd:0,
+    dash:maxDash(s),dashClock:0,evading:0,immune:0,exposed:0,guard:0,guardCd:0,guardQueue:0,
     attack:null,lock:0,chain:0,link:0,streak:0,draw121:0,qi:clamp(p.qi,0,100),charge:0,shotHeld:false,
-    volley133:0,bonus:0,perfect:false,perfectDash:false,dashHit:[],combo:0,queued:null,hit:0,lastHit:0});
+    bastion:0,volley133:0,bonus:0,perfect:false,perfectDash:false,dashHit:[],combo:0,queued:null,hit:0,lastHit:0});
   if(pair(s,3))heal(s,12+6*(countSet(s,3)-2));
   if(!s.cleared&&s.seal===3){p.qi=100;p.max=96;p.hp=Math.min(p.max,p.hp)}
   if(s.practice){s.goal=at(738,328);s.next=-1}
+  if(s.road)Road.setup(s);
+  if(s.smith)Smith.prep(s);
 }
 // 对练从正式模拟器建立临时战局，不进入正式档案、战绩或结算。
 function spar121({type=0,diff=1,weapon=0,form=0,seed=1}={}){
@@ -343,6 +444,8 @@ function spawn(s){
     }
     if(distance(o,s.p)<120)o=at(s.p.x<560?959:161,334);
     const e=addFoe(s,type,o.x,o.y,i);
+    if(s.road)Road.tag(s,e,i);
+    if(s.smith)Smith.enemy(s,e);
     if(s.field===2&&i===0&&s.mark==null)s.mark=e.id;
     if(e.elite)pop(s,e,'精锐','#ffc29d');
     if(type>5)events(s,'boss',{id:type});
@@ -351,7 +454,7 @@ function spawn(s){
   if(s.spar121?.form===2){
     const lord=s.enemies[old];lord.hp=Math.floor(lord.max/3);lord.enraged=true
   }
-  if(!s.practice&&s.diff>0&&s.enemies[old]&&(!s.spar121||s.spar121.form===1)){
+  if(!s.practice&&s.diff>0&&(!s.road||s.road.room.m==='b')&&s.enemies[old]&&(!s.spar121||s.spar121.form===1)){
     // 一波只有一位阵主。标记存 ID，断线续战不需要重建对象引用。
     if(s.order121)for(const z of s.zones)if(z.order121===s.order121.id)z.cancelled=true;
     const e=s.enemies[old];
@@ -378,7 +481,7 @@ function breakOrder121(s,e){
 }
 // 三位守将最后三分之一血各有一次专属连招。须等当前招式收势才会发动。
 function lastStand121(s){
-  if(s.diff<2||!isBoss(s.stage))return;
+  if(s.road||s.diff<2||!isBoss(s.stage))return;
   const e=s.enemies.find(v=>v.type>=6&&v.hp>0&&v.hp*3<=v.max&&!v.last121);
   if(!e||e.spawn||e.stun||e.break||e.recover||e.move)return;
   e.last121=true;
@@ -482,6 +585,7 @@ function offer(s,reroll=false){
     const diverse=pool.filter(id=>!s.choices.some(j=>BOOKS[j].set===BOOKS[id].set));
     add(take(diverse.length?diverse:pool))
   }
+  if(s.road)Road.choices(s,t);
 }
 function reroll(s){
   if(s.phase!=='pick'||!s.rolls)return false;
@@ -489,7 +593,9 @@ function reroll(s){
 }
 function pick(s,id,bounty=false){
   if(s.phase!=='pick')return false;
-  if(id===-1){
+  if(s.road&&id<-1){
+    if(!Road.take(s,id))return false;
+  }else if(id===-1){
     if(s.p.hp>=s.p.max)return false;
     heal(s,Math.max(60,Math.ceil(s.p.max*.4)));
   }else{
@@ -513,8 +619,8 @@ function clearRoom(s){
   s.stats.score+=500+(s.roomHits?0:350)+(s.bounty?450:0)+Math.max(0,360-Math.floor(s.roomTime/10));
   s.shots=[];s.zones=[];s.freeze=0;
   if(s.cleared===maxStages(s)){s.phase='won';events(s,'won');return}
-  const regained=isBoss(s.stage)?22:8;
-  heal(s,regained);
+  const regained=s.road?Road.repairs(s):isBoss(s.stage)?22:8;
+  heal(s,regained+Smith.get(s,'medicine'));
   s.phase='pick';s.draft=s.mode===2?2:1;
   offer(s);events(s,'cleared');
 }
@@ -544,6 +650,7 @@ function inside(z,o,r=0){
   const d=distance(z,o);
   switch(z.shape){
     case 'sector':return d<=z.r+r&&(d<=r||delta(angle(z,o),z.a)<=z.arc+Math.asin(Math.min(1,r/(d||1))));
+    case 'sweep':return d>=z.inner-r&&d<=z.r+r&&delta(angle(z,o),z.a)<=z.arc+Math.asin(Math.min(1,r/(d||1)));
     case 'ring':return d>=z.inner-r&&d<=z.r+r;
     case 'lane':return lineDist(z,z.to,o)<=z.r+r;
     case 'disc':return d<=z.r+r;
@@ -589,7 +696,7 @@ function pose(s){
   const a=p.attack;
   if(a){
     if(a.art)return a.age<5?10:a.age<14?9:11;
-    if(s.weapon>=2)return a.art?10:a.age<=3?6:a.age<=8?7:4;
+    if([2,3,4].includes(s.weapon))return a.art?10:a.age<=3?6:a.age<=8?7:4;
     if(a.n===0)return a.age<a.wind?5:a.age<a.wind+5?6:7;
     if(a.n===1)return a.age<a.wind?8:a.age<a.wind+5?9:13;
     return a.age<a.wind?10:a.age<a.wind+6?11:8;
@@ -635,7 +742,7 @@ function cut(s,end=s.roomTime){
   return {v:1,w:s.weapon,path:poses.map(shifted),moves:moves.map(shifted)};
 }
 function validClip(c){
-  if(!c||c.v!==1||![0,1,2,3,4].includes(c.w)||!Array.isArray(c.path)||!Array.isArray(c.moves)||
+  if(!c||c.v!==1||!Number.isInteger(c.w)||!WEAPONS[c.w]||!Array.isArray(c.path)||!Array.isArray(c.moves)||
      !c.path.length||c.path.length>61||!c.moves.length||c.moves.length>36)return false;
   let t=-1, strikes=-40, arts=0, dash=-16,guards=-12;
   for(const a of c.path){
@@ -663,7 +770,7 @@ function validClip(c){
 function describe(c){
   const count=k=>c.moves.filter(m=>m[1]===k).length;
   const n=count(0),g=count(1),d=count(2),q=count(3);
-  return {name:(q?'天翔':g?'回澜':d?'掠影':n>=6?'连星':'听雨')+['刀','枪','弓','炮','铳'][c.w],
+  return {name:(q?'天翔':g?'回澜':d?'掠影':n>=6?'连星':'听雨')+['刀','枪','弓','炮','铳','刺','锤','镰','扇','轮','琴','盾'][c.w],
     label:[[n,'击'],[g,'架'],[d,'闪'],[q,'绝']].filter(a=>a[0]).map(a=>a.join('')).join(' · ')};
 }
 function sample(c,t){
@@ -717,7 +824,7 @@ function callGhost(s,aim){
       friendly(s,disc(old,122),50,46,'echo');
       for(const b of s.shots)if(!b.friendly&&distance(old,b)<160)reflect(s,b);
     }
-    s.stats.swaps++;
+    s.stats.swaps++;if(s.smith)Smith.proc(s,5);
     if(s.practice===true&&s.step===6){s.phase='taught';events(s,'won')}
     return;
   }
@@ -727,12 +834,12 @@ function callGhost(s,aim){
   let a=choose(s,aim),o=offset(p,a+PI/2,48),target=nearest(s,a);
   if(target&&s.seal!==1){
     a=angle(target,p)+PI;
-    o=bound(offset(target,a,[81,148,194,179,235][c.w]));
+    o=bound(offset(target,a,[81,148,194,179,235,74,98,174,159,219,168,79][c.w]));
     a=angle(o,target);
   }
   s.echo=makeGhost(c,o,a);s.used=clone(c);
   if(s.slot<s.deck.length)s.slot=(s.slot+1)%s.deck.length;
-  p.ink=0;s.stats.echoes++;
+  p.ink=0;s.stats.echoes++;if(s.smith)Smith.proc(s,4,target);
   effect(s,'summon',ghostAt(s.echo));
   if(s.practice===true&&s.step===5)s.step=6;
 }
@@ -741,6 +848,7 @@ function ghostFire(s,g,m){
   if(m[1]===1){g.guard=16;effect(s,'ward',o);return}
   if(m[1]===2){effect(s,'trail',o,{a,ghost:true});return}
   const fin=m[5]===2,power=m[6]/40;
+  if(w>=5)return Arms.arc(s,w,o,a,m[5],m[6],true,m[1]===3);
   if(m[1]===3){
     const z=w===1||w===4?lane(o,offset(o,a,w===4?837:430),68):disc(w>=2?bound(offset(o,a,165)):o,193);
     friendly(s,z,74,52,'echo');return;
@@ -753,7 +861,7 @@ function ghostFire(s,g,m){
 function enemyGhost(s,c){
   if(!c||s.mirror)return;
   const p=s.p,a=p.x<560?0:PI;
-  const anchor=bound(offset(p,a,[92,140,228,197,266][c.w]));
+  const anchor=bound(offset(p,a,[92,140,228,197,266,81,120,167,186,211,165,74][c.w]));
   s.mirror=makeGhost(c,anchor,a+PI,true);
   effect(s,'phantom',anchor);events(s,'warning',{text:'敌影复招 · 招架可破'});
 }
@@ -765,7 +873,7 @@ function stepGhost(s,g){
       if(m[0]===g.time)ghostFire(s,g,m);
     }else if(m[0]===g.time+36&&(m[1]===0||m[1]===3)){
       const o=transform(g,m[2],m[3]),a=m[4]/100+g.rotate,w=g.clip.w;
-      const z=m[1]===3?disc(o,172):w===0?sector(o,a,136,1.33):lane(o,offset(o,a,w===1?232:552),w===1?38:19);
+      const z=w>=5?Arms.mirror(o,a,w,m[1]===3,m[5]):m[1]===3?disc(o,172):w===0?sector(o,a,136,1.33):lane(o,offset(o,a,w===1?232:552),w===1?38:19);
       hostile(s,z,36,m[1]===3?19:12,null,true,'镜中招',{ghost:true});
     }
   }
@@ -788,8 +896,10 @@ function cancel(p){
   p.attack=null;p.lock=0;p.queued=null;p.charge=0;p.shotHeld=false;
 }
 function strike(s,e,dmg,poise,source,impact={}){
-  if(e.hp<=0||e.spawn>0)return false;
+  if(e.hp<=0||e.spawn>0||e.shift)return false;
   const p=s.p,stats=s.stats,own=source==='basic',echo=source==='echo';
+  if(s.road?.room?.plan&&Tactics.shield(s,e,source,impact))return true;
+  if(s.spar121?.focus===7&&e.type>=6)return true;
   const blocked=e.type===4&&!e.break&&!e.stun&&delta(e.dir,angle(e,impact.origin||p))<1.43&&
      ['basic','echo','wave'].includes(source);
   const comboHit=own||source==='art'||source==='counter';
@@ -826,7 +936,7 @@ function strike(s,e,dmg,poise,source,impact={}){
     const last=echo?e.lastPlayer:e.lastShade;
     if(last!=null&&s.tick-last<=(s.seal===1?25:13)&&s.tick>=(e.linkCd||0)){
       dmg+=47;poise+=38;stats.links++;if(s.build127?.job===12){dmg+=60;qi(s,12)}stats.score+=45;
-      e.linkCd=s.tick+16;effect(s,'link',e);pop(s,e,'合璧','#92ffe1');ink(s,12);
+      if(s.smith)Smith.proc(s,6,e);e.linkCd=s.tick+16;effect(s,'link',e);pop(s,e,'合璧','#92ffe1');ink(s,12);
       if(e.type===8)crack(s,8);
     }
     if(echo)e.lastShade=s.tick;else e.lastPlayer=s.tick;
@@ -845,12 +955,20 @@ function strike(s,e,dmg,poise,source,impact={}){
     case 14:if(p.streak>5)dmg*=1.3;break
   }
   if(s.build127){const b=s.build127;dmg*=(1+b.v[1]/100)*(b.mask&2?10:1);poise*=1+b.v[4]/100}
-  const n=Math.max(1,Math.round(dmg));
+  if(s.smith)[dmg,poise]=Smith.strike(s,e,source,impact,dmg,poise);
+  const n=Road.woundLimit(e,Math.max(1,Math.round(dmg)));
+  if(!n)return false;
   stats.damage+=Math.min(n,e.hp);
   e.hp-=n;e.hit=6;
   if((own||source==='counter')&&!blocked){
     if(own){
-      stats.hits++;if(s.build127?.job===8){ink(s,5)}
+      stats.hits++;
+      if(s.smith){
+        ink(s,Smith.get(s,'ink'));
+        if(impact.fin&&s.smith.lastFin!==s.tick){s.smith.lastFin=s.tick;Smith.proc(s,8,e)}
+        if(stats.hits%6===0)Smith.proc(s,11,e);
+      }
+      if(s.build127?.job===8){ink(s,5)}
       qi(s,(impact.fin?10:6)+(has(s,21)?6:0));ink(s,impact.fin?8:5);
       if(has(s,5)&&stats.hits%4===0)shoot(s,p,angle(p,e),12,58,0,'wave',16,32,true);
     }
@@ -860,21 +978,28 @@ function strike(s,e,dmg,poise,source,impact={}){
     e.poise-=poise;
     if(e.poise<=0&&e.hp>0){
       e.break=s.practice?76:Math.max(44,(e.type>=6?86:e.elite?62:71)-s.diff*6);e.move=null;e.recover=0;e.stun=e.break;e.poise=0;
+      if(s.smith){e.break+=Smith.get(s,'heavy');e.stun=e.break;Smith.interrupt(s,e);Smith.proc(s,2,e)}
       e.cd=14;stats.breaks++;if(s.build127?.job===11){heal(s,8)}stats.score+=55;ink(s,9);
       pop(s,e,'破势','#ffe595');effect(s,'break',e,{r:e.r});
     }
   }
+  if((e.break||e.shift||e.hp<=0)&&s.road?.room?.plan)Tactics.broken(s,e);
   if((e.break||e.hp<=0)&&s.order121?.id===e.id)breakOrder121(s,e);
+  if((e.break||e.hp<=0)&&(e.roadSkin!=null||e.duel))Road.interrupt(s,e);
   if(source!=='burn'||!s.practice)effect(s,'impact',e,{n,source,fin:!!impact.fin,blocked,tip:!!impact.tip});
   if(s.practice===true&&s.step===1&&stats.hits>=3){
     s.step=2;e.stun=0;e.break=0;e.cd=34;e.move=null;e.poise=e.posture||FOES[e.type].poise;
     p.attack=null;p.lock=0;
   }
+  if(s.road?.room?.plan)Tactics.remember(s,e,source,impact);
+  else if(s.road&&e.type>=6)Tactics.rally(s,e,source);
   if(s.practice)e.hp=e.max;
   if(e.hp<=0){
+    if(s.road)Road.defeated(s,e);
+    if(s.smith){Smith.interrupt(s,e);Smith.proc(s,9)}
     e.move=null;stats.kills++;if(s.build127?.job===5){heal(s,4)}s.roomKills++;stats.score+=e.type>5?800:100;
     if(s.mark===e.id){s.mark=null;events(s,'warning',{text:'令旗已破'})}
-    effect(s,'defeat',e,{kind:e.type,face:e.face,r:e.r});
+    effect(s,'defeat',e,{kind:e.type,face:e.face,r:e.r,skin:e.roadSkin});
     if(has(s,20)&&s.roomKills<=6)heal(s,Math.max(6,Math.ceil(p.max*.03)));
     if(has(s,3))delayHit(s,disc(e,154),7,72,42,'fire');
     if(e.type>5)s.freeze=5;
@@ -890,6 +1015,7 @@ function delayHit(s,z,frames,damage,poise,source){
   s.zones.push({...z,life:frames,max:frames,damage,poise,source,good:true});
 }
 function reflect(s,b){
+  if(s.road)Road.reflected(s,b);
   const foe=s.enemies.find(e=>e.id===b.owner&&e.hp>0);
   const a=foe?angle(b,foe):b.a+PI;
   b.a=a;b.speed=10;b.damage=48*(has(s,11)?2:1);b.r=10;b.life=100;
@@ -901,11 +1027,12 @@ function preserveDraw121(s){
 }
 function deflect(s,e,obj){
   const p=s.p;
-  p.immune=13;p.guard=0;p.guardCd=0;p.hit=0;p.lock=0;
+  if(s.weapon===11){p.bastion=Math.min(3,(p.bastion||0)+1);pop(s,p,'盾印 ×'+p.bastion,'#ffe19b')}
+  p.immune=18;p.guard=0;p.guardCd=0;p.guardQueue=0;p.hit=0;p.lock=0;
   p.attack={age:0,wind:0,n:1,sent:true,end:11};p.dir=e?angle(p,e):p.dir;
   preserveDraw121(s);
   if(s.observe121)s.observe121.parry=Math.min(2,s.observe121.parry+1);
-  s.stats.parries++;if(s.build127?.job===9){heal(s,6)}s.stats.score+=60;s.roomParry++;
+  s.stats.parries++;if(s.smith){Smith.interrupt(s,e);Smith.proc(s,0,e)}if(s.build127?.job===9){heal(s,6)}s.stats.score+=60;s.roomParry++;
   if(countSet(s,1)){
     if(countSet(s,2)&&p.dash<maxDash(s)){p.dash++;if(p.dash===maxDash(s))p.dashClock=0;pop(s,p,'回风','#75efcf')}
     if(countSet(s,3)&&s.roomParry<=5)heal(s,5)
@@ -914,6 +1041,8 @@ function deflect(s,e,obj){
   s.freeze=4;effect(s,'clash',p);pop(s,p,'弹反','#ffecac');
   if(e){
     e.follow121=0;
+    if(e.roadSkin!=null||e.duel)Road.interrupt(s,e);
+    if(e.duel&&obj.moveName121==='照壁反矢'){e.duel.screen=0;e.stun=Math.max(e.stun,38);e.move=null;pop(s,e,'镜破')}
     if(obj.projectile&&e.move?.reply121){e.move=null;e.cd=20}
   }
   if(obj.order121&&e)breakOrder121(s,e);
@@ -925,7 +1054,7 @@ function deflect(s,e,obj){
   crack(s,6);
   if(has(s,10)&&s.roomParry<=5)heal(s,Math.max(8,Math.ceil(s.p.max*.05)));
   if(has(s,6))friendly(s,disc(p,194),78,48,'counter');
-  if(e&&e.hp>0&&!obj.projectile){
+  if(e&&e.hp>0&&!obj.projectile&&!obj.placed){
     e.stun=Math.max(e.stun,e.type>5?19:34);e.move=null;
     strike(s,e,53,68+(pair(s,1)?40+16*(countSet(s,1)-2):0),'counter',{fin:true});
   }
@@ -940,7 +1069,7 @@ function hurt(s,damage,e,parryable,name,obj={}){
     if(!p.perfectDash&&p.evading>=4){
       preserveDraw121(s);
       if(s.observe121)s.observe121.evade=Math.min(2,s.observe121.evade+1);
-      p.perfectDash=true;s.stats.evades++;if(s.build127?.job===10){qi(s,25)}s.stats.score+=52;crack(s,6);
+      p.perfectDash=true;s.stats.evades++;if(s.smith)Smith.proc(s,1,e);if(s.road)Road.perfect(s);if(s.build127?.job===10){qi(s,25)}s.stats.score+=52;crack(s,6);
       qi(s,20+(countSet(s,2)&&countSet(s,3)?15:0));ink(s,22);p.immune=Math.max(p.immune,16);s.freeze=2;
       effect(s,'perfect',p);pop(s,p,'掠影','#a4fffc');
       if(has(s,16)){qi(s,18);for(const f of s.enemies)if(distance(f,p)<370)f.slow=Math.max(180,f.slow||0)}
@@ -948,32 +1077,43 @@ function hurt(s,damage,e,parryable,name,obj={}){
     }
     return false;
   }
-  if(p.guard>0){deflect(s,e,obj);p.volley133=13;return true}
+  if(p.guard>0){deflect(s,e,obj);p.volley133=18;return true}
   if(p.volley133>0&&obj.projectile)return true
   if(p.immune>0)return false;
   if(s.echo?.guard&&distance(ghostAt(s.echo),p)<125){
     s.echo.guard=0;effect(s,'clash',p);p.immune=10;return true;
   }
   if(s.practice){
-    pop(s,p,s.practice===true?(s.step===2?'亮金时按招架':'本课练习闪身'):'受击','#ffb89b');
+    pop(s,p,s.practice===true?(s.step===2?'横条满时按架':'本课练习闪身'):'受击','#ffb89b');
     p.immune=19;return false;
   }
+  return suffer(s,damage,e,parryable,name,obj);
+}
+function suffer(s,damage,e,parryable,name,obj){
+  const p=s.p;
   let n=damage*DIFFICULTY[s.diff].damage*(s.mode===3?Math.min(3,1+s.cleared*.04):1);
+  if(s.road){
+    if(!s.roomHits&&Road.has(s.road,5))n*=.5;
+    s.road.hits++;
+  }
   if(!s.roomHits&&breadth133(s)===4){n*=.5;pop(s,p,'四象','#8ed8ff')}
   if(has(s,19)&&s.roomHits<2)n*=.5;
   if(s.build127?.mask&1)return false;
   if(s.build127?.job===6&&s.roomHits<2)n*=.6;
   if(s.build127?.job===15&&p.hp<p.max*.3)n*=.55;
   if(s.build127)n*=1-s.build127.v[2]/100;
+  if(s.smith)n=Smith.block(s,n,e,obj);
   n=Math.round(n);s.stats.combo=0;p.streak=0;
   s.roomHits++;p.hp=Math.max(0,p.hp-n);p.immune=37;p.hit=13;p.guard=0;cancel(p);
   s.freeze=3;effect(s,'wound',p,{n});s.cause=name;
+  if(n&&s.smith)Smith.proc(s,10,e);
   if(s.spar121){
     const a=s.spar121;
     a.last={name,type:e?.type,shape:obj.shape,projectile:!!obj.projectile,parryable,
-      reply:!!obj.reply121,follow:!!obj.link121,hp:n};
+      floor:!!obj.floor,reply:!!obj.reply121,follow:!!obj.link121,hp:n};
     if(!a.names.includes(name))a.names.push(name)
   }
+  if(p.hp<=0&&s.spar121?.focus===7)p.hp=1;
   if(p.hp<=0){
     if(has(s,23)&&!s.revived){
       s.revived=true;heal(s,Math.max(50,Math.ceil(p.max*.35)));p.immune=130;events(s,'warning',{text:'涅槃 · 复起'});
@@ -995,10 +1135,13 @@ function firearm(s,o,a,w,fin,power,echo=false){
   if(!echo&&!cannon&&fin)pop(s,o,'会心','#92ffe1');
 }
 function fly(s,b){
+  if(b.kind===9&&Arms.fly(s,b))return;
+  if(s.road||b.turn||b.split||b.seek)Road.flight(s,b);
   const old=pos(b);b.x+=Math.cos(b.a)*b.speed;b.y+=Math.sin(b.a)*b.speed;
   b.life--;
   if(b.friendly){
-      trigger(s,lane(old,b,b.r));
+    if(isBoss(s.stage)&&Road.screen(s,b,old))return;
+    trigger(s,lane(old,b,b.r));
     for(const e of s.enemies){
       if(e.spawn||e.hp<=0||b.struck.includes(e.id)||lineDist(old,b,e)>e.r+b.r)continue;
       if(strike(s,e,b.damage,b.poise,b.source,{fin:b.fin,origin:old}))b.struck.push(e.id);
@@ -1018,9 +1161,10 @@ function fly(s,b){
 }
 // Tap timing matters. Buffered inputs expire after 8 frames, so no queued move plays late.
 function beginAttack(s,dir,charge=0){
-  const p=s.p,w=s.weapon,chain=w===4?(charge>=28&&charge<=36?2:0):w===2?(charge>=39?2:0):p.link>0?(p.chain+1)%3:0;
-  const wind=w>=2?0:w===1?[5,6,9][chain]:[4,5,8][chain];
-  const end=w===3?(chain===2?25:12):w===4?19:w===2?13:w===1?[20,21,29][chain]:[17,18,26][chain];
+  const p=s.p,w=s.weapon;let chain=w===4?(charge>=28&&charge<=36?2:0):w===2?(charge>=39?2:0):p.link>0?(p.chain+1)%3:0;
+  let wind=w>=2?0:w===1?[5,6,9][chain]:[4,5,8][chain];
+  let end=w===3?(chain===2?25:12):w===4?19:w===2?13:w===1?[20,21,29][chain]:[17,18,26][chain];
+  if(w>=5)[chain,wind,end]=armPack.rhythm(w,charge,chain);
   p.chain=chain;p.dir=choose(s,dir);p.link=end+26;p.lock=end;p.queued=null;p.charge=0;
   p.attack={age:0,wind,end,n:chain,sent:false,charge,a:p.dir};
   s.stats.attacks++;
@@ -1030,6 +1174,7 @@ function release(s,a){
   a.sent=true;
   if(w<2)nudge(p,a.a,w===1?(fin?24:9):(fin?19:12));
   remember(s,0,a.a,n,a.charge);
+  if(w>=5)return Arms.arc(s,w,p,a.a,n,a.charge);
   if(w===3||w===4){
     firearm(s,p,a.a,w,fin,a.charge/40);
     nudge(p,a.a+PI,w===3?(fin?26:8):fin?19:5);return;
@@ -1059,9 +1204,10 @@ function ultimate(s,aim){
   p.dir=choose(s,aim);p.immune=32;p.qi=(has(s,22)?30:0)+Math.floor(Math.max(0,(s.build127?.v[3]||0)-75)/5);p.lock=23;p.fervor=180;
   p.attack={age:0,end:23,art:true,sent:true};
   if(breadth133(s)>=3)qi(s,15);
-  s.stats.arts++;if(s.build127?.job===7){qi(s,25)}s.freeze=4;remember(s,3,p.dir);
+  s.stats.arts++;if(s.smith)Smith.proc(s,3);if(s.build127?.job===7){qi(s,25)}s.freeze=4;remember(s,3,p.dir);
   effect(s,'ultimate',p,{a:p.dir,w});const a=p.dir;
-  if(w===0){
+  if(w>=5)Arms.arc(s,w,p,a,2,40,false,true);
+  else if(w===0){
     friendly(s,disc(p,201),93,52,'art',true);
     delayHit(s,disc(p,226),12,93,52,'art');
     for(const b of s.shots)if(!b.friendly&&distance(p,b)<238)b.life=0;
@@ -1089,7 +1235,7 @@ function dodge(s,c){
   const move=Math.hypot(c.x||0,c.y||0)>.12;
   const a=move?Math.atan2(c.y,c.x):Number.isFinite(c.aim)?c.aim:p.dir;
   cancel(p);p.guard=0;p.evading=12;p.immune=Math.max(p.immune,14);
-  p.dash--;p.dashDir=a;p.perfectDash=false;p.dashHit=[];p.bonus=90;
+  if(s.smith?.feather)s.smith.feather=0;else p.dash--;p.dashDir=a;p.perfectDash=false;p.dashHit=[];p.bonus=90;
   p.dir=a;remember(s,2,a);effect(s,'trail',p,{a});
   if(has(s,14))delayHit(s,disc(p,132),16,65,36,'echo');
   if(!s.practice&&[...s.zones,...s.enemies.map(e=>e.move)].some(z=>z&&!z.good&&z.life<=11&&inside(z,p)))hurt(s,0,null,false,'');
@@ -1115,9 +1261,11 @@ function controls(s,c){
   if(p.queued&&--p.queued.life<=0)p.queued=null;
   if(c.cycle)nextCard(s);
   if(c.echo&&(!school||s.step>=5))callGhost(s,c.aim);
-  if(c.dash&&(!school||s.step>=3))dodge(s,c);
-  else if((c.guard||c.defend)&&p.guardCd===0&&!p.evading&&(!school||s.step>=2)){
-    cancel(p);p.guard=guardTime(s);p.guardCd=has(s,7)?28:43;
+  if(p.guardQueue>0)p.guardQueue--;
+  if((c.guard||c.defend)&&(!school||s.step>=2)&&canBuffer(p))p.guardQueue=9;
+  if(c.dash&&(!school||s.step>=3)){dodge(s,c);p.guardQueue=0}
+  else if(p.guardQueue>0&&p.guardCd===0&&!p.evading&&(!school||s.step>=2)){
+    cancel(p);p.guardQueue=0;p.guard=guardTime(s);p.guardCd=guardCd(s);
     p.dir=choose(s,c.aim);remember(s,1,p.dir);effect(s,'ward',p);
   }else if(c.art&&!p.evading&&(!school||s.step>=4))ultimate(s,c.aim);
   if(p.evading){
@@ -1127,10 +1275,10 @@ function controls(s,c){
     }
     p.evading--;p.walking=false;p.vx=p.vy=0;
   }else{
-    const repeat=c.held&&(s.weapon===3||c.simple&&!p.lock&&!p.guard&&!p.shotHeld&&s.weapon!==4);
+    const repeat=c.held&&(s.weapon===3||c.simple&&!p.lock&&!p.guard&&!p.shotHeld&&s.weapon!==4&&s.weapon!==10);
     if((c.attack||repeat)&&(!school||s.step===1||s.step>=5))p.queued={life:9,dir:c.aim??null};
     if(p.queued&&!p.guard&&!p.lock&&p.hit<8){
-      if(s.weapon===2||s.weapon===4){
+      if(s.weapon===2||s.weapon===4||s.weapon===6||s.weapon===10){
         if(s.weapon===2&&!p.shotHeld&&p.draw121>s.tick){p.charge=20;p.draw121=0}
         p.shotHeld=true;p.queued=null
       }
@@ -1138,14 +1286,14 @@ function controls(s,c){
     }
     if(p.shotHeld){
       p.charge=Math.min(40,p.charge+1);p.dir=choose(s,c.aim);
-      if(!c.held||c.simple&&s.weapon===2&&p.charge===40){p.shotHeld=false;beginAttack(s,p.dir,p.charge)}
+      if(!c.held||c.simple&&(s.weapon===2||s.weapon===6)&&p.charge===40){p.shotHeld=false;beginAttack(s,p.dir,p.charge)}
     }
     const a=p.attack,x=c.x||0,y=c.y||0,magnitude=Math.hypot(x,y);
     if(a){
       if(!a.sent&&a.age>=a.wind)release(s,a);
       if(++a.age>=a.end)p.attack=null;
     }
-    const speed=4.16*(1+(s.build127?.v[5]||0)/100)*(has(s,13)?1.18:1)*(p.guard?.32:p.charge?.7:a?(a.art?.16:.59):1);
+    const speed=4.16*(s.road?.law===6?1.18:1)*(1+((s.build127?.v[5]||0)+Smith.get(s,'step'))/100)*(has(s,13)?1.18:1)*(p.guard?.32:p.charge?.7:a?(a.art?.16:.59):1);
     p.walking=magnitude>.12;
     p.vx=p.vy=0;
     if(p.walking){
@@ -1166,14 +1314,15 @@ function hostile(s,z,life,damage,owner,parryable,name,opts={}){
   s.zones.push(zone);return zone;
 }
 function wind(s,e,zone,name,frames,damage,parryable,kind='hit',extra={}){
-  const time=Math.max(24,Math.round(frames*(s.practice?1.22:DIFFICULTY[s.diff].tell)*(e.enraged?.88:e.elite?.96:1)));
+  let time=Math.max(24,Math.round(frames*(s.practice?1.22:DIFFICULTY[s.diff].tell)*(e.enraged?.88:e.elite?.96:1)));
+  if(e.standardLife>0&&Math.abs(e.standardLife-time)<32)time=e.standardLife+32;
   if(e.elite)damage=Math.round(damage*1.18);
   if(s.spar121&&!s.spar121.names.includes(name))s.spar121.names.push(name);
   e.move={...zone,name,life:time,max:time,damage,parryable,kind,...extra};
   const v=s.observe121;
   if(s.diff>=2&&v&&v.vx*v.vx+v.vy*v.vy>1.44&&['shoot','rush','leap','rune'].includes(kind))
     e.move.track121={x:s.p.x,y:s.p.y,vx:v.vx,vy:v.vy,swaps:s.stats.swaps};
-  // 可连携的起手亮出双环。打空的玩家会引来补刀，招架和破势可以截断。
+  // 可连携的起手亮出双箭头。打空的玩家会引来补刀，招架和破势可以截断。
   if(!s.practice&&s.diff>=2&&!extra.reply121){
     const r=s.observe121;
     e.move.link121=!!(r&&(r.miss>0||s.diff===3&&r.press>0||
@@ -1202,7 +1351,7 @@ function observe121(s){
     r.check=0
   }
   if(s.stats.attacks>(r.attacks||0)){
-    if(!r.check){r.check=s.tick+(s.weapon<2?14:32);r.hits=s.stats.hits}
+    if(!r.check){r.check=s.tick+([0,1,5,6,7,11].includes(s.weapon)?14:32);r.hits=s.stats.hits}
     if(s.tick-r.swing<28)r.press=53;
     r.swing=s.tick;r.attacks=s.stats.attacks
   }
@@ -1393,6 +1542,7 @@ function tactical121(s,e,n,d){
   return true
 }
 function prepare(s,e){
+  if(e.roadSkin!=null)return Road.prepare(s,e);
   const p=s.p,d=distance(e,p),n=e.step++,rage=e.enraged;
   if(crossfire121(s,e,d)||tactical121(s,e,n,d))return;
   // 预测只取亮招前一帧的移动方向。出招后绝不修正预警位置。
@@ -1497,13 +1647,20 @@ function zoneHit(s,z,e){
   if(z.cancelled)return;
   if(z.good){friendly(s,z,z.damage,z.poise,z.source,z.source==='art');return}
   if(z.kind==='shoot'){
+    if(!e||e.hp<=0)return;
     for(let i=0;i<z.count;i++){
       shoot(s,z,z.a+(i-(z.count-1)/2)*z.spread,z.speed,z.damage,e.id,'hostile',8);
       const arrow=s.shots[s.shots.length-1];
       arrow.moveName121=z.name;
-      if(z.reply121)arrow.reply121=true
+      arrow.cueSpan=z.max+Math.ceil(distance(z,s.p)/z.speed);
+      if(z.reply121)arrow.reply121=true;
+      if(z.turn)arrow.turn=z.turn;
+      if(z.split)arrow.split=z.split;
     }
-    effect(s,'loose',e,{a:z.a,enemy:true});return;
+    effect(s,'loose',z,{a:z.a,enemy:true});
+    if(z.after)Road.after(s,z,e,false);
+    if(e.duel)Road.resolveCounter(s,e,z,false);
+    return;
   }
   effect(s,'area',z,{zone:z,source:z.parryable?'enemy':'danger'});
   const parry=inside(z,s.p)&&hurt(s,z.damage,e,z.parryable,z.name,z);
@@ -1515,6 +1672,11 @@ function zoneHit(s,z,e){
     else{e.x=z.x;e.y=z.y}
     bound(e);
   }
+  if(z.residue)Tactics.counterseal(s,parry);
+  if(z.retainer)Tactics.pursuit(s,z,e,parry);
+  if(z.scheme!=null)Tactics.release(s,z,e,parry);
+  if(z.after)Road.after(s,z,e,parry);
+  if(e?.duel&&z.scheme==null)Road.resolveCounter(s,e,z,parry);
 }
 const WARD_TEXT=['招架或极限闪避','本体或影子踏亮玉阵','合璧两次或弹反敌影'];
 function activateWard(s,e){
@@ -1576,9 +1738,15 @@ function enemyStep(s,e){
   if(e.hp<=0)return;
   for(const key of ['hit','recover','flash','slow','stun','blink'])if(e[key]>0)e[key]--;
   if(e.break>0&&--e.break===0)e.poise=e.posture||f.poise;
-  if(f.boss&&!e.enraged&&e.hp<=e.max*.64)activateWard(s,e);
+  if(s.spar121?.focus===7&&e.type>=6||s.road?.room?.plan&&Tactics.busy(s,e))return;
+  if(f.boss){
+    if(e.shift)return;
+    if(e.roadSkin==null&&!e.enraged&&e.hp<=e.max*.64)activateWard(s,e);
+    Road.challenge(s,e);
+  }
   if(e.stun||e.recover){if(e.stun)e.follow121=0;return}
   if(s.order121?.final&&s.order121.id===e.id)return;
+  if(e.firstCall&&Tactics.retainer(s,e))return;
   if(e.back121>0){
     e.back121--;let dir=e.retreat121;
     const pos=offset(e,dir,21);
@@ -1593,7 +1761,7 @@ function enemyStep(s,e){
       remember121(s,e,z);
       zoneHit(s,z,e);
       e.recover=s.practice?19:Math.round((f.boss?10:e.elite?11:15)*dif.pace);
-      e.cd=s.practice?36:Math.round((f.boss?(e.enraged?18:28):[26,42,41,43,34,19][e.type])*dif.pace*(e.elite?.81:1));
+      e.cd=s.practice?36:Math.round((f.boss?(e.enraged?18:28):[26,42,41,43,34,19][e.type])*dif.pace*(e.elite?.81:1)/(s.smith?.env.pace||1));
       if(e.type===0&&z.kind==='rush')e.cd=4;
       if(f.boss&&((e.type===6&&e.enraged&&e.step%6===1)||(e.type===8&&z.kind==='hit')))e.cd=5;
       if(e.type===5&&z.kind==='leap')e.cd=2;
@@ -1616,6 +1784,7 @@ function enemyStep(s,e){
   const melee=e.type===0||e.type===4;
   let range=s.practice?140:f.range+[7,27,20,22,6,13,16,24,18][e.type];
   // 开阔处的绯刃截击撤退路线。先验证这次确实会突刺，以免近战在射程外空挥。
+  if(e.roadSkin!=null)range=[261,491,402,503,213,323,458,552,485,546,463,528][e.roadSkin];
   if(!s.practice&&e.type===4&&s.observe121?.focus&&d>range&&d<=177&&
       plan121(s,e,e.step,d)==='拦锋')range=d;
   if(!s.practice&&e.type===0&&d>range&&d<174+18*s.diff&&!e.cd&&plan121(s,e,e.step,d)==='截步刺')range=d;
@@ -1666,7 +1835,7 @@ function enemyStep(s,e){
   }
   if(s.practice&&d<113)rate=0;
   if(e.type===5&&d>200&&e.step%2===0)e.blink=12;
-  e.speed=f.speed*dif.speed*rate*(e.enraged?1.13:1)/60;
+  e.speed=f.speed*dif.speed*rate*(s.smith?.env.speed||1)*(s.road?.law===6?1.18:1)*(e.enraged?1.13:1)/60;
   if(e.speed>.45)e.walk+=e.speed;
   nudge(e,dir,e.speed);
 }
@@ -1752,7 +1921,7 @@ function step(s,c={}){
   if(s.phase!=='fight')return;
   if(s.freeze>0){
     s.freeze--;
-    for(const k of ['attack','guard','defend','art','echo','cycle','dash'])if(c[k])(s.pending||={})[k]=true;
+    for(const k of ['attack','guard','defend','art','echo','cycle','dash','lamp'])if(c[k])(s.pending||={})[k]=true;
     return;
   }
   if(s.pending){c={...c,...s.pending};s.pending=null}
@@ -1765,16 +1934,20 @@ function step(s,c={}){
   if(s.phase!=='fight')return;
   record(s);
   if(!s.practice){observe121(s);roomMechanic(s);advanceOrder121(s)}
+  if(s.road){Road.tick(s,c);Tactics.tick(s)}
+  if(s.smith)Smith.tick(s);
   stepGhost(s,s.echo);stepGhost(s,s.mirror);
   for(const e of s.enemies)if(e.hp>0)enemyStep(s,e);
   separate(s);
   for(const b of s.shots)if(b.life>0)fly(s,b);
   s.shots=s.shots.filter(b=>b.life>0);
+  if(isBoss(s.stage)&&s.zones.length)Road.standards(s);
   for(const z of s.zones)if(--z.life===0&&!z.cancelled)
     zoneHit(s,z,z.owner?s.enemies.find(e=>e.id===z.owner):null);
   s.zones=s.zones.filter(z=>!z.cancelled&&z.life>0);
   s.enemies=s.enemies.filter(e=>e.hp>0);
   if(s.phase==='lost'){bookmark(s);return}
+  if(s.road){Road.finishCheck(s);return}
   // 残兵拖得过久会唤来下一队。最多只保留一名旧兵，空场时仍有喘息。
   if(!s.practice&&s.next===-1&&s.enemies.length===1&&s.wave+1<s.waves.length&&
     s.roomTime-(s.formedAt||0)>156-18*s.diff){
@@ -1795,9 +1968,13 @@ function validRun(s){
      !(s.p?.hp>0&&s.p.hp<=s.p.max)||!Number.isFinite(s.p.x)||!Number.isFinite(s.p.y)||
      !s.stats||!Array.isArray(s.deck)||!s.deck.every(validClip)||!Array.isArray(s.books)||
      !s.books.every(i=>Number.isInteger(i)&&BOOKS[i])||!Array.isArray(s.choices)||
-     !s.choices.every(i=>Number.isInteger(i)&&BOOKS[i])||!Array.isArray(s.enemies)||
-     !s.enemies.every(e=>Number.isInteger(e.type)&&FOES[e.type])||
+     !s.choices.every(i=>Number.isInteger(i)&&(BOOKS[i]||s.road&&i<=-2&&i>=-11))||!Array.isArray(s.enemies)||
+     !s.enemies.every(e=>e&&Number.isInteger(e.type)&&FOES[e.type]&&
+        (e.duel==null||Number.isFinite(e.duel.pressure)&&Number.isFinite(e.duel.wait)&&
+          (!e.duel.window||Number.isFinite(e.duel.spot?.x)&&Number.isFinite(e.duel.spot?.y))))||
      ![s.moves,s.track,s.shots,s.zones,s.waves].every(Array.isArray))return false;
+  if(s.road&&(!Road.validity(s)||!Tactics.valid(s)))return false;
+  if(s.smith&&!Smith.valid(s))return false;
   const observation=s.observe121;
   if(observation!=null&&![observation.x,observation.y,observation.vx,observation.vy,observation.still,
       observation.parry,observation.evade,observation.arc,observation.focus].every(Number.isFinite))return false;
@@ -1821,14 +1998,27 @@ const score=s=>s.stats.score+Math.max(0,s.stats.streak*4);
 function readyMove131(s,c,dt){
   const p=s.p,x=c.x,y=c.y,m=Math.hypot(x,y);
   if(m<=.12){const was=p.walking;p.walking=false;return was}
-  const v=4.16*(1+(s.build127?.v[5]||0)/100)*(has(s,13)?1.18:1)*Math.min(dt,60)*.06/Math.max(1,m);
+  const v=4.16*(1+((s.build127?.v[5]||0)+Smith.get(s,'step'))/100)*(has(s,13)?1.18:1)*Math.min(dt,60)*.06/Math.max(1,m);
   p.x+=v*x;p.y+=v*y;bound(p);
   p.walking=true;p.walk+=v*m*.31;p.dir=Math.atan2(y,x);
   if(Math.abs(x)>.07)p.face=x>0?1:-1;
   return true
 }
-return {mix133,tones133,readyMove131,JOBS129,W,H,LEN,WEAPONS,DIFFICULTY,MODES,BOOKS,SETS,SEALS,FIELDS,FOES,STAGES,LESSON,
+const Arms=armPack.bind({pos,bound,nudge,offset,angle,distance,disc,sector,lane,ring,inside,shoot,friendly,delayHit,strike,trigger,effect,pop,reflect,qi});
+const Smith=(typeof module==='object'&&module.exports?require('./crane-smith.js'):globalThis.CraneSmith).bind({
+ distance,angle,offset,pos,disc,lane,ring,sector,shoot,delayHit,hostile,heal,ink,qi,pop,maxDash,reflect,bound,aimAhead,ghostAt,delta,events,effect
+});
+const Tactics=(typeof module==='object'&&module.exports?require('./crane-tactics.js'):globalThis.CraneTactics).bind({
+  pos,at,offset,distance,angle,delta,clamp,bound,inside,lineDist,disc,lane,ring,sector,
+  hostile,effect,events,pop,qi,ink,ghostAt,suffer,addFoe,Smith,wind,maxDash
+});
+const Road=(typeof module==='object'&&module.exports?require('./crane-road.js'):globalThis.CraneRoad).bind({
+  Tactics,Smith,create,enter,objectsFor,addFoe,rnd,clamp,heal,qi,ink,pos,at,offset,angle,delta,distance,bound,inside,disc,lane,ring,sector,
+  lineDist,aimAhead,effect,events,pop,delayHit,friendly,shoot,reflect,strike,maxDash,wind,hostile,ghostAt,
+  enemyGhost,makeGhost,cut,drillClip,bookmark,clearRoom,DIFFICULTY,WEAPONS
+});
+return {Road,Smith,Arms,Tactics,mix133,tones133,readyMove131,JOBS129,W,H,LEN,WEAPONS,DIFFICULTY,MODES,BOOKS,SETS,SEALS,FIELDS,FOES,STAGES,LESSON,
   create,spar121,step,redAlert,troops,orderHint121,captain121,pick,reroll,validRun,cut,describe,sample,validClip,ghostAt,currentClip,nextCard,fieldFor,WARD_TEXT,
-  seedFor,inside,pose,score,chapter,isBoss,maxStages,maxDash,dashCd,guardTime,countSet,pair,choose,
+  seedFor,inside,pose,score,chapter,isBoss,maxStages,maxDash,dashCd,guardTime,guardWindow,guardCd,parryCue,guardPrompt,cueState,arrowEta,countSet,pair,choose,
   at,offset,angle,distance,delta,clamp};
 });
