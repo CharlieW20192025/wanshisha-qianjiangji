@@ -85,6 +85,126 @@ const newProfile=()=>({fleetTier:0,deck:defaults.slice(),fav:[[],[],[]],stars:{}
 function game(meta,level=0,mode=0,custom=0){
  return {deck:meta.deck.slice(),level,mode,custom,fleetTier:fleetLevel(meta),seed:hash(11+level*303+mode+(mode===1?Date.now():0)),time:0,speed:1,gold:(mode===2?9999:270)+meta.tech[0]*14,life:20+meta.tech[1]*2,maxLife:20+meta.tech[1]*2,wave:0,kills:0,boost:meta.tech[2]*.04,phase:'plan',perks:Array(9).fill(0),units:[],enemies:[],queue:[],timer:0,cd:0,uid:1,chosen:0,choice:[],}
 }
+
+// 星门战令。状态只属于本局，沿用已有存档；旧战局从下一波接入。
+const orders129=(()=>{
+ const expedition=false;
+ const enabled=g=>expedition?!g.duel&&!g.sandbox:g.mode!==2;
+ const patterns=[
+ ['前哨','常规队形。优先覆盖交叉火力区。'],
+ ['疾行','每三名敌军中有一名快攻手，移速提高 22%。可用减速拦截。'],
+ ['铁壁','每四名敌军中有一名重装兵，耐久提高 32%，移速降低 14%。优先集火。'],
+ ['潮涌','每四名一组冲阵，组内间隔缩短，组间有喘息时间。留好范围火力。'],
+ ['折返','每五名敌军中有三名集中进攻同一入口。单路时他们改为加速 14%。'],
+ ['背水','非首领敌人在耐久低于四成时加速 28%。尽早斩杀。'],
+ ['断后','每波最后两名普通敌军晋升精英。不要过早用完技能。']
+ ];
+ const names=['常规防守','滴水不漏','静默作战','闪电战'];
+ const tactics=['','火力全开','迟滞力场','紧急抢修'];
+ const waveNo=g=>g.wave+(g.phase==='plan'?1:0);
+ const pattern=(g,w)=>!enabled(g)||w===1?0:1+(w-2+g.level*5)%6;
+ const hp=g=>expedition?g.buildings[0].hp:g.life;
+ const cap=g=>expedition?g.buildings[0].max:g.maxLife;
+ const points=g=>Math.max(0,Math.min(6,Math.floor(Number(g.orders129?.points)||0)));
+ function prepare(g,w,a){
+  if(!enabled(g))return a;
+  const id=pattern(g,w),lanes=expedition?g.map.doors.length:(g.level%4>=2?2:1);
+  let left=2;
+  for(let i=a.length-1;i>=0;i--){
+   const x=a[i];
+   if(x.big||x.k===8)continue;
+   if(id===1&&i%3===0)x.rush129=1.22;
+   if(id===2&&i%4===1)x.heavy129=true;
+   if(id===4&&i%5<3){
+    if(lanes>1)x[expedition?'l':'lane']=(w+g.level)%lanes;
+    else x.rush129=1.14
+   }
+   if(id===6&&!x.elite&&left>0){x.elite=true;left--}
+  }
+  return a
+ }
+ function start(g){
+  if(!enabled(g))return;
+  const old=g.orders129||{},task=[1,2,3].includes(old.task)?old.task:0;
+  g.orders129={points:points(g),cleared:old.cleared||0,chain:old.chain||0,last:old.last||'',task,w:g.wave,kind:pattern(g,g.wave),start:g.time,deadline:g.time+Math.ceil((expedition?31:21)+g.queue.length*.85),hp:hp(g),used:0,until:0,failed:false,settled:false}
+ }
+ function observe(g){
+  const r=g.orders129;
+  if(!r||!r.task||r.failed||r.settled)return;
+  if(r.task===1&&hp(g)<r.hp||r.task===3&&g.time>r.deadline)r.failed=true
+ }
+ function settle(g){
+  const r=g.orders129;if(!r||r.w!==g.wave||r.settled)return;
+  observe(g);r.settled=true;
+  const win=r.task&&!r.failed;
+  r.chain=win?Math.min(3,r.chain+1):0;
+  const earn=win?2:1,bonus=win?(expedition?24:12)+r.chain*(expedition?6:3):0;
+  r.points=Math.min(6,points(g)+earn);
+  if(bonus)g[expedition?'ore':'gold']+=bonus;
+  r.cleared=(r.cleared||0)+(win?1:0);
+  r.last='第 '+g.wave+' 波 · '+(win?names[r.task]+'达成，晶矿 +'+bonus:r.task?'挑战未达成':'防守成功')+' · 战令 '+r.points+'/6';
+  r.task=0;r.until=0;r.kind=0
+ }
+ function order(g,n){
+  if(!enabled(g)||!Number.isInteger(n)||n<0||n>3)return '';
+  if(g.phase==='plan'){
+   const r=g.orders129??={points:0,chain:0};r.task=n;return '下波 · '+names[n]
+  }
+  const r=g.orders129;
+  if(!n||g.phase!=='live'||!r||r.w!==g.wave||r.settled||r.used||points(g)<2||r.task===2&&!r.failed||n===3&&hp(g)>=cap(g))return '';
+  observe(g);r.points-=2;r.used=n;
+  if(n===3){
+   if(expedition)g.buildings[0].hp=Math.min(cap(g),hp(g)+Math.ceil(cap(g)*.12));
+   else g.life=Math.min(cap(g),g.life+3)
+  }else r.until=g.time+(n===1?6:5);
+  return tactics[n]+' · 剩余 '+r.points+' 战令'
+ }
+ function hull(g,item){
+  if(!enabled(g)||!g.orders129)return 1;
+  const w=g.wave;
+  return (1+Math.min(.105,.025+.012*(w-1)))*(item.heavy129?1.32:1)
+ }
+ function pace(g,e){
+  const r=g.orders129;if(!r)return 1;
+  return (r.kind===5&&!e.big&&e.kind!==8&&e.hp<.4*e.max?1.28:1)*(r.used===2&&g.time<r.until?.56:1)
+ }
+ function gap(g){
+  if(!g.orders129)return 1;
+  return g.orders129.kind===3?(g.queue.length%4===0?1.84:.65):g.wave>=4?.965:1
+ }
+ function power(g){const r=g.orders129;return r?.used===1&&g.time<r.until?1.36:1}
+ function status(g){
+  const r=g.orders129;
+  if(g.phase==='live'&&r?.used&&r.until>g.time)return tactics[r.used]+' '+Math.ceil(r.until-g.time)+'秒';
+  const id=g.phase==='live'?r?.kind:pattern(g,waveNo(g));
+  if(r?.task&&g.phase==='live'&&r.failed)return '失约 · '+points(g)+'令';
+  if(r?.task===3&&g.phase==='live')return '限时 '+Math.max(0,Math.ceil(r.deadline-g.time))+'秒';
+  return (patterns[id]?.[0]||'常规')+' · '+points(g)+'令'
+ }
+ function panel(g){
+  const live=g.phase==='live',r=g.orders129||{},id=live?r.kind:pattern(g,waveNo(g)),p=patterns[id]||patterns[0],task=r.task||0;
+  const row=(n,title,body,off=false,active=false)=>'<button type="button" '+(expedition?'data-cmd':'data-act')+'="order129 '+n+'" '+(off?'disabled':'')+' style="display:block;width:100%;white-space:normal;text-align:left;padding:10px 12px;margin:6px 0;border:1px solid '+(active?'#ffc86b':'#42617b')+';background:'+(active?'#463525':'#11263c')+';color:#f1f7ff;line-height:1.5"><b style="color:'+(active?'#ffda91':'#80e6dc')+'">'+(active?'✓ ':'')+title+'</b><span style="display:block;color:#c1d5e6;font-size:12px">'+body+'</span></button>';
+  let h='<div style="line-height:1.55;font-size:13px;text-align:left"><div style="background:linear-gradient(110deg,#174050,#102339);padding:12px;border-left:3px solid #53d8ce"><strong style="color:#ffda89">第 '+waveNo(g)+' 波　'+p[0]+'　·　战令 '+points(g)+'/6</strong><br>'+p[1]+'</div>';
+  const limit=expedition?g.limit:g.mode===0?6+g.level%4+Math.floor(g.level/16):0;
+  const next=waveNo(g)+1;
+  if(!limit||next<=limit)h+='<div style="color:#a2c6df;margin:6px 0">下一波　'+patterns[pattern(g,next)][0]+(limit&&next===limit?'　·　末波':'')+'</div>';
+  if(!live){
+   const secs=Math.ceil((expedition?31:21)+(expedition?wave(g):wavePlan(g,g.wave+1)).length*.85);
+   h+='<p>'+(String(r.last||"").replace(/[<>&]/g,"")||'开战前自选挑战，默认常规防守。')+'</p>守住一波得 1 令。挑战成功改得 2 令并加晶矿，连续成功奖励提高，最多三档。'
+     +[ '无附加条件。战令攒满 2 枚可在交战时支援。', (expedition?'中枢':'星门')+'本波不能受到伤害，事后抢修不算。','本波不用'+(expedition?'指挥技能':'轨道炮')+'和战令支援。','在 '+secs+' 秒内结束本波，按战斗时间计算。'].map((d,i)=>row(i,names[i],d,false,i===task)).join('')
+  }else{
+   const off=!!r.used||points(g)<2||task===2&&!r.failed;
+   h+='<p>'+names[task]+(r.failed?' · 已失守，仍可获得守波战令':task===3?' · 还剩 '+Math.max(0,Math.ceil(r.deadline-g.time))+' 秒':'')+'</p>'+(r.used?'本波已用 · '+tactics[r.used]:task===2&&!r.failed?'静默作战期间不可支援':'每波限用一次，每次消耗 2 枚战令。')
+    +row(1,tactics[1],expedition?'6 秒内对敌军伤害提高 36%。':'6 秒内防御塔和舰队直接攻击提高 36%。',off)
+    +row(2,tactics[2],'5 秒内全场敌军移速降低 44%，包含新进场的敌军。',off)
+    +row(3,tactics[3],expedition?'立即修复中枢 12% 最大耐久。':'立即恢复星门 3 点耐久。',off||hp(g)>=cap(g))
+  }
+  return h+'</div>'
+ }
+ return {enabled,prepare,start,observe,settle,order,hull,pace,gap,power,status,panel}
+})();
+
+
 function wavePlan(g,w){
  const trial=g.mode===2,level=g.level,last=6+level%4+Math.floor(level/16),boss=g.mode===0?w===last:w%5===0;
  const tier=fleetLevel(g),conf=fleets120[tier];
@@ -103,15 +223,16 @@ function wavePlan(g,w){
    else if(i%4===1||i%4===2)item.drill121=1
   }
   arr.push(item)
- }return arr
+ }return orders129.prepare(g,w,arr)
 }
 function spawn(g,map,item){
  const m=model(2,item.id),wave=g.wave,rank=item.big?3.8:item.elite?1.55:1;
  const factor=(.76+.115*wave+.011*wave*wave)*(1+.025*g.level)*(g.mode===1?Math.pow(1.055,Math.max(0,wave-9)):1);
  const conf=fleets120[fleetLevel(g)],scale=g.mode===2?1:conf.hull*(item.big?1.09:item.elite?1.04:1);
- const hp=Math.ceil(m.hp*rank*factor*scale),lane=item.lane%map.roads.length;
+ const hp=Math.ceil(m.hp*rank*factor*scale*orders129.hull(g,item)),lane=item.lane%map.roads.length;
  const e={id:item.id,uid:g.uid++,lane,big:item.big,elite:item.elite,hp,max:hp,shield:Math.round(hp*m.shield),armor:m.armor,d:0,age:0,spd:m.spd*(g.mode===2?1:conf.speed)*(item.big?.73:1)*(1+Math.min(.4,g.level*.006+wave*.009)),slow:0,freeze:0,vuln:0,fire:0,dot:0,slowPower:0,child:false,...map.roads[lane].lut[0]};
  if(g.mode!==2&&item.drill121)e.drill121=item.drill121;
+ e.spd*=item.heavy129?.86:item.rush129||1;
  g.enemies.push(e);return e
 }
 const costUp=u=>Math.round(model(u.k,u.id).cost*(.62+.29*u.level));
@@ -130,7 +251,7 @@ function upgrade(g,u){
 function sell(g,u){if(!g.units.includes(u))return;g.gold+=Math.floor(u.spent*.8);g.units.splice(g.units.indexOf(u),1)}
 function launch(g){
  if(g.phase!=='plan'||!g.units.length)return;
- g.wave++;g.phase='live';g.queue=wavePlan(g,g.wave);g.timer=0;g.cd=Math.max(0,g.cd-6)
+ g.wave++;g.phase='live';g.queue=wavePlan(g,g.wave);orders129.start(g);g.timer=0;g.cd=Math.max(0,g.cd-6)
 }
 function apply(g,i){
  if(g.phase!=='pick'||!g.choice.includes(i))return;
@@ -158,6 +279,7 @@ function harm(e,n,kind,aoe=false){
 }
 function orbital(g,x,y,fx){
  if(g.phase!=='live'||g.cd>0)return false;
+ if(g.orders129?.task===2)g.orders129.failed=true;
  g.cd=19*Math.pow(.75,g.perks[6]);fx('blast',x,y,x,y,'#ffe194',128);
  for(const e of g.enemies)if(Math.hypot(x-e.x,y-e.y)<128){harm(e,145+g.wave*18,3,true);slow(e,2.5,.65)}
  return true
@@ -204,7 +326,7 @@ function battery(g,u,map,dt,fx){
  if(target.big)base*=1+.5*g.perks[7];
  const col=m.color;
  function hit(e,scale,area=false){
-  let n=base*scale;
+  let n=base*scale*orders129.power(g);
   const en=model(2,e.id);
   if(m.w===0)n*=1.26;
   if(m.w===1||m.m===7||m.b===6){if(en.w!==3){e.fire=2.6;e.dot=Math.max(e.dot,n*((m.w===1?.31:0)+(m.m===7?.23:0)+(m.b===6?.56:0)));e.burner=u.pos}}
@@ -263,7 +385,7 @@ function tick(g,map,dt,fx=()=>{}){
   spawn(g,map,g.queue.shift());
   const tier=fleetLevel(g),interval=Math.max(.28,.76-.022*g.wave);
   // 留出下一组之间的空隙，让玩家能转火和选准轨道炮的落点。
-  g.timer=g.mode===2?interval:interval*fleets120[tier].gap*(tier===0?1:g.queue.length%4===0?1.34:.85)
+  g.timer=g.mode===2?interval:interval*orders129.gap(g)*fleets120[tier].gap*(tier===0?1:g.queue.length%4===0?1.34:.85)
  }
  for(const e of g.enemies){
   if(e.hp<=0)continue;
@@ -296,7 +418,7 @@ function tick(g,map,dt,fx=()=>{}){
   if(m.a===2)v*=e.progress>.5?1.64:.81;
   if(m.a===3&&e.age<3)v*=1.65;
   if(e.freeze<=0){
-   e.d+=v*dt*(1-(e.slow>0?e.slowPower:0));
+   e.d+=v*dt*orders129.pace(g,e)*(1-(e.slow>0?e.slowPower:0));
    if(m.b===7&&Math.floor(e.age/4.5)>Math.floor(a/4.5))e.d+=56;
    if(m.a===6&&Math.floor(e.age/6)>Math.floor(a/6))e.d+=67
   }
@@ -319,8 +441,10 @@ function tick(g,map,dt,fx=()=>{}){
   }return false
  });
  g.enemies.push(...born);
+ orders129.observe(g);
  if(g.life<=0){g.phase='lost';return}
  if(!g.queue.length&&!g.enemies.length){
+  orders129.settle(g);
   g.gold+=42+18*g.units.filter(u=>model(u.k,u.id).b===11).length;
   g.phase='plan';
   if(g.mode===0&&g.wave>=map.waves)g.phase='won';
@@ -330,7 +454,7 @@ function tick(g,map,dt,fx=()=>{}){
   }
  }
 }
-if(typeof document==='undefined'){module.exports={model,code,parts,COUNT,axes,newProfile,game,mapFor,build,upgrade,sell,launch,apply,tick,wavePlan,orbital,commands,range};return}
+if(typeof document==='undefined'){module.exports={orders129,model,code,parts,COUNT,axes,newProfile,game,mapFor,build,upgrade,sell,launch,apply,tick,wavePlan,orbital,commands,range};return}
 
 
 // 每类武器独立的炮口与弹道。伤害在固定步长的战斗逻辑中结算。
@@ -1581,7 +1705,7 @@ function glyph101(id){
  return '<svg class="sig '+id+'" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+symbols101[id]+'"/></svg>'
 }
 function header101(){
- return ['life','gold','wave'].map((v,i)=>'<div class="meter">'+glyph101(v)+'<em>'+['星门','晶矿','波次'][i]+'</em><span id="'+v+'"></span></div>').join('')+
+ return ['life','gold','wave'].map((v,i)=>i===2?'<button type="button" id="orderBtn129" data-act="ops129" title="战令 · 来袭阵形与临场支援" style="display:grid;gap:0;min-height:29px;padding:1px 5px;line-height:1.12;font-size:11px;color:#fcd487;border-color:#ac884d"><b id="wave"></b><small id="orderHint129" style="font-size:10px;white-space:nowrap;color:#98efea"></small></button>':'<div class="meter">'+glyph101(v)+'<em>'+['星门','晶矿','波次'][i]+'</em><span id="'+v+'"></span></div>').join('')+
  '<nav>'+'<button id="cmd95" class="orders" data-act="orders">指挥</button><button data-act="scan" id="sweep" title="显示全体单位当前射程覆盖的航段">火网</button>'+['map','hangar','catalog','tech','help'].map((v,i)=>btn(v,glyph101(v)+['星图','星港','图鉴','科研','帮助'][i])).join('')+
  '<button data-act="speed" id="speed"></button><button data-act="pause" id="pause"></button><button data-act="exit" title="存档并退出">'+glyph101('exit')+'退出</button></nav>'
 }
@@ -2304,6 +2428,7 @@ ${header101()}</header>
  dlg.addEventListener('keydown',e=>{
   e.stopPropagation();
   if(frontier||overlay||e.isComposing||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey)return;
+  if(e.code==='KeyJ'&&!e.repeat){e.preventDefault();command('ops129');return}
   if(/^Arrow/.test(e.code))e.preventDefault();
   if(/^[1-6]$/.test(e.key)&&!e.repeat)command('slot '+(Number(e.key)-1));
   if(e.code==='Space'&&['plan','live'].includes(g?.phase)){
@@ -2393,7 +2518,8 @@ function deck(){
 }
 function textAt(id,s){const a=$(id);if(a&&a.textContent!==String(s))a.textContent=s}
 function hud(){
- textAt('#life',g.life+'/'+g.maxLife);textAt('#gold',g.gold);textAt('#wave',g.wave+(g.mode?'/∞':'/'+map.waves));
+ textAt('#life',g.life+'/'+g.maxLife);textAt('#gold',g.gold);textAt('#wave',(g.mode===2?'靶场 ':'战令 ')+g.wave+(g.mode?'/∞':'/'+map.waves));
+ textAt('#orderHint129',g.mode===2?'练习':orders129.status(g));
  textAt('#speed',g.speed+'×');textAt('#pause',paused?'继续':'暂停');
  const live=g.phase==='live';$('.field').classList.toggle('combat',live);
  radar101();
@@ -2436,18 +2562,19 @@ function hide(){
 }
 function finish(prize=''){
  aim=false;selected=null;update();
+ if(g.orders129?.last&&g.phase==='plan')notify(g.orders129.last);
  let report95=''
  if(account()===user&&window.__wssCanWrite81?.()!==false&&((g.mode===0&&g.phase==='won'&&!g.settled)||(g.mode===1&&g.wave===5&&g.phase==='plan')))report95=window.League95?.won(5)||''
  if(g.mode===1)profile.best=Math.max(profile.best,g.wave-(g.phase==='lost'?1:0));
  if(g.phase==='pick'){
-  modal('pick','跃迁补给 · 三选一','<div class="stack"><p>已守住 '+g.wave+' 波，增益在本局持续生效。</p>'+g.choice.map(j=>btn('take '+j,'<b>'+commands[j][0]+'</b>　'+commands[j][1],'large')).join('')+'</div>',true,true)
+  modal('pick','跃迁补给 · 三选一','<div class="stack"><p>已守住 '+g.wave+' 波'+(g.orders129?' · 战令 '+g.orders129.points+'/6':'')+'，增益在本局持续生效。</p>'+g.choice.map(j=>btn('take '+j,'<b>'+commands[j][0]+'</b>　'+commands[j][1],'large')).join('')+'</div>',true,true)
  }else if(['won','lost'].includes(g.phase)){
   const win=g.phase==='won',n=g.life===g.maxLife?3:g.life>=g.maxLife/2?2:1;
   if(win&&!g.settled){
    g.reward=Math.max(0,n-(profile.stars[g.level]||0));profile.coins+=g.reward;profile.stars[g.level]=Math.max(n,profile.stars[g.level]||0);g.settled=true
   }
   modal('result',win?'星门守住了　'+'★'.repeat(n):'星门失守',
-   '<div class="stack"><p>'+map.name+(g.mode===2?'':' · '+fleets120[fleetLevel(g)].name)+' · 守住 '+(win?g.wave:g.wave-1)+' 波，累计击破 '+g.kills+' 艘。</p><p>'+(win?'本次获得 '+g.reward+' 枚科研星章。保留至少半数耐久可得两星，满耐久三星。':'试着在折返处部署群伤，搭配霜束减速，集中升级主要火力。')+'</p>'+
+   '<div class="stack"><p>'+map.name+(g.mode===2?'':' · '+fleets120[fleetLevel(g)].name)+' · 守住 '+(win?g.wave:g.wave-1)+' 波'+(g.orders129?' · 完成挑战 '+(Number(g.orders129.cleared)||0)+' 次':'')+'，累计击破 '+g.kills+' 艘。</p><p>'+(win?'本次获得 '+g.reward+' 枚科研星章。保留至少半数耐久可得两星，满耐久三星。':'试着在折返处部署群伤，搭配霜束减速，集中升级主要火力。')+'</p>'+
    (prize?'<p class="prize"></p>':'')+(report95?'<p>'+report95+'</p>':'')+
    (win&&g.level<47?btn('next','前往下一关','gold large'):'')+btn('again','重新挑战')+btn('map','返回星图')+'</div>',true,true)
   if(prize)$('.panel .prize').textContent=prize;
@@ -2513,6 +2640,15 @@ function command(action){
  const [a,s]=action.split(' '),n=Number(s);
  if(overlay==='orders'&&a!=='market99')hide();
  switch(a){
+ case 'ops129':
+  if(!orders129.enabled(g))return notify('模拟靶场保持原始数值');
+  if(!['live','plan'].includes(g.phase))return;
+  return modal('ops129','星门战令',orders129.panel(g)+btn('intel','查看敌舰与航线'),true);
+ case 'order129':{
+  if(overlay!=='ops129')return;
+  const msg=orders129.order(g,n);if(!msg)return;
+  hide();notify(msg);update();save();return
+ }
  case 'wide104':switch104();return;
  case 'pin104':if(overlay)hide();pin104=pin104===n?-1:n;hover=null;dirty=true;wake93();return;
  case 'scan':
@@ -2522,7 +2658,7 @@ function command(action){
  case 'exit':save();cancelAnimationFrame(raf);raf=0;dlg.close();window.dispatchEvent(new Event('wss-star-saved'));layer=null;effects=[];return;
  case 'back':if(['pick','result'].includes(overlay)){notify('请先选择下一步，或存档退出');return}hide();if(['won','lost','pick'].includes(g.phase))finish();return;
  case 'market99':Market99.open(0,'port');document.getElementById('foundry99').addEventListener('close',()=>{Market99.loadPort(g);deck();update()},{once:true});return;
- case 'orders':return modal('orders','星门防线 · '+map.name,'<div class="orders95">'+[['scan',scan101?'关闭火网':'显示火网'],['market99','万象工坊'],['details','泊位详情'],['intel','来袭侦察'],['map','星图'],['hangar','星港'],['catalog','配装图鉴'],['tech','科研'],['help','帮助'],['speed','速度 '+g.speed+'×'],['expedition','裂星远征'],['exit','存档退出']].map(([id,name])=>btn(id,name)).join('')+'</div>',true);
+ case 'orders':return modal('orders','星门防线 · '+map.name,'<div class="orders95">'+[['ops129','星门战令'],['scan',scan101?'关闭火网':'显示火网'],['market99','万象工坊'],['details','泊位详情'],['intel','来袭侦察'],['map','星图'],['hangar','星港'],['catalog','配装图鉴'],['tech','科研'],['help','帮助'],['speed','速度 '+g.speed+'×'],['expedition','裂星远征'],['exit','存档退出']].map(([id,name])=>btn(id,name)).join('')+'</div>',true);
  case 'map':return atlas();
  case 'fleet':
   if(!fleets120[n])return;
@@ -2575,7 +2711,7 @@ function command(action){
  case 'launch':
   if(paused){paused=false;if(g.phase==='live')break}
   if(!g.units.length){notify('先点战场上的 ＋ 部署单位');return}
-  pin104=-1;launch(g);if(g.queue.some(e=>e.big))notify('旗舰来袭 · 首领突破将损失 10 点耐久');selected=null;break;
+  pin104=-1;launch(g);if(g.mode!==2&&!g.queue.some(e=>e.big))notify('第 '+g.wave+' 波 · '+orders129.status(g));if(g.queue.some(e=>e.big))notify('旗舰来袭 · 首领突破将损失 10 点耐久');selected=null;break;
  case 'aim':if(!paused&&g.phase==='live'&&g.cd<=0)aim=!aim;break;
  case 'take':apply(g,n);hide();break;
  case 'up':case 'sell':case 'stance':

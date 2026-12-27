@@ -251,7 +251,7 @@ function create(host,api){
    '<div class="res">'+[['ore','crystal','晶矿'],['gas','fuel','燃料'],['population','people','人口'],['energy','bolt','能量']].map(([k,i,n])=>'<button class="'+k+'" data-cmd="economy">'+ic(i)+'<span>'+n+'</span><b id="'+k+'">0</b></button>').join('')+'</div>'+
    '<div class="clock" id="clock"></div>'+tag('speed','','square speed','切换 1 倍、2 倍或 3 倍速度')+tag('pause',ic('pause'),'square','战术暂停或继续')+'</header>'+
    '<div class="intelStrip"><button class="hp" data-cmd="hq">'+ic('guard')+'<b id="hp"></b><i><em id="hpFill"></em></i></button>'+
-   '<button id="target" data-cmd="objectives"></button>'+tag('intel','<span id="intelWave"></span><i id="threat"></i>'+ic('arrow'),'scout','查看敌情')+'</div>'+
+   '<button id="target" data-cmd="objectives"></button>'+tag('intel','<span id="intelWave"></span><i id="threat"></i>'+ic('arrow'),'scout','查看敌情与战令')+'</div>'+
    '<div class="field"><canvas tabindex="0" id="arena" aria-label="远征战场，选择图纸后部署，拖动框选队伍"></canvas>'+
    '<div id="label" hidden></div><div id="boss" hidden></div>'+
    (g.duel?'<div id="linkStrike" hidden><i>A</i><i>B</i><i>C</i><b id="fireCount"></b></div>':'')+
@@ -274,7 +274,7 @@ function create(host,api){
  }
  function endPanel(){
   if(g.phase==='pick'){
-   pop('supply','第 '+g.wave+' 波已清除','<p>前线补给已抵达，选择一项。本局持续生效。</p><div class="choices">'+g.choice.map(i=>{
+   pop('supply','第 '+g.wave+' 波已清除','<p>'+(g.orders129?safe(g.orders129.last)+'。':'')+'前线补给已抵达，选择一项。本局持续生效。</p><div class="choices">'+g.choice.map(i=>{
     const [n,desc,img]=S.cards[i];return tag('take '+i,art('powers',img,true)+'<b>'+n+'</b><p>'+desc+'</p>','choice')
    }).join('')+'</div>','wide');return
   }
@@ -291,7 +291,7 @@ function create(host,api){
   const tip=g.reason==='运输车被击毁'?'优先派战机靠近运输车，使用屏障保护，尽快清除沿路敌军。':g.reason==='前沿哨所陷落'?'前哨也能供电。在它周围建维修站和火力网。':'打开下波预报，根据空军和重甲比例调整火力。防线断电时及时补充反应堆。';
   pop('result',win?'战区肃清':g.mode==='endless'?'围城结束':'作战失利',
     '<div class="debrief" '+chapter(g.map.bio)+'>'+(story?vignette(g.level):'<span class="chapterArt"></span>')+'<h3>'+levelName(g)+'</h3>'+(story&&win?star(n):'<b>'+safe(g.reason)+'</b>')+'</div>'+
-    '<div class="report">'+[['守住波次',g.completed],['歼敌',g.kills],['开采晶矿',fmt(g.mined)],['战损',g.losses],['用时',time(g.time)]].map(([l,v])=>'<div><b>'+v+'</b>'+l+'</div>').join('')+'</div>'+
+    (g.orders129?'<p>完成挑战 '+(Number(g.orders129.cleared)||0)+' 次 · 剩余战令 '+Number(g.orders129.points)+'</p>':'')+'<div class="report">'+[['守住波次',g.completed],['歼敌',g.kills],['开采晶矿',fmt(g.mined)],['战损',g.losses],['用时',time(g.time)]].map(([l,v])=>'<div><b>'+v+'</b>'+l+'</div>').join('')+'</div>'+
     (win&&story?'<p>本次新增 '+(g.reward||0)+' 枚星章，同步计入经典科研。'+(n<3?'未完成　'+[g.buildings[0].hp<g.buildings[0].max*.6?'保留 60% 基地耐久':'',s.met?'':s.label].filter(Boolean).join('、'):'已达成全部目标。')+'</p>':!win?'<p>'+tip+'</p>':'')+
     '<div class="pair">'+tag('again','再战一次')+tag('mission','战役星图')+(story&&win&&g.level<15?tag('next','下一关 '+ic('right'),'primary'):tag('home','指挥部','primary'))+'</div>','medium')
  }
@@ -307,7 +307,7 @@ function create(host,api){
     if(g.mode==='endless'&&g.completed>=5&&!g.badge&&api.owner()){
      g.badge=true;if(save())api.victory(g,true)
     }
-    if(g.phase==='plan'){save();note('已守住第 '+g.completed+' 波　·　补给到账')}
+    if(g.phase==='plan'){save();note(g.orders129?.last||'已守住第 '+g.completed+' 波　·　补给到账')}
     if(g.phase==='pick')save();
     simTime=0;syncBar(true);hud()
    }
@@ -360,7 +360,7 @@ function create(host,api){
   }else{
    text('intelWave','第 '+(fight?g.wave:g.wave+1)+(g.limit?' / '+g.limit:'')+' 波');
    const n=fight?g.queue.length+g.foes.length:S.wave(g).length;
-   text('threat',n+' 敌')
+   text('threat',S.orders129.enabled(g)?n+'敌 · 战令'+(g.orders129?.points||0):n+' 敌')
   }
   const boss=!g.duel&&g.foes.find(e=>e.kind===8);
   toggle('boss',boss);
@@ -512,7 +512,7 @@ function create(host,api){
  function intel(){
   if(g.duel)return clashIntel();
   const data=g.phase==='live'?[...g.foes.map(e=>({k:e.kind})),...g.queue]:S.wave(g),rows=enemies.map((e,k)=>[e,k,data.filter(v=>v.k===k).length]).filter(a=>a[2]>0);
-  pop('intel',(g.phase==='live'?'本波剩余':'下波来袭')+'　·　'+data.length+' 只','<p class="warning">'+difficulties[g.difficulty][0]+' · '+assault121[g.difficulty]+'</p><div class="techGrid">'+rows.map(([e,k,n])=>'<div class="enemyRow">'+art('hostiles',k)+'<div><b>'+e[0]+' × '+n+'</b><small>'+e[6]+'</small></div></div>').join('')+'</div><p>'+biomes[g.map.bio][2]+'　'+biomes[g.map.bio][3]+'</p>','wide')
+  pop('intel',(g.phase==='live'?'本波剩余':'下波来袭')+'　·　'+data.length+' 只',(S.orders129.enabled(g)?tag('ops129','战令　'+S.orders129.status(g)+(g.phase==='plan'?'　选择挑战':'　临场支援'),'primary'):'')+'<p class="warning">'+difficulties[g.difficulty][0]+' · '+assault121[g.difficulty]+'</p><div class="techGrid">'+rows.map(([e,k,n])=>'<div class="enemyRow">'+art('hostiles',k)+'<div><b>'+e[0]+' × '+n+'</b><small>'+e[6]+'</small></div></div>').join('')+'</div><p>'+biomes[g.map.bio][2]+'　'+biomes[g.map.bio][3]+'</p>','wide')
  }
  function objectivePanel(){
   if(g.duel)return clashObjectives();
@@ -719,7 +719,7 @@ function create(host,api){
   syncBar(true);wake()
  }
  function battleMenu(){
-  pop('menu','作战菜单','<div class="menuList">'+tag('dismiss',ic('play')+'返回战场','primary')+tag('objectives',ic('target')+'作战目标')+tag('info',ic('book')+'指挥手册')+
+  pop('menu','作战菜单','<div class="menuList">'+tag('dismiss',ic('play')+'返回战场','primary')+(S.orders129.enabled(g)?tag('ops129','星门战令'):'')+tag('objectives',ic('target')+'作战目标')+tag('info',ic('book')+'指挥手册')+
    tag('again',ic('undo')+'重新开始')+tag('shake',ic('bolt')+'震屏　'+(p.shake?'开':'关'))+tag('sound',ic(p.sfx?'sound':'mute')+'音效　'+(p.sfx?'开':'关'))+
    tag('home',ic('save')+'存档回指挥部')+tag('exit',ic('leave')+'存档回大厅')+'</div>','medium')
  }
@@ -962,6 +962,14 @@ function create(host,api){
    case 'menu':return battleMenu();
    case 'shake':p.shake=!p.shake;save();return battleMenu();
    case 'intel':return intel();
+   case 'ops129':
+    if(!S.orders129.enabled(g)||!['plan','live'].includes(g.phase))return;
+    return pop('ops129','星门战令',S.orders129.panel(g)+tag('intel','返回敌情'),'medium');
+   case 'order129':{
+    if(popup!=='ops129')return;
+    const msg=S.orders129.order(g,i);if(!msg)return;
+    dismiss();save();note(msg);return
+   }
    case 'objectives':return objectivePanel();
    case 'economy':return economy();
    case 'tech':return techPanel();
@@ -979,7 +987,7 @@ function create(host,api){
     if(S.launch(g))return;
     ui.lesson=false;if(!g.duel)p.helpSeen=true;
     if(ui.build||ui.move||ui.rally)clear();
-    snd.cue('launch');prev=0;save();syncBar(true);wake();return;
+    if(S.orders129.enabled(g))note('第 '+g.wave+' 波 · '+S.orders129.status(g));snd.cue('launch');prev=0;save();syncBar(true);wake();return;
    case 'speed':g.speed=g.speed%3+1;hud();wake();return;
    case 'zoomIn':case 'zoomOut':render.zoom(render.cam.z*(type==='zoomIn'?1.4:1/1.4));toggle('mini',render.cam.z>1);wake();return;
    case 'reset':return resetZoom();
@@ -1109,6 +1117,7 @@ function create(host,api){
    e.preventDefault();action(k==='y'||e.shiftKey?'redo':'undo');return
   }
   if(screen!=='battle')return;
+  if(e.code==='KeyJ'&&!e.repeat&&S.orders129.enabled(g)){e.preventDefault();action('ops129');return}
   let cmd='';
   if(e.ctrlKey&&val>=1&&val<=4)cmd='bind '+(val-1);
   else if(!e.ctrlKey){
