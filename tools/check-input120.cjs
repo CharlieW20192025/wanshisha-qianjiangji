@@ -46,7 +46,7 @@ function input(){
  assert(!intercepted('selectstart'))
 }
 function crane(){
- const blank=V.blank();assert.equal(blank.diff,0);assert.equal(blank.simple,true);
+ const blank=V.blank();assert.equal(blank.diff,1);assert.equal(blank.mode,4);assert.equal(blank.simple,true);
  const old=copy(blank);delete old.simple;old.diff=2;old.tower=26;
  const restored=V.normalize(old);
  assert.equal(restored.diff,2);assert(restored.simple&&restored.tower===26);

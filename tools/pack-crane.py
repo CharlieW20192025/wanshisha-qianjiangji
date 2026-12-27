@@ -30,7 +30,7 @@ assert 'url(ink/' not in css and 'url("ink/' not in css
 font=b64(base/'ink/ma89.woff2')
 bounds=read('crane-entry.css').split('#title-splash-screen')[0]
 html="""<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>鹤刃行 · 十二兵锋</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>鹤刃行 · 六关问锋</title>
 <style>"""+bounds+"""
 @font-face{font-family:Chiling;src:url(data:font/woff2;base64,"""+font+""") format('woff2');font-display:swap}
 body{margin:0;min-height:100dvh;display:grid;align-items:center;background:#11212b var(--art-cover) 70% center/cover;color:#ffe6ab;font:16px "Microsoft YaHei",sans-serif}
@@ -45,7 +45,7 @@ main p{letter-spacing:.14em;text-shadow:0 2px 6px black}
 #keys90 .waiting,#keys90 #dismissKeys{background:#ffdf94;color:#211a11}
 #keys90 .shortcuts{display:grid;grid-template-columns:repeat(auto-fill,minmax(127px,1fr));gap:.45em}
 @media(max-width:570px){#keys90{font-size:13px}}
-</style></head><body><main><h1>鹤刃行</h1><p>十二兵锋　·　万锻百劫　·　独立单机版</p><button id="edge-cover">重入江湖 ›</button></main>
+</style></head><body><main><h1>鹤刃行</h1><p>逐关闯关　·　连战六将　·　无尽模式</p><button id="edge-cover">重入江湖 ›</button></main>
 <dialog id="keys90" aria-label="修改按键"><h2>按键设置</h2><div class="shortcuts"></div><output></output><button id="defaultKeys">恢复默认</button> <button id="dismissKeys">完成</button></dialog>
 <template id="moduleStyle"><style>"""+css+"""</style></template>
 <script>

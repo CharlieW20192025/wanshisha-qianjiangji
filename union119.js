@@ -122,11 +122,24 @@
    const x=a.growth||{},y=b.growth||{};
    e.growth={...(b.growth&&(!a.growth||n(b.tick)>=n(a.tick))?y:x),xp:max(x.xp,y.xp),rank:map(x.rank,y.rank,max),progress:vector(x.progress,y.progress)}
   }
-  for(const k of ['tick','visits','conquests','tower','peak'])e[k]=max(a[k],b[k]);
+  for(const k of ['tick','visits','conquests','tower','endless','peak'])e[k]=max(a[k],b[k]);
   for(const k of ['lesson','wonHard'])e[k]=!!(a[k]||b[k]);
   for(const k of ['setList','pages'])e[k]=unique(b[k],a[k]);
   e.tally=map(a.tally,b.tally,max);e.wins=vector(a.wins,b.wins);
-  e.best=map(a.best,b.best,(x,y)=>rank(x,y,['score','stage']));
+  e.best=map(a.best,b.best,(x,y)=>rank(x,y,['stage','score']));
+  if(a.journeys||b.journeys){
+   e.journeys={};
+   for(const mode of [4,5,6]){
+    const x=a.journeys?.[mode],y=b.journeys?.[mode];
+    if(!x&&!y)continue;
+    // Never merge two combat snapshots field by field. A newer empty
+    // slot is a real completion, including an endless cash-out.
+    const newer=!x?y:!y?x:n(x.at)!==n(y.at)?n(x.at)>n(y.at)?x:y:
+      n(x.rev)!==n(y.rev)?n(x.rev)>n(y.rev)?x:y:!x.run?x:!y.run?y:
+      JSON.stringify(x)>JSON.stringify(y)?x:y;
+    e.journeys[mode]=newer;
+   }
+  }
   e.daily=a.daily?.date===b.daily?.date?rank(a.daily,b.daily,['score','stage']):String(a.daily?.date||'')>String(b.daily?.date||'')?a.daily:b.daily;
   e.run=rank(a.run,b.run,['cleared','stage','score','elapsed'])||null;
   e.recent=unique(b.recent,a.recent).sort((x,y)=>String(y?.date).localeCompare(String(x?.date))).slice(0,10);

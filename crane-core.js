@@ -75,8 +75,11 @@ const DIFFICULTY=[
 const MODES=[
   {name:'闯三关',note:'踏过九阵，夺回三枚鹤印。每局敌阵和武诀都会变化。'},
   {name:'每日一战',note:'今日敌阵与武诀固定，使用侠客难度。可反复挑战。'},
-  {name:'连战三将',note:'直面三位守将。每胜一将，连续选两本武诀。'}
-  ,{name:'问影塔',note:'层数无尽。敌影会复演你的招式，金色轨迹可招架。'}
+  {name:'连战三将',note:'旧版短局。直面三位守将，每胜一将，连续选两本武诀。'},
+  {name:'问影塔',note:'层数无尽。敌影会复演你的招式，金色轨迹可招架。'},
+  {name:'逐关闯关',note:'六关十八阵。每关先破两阵，再战一位首领。击败第六将司夜人才能通关。'},
+  {name:'连战六将',note:'跳过小怪，连续挑战六位越来越强的首领。每胜一将，连选两次武诀或灯诀。'},
+  {name:'无尽模式',note:'每三层一位首领。过关后前一将的天险会追来，六将轮回，层数与难度不重置。'}
 ];
 const SETS=[
   {name:'丹凤',effect:'普攻和绝技伤害提高 18%',ink:'#ff9c71'},
@@ -227,7 +230,9 @@ function tones133(s){
 const breadth133=s=>SETS.reduce((m,_,k)=>m+(countSet(s,k)>0),0);
 const maxDash=s=>has(s,12)?3:2;
 const dashCd=s=>Math.round((has(s,13)?51:76)*(1-Smith.get(s,'dash')/100));
-const maxStages=s=>s.road?s.road.steps.length:s.mode===3?Infinity:s.mode===2?3:9;
+// The original four mode numbers are part of the save format.
+const expedition=mode=>mode===4||mode===5||mode===6;
+const maxStages=s=>s.mode===3||s.mode===6?Infinity:s.mode===5?6:s.mode===4?18:s.road?s.road.steps.length:s.mode===2?3:9;
 const isBoss=i=>i%3===2;
 const chapter=i=>Math.floor(i/3);
 const STAGES=[
@@ -313,7 +318,7 @@ function reinforce(s){
   });
 }
 function isElite(s,i){
-  return !s.practice&&!isBoss(s.stage)&&i===0&&(s.diff>0||s.stage>=3)&&
+  return !s.practice&&!isBoss(s.stage)&&i===0&&(s.diff>0||s.stage>=3||s.road?.room?.leg?.rank>=1)&&
     (s.wave===s.waves.length-1||s.diff>=2&&s.wave===0||s.diff===3&&s.wave%2===0);
 }
 // 已经起手的敌人优先。其余敌人继续走位，避免将整屏预警叠在同一帧。
@@ -350,6 +355,7 @@ function create({weapon=0,diff=0,mode=0,seed=1,practice=false,deck=[],rival=null
     p:{hp:120,max:120,qi:25,r:13,dir:0},books:[],rolls:2,choices:[],draft:0,bounty:false,revived:false,
     stats:{echoes:0,swaps:0,links:0,mirrorBreaks:0,kills:0,parries:0,evades:0,breaks:0,streak:0,combo:0,damage:0,arts:0,hits:0,attacks:0,noHit:0,wagers:0,score:0},
     events:[],cause:'',freeze:0};
+  if(expedition(s.mode))s.road=Road.expedition(s);
   enter(s);
   return s;
 }
@@ -425,10 +431,12 @@ function spar121({type=0,diff=1,weapon=0,form=0,seed=1}={}){
 function addFoe(s,type,x,y,index=0) {
   const f=FOES[type],dif=DIFFICULTY[s.diff];
   const elite=isElite(s,index),posture=s.practice?f.poise:Math.round(f.poise*(1.09+s.diff*.105)*(elite?1.24:1));
-  const hp=s.practice?9999:Math.round(f.hp*dif.hp*(elite?1.32:1)*(s.mode===3?1+s.cleared*.061:1)*(f.boss?(s.diff===0?.94:1):(1+s.stage*.078)));
+  const leg=s.road?.room?.leg;
+  const hp=s.practice?9999:Math.round(f.hp*dif.hp*(elite?1.32:1)*(s.mode===3?1+s.cleared*.061:1)*(leg?leg.hp:f.boss?(s.diff===0?.94:1):(1+s.stage*.078)));
   const e={type,x,y,r:f.r,id:s.serial++,hp,max:hp,elite,posture,poise:posture,dir:angle({x,y},s.p),face:1,
     cd:(s.practice?24:18)+index*(11-s.diff),spawn:s.practice?0:24,hit:0,stun:0,break:0,slow:0,burn:0,recover:0,
     step:0,enraged:false,move:null,last:null,flash:0,walk:0,speed:0,blink:0};
+  if(leg)e.poise=e.posture=Math.round(posture*leg.guard);
   bound(e);s.enemies.push(e);return e;
 }
 function spawn(s){
@@ -611,6 +619,10 @@ function pick(s,id,bounty=false){
   else{s.bounty=!!bounty;enter(s)}
   return true;
 }
+function retire(s){
+  if(s.mode!==6||s.phase!=='pick'||!s.cleared||s.recorded||s.build127?.mask)return false;
+  s.retired=true;s.phase='lost';return true;
+}
 function clearRoom(s){
   if(s.spar121){s.phase='won';events(s,'won');return}
   s.cleared++;s.p.charge=0;s.p.shotHeld=false;s.p.queued=null;
@@ -621,7 +633,7 @@ function clearRoom(s){
   if(s.cleared===maxStages(s)){s.phase='won';events(s,'won');return}
   const regained=s.road?Road.repairs(s):isBoss(s.stage)?22:8;
   heal(s,regained+Smith.get(s,'medicine'));
-  s.phase='pick';s.draft=s.mode===2?2:1;
+  s.phase='pick';s.draft=s.mode===2||s.mode===5?2:1;
   offer(s);events(s,'cleared');
 }
 function heal(s,value){
@@ -734,12 +746,16 @@ function bookmark(s){
 function cut(s,end=s.roomTime){
   if(!s.track.length)return null;
   const start=Math.max(s.track[0][0],Math.min(end,s.roomTime)-LEN+1);
-  const moves=s.moves.filter(a=>a[0]>=start&&a[0]<=end);
+  // Fast qi recovery can fire four or more arts in three seconds.
+  // Bound the replay, never the player's attacks or the save validator.
+  let arts=0;
+  const moves=s.moves.filter(a=>a[0]>=start&&a[0]<=end&&(a[1]!==3||++arts<=3)).slice(0,36);
   if(!moves.some(a=>a[1]===0||a[1]===3))return null;
   const poses=s.track.filter(p=>p[0]>=start-2&&p[0]<=end);
   if(!poses.length)return null;
   const shifted=a=>[Math.max(0,a[0]-start),...a.slice(1)];
-  return {v:1,w:s.weapon,path:poses.map(shifted),moves:moves.map(shifted)};
+  const clip={v:1,w:s.weapon,path:poses.map(shifted),moves:moves.map(shifted)};
+  return validClip(clip)?clip:null;
 }
 function validClip(c){
   if(!c||c.v!==1||!Number.isInteger(c.w)||!WEAPONS[c.w]||!Array.isArray(c.path)||!Array.isArray(c.moves)||
@@ -1033,6 +1049,7 @@ function deflect(s,e,obj){
   preserveDraw121(s);
   if(s.observe121)s.observe121.parry=Math.min(2,s.observe121.parry+1);
   s.stats.parries++;if(s.smith){Smith.interrupt(s,e);Smith.proc(s,0,e)}if(s.build127?.job===9){heal(s,6)}s.stats.score+=60;s.roomParry++;
+  if(s.mode===6)Road.dispel(s);
   if(countSet(s,1)){
     if(countSet(s,2)&&p.dash<maxDash(s)){p.dash++;if(p.dash===maxDash(s))p.dashClock=0;pop(s,p,'回风','#75efcf')}
     if(countSet(s,3)&&s.roomParry<=5)heal(s,5)
@@ -1091,7 +1108,7 @@ function hurt(s,damage,e,parryable,name,obj={}){
 }
 function suffer(s,damage,e,parryable,name,obj){
   const p=s.p;
-  let n=damage*DIFFICULTY[s.diff].damage*(s.mode===3?Math.min(3,1+s.cleared*.04):1);
+  let n=damage*DIFFICULTY[s.diff].damage*(s.mode===3?Math.min(3,1+s.cleared*.04):s.road?.room?.leg?.damage||1);
   if(s.road){
     if(!s.roomHits&&Road.has(s.road,5))n*=.5;
     s.road.hits++;
@@ -1762,6 +1779,8 @@ function enemyStep(s,e){
       zoneHit(s,z,e);
       e.recover=s.practice?19:Math.round((f.boss?10:e.elite?11:15)*dif.pace);
       e.cd=s.practice?36:Math.round((f.boss?(e.enraged?18:28):[26,42,41,43,34,19][e.type])*dif.pace*(e.elite?.81:1)/(s.smith?.env.pace||1));
+      // Escalate recovery rhythm without reducing the readable parry wind-up.
+      if(s.road?.room?.leg)e.cd=Math.max(1,Math.round(e.cd/s.road.room.leg.pace));
       if(e.type===0&&z.kind==='rush')e.cd=4;
       if(f.boss&&((e.type===6&&e.enraged&&e.step%6===1)||(e.type===8&&z.kind==='hit')))e.cd=5;
       if(e.type===5&&z.kind==='leap')e.cd=2;
@@ -1835,7 +1854,7 @@ function enemyStep(s,e){
   }
   if(s.practice&&d<113)rate=0;
   if(e.type===5&&d>200&&e.step%2===0)e.blink=12;
-  e.speed=f.speed*dif.speed*rate*(s.smith?.env.speed||1)*(s.road?.law===6?1.18:1)*(e.enraged?1.13:1)/60;
+  e.speed=f.speed*dif.speed*rate*(s.smith?.env.speed||1)*(s.road?.law===6?1.18:s.road?.room?.leg?.speed||1)*(e.enraged?1.13:1)/60;
   if(e.speed>.45)e.walk+=e.speed;
   nudge(e,dir,e.speed);
 }
@@ -1964,7 +1983,8 @@ function validRun(s){
      !s.objects.every(o=>o&&[1,3,7,10].includes(o.id)&&Number.isFinite(o.x)&&Number.isFinite(o.y)&&typeof o.spent==='boolean')))return false;
   if(!s||s.rev!==1||s.practice||s.spar121||!['pick','fight'].includes(s.phase)||
      !WEAPONS[s.weapon]||!DIFFICULTY[s.diff]||!MODES[s.mode]||!STAGES[s.stage]||
-     !Number.isInteger(s.stage)||!Number.isInteger(s.cleared)||s.cleared<0||s.cleared>=maxStages(s)||
+     !Number.isInteger(s.mode)||expedition(s.mode)!==(s.road?.kind===4)||
+     !Number.isInteger(s.stage)||!Number.isSafeInteger(s.cleared)||s.cleared<0||s.cleared>=maxStages(s)||
      !(s.p?.hp>0&&s.p.hp<=s.p.max)||!Number.isFinite(s.p.x)||!Number.isFinite(s.p.y)||
      !s.stats||!Array.isArray(s.deck)||!s.deck.every(validClip)||!Array.isArray(s.books)||
      !s.books.every(i=>Number.isInteger(i)&&BOOKS[i])||!Array.isArray(s.choices)||
@@ -2015,10 +2035,10 @@ const Tactics=(typeof module==='object'&&module.exports?require('./crane-tactics
 const Road=(typeof module==='object'&&module.exports?require('./crane-road.js'):globalThis.CraneRoad).bind({
   Tactics,Smith,create,enter,objectsFor,addFoe,rnd,clamp,heal,qi,ink,pos,at,offset,angle,delta,distance,bound,inside,disc,lane,ring,sector,
   lineDist,aimAhead,effect,events,pop,delayHit,friendly,shoot,reflect,strike,maxDash,wind,hostile,ghostAt,
-  enemyGhost,makeGhost,cut,drillClip,bookmark,clearRoom,DIFFICULTY,WEAPONS
+  enemyGhost,makeGhost,cut,drillClip,bookmark,clearRoom,DIFFICULTY,WEAPONS,MODES
 });
 return {Road,Smith,Arms,Tactics,mix133,tones133,readyMove131,JOBS129,W,H,LEN,WEAPONS,DIFFICULTY,MODES,BOOKS,SETS,SEALS,FIELDS,FOES,STAGES,LESSON,
-  create,spar121,step,redAlert,troops,orderHint121,captain121,pick,reroll,validRun,cut,describe,sample,validClip,ghostAt,currentClip,nextCard,fieldFor,WARD_TEXT,
-  seedFor,inside,pose,score,chapter,isBoss,maxStages,maxDash,dashCd,guardTime,guardWindow,guardCd,parryCue,guardPrompt,cueState,arrowEta,countSet,pair,choose,
+  create,spar121,step,redAlert,troops,orderHint121,captain121,pick,reroll,retire,validRun,cut,describe,sample,validClip,ghostAt,currentClip,nextCard,fieldFor,WARD_TEXT,
+  seedFor,inside,pose,score,chapter,isBoss,expedition,maxStages,maxDash,dashCd,guardTime,guardWindow,guardCd,parryCue,guardPrompt,cueState,arrowEta,countSet,pair,choose,
   at,offset,angle,distance,delta,clamp};
 });

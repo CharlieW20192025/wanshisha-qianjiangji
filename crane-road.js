@@ -210,7 +210,7 @@ function journal(x={},valid=()=>false){
     wins:num(x.wins),lineHits:num(x.lineHits),lines:num(x.lines),returnShots:num(x.returnShots),rescues:num(x.rescues),
     seen:num(x.seen,4095),pages:num(x.pages,63),ending:num(x.ending,3),rune:num(x.rune,5),law:num(x.law,6),
     last:num(x.last,35),edit:decode(x.edit)?code(decode(x.edit)):'HR-0000-LFBK',
-    run:x.run?.road&&valid(x.run)?x.run:null};
+    run:x.run?.road&&x.run.road.kind!==4&&valid(x.run)?x.run:null};
   if(beaten(j,35))j.ending|=count(j)===36?3:1;
   if(j.rune&&!beaten(j,6*j.rune))j.rune=0;
   return j;
@@ -265,6 +265,49 @@ function bind(E){
   const has=(r,n)=>r.gifts.includes(n);
   const point=o=>o&&Number.isFinite(o.x)&&Number.isFinite(o.y);
   const along=(a,b,t)=>at(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t);
+  // Classic journeys use the six regions and combat skills, without requiring
+  // campaign unlocks. Only scenery and the fixed room pattern wrap in endless.
+  const sequence=mode=>mode===5?'kkkkkk':'bbk'.repeat(6);
+  function leg(mode,index){
+    const rush=mode===5,rank=rush?index:Math.floor(index/3);
+    const part=rush?2:index%3,depth=3*rank+part,area=rank%6;
+    const cycle=Math.floor(rank/6),boss=part===2;
+    return {rank,part,depth,area,cycle,boss,rival:(area+1+cycle%5)%6,
+      hp:1+depth*.042,guard:1+depth*.023,damage:1+depth*.027,
+      pace:1+Math.min(.46,depth*.018),speed:1+Math.min(.22,depth*.009),
+      lordHP:2110+rank*355+Math.max(0,rank-2)*121+Math.max(0,rank-4)*155,
+      lordGuard:246+rank*34,
+      echo:mode===6&&rank?(rank-1)%6:-1};
+  }
+  function expedition(s){
+    return {v:1,kind:4,mode:s.mode,id:-1,week:0,law:0,rune:0,steps:sequence(s.mode),
+      area:0,rival:1,diff:s.diff,bonus:0,gifts:[],lines:0,lineHits:0,returnShots:0,hits:0,used:0,seen:0};
+  }
+  function validLeg(s,index){
+    const r=s.road,q=r.room,L=q?.leg;
+    if(!L||index<0||![4,5,6].includes(s.mode)||r.mode!==s.mode||r.steps!==sequence(s.mode)||
+      r.id!==-1||r.law!==0||r.rune!==0||r.bonus!==0||r.used!==0||q.guardian)return false;
+    const want=leg(s.mode,index);
+    return r.area===want.area&&r.rival===want.rival&&s.stage===Math.floor(want.area/2)*3+want.part&&
+      Object.keys(want).every(k=>L[k]===want[k])&&integer(q.echoAt,1e9)&&integer(q.echoCount,1e8);
+  }
+  function column(s,room){
+    const L=room.leg,a=L.area;
+    // Each second formation is led by a different captain with a heavier
+    // rear guard. Limit actors per wave instead of flooding the playfield.
+    const pool=[[0,1,0,2],[1,3,0,5],[2,4,1,0],[3,5,1,2],[4,2,5,3],[5,0,4,3]][a];
+    const waves=2+Number(L.part===1)+Number(L.rank>=2)+Number(L.rank>=5)+Number(s.diff===3)+Math.min(2,L.cycle);
+    room.goal=waves;
+    for(let i=0;i<waves;i++){
+      const lead=(i+L.part)%2?L.rival:a;
+      const count=Math.min(6,2+Number(i>0||L.part===1)+Number(L.rank>=1)+Number(L.rank>=4)+Number(s.diff>=2)+Number(L.cycle>0));
+      const offset=Math.floor(rnd(s)*pool.length);
+      const row=make(count,j=>!j?lead:pool[(j+i+offset)%pool.length]);
+      if(i===waves-1&&L.part)row[1]=(a+3+L.cycle)%6;
+      if(s.bounty&&!i)row.push((a+3)%6);
+      s.waves.push(row);
+    }
+  }
   function start(options={},j=journal()){
     const kind=options.kind||0,id=options.id??0;
     const m=!kind?MISSIONS[id]:kind===1?weekly(options.week):kind===2?decode(options.code):kind===3?trial():null;
@@ -298,7 +341,9 @@ function bind(E){
   }
 
   function setup(s){
-    const r=s.road,m=r.steps[s.cleared];
+    const r=s.road,L=r.kind===4?leg(s.mode,s.cleared):null;
+    const m=r.steps[L?s.cleared%r.steps.length:s.cleared];
+    if(L){r.area=L.area;r.rival=L.rival}
     if(r.kind===3)r.area=r.rival=s.cleared;
     const a=r.area,k=Math.min(2,Math.floor(a/2)),intro=!r.kind&&r.id===0;
     const flip=(r.id+s.cleared+a)%2===1,mirror=(r.id+2*s.cleared)%3===1;
@@ -308,7 +353,8 @@ function bind(E){
       timer:0,signal:0,repair:0,mark:0,boss:0,weather:0,headline:0,bonus:false,
       foot:pos(s.p),still:0,checkpoint:{qi:s.p.qi,hp:s.p.hp,ink:s.p.ink,
         books:[...s.books],revived:s.revived,stats:{...s.stats},rolls:s.rolls}};
-    s.stage=k*3+(m==='k'?2:(s.cleared+a)%2);
+    if(L)Object.assign(room,{leg:L,echoAt:Math.max(102,202-6*L.rank),echoCount:0});
+    s.stage=k*3+(L?L.part:m==='k'?2:(s.cleared+a)%2);
     s.field=m==='q'?2:0;s.mark=null;s.objects=objectsFor(s);
     s.mirrorWait=r.law===2?230:0;
     s.waves=[];s.next=25;
@@ -326,6 +372,7 @@ function bind(E){
       if(s.bounty)s.waves[0].push(r.rival);
       return;
     }
+    if(L){column(s,room);return}
     if(m==='l'||m==='w'){
       room.goal=(m==='l'?4:5)+k;
       room.objs=path(room.goal);
@@ -409,9 +456,14 @@ function bind(E){
     const r=s.road,q=r.room,a=r.area;
     if(e.type>=6){
       e.roadSkin=a+6;e.fury=0;e.special=0;e.attackIndex=0;
-      e.hp=e.max=Math.round(baseHP[a]*DIFFICULTY[s.diff].hp*(s.bounty?1.1:1));
-      e.posture=e.poise=Math.round((246+a*30)*(1+s.diff*.1));
+      const L=q.leg;
+      e.hp=e.max=Math.round((L?L.lordHP:baseHP[a]*(s.bounty?1.1:1))*DIFFICULTY[s.diff].hp);
+      e.posture=e.poise=Math.round((L?L.lordGuard:246+a*30)*(1+s.diff*.1));
       q.boss=e.id;
+    }else if(q.leg){
+      if(!i||e.type===a||q.leg.rank>=2&&i===1||q.leg.cycle){
+        e.roadSkin=e.type;e.attackIndex=0;
+      }
     }else if(!i||e.type===a||e.type===r.rival||rnd(s)<.32){
       e.roadSkin=e.type;e.attackIndex=0;
       e.hp=e.max=Math.round(e.hp*((r.id===0&&!r.kind)?.86:1.08+a*.026));
@@ -450,8 +502,8 @@ function bind(E){
     if(!s.choices.includes(id)||!integer(-id-2,9)||has(s.road,-id-2))return false;
     s.road.gifts.push(-id-2);return true;
   }
-  function repairs(s){return s.road.law===5?0:((s.diff===0?20:12)+(has(s.road,8)?14:0)+(s.road.kind===3?18:0))}
-  function retries(s){return s.diff===0?Infinity:Math.max(0,3-s.diff+Number(!!(s.road.bonus&2))-s.road.used)}
+  function repairs(s){return s.road.law===5?0:((s.diff===0?20:12)+(has(s.road,8)?14:0)+(s.road.kind===3||s.mode===5?18:s.road.room.leg?.boss?10:0))}
+  function retries(s){return s.road.kind===4?0:s.diff===0?Infinity:Math.max(0,3-s.diff+Number(!!(s.road.bonus&2))-s.road.used)}
   function retry(s){
     if(!s.road||s.phase!=='lost'||s.road.result||retries(s)<=0)return false;
     const r=s.road,c=r.room.checkpoint;
@@ -637,7 +689,7 @@ function bind(E){
     if(s.zones.length>32)return;
     hostile(s,z,time,damage,null,false,name,{weather:true,...extra});
   }
-  function climate(s,a,index){
+  function climate(s,a,index,inherited=false){
     const p=s.p,name=WEATHERS[a][0],sign=index%2?1:-1;
     const mark=(z,t)=>hazard(s,z,t+Number(s.diff===0)*8,15+a,name);
     if(a===0){
@@ -656,7 +708,7 @@ function bind(E){
       s.road.room.gap=at(hole,y);s.road.room.until=s.roomTime+89+Number(s.diff===0)*8;
     }else if(a===3){
       mark(disc(p,93),49);
-      s.road.room.snow=52;
+      s.road.room.snow=52;s.road.room.snowEcho=inherited;
     }else if(a===4){
       const x=clamp(p.x,258,862);
       for(let j=-1;j<2;j++)mark(lane(at(x+j*158,84),at(x+j*158,574),76),61+(j*sign+1)*26);
@@ -665,6 +717,27 @@ function bind(E){
       if(s.diff>1)mark(ring(p,237,347),107);
     }
     effect(s,'warn',p,{kind:'fire'});
+  }
+  // The last defeated lord leaves a weather pattern in the next three
+  // floors. Parrying an enemy's strike while it is marked erases the hazard.
+  function dispel(s){
+    const q=s.road.room;
+    if(!q.leg||q.leg.echo<0||!s.zones.some(z=>z.inherited&&!z.cancelled))return;
+    for(const z of s.zones)if(z.inherited)z.cancelled=true;
+    q.snow=0;q.gap=null;q.until=0;
+    s.stats.dispelled=(s.stats.dispelled||0)+1;
+    s.stats.score+=90;ink(s,8);pop(s,s.p,'架散余威','#9effe1');
+  }
+  function inheritance(s,q){
+    const L=q.leg;
+    if(L.echo<0||s.roomTime<q.echoAt||q.plan||q.call||s.smith?.sig||
+      !s.enemies.some(e=>e.hp>0&&!e.spawn&&!e.shift)||
+      s.zones.some(z=>!z.cancelled&&(z.weather||z.surge||z.scheme!=null)))return;
+    const start=s.zones.length;
+    climate(s,L.echo,q.echoCount++,true);
+    for(let i=start;i<s.zones.length;i++)s.zones[i].inherited=true;
+    q.echoAt=s.roomTime+Math.max(208,420-L.rank*12-12*s.diff);
+    events(s,'warning',{text:'余威 · '+WEATHERS[L.echo][0]+'　架住敌招可消解'});
   }
   function tick(s,c){
     const r=s.road,q=r.room,t=s.roomTime,p=s.p,m=q.m;
@@ -675,11 +748,13 @@ function bind(E){
         q.still=0;hazard(s,disc(p,96),48,17,'流火');effect(s,'warn',p,{kind:'fire'});
       }
     }
-    if(q.snow>0&&--q.snow%26===0)hazard(s,disc(p,94),50,17,'落霜');
+    if(q.leg)inheritance(s,q);
+    if(q.snow>0&&--q.snow%26===0)hazard(s,disc(p,94),50,17,'落霜',{inherited:!!q.snowEcho});
     const dense=m==='w',intro=r.kind===0&&r.id===0;
-    if(!intro&&(!s.spar121||q.guardian)&&m!=='k'&&(dense||s.bounty||r.area>=2||r.kind===1)){
-      const interval=dense?136-s.diff*7:Math.max(210,386-s.diff*25-r.area*10);
-      if(t%interval===(dense?40:178))climate(s,r.area,q.weather++);
+    if(!intro&&(!s.spar121||q.guardian)&&m!=='k'&&(dense||s.bounty||r.area>=2||r.kind===1||q.leg?.cycle)){
+      const interval=dense?136-s.diff*7:Math.max(210,386-s.diff*25-(q.leg?.rank??r.area)*10);
+      if(t%interval===(dense?40:178)&&(!q.leg||!q.plan&&!s.smith?.sig&&!s.zones.some(z=>z.weather&&!z.cancelled)))
+        climate(s,r.area,q.weather++);
     }
     if(m==='b'||m==='k'||m==='q'||m==='d'||m==='f')return;
     const shadow=s.echo&&ghostAt(s.echo);
@@ -771,7 +846,7 @@ function bind(E){
     if(q.relay)E.Tactics.releaseGift(s,q);
     if(m==='k'){
       const lord=s.enemies.find(e=>e.id===q.boss);
-      if(lord?.shift){withdraw(s,lord);return}
+      if(lord?.shift){if(q.leg)turnDuel(s,lord,q);else withdraw(s,lord);return}
       if(q.boss&&!lord)q.n=1;
     }else if(m==='q'&&q.mark&&!s.enemies.some(e=>e.id===q.mark)){
       q.n++;q.mark=0;s.mark=null;E.Tactics.reset(s);
@@ -783,6 +858,7 @@ function bind(E){
     }
     if(q.n>=q.goal){
       if(q.guardian){returnLord(s);return}
+      if(q.leg)E.Tactics.reset(s);
       bookmark(s);s.enemies=[];s.mark=null;s.order121=null;s.echo=null;s.mirror=null;
       s.stats.score+=150+60*r.area+(r.law?155:0);
       clearRoom(s);
@@ -918,6 +994,25 @@ function bind(E){
       if(e.hp-n<=floor){e.shift=true;return Math.max(0,e.hp-floor)}
     }
     return n;
+  }
+  // Six-gate duels stay in combat. The campaign alone sends the player
+  // into its puzzle interludes; the two health gates here start new forms.
+  function turnDuel(s,e,q){
+    const L=q.leg;
+    E.Tactics.reset(s);interrupt(s,e);
+    s.zones=s.zones.filter(z=>z.good||z.owner!==e.id&&z.scheme==null&&!z.weather);
+    s.shots=s.shots.filter(b=>b.friendly);
+    q.gap=null;q.snow=0;q.until=0;
+    e.fury++;e.enraged=true;e.special=1;e.move=null;e.shift=false;
+    e.cd=10;e.stun=e.break=e.follow121=e.back121=e.burn=e.slow=e.standardLife=0;
+    e.poise=e.posture;e.recover=18;e.duel=null;
+    q.planWait=55;q.echoAt=Math.max(q.echoAt,s.roomTime+156);
+    if(s.smith)E.Smith.interrupt(s,e);
+    if(L.rank>=2||L.rank===1&&e.fury===2)climate(s,L.area,e.fury);
+    if((L.rank>=5||L.rank===4&&e.fury===2)&&!s.mirror)
+      enemyGhost(s,s.used||s.highlight||cut(s)||drillClip(s.weapon));
+    effect(s,'rage',e);qi(s,10);ink(s,15);
+    events(s,'warning',{text:LORDS[L.area][0]+' · 第'+SIGN[1+e.fury]+'式'});
   }
   function withdraw(s,e){
     const r=s.road,q=r.room,a=r.area,seq=seals[a],m=seq[e.fury];
@@ -1252,12 +1347,13 @@ function bind(E){
   }
   function validity(s){
     const r=s.road;
-    if(!validSpec(r)||r.v!==1||s.mode!==0||s.diff!==r.diff||!integer(r.diff,3)||r.kind===1&&r.diff!==1||
+    const index=s.cleared-(s.phase==='pick'?1:0),journey=r.kind===4;
+    if((journey?!validLeg(s,index):!validSpec(r)||s.mode!==0||r.room?.leg!=null)||r.v!==1||s.diff!==r.diff||!integer(r.diff,3)||r.kind===1&&r.diff!==1||
       !integer(r.lines,1e8)||!integer(r.returnShots,1e8)||!integer(r.lineHits,1e8)||!integer(r.hits,1e8)||!integer(r.rune,5)||!integer(r.used,99999)||
       !integer(r.bonus,3)||!integer(r.seen,4095)||r.result||!Array.isArray(r.gifts)||
-      r.gifts.length>9||new Set(r.gifts).size!==r.gifts.length||!r.gifts.every(x=>integer(x,9)))return false;
+      r.gifts.length>GIFTS.length||new Set(r.gifts).size!==r.gifts.length||!r.gifts.every(x=>integer(x,9)))return false;
     const q=r.room;
-    if(!q||(q.guardian?'k':q.m)!==r.steps[s.cleared-(s.phase==='pick'?1:0)]||!integer(q.n,100)||!integer(q.goal,100)||q.n>q.goal||
+    if(!q||(q.guardian?'k':q.m)!==r.steps[journey?index%r.steps.length:index]||!integer(q.n,100)||!integer(q.goal,100)||q.n>q.goal||
       !Array.isArray(q.objs)||q.objs.length>12||!q.objs.every(point)||!point(q.foot)||q.lamp&&!point(q.lamp)||
       q.cut&&!point(q.beam)||!q.checkpoint?.stats||!Array.isArray(q.checkpoint.books)||
       !q.checkpoint.books.every(x=>integer(x,23)))return false;
@@ -1275,7 +1371,7 @@ function bind(E){
       s.enemies.every(e=>e.roadSkin==null||integer(e.roadSkin,11));
   }
   return {REGIONS,MISSIONS,OBJECTIVES,WEATHERS,CAPTAINS,LORDS,LAWS,TASKS,RUNES,GIFTS,SIGN,COUNTERS,
-    journal,beaten,rank,flags,count,lights,chapterStars,bosses,week,weekly,trial,through,reflected,defeated,code,decode,open,next,title,bonus,
+    journal,beaten,rank,flags,count,lights,chapterStars,bosses,week,weekly,trial,through,reflected,defeated,code,decode,open,next,title:r=>r.kind===4?E.MODES[r.mode].name:title(r),bonus,leg,expedition,dispel,
     allowance,hitLimit,merit,award,start,spar,setup,tag,choices,take,repairs,retries,retry,hitObj,perfect,tick,status,
     finishCheck,prepare,seals,woundLimit,interrupt,after,flight,validity,challenge,resolveCounter,screen,standards,has};
 }

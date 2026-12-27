@@ -6,14 +6,14 @@
 })(globalThis,function(C){
 'use strict';
 const M=typeof module==='object'&&module.exports?require('./crane-smith.js'):globalThis.CraneSmith;
-const numbers=['kills','parries','evades','links','echoes','swaps','breaks','seals','mirrorBreaks','arts','noHit'];
+const numbers=['kills','parries','evades','links','echoes','swaps','breaks','seals','mirrorBreaks','arts','noHit','dispelled'];
 const count=n=>Number.isSafeInteger(n)&&n>0?n:0;
 const select=(a,n)=>Number.isInteger(n)&&a[n]?n:0;
 const day=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('');
 const key=user=>'wss_edge_v1_'+(user?'user:'+encodeURIComponent(user):'guest');
 const dayscore=(s)=>s.mode===1?String(s.seed):'';
 const ranks=(s)=>s.mode+'-'+s.weapon+'-'+s.diff;
-const stamp=s=>({mode:s.mode,w:s.weapon,d:s.diff,stage:s.cleared,score:C.score(s),time:s.elapsed,seed:s.seed,win:s.phase==='won',date:day()});
+const stamp=s=>({mode:s.mode,w:s.weapon,d:s.diff,stage:s.cleared,score:C.score(s),time:s.elapsed,seed:s.seed,win:s.phase==='won',retired:!!s.retired,date:day()});
 const cleanClip=c=>C.validClip(c)?{v:1,w:c.w,path:c.path.map(a=>a.slice()),moves:c.moves.map(a=>a.slice())}:null;
 // 行囊只保存已取得的品阶与配装，战斗使用开局快照。
 const stats127=['气血','伤害','减伤','初气','破势','身法'],slots127=['衣','刃','腕','坠','冠','履'];
@@ -90,9 +90,9 @@ function earn127(d,s){
 const Forge={quality,rates,tier,roll133,goals:goals127,level:level127,stats:stats127,slots:slots127,clans:clans127,caps:cap127,units:unit127,build:build127,equip:equip127,clean:growth127};
 
 function blank(){
-  return {smith:M.fresh(),journal:C.Road.journal(),growth:growth127({pts:[1,1,1,1,1,1]}),version:1,tick:0,weapon:0,diff:1,simple:true,mode:0,seal:0,sound:true,hints:true,still:false,lesson:false,
+  return {smith:M.fresh(),journal:C.Road.journal(),growth:growth127({pts:[1,1,1,1,1,1]}),version:1,tick:0,weapon:0,diff:1,simple:true,mode:4,seal:0,sound:true,hints:true,still:false,lesson:false,
     tally:{},best:{},recent:[],wins:C.WEAPONS.map(()=>0),visits:0,tower:0,peak:0,library:[],deck:[],rival:0,nextId:1,
-    run:null,last:null,daily:null,setList:[],pages:[],conquests:0,wonHard:false};
+    run:null,journeys:{},endless:0,last:null,daily:null,setList:[],pages:[],conquests:0,wonHard:false};
 }
 const seals=d=>[true,d.tally.links>=5,d.tally.swaps>=5,d.conquests>0];
 const total=a=>a.reduce((v,n)=>v+n,0);
@@ -104,14 +104,18 @@ const TITLES=[
   ['以彼之道','累计弹反敌影 10 次',d=>d.tally.mirrorBreaks,10],
   ['秋毫之间','累计成功招架 100 次',d=>d.tally.parries,100],
   ['风过无痕','累计 30 阵毫发无伤',d=>d.tally.noHit,30],
-  ['重开长明','击败烬侯，解锁赤心印',d=>d.conquests,1],
-  ['百兵通晓','刀、枪、弓各通关一次三关或连战',d=>d.wins.slice(0,3).filter(Boolean).length,3],
+  ['重开长明','通过任一有限闯关或连战，解锁赤心印',d=>d.conquests,1],
+  ['百兵通晓','刀、枪、弓各通关一次闯关或连战',d=>d.wins.slice(0,3).filter(Boolean).length,3],
   ['四象合鸣','激活过四种武诀组合',d=>d.setList.length,4],
   ['万卷归宗','习得所有武诀',d=>d.pages.length,24],
   ['破镜而出','问影塔单次突破 12 层',d=>d.tower,12],
   ['雪尽天明','在修罗或更高难度下通关',d=>d.wonHard?1:0,1],
   ['执灯人','累计击碎 9 枚护印',d=>d.tally.seals,9],
-  ['战无止境','闯关、每日或连战通关 10 次',d=>total(d.wins),10]
+  ['战无止境','闯关、每日或连战通关 10 次',d=>total(d.wins),10],
+  ['千山踏遍','逐关闯关打通六关十八阵',d=>Object.values(d.best).some(r=>r.mode===4&&r.win)?1:0,1],
+  ['六将归寂','连战六将击败司夜人',d=>Object.values(d.best).some(r=>r.mode===5&&r.win)?1:0,1],
+  ['再渡烟汀','无尽模式突破第十九层',d=>d.endless,19],
+  ['不动如山','在无尽模式中以招架化解十次余威',d=>d.tally.dispelled||0,10]
 ];
 function medals(d){return TITLES.map(([name,desc,fn,goal])=>{
   const n=count(fn(d));return {name,desc,goal,n,won:n>=goal};
@@ -120,7 +124,7 @@ function current(d){return d.deck.map(id=>d.library.find(c=>c.id===id)?.clip).fi
 function cleanStamp(a){
   if(!a||!C.WEAPONS[a.w]||!C.MODES[a.mode]||!C.DIFFICULTY[a.d])return null;
   return {mode:select(C.MODES,a.mode),w:select(C.WEAPONS,a.w),d:select(C.DIFFICULTY,a.d),
-    stage:count(a.stage),score:count(a.score),time:count(a.time),seed:count(a.seed),win:a.win===true,
+    stage:count(a.stage),score:count(a.score),time:count(a.time),seed:count(a.seed),win:a.win===true,retired:a.mode===6&&a.retired===true,
     date:/^\d{8}$/.test(a.date)?a.date:''};
 }
 function normalize(x){
@@ -129,14 +133,14 @@ function normalize(x){
   d.smith=M.norm(x.smith);
   if(x.growth)d.growth=growth127(x.growth);d.tick=count(x.tick);d.weapon=select(C.WEAPONS,x.weapon);d.mode=select(C.MODES,x.mode);d.diff=select(C.DIFFICULTY,x.diff);
   for(const k of ['lesson','sound','hints','still','simple','wonHard'])if(typeof x[k]==='boolean')d[k]=x[k];
-  for(const k of ['tower','peak','visits','conquests'])d[k]=count(x[k]);
+  for(const k of ['tower','endless','peak','visits','conquests'])d[k]=count(x[k]);
   for(const k of numbers)d.tally[k]=count(x.tally?.[k]);
   d.wins=d.wins.map((v,i)=>count(x.wins?.[i]));
   d.pages=C.BOOKS.filter(b=>x.pages?.includes(b.id)).map(b=>b.id);
   d.setList=C.SETS.flatMap((_,k)=>x.setList?.includes(k)?[k]:[]);
   d.seal=seals(d)[x.seal]?select(C.SEALS,x.seal):0;
   d.recent=(Array.isArray(x.recent)?x.recent:[]).slice(0,10).map(cleanStamp).filter(Boolean);
-  for(const [k,b] of Object.entries(x.best||{}))if(/^[0-3]-(?:[0-9]|1[01])-[0-3]$/.test(k)&&cleanStamp(b))d.best[k]=cleanStamp(b);
+  for(const [k,b] of Object.entries(x.best||{}))if(/^[0-6]-(?:[0-9]|1[01])-[0-3]$/.test(k)&&cleanStamp(b))d.best[k]=cleanStamp(b);
   d.daily=cleanStamp(x.daily);
   if(Array.isArray(x.library))for(const c of x.library.slice(0,12)){
     if(c&&count(c.id)&&C.validClip(c.clip)&&!d.library.some(r=>r.id===c.id)){
@@ -149,6 +153,16 @@ function normalize(x){
   d.rival=own(x.rival)?x.rival:0;
   d.last=cleanClip(x.last);
   if(!x.run?.road&&C.validRun(x.run))d.run=x.run;
+  // Keep the pre-existing short-run and campaign saves in place. A cleared
+  // journey retains a dated null so an older device cannot resurrect it.
+  for(const mode of [4,5,6]){
+    const slot=x.journeys?.[mode];
+    if(!slot)continue;
+    const run=slot.run?.mode===mode&&C.validRun(slot.run)?slot.run:null;
+    d.journeys[mode]={at:count(slot.at),rev:count(slot.rev),run};
+    if(mode===6&&run)d.endless=Math.max(d.endless,run.cleared);
+  }
+  if(!x.journeys)d.mode=d.run?.mode??(d.mode||4);
   d.journal=C.Road.journal(x.journal,C.validRun);
   return d;
 }
@@ -161,6 +175,7 @@ function tally(d,s){
   }
   d.peak=Math.max(d.peak,s.stats.streak);
   if(s.mode===3)d.tower=Math.max(d.tower,s.cleared);
+  if(s.mode===6)d.endless=Math.max(d.endless,s.cleared);
   for(const k of s.books)if(!d.pages.includes(k))d.pages.push(k);
   for(let i=0;i<4;i++)if(C.pair(s,i)&&!d.setList.includes(i))d.setList.push(i);
   if(C.validClip(s.highlight))d.last=cleanClip(s.highlight);
@@ -170,9 +185,24 @@ function touchJournal(d){
   j.updated=Math.max(Date.now(),(j.updated||0)+1);
   j.sequence=Math.min(1e9,(j.sequence||0)+1);
 }
+function saved(d,mode=d.mode){
+  if(C.expedition(mode))return d.journeys[mode]?.run||null;
+  return d.run?.mode===mode?d.run:null;
+}
+function updateSlot(d,mode,run){
+  const before=d.journeys[mode];
+  d.journeys[mode]={at:Math.max(Date.now(),(before?.at||0)+1),rev:(before?.rev||0)+1,run};
+}
+function hold(d,s){
+  if(!s||s.practice||s.spar121||s.build127?.mask||!['pick','fight'].includes(s.phase))return;
+  tally(d,s);
+  if(C.expedition(s.mode))updateSlot(d,s.mode,s);
+  else if(s.road){d.journal.run=s;touchJournal(d)}
+  else d.run=s;
+}
 function finish(d,s){
   if(s.practice||s.spar121||s.recorded||!['lost','won'].includes(s.phase))return;
-  if(s.road){
+  if(s.road&&!C.expedition(s.mode)){
     s.recorded=true;
     if(!s.build127?.mask){
       tally(d,s);
@@ -190,7 +220,9 @@ function finish(d,s){
   const k=ranks(s),b=d.best[k];
   if(!b||a.stage>b.stage||a.stage===b.stage&&a.score>b.score)d.best[k]=a;
   if(s.mode===1&&(!d.daily||dayscore(s)!==String(d.daily.seed)||a.score>d.daily.score))d.daily=a;
-  d.recent.unshift(a);d.recent.length=Math.min(10,d.recent.length);d.run=null;
+  d.recent.unshift(a);d.recent.length=Math.min(10,d.recent.length);
+  if(C.expedition(s.mode))updateSlot(d,s.mode,null);
+  else d.run=null;
 }
 function add(d,clip,external=false){
   const c=cleanClip(clip);if(!c)throw Error('这段影谱没有完整招式');
@@ -242,5 +274,5 @@ function open(storage,user){
   }
   return {d,k,write,get warning(){return warning}};
 }
-return {Smith:M,touchJournal,Forge,day,key,blank,seals,medals,current,normalize,tally,finish,add,remove,encode,decode,open};
+return {Smith:M,touchJournal,Forge,day,key,blank,seals,medals,current,normalize,tally,saved,hold,finish,add,remove,encode,decode,open};
 });

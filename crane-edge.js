@@ -27,14 +27,14 @@ const keys=()=>['KeyW','KeyA','KeyS','KeyD'].map(keyName).join('');
 const title=n=>'<span class="seal">'+n+'</span>';
 const bookName=id=>'<b style="color:'+SETS[BOOKS[id].set].ink+'">'+BOOKS[id].name+'</b>';
 const modeTag=(g)=>MODES[g.mode].name+' · '+DIFFICULTY[g.diff].name;
-const stageTitle=g=>g.spar121?.roadSkin!=null?'敌谱对练':g.road?R.title(g.road)+' · 第 '+(g.cleared+1)+' 节':g.practice?(g.practice===true?'试刃教学':'演武场'):g.mode===3?'第 '+(g.cleared+1)+' 层':(g.cleared+1)+' / '+C.maxStages(g)+'　'+STAGES[g.stage][0];
+const stageTitle=g=>g.spar121?.roadSkin!=null?'敌谱对练':C.expedition(g.mode)?progress(g):g.road?R.title(g.road)+' · 第 '+(g.cleared+1)+' 节':g.practice?(g.practice===true?'试刃教学':'演武场'):g.mode===3?'第 '+(g.cleared+1)+' 层':(g.cleared+1)+' / '+C.maxStages(g)+'　'+STAGES[g.stage][0];
 const volume=()=>btn('sound','音效 '+(data.sound?'开':'关'),'quiet','aria-pressed="'+data.sound+'"');
 const ForgeUI=window.CraneArmory({
  d:()=>data,root:()=>root,page,btn,toast:showToast,persist,confirmBox,home,
  cheat:()=>mask127!==0,clear:()=>{mask127=0},old:()=>workshop127(0),rush:back=>{
-  const start=()=>launch(false,false,0,{mode:2,weapon:data.weapon,diff:data.diff});
-  if(data.run)return confirmBox('改战三将？','将替换经典续战记录，战役续行不受影响。',start,back,'出战');
-  start()
+   const start=()=>launch(false,false,0,{mode:5,weapon:data.weapon,diff:data.diff});
+   if(S.saved(data,5))return confirmBox('重新连战六将？','仅替换「连战六将」的续战，其他模式不受影响。',start,back,'出战');
+   start()
  }
 });
 const Horizon=window.CraneHorizon({
@@ -47,7 +47,7 @@ function mount(){
   document.body.appendChild(dlg);
   const host=document.createElement('div');host.id='edge-root';dlg.appendChild(host);
   root=host.attachShadow({mode:'open'});$=sel=>root.querySelector(sel);
-  root.innerHTML=(window.WssLetter?.shadow||'')+'<link rel="stylesheet" href="crane-edge.css?v=river27"><link rel="stylesheet" href="crane-road.css?v=steps27b"><link rel="stylesheet" href="crane-armory.css?v=smith27"><div class="world" id="world">'+
+  root.innerHTML=(window.WssLetter?.shadow||'')+'<link rel="stylesheet" href="crane-edge.css?v=river27"><link rel="stylesheet" href="crane-road.css?v=gates131"><link rel="stylesheet" href="crane-armory.css?v=smith27"><div class="world" id="world">'+
     '<div id="match" hidden><div class="board"><canvas id="battle" width="1120" height="630" aria-label="鹤刃行战场"></canvas></div><div id="hud"></div><div id="inputs"></div></div>'+
     '<main id="page"></main><div id="toast" role="status" hidden></div><div id="badge" hidden></div></div>';
   canvas=$('#battle');arena=$('#match');layer=$('#page');notice=$('#toast');
@@ -88,7 +88,7 @@ function persist(){
 }
 function saveFight(){
   if(!s||s.build127?.mask||s.practice||s.spar121||!['fight','pick'].includes(s.phase))return;
-  S.tally(data,s);if(s.road){data.journal.run=s;S.touchJournal(data)}else data.run=s;lastSave=performance.now();return persist();
+  S.hold(data,s);lastSave=performance.now();return persist();
 }
 function stopInput(){
   clearMouse();
@@ -101,7 +101,7 @@ function shutdown(){
   token++;cancelAnimationFrame(anim);anim=0;stopInput();
   clearTimeout(timer);loading=false;
   if(s&&!s.build127?.mask&&!s.practice&&!s.spar121&&['fight','pick'].includes(s.phase)&&profile()===owner&&window.__wssCanWrite81?.()!==false&&!window.Credit89?.stale){
-    S.tally(data,s);if(s.road){data.journal.run=s;S.touchJournal(data)}else data.run=s;vault.write();
+    S.hold(data,s);vault.write();
   }
   layer.replaceChildren();$('#inputs').replaceChildren();$('#hud').replaceChildren();arena.hidden=true;
   s=null;data=null;preview=null;screen='';painter=null;
@@ -247,21 +247,41 @@ function edit127(a,i){
  workshop127(tab127,true)
 }
 
-function home(){
+const menuOrder=[4,5,6,0,2,1,3];
+function progress(g){
+  const n=g.cleared;
+  if(g.mode===6)return '第 '+(n+1)+' 层';
+  if(g.mode===5)return '第 '+(n+1)+' / 6 将';
+  if(g.mode===4)return '第 '+(Math.floor(n/3)+1)+' 关 · '+['前阵','后阵','首领'][n%3];
+  return g.mode===3?'第 '+(n+1)+' 层':'第 '+(n+1)+' / '+C.maxStages(g)+' 阵';
+}
+function routes(){
+  const subtitle=['六关 · 十八阵','直面六位首领',data.endless?'最高 '+sc(data.endless)+' 层':'每三层一将'];
+  const make=i=>{
+    const run=S.saved(data,i),name=MODES[i].name;
+    const head='<strong>'+name+'</strong>';
+    const label=run?'续战可用 · '+progress(run):i>=4?subtitle[i-4]:name;
+    return opt('route:'+i,(i>=4?head+'<small>'+(run?'续 · '+progress(run):label)+'</small>':name+(run?'<i>续</i>':'')),data.mode===i,
+      'routeButton route'+i,'aria-label="'+name+'　'+label+'" title="'+MODES[i].note+'"');
+  };
+  return '<div class="routeMain" role="group" aria-label="闯关、连战和无尽">'+menuOrder.slice(0,3).map(make).join('')+'</div>'+
+    '<div class="routeClassic" role="group" aria-label="经典模式">'+menuOrder.slice(3).map(make).join('')+'</div>';
+}
+function home(switched=false){
   s=null;duel=0;loading=false;
-  const run=data.run,w=WEAPONS[data.weapon],mode=MODES[data.mode];
+  const run=S.saved(data),w=WEAPONS[data.weapon],mode=MODES[data.mode];
   const medal=S.medals(data),best=data.best[data.mode+'-'+data.weapon+'-'+(data.mode===1?1:data.diff)];
-  const source=data.mode===1?'每日同图 · '+S.day().slice(4,6)+' 月 '+S.day().slice(6)+' 日':data.mode===3?'已抵达 '+data.tower+' 层':best?'最高 '+sc(best.score)+' 分':'三关九阵';
+  const source=data.mode===1?'每日同图 · '+S.day().slice(4,6)+' 月 '+S.day().slice(6)+' 日':data.mode===3?'已抵达 '+data.tower+' 层':data.mode===6?'无尽纪录 '+sc(data.endless)+' 层':best?'最高 '+sc(best.score)+' 分':mode.name;
   const top=heading('',btn('sm-home','万锻阁','quiet sm-entry')+volume()+btn('help','招式谱','quiet')+btn('records','战绩','quiet'),'exit');
   const flowers=Array.from({length:10},(_,i)=>'<i style="--i:'+i+'"></i>').join('');
-  const resume=run?btn('resume',ico(12)+'<span>续战 · '+(run.phase==='pick'?'选取武诀':stageTitle(run))+'</span>','go resume','data-focus'):'';
-  const play=btn('start',run?'新开一局':'即刻出阵 <span class="arrow">›</span>',run?'secondary':'go',run?'':'data-focus');
-  page('home',top+'<div class="motif" aria-hidden="true">'+flowers+'</div><div class="hero">'+
+  const resume=run?btn('resume',ico(12)+'<span>续战 · '+(run.phase==='pick'?'选取武诀':progress(run))+'</span>','go resume','data-focus'):'';
+  const play=btn('start',run?'新开一局':'出战 · '+mode.name+' <span class="arrow">›</span>',run?'secondary':'go',run?'':'data-focus');
+  page('home',top+'<div class="motif" aria-hidden="true">'+flowers+'</div><div class="hero routes'+(switched===true?' switched':'')+'">'+
     '<div class="mark"><i></i> 万界狂想曲　·　江湖异闻 <i></i></div>'+
-    '<h1><span class="calligraphy">鹤刃行</span>'+title('独行')+'</h1><p class="verse">把三秒连招刻进影谱，与过去的自己并肩出刀。</p>'+
-    '<div class="entryset">'+Horizon.gate()+
-    btn('loadout',roleIcon(data.weapon)+'<strong>'+w.name+'</strong><span>'+mode.name+'　·　'+DIFFICULTY[data.mode===1?1:data.diff].name+'</span><b>兵器 ›</b>','build')+
-    '<div class="begin">'+resume+play+(!run?btn('lesson','试刃教学','secondary'):'')+'</div>'+
+    '<h1><span class="calligraphy">鹤刃行</span>'+title('独行')+'</h1>'+
+    '<div class="entryset">'+routes()+
+    btn('loadout',roleIcon(data.weapon)+'<strong>'+w.name+'</strong><span>'+mode.name+'　·　'+DIFFICULTY[data.mode===1?1:data.diff].name+'</span><b>兵器与难度 ›</b>','build')+
+    '<div class="begin">'+resume+play+(!run?btn('lesson','试刃教学','secondary'):'')+'</div>'+Horizon.gate()+
     '<nav>'+btn('vault',ico(12)+'影谱阁')+btn('dojo',ico(4)+'演武场')+btn('spar',ico(8)+'拆招','sparGate121')+btn('tab127:0',data.mode===1?'修行阁 · 每日':!data.growth.enabled?'修行阁 · 原始':mask127?'秘籍已开':'修行阁')+(run?btn('lesson','教学'):'')+'</nav></div></div>'+
     '<div class="bottom"><span>'+(owner?'当前账号':'访客')+' · 本机记录</span><i></i><span>'+source+'</span><i></i><span>印记 '+medal.filter(m=>m.won).length+' / '+medal.length+'</span></div>',exit);
   layout();
@@ -296,21 +316,21 @@ function loadout(){
   const daily=data.mode===1;
   const w=WEAPONS[data.weapon],d=daily?1:data.diff;
   const weaponButtons=WEAPONS.map((v,i)=>opt('weapon:'+i,'<i class="rolepic role'+i+'"></i><b>'+v.name+'</b><small>'+v.kind+'</small>',data.weapon===i,'arm')).join('');
-  const modes=MODES.map((m,i)=>opt('mode:'+i,m.name,data.mode===i)).join('');
+  const modes=menuOrder.map(i=>opt('mode:'+i,MODES[i].name,data.mode===i)).join('');
   const groups=DIFFICULTY.map((m,i)=>opt('diff:'+i,m.name,d===i,'',daily?'disabled':'')).join('');
   const seal=daily?0:data.seal;
   const now=SEALS[seal];
   const sp=SEALS.map(([n],i)=>opt('seal:'+i,(S.seals(data)[i]?'':'◇ ')+n,seal===i,'',daily?'disabled':'')).join('');
   const deck=S.current(data);
   page('loadout',frame('点兵试刃','<div class="loadcols"><section><h3>角色与兵器 <small>十二式</small></h3><div class="arms">'+weaponButtons+
-    '</div><p class="weaponinfo">'+w.note+'<br><b>'+w.art+'</b>　'+w.fin+'</p><h3>战帖</h3><div class="switch">'+modes+'</div><p>'+MODES[data.mode].note+
-    '</p><h3>难度 <small>'+(daily?'每日一战固定侠客':data.mode===2?'三将连战':data.mode===3?'层数越高，敌阵越密':C.troops(d)+' 名守军 · 六阵，不含首领与悬赏')+'</small></h3><div class="switch levels">'+groups+'</div><p class="levelNote">'+DIFFICULTY[d].desc+'</p></section><section>'+
+    '</div><p class="weaponinfo">'+w.note+'<br><b>'+w.art+'</b>　'+w.fin+'</p><h3>出战模式</h3><div class="switch routeLoad">'+modes+'</div><p>'+MODES[data.mode].note+
+    '</p><h3>难度 <small>'+(daily?'每日一战固定侠客':data.mode===2?'三将连战':data.mode===3?'层数越高，敌阵越密':data.mode===4?'每关两阵一将，强度逐关提升':data.mode===5?'六位首领依次变强':data.mode===6?'层层变强，六将轮回后继续加难':C.troops(d)+' 名守军 · 六阵，不含首领与悬赏')+'</small></h3><div class="switch levels">'+groups+'</div><p class="levelNote">'+DIFFICULTY[d].desc+'</p></section><section>'+
     '<div class="sm-ready">'+btn('sm-loadout','万锻阁 · '+ForgeUI.brief(data,daily),'secondary')+btn('sm-challenge','百劫难度 ›','quiet',daily?'disabled':'')+'</div><div class="line">'+btn('jobs129',emblem132(data.growth.job)+'职业 · '+C.JOBS129[data.growth.job][0]+'　更换 ›','secondary')+'</div><p>'+(daily||!data.growth.enabled?'原始属性 · 职业暂停':C.JOBS129[data.growth.job][1])+'</p><h3>随身印</h3><div class="switch">'+sp+'</div><p>'+now[1]+'</p><h3>出战影谱 <small>'+(!daily?deck.length:0)+' / 3</small></h3>'+
     '<div class="rack">'+(daily?'<p>今日使用双鹤印与实录，所有人从空白影谱开始。</p>':
      deck.length?deck.map((c,i)=>'<span>'+roleIcon(c.w)+'<b>'+(i+1)+'　'+C.describe(c).name+'</b></span>').join(''):'<p>空栏使用实录。出招后召唤，影子会复演你最近三秒的动作。</p>')+'</div>'+
     '<div class="line">'+btn('vault','装配影谱')+btn('dojo','去演武场')+btn('spar','拆招对练','secondary')+simpleOption()+'</div>'+
     '<p>选择当局生效，续战沿用原配置。</p></section></div>',
-    btn('start',data.run?'新开一局':'出阵','go'),'wide'),home);
+    (S.saved(data)?btn('resume','续战'):'')+btn('start',S.saved(data)?'新开一局':'出阵','go'),'wide'),home);
 }
 let sparChoice121;
 const sparIntel121=[
@@ -373,8 +393,9 @@ function endSpar121(){
 }
 function launch(practice=false,resume=false,seed=0,previous=null){
   if(loading)return;
-  if(!practice&&!resume&&data.run&&!previous&&!(mask127&&data.mode!==1&&data.growth.enabled)){
-    confirmBox('替换续战记录？','当前还在「'+STAGES[data.run.stage][0]+'」。新开一局会替换这次续战，已收录的影谱会保留。',()=>prepare(false,false,seed,null),home,'新开一局');
+  const mode=duel?3:data.mode,other=C.expedition(mode)?S.saved(data,mode):data.run;
+  if(!practice&&!resume&&other&&!previous&&!(mask127&&mode!==1&&data.growth.enabled)){
+    confirmBox('替换续战记录？','「'+MODES[other.mode].name+'」已到'+progress(other)+'。新开一局会替换这次续战，其他存档和影谱会保留。',()=>prepare(false,false,seed,null),home,'新开一局');
     return;
   }
   prepare(practice,resume,seed,previous);
@@ -384,10 +405,12 @@ async function prepare(practice,resume,seed,previous){
   loading=true;
   const spec=isRoad?(resume?data.journal.run?.road:previous):null;
   const where=drill?spec.foe%6:isRoad?(spec.kind===2&&!resume?R.decode(spec.code)?.area:spec.kind===1&&!resume?R.weekly(spec.week).area:spec.kind===3?0:R.MISSIONS[spec.id]?.area??spec.area):0;
-  const extra=isRoad?['lampworks',...V.sheets,...(spec.kind===3?R.REGIONS.map(v=>v.art):[R.REGIONS[where].art])]:practice?[]:[...V.sheets.slice(0,2),'lampworks'];
-  // A resumed run can still reference a removed clip or an older weapon.
-  // Fetch those exact sheets before rendering, independently of the current loadout.
-  const saved=resume?(isRoad?data.journal.run:data.run):null;
+  const saved=resume?(isRoad?data.journal.run:S.saved(data)):null;
+  if(resume&&!saved){home();showToast('这次续战已经结束。');return}
+  const path=!practice&&C.expedition(saved?.mode??previous?.mode??(duel?3:data.mode));
+  const extra=path?['lampworks',...V.sheets,...R.REGIONS.map(v=>v.art)]:
+    isRoad?['lampworks',...V.sheets,...(spec.kind===3?R.REGIONS.map(v=>v.art):[R.REGIONS[where].art])]:practice?[]:[...V.sheets.slice(0,2),'lampworks'];
+  // Load every sprite sheet referenced by the saved build, even after changing weapons.
   const w=saved?.weapon??previous?.weapon??data.weapon;
   const clips=saved?[...saved.deck,saved.used,saved.highlight,saved.rival,saved.echo?.clip,saved.mirror?.clip]:
     isRoad?(previous?.deck||[]):practice?[]:[...S.current(data),data.library.find(v=>v.id===(duel||data.rival))?.clip];
@@ -415,7 +438,7 @@ async function prepare(practice,resume,seed,previous){
     }
     if(!s){home();return}
   }
-  else if(resume)s=data.run;
+  else if(resume)s=saved;
   else if(practice==='spar')s=C.spar121(previous);
   else{
     const mode=previous?.mode??(duel?3:data.mode),daily=mode===1;
@@ -423,7 +446,7 @@ async function prepare(practice,resume,seed,previous){
     const rival=data.library.find(c=>c.id===(duel||data.rival))?.clip;
     s=C.create({weapon:previous?.weapon??data.weapon,diff:previous?.diff??data.diff,mode,seed:random,practice,
       deck:daily&&!practice?[]:S.current(data),rival:mode===3?rival:null,seal:daily?0:data.seal});
-    if(!practice){S.Forge.equip(data,s,mask127);if(!s.build127?.mask){data.visits++;data.run=s;saveFight()}}
+    if(!practice){S.Forge.equip(data,s,mask127);if(!s.build127?.mask){data.mode=mode;data.visits++;saveFight()}}
   }
   grace132=remain132=0;readyLeft128=3000;
   painter=new V.Painter(canvas,img);
@@ -453,6 +476,10 @@ function fight(newRoom=false,resuming=false){
       const a=s.spar121,i=a.roadSkin;
       ping('对练 · '+(i>=6?R.LORDS[i-6]:R.CAPTAINS[i])[0]+'　'+(a.far?'远距':'近身'),1200);
       if(data.hints)ping(a.focus===7?'四次破两阵 · '+C.Tactics.PLANS[i-6][1]:R.COUNTERS[a.focus]?.[1]||'头顶横条亮出「架」时招架，青色「破」印出现时踩入。',2900);
+    }else if(C.expedition(s.mode)){
+      const L=s.road.room.leg;
+      ping(Horizon.legName(s,L)+'　'+(L.boss?R.LORDS[L.area][0]:R.REGIONS[L.area].name),1550);
+      if(data.hints)ping(L.boss?R.LORDS[L.area][4]:L.echo>=0?'架住敌招可消解「'+R.WEATHERS[L.echo][0]+'」':L.part?'先断阵主，再清余敌':'先破两阵，再战首领',2450);
     }else if(s.road){
       const r=s.road,q=r.room;
       ping('第 '+(s.cleared+1)+' / '+r.steps.length+' 节 · '+R.OBJECTIVES[q.m][0]+'　'+R.title(r),1450);
@@ -602,8 +629,9 @@ function updateHud(){
     arena.classList.toggle('hr-acting',!!(q.plan||q.call));
     const plan=lesson?(s.stats.solved||0)+'/2 · 第 '+((s.spar121.tried||0)+1)+' 试　'+(q.plan?C.Tactics.hint(q.plan):C.Tactics.PLANS[r.area][1]):
       q.relay?C.Tactics.objective(s):q.call?R.status(s):q.plan?(q.plan.pair?'合击 · '+C.Tactics.hint(q.plan):R.status(s)):'';
-    change($('#hr-task'),plan|| (flag?(flag.name+'　进青圈 · 踩旗或灯线拆阵'):(s.spar121?'对练':(s.cleared+1)+'/'+r.steps.length)+'　'+(q.guardian?'破阵 · ':'')+info[0]+'　'+(q.m==='f'&&!q.lamp?(touch?'点灯留灯，绕过铜钱再收线':keyName('KeyF')+' 留灯 · 绕到钱后再收线'):
-      q.m==='p'?'一圈留灯，另一圈站人':q.m==='v'?'满条时架住金矢':q.m==='g'?'近灯修复':q.m==='t'?'七秒双杀或穿线断命':q.m==='k'?(s.smith?.sig?'踏入「解」印破阵':'侧后踩青印可打断'):q.m==='c'?'清敌后留在圈内':q.m==='x'?'冲向飞萤或收线拦截':q.m==='a'?'青圈护船，清船头':q.m==='o'?'拾火种，回中央':q.m==='d'?'攻击锁链或收线':q.m==='q'?'先杀令旗手':q.m==='l'||q.m==='w'?'走进发光处':'击破来敌')));
+    const label=q.leg?(s.mode===6?'无尽 '+(s.cleared+1)+' 层':s.mode===5?(s.cleared+1)+'/6 将':(q.leg.rank+1)+'/6 关 · '+['前阵','后阵','首领'][q.leg.part]):'';
+    change($('#hr-task'),(label&&plan?label+'　':'')+(plan|| (flag?(flag.name+'　进青圈 · 踩旗或灯线拆阵'):(s.spar121?'对练':label||(s.cleared+1)+'/'+r.steps.length)+'　'+(q.guardian?'破阵 · ':'')+info[0]+'　'+(q.m==='f'&&!q.lamp?(touch?'点灯留灯，绕过铜钱再收线':keyName('KeyF')+' 留灯 · 绕到钱后再收线'):
+      q.m==='p'?'一圈留灯，另一圈站人':q.m==='v'?'满条时架住金矢':q.m==='g'?'近灯修复':q.m==='t'?'七秒双杀或穿线断命':q.m==='k'?(s.smith?.sig?'踏入「解」印破阵':'侧后踩青印可打断'):q.m==='c'?'清敌后留在圈内':q.m==='x'?'冲向飞萤或收线拦截':q.m==='a'?'青圈护船，清船头':q.m==='o'?'拾火种，回中央':q.m==='d'?'攻击锁链或收线':q.m==='q'?'先杀令旗手':q.m==='l'||q.m==='w'?'走进发光处':q.leg?.echo>=0?'架敌招消余威':'击破来敌'))));
   }
   $('#stamp').hidden=!s.ward;
   if(s.ward)change($('#stamp'),'护印　'+C.WARD_TEXT[s.ward.type-6]+'　'+(2-s.ward.left)+'/2');
@@ -728,7 +756,7 @@ function keyDown(e){
     if(screen==='pause'&&k==='KeyP')action='unpause';
     if(screen==='pick'&&/^Digit[12345]$/.test(k)&&s.choices.length>=+k.slice(-1))action='choose:'+s.choices[+k.slice(-1)-1];
     if(screen==='pick'&&k==='KeyR')action='reroll';
-    if(screen==='home'&&k==='Enter'&&!root.activeElement?.matches('button:not([data-focus])'))action=data.run?'resume':'start';
+    if(screen==='home'&&k==='Enter'&&!root.activeElement?.matches('button:not([data-focus])'))action=S.saved(data)?'resume':'start';
     if(action){e.preventDefault();e.stopImmediatePropagation();act(action)}
   }
 }
@@ -878,7 +906,10 @@ function help(){
     ['阵令','金环标记阵主','侠客起，阵主会下令攻击。架住金线，或先击杀、打空阵主架势，能中断后续阵令。修罗和绝境的蓝线会保护周围同伴，破阵后他们暂时更易受伤。'],
     ['合围与锁阵','留一手闪身','首章先架金线，再躲横扫。雪岭先出霜圈，烽火道先避斜斩，再架金线。绝境第三击向青圈内移动。'],
     ['守将绝式','修罗两段 · 绝境三段','守将最后三分之一气血时，山君会扑出再折返，寒螭先逼你出圈再回圈，烬侯会交错两次斜斩。绝境追加震岳、霜刃或收戟。破势可提前截断。'],
-    ['问影塔','无尽挑战','可指定一份影谱让敌方复演，未指定时取你本局的出招。看到紫边金线时招架，直接击碎敌影。'],
+    ['逐关闯关','六关十八阵','每关两阵一将。六位首领会在气血降到约三分之二和三分之一时变招。拿下第六位司夜人通关。'],
+    ['连战六将','每将两选','跳过小怪。每战后可连续选两份奖励，第二次可加签悬赏。'],
+    ['无尽模式','每三层一将','六将过后层数与强度继续增长。余威亮起时，架住敌人的攻击便能化解场地天险。可在层间收刀结算，或保存离开。三条路线分别续战。'],
+    ['问影塔','影谱挑战','可指定一份影谱让敌方复演，未指定时取你本局的出招。看到紫边金线时招架，直接击碎敌影。'],
     ['暂息',keyName('KeyP')+' / Esc','离开页面自动暂停。正式战斗可保存续战。练习与本篇货币、胜场互不影响。']
   ];
   const prev=s?pause:home;
@@ -917,14 +948,16 @@ function pickPage(keep=false){
 }
 function saveAndHome(){
   saveFight();
-  if(s?.road){const r=s.road;s=null;return r.kind?Horizon.side():Horizon.map(r.id)}
+  if(s?.road&&!C.expedition(s.mode)){const r=s.road;s=null;return r.kind?Horizon.side():Horizon.map(r.id)}
   home();
 }
 function outcome(){
+  if(s.mode===6)return s.retired?'收刀 · 已过 '+s.cleared+' 层':'止于第 '+(s.cleared+1)+' 层';
+  if(s.mode===4||s.mode===5)return s.phase==='won'?(s.mode===4?'六关尽破':'六将尽破'):'折戟 · '+R.REGIONS[s.road.area].name;
   return s.practice?'试刃有成':s.phase==='won'?'三印归一':s.mode===3?'止于第 '+(s.cleared+1)+' 层':'折戟'+STAGES[s.stage][0];
 }
 function finishPage(){
-  if(s.road){lockTill=performance.now()+280;return Horizon.end(s)}
+  if(s.road&&!C.expedition(s.mode)){lockTill=performance.now()+280;return Horizon.end(s)}
   const won=s.phase==='won';
   if(s.practice===true)data.lesson=true;
   else S.finish(data,s);
@@ -935,12 +968,17 @@ function finishPage(){
   const legacy=!reward?'':loots>2?
     '<details class="sm-legacy"><summary>'+reward.split('　')[0]+'　旧藏 '+loots+' 件</summary><p>'+reward.slice(reward.indexOf('　')+1)+'</p></details>':
     '<p style="color:#ffdc91">'+reward+'</p>';
-  const note=s.practice?'招架与闪身都能蓄墨。来试试把刚才的连招刻成自己的第一份影谱。':
+  const leg=s.road?.room?.leg;
+  const report=!leg?'':s.mode===6?'通过 '+s.cleared+' 层 · 斩 '+Math.floor(s.cleared/3)+' 将 · 化解余威 '+(s.stats.dispelled||0)+' 次'+
+      (s.build127?.mask?'':'　最高 '+sc(data.endless)+' 层'):
+    (s.mode===4?s.cleared+' / 18 阵　':'')+'首领 '+(s.mode===5?s.cleared:Math.floor(s.cleared/3))+' / 6';
+  const note=s.retired?'已收刀。下次挑战从第一层开始。':leg&&won?'六位守将已尽数击败。'+(s.mode===4?'十八阵走完，山门为你而开。':'一口气踏过六境，连战告捷。'):
+    leg?'最后一击来自「'+s.cause+'」。'+Horizon.forecast(leg):s.practice?'招架与闪身都能蓄墨。来试试把刚才的连招刻成自己的第一份影谱。':
     won?'山河记得每一步。把这局最好的三秒，留给下一次相逢。':
     '最后一击来自「'+s.cause+'」。'+(s.order121?.final?'金招红招皆可架。守将残血时，击破架势能中断绝式。':s.order121?'优先攻击带金环的阵主。破势或招架金线能破阵。':STAGES[s.stage][2]);
-  $('#world').style.setProperty('--end125',Horizon.asset(['maple','snow','ember'][C.chapter(s.stage)]));
+  $('#world').style.setProperty('--end125',Horizon.asset(leg?R.REGIONS[leg.area].art:['maple','snow','ember'][C.chapter(s.stage)]));
   page('end',frame(outcome(),'<div class="result"><div class="mark">'+(s.practice?'试刃教学':modeTag(s)+'　'+WEAPONS[s.weapon].name)+'</div>'+
-    '<strong>'+(s.practice?'七式皆通':sc(C.score(s))+' 分')+'</strong>'+ForgeUI.spoils(s)+ForgeUI.runText(s)+legacy+'<p>'+note+'</p>'+(s.stats.ordersCast?'<p>破阵 '+(s.stats.ordersBroken||0)+' 次　·　见招 '+s.stats.ordersCast+' 式</p>':'')+(gift?.note?'<p>'+gift.note+'</p>':'')+stats(s)+
+    '<strong>'+(s.practice?'七式皆通':sc(C.score(s))+' 分')+'</strong>'+(report?'<p class="hr-bless">'+report+'</p>':'')+ForgeUI.spoils(s)+ForgeUI.runText(s)+legacy+'<p>'+note+'</p>'+(s.stats.ordersCast?'<p>破阵 '+(s.stats.ordersBroken||0)+' 次　·　见招 '+s.stats.ordersCast+' 式</p>':'')+(gift?.note?'<p>'+gift.note+'</p>':'')+stats(s)+
     '<div class="line">'+btn(s.practice?'start':'again',s.practice?'正式出阵':'再战同图','go','data-focus')+(s.build127?.mask?'':btn('cut','截取影谱'))+
     (!s.practice?btn('newRun','另起一局'):'')+btn('home','回到山门')+'</div></div>',time(s.elapsed),'narrow'),home,true);
   lockTill=performance.now()+320;
@@ -948,10 +986,10 @@ function finishPage(){
 function records(){
   const ms=S.medals(data),tot=ms.filter(m=>m.won).length;
   const recent=data.recent.map(m=>'<li><b>'+WEAPONS[m.w].name+'</b> '+MODES[m.mode].name+' · '+DIFFICULTY[m.d].name+
-    '<span>'+(m.win?'通关':'过 '+m.stage+' 阵')+'　'+time(m.time)+'　'+sc(m.score)+' 分</span></li>').join('');
+    '<span>'+(m.win?'通关':m.mode===6?(m.retired?'收刀 ':'通过 ')+m.stage+' 层':'过 '+m.stage+(m.mode===5?' 将':' 阵'))+'　'+time(m.time)+'　'+sc(m.score)+' 分</span></li>').join('');
   const day=data.daily&&String(data.daily.seed)===S.day()?data.daily:null;
-  page('records',frame('行迹与印记','<p class="summary">闯阵 '+data.visits+' 局　最高 '+data.peak+' 连击　问影塔 '+data.tower+' 层　今日同图 '+(day?sc(day.score)+' 分':'未挑战')+'</p>'+
-    '<div class="medals">'+ms.map((m,i)=>'<article class="'+(m.won?'earned':'')+'">'+ico([3,12,7,6,5,1,11,8,0,10,12,9,5,2,4][i])+
+  page('records',frame('行迹与印记','<p class="summary">闯阵 '+data.visits+' 局　最高 '+data.peak+' 连击　无尽最高 '+data.endless+' 层　问影塔 '+data.tower+' 层　今日同图 '+(day?sc(day.score)+' 分':'未挑战')+'</p>'+
+    '<div class="medals">'+ms.map((m,i)=>'<article class="'+(m.won?'earned':'')+'">'+ico([3,12,7,6,5,1,11,8,0,10,12,9,5,2,4,8,4,12,6][i])+
     '<div><b>'+m.name+'</b> <small>'+Math.min(m.goal,m.n)+' / '+m.goal+'</small><p>'+m.desc+'</p></div></article>').join('')+'</div>'+
     '<h3>最近十战</h3><ol>'+(recent||'完成正式对局后会留下一笔战绩。')+'</ol>','已获 '+tot+' / '+ms.length,'wide'),home);
 }
@@ -1065,6 +1103,7 @@ function act(text){
       case 'loadout':return loadout();
       case 'weapon':data.weapon=i;persist();return loadout();
       case 'diff':data.diff=i;persist();return loadout();
+      case 'route':if(!MODES[i])return;data.mode=i;persist();return home(true);
       case 'mode':data.mode=i;persist();return loadout();
       case 'seal':
         if(!S.seals(data)[i])return showToast(SEALS[i][2]+'解锁。'+SEALS[i][1],3400);
@@ -1082,6 +1121,10 @@ function act(text){
       case 'choose':
         if(performance.now()<lockTill||!C.pick(s,i,risk))return;
         saveFight();return s.phase==='pick'?pickPage():fight(true);
+      case 'retire':
+        if(screen!=='pick'||s.mode!==6||performance.now()<lockTill)return;
+        return confirmBox('收刀结算？','已通过 '+s.cleared+' 层。结算后保留战绩和掉落，下次从第一层开始。要继续本局可取消后选择「保存离开」。',
+          ()=>{if(C.retire(s))finishPage()},()=>pickPage(true),'结算');
       case 'again':case 'newRun':
         if(performance.now()<lockTill)return;
         return launch(false,false,a==='again'?s.seed:0,s);

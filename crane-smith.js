@@ -333,10 +333,11 @@ function reward(f,s){
  const win=s.phase==='won',trial=s.road?.kind===2,duel=s.road?.kind===3;
  const t=s.smith?.env.t||0,region=regionOf(s),diff=s.diff;
  const rng=roller(f,s.seed^Math.imul(s.cleared,2957));
- const normal=!trial&&(win||s.mode===3&&s.cleared>=6);
+ const normal=!trial&&(win||(s.mode===3||s.mode===6)&&s.cleared>=6);
  const early=trial||!normal,front=early?Math.min(18,t):t;
  const band=Math.floor(t/10)-1,first=normal&&band>=0&&!f.bands[band];
- const count=win?(trial?2:3+Math.min(4,Math.floor(s.cleared/3))+Number(diff>=2)+Number(t>=31)+2*Number(duel)):Math.min(4,Math.ceil(s.cleared/3));
+ const count=win?(trial?2:3+Math.min(4,Math.floor(s.cleared/3))+Number(diff>=2)+Number(t>=31)+2*Number(duel||s.mode===5)):
+    s.mode===6?Math.min(10,Math.ceil(s.cleared/3)+Math.floor(s.cleared/6)):Math.min(4,Math.ceil(s.cleared/3));
  const spec=forecast(diff,front,early?0:region),before=f.mats.slice();
  const out={ids:[],auto:0,stones:[],glyph:-1,band:first?band:-1,peak:normal&&t>f.floor,at:t,region};
  if(normal){

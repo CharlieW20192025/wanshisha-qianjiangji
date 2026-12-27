@@ -322,7 +322,7 @@ window.CraneArmory=function(H){
    '<div class="sm-grid5">'+M.bands.map((v,i)=>toggle('group:'+i,v+' '+(i*10+1),i===g)).join('')+'</div>'+
    '<div class="sm-grid5 sm-numbers">'+arr(10,i=>{const n=g*10+i+1;return toggle('layer:'+n,n+' 劫',env.t===n,n<env.floor)}).join('')+'</div>'+
    '<p>四档基础难度照常生效。下次新开战役、经典或试炼时自动采用选择。未开始的续战沿用原配置。</p>'+
-   buttons(a('rush','挑战三将 ›','go',!active||H.cheat())+a('tab:0','整备器物','secondary')));
+   buttons(a('rush','连战六将 ›','go',!active||H.cheat())+a('tab:0','整备器物','secondary')));
   const right=box('本层变招',(env.mods.length?env.mods.map(i=>'<div class="sm-omen">'+jewel(i)+'<div><b>'+M.curses[i][0]+'</b><p>'+M.curses[i][1]+'</p></div></div>').join(''):'<p>穿戴器物或选择更高劫数，敌人会组织联攻。</p>')+
     '<p>阵主发令时，架住、破势或绕背踩「破」可打断百劫连招。</p>'+
     (env.t>=31?'<div class="sm-power"><b>封印 · 移步破阵</b><p>守将会设阵减伤。走进青色「解」印，或让影子、灯心占印，即可拆阵并打出反击。逾时敌人会强化追击。</p></div>':'')+

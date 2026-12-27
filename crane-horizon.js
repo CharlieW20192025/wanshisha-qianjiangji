@@ -58,9 +58,10 @@ window.CraneHorizon=function(host){
   }
   function gate(){
     const j=journal(),run=j.run,num=R.count(j);
-    return '<div class="hr-gates">'+act('map',
+    return '<div class="hr-gates'+(run?' withRun':'')+'">'+act('map',
       '<i class="hr-lantern"></i><span><strong>千里燃灯</strong><small>长篇战役　'+num+' / 36 关</small></span><b>›</b>','hr-gate')+
-      (run?act('resume','<span>战役续行<small>'+R.title(run.road)+' · '+(run.cleared+1)+' 节</small></span>','hr-goOn'):act('side','<span>江湖试炼<small>敌谱对练 · 战帖</small></span>','hr-goOn'))+'</div>';
+      (run?act('resume','<span>战役续行<small>第 '+(run.cleared+1)+' 节</small></span>','hr-goOn','title="'+R.title(run.road)+'"'):'')+
+      act('side','<span>江湖试炼<small>守夜 · 自制战帖</small></span>','hr-goOn')+'</div>';
   }
   function map(start){
     const j=journal();
@@ -292,19 +293,41 @@ window.CraneHorizon=function(host){
       '<div class="hr-scroll hr-paper">'+body+'</div>'+(tab===1?'<div class="hr-cta hr-spar-actions"><span>对练保留续战</span>'+(i>=6?act('scheme:'+i,'专练变阵','secondary'):'')+act('practice:'+i,'对练 · '+adversary(i)[0]+' ›','go')+'</div>':''),recordBack,tab===1);
   }
 
+  function pathStrip(s,L){
+    const current=L.area;
+    return '<div class="sixPath" aria-label="六将进度">'+LORDS.map(([name],i)=>
+      '<span class="'+(i<current?'past':i===current?'here':'')+'"'+(i===current?' aria-current="step"':'')+'><i>'+
+      (i<current?'✓':SIGN[i+1])+'</i>'+name+'</span>').join('')+'</div>';
+  }
+  function legName(s,L){
+    if(s.mode===5)return '第 '+(s.cleared+1)+' / 6 将';
+    const part=['前阵','后阵','首领'][L.part];
+    return (s.mode===6?'第 '+(s.cleared+1)+' 层':'第 '+(L.rank+1)+' / 6 关')+' · '+part;
+  }
+  function forecast(L){
+    const boss=LORDS[L.area],hint=L.boss?boss[4]:L.part?'后阵由'+CAPTAINS[L.rival][0]+'领兵，先破阵主再清余敌。':'击破'+CAPTAINS[L.area][0]+'率领的前阵。';
+    return hint+(L.echo<0?'':'　余威「'+WEATHERS[L.echo][0]+'」出现时，架住敌招可消解。');
+  }
   function pick(s,risk){
-    const r=s.road,p=s.p,step=r.steps[s.cleared],info=OBJECTIVES[step],cards=s.choices.map((n,i)=>{
+    const r=s.road,p=s.p,L=r.kind===4?R.leg(s.mode,s.cleared):null;
+    const step=r.steps[L?s.cleared%r.steps.length:s.cleared],info=OBJECTIVES[step],cards=s.choices.map((n,i)=>{
       const book=n>=0,entry=book?C.BOOKS[n]:GIFTS[-n-2],set=book?C.SETS[entry.set]:null;
       const img=book?host.ico(8+entry.set):I([0,1,15,5,2,4,9,13,14,6][-n-2]);
       return btn('choose:'+n,'<small>'+keyName('Digit'+(i+1))+'　'+(book?set.name+'武诀':'灯诀')+'</small>'+img+'<strong>'+(book?entry.name:entry[0])+'</strong><p>'+(book?entry.text:entry[1])+'</p>'+
         '<em>'+(book?preview(n):RUNES[r.rune][0]+' · 系灯')+'</em>','hr-reward','style="--ink:'+(book?set.ink:'#fae187')+'"');
     }).join('');
     const tools=btn('reroll','重抽 '+s.rolls,'',s.rolls?'':'disabled')+btn('choose:-1',p.hp===p.max?'气血已满':'弃选回血 '+Math.min(p.max-p.hp,Math.max(60,Math.ceil(p.max*.4))),'',p.hp<p.max?'':'disabled')+
-      btn('cut','截取影谱')+btn('leave','保存离开');
-    const prompt='<div class="hr-next"><div><b>下一节 · '+info[0]+'</b><p>'+info[1]+'</p></div>'+opt('risk',risk?'✓ 接下悬赏':'加签悬赏',risk,'','title="敌军增援，过节后加 25 血、重抽一次"')+'</div>';
+      btn('cut','截取影谱')+btn('leave',s.build127?.mask?'退出秘籍局':'保存离开')+
+      (s.mode===6&&!s.build127?.mask?btn('retire','收刀结算','secondary'):'');
+    const next=L?legName(s,L)+'　'+(L.boss?LORDS[L.area][0]:REGIONS[L.area].name):info[0];
+    const prompt='<div class="hr-next"><div><b>'+(L?'下一战 · ':'下一节 · ')+next+'</b><p>'+(L?forecast(L):info[1])+'</p></div>'+
+      (s.draft===1?opt('risk',risk?'✓ 接下悬赏':'加签悬赏',risk,'','title="敌军增援，胜后加 25 血、重抽一次"'):'')+'</div>';
     const deck=s.books.map(n=>C.BOOKS[n].name).concat(r.gifts.map(n=>GIFTS[n][0]));
-    show('pick','<div class="hr-camp"><div class="hr-campTop"><h2>择一携行</h2><span>'+R.title(r)+'　'+s.cleared+' / '+r.steps.length+' 节　·　气血 '+p.hp+' / '+p.max+'</span></div>'+
-      '<div class="hr-scroll"><div class="hr-rewards">'+cards+'</div>'+prompt+'<small class="hr-risk">悬赏'+(step==='k'?'强化守将并增加一位先锋':'增加一名敌人')+'，过节后额外回复 25 血、重抽 +1。</small>'+
+    const head=s.mode===5?'连取两次 · '+(s.draft===2?'其一':'其二'):'择一携行';
+    const progress=s.mode===6?'已过 '+s.cleared+' 层 · 斩 '+L.rank+' 将':s.cleared+' / '+r.steps.length+(s.mode===5?' 将':L?' 阵':' 节');
+    const wager=s.draft!==1?'选好第一份后，仍可再选一份。':'悬赏'+(step==='k'&&!L?'强化守将并增加一位先锋':'增加一名敌人')+'，胜后额外回复 25 血、重抽 +1。';
+    show('pick','<div class="hr-camp'+(L?' journeyCamp':'')+'"><div class="hr-campTop"><h2>'+head+'</h2><span>'+R.title(r)+'　'+progress+'　·　气血 '+p.hp+' / '+p.max+'</span></div>'+
+      '<div class="hr-scroll">'+(L?pathStrip(s,L):'')+'<div class="hr-rewards">'+cards+'</div>'+prompt+'<small class="hr-risk">'+wager+'</small>'+
       (deck.length?'<p class="hr-deck">已携　'+deck.join(' · ')+(s.books.length===8?'　新武诀将替换 '+C.BOOKS[s.books[0]].name:'')+'</p>':'')+'</div>'+
       '<div class="hr-bottom">'+tools+'</div></div>',host.leave,false,true);
   }
@@ -313,6 +336,13 @@ window.CraneHorizon=function(host){
     if(s.spar121?.focus===7)return '<p class="hr-bless">四试破两阵　'+(s.stats.solved||0)+' / 2</p>'+'<p>'+tactics.PLANS[r.area][2]+'</p>'+(r.area>=2?'<p>'+terrainText+'</p>':'');
     const current=q.relay?'<p class="hr-bless">'+tactics.objective(s)+'　'+(q.relay.good?'借来的招式只在本次转式生效。':'走进敌印或架住它的攻击即可消除。留灯后移到印的另一侧收线，可夺回招式。')+'</p>':q.plan?tacticsBrief(r.area,!q.plan.pair):q.call?tacticsBrief(r.area,true):'';
     if(s.spar121)return current+'<p class="hr-bless">对练 · '+adversary(s.spar121.roadSkin)[0]+'　'+(R.COUNTERS[s.spar121.focus]?.[1]||adversary(s.spar121.roadSkin).at(-1))+'</p><p>对练不会替换正式续战。</p>';
+    if(q.leg){
+      const L=q.leg;
+      return pathStrip(s,L)+'<p class="hr-bless">'+legName(s,L)+'　'+REGIONS[L.area].name+' · '+LORDS[L.area][0]+'</p>'+
+        current+'<p>'+forecast(L)+'</p><p>敌方伤害 +'+Math.round((L.damage-1)*100)+'% · 同档起始强度为基准。'+
+        (L.echo>=0?WEATHERS[L.echo][1]:'')+'</p><p>系灯 · '+RUNES[r.rune][1]+'</p>'+
+        (r.gifts.length?'<p>灯诀　'+r.gifts.map(i=>GIFTS[i][0]).join(' · ')+'</p>':'');
+    }
     return '<p class="hr-bless">第 '+(s.cleared+1)+' / '+r.steps.length+' 节　'+OBJECTIVES[q.m][0]+' · '+OBJECTIVES[q.m][1]+'</p>'+
       current+strip(r.steps,s.cleared)+'<p>灯心「'+RUNES[r.rune][0]+'」　'+RUNES[r.rune][1]+'　'+LAWS[r.law][1]+'</p>'+
       (r.gifts.length?'<p>灯诀　'+r.gifts.map(i=>GIFTS[i][0]).join(' · ')+'</p>':'');
@@ -436,6 +466,6 @@ window.CraneHorizon=function(host){
       case 'again':return turn(s).again();
     }
   }
-  return {map,side,gate,pick,end,hint,asset,dispatch,draw,stage,sparEnd};
+  return {map,side,gate,pick,end,hint,asset,legName,forecast,dispatch,draw,stage,sparEnd};
 };
 })();

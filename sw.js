@@ -1,5 +1,5 @@
 // 万界狂想曲 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v130-steps22808413a-storage1-win1-web-cache';
+const CACHE_NAME = 'wanshisha-v131-gates131-storage1-win1-web-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -111,7 +111,7 @@ const inputRevision={
 };
 const tacticRevision={
  "index.html": "杏坛宗师",
- "manifest.webmanifest": "V130 守将变阵",
+ "manifest.webmanifest": "V131 六关问锋",
  "crane-edge.css": ".sparLayout121",
  "crane-core.js": "function crossfire121(",
  "crane-edge.js": "function recap121(",
@@ -121,10 +121,10 @@ const tacticRevision={
  "rift-sim110.js": "function siege121(",
  "rift-view110.js": "function warnings122(",
  "rift110.js": "const assault121",
- "locale120.js": "V130 守将变阵",
+ "locale120.js": "V131 六关问锋",
  "school-data119.js": "双环预示追击"
 };
-const tideAssets={'star93.js':'const orders129=','rift-sim110.js':'const orders129=','rift110.js':'S.orders129.panel(','school119.js':"tome:'tome'",'saga129.js':'const Saga129=','saga-view129.js':'function burnArt129','saga129.css':'button[data-s129="use:drum"]','union119.js':'q.saga129','twins83.js':'function showKit121(','twins83.css':'.pauseBody121','exchange91.js':'Layout121?.market(','locale120.js':'V130 守将变阵','guide89.js':'切换化简版','school-data119.js':'守关将接战','locale97.js':'万妖夜渡','index.html':'V130 守将变阵','manifest.webmanifest':'V130 守将变阵'};
+const tideAssets={'star93.js':'const orders129=','rift-sim110.js':'const orders129=','rift110.js':'S.orders129.panel(','school119.js':"tome:'tome'",'saga129.js':'const Saga129=','saga-view129.js':'function burnArt129','saga129.css':'button[data-s129="use:drum"]','union119.js':'q.saga129','twins83.js':'function showKit121(','twins83.css':'.pauseBody121','exchange91.js':'Layout121?.market(','locale120.js':'V131 六关问锋','guide89.js':'切换化简版','school-data119.js':'守关将接战','locale97.js':'万妖夜渡','index.html':'V131 六关问锋','manifest.webmanifest':'V131 六关问锋'};
 async function download951(url){
  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),30000);
  try{
@@ -132,6 +132,8 @@ async function download951(url){
    if(res.status!==200||res.redirected)throw Error('下载失败 '+url);
    if(url.endsWith('.html')||url.endsWith('.js')||url.endsWith('.css')||url.endsWith('/manifest.webmanifest')){
      const code=await res.clone().text();
+     const gates131={"crane-edge.js":"function routes()","crane-vault.js":"function updateSlot(","crane-core.js":"function retire(","crane-horizon.js":"function pathStrip(","crane-road.js":"function turnDuel(","crane-road.css":".routeClassic","crane-smith.js":"s.mode===6","crane-armory.js":"连战六将","union119.js":"e.journeys","index.html":"crane-edge.js?v=gates131"}[url.slice(base.length)];
+     if(gates131&&!code.includes(gates131))throw Error("六关问锋更新尚未就绪 "+url);
      const markers={'guide89.js':'WssScholar119',"companion119.js":"WssSide119=api","scholar119.js":"WssScholar119=api","union119.js":"WssUnion119=api","sync-view119.js":"WssSyncView119=","school-data119.js":"WssCourses119=","school119.js":"WssSchool119=","connect119.js":"WssRooms119=","sync-view119.css":"#pair119","school119.css":"#learnAwards119","mobile119.css":"#room-qr119",'worlds.css':'.worlds-sign','world-art.js':'const WssAlbums=','world-gallery.js':'const WorldGallery=','world-gallery.css':'#worldGallery','spectrum110.js':'const TablePaint110=','card-show.js':'function battleLandscape(root)','poker-wardrobe.js':'--bx110','regular110.css':'#turn110',"crane-edge.js":"WssScholar119",'crane-core.js':'root.CraneCombat',"crane-vault.js":"WssSide119",'crane-view.js':'window.CraneView','crane-entry.css':'#gate-edge','crane-edge.css':'.viewClip','ferry110.js':'window.Ferry110=', 'ferry110.css':'.weekRows', 'riverTales.js':'RiverTales','trailHints.js':'window.TrailHints=', 'voyage110.js':'Voyage110','chronicle110.js':'window.Atlas110=', 'event110.css':'.fleet110','baigong113.js':'BG113','treasury113.js':'Treasury113','atlas-bag113.js':'AtlasBag113','locks113.js':'Locks113','roads-bag113.js':'RoadBag113','bag-ui113.js':'BagUI113','bag-ui113.css':'.bg-object','loot822.js':'AtlasBag113','draw89.js':'Treasury113','relics891.js':'Treasury113','shan-battle113.css': '#sb113', 'shan-map113.css': '.sm113', 'shan113.css': '#gate-shan113', 'shan-battle113.js': 'ShanBattle113', 'shan-map113.js': 'ShanMap113', 'shan-rule113.js': 'ShanRule113', 'shan-time113.js': 'ShanTime113', 'shan-world113.js': 'ShanWorld113', 'shan113.js': 'gate-shan113','lantern-art.js':'window.LanternArt=', 'lantern-play.js':'window.LanternPlay=', 'lantern-foyer.js':'give(moved?target:who,g.n)', 'lantern-foyer.css':'#lfGive[data-tab=gifts]', "lantern-kit.js":"resetAccount()", 'lantern-menu.js':'window.LanternMenu=', 'lantern-garden.js':'window.LanternGarden=', 'lantern-rules.js':'function initRace(','rift-sim110.js':'root.RiftSim=api','rift-view110.js':'window.RiftView=', 'rift110.js':'window.Rift110=','wishes.js':'function registerWin(', 'wishes.css':'wishCheckout','market99.js':'wishDelivery','credit89.js':'Wishes.matches','cross96.js':'recipes:()=>rare.map','trade97.js':'Wishes?.fight','cinema109.js':'premiere109','cinema109.css':'#screen109','pvCut90.js':'meridian1','economy104.css':'.econNav','economy104.js':'window.Economy104=', 'clearing101.js':'mods.cycle=Economy104','locale97.js':'资产与时钟','star93.js':'openRift()','super104.js':'function consolation(', 'puzzle104.js':'window.Sky104=', 'vista104.css':'#arc104-open',"arcade91.js":"practice119",'relay93.js':'LanternPlay?.open(id,n-1)','prologue89.js':"LanternPlay?.open('chase')",'twins83.js':'function previewHand109(', 'twins83.css':'.route109','unite95.js':'s.frontier110','arts91.js':'*.7).toFixed(2)','motion84.js':'resHD101','keys90.js':'鹤刃行','silk88.js':'#ritual90,#star93'};
      const marker125={'credit89.js':'!==month?qty:0','vault89.js':'每档每月首充双倍','guide89.js':'每档每月首充双倍','crane-view.js':'playerPin130','crane-edge.js':'preview133','crane-vault.js':'mask&63','crane-core.js':'mix133','crane-edge.css':'.profession132','union119.js':'rank:map(x.rank,y.rank,max)','shan-map113.js':'terrain125.webp','twins83.js':'touch125','card-drag.js':'makeFlight','card-show.js':'dragBrush','shanhai/ui.js':'sea-drag-card'}[url.slice(base.length)];
      if(marker125&&!code.includes(marker125))throw Error('移动端组件尚未就绪 '+url);
@@ -143,7 +145,7 @@ async function download951(url){
      const tactical=tacticRevision[url.slice(base.length)];
      if(tactical&&!code.includes(tactical))throw Error('战术更新尚未就绪 '+url);
      if(url.endsWith('/school-data119.js')&&!code.includes('天书乱斗|mode:tome'))throw Error('天书守岁课程尚未就绪');
-    if(url.endsWith('/index.html')&&(!code.includes('id="win-cover130"')||!code.includes('id="win-exe130"')||!code.includes('storage130.js?v=130a')||!code.includes('crane-tactics.js?v=steps27-22808413a')||!code.includes('V130 守将变阵')))throw Error('守将变阵尚未就绪');
+    if(url.endsWith('/index.html')&&(!code.includes('id="win-cover130"')||!code.includes('id="win-exe130"')||!code.includes('storage130.js?v=130a')||!code.includes('crane-tactics.js?v=steps27-22808413a')||!code.includes('V131 六关问锋')))throw Error('六关问锋尚未就绪');
      if(url.endsWith('/index.html')&&(!code.includes('saga129.js')||!code.includes('saga-view129.js')||!code.includes('saga129.css')))throw Error('天书守岁入口尚未就绪');
     const tideMarker=tideAssets[url.slice(base.length)];
      if(tideMarker&&!code.includes(tideMarker))throw Error('鹤影潮生更新尚未就绪 '+url);

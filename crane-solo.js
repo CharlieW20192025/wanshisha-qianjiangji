@@ -64,14 +64,14 @@ window.CraneTravel=(()=>{
   const union=(a,b)=>Array.from(new Set(a.concat(b)));
   const flags=(x,y)=>x|y;
   function portable(d){
-    const {journal,growth,visits,tower,peak,conquests,tally,pages,setList,wins,wonHard,best,library}=d;
+    const {journal,growth,visits,tower,endless,peak,conquests,tally,pages,setList,wins,wonHard,best,library}=d;
     const record={...journal};delete record.run;
-    return {format:'HELU1',version:1,journal:record,smith:d.smith,growth,visits,tower,peak,conquests,tally,pages,setList,wins,wonHard,best,library};
+    return {format:'HELU1',version:1,journal:record,smith:d.smith,growth,visits,tower,endless,peak,conquests,tally,pages,setList,wins,wonHard,best,library};
   }
   function merge(d,x){
     if(!x||x.format!=='HELU1'||x.version!==1||x.journal?.v!==1||
         !Array.isArray(x.journal.stars)||x.journal.stars.length!==36||
-        !x.journal.stars.every(n=>[0,1,3,5,7].includes(n))||x.run||x.journal.run)
+        !x.journal.stars.every(n=>[0,1,3,5,7].includes(n))||x.run||x.journal.run||x.journeys)
       throw Error('请选用《鹤刃行》导出的旅历文件。');
     const S=window.CraneVault,R=window.CraneCombat.Road;
     const b=S.normalize(x),src=b.journal;
@@ -86,7 +86,7 @@ window.CraneTravel=(()=>{
     if(R.beaten(j,35))j.ending|=R.count(j)===36?3:1;
     if(src.week>j.week&&src.week<=R.week()){j.week=src.week;j.night=src.night;j.nightTime=src.nightTime}
     else if(src.week===j.week){j.night=best(j.night,src.night);j.nightTime=faster(j.nightTime,src.nightTime)}
-    for(const key of ['visits','tower','peak','conquests'])out[key]=best(d[key],b[key]);
+    for(const key of ['visits','tower','endless','peak','conquests'])out[key]=best(d[key],b[key]);
     out.wonHard=d.wonHard||b.wonHard;
     out.wins=list(d.wins,b.wins,best);
     out.tally={...d.tally};for(const [k,n] of Object.entries(b.tally))out.tally[k]=best(d.tally[k],n);

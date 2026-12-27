@@ -440,3 +440,150 @@ button.hr-pin:not(:disabled):active{translate:-50% -49%}
 .touch #inputs #dash span{top:13%;left:69%;font-size:clamp(10px,calc(var(--btn)*.215),17px);line-height:1.18;display:grid;place-items:center}
 .touch #inputs #stick:before{content:"";position:absolute;inset:5.5%;border-radius:50%;border:1px solid #fae9b822;box-shadow:inset 0 0 12px #336b7080}
 .touch #inputs #stick i:after{content:"";position:absolute;inset:36%;border:1px solid #fff1bf7d;transform:rotate(45deg);border-radius:1px;box-shadow:0 1px 5px #06182060}
+
+/* All journeys share the original ink landscape and equipment bar. */
+.home .hero.routes{width:min(47vw,585px);margin-top:3vh}
+.home .hero.routes.switched{animation:none}
+.home .routes h1{font-size:clamp(74px,min(10.1vw,15.4vh),162px);margin:.06em 0 .17em -.03em}
+.routes .entryset{display:grid;width:100%;gap:clamp(7px,1.24vh,14px);--rgap:clamp(6px,.72vw,12px)}
+.routes .routeMain,.routes .routeClassic{display:grid;gap:var(--rgap);grid-template-columns:repeat(3,minmax(0,1fr))}
+.routes .routeClassic{grid-template-columns:repeat(4,minmax(0,1fr))}
+.routes .routeButton{padding:.21em .25em;position:relative;min-width:0;min-height:clamp(36px,4.9vh,46px);color:#f7e6c5;font-size:.98em;background:#0b2028e8}
+.routes .routeButton i{border-radius:2px 5px;padding:.12em .24em;font:normal 11px/1.1 var(--ui);background:#c8f2d9;color:#133739}
+.routes .routeButton.on{border-color:#ffdd8d;box-shadow:inset 0 0 0 2px #dc9c5047,0 2px 15px #0b10188a;background-color:#613117;color:#ffe8af}
+.routes .routeMain button{
+  flex-direction:column;gap:.2em;border-radius:4px 15px;min-height:clamp(64px,9.4vh,93px);
+  background:linear-gradient(100deg,#071923da,#0b2028ac),var(--tile) center/cover;
+  text-shadow:0 1px 5px #020b14,0 2px 9px #020b14
+}
+.route4{--tile:url("ink/crane-edge/quay.webp")}
+.route5{--tile:url("ink/crane-edge/foundry.webp")}
+.route6{--tile:url("ink/crane-edge/clouds.webp")}
+.routes .routeMain .on{background:linear-gradient(105deg,#6c3218ca,#75360a80),var(--tile) center/cover;box-shadow:inset 0 0 0 3px #e4ae5a62,0 2px 10px #040c0e91}
+.routes .routeMain .on:before{content:"";position:absolute;top:8px;left:8px;width:5px;height:5px;background:#ffeab2;box-shadow:0 0 7px #ffe085;transform:rotate(45deg)}
+.routeMain strong{font:400 clamp(21px,1.9vw,32px)/1.16 var(--script);letter-spacing:.055em}
+.routeMain small{font:400 clamp(11px,.98vw,15px)/1.38 var(--ui);color:#fff1cd}
+.routes .entryset :is(.build,nav,.hr-gates){margin:0}
+.routes .entryset .build{padding:.29em .85em;min-height:clamp(42px,6.2vh,57px)}
+.routes .hr-gates,.routes .begin{gap:var(--rgap)}
+.routes .hr-gates button{padding:.38em .48em;gap:.43em}
+.routes .hr-gates.withRun{grid-template-columns:1.52fr 1fr 1fr}
+.routes .withRun .hr-gate b{display:none}
+.routes .hr-gate strong{font-size:clamp(19px,1.65vw,29px)}
+.routes .hr-gate .hr-lantern{width:2.6em;height:2.6em}
+.routes .hr-goOn span{font-size:clamp(16px,1.4vw,25px)}
+.routes .begin button{min-height:clamp(48px,7.3vh,65px)}
+.routes .entryset nav button{padding:.15em .25em}
+.loadcols .switch.routeLoad{display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
+.loadcols .switch.routeLoad button{grid-column:span 3;min-width:0;padding:.4em .08em;font-size:.92em}
+.loadcols .switch.routeLoad button:nth-child(-n+3){grid-column:span 4}
+.sixPath{display:grid;grid-template-columns:repeat(6,1fr);isolation:isolate;position:relative;padding:.94em 0 .18em;font-size:.9em}
+.sixPath:before{content:"";position:absolute;z-index:-1;left:8.33%;right:8.33%;top:1.94em;height:1px;background:#ac9459aa}
+.sixPath span{display:flex;align-items:center;flex-direction:column;gap:.25em;color:#b8c8c6}
+.sixPath i{display:grid;place-items:center;border-radius:100%;width:2em;height:2em;background:#102a30;border:1px solid #998d67;font:normal 1em/1 var(--ui)}
+.sixPath .past{color:#87d9c6}
+.sixPath .past i{border-color:#8ae0c8}
+.sixPath .here{color:#ffdd9b;font-weight:700}
+.sixPath .here i{background:#74361f;border-color:#ffdc85;box-shadow:0 0 12px #ffb83c57,inset 0 0 0 2px #38160f85}
+@media(orientation:landscape) and (max-height:700px){
+ .home .hero.routes{width:min(53vw,515px);margin-top:5vh;margin-left:6vw}
+ .home .hero.routes h1{font-size:min(10.5vw,14vh);margin:0 0 .1em}
+ .home .routes .mark{display:none}
+ .routes .entryset{gap:clamp(5px,1.1vh,8px)}
+ .routes .routeButton{min-height:34px;font-size:13px}
+ .routes .routeMain button{min-height:54px}
+ .routes .entryset .build{min-height:38px;font-size:13px;padding:.22em .64em;gap:.6em}
+ .routes .begin button{min-height:41px;font-size:20px}
+ .routes .begin .resume{font-size:16px}
+ .routes .hr-gates button{min-height:40px;padding:.22em .36em}
+ .routes .entryset nav button{min-height:31px}
+ .routes .hr-gate .hr-lantern{height:2em;width:2em}
+}
+@media(orientation:landscape) and (max-height:455px){
+ .home .hero.routes{margin-top:8vh;margin-left:max(4.8vw,env(safe-area-inset-left))}
+ .home .hero.routes h1{font-size:clamp(31px,11.4vh,52px)}
+ .routes .routeButton{min-height:30px;font-size:12px}
+ .routes .routeMain button{min-height:46px;gap:1px;padding:.1em}
+ .routes .routeMain strong{font-size:18px;letter-spacing:.02em}
+ .routes .routeMain small{font-size:10px}
+ .home .hero.routes .entryset .build{margin:0;min-height:31px}
+ .routes .entryset .begin button{min-height:36px;font-size:17px;padding:.28em}
+ .routes .entryset .begin .resume{font-size:13px}
+ .routes .hr-gates button{min-height:36px;padding:2px 5px}
+ .home .hero.routes .entryset nav button{min-height:29px}
+ .journeyCamp .sixPath{padding:.46em 0 0}
+ .journeyCamp .sixPath:before{top:1.46em}
+ .journeyCamp .sixPath span{gap:0}
+}
+@media(orientation:landscape) and (max-height:348px){
+ .home .hero.routes{margin-top:12vh}
+ .home .hero.routes h1{position:absolute;bottom:100%;left:18%;font-size:29px}
+ .routes .entryset{gap:4px}
+ .home .bottom{display:none}
+}
+@media(orientation:portrait){
+ .home .hero.routes{width:min(92vw,555px);margin:0 0 max(7vh,44px)}
+ .home .hero.routes h1{font-size:min(21vw,10.5vh);margin:0 0 .16em}
+ .routes .entryset{gap:clamp(7px,1.25vh,13px);--rgap:6px}
+ .routes .routeMain button{min-height:clamp(56px,8.1vh,80px);gap:.1em}
+ .routes .routeMain strong{font-size:clamp(18px,5.1vw,27px);letter-spacing:.02em}
+ .routes .routeButton{font-size:clamp(12px,3.33vw,17px);min-height:39px}
+ .routes .entryset .build{gap:.45em;padding:.28em .5em}
+ .routes .entryset .build b{font-size:11px}
+ .routes .entryset .build span{padding-left:.54em}
+ .routes .entryset .begin button{font-size:clamp(18px,4.95vw,27px);letter-spacing:.03em;min-height:47px}
+ .routes .entryset .begin .resume{font-size:clamp(13px,3.45vw,18px)}
+ .routes .hr-gates button{padding:.4em .27em}
+ .routes .hr-gates.withRun .hr-lantern{display:none}
+ .routes .entryset nav button{padding-inline:.1em}
+ .journeyCamp .hr-bottom button{padding:.25em .5em}
+ .journeyCamp .hr-scroll{padding-top:.2em}
+ .sixPath{font-size:11px;padding:.52em 0 .38em}
+ .sixPath:before{top:1.52em}
+}
+@media(max-width:710px) and (orientation:landscape),(max-width:395px) and (orientation:portrait){
+ .routes .withRun .hr-lantern,.routes .build b{display:none}
+ .routes .routeMain .on:before{top:5px;left:5px;width:4px;height:4px}
+ .routes .routeMain small{font-size:10px}
+ .routes .routeButton i{font-size:9px}
+ .routes .routeClassic button{gap:2px}
+ .routes .entryset .build:after{content:"兵器 ›";color:var(--gold);margin-left:auto;font-size:11px}
+ .routes .entryset nav button{gap:.14em;font-size:11.5px}
+}
+@media(orientation:portrait) and (max-height:675px){
+ .home .hero.routes{margin-bottom:6vh}
+ .home .hero.routes h1{font-size:min(18vw,9.8vh)}
+ .routes .entryset{gap:6px}
+ .routes .routeButton{min-height:35px}
+ .routes .routeMain button{min-height:52px}
+ .routes .entryset .begin button{min-height:41px}
+ .routes .entryset nav button{min-height:35px}
+ .routes .hr-gates button{padding:.28em}
+ .home .bottom{font-size:10px;bottom:1.6vh}
+}
+@media(max-width:358px){
+ .routes .routeMain strong{font-size:16px}
+ .routes .routeButton{font-size:11px}
+ .routes .routeMain small{font-size:9px}
+ .routes .routeClassic button{padding-inline:0}
+ .routes .hr-goOn span{font-size:14px}
+ .routes .entryset .build span{font-size:11px}
+ .routes .entryset nav button{font-size:11px}
+ .routes .entryset nav button .icon{display:none}
+ .routes .entryset .begin button{font-size:16px}
+ .routes .entryset .begin .resume{font-size:12px}
+}
+/* Keep replay and home in view even when a large loot list scrolls. */
+#page.end .result>.line:last-child{
+ position:sticky;bottom:-6px;z-index:1;background:linear-gradient(180deg,#0f242bfd,#08191fff);
+ padding:.66em .3em .45em;border-top:1px solid #c7a97482;box-shadow:0 -9px 14px #03131b75;
+ gap:.45em;border-radius:2px 2px 3px 11px
+}
+#page.end .result>.line:last-child button{padding:.46em .58em}
+@media(max-height:500px),(max-width:620px){
+ #page.end .result>.line:last-child{padding:.38em .15em;gap:.35em}
+ #page.end .result>.line:last-child button{padding:.28em .52em;font-size:13px;min-height:36px}
+}
+@media(max-width:460px){
+ #page.end .result>.line:last-child:has(button:nth-child(4)){display:grid;grid-template-columns:1fr 1fr}
+}
