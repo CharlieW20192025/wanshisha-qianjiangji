@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090d22">
-<meta name="description" content="万界狂想曲 安卓轻量版 APK 下载。使用手机自带浏览器安装，查看更新说明与账号同步方式。">
+<meta name="description" content="万界狂想曲 Windows 桌面版与安卓安装包下载。查看版本、存档说明与文件校验值，也可直接玩网页版。">
 <title>万界狂想曲｜下载游戏</title>
 <link rel="icon" type="image/png" href="icon-192.png?v=stars-57a60d00">
 <link rel="preload" as="image" href="worlds-title.webp" fetchpriority="high">
@@ -176,6 +176,27 @@ html:not(:lang(zh)) :is(.actions a,.copy){letter-spacing:0;text-align:center}
  .panelTitleRow{gap:6px}
  #gameStamp{font-size:12px;padding-inline:7px}
 }
+
+/* A single, linkable panel keeps the correct build and checksum together. */
+.platforms{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px 5px;margin:0 0 18px;border:1px solid #9fbdf237;background:#050d2399}
+.platforms a{min-height:42px;display:flex;align-items:center;justify-content:center;gap:9px;line-height:1.3;font-size:1rem;color:#d0dffb;border:1px solid transparent}
+.platforms a svg{height:17px;width:17px}
+.platforms a[aria-current]{border-color:#86bebfa6;color:#cdfff2;background:linear-gradient(118deg,#135363aa,#334c7fb8);box-shadow:inset 0 1px #aff5ec24;border-radius:11px 4px}
+.platforms a:hover{color:white}
+.installer-meta,.win-stamp,#winExe span,.platforms,#winHash{font-variant-numeric:tabular-nums}
+.installer-meta{color:#c6d5f0;letter-spacing:0;--wss-ink:system-ui,sans-serif}
+.win-stamp{display:inline-flex;align-items:center;gap:.5em;color:#c9fff1;border:1px solid #68c8b494;background:#0a393a;border-radius:9px 3px;padding:3px 9px;font-size:13px;line-height:1.55;letter-spacing:0}
+.win-stamp b,#winHash{--wss-ink:system-ui,sans-serif}
+#windowsPane .actions{margin-top:18px}
+#windowsPane .buttons{min-width:0}
+#windowsPane .download,#windowsPane .secondary{padding:8px 14px;text-align:center}
+#winGuide .more{display:grid;gap:.55em}
+.panelFoot{flex-wrap:wrap}
+.panel{min-width:0}
+@media(min-width:791px) and (max-height:780px){nav{padding-block:14px}.hero{min-height:0;padding:30px 0 34px}.panel{padding-block:20px 13px}}
+@media(max-width:790px){.platforms{margin-bottom:14px}.platforms a{min-height:38px;font-size:.96rem}.wordmark{padding-block:clamp(16px,4.2vh,34px) 19px}.wordmark h1{max-width:365px}}
+@media(max-width:380px){.platforms a{gap:5px;font-size:14px}.installer-meta{font-size:12px}.panelFoot{font-size:.87rem}.win-stamp{font-size:12px;padding-inline:6px}}
+@media(max-height:570px) and (orientation:landscape) and (min-width:580px){.mast .wrap{width:94%;max-width:none}.hero{display:flex;gap:3%;padding-block:12px}.wordmark{flex:1}.hero .panel{width:min(64%,405px);padding:12px 17px 8px}.kicker{display:none}.platforms{margin-bottom:8px}.hero .actions{margin-block:10px}nav{padding-block:6px}.download{min-height:45px}.secondary{min-height:38px;margin-top:6px}.panelFoot{padding-top:4px}.panelFoot a,.copy{min-height:31px}}
 </style>
 </head>
 <body>
@@ -192,6 +213,22 @@ html:not(:lang(zh)) :is(.actions a,.copy){letter-spacing:0;text-align:center}
 <p class="kicker">古今群英　✦　异界同台</p>
 </div>
 <section class="panel" aria-labelledby="panelTitle">
+<div class="platforms" id="platforms" hidden>
+<a href="#windows" id="pickWin" aria-controls="windowsPane"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" stroke="none" d="M1 3.2 8.7 2.1V9H1zm9-1.3L19 .6V9h-9zM1 10.4h7.7v7L1 16.3zm9 0h9v8.9L10 17.6z"/></svg>Windows</a>
+<a href="#mobile" id="pickMobile" aria-controls="phonePane"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="1.8" width="14" height="20.4" rx="3"/><path d="M11 18.3h2"/></svg><span>手机版</span></a>
+</div>
+<div id="windowsPane">
+<div class="topline"><span>Windows 10 / 11 · x64</span><span class="installer-meta">v1.0.0 · 91.9 MB</span></div>
+<div class="panelTitleRow"><h2 id="winTitle">Windows 桌面版</h2><span class="win-stamp"><span>内置游戏</span><b translate="no">V130</b></span></div>
+<p class="meta">安装后从桌面启动，进度自动保存在本机。</p>
+<div class="actions">
+<div class="buttons">
+<a class="download" id="winExe" href="./Wanjie-Windows-x64.exe?v=017422e3499d" download="Wanjie-Windows-x64.exe"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>下载 Windows 版</span></a>
+<a class="secondary" id="winMirror" href="https://raw.githubusercontent.com/CharlieW20192025/wanshisha-qianjiangji/main/download/Wanjie-Windows-x64.exe?v=017422e3499d">备用直链下载 EXE</a>
+</div>
+</div>
+</div>
+<div id="phonePane">
 <div class="topline"><span id="os">安卓轻量版</span><span id="edition"></span></div>
 <div class="panelTitleRow"><h2 id="panelTitle">下载游戏</h2><span id="gameStamp" hidden><span>内置游戏</span><b translate="no"></b></span></div>
 <p class="meta" id="hint">用手机自带浏览器即可下载，无需 Chrome。</p>
@@ -203,8 +240,10 @@ html:not(:lang(zh)) :is(.actions a,.copy){letter-spacing:0;text-align:center}
 </div>
 <figure><img id="qr" src="qr-main.svg" alt="手机扫描二维码打开下载页" width="104" height="104"><figcaption>手机扫码下载</figcaption></figure>
 </div>
+</div>
 <div class="panelFoot">
-<a href="#ios" id="appleLink">iPhone / iPad 安装</a>
+<a id="winHelp" data-win href="#winGuide">安装与存档</a>
+<a href="#ios" id="appleLink" data-phone>iPhone / iPad 安装</a>
 <button id="copy" type="button" class="copy" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg><span id="copyLabel">复制分享链接</span></button>
 </div>
 <output id="copied" aria-live="polite"></output>
@@ -215,19 +254,35 @@ html:not(:lang(zh)) :is(.actions a,.copy){letter-spacing:0;text-align:center}
 <div class="info">
 <div class="wrap">
 <div class="cards">
-<article><div class="cardhead"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2M9 5h6"/></svg><h2>首次安装</h2></div><p>需要 Android 7 或更高版本及新版系统 WebView。打开下载的 APK，按系统提示确认安装。</p></article>
-<article><div class="cardhead"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-5v5h5M4 14a8 8 0 0 0 14 4l3-3m0 5v-5h-5"/></svg><h2>后续更新</h2></div><p>联网时自动检查游戏更新，下载完成后重新进入生效。安装包有新版时，按提示覆盖安装同签名版本，无需卸载。</p><a id="webRefresh" href="../update.html">网页更新</a></article>
+<article data-win><div class="cardhead"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></svg><h2>首次安装</h2></div><p>运行下载的 EXE，在桌面或开始菜单打开游戏。F11 切换全屏，Esc 打开设置。</p></article>
+<article data-win><div class="cardhead"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h12l5 5v13H3V3zM8 3v6h8V3M7 21v-7h10v7"/></svg><h2>本机存档</h2></div><p>优先存到 D 盘。没有可用的 D 盘时使用当前 Windows 用户目录。可在设置中打开存档目录或立即备份。</p></article>
+<article data-phone><div class="cardhead"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2M9 5h6"/></svg><h2>首次安装</h2></div><p>需要 Android 7 或更高版本及新版系统 WebView。打开下载的 APK，按系统提示确认安装。</p></article>
+<article data-phone><div class="cardhead"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-5v5h5M4 14a8 8 0 0 0 14 4l3-3m0 5v-5h-5"/></svg><h2>后续更新</h2></div><p>联网时自动检查游戏更新，下载完成后重新进入生效。安装包有新版时，按提示覆盖安装同签名版本，无需卸载。</p><a id="webRefresh" href="../update.html">网页更新</a></article>
 <article><div class="cardhead"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18a4 4 0 1 1-.6-8 7 7 0 0 1 13.4 1.5A3.3 3.3 0 0 1 18 18h-2M12 21V11m-4 4 4-4 4 4"/></svg><h2>接续原有进度</h2></div><p>先确认原设备已同步云档，再用原来的 16 位玩家 ID 和密码登录 App。请保留原设备存档，直到新设备进度一致。</p></article>
 </div>
-<details id="ios">
+<details id="winGuide" data-win>
+<summary>运行环境与更新</summary>
+<div class="more"><span>请使用 64 位 Windows 10 或 11。需要以下运行环境。</span>
+<div><a href="https://developer.microsoft.com/zh-cn/microsoft-edge/webview2/" rel="noopener" target="_blank">Microsoft Edge WebView2</a>　<a href="https://dotnet.microsoft.com/zh-cn/download/dotnet-framework/net48" rel="noopener" target="_blank">.NET Framework 4.8</a></div>
+<span>更新前请退出游戏，再运行新版安装包。卸载程序会保留存档。</span></div>
+</details>
+<details data-win><summary>断网后能玩吗？</summary>
+<div class="more">《鹤刃行》六章已内置。部分立绘与画集按需缓存，影片和跨设备同步需要联网。</div>
+</details>
+<details data-win class="verify">
+<summary>安装包版本与文件校验</summary>
+<div class="more"><div>Windows x64 · v1.0.0 · V130 · 91.9 MB</div><p>安装包未签名。下载后可在此核对 SHA-256。</p>
+<code id="winHash">017422e3499da08c601119476054d883231d1dd254f050130abe24869c155ec0</code></div>
+</details>
+<details id="ios" data-phone>
 <summary>iPhone 和 iPad 如何安装？</summary>
 <div class="more">请用 Safari 打开<a href="https://charliew20192025.github.io/wanshisha-qianjiangji/">游戏网页版</a>，点「分享」，选择「添加到主屏幕」。苹果设备使用网页版，无需下载安卓 APK。</div>
 </details>
-<details>
+<details data-phone>
 <summary>轻量版断网后能玩吗？</summary>
 <div class="more">轻量版自带核心游戏，其他图片联网后逐步缓存。建议首次打开时连接 Wi-Fi。高清 PV 和跨设备云同步需要联网。</div>
 </details>
-<details class="verify">
+<details class="verify" data-phone>
 <summary>安装包版本与文件校验</summary>
 <div class="more">
 <div id="build">安卓安装包 · 万界狂想曲.apk</div>
@@ -249,7 +304,114 @@ html:not(:lang(zh)) :is(.actions a,.copy){letter-spacing:0;text-align:center}
   var here=main;
   var codes=['zh-CN','en','ja','ko','de','fr'],language=0;
   try{language=Math.max(0,codes.indexOf(localStorage.getItem('wanshisha_locale_v1')))}catch(e){}
-  var strings={"进入网页版":["Play online","ウェブ版","웹에서 플레이","Webversion","Jouer en ligne"],
+  var strings={
+ "手机版": [
+  "Mobile",
+  "モバイル",
+  "모바일",
+  "Mobil",
+  "Mobile"
+ ],
+ "Windows 桌面版": [
+  "Windows desktop",
+  "Windows デスクトップ版",
+  "Windows PC 버전",
+  "Windows-Version",
+  "Version Windows"
+ ],
+ "下载 Windows 版": [
+  "Download for Windows",
+  "Windows 版をダウンロード",
+  "Windows용 다운로드",
+  "Für Windows laden",
+  "Télécharger pour Windows"
+ ],
+ "备用直链下载 EXE": [
+  "Alternate EXE link",
+  "予備リンク（EXE）",
+  "EXE 보조 링크",
+  "EXE-Ersatzlink",
+  "Lien alternatif EXE"
+ ],
+ "安装后从桌面启动，进度自动保存在本机。": [
+  "Launch from your desktop. Progress saves locally.",
+  "インストール後はデスクトップから起動できます。進行状況は PC に自動保存されます。",
+  "설치 후 바탕 화면에서 열면 진행 상황이 PC에 자동 저장됩니다.",
+  "Starte das Spiel über den Desktop. Fortschritte werden lokal gespeichert.",
+  "Lancez le jeu depuis le bureau. La progression est enregistrée sur votre PC."
+ ],
+ "安装与存档": [
+  "Setup and saves",
+  "インストールとセーブ",
+  "설치 및 저장",
+  "Installation und Spielstände",
+  "Installation et sauvegardes"
+ ],
+ "运行下载的 EXE，在桌面或开始菜单打开游戏。F11 切换全屏，Esc 打开设置。": [
+  "Run the EXE and launch from the desktop or Start menu. F11 toggles fullscreen and Esc opens settings.",
+  "EXE を実行し、デスクトップまたはスタートから起動します。F11 で全画面、Esc で設定を開きます。",
+  "EXE 실행 후 바탕 화면이나 시작 메뉴에서 엽니다. F11은 전체 화면 전환, Esc는 설정입니다.",
+  "Führe die EXE aus. Starte über Desktop oder Startmenü. F11 wechselt zum Vollbild, Esc öffnet die Einstellungen.",
+  "Exécutez le fichier EXE, puis démarrez le jeu depuis le bureau ou le menu Démarrer. F11 pour le plein écran, Échap pour les réglages."
+ ],
+ "本机存档": [
+  "Local saves",
+  "ローカルセーブ",
+  "로컬 저장",
+  "Lokale Spielstände",
+  "Sauvegardes locales"
+ ],
+ "优先存到 D 盘。没有可用的 D 盘时使用当前 Windows 用户目录。可在设置中打开存档目录或立即备份。": [
+  "Saves use drive D when available, otherwise your Windows user folder. Open the save folder or make a backup in Settings.",
+  "D ドライブが使えない場合は Windows ユーザーフォルダーに保存します。設定から保存先を開いたり、バックアップを作成できます。",
+  "D 드라이브를 우선 사용하고, 없으면 Windows 사용자 폴더에 저장합니다. 설정에서 폴더를 열거나 백업할 수 있습니다.",
+  "Spielstände liegen auf D oder im Windows-Benutzerordner. Öffne den Ordner oder erstelle eine Sicherung in den Einstellungen.",
+  "Les parties sont enregistrées sur D ou dans votre dossier utilisateur Windows. Ouvrez le dossier ou créez une copie depuis les réglages."
+ ],
+ "运行环境与更新": [
+  "Requirements and updates",
+  "動作環境と更新",
+  "시스템 요구 사항 및 업데이트",
+  "Anforderungen und Updates",
+  "Prérequis et mises à jour"
+ ],
+ "请使用 64 位 Windows 10 或 11。需要以下运行环境。": [
+  "Use 64-bit Windows 10 or 11 with the following runtimes.",
+  "64 ビット版 Windows 10 または 11 と次のランタイムが必要です。",
+  "64비트 Windows 10 또는 11과 다음 런타임이 필요합니다.",
+  "Benötigt Windows 10 oder 11 (64 Bit) mit folgenden Komponenten.",
+  "Windows 10 ou 11 (64 bits) et les composants suivants sont requis."
+ ],
+ "更新前请退出游戏，再运行新版安装包。卸载程序会保留存档。": [
+  "Close the game before running a newer installer. Uninstalling keeps your saves.",
+  "ゲームを終了してから新しいインストーラーを実行してください。アンインストールしてもセーブは残ります。",
+  "게임 종료 후 새 설치 파일을 실행하세요. 제거해도 저장 데이터는 유지됩니다.",
+  "Beende das Spiel vor einem Update. Gespeicherte Spiele bleiben beim Deinstallieren erhalten.",
+  "Fermez le jeu avant de lancer la nouvelle version. Les sauvegardes sont conservées à la désinstallation."
+ ],
+ "安装包未签名。下载后可在此核对 SHA-256。": [
+  "The installer is unsigned. Compare its SHA-256 below.",
+  "インストーラーは未署名です。SHA-256 を照合できます。",
+  "서명되지 않은 설치 파일입니다. 아래 SHA-256을 확인하세요.",
+  "Die Installationsdatei ist nicht signiert. Vergleiche den SHA-256-Wert.",
+  "Le fichier n’est pas signé. Vérifiez son empreinte SHA-256 ci-dessous."
+ ],
+ "《鹤刃行》六章已内置。部分立绘与画集按需缓存，影片和跨设备同步需要联网。": [
+  "All six action chapters are included. Additional art is cached on demand. Films and cloud sync require internet access.",
+  "アクション全 6 章を収録。追加の絵は必要に応じて保存します。映像と同期はオンライン専用です。",
+  "액션 6개 장을 포함합니다. 추가 그림은 필요할 때 저장하며 영상과 동기화에는 인터넷이 필요합니다.",
+  "Alle sechs Action-Kapitel sind enthalten. Zusatzbilder werden bei Bedarf gespeichert. Videos und Synchronisierung benötigen Internet.",
+  "Les six chapitres sont inclus. Les illustrations sont mises en cache à la demande. Les vidéos et la synchronisation nécessitent une connexion."
+ ],
+ "断网后能玩吗？": [
+  "Can I play offline?",
+  "オフラインで遊べますか？",
+  "오프라인 플레이가 가능한가요?",
+  "Kann ich offline spielen?",
+  "Puis-je jouer hors ligne ?"
+ ]
+,
+"进入网页版":["Play online","ウェブ版","웹에서 플레이","Webversion","Jouer en ligne"],
 "古今群英　✦　异界同台":["Heroes across the ages　✦　One world","時を越えた英雄たち","시대를 넘어 모인 영웅들","Helden aller Zeiten","Héros de toutes les époques"],
 "安卓轻量版":["Android Lite","Android 軽量版","Android 라이트","Android Lite","Android allégé"],
 "下载游戏":["Get the game","ダウンロード","게임 다운로드","Download","Télécharger"],
@@ -319,6 +481,25 @@ html:not(:lang(zh)) :is(.actions a,.copy){letter-spacing:0;text-align:center}
     revealApple()
   }
   el('wechat').hidden=!/MicroMessenger|\bQQ\/|QQTheme|QQConnect|Qzone/i.test(ua);
+  var desktop=!ios&&!/Android|Mobile|Windows Phone/i.test(ua)&&(/Windows NT/i.test(ua)||/Win/i.test(navigator.platform)||window.innerWidth>=960);
+  function showPlatform(){
+    var useWin=location.hash==='#windows'||location.hash==='#winGuide'||(desktop&&location.hash!=='#mobile'&&location.hash!=='#ios');
+    var nodes=document.querySelectorAll('[data-win],[data-phone]');
+    for(var i=0;i<nodes.length;i++)nodes[i].hidden=nodes[i].hasAttribute('data-win')!==useWin;
+    el('windowsPane').hidden=!useWin;
+    el('phonePane').hidden=useWin;
+    el('platforms').hidden=false;
+    el('pickWin').removeAttribute('aria-current');
+    el('pickMobile').removeAttribute('aria-current');
+    el(useWin?'pickWin':'pickMobile').setAttribute('aria-current','true');
+    document.querySelector('.panel').setAttribute('aria-labelledby',useWin?'winTitle':'panelTitle');
+    here=main+(useWin?'#windows':'#mobile');
+    el('copied').textContent='';
+    if(location.hash==='#ios')revealApple()
+  }
+  showPlatform();
+  window.addEventListener('hashchange',showPlatform);
+  el('winHelp').onclick=function(){el('winGuide').open=true};
   el('copy').hidden=false;
   el('copy').onclick=function(){
     var copied=function(){

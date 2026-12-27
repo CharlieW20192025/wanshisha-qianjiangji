@@ -5175,6 +5175,44 @@ button, [role="button"], .wss-card, .card-item, .nav-btn, .portrait-frame {
 @container showcase (max-width: 270px) {
   #gate-starglade b { display: none; }
 }
+/* Windows 发行包与主程序分开下载，不参与游戏预缓存。 */
+#win-cover130,#desk-install130{display:none}
+@media (orientation:landscape) and (min-width:900px),(orientation:landscape) and (min-width:680px) and (pointer:fine){
+ body #title-splash-screen.classic-open:not(:has(.relay-on)) #win-cover130:not([hidden]){
+  display:flex;position:absolute;z-index:26;top:48%;right:max(14px,2vw);
+  box-sizing:border-box;align-items:center;justify-content:center;gap:7px;
+  width:clamp(146px,17vw,176px);min-height:42px;padding:6px 8px;pointer-events:auto;
+  border-radius:22px;border:1px solid #ffe49e;background:linear-gradient(115deg,#153356,#13526c 50%,#322452);
+  color:#fff6d9;box-shadow:0 4px 13px #05112999,inset 0 0 0 3px #081932;font-size:clamp(14px,1.5vw,17px);
+  text-decoration:none;text-shadow:0 1px 3px #04081b;line-height:1.3;white-space:nowrap;cursor:pointer;touch-action:manipulation
+ }
+ #win-cover130 svg{flex:none;width:17px;height:17px;color:#ffe193}
+ #win-cover130 b{color:#a4f5f4;font-size:.94em}
+ #win-cover130:hover,#win-cover130:focus-visible{filter:brightness(1.2);outline:2px solid #ffe7ac;outline-offset:2px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ body #title-splash-screen.classic-open:not(:has(.relay-on)) #win-cover130:not([hidden]){top:47%;right:12px;min-height:34px}
+}
+#desk-settings-layer #desk-install130:not([hidden]){display:inline-block;color:#9ef4e4;padding:4px 7px;text-decoration:underline;text-underline-offset:.2em;white-space:nowrap}
+#install-modal .apk104{overscroll-behavior:contain;box-sizing:border-box;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#install-modal #win-line130{padding-bottom:10px;border-bottom:1px solid #bfa16c61;margin-bottom:12px}
+#install-modal #win-line130 small{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;color:#bfcee4}
+#install-modal #win-line130 small a{color:#9bead7;text-decoration:underline;text-underline-offset:3px}
+#install-modal #win-exe130{display:flex;align-items:center;justify-content:center;gap:9px;margin-bottom:6px}
+#install-modal #win-exe130 svg{width:18px;height:18px}
+#install-modal .apk104 a:focus-visible{outline:2px solid #ffe7ac;outline-offset:2px}
+@media(orientation:landscape) and (max-height:540px){#install-modal .apk104{padding:12px 16px;max-height:calc(100dvh - 16px)}#install-modal .apk104 p{margin:6px 0}}
+#install-modal .apk104>header{position:static;width:100%;height:auto;min-height:0;box-sizing:border-box;padding:0 0 13px;background:none!important;box-shadow:none;border-bottom:1px solid #bfa16c61;line-height:1.35}
+#install-modal .apk104>header .worlds-install{display:block;width:112px;max-width:40vw;margin:0 0 3px}
+#install-modal .apk104>header .worlds-install img{display:block;width:100%;height:auto;border:0;border-radius:0}
+#install-modal .apk104>header #btn-close-install{display:grid;place-items:center;min-width:38px;height:38px;border:1px solid #cda56759;background:#213445!important;background-image:none!important;padding:0!important;color:#f6db9e;border-radius:10px}
+#install-modal #apk-browser104:not(.phone130)>a.get104,#install-modal #apk-browser104.phone130 #win-exe130{background:#143545;color:#96eee3;border:1px solid #447578;box-shadow:none}
+#install-modal #apk-browser104.phone130 #win-line130{padding-top:4px;border-top:1px solid #bfa16c61}
+#install-modal #apk-browser104:not(.phone130)>a.more104,#install-modal #apk-browser104.phone130>a.more104{margin:4px auto;padding:4px;border:none;background:none;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+#install-modal .apk104 #btn-close-install-2{margin-bottom:0}
+@media (max-height:510px){#install-modal .apk104>header{margin-bottom:8px;padding-bottom:8px}#install-modal .apk104>header>img{width:44px;height:44px}#install-modal .apk104>header .worlds-install{width:88px}}
+
+
 #sg-cover{display:none}
 body #title-splash-screen.classic-open:not(:has(.relay-on)) #sg-cover{
  position:absolute;display:flex;z-index:26;left:max(14px,2vw);top:48%;pointer-events:auto;align-items:center;justify-content:center;gap:6px;
@@ -9312,6 +9350,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   <canvas id="petals81" aria-hidden="true" hidden></canvas>
   <div id="pv-notice" role="status"></div>
   <video id="pv-film" data-src="heyin-duet.mp4?v=meridian1" poster="ink/heyin114.webp?v=meridian1" muted playsinline webkit-playsinline preload="none" aria-hidden="true"></video>
+  <a id="win-cover130" translate="no" href="https://charliew20192025.github.io/wanshisha-qianjiangji/download/#windows" target="_blank" rel="noopener" title="Windows 10 / 11 · x64 · V130" aria-label="下载 Windows 桌面版"><svg aria-hidden="true" viewBox="0 0 20 20"><path fill="currentColor" stroke="none" d="M1 3.2 8.7 2.1V9H1zm9-1.3L19 .6V9h-9zM1 10.4h7.7v7L1 16.3zm9 0h9v8.9L10 17.6z"/></svg> Windows <b>下载</b></a>
   <button type="button" id="sg-cover" aria-haspopup="dialog" translate="no"><span aria-hidden="true">✦</span> Starglade <b>5v5</b></button>
   <button type="button" id="edge-cover" aria-label="鹤刃行 · 单机动作闯关" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 21 5-5m-3-3 6 6M8 13l10-10 3-1-1 4L10 16M4 19l1 1"/></svg>鹤刃行</button>
   <button type="button" id="premiere109" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" width="20" height="20" stroke="currentColor" stroke-width="1.7"><path d="M3 6h18v14H3zm0 4h18M7 6l4 4m2-4 4 4"/><path d="M10 12v6l5-3z" fill="currentColor"/></svg>光影剧场</button><div class="pv-top">
@@ -9507,7 +9546,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="flex items-center justify-between pb-3 border-b border-slate-700/80">
       <div>
         <h3 id="settings-heading" class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
-        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V130</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
+        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V130</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="desk-install130" href="https://charliew20192025.github.io/wanshisha-qianjiangji/download/#windows" target="_blank" rel="noopener" translate="no">Windows 下载</a> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
         <p id="art951" class="text-xs text-slate-300" hidden></p>
       </div>
       <div class="desk-home-actions">
@@ -12429,8 +12468,12 @@ body #btn-install-app{display:flex!important}
     <header><img src="ink/worlds-avatar.webp" alt=""><div><strong class="worlds-install"><img class="worlds-sign" src="ink/worlds-small.webp" width="486" height="162" alt="万界狂想曲" translate="no" draggable="false"></strong><small>安装与更新</small></div>
       <button id="btn-close-install" aria-label="关闭" type="button">✕</button></header>
     <div id="apk-browser104">
+    <div id="win-line130" translate="no">
+      <a class="get104" id="win-exe130" href="https://charliew20192025.github.io/wanshisha-qianjiangji/download/Wanjie-Windows-x64.exe?v=017422e3499d" download="Wanjie-Windows-x64.exe"><svg aria-hidden="true" viewBox="0 0 20 20"><path fill="currentColor" stroke="none" d="M1 3.2 8.7 2.1V9H1zm9-1.3L19 .6V9h-9zM1 10.4h7.7v7L1 16.3zm9 0h9v8.9L10 17.6z"/></svg><span>下载 Windows 版</span></a>
+      <small><span>Windows 10 / 11 · x64 · 91.9 MB</span><a href="https://charliew20192025.github.io/wanshisha-qianjiangji/download/#windows" target="_blank" rel="noopener">安装说明</a></small>
+    </div>
       <p>安卓手机可用系统浏览器下载，无需另装 Chrome。微信或 QQ 未开始下载时，请从右上角菜单选择用浏览器打开。</p>
-      <a class="get104" href="https://charliew20192025.github.io/wanshisha-qianjiangji/download/" target="_blank" rel="noopener">下载安卓 App</a>
+      <a class="get104" href="https://charliew20192025.github.io/wanshisha-qianjiangji/download/#mobile" target="_blank" rel="noopener">下载安卓 App</a>
       <a class="more104" href="https://raw.githubusercontent.com/CharlieW20192025/wanshisha-qianjiangji/main/download/Wanshisha.apk" target="_blank" rel="noopener">备用直链下载 APK</a>
       <p>iPhone 和 iPad 请用 Safari 打开游戏，点分享，选择「添加到主屏幕」。</p>
       <button id="btn-pwa-native-install" class="hidden w-full py-2 text-emerald-300 font-bold">添加网页到主屏幕</button>
@@ -26320,6 +26363,32 @@ window.addEventListener('DOMContentLoaded', () => {
   const native104=navigator.userAgent.includes('WSSAndroid/');
   document.getElementById('apk-browser104').hidden=native104;
   document.getElementById('apk-native104').hidden=!native104;
+  if(native104||window.WssDesktop130){
+    ['win-cover130','desk-install130','win-line130'].forEach(id=>{document.getElementById(id).hidden=true})
+  }else{
+    if(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){
+      const pane=document.getElementById('apk-browser104');
+      pane.classList.add('phone130');pane.appendChild(document.getElementById('win-line130'));
+    }
+    const words130={
+      en:['Download','Download for Windows','Install guide'],
+      ja:['入手','Windows 版をダウンロード','インストール方法'],
+      ko:['다운로드','Windows용 다운로드','설치 안내'],
+      de:['Laden','Für Windows laden','Installation'],
+      fr:['Télécharger','Télécharger pour Windows','Installation']
+    };
+    function windowsLocale130(){
+      const lang=document.documentElement.lang.split('-')[0],s=words130[lang]||['下载','下载 Windows 版','安装说明'];
+      const link=document.getElementById('win-cover130');
+      link.querySelector('b').textContent=s[0];link.setAttribute('aria-label',s[1]);
+      document.getElementById('desk-install130').textContent=words130[lang]?s[1]:'Windows 下载';
+      document.querySelector('#win-exe130 span').textContent=s[1];
+      document.querySelector('#win-line130 small a').textContent=s[2];
+      link.style.fontSize=lang==='fr'?'13px':''
+    }
+    windowsLocale130();
+    new MutationObserver(windowsLocale130).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  }
   const launch104=document.getElementById('app-open104');
   if(native104)launch104.textContent=document.getElementById('app-label104').textContent='更新与分享';
   launch104.onclick=()=>document.getElementById('install-modal').classList.remove('hidden');

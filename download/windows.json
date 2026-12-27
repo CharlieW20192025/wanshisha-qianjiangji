@@ -1,0 +1,10 @@
+{
+  "versionName": "1.0.0",
+  "gameVersion": "V130",
+  "platform": "windows",
+  "arch": "x64",
+  "url": "Wanjie-Windows-x64.exe",
+  "size": 96331676,
+  "sha256": "017422e3499da08c601119476054d883231d1dd254f050130abe24869c155ec0",
+  "contentCommit": "dcfa74b026ea684fa7a2d4c1b7fd5e7ad3bc3140"
+}

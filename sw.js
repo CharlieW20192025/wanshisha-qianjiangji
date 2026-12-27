@@ -1,5 +1,5 @@
 // 万界狂想曲 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v130-steps22808413a-storage1-web-cache';
+const CACHE_NAME = 'wanshisha-v130-steps22808413a-storage1-win1-web-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -143,7 +143,7 @@ async function download951(url){
      const tactical=tacticRevision[url.slice(base.length)];
      if(tactical&&!code.includes(tactical))throw Error('战术更新尚未就绪 '+url);
      if(url.endsWith('/school-data119.js')&&!code.includes('天书乱斗|mode:tome'))throw Error('天书守岁课程尚未就绪');
-    if(url.endsWith('/index.html')&&(!code.includes('storage130.js?v=130a')||!code.includes('crane-tactics.js?v=steps27-22808413a')||!code.includes('V130 守将变阵')))throw Error('守将变阵尚未就绪');
+    if(url.endsWith('/index.html')&&(!code.includes('id="win-cover130"')||!code.includes('id="win-exe130"')||!code.includes('storage130.js?v=130a')||!code.includes('crane-tactics.js?v=steps27-22808413a')||!code.includes('V130 守将变阵')))throw Error('守将变阵尚未就绪');
      if(url.endsWith('/index.html')&&(!code.includes('saga129.js')||!code.includes('saga-view129.js')||!code.includes('saga129.css')))throw Error('天书守岁入口尚未就绪');
     const tideMarker=tideAssets[url.slice(base.length)];
      if(tideMarker&&!code.includes(tideMarker))throw Error('鹤影潮生更新尚未就绪 '+url);
