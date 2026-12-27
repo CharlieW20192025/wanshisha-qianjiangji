@@ -384,7 +384,7 @@ function create(host,api){
   }
   for(const el of all('[data-purchase]')){
    const k=el.dataset.purchase;
-   el.classList.toggle('dim',kb[k].mobile?!!S.trainErr(g,k,ui.producer):g.ore<S.price(g,k)||g.gas<kb[k].f||kb[k].req&&!S.building(g,kb[k].req))
+   el.classList.toggle('dim',kb[k].mobile?!!S.trainErr(g,k,ui.producer):g.ore<S.price(g,k)||g.gas<kb[k].f||!!kb[k].req&&!S.building(g,kb[k].req))
   }
   for(const [i,b] of Array.from(all('.squad')).entries()){
    const matching=g.groups[i].filter(id=>g.units.some(u=>u.uid===id));
