@@ -324,8 +324,8 @@ window.CraneHorizon=function(host){
     const step=r.steps[L?s.cleared%r.steps.length:s.cleared],info=OBJECTIVES[step],cards=s.choices.map((n,i)=>{
       const book=n>=0,entry=book?C.BOOKS[n]:GIFTS[-n-2],set=book?C.SETS[entry.set]:null;
       const img=book?host.ico(8+entry.set):I([0,1,15,5,2,4,9,13,14,6][-n-2]);
-      return btn('choose:'+n,'<small>'+keyName('Digit'+(i+1))+'　'+(book?set.name+'武诀':'灯诀')+'</small>'+img+'<strong>'+(book?entry.name:entry[0])+'</strong><p>'+(book?entry.text:entry[1])+'</p>'+
-        '<em>'+(book?preview(n):RUNES[r.rune][0]+' · 系灯')+'</em>','hr-reward','style="--ink:'+(book?set.ink:'#fae187')+'"');
+      return btn('choose:'+n,'<small><kbd>'+keyName('Digit'+(i+1))+'</kbd> '+(book?set.name+'武诀':'灯诀')+'</small><span class="crest133">'+img+'</span><strong>'+(book?entry.name:entry[0])+'</strong><p>'+(book?entry.text:entry[1])+'</p>'+
+        '<em>'+(book?preview(n):RUNES[r.rune][0]+' · 系灯')+'</em>','hr-reward','data-school="'+(book?entry.set:4)+'" style="--ink:'+(book?set.ink:'#fae187')+'"');
     }).join('');
     const tools=btn('reroll','重抽 '+s.rolls,'',s.rolls?'':'disabled')+btn('choose:-1',p.hp===p.max?'气血已满':'弃选回血 '+Math.min(p.max-p.hp,Math.max(60,Math.ceil(p.max*.4))),'',p.hp<p.max?'':'disabled')+
       btn('cut','截取影谱')+btn('leave',s.build127?.mask?'退出秘籍局':'保存离开')+
@@ -337,7 +337,7 @@ window.CraneHorizon=function(host){
     const head=s.mode===5?'连取两次 · '+(s.draft===2?'其一':'其二'):L?.surge?'强敌将至':'择一携行';
     const progress=s.mode===6?'已过 '+s.cleared+' 层 · 斩 '+L.rank+' 将':s.cleared+' / '+r.steps.length+(s.mode===5?' 将':L?' 阵':' 节');
     const wager=s.draft!==1?'选好第一份后，仍可再选一份。':'悬赏'+(step==='k'&&!L?'强化守将并增加一位先锋':'增加一名敌人')+'，胜后额外回复 25 血、重抽 +1。';
-    show('pick','<div class="hr-camp'+(L?' journeyCamp':'')+'"><div class="hr-campTop"><h2>'+head+'</h2><span>'+R.title(r)+'　'+progress+'　·　气血 '+p.hp+' / '+p.max+'</span></div>'+
+    show('pick','<div class="hr-camp'+(L?' journeyCamp':'')+'"><div class="hr-campTop"><h2>'+head+'</h2><div class="trail133"><b>'+R.title(r)+'</b><span>'+progress+'</span><span class="health133">气血 '+p.hp+' / '+p.max+'</span></div></div>'+
       '<div class="hr-scroll">'+(L?pathStrip(s,L):'')+'<div class="hr-rewards">'+cards+'</div>'+prompt+'<small class="hr-risk">'+wager+'</small>'+
       (deck.length?'<p class="hr-deck">已携　'+deck.join(' · ')+(s.books.length===8?'　新武诀将替换 '+C.BOOKS[s.books[0]].name:'')+'</p>':'')+'</div>'+
       '<div class="hr-bottom">'+tools+'</div></div>',host.leave,false,true);

@@ -47,7 +47,7 @@ function mount(){
   document.body.appendChild(dlg);
   const host=document.createElement('div');host.id='edge-root';dlg.appendChild(host);
   root=host.attachShadow({mode:'open'});$=sel=>root.querySelector(sel);
-  root.innerHTML=(window.WssLetter?.shadow||'')+'<link rel="stylesheet" href="crane-edge.css?v=river27"><link rel="stylesheet" href="crane-road.css?v=rise132"><link rel="stylesheet" href="crane-armory.css?v=smith27"><div class="world" id="world">'+
+  root.innerHTML=(window.WssLetter?.shadow||'')+'<link rel="stylesheet" href="crane-edge.css?v=river27"><link rel="stylesheet" href="crane-road.css?v=rise132"><link rel="stylesheet" href="crane-armory.css?v=smith27"><link rel="stylesheet" href="crane-selection.css?v=ink133"><div class="world" id="world">'+
     '<div id="match" hidden><div class="board"><canvas id="battle" width="1120" height="630" aria-label="鹤刃行战场"></canvas></div><div id="hud"></div><div id="inputs"></div></div>'+
     '<main id="page"></main><div id="toast" role="status" hidden></div><div id="badge" hidden></div></div>';
   canvas=$('#battle');arena=$('#match');layer=$('#page');notice=$('#toast');
@@ -134,14 +134,21 @@ for(const el of [cover,lobby])if(el){
   el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();open(el)});
   el.addEventListener('keydown',e=>{if(e.code==='Enter'||e.code==='Space')e.stopPropagation()});
 }
+let loadoutScroll133=0;
 function page(name,markup,backFn=null,over=false){
+  // Tapping an option repaints the whole sheet. Keep the same row in reach.
+  if(screen==='loadout')loadoutScroll133=layer.querySelector('.scroll')?.scrollTop||0;
+  if(name==='home')loadoutScroll133=0;
   stopInput();cancelAnimationFrame(anim);anim=0;preview=null;subBack=backFn;
   screen=name;layer.hidden=false;layer.className=name;arena.hidden=!over;
   $('#world').dataset.screen=name;
+  // Menus with their own artwork should keep it when the host decorates generic controls.
+  layer.toggleAttribute('data-crane-panel',['pick','loadout','hrBrief','hrMap','hrPage','pause','spar','forge127','vault','dojo','armory','settings','confirm','help','records','cut','transfer'].includes(name));
   layer.innerHTML=markup;layer.scrollTop=0;
   $('#badge').hidden=true;
   const first=$('[data-focus]')||$('#page button:not(:disabled)');
   first?.focus({preventScroll:true});
+  if(name==='loadout'&&loadoutScroll133)layer.querySelector('.scroll').scrollTop=loadoutScroll133;
 }
 function heading(caption,extra='',action='back'){
   return '<header>'+btn(action,'<span class="arr">‹</span> '+(action==='exit'?(entry===cover?'封面':'大厅'):'返回'),'quiet back')+
@@ -934,8 +941,8 @@ function pickPage(keep=false){
   const lead=s.mode===2&&s.draft===2?'连战可取两本 · 其一':'择一部武诀';
   const books=s.choices.map((id,i)=>{
     const b=BOOKS[id],set=SETS[b.set],n=C.countSet(s,b.set);
-    return btn('choose:'+id,'<small>'+key('Digit'+(i+1))+' '+set.name+'</small>'+ico(8+b.set)+'<strong>'+b.name+
-      '</strong><p>'+b.text+'</p><em>'+preview133(id)+'</em>','book','style="--ink:'+set.ink+'"');
+    return btn('choose:'+id,'<small>'+key('Digit'+(i+1))+' '+set.name+'</small><span class="crest133">'+ico(8+b.set)+'</span><strong>'+b.name+
+      '</strong><p>'+b.text+'</p><em>'+preview133(id)+'</em>','book','data-school="'+b.set+'" style="--ink:'+set.ink+'"');
   }).join('');
   const route=s.draft===1?'<div class="contract">'+opt('risk',risk?'✓ 接下悬赏':'加签悬赏',risk)+
     '<span><b>'+STAGES[next][0]+' · '+f[0]+'</b>　'+f[1]+'<small>悬赏加一名敌人，胜后额外回 25 血、重抽 +1</small></span></div>':'';

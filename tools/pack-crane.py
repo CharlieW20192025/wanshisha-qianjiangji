@@ -11,8 +11,8 @@ def inline(m):
     assert key in assets,key
     return 'var(--art-'+key+')'
 assets={p.stem:b64(p) for p in sorted((base/'ink/crane-edge').glob('*.webp'))}
-assert len(assets)==36,len(assets)
-css=read('crane-edge.css')+'\n'+read('crane-road.css')+'\n'+read('crane-armory.css')
+assert len(assets)==37 and 'dusk' in assets,len(assets)
+css=read('crane-edge.css')+'\n'+read('crane-road.css')+'\n'+read('crane-armory.css')+'\n'+read('crane-selection.css')
 css=re.sub(r'url\(["\x27]?ink/crane-edge/([a-z0-9_-]+)\.webp["\x27]?\)',inline,css)
 css_keys=sorted(set(re.findall(r'var\(--art-([a-z0-9_-]+)\)',css)))
 keys=read('keys90.js')
@@ -22,7 +22,7 @@ solo=read('crane-solo.js').replace('/* INSERT_SHARED_MOUSE */',mouse)
 package=["crane-smith.js","crane-arms.js","crane-road.js","crane-tactics.js","crane-core.js","crane-view.js","crane-vault.js","crane-armory.js","crane-horizon.js","crane-edge.js"]
 code=solo+'\n'+'\n'.join(read(name) for name in package)
 code=code.replace("img.src=art+key+'.webp';","img.src=window.CraneAssets[key];")
-code=re.sub(r'<link rel="stylesheet" href="crane-(?:edge|road|armory)\.css[^"]*">','',code)
+code=re.sub(r'<link rel="stylesheet" href="crane-(?:edge|road|armory|selection)\.css[^"]*">','',code)
 code=code.replace("canvas=$('#battle');","root.prepend(document.querySelector('#moduleStyle').content.cloneNode(true));canvas=$('#battle');")
 assert 'img.src=window.CraneAssets' in code and '<link rel="stylesheet"' not in code
 assert '</script' not in code
@@ -30,7 +30,7 @@ assert 'url(ink/' not in css and 'url("ink/' not in css
 font=b64(base/'ink/ma89.woff2')
 bounds=read('crane-entry.css').split('#title-splash-screen')[0]
 html="""<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>鹤刃行 · 六关问锋 · 无尽进阶</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>鹤刃行 · 暮山归鹤</title>
 <style>"""+bounds+"""
 @font-face{font-family:Chiling;src:url(data:font/woff2;base64,"""+font+""") format('woff2');font-display:swap}
 body{margin:0;min-height:100dvh;display:grid;align-items:center;background:#11212b var(--art-cover) 70% center/cover;color:#ffe6ab;font:16px "Microsoft YaHei",sans-serif}
