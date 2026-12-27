@@ -485,6 +485,15 @@ button.hr-pin:not(:disabled):active{translate:-50% -49%}
 .sixPath .past i{border-color:#8ae0c8}
 .sixPath .here{color:#ffdd9b;font-weight:700}
 .sixPath .here i{background:#74361f;border-color:#ffdc85;box-shadow:0 0 12px #ffb83c57,inset 0 0 0 2px #38160f85}
+.fivePath{grid-template-columns:repeat(5,minmax(0,1fr));font-variant-numeric:tabular-nums}
+.fivePath:before{left:10%;right:10%}
+.fivePath span{min-width:0;white-space:nowrap}
+.fivePath i{width:auto;min-width:2em;padding:0 .35em;border-radius:1em}
+.fivePath .surge,.riseNotice{color:#ffb58e;font-weight:700}
+.fivePath .surge i{color:#ffd7a4;background:#481f18;border-color:#ed8a64;box-shadow:0 0 9px #ff653038}
+.fivePath .surge.here i{background:#9b361c;color:#fff3d3;border-color:#ffde96;box-shadow:0 0 12px #ff985566,inset 0 0 0 2px #542012}
+.journeyCamp .hr-next.riseNext{background:linear-gradient(95deg,#67241677,transparent);border-color:#e69f69}
+@media(max-width:425px){.fivePath{font-size:11px}}
 @media(orientation:landscape) and (max-height:700px){
  .home .hero.routes{width:min(53vw,515px);margin-top:5vh;margin-left:6vw}
  .home .hero.routes h1{font-size:min(10.5vw,14vh);margin:0 0 .1em}

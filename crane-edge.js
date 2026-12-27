@@ -47,7 +47,7 @@ function mount(){
   document.body.appendChild(dlg);
   const host=document.createElement('div');host.id='edge-root';dlg.appendChild(host);
   root=host.attachShadow({mode:'open'});$=sel=>root.querySelector(sel);
-  root.innerHTML=(window.WssLetter?.shadow||'')+'<link rel="stylesheet" href="crane-edge.css?v=river27"><link rel="stylesheet" href="crane-road.css?v=gates131"><link rel="stylesheet" href="crane-armory.css?v=smith27"><div class="world" id="world">'+
+  root.innerHTML=(window.WssLetter?.shadow||'')+'<link rel="stylesheet" href="crane-edge.css?v=river27"><link rel="stylesheet" href="crane-road.css?v=rise132"><link rel="stylesheet" href="crane-armory.css?v=smith27"><div class="world" id="world">'+
     '<div id="match" hidden><div class="board"><canvas id="battle" width="1120" height="630" aria-label="鹤刃行战场"></canvas></div><div id="hud"></div><div id="inputs"></div></div>'+
     '<main id="page"></main><div id="toast" role="status" hidden></div><div id="badge" hidden></div></div>';
   canvas=$('#battle');arena=$('#match');layer=$('#page');notice=$('#toast');
@@ -256,7 +256,7 @@ function progress(g){
   return g.mode===3?'第 '+(n+1)+' 层':'第 '+(n+1)+' / '+C.maxStages(g)+' 阵';
 }
 function routes(){
-  const subtitle=['六关 · 十八阵','直面六位首领',data.endless?'最高 '+sc(data.endless)+' 层':'每三层一将'];
+  const subtitle=['六关 · 十八阵','直面六位首领',data.endless?'最高 '+sc(data.endless)+' 层':'每五层大幅强化'];
   const make=i=>{
     const run=S.saved(data,i),name=MODES[i].name;
     const head='<strong>'+name+'</strong>';
@@ -478,7 +478,7 @@ function fight(newRoom=false,resuming=false){
       if(data.hints)ping(a.focus===7?'四次破两阵 · '+C.Tactics.PLANS[i-6][1]:R.COUNTERS[a.focus]?.[1]||'头顶横条亮出「架」时招架，青色「破」印出现时踩入。',2900);
     }else if(C.expedition(s.mode)){
       const L=s.road.room.leg;
-      ping(Horizon.legName(s,L)+'　'+(L.boss?R.LORDS[L.area][0]:R.REGIONS[L.area].name),1550);
+      ping((L.surge?'敌方大幅强化　':'')+Horizon.legName(s,L)+'　'+(L.boss?R.LORDS[L.area][0]:R.REGIONS[L.area].name),1550);
       if(data.hints)ping(L.boss?R.LORDS[L.area][4]:L.echo>=0?'架住敌招可消解「'+R.WEATHERS[L.echo][0]+'」':L.part?'先断阵主，再清余敌':'先破两阵，再战首领',2450);
     }else if(s.road){
       const r=s.road,q=r.room;
@@ -629,7 +629,7 @@ function updateHud(){
     arena.classList.toggle('hr-acting',!!(q.plan||q.call));
     const plan=lesson?(s.stats.solved||0)+'/2 · 第 '+((s.spar121.tried||0)+1)+' 试　'+(q.plan?C.Tactics.hint(q.plan):C.Tactics.PLANS[r.area][1]):
       q.relay?C.Tactics.objective(s):q.call?R.status(s):q.plan?(q.plan.pair?'合击 · '+C.Tactics.hint(q.plan):R.status(s)):'';
-    const label=q.leg?(s.mode===6?'无尽 '+(s.cleared+1)+' 层':s.mode===5?(s.cleared+1)+'/6 将':(q.leg.rank+1)+'/6 关 · '+['前阵','后阵','首领'][q.leg.part]):'';
+    const label=q.leg?(s.mode===6?'无尽 '+(s.cleared+1)+' 层'+(q.leg.surge?' · 强化':''):s.mode===5?(s.cleared+1)+'/6 将':(q.leg.rank+1)+'/6 关 · '+['前阵','后阵','首领'][q.leg.part]):'';
     change($('#hr-task'),(label&&plan?label+'　':'')+(plan|| (flag?(flag.name+'　进青圈 · 踩旗或灯线拆阵'):(s.spar121?'对练':label||(s.cleared+1)+'/'+r.steps.length)+'　'+(q.guardian?'破阵 · ':'')+info[0]+'　'+(q.m==='f'&&!q.lamp?(touch?'点灯留灯，绕过铜钱再收线':keyName('KeyF')+' 留灯 · 绕到钱后再收线'):
       q.m==='p'?'一圈留灯，另一圈站人':q.m==='v'?'满条时架住金矢':q.m==='g'?'近灯修复':q.m==='t'?'七秒双杀或穿线断命':q.m==='k'?(s.smith?.sig?'踏入「解」印破阵':'侧后踩青印可打断'):q.m==='c'?'清敌后留在圈内':q.m==='x'?'冲向飞萤或收线拦截':q.m==='a'?'青圈护船，清船头':q.m==='o'?'拾火种，回中央':q.m==='d'?'攻击锁链或收线':q.m==='q'?'先杀令旗手':q.m==='l'||q.m==='w'?'走进发光处':q.leg?.echo>=0?'架敌招消余威':'击破来敌'))));
   }
@@ -908,7 +908,7 @@ function help(){
     ['守将绝式','修罗两段 · 绝境三段','守将最后三分之一气血时，山君会扑出再折返，寒螭先逼你出圈再回圈，烬侯会交错两次斜斩。绝境追加震岳、霜刃或收戟。破势可提前截断。'],
     ['逐关闯关','六关十八阵','每关两阵一将。六位首领会在气血降到约三分之二和三分之一时变招。拿下第六位司夜人通关。'],
     ['连战六将','每将两选','跳过小怪。每战后可连续选两份奖励，第二次可加签悬赏。'],
-    ['无尽模式','每三层一将','六将过后层数与强度继续增长。余威亮起时，架住敌人的攻击便能化解场地天险。可在层间收刀结算，或保存离开。三条路线分别续战。'],
+    ['无尽模式','每三层一将 · 每五层大幅强化','敌人每层变强。第 5、10、15 层起，每逢五的倍数，本层增幅为平时的六倍，后续保留。更多波次会有精锐领队。每三层一位首领，六将过后难度继续增长。架住敌招能化解余威。可在层间收刀结算，或保存离开。'],
     ['问影塔','影谱挑战','可指定一份影谱让敌方复演，未指定时取你本局的出招。看到紫边金线时招架，直接击碎敌影。'],
     ['暂息',keyName('KeyP')+' / Esc','离开页面自动暂停。正式战斗可保存续战。练习与本篇货币、胜场互不影响。']
   ];

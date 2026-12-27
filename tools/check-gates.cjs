@@ -25,6 +25,8 @@ function legacy(){
  }
  const malformed=setup(6);malformed.road.room.leg.damage=.001;
  assert(!C.validRun(malformed));assert(!C.validRun({...setup(5),mode:4}));
+ const prior=setup(6);delete prior.road.room.leg.surge;delete prior.road.room.leg.tier;
+ assert(C.validRun(prior));const edited=copy(prior);edited.road.room.leg.surge=true;assert(!C.validRun(edited));
  const old=S.blank();old.mode=0;delete old.journeys;
  assert.equal(S.normalize(old).mode,4);assert.equal(S.blank().mode,4);
  const s=setup(4);
@@ -37,6 +39,12 @@ function pressure(){
  for(let i=1;i<500;i++){
   const p=R.leg(6,i-1),q=R.leg(6,i);
   assert(q.damage>p.damage&&q.hp>p.hp&&q.guard>p.guard);
+  const n=i+1,jump=n%5===0,step=jump?6:1;
+  assert.equal(q.surge,jump);assert.equal(q.tier,Math.floor(n/5));
+  for(const [key,delta] of [['hp',.03],['damage',.02],['guard',.015]])
+   assert(Math.abs(q[key]-p[key]-delta*step)<1e-10,'floor '+n+' '+key);
+  assert.equal(q.boss,n%3===0);
+  if(q.boss&&q.surge)assert(q.lordHP-R.leg(6,i-3).lordHP>=8*91);
   assert(q.pace>=p.pace&&q.speed>=p.speed);
   if(q.boss&&i>=5)assert(q.lordHP>R.leg(6,i-3).lordHP);
  }
@@ -76,6 +84,11 @@ function play(mode,end,weapon=0,seed=73,fixture){
   if(s.tick%257===0)checkpoint();
   const q=s.road.room,L=q.leg;
   assert.equal(L.boss,mode===5||s.cleared%3===2);
+  if(mode===6){
+   const n=s.cleared+1;assert.equal(L.surge,n%5===0);
+   assert.equal(L.tier,Math.floor(n/5));
+   if(s.roomTime===0)assert.deepEqual(L,R.leg(6,s.cleared));
+  }else assert.strictEqual(L.tier,undefined);
   assert.equal(s.road.area,(mode===5?s.cleared:Math.floor(s.cleared/3))%6);
   const boss=s.enemies.find(e=>e.type>=6);
   if(boss){

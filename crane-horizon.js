@@ -293,7 +293,17 @@ window.CraneHorizon=function(host){
       '<div class="hr-scroll hr-paper">'+body+'</div>'+(tab===1?'<div class="hr-cta hr-spar-actions"><span>对练保留续战</span>'+(i>=6?act('scheme:'+i,'专练变阵','secondary'):'')+act('practice:'+i,'对练 · '+adversary(i)[0]+' ›','go')+'</div>':''),recordBack,tab===1);
   }
 
+  function fivePath(s){
+    const here=s.cleared+1,first=here-s.cleared%5;
+    return '<div class="sixPath fivePath" aria-label="无尽五层进度">'+Array.from({length:5},(_,i)=>{
+      const n=first+i,P=R.leg(6,n-1);
+      const label=P.surge?(P.boss?'首领强化':'大幅强化'):P.boss?LORDS[P.area][0]:P.part?'后阵':'前阵';
+      const cls=(n<here?'past':n===here?'here':'')+(P.surge?' surge':'');
+      return '<span class="'+cls+'"'+(n===here?' aria-current="step"':'')+' aria-label="第 '+n+' 层 '+label+'"><i>'+n+'</i>'+label+'</span>';
+    }).join('')+'</div>';
+  }
   function pathStrip(s,L){
+    if(s.mode===6&&L.tier!=null)return fivePath(s);
     const current=L.area;
     return '<div class="sixPath" aria-label="六将进度">'+LORDS.map(([name],i)=>
       '<span class="'+(i<current?'past':i===current?'here':'')+'"'+(i===current?' aria-current="step"':'')+'><i>'+
@@ -306,7 +316,8 @@ window.CraneHorizon=function(host){
   }
   function forecast(L){
     const boss=LORDS[L.area],hint=L.boss?boss[4]:L.part?'后阵由'+CAPTAINS[L.rival][0]+'领兵，先破阵主再清余敌。':'击破'+CAPTAINS[L.area][0]+'率领的前阵。';
-    return hint+(L.echo<0?'':'　余威「'+WEATHERS[L.echo][0]+'」出现时，架住敌招可消解。');
+    const surge=L.surge?'<strong class="riseNotice">大幅强化 · 本层增幅为平时的 6 倍</strong>　':'';
+    return surge+hint+(L.echo<0?'':'　余威「'+WEATHERS[L.echo][0]+'」出现时，架住敌招可消解。');
   }
   function pick(s,risk){
     const r=s.road,p=s.p,L=r.kind===4?R.leg(s.mode,s.cleared):null;
@@ -320,10 +331,10 @@ window.CraneHorizon=function(host){
       btn('cut','截取影谱')+btn('leave',s.build127?.mask?'退出秘籍局':'保存离开')+
       (s.mode===6&&!s.build127?.mask?btn('retire','收刀结算','secondary'):'');
     const next=L?legName(s,L)+'　'+(L.boss?LORDS[L.area][0]:REGIONS[L.area].name):info[0];
-    const prompt='<div class="hr-next"><div><b>'+(L?'下一战 · ':'下一节 · ')+next+'</b><p>'+(L?forecast(L):info[1])+'</p></div>'+
+    const prompt='<div class="hr-next'+(L?.surge?' riseNext':'')+'"><div><b>'+(L?'下一战 · ':'下一节 · ')+next+'</b><p>'+(L?forecast(L):info[1])+'</p></div>'+
       (s.draft===1?opt('risk',risk?'✓ 接下悬赏':'加签悬赏',risk,'','title="敌军增援，胜后加 25 血、重抽一次"'):'')+'</div>';
     const deck=s.books.map(n=>C.BOOKS[n].name).concat(r.gifts.map(n=>GIFTS[n][0]));
-    const head=s.mode===5?'连取两次 · '+(s.draft===2?'其一':'其二'):'择一携行';
+    const head=s.mode===5?'连取两次 · '+(s.draft===2?'其一':'其二'):L?.surge?'强敌将至':'择一携行';
     const progress=s.mode===6?'已过 '+s.cleared+' 层 · 斩 '+L.rank+' 将':s.cleared+' / '+r.steps.length+(s.mode===5?' 将':L?' 阵':' 节');
     const wager=s.draft!==1?'选好第一份后，仍可再选一份。':'悬赏'+(step==='k'&&!L?'强化守将并增加一位先锋':'增加一名敌人')+'，胜后额外回复 25 血、重抽 +1。';
     show('pick','<div class="hr-camp'+(L?' journeyCamp':'')+'"><div class="hr-campTop"><h2>'+head+'</h2><span>'+R.title(r)+'　'+progress+'　·　气血 '+p.hp+' / '+p.max+'</span></div>'+
@@ -340,7 +351,9 @@ window.CraneHorizon=function(host){
       const L=q.leg;
       return pathStrip(s,L)+'<p class="hr-bless">'+legName(s,L)+'　'+REGIONS[L.area].name+' · '+LORDS[L.area][0]+'</p>'+
         current+'<p>'+forecast(L)+'</p><p>敌方伤害 +'+Math.round((L.damage-1)*100)+'% · 同档起始强度为基准。'+
-        (L.echo>=0?WEATHERS[L.echo][1]:'')+'</p><p>系灯 · '+RUNES[r.rune][1]+'</p>'+
+        (L.echo>=0?WEATHERS[L.echo][1]:'')+'</p>'+
+        (L.tier!=null?'<p class="hr-bless">已强化 '+L.tier+' 次 · 下次在第 '+(5*(L.tier+1))+' 层。敌方伤害平时每层增加 2 个百分点，每逢第五层增加 12 个百分点，提升会保留。</p>':'')+
+        '<p>系灯 · '+RUNES[r.rune][1]+'</p>'+
         (r.gifts.length?'<p>灯诀　'+r.gifts.map(i=>GIFTS[i][0]).join(' · ')+'</p>':'');
     }
     return '<p class="hr-bless">第 '+(s.cleared+1)+' / '+r.steps.length+' 节　'+OBJECTIVES[q.m][0]+' · '+OBJECTIVES[q.m][1]+'</p>'+

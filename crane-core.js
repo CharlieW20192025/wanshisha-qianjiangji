@@ -79,7 +79,7 @@ const MODES=[
   {name:'问影塔',note:'层数无尽。敌影会复演你的招式，金色轨迹可招架。'},
   {name:'逐关闯关',note:'六关十八阵。每关先破两阵，再战一位首领。击败第六将司夜人才能通关。'},
   {name:'连战六将',note:'跳过小怪，连续挑战六位越来越强的首领。每胜一将，连选两次武诀或灯诀。'},
-  {name:'无尽模式',note:'每三层一位首领。过关后前一将的天险会追来，六将轮回，层数与难度不重置。'}
+  {name:'无尽模式',note:'逐层变强，每五层大幅强化，每三层迎战一将。六将轮换，难度继续累计。'}
 ];
 const SETS=[
   {name:'丹凤',effect:'普攻和绝技伤害提高 18%',ink:'#ff9c71'},
@@ -318,8 +318,12 @@ function reinforce(s){
   });
 }
 function isElite(s,i){
-  return !s.practice&&!isBoss(s.stage)&&i===0&&(s.diff>0||s.stage>=3||s.road?.room?.leg?.rank>=1)&&
-    (s.wave===s.waves.length-1||s.diff>=2&&s.wave===0||s.diff===3&&s.wave%2===0);
+  if(s.practice||isBoss(s.stage)||i!==0)return false;
+  const leg=s.road?.room?.leg;
+  // Every five floors an extra wave can be led by an elite, with no extra
+  // simultaneous attackers. The bonus persists through area changes.
+  return (s.diff>0||s.stage>=3||leg?.rank>=1)&&
+    (s.wave>=s.waves.length-1-(s.mode===6?leg?.tier||0:0)||s.diff>=2&&s.wave===0||s.diff===3&&s.wave%2===0);
 }
 // 已经起手的敌人优先。其余敌人继续走位，避免将整屏预警叠在同一帧。
 function attackSlot(s,e){

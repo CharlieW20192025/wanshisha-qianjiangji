@@ -268,7 +268,7 @@ function bind(E){
   // Classic journeys use the six regions and combat skills, without requiring
   // campaign unlocks. Only scenery and the fixed room pattern wrap in endless.
   const sequence=mode=>mode===5?'kkkkkk':'bbk'.repeat(6);
-  function leg(mode,index){
+  function baseLeg(mode,index){
     const rush=mode===5,rank=rush?index:Math.floor(index/3);
     const part=rush?2:index%3,depth=3*rank+part,area=rank%6;
     const cycle=Math.floor(rank/6),boss=part===2;
@@ -279,6 +279,19 @@ function bind(E){
       lordGuard:246+rank*34,
       echo:mode===6&&rank?(rank-1)%6:-1};
   }
+  function leg(mode,index){
+    const L=baseLeg(mode,index);
+    if(mode!==6)return L;
+    // Floor 1 is the baseline. The fifth fight adds six normal increments.
+    // Use total floors, independent of the area, weather and six-lord cycle.
+    const floor=index+1,tier=Math.floor(floor/5),weight=index+5*tier;
+    // The first lord is on floor 3. Later lords inherit every step since then.
+    const delta=Math.max(0,weight-2);
+    return {...L,tier,surge:floor%5===0,
+      hp:1+weight*.03,guard:1+weight*.015,damage:1+weight*.02,
+      pace:1+Math.min(.46,weight*.013),speed:1+Math.min(.22,weight*.0065),
+      lordHP:2110+delta*91+Math.max(0,delta-10)*13,lordGuard:246+delta*6};
+  }
   function expedition(s){
     return {v:1,kind:4,mode:s.mode,id:-1,week:0,law:0,rune:0,steps:sequence(s.mode),
       area:0,rival:1,diff:s.diff,bonus:0,gifts:[],lines:0,lineHits:0,returnShots:0,hits:0,used:0,seen:0};
@@ -287,7 +300,10 @@ function bind(E){
     const r=s.road,q=r.room,L=q?.leg;
     if(!L||index<0||![4,5,6].includes(s.mode)||r.mode!==s.mode||r.steps!==sequence(s.mode)||
       r.id!==-1||r.law!==0||r.rune!==0||r.bonus!==0||r.used!==0||q.guardian)return false;
-    const want=leg(s.mode,index);
+    // Finish an in-progress V131 room at its original strength. setup() uses
+    // the new curve when the next fight starts, even after saving at a pick.
+    const want=s.mode===6&&L.tier===undefined?baseLeg(s.mode,index):leg(s.mode,index);
+    if(Object.keys(L).length!==Object.keys(want).length)return false;
     return r.area===want.area&&r.rival===want.rival&&s.stage===Math.floor(want.area/2)*3+want.part&&
       Object.keys(want).every(k=>L[k]===want[k])&&integer(q.echoAt,1e9)&&integer(q.echoCount,1e8);
   }
