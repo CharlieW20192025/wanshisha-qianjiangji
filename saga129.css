@@ -2,7 +2,7 @@
 :where([data-saga="tome"],[data-rite="tome"],[data-mode="tome"],[data-saga-guide="tome"]){
   --s129-ink:#061622;--s129-halo:#6fe4db;--s129-dawn:#aedfdc;--s129-edge:#6ec5c089;
   --s129-bg:url(ink/editions120/library.webp);--s129-ground:url(ink/editions120/court.webp);
-  --s129-a:url(ink/editions120/forest.webp);--s129-b:url(ink/editions120/fjord.webp);--s129-c:url(ink/editions120/coral.webp);
+  --s129-a:url(ink/editions120/forest-mini.webp);--s129-b:url(ink/editions120/fjord-mini.webp);--s129-c:url(ink/editions120/coral-mini.webp);
 }
 :where([data-saga="nian"],[data-rite="nian"],[data-mode="nian"],[data-saga-guide="nian"]){
   --s129-ink:#220e1b;--s129-halo:#ffb975;--s129-dawn:#ffddad;--s129-edge:#e5a46d99;
@@ -81,9 +81,31 @@ html body #saga-panel129 .s129-head .s129-back,html body #saga-panel129 button.l
 #saga-panel129 .s129-party :is(img,.s129-crest){display:block;width:39px;height:46px;object-fit:cover;object-position:top;flex:none;border-radius:8px 2px;border:1px solid var(--s129-edge)}
 #saga-panel129 .s129-party small{display:block;color:#a2e1d4;font-size:11px}
 #saga-panel129 .s129-party .enemy small{color:#ffb09e}
-html body #saga-panel129 :is(.s129-choose,.s129-orders,.s129-tiers,.s129-pair) button:nth-child(3n+1){--v129:var(--s129-a)}
-html body #saga-panel129 :is(.s129-choose,.s129-orders,.s129-tiers,.s129-pair) button:nth-child(3n+2){--v129:var(--s129-b)}
-html body #saga-panel129 :is(.s129-choose,.s129-orders,.s129-tiers) button:nth-child(3n){--v129:var(--s129-c)}
+/* 分配固定画面，换守门人或切换战法时保留按钮位置与画面。 */
+html body #saga-panel129 button[data-s129="level0"]{--v129:url(ink/editions120/mill4-mini.webp)}
+html body #saga-panel129 button[data-s129="level1"]{--v129:url(ink/editions120/whale-mini.webp)}
+html body #saga-panel129 button[data-s129="level2"]{--v129:url(ink/editions120/neon-mini.webp)}
+html body #saga-panel129 button[data-s129="guide"]{--v129:url(ink/delta110/letters-s.webp)}
+html body #saga-panel129 button[data-s129="route0"]{--v129:url(ink/delta110/orrery-s.webp)}
+html body #saga-panel129 button[data-s129="route1"]{--v129:url(ink/delta110/tiger-s.webp)}
+html body #saga-panel129 button[data-s129="gate0"]{--v129:url(ink/delta110/pass-s.webp)}
+html body #saga-panel129 button[data-s129="gate1"]{--v129:url(ink/editions120/mill1-mini.webp)}
+html body #saga-panel129 button[data-s129="gate2"]{--v129:url(ink/editions120/mill2-mini.webp)}
+html body #saga-panel129 button[data-s129="use:drum"]{--v129:url(ink/delta110/bazaar-s.webp)}
+html body #saga-panel129 button[data-s129="use:torch"]{--v129:url(ink/delta110/midnight-s.webp)}
+html body #saga-panel129 button[data-s129="use:borrow"]{--v129:url(ink/delta110/storm-s.webp)}
+html body #saga-panel129 button[data-s129="use:pen0"]{--v129:url(ink/bg_autumn.webp)}
+html body #saga-panel129 button[data-s129="use:pen1"]{--v129:url(ink/bg_winter.webp)}
+html body #saga-panel129 button[data-s129="use:flip"]{--v129:url(ink/editions120/orbit-mini.webp)}
+html body #saga-panel129 button[data-s129="use:ward"]{--v129:url(ink/bg_spring.webp)}
+html body #saga-panel129 button[data-s129="use:cut1"]{--v129:url(ink/bg_ev_war.webp)}
+html body #saga-panel129 button[data-s129="use:cut3"]{--v129:url(ink/bg_ev_trial.webp)}
+html body #saga-panel129 .s129-pad button[data-s129="return"]{--v129:url(ink/delta110/morning-s.webp)}
+html body #saga-panel129 button[data-s129="leave"]{--v129:url(ink/delta110/atlas-s.webp)}
+html body #saga-panel129 button[data-s129^="use:burn"]{background-position:center,right 47%!important}
+html body #saga-panel129 .s129-choose button:nth-child(3n+1){--v129:var(--s129-a)}
+html body #saga-panel129 .s129-choose button:nth-child(3n+2){--v129:var(--s129-b)}
+html body #saga-panel129 .s129-choose button:nth-child(3n){--v129:var(--s129-c)}
 html body #saga-panel129 .s129-tiers button{align-items:center;padding:9px 4px!important;gap:1px}
 html body #saga-panel129 .s129-tiers button.chosen{outline:2px solid #f9d68c;outline-offset:-2px;border-color:#eed7a3!important}
 #saga-panel129 .s129-tiers button small{color:#dacfb9;font-size:11px}
@@ -218,8 +240,6 @@ html body :is(.portrait-frame,.wss-opp-avatar):has(>img[data-wss-hero-id="-129"]
 html body #saga-panel129 .s129-pickets button{padding:6px 4px!important;align-items:center;text-align:center}
 html body #saga-panel129 .s129-pickets button b{display:block;max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:15px}
 html body #saga-panel129 .s129-pickets button small{font-size:11px}
-html body #saga-panel129 .s129-pickets button:nth-child(2){--v129:url(ink/editions120/mill1.webp)}
-html body #saga-panel129 .s129-pickets button:nth-child(3){--v129:url(ink/editions120/mill2.webp)}
 html body #saga-panel129 .s129-pickets button.chosen{outline:2px solid #ffc577;outline-offset:-2px}
 @media(orientation:portrait) and (max-height:765px){
   html.portable121 #battle-screen[data-saga] #opponents-row[data-saga-note].two-rows:after{font:600 clamp(9px,1.67vh,12px)/1.32 system-ui;padding:3px 7px}

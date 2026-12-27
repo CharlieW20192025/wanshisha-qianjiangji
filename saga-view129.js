@@ -7,7 +7,15 @@ const SagaView129=(()=>{
   const text=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const tag=c=>'<i class="'+(c==='朱'?'verm':'ebony')+'">'+c+'</i>';
   const line=(seq,n=0)=>'<span class="s129-glyphs">'+Array.from(seq||'',(c,i)=>'<span class="'+(i<n?'lit':i===n?'due':'')+'">'+tag(c)+'</span>').join('')+'</span>';
-  const btn=(id,name,extra='',cls='',off='')=>'<button type="button" data-no-art data-s129="'+text(id)+'" class="'+cls+'"'+(/^(level|route|gate)/.test(id)?' aria-pressed="'+(cls==='chosen')+'"':'')+(off?' disabled':'')+'><b>'+name+'</b>'+(extra?'<small>'+extra+'</small>':'')+(off?'<em>'+text(off)+'</em>':'')+'</button>';
+  // One scene per payable card. The in-game gallery covers even unusually large hands.
+  let overflowArt;
+  function burnArt129(i){
+    if(i<50)return 'ink/mat110-'+i+'.webp';
+    if(i<90)return 'ink/realms/vol'+String(i-49).padStart(2,'0')+'.webp';
+    overflowArt??=Array.from(new Set(Object.values(HERO_PORTRAITS))).filter(u=>typeof u==='string'&&/^(\.\/)?portraits\/[\w-]+\.webp$/.test(u));
+    return overflowArt[i-90];
+  }
+  const btn=(id,name,extra='',cls='',off='',art='')=>'<button type="button" data-no-art data-s129="'+text(id)+'"'+(art?' style="--v129:url('+text(art)+')"':'')+' class="'+cls+'"'+(/^(level|route|gate)/.test(id)?' aria-pressed="'+(cls==='chosen')+'"':'')+(off?' disabled':'')+'><b>'+name+'</b>'+(extra?'<small>'+extra+'</small>':'')+(off?'<em>'+text(off)+'</em>':'')+'</button>';
   const emblem=tome=>'<span class="s129-crest '+(tome?'quill':'beast')+'" aria-hidden="true"></span>';
   const top=(mode,kicker,title,by,exit='close')=>'<div class="s129-head">'+emblem(mode==='tome')+'<div><small>'+kicker+'</small><h2 id="saga-title129">'+title+'</h2><p>'+by+'</p></div>'+btn(exit,exit==='quit'?'退出':exit==='return'?'返回':'关闭','','s129-back')+'</div>';
   const hint=(a,b)=>'<div class="s129-note"><strong>'+a+'</strong><span>'+b+'</span></div>';
@@ -110,8 +118,9 @@ const SagaView129=(()=>{
         '<div class="s129-pair">'+btn('route0','封岁 · 蓄印','破招得一印，全队摸牌，减伤。',!s.pursuit?'chosen':'',Action67.current(p)?'':'回合内可切换')+
         btn('route1','追击 · 破鳞','破招弃印机会，破甲四、后三击 +2。',s.pursuit?'chosen':'',Action67.current(p)?'':'回合内可切换')+'</div>'+wall(s,p)+'<p class="s129-rank">'+(s.humans?'主将已接响':'主将须接一响')+' · 还可出牌接 '+Math.max(0,S.limit(s,p)-(p.sparks129||0))+' 响　·　'+(s.rescued?'回灯已用':'濒死留三灯可续命一次')+(s.exposed?'　·　追击剩 '+s.exposed+' 击':'　·　岁鳞 '+s.scales)+'</p>';
     }
+    let artIndex=0;
     html+=title('出牌阶段任选一令',btn('guide','玩法详解','','link129'))+
-      '<div class="s129-orders">'+S.actions(p).map(x=>btn('use:'+x.key,text(x.name),text(x.desc),'',x.reason)).join('')+'</div></div>';
+      '<div class="s129-orders">'+S.actions(p).map(x=>btn('use:'+x.key,text(x.name),text(x.desc),'',x.reason,x.key.startsWith('burn')?burnArt129(artIndex++):'')).join('')+'</div></div>';
     modal(g.mode,'inspect',html,retain);
   }
   function guide(mode){

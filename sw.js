@@ -1,5 +1,5 @@
 // 万界狂想曲 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v129-orders1-cache';
+const CACHE_NAME = 'wanshisha-v129-art1-orders1-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = '76-hd2';
 const isUpdatedPortrait = path => /^portraits\/wss_gm_\d+\.webp$/.test(path);
@@ -115,7 +115,7 @@ const tacticRevision={
  "locale120.js": "V129 天书守岁",
  "school-data119.js": "双环预示追击"
 };
-const tideAssets={'star93.js':'const orders129=','rift-sim110.js':'const orders129=','rift110.js':'S.orders129.panel(','school119.js':"tome:'tome'",'saga129.js':'const Saga129=','saga-view129.js':'const SagaView129=','saga129.css':'#saga-panel129','union119.js':'q.saga129','twins83.js':'function showKit121(','twins83.css':'.pauseBody121','exchange91.js':'Layout121?.market(','locale120.js':'V129 天书守岁','guide89.js':'切换化简版','school-data119.js':'守关将接战','locale97.js':'万妖夜渡','index.html':'V129 天书守岁','manifest.webmanifest':'V129 天书守岁'};
+const tideAssets={'star93.js':'const orders129=','rift-sim110.js':'const orders129=','rift110.js':'S.orders129.panel(','school119.js':"tome:'tome'",'saga129.js':'const Saga129=','saga-view129.js':'function burnArt129','saga129.css':'button[data-s129="use:drum"]','union119.js':'q.saga129','twins83.js':'function showKit121(','twins83.css':'.pauseBody121','exchange91.js':'Layout121?.market(','locale120.js':'V129 天书守岁','guide89.js':'切换化简版','school-data119.js':'守关将接战','locale97.js':'万妖夜渡','index.html':'V129 天书守岁','manifest.webmanifest':'V129 天书守岁'};
 async function download951(url){
  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),30000);
  try{
