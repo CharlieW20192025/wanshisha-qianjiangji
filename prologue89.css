@@ -61,7 +61,7 @@
 #pavilion67 .p78-table,#battle-screen:not(.hidden),#twins83 .desk{box-shadow:inset 0 0 0 1px #f6d39855,inset 0 0 35px #030d2180}
 @media(prefers-reduced-motion:reduce){#show89 *{transition:none!important}}
 .cheer89{display:inline-block;width:clamp(62px,14vh,128px);aspect-ratio:1;background:url(ink/watch89.webp) 0 0/400% 400% no-repeat}
-body:has(#show89.cinema89[open]) #sky88{visibility:hidden}
+body:is(#show89.cinema89[open],[data-scene135~="movie"]) #sky88{visibility:hidden}
 @media(max-height:445px){.cheer89{float:left;margin:6px 4px}}
 
 /* 封面跑道直接操作 */

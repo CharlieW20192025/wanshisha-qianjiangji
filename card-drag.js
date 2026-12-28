@@ -86,21 +86,24 @@ const CardDrag=(()=>{
     source.classList.add('flight-source');document.body.classList.add('wss-dragging');
     return true
   }
-  function point(d){
+  function point(d,boxes){
     const root=d.source.getRootNode();
     const hit=root.elementFromPoint(d.x,d.y);
     if(d.dialog&&!d.dialog.open)return;
     const alternate=d.plan.hover?.(d,hit);
     for(const z of d.zones){
       if(!z.el.isConnected)continue;
-      const r=bounds(z);
+      const r=boxes?.get(z)||bounds(z);
       if(!contains(r,d.x,d.y))continue;
       if(z.box||z.el.contains(hit)||z.el===hit||z.geometric)return z
     }
     return alternate
   }
   function focus(d){
-    const choice=point(d),status=choice?(choice.run?'hot':'blocked'):'';
+    // Read geometry once before changing the overlay. Release still checks live positions.
+    const boxes=d.boxes||(d.boxes=new Map());
+    for(const z of d.zones)boxes.set(z,bounds(z));
+    const choice=point(d,boxes),status=choice?(choice.run?'hot':'blocked'):'';
     if(d.choice!==choice){
       d.choice?.frame?.classList.remove('hot','blocked');
       if(status)choice.frame?.classList.add(status);
@@ -112,17 +115,16 @@ const CardDrag=(()=>{
       d.aim.className='flight-aim '+status;d.captionHalf=d.caption.offsetWidth*.5+6;
     }
     for(const z of d.zones){
-      const r=bounds(z);
+      const r=boxes.get(z);
       const css='left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px';
       if(css!==z.css){z.css=css;z.frame.style.cssText=css}
     }
   }
   function draw(d,now,landing=0){
     if(!d.ctx)return;
-    d.ctx.clearRect(0,0,innerWidth,innerHeight);
     // 将代表纹样置于牌缘外侧。中心跟随实际触点，缩放后仍能辨认。
     const x=d.cx+d.flank*d.width*d.scale*.62;
-    d.brush.paint(d.ctx,x,d.cy+d.height*d.scale*.24,now,clamp(d.height*d.scale/118,.65,1.19),landing)
+    d.brush.repaint(d.ctx,x,d.cy+d.height*d.scale*.24,now,clamp(d.height*d.scale/118,.65,1.19),landing)
   }
   function transform(d,x,y,k,a,n){
     d.paper.style.transform='translate3d('+(x-d.width/2)+'px,'+(y-d.height/2)+'px,0) perspective(600px) rotateZ('+a+'deg) rotateX('+n+'deg) scale('+k+')';
@@ -184,7 +186,7 @@ const CardDrag=(()=>{
           const x=d.cx+((ok?d.x:d.x0)-d.cx)*k,y=d.cy+((ok?d.y:d.y0)-d.cy)*k;
           transform(d,x,y,d.scale+((ok?.61:1)-d.scale)*k,d.tilt*(1-k),0);
           d.paper.style.opacity=ok?1-k:1-t**4;
-          if(ok)draw(d,now,t);else d.ctx?.clearRect(0,0,innerWidth,innerHeight);
+          if(ok)draw(d,now,t);else if(d.ctx){d.ctx.clearRect(0,0,innerWidth,innerHeight);d.ctx=null}
           d.frame=requestAnimationFrame(step)
         };
         d.frame=requestAnimationFrame(step);

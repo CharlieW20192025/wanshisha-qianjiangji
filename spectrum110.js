@@ -9,41 +9,62 @@ const TablePaint110=(()=>{
  const tables=["烁羽松月", "双狮朱印", "月下同归", "剑阁听雨", "丹顶连理", "凤鸣丹霄", "日曜金乡", "华灯望阙", "玉阶流翠", "天街万灯", "风过海棠", "满池飞翠", "绯云流霞", "银釉霜台", "窑火复生", "雨落新篁", "墨林两扇", "银杏双扇", "九叠青山", "燕剪桃溪", "杏黄飞檐", "玫瑰轮舞", "孔雀蓝翎", "琉璃孤星", "九色锦宫", "冷月霜港", "寒彗破晓", "晨星金沙", "双星冰河", "星环天阙", "赤铜余晖", "齿轮双生", "机枢夜市", "三相焰心", "时轮王座", "青龙行夜", "赤鳞断刃", "玄翼无昼", "紫霆深渊", "九方炎印", "潮音万里", "银鳞入梦", "彩雨晴岚", "丹浪重山", "深海沉舟", "霓虹刀界", "磁暴之城", "银甲星环", "红莲竞技", "星辉加冕"];
  const inStock=new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81]);
  const tableIds=new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49]);
+ const narrow=matchMedia('(max-width:929px)');
  const sprites=new Map(),focus=new WeakMap(),unavailable=new Map();
  addEventListener('online',()=>unavailable.clear());
  const byId=id=>document.getElementById(id);
  const reduced=()=>document.hidden||WssMotion.reduced()||window.__WSS_PARTICLES===false;
  const idOf=k=>typeof k==='number'?k:index[k];
  const color=k=>'#'+(tint[idOf(k)-50]||'ffd87b');
+ // Decode a WebP blob off the animation path. Creating a bitmap from an
+ // HTMLImageElement forces a second synchronous decode on some renderers.
+ // Each in-flight job retains its own sheet even if it leaves the LRU.
+ function prepare(a,url){
+   a.pending135=true;
+   const fallback=()=>{
+     a.src=url;
+     if(a.decode)a.decode().catch(()=>{}).then(()=>{a.pending135=false});
+     else a.pending135=false
+   };
+   if(location.protocol==='file:'||!window.createImageBitmap||!window.fetch)return fallback();
+   fetch(url).then(res=>{
+     if(!res.ok)throw Error('image');
+     return res.blob()
+   }).then(blob=>createImageBitmap(blob)).then(bitmap=>{
+     a.bitmap135=bitmap;a.pending135=false
+   },fallback)
+ }
  function image(k){
    const n=idOf(k);if(!inStock.has(n)||(unavailable.get(n)||0)>performance.now())return;
    let a=sprites.get(n);
    if(!a){
-     a=new Image();a.decoding='async';a.src='ink/cel110-'+n+'.webp';
+     a=new Image();a.decoding='async';prepare(a,'ink/cel110-'+n+'.webp');
      a.addEventListener('error',()=>{if(sprites.get(n)===a)sprites.delete(n);unavailable.set(n,performance.now()+20000)},{once:true})
    }else sprites.delete(n);
    sprites.set(n,a);
-   while(sprites.size>(window.innerWidth<930?7:12))sprites.delete(sprites.keys().next().value);
+   // Do not evict sheets in the middle of a multi-target attack.
+   while(sprites.size>(narrow.matches?10:14))sprites.delete(sprites.keys().next().value);
    return a
  }
  function warm(kind){
-   if(!reduced()&&!WssMotion.eco())image(kind)
+   if(!reduced()&&!WssMotion.eco())return image(kind)
  }
  function frame(ctx,k,u,d,x=0,y=0,alpha=1,img=null){
    if(u<0||u>=1||reduced()||WssMotion.eco())return false;
-   const a=img||image(k);if(!a?.naturalWidth)return false;
-   const f=Math.min(15,Math.floor(u*16)),w=a.naturalWidth/4,h=a.naturalHeight/4;
+   const sheet=img||image(k);if(!sheet||sheet.pending135)return false;
+   const a=sheet.bitmap135||sheet;if(!a.width)return false;
+   const f=Math.min(15,Math.floor(u*16)),w=a.width/4,h=a.height/4;
    const mag=.78+.22*(1-Math.pow(1-unit(3*u),3));
    d*=mag;
    ctx.save();ctx.globalAlpha*=alpha*unit(u*19)*unit((1-u)*7);
    ctx.drawImage(a,w*(f%4)+.5,h*(f>>2)+.5,w-1,h-1,x-d/2,y-d/2,d,d);
    ctx.restore();return true
  }
- function hit(ctx,k,u,weight=1){
+ function hit(ctx,k,u,weight=1,sheet=null){
    if(!index[k]||reduced()||WssMotion.eco())return false;
    const n=idOf(k),glow=color(k),d=(k==='dragon'||k==='void'?212:174)+Math.min(3,weight)*6;
-   const img=image(k);
-   if(!img?.naturalWidth)return false;
+   const img=sheet||image(k);
+   if(img?.pending135||!(img?.bitmap135||img?.naturalWidth))return false;
    const v=Math.sin(u*pi);
    ctx.save();
    const alpha=unit(v*1.32);
@@ -143,37 +164,45 @@ const TablePaint110=(()=>{
  }
  // Curved two-tone projectile between the actual attacker and defender. Stop on match changes.
  const links=[],stamp=new WeakMap();
- let raf=0;
+ let raf=0,layer=null;
+ // All projectiles in a volley share a compositing layer. Coordinates are in viewport pixels.
+ function projectileLayer(){
+   if(layer?.el.isConnected)return layer;
+   const w=innerWidth,h=innerHeight;
+   if(!w||!h)return;
+   const r=Math.min(1.35,devicePixelRatio||1,Math.sqrt(1350000/(w*h)));
+   const el=document.createElement('canvas');
+   el.width=Math.ceil(w*r);el.height=Math.ceil(h*r);
+   el.className='line110 w66-float';el.setAttribute('aria-hidden','true');
+   Object.assign(el.style,{left:'0',top:'0',width:w+'px',height:h+'px'});
+   const ctx=el.getContext('2d',{alpha:true});
+   if(!ctx)return;
+   WssMotion.overlay().append(el);
+   return layer={el,ctx,w,h,r}
+ }
  function trail(src,target,kind,a,b,delay=0){
    if(!src||!target||reduced()||WssMotion.eco()||!a||!b||a.edge||b.edge)return false;
    const d=Math.hypot(b.x-a.x,b.y-a.y);
    if(d<62)return false;
    const now=performance.now(),key=stamp.get(target);
-   if(key&&now-key.t<80&&key.src===src)return true;
-   stamp.set(target,{src,t:now});
-   const edge=Math.min(90,d*.19),nx=(a.y-b.y)/d,ny=(b.x-a.x)/d;
+   if(key&&now-key.t<65&&key.src===src&&key.kind===kind)return true;
+   stamp.set(target,{src,t:now,kind});
+   const nx=(a.y-b.y)/d,ny=(b.x-a.x)/d;
    const lift=Math.max(20,Math.min(innerHeight*.081,d*.12)),k=kind;
-   const el=document.createElement('canvas'),dpi=Math.min(1.25,devicePixelRatio||1);
-   const x=Math.max(0,Math.floor(Math.min(a.x,b.x)-edge-45)),y=Math.max(0,Math.floor(Math.min(a.y,b.y)-edge-45));
-   const w=Math.ceil(Math.max(a.x,b.x)-x+edge+45),h=Math.ceil(Math.max(a.y,b.y)-y+edge+45);
-   const r=Math.min(dpi,Math.sqrt(500000/(w*h)));
-   el.width=Math.round(w*r);el.height=Math.round(h*r);
-   Object.assign(el.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
-   el.className='line110 w66-float';el.setAttribute('aria-hidden','true');
-   const ctx=el.getContext('2d');if(!ctx)return false;
-   document.body.append(el);
+   const surface=projectileLayer();if(!surface)return false;
+   const {ctx,r}=surface;
    const sign=a.x<b.x?1:-1;
    const point=(u,z=0)=>{
      let amp=(k==='pierce'||k==='volley'?.22:k==='shock'||k==='thunder'?.42:.92)*lift*sign;
      const t=unit(u),s=Math.sin(pi*t),arc=s*(amp+z);
-     return {x:mix(a.x,b.x,t)+nx*arc-x,y:mix(a.y,b.y,t)+ny*arc-y}
+     return {x:mix(a.x,b.x,t)+nx*arc,y:mix(a.y,b.y,t)+ny*arc}
    };
    const duration=k==='strike'?254:k==='pierce'?213:k==='water'||k==='dragon'?367:295;
    const glow=color(k);
    const bolt=k==='thunder'||k==='shock';
    function paint(u){
      const v=unit(u*1.24),v0=Math.max(0,u*1.24-.49),head=point(v),base=point(v0);
-     ctx.setTransform(r,0,0,r,0,0);ctx.clearRect(0,0,w,h);
+     ctx.setTransform(r,0,0,r,0,0);
      ctx.globalAlpha=unit((1-u)*5);ctx.lineCap='round';ctx.lineJoin='round';
      const g=ctx.createLinearGradient(base.x,base.y,head.x+.001,head.y+.001);
      g.addColorStop(0,glow+'00');g.addColorStop(.6,glow+'ac');g.addColorStop(1,'#fffdee');
@@ -200,28 +229,33 @@ const TablePaint110=(()=>{
      ctx.fillStyle='white';ctx.beginPath();
      ctx.ellipse(0,0,shape?17:9,shape?2.4:4,0,0,TAU);ctx.fill()
    }
-   while(links.length>=3)links.shift().el.remove();
-   links.push({game:G,el,paint,start:now+Math.min(140,delay),duration});
+   if(links.length>=24)links.shift();
+   links.push({game:G,surface,paint,start:now+Math.min(140,delay),duration});
    if(!raf)raf=requestAnimationFrame(step);
    return true
  }
  function step(now){
    raf=0;
-   for(let i=links.length-1;i>=0;i--){
-     const a=links[i],t=(now-a.start)/a.duration;
-     if(t>=1||a.game!==G||!a.el.isConnected||G.over||reduced()||!document.body.classList.contains('wss-in-battle')){
-       a.el.remove();links.splice(i,1)
-     }else if(t>=0)a.paint(t)
+   if(!layer?.el.isConnected||!G||G.over||reduced()||WssMotion.eco()||!document.body.classList.contains('wss-in-battle'))return clear();
+   const {ctx,el}=layer;
+   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,el.width,el.height);
+   let kept=0;
+   for(const l of links){
+     const t=(now-l.start)/l.duration;
+     if(t>=1||l.game!==G||l.surface!==layer)continue;
+     if(t>=0)l.paint(t);
+     links[kept++]=l
    }
-   if(links.length)raf=requestAnimationFrame(step)
+   links.length=kept;
+   if(kept)raf=requestAnimationFrame(step);else clear()
  }
  function clear(){
    if(raf)cancelAnimationFrame(raf);raf=0;
-   for(const l of links)l.el.remove();links.length=0
+   layer?.el.remove();layer=null;links.length=0
  }
  addEventListener('wss-match',clear);addEventListener('resize',clear);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear()});
- return {equip,frame,hit,warm,trail,launch,type,artFor,table,tables,caption:k=>captions[idOf(k)-50]||'战技',color}
+ return {prepare,equip,frame,hit,warm,trail,launch,type,artFor,table,tables,caption:k=>captions[idOf(k)-50]||'战技',color}
 })();
 
 // 只读预览。允许查看未解锁的画面，领取、购买与装备沿用扑克馆。

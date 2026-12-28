@@ -77,7 +77,7 @@ const CardShow = (() => {
   const sprites=[],paths=new Map();
   function sprite(n){
     const i=Math.floor(n/10);
-    if(!sprites[i]){const a=new Image();a.decoding='async';a.src='ink/back110-'+i+'.webp';sprites[i]=a}
+    if(!sprites[i]){const a=new Image();a.decoding='async';TablePaint110.prepare(a,'ink/back110-'+i+'.webp');sprites[i]=a}
     return sprites[i]
   }
   function pen(ctx,color,w=1){
@@ -494,7 +494,7 @@ const CardShow = (() => {
   // Normalized paths never change the game state. Draw uses a rising fan, discard falls into a vortex.
   function position(job,t){
     const {from:u,to:v,features:k,unit,bend,seed,kind}=job;
-    const dx=v.x-u.x,dy=v.y-u.y,len=Math.hypot(dx,dy)||1;
+    const dx=v.x-u.x,dy=v.y-u.y,len=job.distance;
     const a=t*PI,h=sin(a),dir=seed%2?1:-1;
     const R=Math.min(len*.72+26,280*unit),L=k.lift*R,B=k.wave*R;
     let z=smooth(t),s=0,y=-L*h,angle=k.spin*h;
@@ -566,12 +566,15 @@ const CardShow = (() => {
     const x=clamp(u.x+dx*z-dy/len*s,11,job.w-11);
     return {x,y:clamp(u.y+dy*z+dx/len*s+y,11,job.h-11),angle};
   }
-  function tail(c,j,t,lite){
+  function tail(c,j,t,lite,head,area){
     const {features:{f:F,s:S},skin,unit,kind}=j;
     const len=Math.min(t,kind==='play'?.45:kind==='drop'?.48:.37);
     if(len<.02)return;
-    const count=lite?4:10,trail=[];
-    for(let i=0;i<=count;i++)trail.push(position(j,t-len*(1-i/count)));
+    const count=lite?4:10,trail=j.trail||(j.trail=[]);
+    for(let i=0;i<=count;i++){
+      const p=trail[i]=i===count?head:position(j,t-len*(1-i/count));
+      markArea(area,p.x,p.y,52*unit)
+    }
     const h=trail[count],base=trail[0];
     if(!lite){
       c.save();c.globalAlpha*=.38;
@@ -586,9 +589,10 @@ const CardShow = (() => {
       c.beginPath();c.moveTo(base.x,base.y);
       for(let i=1;i<=count;i++){
         const u=i/count,p=trail[i],d=trail[i-1];
-        const a=Math.atan2(p.y-d.y,p.x-d.x),bend=sin(u*PI);
+        const dx=p.x-d.x,dy=p.y-d.y,bend=sin(u*PI);
+        if(line&&!p.norm)p.norm=1/(Math.sqrt(dx*dx+dy*dy)||1);
         const offset=line?side*bend*unit*(skin.family===8?16:8+line*4)*sin(t*7+u*(3+skin.form)+line):0;
-        c.lineTo(p.x-cos(a+PI/2)*offset,p.y-sin(a+PI/2)*offset);
+        if(line)c.lineTo(p.x+dy*p.norm*offset,p.y-dx*p.norm*offset);else c.lineTo(p.x,p.y);
       }
       const col=line?(skin.id===24?['',S,'#ed55ff','#9d72ff','#ff6b69'][line]:S):F;
       const grad=c.createLinearGradient(base.x,base.y,h.x+.01,h.y+.01);
@@ -626,7 +630,7 @@ const CardShow = (() => {
   const artIndex=new Map('slash fire_slash thunder_slash ice_slash poison_slash shadow_slash dodge spirit_dodge peach immortal_peach wine strong_wine shield iron_shield pierce_arrow volley_arrow salve elixir charge_talisman armor_breaker draw_two dismantle snatch barbarians archery duel peach_garden harvest nullify borrow_sword fire_attack iron_chain secret_march undermine rest_ready feint_east cast_brick deceive_sky besiege_wei loot_fire dagger_smile plum_peach startle_snake borrow_corpse lure_tiger loose_capture capture_king muddy_water cicada_shell shut_door ally_far borrow_path steal_beams point_mulberry feign_mad remove_ladder bloom_tree guest_host beauty_trap bitter_flesh chain_strat flee_best borrow_arrows burn_camps flood_seven indulgence supply_short lightning plague skyfire frostbite thick_fog internal_strife rumors earthquake drought locusts cut_supply low_morale meteor crossbow green_blade serpent_spear halberd ancient_blade damascus ganjiang goujian_sword xuanyuan overlord_spear dragon_spear seven_star yitian qinggang twin_swords rock_axe qilin_bow feather_fan frost_sword three_blade wu_six_swords muramasa excalibur longinus mjolnir trident achilles_spear infinity_edge trinity_force bloodthirster eight_diagram renwang vine_armor silver_lion plate_armor mingguang golden_chain shanwen scale_armor oyoroi spartan_shield aegis xuanwu hedgehog silk_armor frozen_heart randuin thornmail warmog zhonya red_hare dilu jueying zhuahuang ferghana wuzhui jade_lion mongol_steed arabian war_elephant wooden_ox warship treasure_ship trojan_horse pegasus imperial_seal heshi_jade art_of_war taiping_scroll mengde_book qingnang_book armillary sinan movable_type athena_owl solomon_ring holy_grail phil_stone hextech_core rabadon_hat eight_arrays last_stand empty_fort ten_ambush long_snake twin_dragon three_talents four_gates five_tigers six_ding seven_stars nine_palaces heaven_net mandarin_duck crane_wing fish_scale arrowhead square_circle crescent wild_goose era_hundred era_silkroad era_renaiss era_voyage era_industry era_zhenguan era_kaiyuan era_wenjing era_kangqian era_yongle era_crusade era_discovery era_enlighten era_meiji era_science era_paxromana era_alexander era_mongol era_blackdeath era_runewar dragon_descent field_ration oil_flask seal_wax salt field_kit compass relic_hunt night_watch paper_kite forge_scroll beacon fish_hook rain_gong turn_tide odd_even cross_river suit_duel flip_seal ash_burst ice_pick storm_rod tax blockade drum weigh caltrops mirror_wall open_road encamp silent reserve lanterns pivot gate water_clock scorch crows quicksand tribute nightmare bamboo_bow echo_knife shatter reed ice_shell camel kite jade_die bronze_bell inkstone sun_blessing'.split(' ').map((s,i)=>[s,i]));
   const artSheets=[],artOrder=new Set();
   addEventListener('online',()=>{
-    for(const a of [sprites,artSheets])a.forEach((img,i)=>{if(img?.complete&&!img.naturalWidth)delete a[i]});
+    for(const a of [sprites,artSheets])a.forEach((img,i)=>{if(img?.complete&&!img.naturalWidth&&!img.pending135&&!img.bitmap135)delete a[i]});
     const root=battleRoot();if(root&&!root.classList.contains('hidden')){
       const el=document.getElementById('table-play-zone');if(el){delete el.dataset.mat110;TablePaint110.equip(el,chosen())}
     }
@@ -641,7 +645,7 @@ const CardShow = (() => {
     if(n==null)return false;
     const k=n>>4;
     if(!artSheets[k]){
-      const a=artSheets[k]=new Image();a.decoding='async';a.src='ink/print110-'+k+'.webp'
+      const a=artSheets[k]=new Image();a.decoding='async';TablePaint110.prepare(a,'ink/print110-'+k+'.webp')
     }
     artOrder.delete(k);artOrder.add(k);
     while(artOrder.size>(innerWidth<930?6:12)){
@@ -649,14 +653,47 @@ const CardShow = (() => {
     }
     return artSheets[k]
   }
-  function art(c,id,x,y,d){
-    const img=ensureArt(id),n=artIndex.get(id);
-    if(!img?.naturalWidth)return false;
-    const w=img.naturalWidth/4,h=img.naturalHeight/4;
+  function art(c,id,x,y,d,img){
+    const n=artIndex.get(id);
+    const w=img.width/4,h=img.height/4;
     c.drawImage(img,w*(n%4),h*((n>>2)%4),w,h,x,y,d,d);return true
   }
   function rect(c,x,y,w,h,r){
     c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h)
+  }
+  // Rasterize the public face at a stable resolution. Animated perspective
+  // changes only the transform, not the glyph size on every flip.
+  function faceSurface(j){
+    const sheet=j.frontSheet,source=sheet?.bitmap135||(!sheet?.pending135&&sheet?.naturalWidth?sheet:null);
+    if(j.front&&j.frontSource===source)return j.front;
+    const layer=j.front||document.createElement('canvas');
+    const width=200,height=280,x=-width/2,y=-height/2;
+    if(!j.front){layer.width=width;layer.height=height}
+    const c=layer.getContext('2d',{willReadFrequently:true});
+    if(!c)return;
+    c.setTransform(1,0,0,1,-x,-y);
+    c.clearRect(x,y,width,height);
+    {
+      const {red,suit,value,name,id}=j.face;
+      if(id){
+        if(source)art(c,id,x,-width*.5,width,source);
+        const g=c.createLinearGradient(0,y,0,-y);
+        g.addColorStop(0,'#031226');g.addColorStop(.38,'#03122612');g.addColorStop(.63,'#03122600');g.addColorStop(.83,'#051326');
+        c.fillStyle=g;c.fillRect(x,y,width,height)
+      }else{
+        c.fillStyle='#fff1d2';c.fillRect(x,y,width,height);
+        ring(c,0,0,width*.43,height*.46,'#b58a65',.95)
+      }
+      c.font='bold '+Math.round(height*.173)+'px '+window.WssLetter.face;c.textAlign='center';c.textBaseline='middle';
+      c.fillStyle=id?(red?'#ffaba1':'#fff3cd'):(red?'#b1253d':'#16223a');
+      if(id){
+        c.fillText(suit+value,0,y+height*.119,width-3);c.fillStyle='#fff0c2';
+        c.font='bold '+Math.max(11,Math.round(height*.174))+'px '+window.WssLetter.face;c.fillText(name,0,-y-height*.124,width-6)
+      }else{
+        c.fillText(value,0,-height*.14,width-6);c.font='bold '+height*.27+'px '+window.WssLetter.face;c.fillText(suit,0,height*.14,width-6)
+      }
+    }
+    j.frontSource=source;return j.front=layer
   }
   function movingCard(c,j,P,t,lite){
     const {features:{f:F,s:S},kind,skin,unit,face}=j,play=kind==='play',drop=kind==='drop';
@@ -676,28 +713,12 @@ const CardShow = (() => {
     rect(c,x,y,width,height,5*unit);c.save();c.clip();
     c.fillStyle=skin.ground;c.fillRect(x,y,width,height);
     if(forward){
-      const {red,suit,value,name,id}=face;
-      if(id){
-        art(c,id,x,-width*.5,width);
-        const g=c.createLinearGradient(0,y,0,-y);
-        g.addColorStop(0,'#031226');g.addColorStop(.38,'#03122612');g.addColorStop(.63,'#03122600');g.addColorStop(.83,'#051326');
-        c.fillStyle=g;c.fillRect(x,y,width,height)
-      }else{
-        c.fillStyle='#fff1d2';c.fillRect(x,y,width,height);
-        ring(c,0,0,width*.43,height*.46,'#b58a65',.95)
-      }
-      c.font='bold '+Math.round(height*.173)+'px '+window.WssLetter.face;c.textAlign='center';c.textBaseline='middle';
-      c.fillStyle=id?(red?'#ffaba1':'#fff3cd'):(red?'#b1253d':'#16223a');
-      if(id){
-        c.fillText(suit+value,0,y+height*.119,width-3);c.fillStyle='#fff0c2';
-        c.font='bold '+Math.max(11,Math.round(height*.174))+'px '+window.WssLetter.face;c.fillText(name,0,-y-height*.124,width-6)
-      }else{
-        c.fillText(value,0,-height*.14,width-6);c.font='bold '+height*.27+'px '+window.WssLetter.face;c.fillText(suit,0,height*.14,width-6)
-      }
+      const front=faceSurface(j);
+      if(front)c.drawImage(front,x,y,width,height)
     }else{
-      const image=sprite(skin.id);
-      if(image.naturalWidth){
-        const w=image.naturalWidth/5,h=image.naturalHeight/2;
+      const sheet=sprite(skin.id),image=sheet.bitmap135||sheet;
+      if(!sheet.pending135&&image.width){
+        const w=image.width/5,h=image.height/2;
         c.drawImage(image,w*skin.form,h*(skin.family%2),w,h,x,y,width,height)
       }else{
         c.strokeStyle=F;c.lineWidth=unit;c.strokeRect(x+3,y+3,width-6,height-6);
@@ -724,18 +745,31 @@ const CardShow = (() => {
     }
   }
   const verbs={deal:'发牌',play:'出牌',draw:'摸牌',drop:'弃牌',return:'回收',transfer:'移牌',equip:'装备',judge:'判定'};
-  function caption(c,j,P,t){
+  function caption(c,j,P,t,area){
     if(!j.caption||t<.13||t>1.38)return;
     const drop=j.kind==='drop',play=j.kind==='play',tone=drop?'#ff926b':play?'#ffd981':'#77edd9';
     const text=j.caption,fs=clamp(j.unit*16,12,18),h=fs+9;
-    c.save();c.font='bold '+fs+'px '+window.WssLetter.face;
-    const w=Math.ceil(c.measureText(text).width)+18;
+    // Lay out the caption once. Keep a sharp 2x source even on a small viewport.
+    if(!j.label){
+      const canvas=document.createElement('canvas'),g=canvas.getContext('2d',{willReadFrequently:true});
+      if(!g)return;
+      const font='bold '+fs+'px '+window.WssLetter.face;
+      g.font=font;
+      const w=Math.ceil(g.measureText(text).width)+18;
+      canvas.width=(w+4)*2;canvas.height=Math.ceil((h+4)*2);
+      g.scale(2,2);g.translate(2+w/2,2+h/2);
+      rect(g,-w/2,-h/2,w,h,5);g.fillStyle='#04141eed';g.fill();pen(g,tone,1);
+      g.font=font;g.textAlign='center';g.textBaseline='middle';g.fillStyle=tone;g.fillText(text,0,-.3);
+      j.label={canvas,w}
+    }
+    const {canvas,w}=j.label;
+    c.save();
     const offset=P.y<90*j.unit?1:-1;
     c.globalAlpha=clamp(Math.min((t-.13)*6,(1.38-t)*3.4));
     const x=clamp(P.x+Math.min(21,w*.15),w*.5+4,j.w-w*.5-4);
     const y=clamp(P.y+offset*((play?68:56)*j.unit+5),h*.5+4,j.h-h*.5-4);
-    rect(c,x-w/2,y-h/2,w,h,5);c.fillStyle='#04141eed';c.fill();pen(c,tone,1);
-    c.textAlign='center';c.textBaseline='middle';c.fillStyle=tone;c.fillText(text,x,y-.3);
+    markArea(area,x,y,w/2+6,h/2+6);
+    c.drawImage(canvas,x-w/2-2,y-h/2-2,canvas.width/2,canvas.height/2);
     c.restore()
   }
   function arrival(c,j,t,lite){
@@ -772,7 +806,7 @@ const CardShow = (() => {
       const z=kind==='drop'?.71-.37*t:.45+.55*ease(t*4);
       if(!lite&&kind==='drop'){c.rotate(.35*smooth(t));c.scale(1.5-.52*t,1.5-.72*t)}
       const real=!lite&&(kind==='drop'||kind==='play'||kind==='result'||kind==='equip'||kind==='judge'||j.big)&&
-        TablePaint110.frame(c,j.spell??skin.id,t,j.celebrate?146:kind==='drop'?122:kind==='play'?205:146,0,-10);
+        TablePaint110.frame(c,j.spell??skin.id,t,j.celebrate?146:kind==='drop'?122:kind==='play'?205:146,0,-10,1,j.spellSheet);
       if(!real){c.scale(z,z);vignette(c,skin.id,t,F,S,lite)}
       c.restore();
       if(!lite)foil(c,j,t)
@@ -793,27 +827,46 @@ const CardShow = (() => {
     if(active.get(s.root)===s){active.delete(s.root);roots.delete(s.root)}
     s.canvas.remove()
   }
+  let lostContext=false;
   function createLayer(root,area,mode){
     const mobile=mode!=='large',eco=mode==='eco';
-    const ratio=Math.min(devicePixelRatio||1,mobile?1.65:1.5,Math.sqrt((eco?650000:mobile?1100000:2400000)/(area.width*area.height)));
+    const ratio=Math.min(devicePixelRatio||1,mobile?1.65:1.5,Math.sqrt((eco?650000:mobile?1100000:2100000)/(area.width*area.height)));
     const canvas=document.createElement('canvas');canvas.className='p79-card-motion';
     canvas.width=Math.max(1,Math.round(area.width*ratio));canvas.height=Math.max(1,Math.round(area.height*ratio));
     canvas.setAttribute('aria-hidden','true');canvas.style.pointerEvents='none';
-    const c=canvas.getContext('2d',{alpha:true});
+    // After a lost graphics context, use a software surface for future
+    // flights in this session without changing the game or the other layers.
+    const raster=lostContext;
+    canvas.addEventListener('contextlost',()=>{lostContext=true},{once:true});
+    const c=canvas.getContext('2d',{alpha:true,willReadFrequently:raster});
     if(!c)return;
-    const s={root,canvas,c,ratio,mode,jobs:[],frame:0,last:-100,clock:0,w:area.width,h:area.height,low:0};
+    const s={root,canvas,c,ratio,mode,raster,jobs:[],frame:0,last:-100,clock:0,w:area.width,h:area.height,low:0};
     active.set(root,s);roots.add(root);root.append(canvas);return s
+  }
+  function markArea(a,x,y,rx,ry=rx){
+    a.x=Math.min(a.x,x-rx);a.y=Math.min(a.y,y-ry);
+    a.r=Math.max(a.r,x+rx);a.b=Math.max(a.b,y+ry)
   }
   function frame(s,now){
     if(!s.canvas.isConnected||!s.root.isConnected||document.hidden||s.root.classList.contains('hidden')||WssMotion.reduced()||window.__WSS_PARTICLES===false||s.root.tagName==='DIALOG'&&!s.root.open){detach(s);return}
     const dt=now-s.last;
-    if(dt>=(s.mode==='eco'?30:13)){
+    // Use the display clock. A fixed 13ms gate loses every third frame at 165Hz.
+    const step=s.mode==='eco'?1000/30:1000/(s.raster||s.jobs.length>3||s.low>=2?60:120);
+    if(dt+(s.remainder||0)>=step-.65){
+      s.remainder=dt>step*2?0:clamp(dt+(s.remainder||0)-step,0,step-.1);
       if(s.last>0){s.clock+=Math.min(70,dt);s.low=clamp(s.low+(dt>33?1:-.52),0,8)}
       s.last=now;
       const c=s.c;
       c.setTransform(s.ratio,0,0,s.ratio,0,0);
-      c.clearRect(0,0,s.w+2,s.h+2);c.lineCap='round';c.lineJoin='round';
-      const lite=s.mode==='eco'||s.low>=4||s.jobs.length>8;
+      // Only clear the preceding flight's painted area, including the tail and captions.
+      const old=s.dirty;
+      if(old&&old.x<old.r){
+        const x=Math.max(0,Math.floor(old.x)-3),y=Math.max(0,Math.floor(old.y)-3);
+        c.clearRect(x,y,Math.min(s.w+1,Math.ceil(old.r)+3)-x,Math.min(s.h+1,Math.ceil(old.b)+3)-y)
+      }
+      const area=s.dirty={x:s.w,y:s.h,r:0,b:0};
+      c.lineCap='round';c.lineJoin='round';
+      const busy=s.low>=3||s.jobs.length>8;
       let count=0;
       for(const j of s.jobs){
         const age=s.clock-j.start,stopAt=j.duration+j.after;
@@ -821,19 +874,25 @@ const CardShow = (() => {
         s.jobs[count++]=j;
         if(age<0)continue;
         const t=age/j.duration,q=(age-j.duration)/j.after;
+        const lite=s.mode==='eco'||busy&&!!j.secondary;
         if(t<1&&!j.celebrate){
           const P=position(j,t);
+          markArea(area,P.x,P.y,(j.kind==='play'?176:153)*j.unit);
+          if(t<.4)markArea(area,j.from.x,j.from.y,58*j.unit);
           if(t<.4&&!j.secondary&&!lite)halo(c,j.from.x,j.from.y,52*j.unit,j.features.f,1-t*2.5);
           if(!lite&&!j.secondary&&j.kind==='draw'){
             // Open the skin's seal at the draw pile, away from the new hand.
             const d=160*j.unit;
             const x=clamp(j.from.x,d*.31,s.w-d*.31),y=clamp(j.from.y,d*.27,s.h-d*.29);
-            TablePaint110.frame(c,j.skin.id,t,d,x,y,.98)
+            markArea(area,x,y,d*.54);
+            TablePaint110.frame(c,j.skin.id,t,d,x,y,.98,j.seal)
           }
-          tail(c,j,t,lite);movingCard(c,j,P,t,lite);caption(c,j,P,t)
+          tail(c,j,t,lite||busy&&j.kind==='deal',P,area);movingCard(c,j,P,t,lite);caption(c,j,P,t,area)
         }else{
+          const reach=(j.celebrate?1.35:1)*j.unit*(j.kind==='drop'?218:182);
+          markArea(area,j.to.x,j.to.y,reach);
           arrival(c,j,q,lite);
-          if(!j.celebrate)caption(c,j,j.to,t)
+          if(!j.celebrate)caption(c,j,j.to,t,area)
         }
       }
       s.jobs.length=count;
@@ -848,11 +907,10 @@ const CardShow = (() => {
     if(area.width<2||area.height<2)return;
     const mode=WssMotion.eco()?'eco':area.width<920||matchMedia('(pointer: coarse)').matches?'mobile':'large';
     const mobile=mode!=='large',eco=mode==='eco';
-    const max=eco?5:mobile?10:14;
+    const max=eco?20:32;
     const features=inks[skin.id];
     if(!features)return;
-    sprite(skin.id);TablePaint110.warm(skin.id);
-    for(const m of moves)if(m.face?.id)ensureArt(m.face.id);
+    sprite(skin.id);const seal=TablePaint110.warm(skin.id);
     let s=active.get(root);
     if(s&&(!s.canvas.isConnected||s.mode!==mode||Math.abs(s.w-area.width)>1||Math.abs(s.h-area.height)>1)){
       cancelAnimationFrame(s.frame);detach(s);s=null
@@ -868,6 +926,9 @@ const CardShow = (() => {
       const after=m.after||Math.round((play?746:deal?355:drop?478:588)*(eco?.62:1));
       const start=s.clock+(m.delay??Math.min(315,(deal?44:62)*i));
       const job={...m,features,skin,seed:skin.id+i,unit,w:s.w,h:s.h,duration,after,start,
+        distance:Math.hypot(m.to.x-m.from.x,m.to.y-m.from.y)||1,
+        frontSheet:m.face?.id?ensureArt(m.face.id):null,
+        seal,spellSheet:m.spell!=null?TablePaint110.warm(m.spell):seal,
         foil:m.foil??window.W81?.foil?.()??0,serial:++sequence,big:!!m.big||play,
         bend:m.bend??(total>1?(i%3-1)*16:0)};
       queued.push(job);
@@ -1030,7 +1091,7 @@ const CardShow = (() => {
       if(!q&&seat===me)q=hand;
       seatCache.set(tag,q||cursor);return q||cursor
     }
-    return {zone,fresh}
+    return {zone,fresh,w:box.width,h:box.height}
   }
   // Compare physical IDs only. Cards hidden by a remote player never acquire a face.
   function zones(game){
@@ -1192,7 +1253,16 @@ const CardShow = (() => {
       if(finish&&!lite)foil(c,{foil:finish},pulse);
       c.restore();
     }
-    return {paint,style,skin,lite};
+    // Only the dedicated drag overlay calls this. Shared game canvases manage their own clears.
+    let region;
+    function repaint(c,x,y,now,scale,landing){
+      if(region)c.clearRect(region.x,region.y,region.r-region.x,region.b-region.y);
+      paint(c,x,y,now,scale,landing);
+      const a=region={x,y,r:x,b:y};
+      markArea(a,x,y,Math.ceil(200*scale)+5);
+      for(const pt of trail)markArea(a,pt.x,pt.y,114)
+    }
+    return {paint,repaint,style,skin,lite};
   }
   const released=new WeakMap();
   function releasePoint(game,uid,x,y){
@@ -1246,6 +1316,14 @@ const CardShow = (() => {
       const next=b.changed.filter(m=>!m.public);
       const list=timeline.concat(next).slice(0,18).map(m=>({...m,from:m.fixedFrom||xy.zone(m.from,m.uid,prev,m.ref),to:m.fixedTo||xy.zone(m.to,m.uid,null,m.ref)}));
       if(lastBattle?.game===b.game)lastBattle.points=xy.fresh;
+      // Hand-count badges can sit almost outside a short landscape table.
+      // Start each revealed card inside its seat and land on whole pixels.
+      // Preserve the exact point of a manual drag.
+      const inset=(v,m,size)=>Math.round(clamp(v,Math.min(m,size/2),Math.max(size/2,size-m)));
+      for(const card of list)if(card.kind==='play'){
+        if(!card.fixedFrom&&card.from)card.from={x:inset(card.from.x,46,xy.w),y:inset(card.from.y,60,xy.h)};
+        if(card.to)card.to={x:Math.round(card.to.x),y:Math.round(card.to.y)}
+      }
       animate(b.root,b.skin,list);
     })
   }

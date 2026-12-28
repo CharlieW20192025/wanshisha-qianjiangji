@@ -8,7 +8,7 @@
  #lobby-screen #btn-open-battle-drawer>div:last-child #open-crane{font-size:0!important}
  #open-crane:after{content:'鹤引三境';font-size:11px}
 }
-body:has(#twins83[open]){overflow:hidden!important}
+body:is(#twins83[open],[data-scene135~="twins83"]){overflow:hidden!important}
 #twins83{
  --gold:#ffe2a2;--teal:#8cead6;--line:#f1d69c51;--font:'STKaiti','KaiTi','Songti SC','SimSun',serif;
  position:fixed;inset:0;margin:auto;padding:0;width:min(1160px,100vw);height:min(900px,100dvh);max-width:none;max-height:none;border:1px solid var(--line);border-radius:20px;overflow:auto;overscroll-behavior:contain;color:#fff4df;background:linear-gradient(115deg,#091822ed,#0a292ae8),url(ink/bg_ev_trial.webp) center/cover;
@@ -988,7 +988,7 @@ body #twins83.tide[open] .routeMeter109{width:max-content;max-width:100%;padding
 body #twins83.tide[open] .routeMeter109:empty{display:none}
 body #twins83.tide[open] .ledger109{margin:9px 0;padding:10px 12px;border-block:1px solid #9be1d45e;background:linear-gradient(90deg,#0d393fc7,#0a182d);text-align:left}
 body #twins83.tide[open] .ledger109 small{color:#c9e9ef}
-body #twins83.tide[open] .ledger109 div:has(button){display:flex;gap:6px;margin-top:8px}
+body #twins83.tide[open] .ledger109 div:where(:not(#battle-screen,#battle-screen *)):has(button){display:flex;gap:6px;margin-top:8px}
 body #twins83.tide[open] .ledger109 button{flex:1;min-height:38px;padding:5px 8px;font-size:15px}
 body #twins83.tide[open] .tags109{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0;line-height:1.2}
 body #twins83.tide[open] i.tag109{display:inline-flex;align-items:center;justify-content:center;min-height:23px;padding:2px 7px;border:1px solid color-mix(in srgb,var(--ink) 52%,transparent);border-radius:4px 8px;background:#081626;color:var(--ink);font-style:normal;font-weight:700;font-size:12px;white-space:nowrap}

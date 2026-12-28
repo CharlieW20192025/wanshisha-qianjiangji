@@ -1,7 +1,7 @@
 /* 鹤刃行 · Only the two launchers and the enclosing dialog share the game's cascade. */
 #crane-edge[open]{position:fixed!important;inset:0!important;display:block!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;border:0!important;outline:0!important;overflow:hidden!important;transform:none!important;animation:none!important;border-radius:0!important;background:#07151b!important;color:#ffedcd!important}
 #crane-edge::backdrop{background:#06121b}
-body:has(#crane-edge[open]){overflow:hidden!important}
+body:is(#crane-edge[open],[data-scene135~="crane-edge"]){overflow:hidden!important}
 #title-splash-screen.classic-open #premiere109{margin-left:calc(-1 * var(--edge-gap))}
 #title-splash-screen{--edge-gap:82px;--edge-btn:152px}
 #title-splash-screen #edge-cover{display:none!important}

@@ -68,10 +68,10 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
 <meta name="application-name" content="万界狂想曲" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=stars-57a60d00" />
 <link rel="icon" type="image/x-icon" href="app_5a.ico?v=stars-57a60d00" />
-<link rel="manifest" href="manifest.webmanifest?v=134" />
+<link rel="manifest" href="manifest.webmanifest?v=135" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=stars-57a60d00" />
 
-<title>万界狂想曲 | V134 笔走轻锋</title>
+<title>万界狂想曲 | V135 行云流水</title>
 <link rel="preload" href="festival/gifts.webp" as="image" fetchpriority="high">
 <script>if(location.protocol!=='file:')for(const i of [1,0])document.write('<link rel="preload" href="ink/puppet84-'+i+'.webp" as="image" fetchpriority="high">')</script>
 <link rel="preload" href="ink/worlds-title.webp" as="image" fetchpriority="high">
@@ -428,14 +428,14 @@ body #wss-entry-portal.active{display:grid;place-items:center;z-index:2147483600
  #view-finance #fin-market-list [data-good-id] small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
  #view-finance #fin-market-list [data-good-id].hero-art-card{animation:none}
  body #view-finance :is(#fin-fixed-list,#fin-orders-list){max-height:none!important;overflow:visible!important}
- body #view-finance:has(#desk-bank92)>div:has(#fin-market-list){align-items:start;gap:10px}
- body #view-finance:has(#desk-bank92)>div:has(#fin-market-list)>div{padding:10px!important}
+ body #view-finance:has(#desk-bank92)>div:where(:not(#battle-screen,#battle-screen *)):has(#fin-market-list){align-items:start;gap:10px}
+ body #view-finance:has(#desk-bank92)>div:where(:not(#battle-screen,#battle-screen *)):has(#fin-market-list)>div{padding:10px!important}
  body #view-finance #bank91-stock{margin-block:6px!important}
  body #view-finance #bank91-stock:empty{display:none}
  #view-finance #fin-market-list,.pages92{font-variant-numeric:tabular-nums}
  body #view-finance #fin-market-list>div{contain:layout style}
  body #view-finance #fin-chart-canvas{display:block}
- body #view-finance div:has(>#fin-chart-canvas){height:clamp(128px,22vh,240px)}
+ body #view-finance div:where(:not(#battle-screen,#battle-screen *)):has(>#fin-chart-canvas){height:clamp(128px,22vh,240px)}
  body #view-heroes #compendium-grid,body #rep-projects-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
  body #view-achievements #ach-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
  #view-heroes #compendium-grid>div{padding:10px}
@@ -449,8 +449,8 @@ body #wss-entry-portal.active{display:grid;place-items:center;z-index:2147483600
 }
 @media(min-width:960px) and (max-height:740px){
  body :is(#view-finance,#view-heroes,#view-reputation,#view-owned,#view-achievements,#view-cards)>div:first-child{padding:8px!important}
- #view-finance div:has(>#fin-trade-qty){gap:4px}
- body #view-finance div:has(>#fin-chart-canvas){height:120px}
+ #view-finance div:where(:not(#battle-screen,#battle-screen *)):has(>#fin-trade-qty){gap:4px}
+ body #view-finance div:where(:not(#battle-screen,#battle-screen *)):has(>#fin-chart-canvas){height:120px}
 }
 #wss-bamboo-counter[data-alias92]:not([data-alias92=""])::before{content:attr(data-alias92) "　·　";color:#ffe0a2}
 body #rename92[open]{background:linear-gradient(140deg,#213348,#0c1629 60%,#271f28)!important;isolation:isolate}
@@ -568,8 +568,8 @@ body #rename92[open]{background:linear-gradient(140deg,#213348,#0c1629 60%,#271f
  }
  document.addEventListener('DOMContentLoaded',init)
  return {count,page,show,label,desktop,market,finance}
-})()</script><link rel="stylesheet" href="unite95.css?v=river110"><script src="unite95.js?v=river110-quill1181&stones=1"></script><link rel="stylesheet" href="ocean97.css">
-<link rel="stylesheet" href="clearing101.css">
+})()</script><link rel="stylesheet" href="unite95.css?v=river110"><script src="unite95.js?v=river110-quill1181&stones=1"></script><link rel="stylesheet" href="ocean97.css?fx=flow135">
+<link rel="stylesheet" href="clearing101.css?fx=flow135">
 <link rel="stylesheet" href="economy104.css?v=econ107">
 <style>
 #bridge108{background:#0b272e;border:1px solid #376062;border-radius:12px;padding:10px 12px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:9px 0;color:#c1ede5;font-size:13px;line-height:1.55}
@@ -600,7 +600,7 @@ body #clearing101 select{font-size:16px;min-height:42px}
 }
 @media(max-width:374px){body #clearing101 nav.econNav{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-height:500px) and (orientation:landscape){body #clearing101 header{position:static}body #clearing101 .xnote{top:0}body #account-modal>div:first-child{max-width:94vw!important}body #account-modal #acct-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}body #account-modal #acct-form>*{min-width:0}body #account-modal #acct-form>:nth-child(n+3){grid-column:1/-1}}
-</style><link rel="stylesheet" href="cinema109.css?v=meridian1">
+</style><link rel="stylesheet" href="cinema109.css?v=meridian1&fx=flow135">
 <style id="study112">
 /* 研习室共用标准对话框。列表与详情各自滚动，手机下将目录收在顶部。 */
 #damage112,.lab-entry112{border:1px solid #9b844c;border-radius:9px;padding:7px 12px;background:linear-gradient(125deg,#49391e,#242031);color:#ffe6a2;font-weight:800;cursor:pointer;font-size:13px}
@@ -6492,7 +6492,7 @@ body.wss-in-battle #wss-season-stage .wss-sp {
 .pv-row{flex-wrap:wrap;gap:18px}.pv-controls{flex:1 1 100%;gap:8px}.pv-controls button{width:36px;height:36px}
 .pv-dialog{min-height:84px;gap:14px}.pv-scrub{font-size:11px;letter-spacing:1px}#btn-start-game-hero{width:100%}.pv-bottom{bottom:max(20px,env(safe-area-inset-bottom))}}
 @media(max-height:510px){.pv-row{flex-wrap:nowrap;gap:10px;padding-top:8px}.pv-dialog{margin-bottom:8px;min-height:0}#pv-line{font-size:15px;line-height:1.2}#pv-face{width:36px}#pv-name{font-size:11px}.pv-top{top:10px}.pv-logo{font-size:30px}.pv-bottom{bottom:10px}#btn-start-game-hero{width:32%;height:41px;font-size:16px;gap:5px}.pv-scrub{font-size:10px}#pv-time{display:none}}
-body:has(#title-splash-screen:not(.title-hidden)) #wss-dream-dock,body:has(#battle-screen:not(.hidden)) #wss-dream-dock{display:none!important}
+body:is(#title-splash-screen:not(.title-hidden),[data-scene135~="title"]) #wss-dream-dock,body:is(#battle-screen:not(.hidden),[data-scene135~="battle"]) #wss-dream-dock{display:none!important}
 #title-splash-screen button:focus-visible{outline:2px solid #ffe7ae;outline-offset:4px}
 @media(max-width:520px){.pv-top nav{gap:4px}#title-acct-label{max-width:62px}.pv-top button{letter-spacing:0;padding:8px 6px}}
 @media(max-width:355px){.pv-logo{font-size:25px}}
@@ -6737,7 +6737,7 @@ html.w66-quiet #title-splash-screen.title-hidden{display:none!important}
  #opponents-row{grid-column:1;grid-row:2;align-self:start}
  #battle-center-grid{grid-column:1;grid-row:3}
  #player-dashboard{grid-column:2;grid-row:2/4;align-self:start}
- #battle-screen:has(#tutorial-coach-bar:not(.hidden)) #tutorial-coach-bar{grid-row:4}
+ #battle-screen #tutorial-coach-bar:not(.hidden){grid-row:4}
  #table-play-zone{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:5px;column-gap:5px;min-height:123px}
  #table-play-zone .battle-center-well,#response-banner{max-height:98px;overflow-y:auto}
  #player-dashboard>div:first-child{gap:2px;padding-bottom:2px}
@@ -6790,6 +6790,50 @@ body.wss-in-battle #toast{top:max(6px,env(safe-area-inset-top));bottom:auto;max-
 <script>
 
 // 演出只读取对局状态。位移、特效和延时清理全部独立于结算。
+// A card flight changes the DOM on almost every hit. Keep document-level layout
+// tied to screen transitions, rather than invalidating all descendants per card.
+(function bindScene135(){
+ const by=id=>document.getElementById(id);
+ function init(){
+  const {body,documentElement:html}=document;
+  const screens=['view-cards','view-heroes','view-owned','view-reputation','view-achievements','view-rules','view-online','view-finance'];
+  const fixed=['view-play','title-splash-screen','battle-screen','lobby-screen','gameover-modal','response-modal','wss-battle-drawer','wss-bag-modal','view-gacha',...screens];
+  const shown=(id,flag='hidden')=>{const el=by(id);return !!el&&!el.classList.contains(flag)};
+  const attr=(el,states)=>{
+    const val=states.filter(Boolean).join(' ');
+    if(el.getAttribute('data-scene135')!==val)el.setAttribute('data-scene135',val)
+  };
+  function sync(){
+   const play=shown('view-play'),battle=shown('battle-screen');
+   const dialogs=document.querySelectorAll('dialog[open]');
+   const flags=[
+    play?'play':'away',battle&&'battle',play&&battle&&'board',play&&shown('lobby-screen')&&'lobby',
+    shown('title-splash-screen','title-hidden')&&'title',shown('wss-battle-drawer')&&'drawer',
+    shown('gameover-modal')&&'over',shown('response-modal')&&'response',shown('wss-bag-modal')&&'bag',
+    shown('view-gacha')&&'gacha',by('phone-actions')&&'phone',by('phone-sheet')&&'sheet',
+    screens.some(id=>shown(id)&&by(id).matches('body>main>section'))&&'page'
+   ];
+   for(const id of ['screen109','clearing101','crane-edge','guild97','twins83','seaGate','prison','star93'])
+    if(by(id)?.hasAttribute('open'))flags.push(id);
+   if(by('show89')?.matches('.cinema89[open]'))flags.push('movie');
+   attr(body,flags);
+   attr(html,[dialogs.length>0&&'modal',play&&body.classList.contains('in-battle-mode')&&'playing'])
+  }
+  const watch=new MutationObserver(sync);
+  for(const id of fixed)if(by(id))watch.observe(by(id),{attributes:true,attributeFilter:['class']});
+  watch.observe(body,{attributes:true,attributeFilter:['class']});
+  const relevant=n=>n.nodeType===1&&(n.tagName==='DIALOG'||n.id==='phone-actions'||n.id==='phone-sheet');
+  new MutationObserver(list=>{
+   for(const e of list){
+    if(e.type==='attributes'){if(e.target.tagName==='DIALOG'){sync();break}continue}
+    for(const n of e.addedNodes)if(relevant(n))return sync();
+    for(const n of e.removedNodes)if(relevant(n))return sync()
+   }
+  }).observe(body,{subtree:true,attributes:true,attributeFilter:['open'],childList:true});
+  sync()
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()
+})();
 const WssMotion=(()=>{
  const by=id=>document.getElementById(id),media=matchMedia('(prefers-reduced-motion: reduce)');
  const reduced=()=>media.matches||document.documentElement.classList.contains('wss-still');
@@ -6810,7 +6854,7 @@ const WssMotion=(()=>{
  function point(el){
   const r=el?.getBoundingClientRect();
   if(!r||r.width<1||r.height<1)return null;
-  return {x:clamp(r.left+r.width*.5,25,innerWidth-25),y:clamp(r.top+r.height*.5,52,innerHeight-32),w:r.width,h:r.height}
+  return {rawX:r.left+r.width*.5,x:clamp(r.left+r.width*.5,25,innerWidth-25),y:clamp(r.top+r.height*.5,52,innerHeight-32),w:r.width,h:r.height}
  }
  function pin(i){
   const el=face(i),at=point(el);
@@ -6818,19 +6862,26 @@ const WssMotion=(()=>{
   if(!at)return point(by('table-played-cards'));
   const parent=el.closest('#opponents-row');
   if(parent){
-   const area=parent.getBoundingClientRect(),r=el.getBoundingClientRect();
-   const x=r.left+r.width*.5;
+   const area=parent.getBoundingClientRect();
+   const x=at.rawX;
    if(x<area.left||x>area.right){
     at.edge=x<area.left?'‹':'›';at.x=at.edge==='‹'?area.left+6:area.right-6
    }
   }
   return at
  }
+ // Keep transient canvases out of the document's top-level sibling list.
+ const effects=document.createElement('div');
+ effects.id='battle-fx135';effects.style.display='contents';effects.setAttribute('aria-hidden','true');
+ function overlay(){
+   if(!effects.isConnected)document.body.append(effects);
+   return effects
+ }
  function mount(node,p,z=24){
   node.setAttribute('aria-hidden','true');
   Object.assign(node.style,{position:'fixed',pointerEvents:'none',zIndex:String(z),left:p.x+'px',top:p.y+'px'});
   node.classList.add('w66-float');
-  document.body.append(node);
+  overlay().append(node);
   return node
  }
  let bound=null,view=-1,hand=[],selection='',lastStats=new Map(),turn='',tasks=[],raf=0,clock=0;
@@ -6844,20 +6895,23 @@ const WssMotion=(()=>{
   document.querySelectorAll('.w66-float').forEach(n=>n.remove());
   bound=null;view=-1;turn='';lastStats.clear();hand=[];selection='';
  }
- function onceFrame(key,fn){
-   pending.set(key,fn);
+ // Resolve all portrait anchors before the first effect enters the DOM.
+ function onceFrame(key,fn,...seats){
+   pending.set(key,{fn,seats});
    if(!batch)batch=requestAnimationFrame(()=>{
     batch=0;const list=[...pending.values()];pending.clear();
-    if(active())for(const f of list)f()
+    if(!active())return;
+    const points=new Map();
+    for(const request of list)for(const id of request.seats)if(!points.has(id))points.set(id,pin(id));
+    for(const {fn,seats} of list)fn(...seats.map(id=>points.get(id)))
    })
  }
  const inks={venom:'#a6ff70',shade:'#b792ff',water:'#78bfff',bloom:'#fc7153',thunder:'#6ccfff',volley:'#ffeea5',strike:'#ff955e',pierce:'#fff1b6',guard:'#68dcff',break:'#98ebff',dodge:'#7fe5ff',counter:'#d0a7ff',heal:mint,rescue:mint,charge:gold,burn:'#ff8035',frost:ice,shock:'#ffee79',danger:'#ff405f',dragon:'#ffae44',void:'#dd90ff',skill:gold,fall:'#cfb99a',mirror:'#cb91ff'};
  function impact(idx,kind='strike',weight=1,wait=0){
   if(!active()||reduced())return;
-  TablePaint110.warm(kind);
-  onceFrame('hit'+idx+kind,()=>{
-   if(reduced())return;
-   const at=pin(idx);if(!at||at.edge)return;
+  const sheet=TablePaint110.warm(kind);
+  onceFrame('hit'+idx+kind,at=>{
+   if(reduced()||!at||at.edge)return;
    const big=kind==='dragon'||kind==='void'||kind==='rescue';
    const dia=Math.min(innerWidth*.88,big?336:Math.max(156,Math.min(240,at.w*2.32)));
    const c=document.createElement('canvas'),dpr=eco()?1:Math.min(devicePixelRatio||1,1.5);
@@ -6872,10 +6926,15 @@ const WssMotion=(()=>{
      if(old.idx!==idx||old.kind!==kind||Math.abs(old.start-start)>110)continue;
      old.c.remove();tasks.splice(i,1)
    }
-   while(tasks.length>=(eco()?3:7))tasks.shift().c.remove();
-   tasks.push({idx,kind,context,c,start,duration:big?960:kind==='heal'?780:kind==='strike'?520:648,weight:clamp(weight,1,4)});
+   // Keep different targets and kinds alive during a chain. Prefer replacing
+   // repeated feedback at the same seat to evicting a different player's hit.
+   if(tasks.length>=(eco()?10:24)){
+    const i=tasks.findIndex(t=>t.idx===idx&&t.kind===kind);
+    tasks.splice(i<0?0:i,1)[0].c.remove()
+   }
+   tasks.push({idx,kind,context,c,sheet,start,duration:big?960:kind==='heal'?780:kind==='strike'?520:648,weight:clamp(weight,1,4)});
    if(!raf)raf=requestAnimationFrame(tick)
-  })
+  },idx)
  }
  function tick(now){
   raf=0;
@@ -6890,10 +6949,10 @@ const WssMotion=(()=>{
   }
   if(tasks.length)raf=requestAnimationFrame(tick)
  }
- function paint({context:g,kind:k,weight},u){
+ function paint({context:g,kind:k,weight,sheet},u){
   const c=inks[k]||gold,pi=Math.PI,tau=2*pi,s=Math.sin,o=Math.cos,q=1-(1-u)**3,v=s(pi*u),flash=Math.min(1,u*14)*(1-u**1.6);
   g.clearRect(-110,-110,220,220);
-  if(particles()&&TablePaint110.hit(g,k,u,weight))return;
+  if(particles()&&TablePaint110.hit(g,k,u,weight,sheet))return;
   g.save();g.globalCompositeOperation='lighter';g.globalAlpha=flash;
   function path(d,w=1,b=c,f=''){const p=new Path2D(d);if(f){g.fillStyle=f;g.fill(p)}if(w){g.strokeStyle=b;g.lineWidth=w;g.stroke(p)}}
   function ring(r,w=1,a=0,b=tau,col=c){g.beginPath();g.arc(0,0,r,a,b);g.strokeStyle=col;g.lineWidth=w;g.stroke()}
@@ -6982,8 +7041,8 @@ const WssMotion=(()=>{
  function label(idx,text,color){
   if(!active())return;
   const id=Symbol('label');
-  onceFrame(id,()=>{
-   const at=pin(idx);if(!at)return;
+  onceFrame(id,at=>{
+   if(!at)return;
    const owner=at.edge||idx;
    if(at.edge)text=at.edge+' '+(G.players[idx]?.hero?.n||'')+' '+text;
    const stack=[...document.querySelectorAll('.w66-note[data-owner="'+owner+'"]')];
@@ -7007,7 +7066,7 @@ const WssMotion=(()=>{
    if(reduced()){setTimeout(()=>el.remove(),850);return}
    const wait=clamp(flyUntil-performance.now(),0,195);
    play(el,[{opacity:0,transform:'translate(-50%,8px) scale(.72)'},{offset:.17,opacity:1,transform:'translate(-50%,-3px) scale(1.09)'},{offset:.34,opacity:1,transform:'translate(-50%,-5px) scale(1)'},{offset:.76,opacity:1,transform:'translate(-50%,-12px)'},{opacity:0,transform:'translate(-50%,-23px)'}],1060,wait,'linear',true)
-  })
+  },idx)
  }
  function shake(heavy=false,el=by('battle-screen')){
   if(!el||reduced()||eco()||window.__WSS_SHAKE===false||!active())return;
@@ -7096,8 +7155,8 @@ const WssMotion=(()=>{
 
  function trail(src,target,kind){
   if(!active()||reduced()||eco()||!src||src===target)return;
-  onceFrame('trail'+target.idx,()=>{
-   const a=pin(src.idx),b=pin(target.idx);if(!a||!b||b.edge)return;
+  onceFrame('trail:'+src.idx+':'+target.idx+':'+kind,(a,b)=>{
+   if(!a||!b||b.edge)return;
    const d=Math.hypot(b.y-a.y,b.x-a.x);if(d<65)return;
    if(particles()&&TablePaint110.trail(src,target,kind,a,b,clamp(flyUntil-performance.now()-150,0,125)))return;
    const ray=mount(document.createElement('i'),a,21);
@@ -7105,7 +7164,7 @@ const WssMotion=(()=>{
    const angle=Math.atan2(b.y-a.y,b.x-a.x);
    const k=(x,w,opacity)=>({opacity,transform:'rotate('+angle+'rad) translateX('+d*x+'px) scaleX('+w*d/100+')'});
    play(ray,[k(0,.02,0),{...k(.08,.58,.92),offset:.39},{...k(.65,.35,1),offset:.74},k(1,.01,0)],232,clamp(flyUntil-performance.now()-145,0,65),'linear',true)
-  })
+  },src.idx,target.idx)
  }
  function lob(el,x,y,key){
   el.style.transition='none';el.classList.add('w66-float');
@@ -7218,7 +7277,7 @@ const WssMotion=(()=>{
   });
   for(const node of [battle,by('view-play')])if(node)observer.observe(node,{attributes:true,attributeFilter:['class']})
  });
- return {recast,reduced,particles,eco,prefs,impact,shake,trail,cast,clean,label,battlePaint,lob,collect,carousel,enter,result,cinematic,tones}
+ return {overlay,recast,reduced,particles,eco,prefs,impact,shake,trail,cast,clean,label,battlePaint,lob,collect,carousel,enter,result,cinematic,tones}
 })();
 
 </script>
@@ -7550,8 +7609,8 @@ body #view-play #lobby-screen.wss-v29-stage{height:100%!important;min-height:0!i
 /* 战场从上到下为对手、桌面、操作和手牌 */
 </style>
 <style id="phone-battle" media="(orientation:landscape) and (max-height:600px) and (max-width:1200px) and (any-pointer:coarse), (orientation:landscape) and (max-height:530px) and (max-width:940px), (orientation:portrait) and (max-width:700px)">
-body.in-battle-mode:has(#view-play:not(.hidden))>header{display:none!important}
-body.phone-menu.in-battle-mode:has(#view-play:not(.hidden))>header{display:flex!important;position:fixed!important;inset:var(--top) var(--right) auto var(--left);z-index:46}
+body.in-battle-mode:is(#view-play:not(.hidden),[data-scene135~="play"])>header{display:none!important}
+body.phone-menu.in-battle-mode:is(#view-play:not(.hidden),[data-scene135~="play"])>header{display:flex!important;position:fixed!important;inset:var(--top) var(--right) auto var(--left);z-index:46}
 #view-play #battle-screen:not(.hidden){display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.04fr) minmax(0,.75fr) minmax(0,1fr);height:100%;min-height:0!important;gap:4px!important;padding:3px 0!important;background:radial-gradient(ellipse at 50% 40%,#163040b8,#070e1df5)}
 #battle-screen>:is(div:first-child,#tutorial-coach-bar,#battle-chat-box),#player-dashboard :is(#player-hero-info,#player-equips,#player-skills-bar,#tactics-command-bar){display:none!important}
 #battle-screen #opponents-row{display:grid!important;grid-area:1/1;grid-template-columns:repeat(var(--seat-count,1),minmax(0,1fr))!important;align-self:stretch;max-width:min(100%,calc(var(--seat-count,1)*230px))!important;width:100%;margin:0 auto;gap:5px!important;padding:0 2px;overflow:visible;min-height:0}
@@ -7657,7 +7716,7 @@ body.phone-menu #phone-sheet{top:calc(40px + var(--top))}
 /* 配置、点将、登录和对局弹窗 */
 body>header :is(#btn-toolbox-more,#btn-global-claim-all)>span:first-of-type{display:inline!important}
 body #toast{pointer-events:none}
-body:has(#wss-battle-drawer:not(.hidden))>header{z-index:1}
+body:is(#wss-battle-drawer:not(.hidden),[data-scene135~="drawer"])>header{z-index:1}
 #wss-battle-drawer,body>.fixed[id$="-modal"]{padding:calc(var(--top) + 4px) var(--right) var(--bottom) var(--left)!important}
 #wss-battle-drawer .wss-battle-drawer-panel,body>.fixed[id$="-modal"]>div:first-child{max-height:100%!important}
 #wss-battle-drawer .wss-battle-drawer-panel{height:100%;max-width:980px}
@@ -7784,7 +7843,7 @@ body>main>section:not(#view-play)>div:first-child h2{font-size:16px;line-height:
 #view-finance .imperial-panel:has(>div>canvas){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px}
 #view-finance .imperial-panel:has(>div>canvas)>div{grid-column:2;margin:0}
 #view-finance .imperial-panel:has(>div>canvas)>div:first-child{grid-area:1/1}
-#view-finance .imperial-panel>div:has(>canvas){grid-area:2/1/6/2!important;height:clamp(86px,35vh,196px)!important}
+#view-finance .imperial-panel>div:where(:not(#battle-screen,#battle-screen *)):has(>canvas){grid-area:2/1/6/2!important;height:clamp(86px,35vh,196px)!important}
 #view-finance #fin-trade-qty{width:70px;min-width:0}
 #view-finance #btn-fin-exec-trade{padding-inline:5px}
 #view-finance .fin-tmode-btn{font-size:11px}
@@ -7794,8 +7853,8 @@ body>main>section:not(#view-play)>div:first-child h2{font-size:16px;line-height:
 #gameover-modal>div{overflow-y:auto!important}
 #gameover-modal>div>div:last-child{position:sticky;bottom:0;z-index:2;background:#0c1423}
 #gameover-modal #gameover-roster{min-height:46px}
-body:has(#gameover-modal:not(.hidden)) #toast{top:5px;bottom:auto}
-body:has(#phone-sheet) #wss-tut-overlay,body:has(#response-modal:not(.hidden)) #wss-tut-overlay{visibility:hidden}
+body:is(#gameover-modal:not(.hidden),[data-scene135~="over"]) #toast{top:5px;bottom:auto}
+body:is(#phone-sheet,[data-scene135~="sheet"]) #wss-tut-overlay,body:is(#response-modal:not(.hidden),[data-scene135~="response"]) #wss-tut-overlay{visibility:hidden}
 #wss-tut-coach{max-height:calc(var(--screen) - 20px);overflow:auto;padding:7px 10px}
 @media(max-width:550px){
  #player-dashboard #phone-actions button,#player-dashboard #player-controls button{padding:3px 5px!important;font-size:11px!important}
@@ -8407,7 +8466,7 @@ body :is(#btn-acct-submit,#btn-start-match,#btn-gacha-draw,#btn-stage-quick-matc
   #game-announcements :focus-visible { outline: 2px solid #ffda8d; outline-offset: 2px; }
 </style>
 <style id="prison-style">
-body:has(#prison[open]){overflow:hidden}
+body:is(#prison[open],[data-scene135~="prison"]){overflow:hidden}
 #prison{--p-line:#32485f;--p-sky:#78eade;--p-gold:#ffda90;color:#e6effb;background:#091423;border:1px solid #6b8997;border-radius:18px;box-shadow:0 24px 100px #000c;position:fixed;inset:0;margin:auto;padding:0;overflow:hidden;width:min(1080px,96vw);height:min(830px,93dvh);max-width:100%;max-height:100%;font-size:13px;line-height:1.45;color-scheme:dark}
 #prison:not([open]),#prison [hidden]{display:none!important}
 #prison[open]{display:flex;flex-direction:column}
@@ -8567,7 +8626,7 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
  #view-finance #fin-trade-qty{min-width:0;padding:5px 8px}
  #view-finance #fin-market-list{max-height:none!important;overflow:visible!important}
  body #view-finance .imperial-panel:has(canvas) div{min-width:0}
- body #view-finance .imperial-panel:has(canvas)>div:has(canvas){min-height:0;overflow:hidden;position:relative}
+ body #view-finance .imperial-panel:has(canvas)>div:where(:not(#battle-screen,#battle-screen *)):has(canvas){min-height:0;overflow:hidden;position:relative}
  #phone-sheet .phone-content #player-skills-bar button{min-height:43px;padding:8px 10px;font-size:13px}
  #phone-sheet .phone-content #player-skills-bar{display:flex;max-height:none!important}
  #phone-sheet .phone-content{min-height:0}
@@ -8583,7 +8642,7 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
 }
 @media (orientation:landscape) and (max-height:600px) and (max-width:1200px) and (any-pointer:coarse), (orientation:landscape) and (max-height:530px) and (max-width:940px) {
  body #view-finance .imperial-panel:has(canvas){align-items:start;grid-template-rows:auto auto auto auto 1fr;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);padding:7px!important;gap:5px 9px}
- body #view-finance .imperial-panel:has(canvas)>div:has(canvas){grid-area:2/1/6/2!important;height:clamp(112px,calc(var(--screen) - 166px - var(--top) - var(--bottom)),320px)!important}
+ body #view-finance .imperial-panel:has(canvas)>div:where(:not(#battle-screen,#battle-screen *)):has(canvas){grid-area:2/1/6/2!important;height:clamp(112px,calc(var(--screen) - 166px - var(--top) - var(--bottom)),320px)!important}
  body #view-finance .imperial-panel:has(canvas)>div:first-child{gap:3px}
  #view-finance #fin-pos-info{font-size:11px;gap:3px}
  #view-finance #fin-trade-preview{padding:4px}
@@ -8615,7 +8674,7 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
  body #view-finance #phone-finance{top:calc(var(--head) + var(--top));margin:0!important;gap:3px}
  body #view-finance #phone-finance button{font-size:12px;padding:3px 4px!important}
  body #view-finance #fin-market-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- body #view-finance .imperial-panel>div:has(>canvas){height:clamp(136px,calc(var(--screen) - 465px),285px)!important}
+ body #view-finance .imperial-panel>div:where(:not(#battle-screen,#battle-screen *)):has(>canvas){height:clamp(136px,calc(var(--screen) - 465px),285px)!important}
  body #view-finance .imperial-panel:has(canvas)>div{margin-top:6px}
  body #view-finance .imperial-panel:has(canvas)>div:first-child{margin-top:0}
  body #view-finance :is(.fin-tmode-btn,.fin-pct-btn){min-height:37px}
@@ -8644,9 +8703,9 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
  #prematch-pool-info{font-size:11px;line-height:1.4}
  #prematch-pool-info>div{font-size:11px;border-radius:8px;padding:3px 5px}
  #btn-prematch-blind{width:76px;flex:none;padding:7px 5px}
- html:has(body.in-battle-mode #view-play:not(.hidden)),body.in-battle-mode:has(#view-play:not(.hidden)){overflow:hidden!important;overscroll-behavior:none;height:var(--screen)!important;min-height:0!important}
- body.in-battle-mode:has(#view-play:not(.hidden)){display:flex!important;flex-direction:column;padding:var(--top) var(--right) var(--bottom) var(--left)!important}
- body.in-battle-mode:has(#view-play:not(.hidden)) :is(main,#view-play){display:flex;flex-direction:column;flex:1 1 0!important;min-height:0!important;min-width:0!important;overflow:hidden!important;padding:0!important;margin:0!important}
+ html:is(body.in-battle-mode #view-play:not(.hidden),[data-scene135~="playing"]),body.in-battle-mode:is(#view-play:not(.hidden),[data-scene135~="play"]){overflow:hidden!important;overscroll-behavior:none;height:var(--screen)!important;min-height:0!important}
+ body.in-battle-mode:is(#view-play:not(.hidden),[data-scene135~="play"]){display:flex!important;flex-direction:column;padding:var(--top) var(--right) var(--bottom) var(--left)!important}
+ body.in-battle-mode:is(#view-play:not(.hidden),[data-scene135~="play"]) :is(main,#view-play){display:flex;flex-direction:column;flex:1 1 0!important;min-height:0!important;min-width:0!important;overflow:hidden!important;padding:0!important;margin:0!important}
  body.in-battle-mode #view-play:not(.hidden) #battle-screen:not(.hidden){flex:1 1 0!important;height:auto!important;max-height:none!important;grid-template-rows:minmax(0,1.25fr) minmax(0,.84fr) minmax(0,1fr);gap:5px!important}
  #battle-screen #opponents-row{min-height:0!important;max-height:none!important;overflow:visible!important;grid-auto-rows:minmax(0,1fr);gap:4px!important}
  #battle-screen #opponents-row.two-rows{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:100%!important}
@@ -8676,7 +8735,7 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
  #player-dashboard #player-hand .card-item .wss-card-top{padding-inline:2px}
  #player-dashboard #player-hand .card-item .wss-card-title{font-size:13px}
  #phone-sheet #player-hero-info{flex-wrap:wrap}
- body:has(#phone-sheet) #wss-tut-overlay,body:has(#response-modal:not(.hidden)) #wss-tut-overlay{visibility:hidden}
+ body:is(#phone-sheet,[data-scene135~="sheet"]) #wss-tut-overlay,body:is(#response-modal:not(.hidden),[data-scene135~="response"]) #wss-tut-overlay{visibility:hidden}
 }
 @media(max-width:359px) and (orientation:portrait){
  body #view-finance #phone-finance button{font-size:11px;padding-inline:2px!important}
@@ -8686,7 +8745,7 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
 }
 
 @media (orientation:portrait) and (max-width:700px) {
- body.in-battle-mode:has(#view-play:not(.hidden)) #mobile-bottom-nav{display:none!important}
+ body.in-battle-mode:is(#view-play:not(.hidden),[data-scene135~="play"]) #mobile-bottom-nav{display:none!important}
  body #view-finance{flex:none!important;height:calc(var(--screen) - var(--head) - var(--foot) - var(--top) - var(--bottom));overflow:auto;overscroll-behavior:contain}
  body #view-finance #phone-finance{top:0}
  #battle-screen #player-dashboard #player-controls{max-width:100%;flex-wrap:nowrap}
@@ -8711,7 +8770,7 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
 }
 
 @media (orientation:portrait) and (max-width:700px) {
- body:not(.wss-zen-bg):has(#view-play.hidden) #mobile-bottom-nav{display:grid!important;position:fixed!important;inset:auto 0 0;z-index:40;height:calc(var(--foot) + var(--bottom));padding-bottom:var(--bottom)!important}
+ body:not(.wss-zen-bg):is(#view-play.hidden,[data-scene135~="away"]) #mobile-bottom-nav{display:grid!important;position:fixed!important;inset:auto 0 0;z-index:40;height:calc(var(--foot) + var(--bottom));padding-bottom:var(--bottom)!important}
  #lobby-screen .wss-v29-grid{gap:7px}
  #lobby-screen .wss-bamboo-stage{height:clamp(154px,calc(var(--screen) - 409px - var(--bottom) - var(--top)),292px)}
  #lobby-screen .wss-bamboo-slip{height:96%;width:auto;aspect-ratio:3/4;margin:0;translate:-50% -50%}
@@ -8750,7 +8809,7 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
 }
 
 @media (orientation:portrait) and (max-width:700px) {
- body:has(#wss-battle-drawer:not(.hidden)) :is(header.sticky,#mobile-bottom-nav){visibility:hidden}
+ body:is(#wss-battle-drawer:not(.hidden),[data-scene135~="drawer"]) :is(header.sticky,#mobile-bottom-nav){visibility:hidden}
  #wss-battle-drawer{padding:calc(5px + var(--top)) 6px var(--bottom)!important}
  #wss-battle-drawer .wss-battle-drawer-panel{height:100%;max-height:100%!important;border-radius:15px}
  .wss-battle-drawer-panel>div:first-child{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:9px;flex-shrink:0}
@@ -8859,15 +8918,15 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
 <script src="scroll821.js?v=93hd4&stones=1&race=131a&tips=brocade487a7e31b3"></script>
 <script src="quick-card.js"></script>
 <script src="poker-wardrobe.js?v=ink110&stones=1"></script>
-<script src="spectrum110.js?v=1-drag1191"></script>
-<script src="card-show.js?v=125"></script>
+<script src="spectrum110.js?v=1-drag1191&fx=flow135"></script>
+<script src="card-show.js?v=125&fx=flow135"></script>
 <link rel="stylesheet" href="card-drag.css?v=125">
-<script src="card-drag.js?v=125"></script>
+<script src="card-drag.js?v=125&fx=flow135"></script>
 <style id="bag-mobile-v80">
 #bag-category,#bag-tools,#bag-back{display:none}
 @media (max-width:1023px),(max-height:600px) and (pointer:coarse){
- body:has(#wss-bag-modal:not(.hidden)){overflow:hidden!important}
- body:has(#wss-bag-modal:not(.hidden)) #toast{z-index:9800;pointer-events:none;bottom:auto!important;top:12%;width:max-content;max-width:90vw}
+ body:is(#wss-bag-modal:not(.hidden),[data-scene135~="bag"]){overflow:hidden!important}
+ body:is(#wss-bag-modal:not(.hidden),[data-scene135~="bag"]) #toast{z-index:9800;pointer-events:none;bottom:auto!important;top:12%;width:max-content;max-width:90vw}
  body #wss-bag-modal{padding:max(4px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left))!important;height:100dvh;overscroll-behavior:contain}
  #wss-bag-modal>.bag-shell{height:100%;max-height:100%!important;min-height:0;border-radius:14px}
  #wss-bag-modal .bag-header{padding:7px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;flex:none}
@@ -9099,7 +9158,7 @@ body #vault81{width:640px}
 @media(max-width:370px){body .top81{font-size:11px;padding:3px 4px}body #top-yuanbao-pill,body #btn-global-claim-all{padding-inline:5px!important}#studio81 .head81{gap:3px}#mode81{max-width:76px}}
 @media(max-height:500px){#studio81{height:99dvh}.panel81 .head81,.panel81 .foot81,.bar81{padding-block:4px}#letterHero81{padding:12px}.paper81{padding:12px 18px}#gift81{margin:8px 0}.tips81{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}}
 body #toast{height:fit-content!important;min-height:0!important;width:max-content!important;max-width:min(90vw,480px)!important;max-height:min(24dvh,112px)!important;overflow:hidden!important;pointer-events:none!important;overflow-wrap:anywhere;line-height:1.55}
-body.wss-in-battle #toast,body:has(#gameover-modal:not(.hidden)) #toast{bottom:auto!important;top:max(6px,env(safe-area-inset-top))!important}
+body.wss-in-battle #toast,body:is(#gameover-modal:not(.hidden),[data-scene135~="over"]) #toast{bottom:auto!important;top:max(6px,env(safe-area-inset-top))!important}
 body :is(.wss-rail-dot,#nav-ach-dot,#nav-more-dot).hidden,body .wss-rail-dot[hidden]{display:none!important;animation:none!important}
 #battle-screen #player-hand [data-card-uid]{touch-action:none!important;-webkit-user-drag:none}
 #battle-screen #player-hand [data-card-uid].hand-replace{outline:2px solid #74fddb!important;outline-offset:-3px}
@@ -9198,28 +9257,28 @@ html.brief81 .orig81{display:block!important;font-size:12px;color:#b9ccd4;paddin
 #quickSkills81{display:grid;gap:6px;padding-bottom:9px}
 #quickSkills81 p{background:#0d2234;border-left:2px solid #50bcb7;border-radius:3px 9px;margin:0;padding:8px 10px;font-size:13px;color:#deebe8;line-height:1.65}
 #quickSkills81 strong{color:#ffde98}
-body:has(#phone-actions) #deskBrief81{display:none!important}
-body:has(#phone-actions) #battle-screen #opponents-row .opp-plate{--info81:56px}
-body:has(#phone-actions) #battle-screen #opponents-row .opp-plate .wss-opp-avatar{inset:0 0 auto!important;height:calc(100% - var(--info81))!important;overflow:hidden}
-body:has(#phone-actions) #battle-screen #opponents-row .wss-opp-avatar img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 17%!important}
-body:has(#phone-actions) #battle-screen #opponents-row .opp-plate>div:nth-child(2)>div:nth-child(2){
+body:is(#phone-actions,[data-scene135~="phone"]) #deskBrief81{display:none!important}
+body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate{--info81:56px}
+body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate .wss-opp-avatar{inset:0 0 auto!important;height:calc(100% - var(--info81))!important;overflow:hidden}
+body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .wss-opp-avatar img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 17%!important}
+body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate>div:nth-child(2)>div:nth-child(2){
  position:static!important;display:flex!important;box-sizing:border-box;height:var(--info81)!important;transform:none!important;
  margin:0!important;margin-top:0!important;padding:2px 4px 3px!important;gap:1px;justify-content:center!important;overflow:hidden;
  background:linear-gradient(115deg,#112539,#0a1428 70%,#24172c)!important;border-top:1px solid #b8b88377}
-body:has(#phone-actions) #battle-screen #opponents-row .opp-plate>div:nth-child(2){box-sizing:border-box;padding-top:calc(0px + var(--info81));display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:0}
-body:has(#phone-actions) #battle-screen #opponents-row .opp-plate>div:nth-child(2)>div:nth-child(2){flex:0 0 var(--info81)!important}
-body:has(#phone-actions) #battle-screen #opponents-row .opp-plate .opp-info-btn{top:1px;right:1px;z-index:9;width:28px;min-width:28px;min-height:27px;background:#08172ab3}
-body:has(#phone-actions) #battle-screen #opponents-row .opp-plate>div:nth-child(2)>div:nth-child(2)>div:first-child{line-height:14px;min-height:14px}
-body:has(#phone-actions) #battle-screen #opponents-row .opp-plate>div:nth-child(2)>div:nth-child(2)>div:first-child span{font-size:12px;line-height:14px;display:block}
-body:has(#phone-actions) #battle-screen #opponents-row .opp-plate .wss-hp-row{line-height:13px}
-body:has(#phone-actions) #battle-screen #opponents-row .opp-plate .wss-hp-row span{line-height:13px;min-width:0}
+body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate>div:nth-child(2){box-sizing:border-box;padding-top:calc(0px + var(--info81));display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:0}
+body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate>div:nth-child(2)>div:nth-child(2){flex:0 0 var(--info81)!important}
+body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate .opp-info-btn{top:1px;right:1px;z-index:9;width:28px;min-width:28px;min-height:27px;background:#08172ab3}
+body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate>div:nth-child(2)>div:nth-child(2)>div:first-child{line-height:14px;min-height:14px}
+body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate>div:nth-child(2)>div:nth-child(2)>div:first-child span{font-size:12px;line-height:14px;display:block}
+body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate .wss-hp-row{line-height:13px}
+body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate .wss-hp-row span{line-height:13px;min-width:0}
 @media(max-height:350px),(orientation:portrait) and (max-height:700px){
- body:has(#phone-actions) #battle-screen #opponents-row .opp-plate{--info81:48px}
- body:has(#phone-actions) #battle-screen #opponents-row .opp-plate .wss-hp-track,body:has(#phone-actions) #battle-screen #opponents-row .opp-plate .wss-sh-track{display:none}
+ body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate{--info81:48px}
+ body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate .wss-hp-track,body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate .wss-sh-track{display:none}
 }
 @media(orientation:portrait) and (max-width:375px){
- body:has(#phone-actions) #battle-screen #opponents-row .opp-plate .wss-hp-row span{font-size:10px}
- body:has(#phone-actions) #battle-screen #opponents-row .opp-plate>div:nth-child(2)>div:nth-child(2){padding-inline:2px!important}
+ body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate .wss-hp-row span{font-size:10px}
+ body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate>div:nth-child(2)>div:nth-child(2){padding-inline:2px!important}
 }
 
 #petals81{position:absolute;inset:0;width:100%;height:100%;pointer-events:none!important;user-select:none;z-index:6}
@@ -9236,16 +9295,16 @@ body:has(#phone-actions) #battle-screen #opponents-row .opp-plate .wss-hp-row sp
  #title-splash-screen.classic-open .pv-top nav{gap:3px}
  #title-splash-screen.classic-open .pv-top :is(button,#pv-mode){padding-inline:4px;font-size:11px}}
 
-body:has(#phone-actions) #battle-screen #opponents-row .opp-plate .wss-hp-wrap{min-width:0!important;width:100%;flex-shrink:0}
-body:has(#phone-actions) #battle-screen #opponents-row .opp-plate .wss-hp-row{min-width:0!important;width:100%}
-body:has(#phone-actions) #battle-screen #opponents-row .opp-plate .wss-hp-row>span{font-variant-numeric:tabular-nums;letter-spacing:-.25px}
-body:has(#phone-actions) #battle-screen #opponents-row .opp-plate>div:nth-child(2){padding-top:0}
+body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate .wss-hp-wrap{min-width:0!important;width:100%;flex-shrink:0}
+body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate .wss-hp-row{min-width:0!important;width:100%}
+body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate .wss-hp-row>span{font-variant-numeric:tabular-nums;letter-spacing:-.25px}
+body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate>div:nth-child(2){padding-top:0}
 #phone-sheet #player-hero-info .wss-zoom-pill{display:none!important}
 #phone-sheet #player-hero-info .portrait-frame img{width:100%!important;height:100%!important;object-fit:cover;object-position:center top}
 #phone-sheet #player-hero-info .portrait-frame{overflow:hidden}
 @media(max-width:720px){
- body:has(#phone-actions) #battle-screen #opponents-row.opp-dense .opp-plate{--info81:43px}
- body:has(#phone-actions) #battle-screen #opponents-row.opp-dense .opp-plate .wss-hp-row>span{font-size:10px!important}
+ body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row.opp-dense .opp-plate{--info81:43px}
+ body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row.opp-dense .opp-plate .wss-hp-row>span{font-size:10px!important}
 }
 @media(orientation:portrait) and (max-width:700px){
  #battle-screen #opponents-row.many-seats:has(>:nth-child(8)) .opp-plate:nth-child(n+5){transform:none!important}
@@ -9364,7 +9423,7 @@ body #odds813,body #win813{width:515px}
  .hall813 footer button{min-height:32px!important}
 }
 @media(prefers-reduced-motion:reduce){.hall813 .gacha-stage *{animation:none!important}}
-html:has(dialog[open]) .hall813 .gacha-stage *{animation-play-state:paused!important}
+html:is(dialog[open],[data-scene135~="modal"]) .hall813 .gacha-stage *{animation-play-state:paused!important}
 
 
 #letterHero81[data-season=red]{position:relative;overflow:hidden;border-bottom:1px solid #e3b777;background:radial-gradient(ellipse at 82% 0%,#ef7254,transparent 38%),linear-gradient(115deg,#680f22,#c3332c 60%,#7f172a);box-shadow:inset 0 -5px #6f122888;color:#ffe6a7}
@@ -9618,7 +9677,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
 @media(prefers-reduced-motion:no-preference){body:not(.perf-eco) #shop82[open] .holo82 .gpu82{--fan82:fanTurn82}}
 
 </style>
-<link rel="stylesheet" href="twins83.css?v=roads110&tide=120.1&layout=122.2">
+<link rel="stylesheet" href="twins83.css?v=roads110&tide=120.1&layout=122.2&fx=flow135">
 <style>
 /* 背景随场景换色，只移动已经绘好的光层。 */
 @media(prefers-reduced-motion:no-preference){
@@ -9775,7 +9834,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <nav>
       <button id="btn-title-account"><i id="title-acct-dot"></i><span id="title-acct-label">登录</span></button>
       <button id="btn-title-music-toggle" aria-label="切换音乐"><span id="title-music-ico">♫</span><span id="title-music-label">奏响战歌</span></button>
-      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V134 更新公告</button>
+      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V135 更新公告</button>
       <button id="btn-title-settings" aria-keyshortcuts="Escape" title="设置">设置</button>
     </nav>
   </div>
@@ -9863,7 +9922,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <button type="button" id="organize130" data-no-art style="flex:none;border:1px solid #81cdb599;background:#133743;color:#b7ffe9;border-radius:9px;padding:6px 11px;min-height:34px;font-weight:700">整理本机存档</button>
       <span id="usage130" role="status" style="flex:1;min-width:160px">只压缩本机副本，保留账号和进度。</span>
     </div>
-    <div class="edition121" id="edition-account121"><span>游戏版本</span> <strong translate="no">V134</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
+    <div class="edition121" id="edition-account121"><span>游戏版本</span> <strong translate="no">V135</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
 <details id="tools100"><summary>备用工具 · 直连换机、离线备份与注销</summary>
     <section hidden id="backups119"><p id="backupInfo119" role="status"></p>
 <button type="button" id="saveLocal119" hidden>保存合并前本机档</button>
@@ -9958,7 +10017,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="flex items-center justify-between pb-3 border-b border-slate-700/80">
       <div>
         <h3 id="settings-heading" class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
-        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V134</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="desk-install130" href="https://charliew20192025.github.io/wanshisha-qianjiangji/download/#windows" target="_blank" rel="noopener" translate="no">Windows 下载</a> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
+        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V135</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="desk-install130" href="https://charliew20192025.github.io/wanshisha-qianjiangji/download/#windows" target="_blank" rel="noopener" translate="no">Windows 下载</a> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
         <p id="art951" class="text-xs text-slate-300" hidden></p>
       </div>
       <div class="desk-home-actions">
@@ -10454,7 +10513,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="wss-stage-bottombar">
         <div class="wss-stage-summary">
           <span class="worlds-bar"><img class="worlds-sign" src="ink/worlds-small.webp" width="486" height="162" alt="万界狂想曲" translate="no" draggable="false"></span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V134 笔走轻锋</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V135 行云流水</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万境星途 · 一万场超级活动已开放，进入「万史历」追踪</span>
         </div>
@@ -11897,8 +11956,9 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">当前版本与历史更新。点开版号查看更新内容。</p>
-    <div class="edition121" id="edition-news121"><span>游戏版本</span> <strong translate="no">V134</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
-    <details data-release="V134" open><summary><strong>V134</strong> 鹤刃行 · 笔走轻锋</summary><div class="release-note"><p><b>寰宇绝品 · 初梦浮光</b>　新将 Jinx（origin）登场（寰宇绝品徽标升级深空星穹鎏金光绚特效，艺术字名同步全界面）。图鉴可搜 origin 或 2177。流萤织梦梦羽上限 8 层并随已损失体力（已损 ≥3 / ≥4 / ≥5）触发累计残血强化；听雨眠花可在落花、眠花、葬花、花烬四形态间自主抉择；星海长明穿甲增伤并支持回血/护甲/摸牌三选一与击杀返还；花开如初新增新生/绝绽双形态限定复活，配合浮光永生主动失重共鸣构建残血爆发循环。爆爆觉醒后的名称统一为「金克丝（觉醒）」。</p><p><b>万境画集</b>　点画卷查看元宝、成就数和等级要求。三项同时满足才可购买，付款后永久使用。收藏与放大预览免费，随机放映只会使用已购画卷。</p><p><b>山海劫 · 千相惊涛</b>　另启新航体验十阶新难度和千种异禀。悬停或长按敌人，可看增益、减益和连击总伤害。</p><p><b>邮箱补给</b>　领取信用卡额度 135、钻石 2 颗。另保留万界同庆、锦绣重开和凌霄补偿。以往公告中的其他旧信已下架，已得奖励不变。节礼、累签礼和退款请到「万史历 → 签到 → 活动与结算」查看。</p><button type="button" id="mail-jump134" hidden>领取千相惊涛补给</button><p><b>切换更快</b>　逐关闯关、连战六将、无尽和经典模式切换时保留场景与按钮。点兵试刃里更换角色、兵器和难度时，列表停在当前行。连续调整只保存最后的选择，战斗进度与奖励仍即时保存。</p><p><b>书法与清晰度</b>　模式、兵器和选诀按钮沿用原有书法字，说明与数值分开排印。万史历限时活动的「立即领取」去掉重影，手机和电脑都能看清。</p></div></details>
+    <div class="edition121" id="edition-news121"><span>游戏版本</span> <strong translate="no">V135</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
+    <details data-release="V135" open><summary><strong>V135</strong> 行云流水 · 牌局动效</summary><div class="release-note"><p><b>一气呵成</b>　出牌、摸牌、弃牌与判定沿用原有牌背纹样。飞牌只重画途经区域，拖牌时保留指尖轨迹，连出多张牌时桌上的旧牌不再重新入场。</p><p><b>箭雨齐发</b>　同一波攻击共用弹道画布，各目标分别显示命中与伤害。牌局提前准备特效图，摸牌时保留其他座位与手牌的动画。省电和减弱动态效果选项仍可用。</p></div></details>
+    <details data-release="V134"><summary><strong>V134</strong> 鹤刃行 · 笔走轻锋</summary><div class="release-note"><p><b>寰宇绝品 · 初梦浮光</b>　新将 Jinx（origin）登场（寰宇绝品徽标升级深空星穹鎏金光绚特效，艺术字名同步全界面）。图鉴可搜 origin 或 2177。流萤织梦梦羽上限 8 层并随已损失体力（已损 ≥3 / ≥4 / ≥5）触发累计残血强化；听雨眠花可在落花、眠花、葬花、花烬四形态间自主抉择；星海长明穿甲增伤并支持回血/护甲/摸牌三选一与击杀返还；花开如初新增新生/绝绽双形态限定复活，配合浮光永生主动失重共鸣构建残血爆发循环。爆爆觉醒后的名称统一为「金克丝（觉醒）」。</p><p><b>万境画集</b>　点画卷查看元宝、成就数和等级要求。三项同时满足才可购买，付款后永久使用。收藏与放大预览免费，随机放映只会使用已购画卷。</p><p><b>山海劫 · 千相惊涛</b>　另启新航体验十阶新难度和千种异禀。悬停或长按敌人，可看增益、减益和连击总伤害。</p><p><b>邮箱补给</b>　领取信用卡额度 135、钻石 2 颗。另保留万界同庆、锦绣重开和凌霄补偿。以往公告中的其他旧信已下架，已得奖励不变。节礼、累签礼和退款请到「万史历 → 签到 → 活动与结算」查看。</p><button type="button" id="mail-jump134" hidden>领取千相惊涛补给</button><p><b>切换更快</b>　逐关闯关、连战六将、无尽和经典模式切换时保留场景与按钮。点兵试刃里更换角色、兵器和难度时，列表停在当前行。连续调整只保存最后的选择，战斗进度与奖励仍即时保存。</p><p><b>书法与清晰度</b>　模式、兵器和选诀按钮沿用原有书法字，说明与数值分开排印。万史历限时活动的「立即领取」去掉重影，手机和电脑都能看清。</p></div></details>
     <details data-release="V133"><summary><strong>V133</strong> 鹤刃行 · 暮山归鹤</summary><div class="release-note"><p><b>暮山选诀</b>　选武诀与灯诀时可见夕阳、双鹤与远山。各派武诀保留自己的印记和颜色，按键、效果和组合提示分开排列。</p><p><b>月下试刃</b>　角色、兵器和难度在月门武库里选择。保留原有出战、续战、关卡和无尽强化规则。</p></div></details>
     <details data-release="V132.1"><summary><strong>V132.1</strong> 霓城竞速</summary><div class="release-note"><p>四档显卡均可一次招募 640 抽。保底逐抽接续，RTX 5090 的随礼按 64 组十连结算。</p><p>天机阁奖池更新。5070 十连集齐百工八类。5070 Ti 可免费定向一类，每抽必得，每十连含一份定向传说。5080 每十连含神话道具，5090 每十连额外赠送七件道具。英雄概率和保底进度不变。</p><p>四段招募演出重新剪辑。修正万史历中「万境星途」的背景。</p></div></details>
     <details data-release="V132"><summary><strong>V132</strong> 鹤刃行 · 无尽进阶</summary><div class="release-note"><p><b>每五层大幅强化</b>　无尽模式逐层变难。第 5、10、15 层起，逢五的倍数，敌方伤害、普通敌人气血和架势的本层增幅变为平时的六倍。提升永久计入本局，换景后继续累积。更多波次会有精锐领队。</p><p><b>看清下一战</b>　选诀和暂停时可以看五层进度。每三层一位首领，第 15、30 层等会遇到强化首领。旧版无尽续战保留当前这一阵的强度，下一层接入新规则。</p></div></details>
@@ -14157,7 +14217,7 @@ function initPwaSupport() {
     if (!document.querySelector('link[rel="manifest"]')) {
       const link = document.createElement('link');
       link.rel = 'manifest';
-      link.href = 'manifest.webmanifest?v=134';
+      link.href = 'manifest.webmanifest?v=135';
       document.head.appendChild(link);
     }
     // Register Service Worker on HTTPS/localhost so mobile Chrome/Edge enables native "Download Shortcut / Install App"
@@ -20935,9 +20995,10 @@ function _rbCardChip(card) {
   return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-black/45 border border-amber-400/35 ${clr}">${card.suit}${card.rank} <strong class="text-amber-200">【${def ? def.name : card.id}】</strong></span>`;
 }
 
-let _tablePlayedList = [];
+let _tablePlayedList = [],tableScroll135=0;
 const MAX_TABLE_CARDS = 7;
 function clearTablePlayedCards() {
+  if(tableScroll135){cancelAnimationFrame(tableScroll135);tableScroll135=0}
   _tablePlayedList = [];
   const box = document.getElementById('table-played-cards');
   if (box) box.innerHTML = '<div class="tp-empty">等待首张出牌</div>';
@@ -20963,7 +21024,7 @@ function flyCardToTable(actor, card, target = null, badgeText = '') {
   _tablePlayedList.push(entry);
   if (_tablePlayedList.length > MAX_TABLE_CARDS) _tablePlayedList.shift();
 
-  tableEl.innerHTML = _tablePlayedList.map((e, i) => {
+  const tableMarkup = (e, i) => {
     const isLatest = i === _tablePlayedList.length - 1;
     const clr = e.card.color === 'red' ? 'text-red-400' : 'text-slate-100';
     return `
@@ -20980,10 +21041,30 @@ function flyCardToTable(actor, card, target = null, badgeText = '') {
         <div class="tp-card-flow" title="${e.flowLabel}">${e.flowLabel}</div>
       </div>
     `;
-  }).join('');
-  tableEl.scrollLeft = tableEl.scrollWidth;
+  };
+  // Keep earlier cards, including their art, hover state and animation, mounted.
+  const last=_tablePlayedList.length-1;
+  const tail=tableEl.lastElementChild;
+  if(last&&tail?.dataset.sceneUid===String(_tablePlayedList[last-1].id)){
+    const older=_tablePlayedList[last-1];
+    tail.classList.remove('tp-latest');
+    tail.style.transform='rotate('+older.tilt+'deg)';
+    if(tableEl.childElementCount===MAX_TABLE_CARDS){
+      tableEl.firstElementChild.remove();
+      for(let i=0;i<tableEl.childElementCount;i++)tableEl.children[i].style.zIndex=String(10+i)
+    }
+    tableEl.insertAdjacentHTML('beforeend',tableMarkup(entry,last))
+  }else tableEl.innerHTML=_tablePlayedList.map(tableMarkup).join('');
+  // One scroll after writes, before the queued flight samples the new destination.
+  if(!tableScroll135)tableScroll135=requestAnimationFrame(()=>{
+    tableScroll135=0;
+    if(tableEl.isConnected&&tableEl.lastElementChild?.dataset.sceneUid)tableEl.scrollLeft=tableEl.scrollWidth
+  });
   TablePaint110.launch(actor,target,def,badgeText);
-  if(CardShow.disabled(CardShow.chosen()))WssMotion.cast(actor,card,tableEl);
+  if(CardShow.disabled(CardShow.chosen())){
+    if(!WssMotion.reduced())tableEl.scrollLeft=tableEl.scrollWidth;
+    WssMotion.cast(actor,card,tableEl)
+  }
   else CardShow.battlePlay(G,actor,card,badgeText,entry.id);
 }
 
@@ -26590,6 +26671,33 @@ async function runAiPlayPhase(ai) {
 
 // Keep live card nodes and decoded portraits when the generated markup has not changed.
 const battleMarkup100=new WeakMap();
+// Retain untouched seats and cards. Rendered art, selection handlers and
+// ongoing animations must survive another player's draw or a hand reorder.
+const rowMarkup135=new WeakMap();
+function cardRow135(root,parts,empty=''){
+ if(!parts.length){panel100(root,empty);return}
+ battleMarkup100.delete(root);
+ const keep=new Set(parts),left=new Map();
+ for(const el of [...root.childNodes]){
+  const prev=rowMarkup135.get(el);
+  if(keep.has(prev))left.set(prev,el);else el.remove()
+ }
+ let cursor=root.firstChild;
+ for(const html of parts){
+  let node=left.get(html);
+  if(node)left.delete(html);
+  else{
+   const temp=document.createElement('template');
+   temp.innerHTML=html.trim();
+   node=temp.content.firstElementChild;
+   if(!node||node.nextElementSibling){panel100(root,parts.join(''));return}
+   rowMarkup135.set(node,html)
+  }
+  if(node!==cursor)root.insertBefore(node,cursor);
+  cursor=node.nextSibling
+ }
+ while(cursor){const next=cursor.nextSibling;cursor.remove();cursor=next}
+}
 function panel100(node,html){
  const prev=battleMarkup100.get(node);
  if(prev?.html===html&&prev.first===node.firstChild&&prev.last===node.lastChild&&prev.count===node.childNodes.length)return;
@@ -26652,7 +26760,7 @@ function renderAllBattle() {
   const humanRange = getAttackRange(human);
   const checkSelRange = isHumanPlay && ((canPlay96 && isCardRangeChecked(CARD_MAP[selCard.id])) || (G.pendingSkill && isSkillRangeChecked(G.pendingSkill.sk, human)));
   const pendMaxRange=G.pendingSkill?(PRIMITIVES[G.pendingSkill.sk.e]?.maxRange??PRIMITIVES[getBaseEff(G.pendingSkill.sk.e)]?.maxRange):null;
-  panel100(oppRow, opps.map(p => {
+  cardRow135(oppRow, opps.map(p => {
     const f = FACTION_MAP[p.hero.f] || { color: '#e11d48', name: '太古龙族' }, isTurn = G.turnIdx === p.idx && p.alive;
     const rInfo = p.alive ? canReachTarget(human, p, { maxRange: pendMaxRange, ignoreDist: !checkSelRange }) : { ok: false, dist: 0, range: humanRange };
     const reason=G.pendingSkill?artBlock(human,G.pendingSkill.sk,p):'';
@@ -26720,7 +26828,7 @@ function renderAllBattle() {
         ${!p.alive?`<div class="absolute inset-0 flex items-center justify-center bg-black/60 rounded-xl font-extrabold text-red-400 text-xs backdrop-blur-[1px]">☠️ 已阵亡</div>`:''}
       </div>
     `;
-  }).join(''))
+  }))
 
   oppRow.querySelectorAll('[data-opp-info]').forEach(btn => btn.onclick = e => {
     e.stopPropagation();
@@ -26898,7 +27006,7 @@ function renderAllBattle() {
 
   const handEl = document.getElementById('player-hand');
   HandTools.reset();
-  panel100(handEl, human.hand.length === 0 ? `<div class="text-xs text-slate-500 py-8 mx-auto">暂无手牌</div>` : HandTools.ordered(human).map(c => {
+  cardRow135(handEl, HandTools.ordered(human).map(c => {
     const def = CARD_MAP[c.id], cat = CAT_MAP[def.cat];
     const isSel = G.selectedCardUid === c.uid || G.selectedDiscardUids.has(c.uid);
     const isSlash = ['slash','fire_slash','thunder_slash','ice_slash','poison_slash','shadow_slash','pierce_arrow'].includes(def.eff);
@@ -26916,7 +27024,7 @@ function renderAllBattle() {
         <div class="wss-card-desc">${def.desc}</div>
       </div>
     `;
-  }).join(''))
+  }), `<div class="text-xs text-slate-500 py-8 mx-auto">暂无手牌</div>`)
 
   handEl.querySelectorAll('[data-card-uid]').forEach(el => {
     const uid = parseInt(el.dataset.cardUid, 10);
@@ -40842,10 +40950,10 @@ const HandTools = (() => {
 <script src="celcore89.js?v=893"></script>
 <script src="gallery89.js?v=893"></script>
 <script src="prologue89.js?v=lantern1"></script>
-<link rel="stylesheet" href="prologue89.css?v=92">
+<link rel="stylesheet" href="prologue89.css?v=92&fx=flow135">
 <link rel="stylesheet" href="screen90.css?v=93hd4">
 <link rel="stylesheet" href="credit89.css?v=92-quill1181&stones=1">
-<link rel="stylesheet" href="mobile89.css?v=92&race=131a">
+<link rel="stylesheet" href="mobile89.css?v=92&race=131a&fx=flow135">
 <dialog id="crane85"><form method="dialog"><button>返回</button></form><h2>鹤引三境 · 试炼</h2><p>选择贯穿本次旅程的挑战。每境胜利 +18 元宝，失败不扣款。</p><select aria-label="试炼条件" id="seal85"></select><button id="craneGo85">启程　›</button></dialog>
 <link rel="stylesheet" href="honor85.css?v=river110">
 <script src="honor85.js?v=river110&tips=brocade487a7e31b3"></script>
@@ -40859,7 +40967,7 @@ const HandTools = (() => {
 <script src="scenery89.js?v=92"></script>
 <style>
 #star93[open]{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;background:#060c19;overflow:hidden;transform:none!important}
-body:has(#star93[open]){overflow:hidden!important}
+body:is(#star93[open],[data-scene135~="star93"]){overflow:hidden!important}
 #lobby-screen #btn-open-battle-drawer>div:last-child{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 #lobby-screen #btn-open-battle-drawer>div:last-child #gate-star93{grid-column:span 2;display:flex;align-items:center;justify-content:center;gap:5px;background:linear-gradient(110deg,#103765,#0c5362 60%,#0a253f)!important;color:#b9f8ff!important;border:1px solid #61c4e4!important;font-weight:900;box-shadow:inset 0 0 9px #3abaeb38}
 #lobby-screen #btn-open-battle-drawer>div:last-child>button:before{display:none!important}
@@ -40976,13 +41084,13 @@ window.League95=(()=>{
 <script src="economy104.js?v=econ107"></script>
 <script src="clearing101.js?v=econ107"></script>
 <script src="trade97.js"></script>
-<link rel="stylesheet" href="vista104.css?v=1">
+<link rel="stylesheet" href="vista104.css?v=1&fx=flow135">
 <link rel="stylesheet" href="regular110.css?v=1">
 <link rel="stylesheet" href="event110.css?v=crisp134">
 <script src="puzzle104.js?v=river110&tips=brocade487a7e31b3"></script>
 <link rel="stylesheet" href="wishes.css?v=hire2"><script src="wishes.js?v=hire2&stones=1&tips=brocade487a7e31b3"></script>
 <script src="super104.js?v=river110-quill1181&race=131a"></script>
-<script src="locale120.js?v=134&race=131a"></script>
+<script src="locale120.js?v=135&race=131a"></script>
 <script src="locale97.js?v=121&tips=brocade487a7e31b3"></script>
 <script src="cinema109.js?v=meridian1"></script>
 <link rel="stylesheet" href="shan-map113.css">
@@ -41005,9 +41113,9 @@ window.League95=(()=>{
 <script src="lantern-play.js?v=2-quill1181&ops=120&lp=lp54aa5df6dd"></script>
 <script src="lantern-garden.js?v=1-quill1181&ops=120&tips=brocade487a7e31b3"></script>
 <script src="lantern-foyer.js?v=125&tips=brocade487a7e31b3"></script>
-<link rel="stylesheet" href="bag-ui113.css?v=1">
-<link rel="stylesheet" href="shanhai/gate.css"><script src="shanhai/cards.js?v=qf516b185da6"></script><script src="shanhai/atlas.js?v=qf516b185da6"></script><script src="shanhai/world.js?v=qf516b185da6"></script><script src="shanhai/realms.js?v=qf516b185da6"></script><script src="shanhai/lore.js?v=qf516b185da6"></script><script src="shanhai/chart.js?v=qf516b185da6"></script><script src="shanhai/omens.js?v=qf516b185da6"></script><script src="shanhai/omen-roll.js?v=qf516b185da6"></script><script src="shanhai/battle.js?v=qf516b185da6"></script><script src="shanhai/marshal.js?v=qf516b185da6"></script><script src="shanhai/oracle.js?v=qf516b185da6"></script><script src="shanhai/council.js?v=qf516b185da6"></script><script src="shanhai/run.js?v=qf516b185da6"></script><script src="shanhai/trade.js?v=qf516b185da6"></script><script src="shanhai/harbor.js?v=qf516b185da6"></script><script src="shanhai/fleet.js?v=qf516b185da6"></script><script src="shanhai/pursuit.js?v=qf516b185da6"></script><script src="shanhai/chronicle.js?v=qf516b185da6"></script><script src="shanhai/retake.js?v=qf516b185da6"></script><script src="shanhai/cases.js?v=qf516b185da6"></script><script src="shanhai/riddles.js?v=qf516b185da6"></script><script src="shanhai/bridge.js?v=qf516b185da6"></script><script src="shanhai/port.js?v=qf516b185da6"></script><script src="shanhai/garrison.js?v=qf516b185da6"></script><script src="shanhai/outpost.js?v=qf516b185da6"></script><script src="shanhai/watch.js?v=qf516b185da6"></script><script src="shanhai/motion.js?v=qf516b185da6"></script><script src="shanhai/trade-ui.js?v=qf516b185da6"></script><script src="shanhai/pursuit-ui.js?v=qf516b185da6"></script><script src="shanhai/ink-tips.js?v=qf516b185da6"></script><script src="shanhai/ink-guides.js?v=qf516b185da6"></script><script src="shanhai/ink-voyage.js?v=qf516b185da6"></script><script src="shanhai/ui.js?v=qf516b185da6"></script>
-<link rel="stylesheet" href="crane-entry.css">
+<link rel="stylesheet" href="bag-ui113.css?v=1&fx=flow135">
+<link rel="stylesheet" href="shanhai/gate.css?fx=flow135"><script src="shanhai/cards.js?v=qf516b185da6"></script><script src="shanhai/atlas.js?v=qf516b185da6"></script><script src="shanhai/world.js?v=qf516b185da6"></script><script src="shanhai/realms.js?v=qf516b185da6"></script><script src="shanhai/lore.js?v=qf516b185da6"></script><script src="shanhai/chart.js?v=qf516b185da6"></script><script src="shanhai/omens.js?v=qf516b185da6"></script><script src="shanhai/omen-roll.js?v=qf516b185da6"></script><script src="shanhai/battle.js?v=qf516b185da6"></script><script src="shanhai/marshal.js?v=qf516b185da6"></script><script src="shanhai/oracle.js?v=qf516b185da6"></script><script src="shanhai/council.js?v=qf516b185da6"></script><script src="shanhai/run.js?v=qf516b185da6"></script><script src="shanhai/trade.js?v=qf516b185da6"></script><script src="shanhai/harbor.js?v=qf516b185da6"></script><script src="shanhai/fleet.js?v=qf516b185da6"></script><script src="shanhai/pursuit.js?v=qf516b185da6"></script><script src="shanhai/chronicle.js?v=qf516b185da6"></script><script src="shanhai/retake.js?v=qf516b185da6"></script><script src="shanhai/cases.js?v=qf516b185da6"></script><script src="shanhai/riddles.js?v=qf516b185da6"></script><script src="shanhai/bridge.js?v=qf516b185da6"></script><script src="shanhai/port.js?v=qf516b185da6"></script><script src="shanhai/garrison.js?v=qf516b185da6"></script><script src="shanhai/outpost.js?v=qf516b185da6"></script><script src="shanhai/watch.js?v=qf516b185da6"></script><script src="shanhai/motion.js?v=qf516b185da6"></script><script src="shanhai/trade-ui.js?v=qf516b185da6"></script><script src="shanhai/pursuit-ui.js?v=qf516b185da6"></script><script src="shanhai/ink-tips.js?v=qf516b185da6"></script><script src="shanhai/ink-guides.js?v=qf516b185da6"></script><script src="shanhai/ink-voyage.js?v=qf516b185da6"></script><script src="shanhai/ui.js?v=qf516b185da6"></script>
+<link rel="stylesheet" href="crane-entry.css?fx=flow135">
 <!-- The mobile updater reads link targets before installing a version. Warm the game sheets at low priority. -->
 <link rel="prefetch" as="style" href="crane-edge.css?v=river27">
 <link rel="prefetch" as="style" href="crane-road.css?v=rise132">
@@ -41228,8 +41336,8 @@ html.portable121 body>main>section>:is(#card-codex-grid,#compendium-grid,#owned-
 }
 html.portable121 body>main>section>:is(#card-codex-grid,#compendium-grid,#owned-heroes-grid,#rep-projects-grid,#ach-grid)>*{min-width:0;overflow-wrap:anywhere}
 html.portable121 body>main>section>:is(#card-codex-grid,#compendium-grid,#rep-projects-grid,#ach-grid){grid-template-columns:repeat(auto-fit,minmax(min(100%,246px),1fr))!important}
-html.portable121 body>main>section>:is(.pages92,div:has(>#page-indicator),div:has(>#ach-page-info)){display:flex;align-items:center;justify-content:center;order:10;gap:6px;max-width:100%;padding:0!important;min-height:34px;background:#091827ed;border:1px solid #98b6be40;border-radius:9px}
-html.portable121 body>main>section>:is(.pages92,div:has(>#page-indicator),div:has(>#ach-page-info)) button{flex:0 1 auto;min-width:0;min-height:32px!important;line-height:1.15;font-size:12px;padding:3px 10px!important}
+html.portable121 body>main>section>:is(.pages92,div:where(:not(#battle-screen,#battle-screen *)):has(>#page-indicator),div:where(:not(#battle-screen,#battle-screen *)):has(>#ach-page-info)){display:flex;align-items:center;justify-content:center;order:10;gap:6px;max-width:100%;padding:0!important;min-height:34px;background:#091827ed;border:1px solid #98b6be40;border-radius:9px}
+html.portable121 body>main>section>:is(.pages92,div:where(:not(#battle-screen,#battle-screen *)):has(>#page-indicator),div:where(:not(#battle-screen,#battle-screen *)):has(>#ach-page-info)) button{flex:0 1 auto;min-width:0;min-height:32px!important;line-height:1.15;font-size:12px;padding:3px 10px!important}
 html.portable121 body #page-indicator,html.portable121 body #ach-page-info,html.portable121 .pages92 span{font:600 12px/1.3 system-ui;display:flex;align-items:center;justify-content:center;text-align:center;color:#f6d58c;min-width:0;min-height:32px;overflow-wrap:anywhere}
 html.portable121 .pageLink121{cursor:pointer;gap:4px}
 html.portable121 .pageLink121:after{content:'⌄';color:#f3d695}
@@ -41329,7 +41437,7 @@ html.portable121 body #view-online #duel :is(.duel-tools,.duel-head) {min-width:
  html.portable121 body #view-online #duel .duel-tools>*{min-width:0;margin:0!important}
  html.portable121 body #view-online #duel .duel-tools #room-invite:not(.hidden){grid-column:1/-1}
 }
-body #settings-modal>div:has(>.prefsBody121){display:flex;flex-direction:column;gap:10px;width:min(94vw,580px)!important;max-width:94vw!important;max-height:min(94dvh,calc(100dvh - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))!important;overflow:visible!important;padding:14px!important}
+body #settings-modal>div:where(:not(#battle-screen,#battle-screen *)):has(>.prefsBody121){display:flex;flex-direction:column;gap:10px;width:min(94vw,580px)!important;max-width:94vw!important;max-height:min(94dvh,calc(100dvh - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))!important;overflow:visible!important;padding:14px!important}
 body #settings-modal .prefs121{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:none;margin:0}
 body #settings-modal .prefsBody121{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;line-height:1.55;padding:2px}
 body #settings-modal .prefsBody121[data-tab="0"]>[data-pref121]:not([data-pref121="0"]),body #settings-modal .prefsBody121[data-tab="1"]>[data-pref121]:not([data-pref121="1"]),body #settings-modal .prefsBody121[data-tab="2"]>[data-pref121]:not([data-pref121="2"]),body #settings-modal .prefsBody121[data-tab="3"]>[data-pref121]:not([data-pref121="3"]){display:none!important}
@@ -41343,7 +41451,7 @@ body #settings-modal .prefsFoot121{padding-top:8px!important}
 body #settings-modal .prefsTop121 #settings-heading{font-size:16px;line-height:1.25}
 body #settings-modal :is(.prefsFoot121,.desk-home-actions) button{white-space:normal;min-height:34px;font-size:12px;line-height:1.25;padding:5px 8px!important}
 @media (max-width:420px),(max-height:475px){
- body #settings-modal>div:has(>.prefsBody121){padding:9px!important;gap:6px}
+ body #settings-modal>div:where(:not(#battle-screen,#battle-screen *)):has(>.prefsBody121){padding:9px!important;gap:6px}
  body #settings-modal #settings-heading{font-size:13px!important}
  body #settings-modal .prefsTop121>div:first-child>div{font-size:11px;margin-top:1px!important}
  body #settings-modal .prefs121 button{padding:4px 3px;font-size:12px}
@@ -41352,7 +41460,7 @@ body #settings-modal :is(.prefsFoot121,.desk-home-actions) button{white-space:no
  body #settings-modal .prefsBody121 [data-pref121="1"]>div:first-child{flex-wrap:wrap;gap:5px}
 }
 @media (orientation:landscape) and (max-height:530px) and (min-width:530px){
- body #settings-modal>div:has(>.prefsBody121){width:min(96vw,940px)!important;display:grid;grid-template-columns:minmax(90px,17%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+ body #settings-modal>div:where(:not(#battle-screen,#battle-screen *)):has(>.prefsBody121){width:min(96vw,940px)!important;display:grid;grid-template-columns:minmax(90px,17%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
  body #settings-modal .prefsTop121{grid-column:1/-1}
  body #settings-modal .prefsTop121>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
  body #settings-modal .prefs121{grid-template-columns:1fr;grid-area:2/1/4/2;align-content:center}
@@ -41368,7 +41476,7 @@ body #settings-modal :is(.prefsFoot121,.desk-home-actions) button{white-space:no
 
 html.portable121 body main #view-cards #atlas-mode{width:100%!important;max-width:100%!important}
 @media(min-width:701px) and (max-width:767px){
- html.fullBoard121 body:has(#view-play:not(.hidden) #lobby-screen:not(.hidden)){padding-bottom:0!important}
+ html.fullBoard121 body:is(#view-play:not(.hidden) #lobby-screen:not(.hidden),[data-scene135~="lobby"]){padding-bottom:0!important}
  html.fullBoard121 body:not(.wss-zen-bg) #view-play #lobby-screen.wss-v29-stage:not(.hidden){min-height:0!important;height:var(--space121);padding:7px 10px!important}
  html.fullBoard121 body #lobby-screen .wss-v29-grid{min-height:0!important;gap:6px!important;justify-content:center}
  html.fullBoard121 body #lobby-screen .wss-hero-showcase-wrap{width:min(95%,485px)!important}
@@ -41397,7 +41505,7 @@ html.portable121 body main #view-cards #atlas-mode{width:100%!important;max-widt
  html.portable121:not(:lang(zh)) body header .nav-btn{font-size:11px!important;white-space:nowrap!important;padding:3px!important}
 }
 /* 已在可用高度中扣除了导航和安全区。部分旧版仍在页面底部额外预留一行。 */
-html.portable121 body:has(>main>section:is(#view-cards,#view-heroes,#view-owned,#view-reputation,#view-achievements,#view-rules,#view-online,#view-finance):not(.hidden)){padding-bottom:0!important}
+html.portable121 body:is(main>section:is(#view-cards,#view-heroes,#view-owned,#view-reputation,#view-achievements,#view-rules,#view-online,#view-finance):not(.hidden),[data-scene135~="page"]){padding-bottom:0!important}
 @layer wss-ink {
  html.portable121 body>main>section:is(#view-rules,#view-online):not(.hidden){padding:6px!important;scroll-padding-bottom:6px}
  html.portable121 body :is(#view-rules,#view-online) :is(button,select,input,summary){scroll-margin-block:7px}
@@ -41465,9 +41573,9 @@ html.portable121 body #view-finance .pager91 button{min-height:33px!important;pa
 html.portable121 body #view-finance #fin-loan-amt{flex:1 1 126px;min-width:98px!important}
 html.portable121 body #view-finance :is(#fin-fixed-amt,#fin-amount){min-width:96px!important}
 @media(max-width:405px){
- html.portable121 body #view-finance div:has(>#fin-loan-amt){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ html.portable121 body #view-finance div:where(:not(#battle-screen,#battle-screen *)):has(>#fin-loan-amt){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
  html.portable121 body #view-finance #fin-loan-amt{grid-column:1/-1;width:100%;min-height:35px}
- html.portable121 body #view-finance div:has(>#fin-loan-amt)>button{padding:4px 2px!important;min-height:35px;line-height:1.2}
+ html.portable121 body #view-finance div:where(:not(#battle-screen,#battle-screen *)):has(>#fin-loan-amt)>button{padding:4px 2px!important;min-height:35px;line-height:1.2}
 }
 html:not(.portable121) body>main>#view-finance:not(.hidden){max-height:var(--space121);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 html:not(.portable121) body #view-finance #desk-bank92{position:sticky;top:0;z-index:6;background:#102137}
@@ -41504,7 +41612,7 @@ body #hero-modal #hero-modal-body>div:first-child{gap:9px;margin-bottom:7px}
  html.fullBoard121 body #battle-screen #table-played-cards{min-height:76px}
 }
 /* 平板有常驻底栏，牌桌高度以实际剩余空间为准。手牌多时允许自然横向查看。 */
-html.fullBoard121 body:has(#view-play:not(.hidden) #battle-screen:not(.hidden)){padding-bottom:0!important}
+html.fullBoard121 body:is(#view-play:not(.hidden) #battle-screen:not(.hidden),[data-scene135~="board"]){padding-bottom:0!important}
 html.fullBoard121 body #view-play #battle-screen:not(.hidden){min-height:var(--space121,calc(100dvh - 51px))!important}
 @media(min-width:701px) and (max-width:1023px){
  html.fullBoard121 body #battle-screen #player-hand{gap:5px!important}
@@ -41521,7 +41629,7 @@ html.fullBoard121 body #view-play #battle-screen:not(.hidden){min-height:var(--s
  body #settings-modal .prefsBody121[data-tab="0"]>label.lang97.type120{grid-column:1/-1}
  body #settings-modal .prefsBody121[data-tab="0"]>label.lang97 select{min-height:32px;height:32px;line-height:1.1;padding:2px 5px!important}
  body #settings-modal .prefsBody121[data-tab="0"] .rename-bar92{grid-column:span 2;font-size:12px}
- body #settings-modal .prefsBody121[data-tab="0"]>div:has(#btn-settings-account){grid-column:1/-1}
+ body #settings-modal .prefsBody121[data-tab="0"]>div:where(:not(#battle-screen,#battle-screen *)):has(#btn-settings-account){grid-column:1/-1}
 }
 @media(max-height:435px) and (orientation:landscape){
  html.portable121 body #view-gacha .hall813 .pull813>button{font-size:12px!important;line-height:1.28!important;letter-spacing:0!important;min-width:0;padding:3px 1px!important;text-align:center;white-space:normal!important;overflow-wrap:anywhere}
@@ -41533,7 +41641,7 @@ html.fullBoard121 body #view-play #battle-screen:not(.hidden){min-height:var(--s
  html.portable121 body #lobby-screen .wss-v29-grid{gap:3px!important}
 }
 @media(max-height:350px) and (orientation:landscape){
- body #settings-modal>div:has(>.prefsBody121){gap:4px!important;padding:7px!important}
+ body #settings-modal>div:where(:not(#battle-screen,#battle-screen *)):has(>.prefsBody121){gap:4px!important;padding:7px!important}
  body #settings-modal .prefsBody121>[data-pref121]{margin:2px 0!important}
  html.portable121 body main #view-gacha{padding-block:1px!important}
 }

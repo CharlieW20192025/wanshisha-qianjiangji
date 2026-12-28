@@ -382,11 +382,11 @@ body #battle-screen #player-hand .card-item.selected{outline:2px solid #ffe99d!i
  body #lobby-screen #btn-open-battle-drawer>div:last-child:has(#league95)>button#open-crane{gap:5px!important;font-size:clamp(11px,.89vw,13px)!important}
 }
 @media(orientation:landscape) and (max-height:600px){
- body:has(#phone-actions) #view-play #battle-screen #opponents-row .opp-plate{--info81:53px!important}
+ body:is(#phone-actions,[data-scene135~="phone"]) #view-play #battle-screen #opponents-row .opp-plate{--info81:53px!important}
  body.in-battle-mode #battle-screen #table-play-zone{background-size:cover!important}
  @container(max-width:149px){
-  body:has(#phone-actions) #battle-screen #opponents-row .opp-plate>div:nth-child(2)>div:nth-child(2)>div:nth-child(2){height:14px!important;min-height:14px!important;line-height:12px}
-  body:has(#phone-actions) #battle-screen #opponents-row .opp-plate .wss-hp-row{line-height:12px}
+  body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate>div:nth-child(2)>div:nth-child(2)>div:nth-child(2){height:14px!important;min-height:14px!important;line-height:12px}
+  body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate .wss-hp-row{line-height:12px}
  }
 }
 @media(max-width:850px),(max-height:590px){

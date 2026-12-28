@@ -1,18 +1,18 @@
 /* 触屏战场通过实际席位数适配；信息与立绘在窄屏改为叠排。 */
 @media (orientation:landscape) and (max-height:600px){
- body:has(#phone-actions) #view-play #battle-screen:not(.hidden){grid-template-rows:minmax(0,1.02fr) minmax(0,.62fr) minmax(0,1.1fr)!important}
- body:has(#phone-actions) #battle-screen #opponents-row{grid-template-rows:minmax(0,1fr)!important;grid-template-columns:repeat(var(--seat-count),minmax(0,1fr))!important;max-width:min(100%,calc(var(--seat-count)*355px))!important;justify-self:center;width:100%!important;gap:3px!important;min-height:0}
- body:has(#phone-actions) #battle-screen #opponents-row .opp-plate{container-type:inline-size;transform:none!important;grid-area:auto!important;--info81:35px!important}
- body:has(#phone-actions) #battle-screen #opponents-row .opp-plate>div:nth-child(2){display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start!important;padding:0!important;gap:0!important;height:100%!important}
- body:has(#phone-actions) #battle-screen #opponents-row .opp-plate .wss-opp-avatar{position:relative!important;flex:0 0 min(43%,32dvh)!important;width:min(43%,32dvh)!important;height:100%!important;inset:auto!important;max-height:100%!important}
- body:has(#phone-actions) #battle-screen #opponents-row .opp-plate .wss-opp-avatar img{object-fit:cover!important;object-position:50% 18%!important}
- body:has(#phone-actions) #battle-screen #opponents-row .opp-plate>div:nth-child(2)>div:nth-child(2){flex:1 1 0!important;min-width:0;height:100%!important;padding:5px!important;justify-content:center;gap:4px;background:linear-gradient(100deg,#07182bf2,#112a44db),url(ink/palace89.webp) center/cover}
- body:has(#phone-actions) #battle-screen #opponents-row .opp-plate .opp-hand-badge{z-index:7}
+ body:is(#phone-actions,[data-scene135~="phone"]) #view-play #battle-screen:not(.hidden){grid-template-rows:minmax(0,1.02fr) minmax(0,.62fr) minmax(0,1.1fr)!important}
+ body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row{grid-template-rows:minmax(0,1fr)!important;grid-template-columns:repeat(var(--seat-count),minmax(0,1fr))!important;max-width:min(100%,calc(var(--seat-count)*355px))!important;justify-self:center;width:100%!important;gap:3px!important;min-height:0}
+ body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate{container-type:inline-size;transform:none!important;grid-area:auto!important;--info81:35px!important}
+ body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate>div:nth-child(2){display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start!important;padding:0!important;gap:0!important;height:100%!important}
+ body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate .wss-opp-avatar{position:relative!important;flex:0 0 min(43%,32dvh)!important;width:min(43%,32dvh)!important;height:100%!important;inset:auto!important;max-height:100%!important}
+ body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate .wss-opp-avatar img{object-fit:cover!important;object-position:50% 18%!important}
+ body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate>div:nth-child(2)>div:nth-child(2){flex:1 1 0!important;min-width:0;height:100%!important;padding:5px!important;justify-content:center;gap:4px;background:linear-gradient(100deg,#07182bf2,#112a44db),url(ink/palace89.webp) center/cover}
+ body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate .opp-hand-badge{z-index:7}
  @container(max-width:149px){
- body:has(#phone-actions) #battle-screen #opponents-row .opp-plate>div:nth-child(2){flex-direction:column!important}
- body:has(#phone-actions) #battle-screen #opponents-row .opp-plate .wss-opp-avatar{width:100%!important;flex:1 1 0!important;min-height:0!important;height:auto!important}
- body:has(#phone-actions) #battle-screen #opponents-row .opp-plate>div:nth-child(2)>div:nth-child(2){flex:0 0 var(--info81)!important;height:var(--info81)!important;padding:1px 2px!important;gap:0!important;width:100%}
- body:has(#phone-actions) #battle-screen #opponents-row .opp-plate .wss-hp-track{display:none!important}
+ body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate>div:nth-child(2){flex-direction:column!important}
+ body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate .wss-opp-avatar{width:100%!important;flex:1 1 0!important;min-height:0!important;height:auto!important}
+ body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate>div:nth-child(2)>div:nth-child(2){flex:0 0 var(--info81)!important;height:var(--info81)!important;padding:1px 2px!important;gap:0!important;width:100%}
+ body:is(#phone-actions,[data-scene135~="phone"]) #battle-screen #opponents-row .opp-plate .wss-hp-track{display:none!important}
  }
  #shop82 .terms82{flex-direction:row;flex-wrap:wrap}#shop82 .terms82 button{min-width:130px}
  #shop82 .plans82 article{padding:8px}
@@ -248,7 +248,7 @@
 }
 @media (orientation:portrait) and (max-width:700px) {
   /* body 已为缺口留白，避免吸顶栏再向下偏移一次。 */
-  body:has(#view-gacha:not(.hidden))>header{top:0!important}
+  body:is(#view-gacha:not(.hidden),[data-scene135~="gacha"])>header{top:0!important}
   body #view-gacha:not(.hidden){max-height:calc(100dvh - var(--head) - var(--foot) - var(--top) - var(--bottom))}
   body #view-gacha .hall813{--orb:clamp(95px,20dvh,183px);gap:clamp(6px,1.15dvh,10px);padding:12px 10px}
 }

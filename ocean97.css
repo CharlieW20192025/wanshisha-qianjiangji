@@ -1,6 +1,6 @@
 #guild97{color-scheme:dark;margin:auto;background:radial-gradient(ellipse at top right,#143738,#0b171f 56%);color:#dfebe7;border:1px solid #9c8150;border-radius:18px;padding:0;width:min(1040px,96vw);max-width:100vw;max-height:94dvh;overflow:auto;font:14px/1.55 system-ui,sans-serif;box-shadow:0 22px 70px #000a;overscroll-behavior:contain;scrollbar-width:thin}
 #guild97::backdrop{background:#030811db;backdrop-filter:blur(6px)}
-body:has(#guild97[open]){overflow:hidden}
+body:is(#guild97[open],[data-scene135~="guild97"]){overflow:hidden}
 #guild97 :is(button,select),.lang97 select,#desk-bank92 .enter97,#phone-finance .enter97,button.enter97{appearance:auto;padding:8px 14px;border:1px solid #42625f;border-radius:9px;background:#183230;color:#dbf6ee;font:600 14px/1.45 system-ui;min-height:39px;cursor:pointer;max-width:100%;transition:background .15s}
 #guild97 button:disabled{opacity:.43;cursor:default}
 #guild97 button:not(:disabled):hover,#guild97 button.on{background:#26594e;border-color:#72e3c1;color:#fff}

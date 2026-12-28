@@ -8,7 +8,7 @@
 #bg-panel,#bg-shell{--ink:#0a1522;--gold:#ffd78e;--muted:#aec0d2;--teal:#83dfcf;--line:#ffffff23;--card:#122337;font:14px/1.55 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;color:#f1f1e9;letter-spacing:.02em;text-align:left;box-sizing:border-box;overflow:hidden;overscroll-behavior:contain}
 #bg-shell *,#bg-panel *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#4c677b #0a1424}
 body #wss-bag-modal:not(.hidden){display:grid!important;place-items:center;position:fixed;inset:0;z-index:9720;padding:12px!important;background:radial-gradient(ellipse at center,#0f2336bb,#030a13f2)!important;backdrop-filter:blur(7px)}
-body:has(#wss-bag-modal:not(.hidden)){overflow:hidden}
+body:is(#wss-bag-modal:not(.hidden),[data-scene135~="bag"]){overflow:hidden}
 body #wss-bag-modal>#bg-shell,#bg-panel{
  background:radial-gradient(ellipse at 84% 0%,#23455a4a,transparent 55%),linear-gradient(112deg,#101f2f,#091421 75%)!important;
  border:1px solid #af9362!important;border-radius:20px!important;box-shadow:0 25px 100px #000b,inset 0 0 1px 2px #b0d4ff0c!important;
