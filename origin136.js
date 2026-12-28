@@ -245,6 +245,49 @@ globalThis.Origin136=(()=>{
  function limb(g,layer,x,y,q,dx=0,dy=0){
    g.save();g.translate(x+dx,y+dy);g.rotate(q);g.drawImage(layer.v,layer.x-x,layer.y-y);g.restore()
  }
+ // The portrait preference is independent of skill duration, wardrobe and battle state.
+ const faceKey='wss_jinx_face136';
+ let faceMode='still';
+ const moving=()=>faceMode==='live'&&!M.still();
+ function reflectFace(root){
+   for(const b of root.querySelectorAll('[data-face-option136]')){
+     b.setAttribute('aria-pressed',String(b.dataset.faceOption136===faceMode))
+   }
+   const b=by('face-toggle136');
+   if(b){
+     const live=faceMode==='live';
+     b.textContent=live?'动态 ⇄':'静态 ⇄';
+     b.title='头像 · 切换为'+(live?'静态原画':'动态立绘');
+     b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(live));
+   }
+ }
+ function chooseFace(mode,persist=true){
+   const next=mode==='live'?'live':'still',change=next!==faceMode;
+   faceMode=next;
+   D.documentElement.dataset.face136=next;
+   if(persist)try{localStorage.setItem(faceKey,next)}catch{}
+   reflectFace(D);
+   if(change){
+     const host=idleHost||D.querySelector('#hero-modal-body[data-hero136="2177"] .wss-detail-portrait[data-rest136],figure[data-rest136]');
+     if(host?.isConnected)rest136(host);
+   }
+ }
+ function facePicker(){
+   const bar=D.createElement('section');bar.className='face-pick136';
+   bar.setAttribute('role','group');bar.setAttribute('aria-label','Jinx（origin）头像形态');
+   bar.innerHTML='<span>Jinx 头像</span><button type="button" data-face-option136="still">静态原画</button><button type="button" data-face-option136="live">动态立绘</button>';
+   for(const b of bar.querySelectorAll('button')){
+     b.setAttribute('data-ink-off','');b.onclick=()=>chooseFace(b.dataset.faceOption136)
+   }
+   reflectFace(bar);return bar
+ }
+ function attachFace(){
+   const motion=by('motion136');
+   if(motion&&!by('face-settings136')){
+     const bar=facePicker();bar.id='face-settings136';
+     (motion.nextElementSibling||motion).after(bar)
+   }
+ }
  function pose(t,phase,rise,direct){
    const {stage,head,torso,upper,fore,tails}=rig;
    const g=direct||rig.g;
@@ -252,6 +295,7 @@ globalThis.Origin136=(()=>{
          lift=-6.5*air,elbowX=437+245*cos(shoulder)+52*sin(shoulder),elbowY=587+245*sin(shoulder)-52*cos(shoulder)+lift,
          bend=.76*shoulder+.093*sin(t-1.95)+.04*rise;
    if(direct)g.save();else{g.resetTransform();g.clearRect(0,0,1100,898);g.translate(84,52)}
+   if(!moving()){g.drawImage(portrait,0,0)}else{
    g.save();g.translate(487,735);g.scale(1+.009*air,1+.033*air);g.drawImage(torso.v,torso.x-487,torso.y-735);
    // Narrow overlap hidden under the arm, allowing room for elbow travel.
    g.translate(-487,-735);
@@ -283,6 +327,7 @@ globalThis.Origin136=(()=>{
    g.globalAlpha=.38+.28*air;
    shape(g,'M481 547C462 534 442 567 461 567Q497 574 483 553M461 569C426 575 459 628 500 592C512 582 508 576 518 575Q517 608 543 588L533 566M571 536Q568 574 603 549Q622 544 605 531M611 522Q608 509 642 530Q663 547 678 510Q661 492 652 515',null,'#5adfff',2.6);
    g.restore();
+   }
    if(direct){g.restore();return}
    if(phase>0){
      const z=1060-1380*phase;
@@ -293,7 +338,7 @@ globalThis.Origin136=(()=>{
  }
  function actor(x,y,size,t,rise,phase=0,sway=0){
    if(!rig)return;
-   c.save();c.translate(x,y);c.rotate(.032*sin(.79*t)-.031*rise+sway);
+   c.save();c.translate(x,y);if(moving())c.rotate(.032*sin(.79*t)-.031*rise+sway);
    c.scale(size/964,size/964);c.translate(-304,-450);
    if(phase>.04){
      c.save();c.globalAlpha*=phase*.24;c.globalCompositeOperation='lighter';
@@ -301,7 +346,7 @@ globalThis.Origin136=(()=>{
    }
    if(phase<=0)pose(t,0,rise,c);
    else if(phase<.998)c.drawImage(pose(t,phase,rise),-84,-52);
-   if(phase<.85){c.save();c.globalCompositeOperation='lighter';c.globalAlpha*=.112+.048*sin(t);c.drawImage(rig.shimmer,24+60*sin(t*.7),255+46*cos(t*.7));c.restore()}
+   if(phase<.85&&moving()){c.save();c.globalCompositeOperation='lighter';c.globalAlpha*=.112+.048*sin(t);c.drawImage(rig.shimmer,24+60*sin(t*.7),255+46*cos(t*.7));c.restore()}
    if(phase>0){
      const n=rig.dust.length;
      c.save();c.globalCompositeOperation='lighter';
@@ -821,7 +866,7 @@ globalThis.Origin136=(()=>{
            orbit(x,y,272,t,ice,-.59);orbit(x,y,355,-t*.82,gold,.21);
            if(rig){
              host.dataset.living='';
-             actor(x,y,784+137*(1-smooth(u*2.3))+14*sin(t),t*.81,sin(pi*u),0,-.025)
+             if(!moving())actor(291,214,805,t,0);else actor(x,y,784+137*(1-smooth(u*2.3))+14*sin(t),t*.81,sin(pi*u),0,-.025)
            }
            current(426,340,436,t,true);
            const d=216;
@@ -853,9 +898,9 @@ globalThis.Origin136=(()=>{
    const settle=smooth((u-.12)/.34);
    const focus=(tall?1.93:min(1.38,2.57*H/W))*W;
    const wideSize=hero*(.944+.109*rise+.039*crest)*shot;
-   const size=focus+(wideSize-focus)*settle;
-   const x=W*((tall?.334:mid?.266:.207)*(1-settle)+(tall?.358:mid?.29:stars?.215:night?.232:.246)*settle-.068*(1-smooth(u/.221)))+hero*(.009*sin(inhale)+settle*.024*sin(t*.94));
-   const y=H*((tall?.271:mid?.336:.433)+(night?-.025:solar?.024:0)*settle)+hero*(.009*cos(inhale)+settle*.024*cos(t));
+   const fixed=!moving(),size=fixed?hero*shot:focus+(wideSize-focus)*settle;
+   const x=fixed?W*(tall?.358:mid?.29:stars?.215:.246):W*((tall?.334:mid?.266:.207)*(1-settle)+(tall?.358:mid?.29:stars?.215:night?.232:.246)*settle-.068*(1-smooth(u/.221)))+hero*(.009*sin(inhale)+settle*.024*sin(t*.94));
+   const y=fixed?H*(tall?.271:mid?.336:.433):H*((tall?.271:mid?.336:.433)+(night?-.025:solar?.024:0)*settle)+hero*(.009*cos(inhale)+settle*.024*cos(t));
    const fx=W*(tall?.52:mid?.694:stars?.63:.702),fy=H*(tall?.603:mid?.493:.374)+sin(t+.5)*H*.013;
    const r=min(H*(tall?.174:.339),W*(tall?.375:mid?.241:.209)),scale=(.39+.61*easeIn)*r;
    const tint=colors[k],gl=night?'lilac':solar?'sun':job.look==='garden'?'rose':'cold',intensity=job.hp===1?.82:job.hp===2?.59:job.hp===3?.42:.25;
@@ -994,8 +1039,10 @@ globalThis.Origin136=(()=>{
    M.cancel(idleTicket);idleTicket=0;
    if(idleCanvas){idleCanvas.remove();idleCanvas.width=idleCanvas.height=1}
    idleHost=host;idleCanvas=null;
-   if(!host||M.still()||M.fast()||M.small()||D.hidden)return;
-   warm();host.dataset.rest136="";
+   if(!host)return;
+   host.dataset.rest136="";
+   if(!moving()||M.small()||D.hidden)return;
+   warm();
    const el=idleCanvas=D.createElement('canvas');el.className='drift136';el.setAttribute('aria-hidden','true');
    if(host.querySelector('figcaption'))host.querySelector('figcaption').before(el);else host.append(el);
    let last=0;
@@ -1179,7 +1226,7 @@ globalThis.Origin136=(()=>{
      };
      box.lastElementChild.append(b)
    }
-   wardrobe(box);root.firstElementChild.after(box)
+   wardrobe(box);box.querySelector('header').after(facePicker());root.firstElementChild.after(box)
  }
  function details(h,root){
    root.dataset.hero136=String(h.id);
@@ -1203,10 +1250,12 @@ globalThis.Origin136=(()=>{
      node?.remove();by('battle-screen')?.removeAttribute('data-cast136');own=null;stamp='';return
    }
    if(!node){
-     node=D.createElement('button');node.id='dream136';node.type='button';node.setAttribute('data-ink-off','');
-     node.innerHTML='<b></b><span></span><strong></strong><em></em><i></i><small hidden class="plume136"></small>';
+     node=D.createElement('div');node.id='dream136';node.setAttribute('data-ink-off','');
+     node.innerHTML='<button type="button" data-ink-off><b></b><span></span><strong></strong><em></em><i></i></button><button id="face-toggle136" type="button" data-ink-off></button><small hidden class="plume136"></small>';
      by('player-hand-label').after(node);
      node.onclick=()=>{if(own)openHeroModal(2177)};
+     by('face-toggle136').onclick=e=>{e.stopPropagation();chooseFace(faceMode==='live'?'still':'live')};
+     reflectFace(node);
      stamp='';warm()
    }
    own=p;const h=min(4,max(0,p.hp)),m=p.customMarks?.origin_dream||0,u=p.ultState?.origin_stars,q=u?.charge||0,cd=u?.cd||0;
@@ -1216,17 +1265,18 @@ globalThis.Origin136=(()=>{
    if(stamp===sig)return;
    stamp=sig;node.dataset.hp136=h;
    const grid=by('battle-screen');if(grid&&grid.dataset.cast136!==String(h))grid.dataset.cast136=String(h);
-   node.children[0].textContent='梦羽 '+m+'/8';
-   node.children[1].textContent=bonus;
-   node.children[2].textContent=twin;
-   node.children[3].textContent=q+'%'+(cd?' · 冷却 '+cd:'');
-   node.children[4].style.transform='scaleX('+unit(q/100)+')';
+   node.firstElementChild.children[0].textContent='梦羽 '+m+'/8';
+   node.firstElementChild.children[1].textContent=bonus;
+   node.firstElementChild.children[2].textContent=twin;
+   node.firstElementChild.children[3].textContent=q+'%'+(cd?' · 冷却 '+cd:'');
+   node.firstElementChild.children[4].style.transform='scaleX('+unit(q/100)+')';
    const info='梦羽 '+m+'/8　'+bonus+'　'+twin+'　充能 '+q+'/100　冷却 '+cd+'　点按查看技能';
-   node.setAttribute('aria-label',info)
+   node.firstElementChild.setAttribute('aria-label',info)
  }
  function reset(why){
    stop(false);clearTimeout(gainTimer);if(gainNode)gainNode.hidden=true;gainNode=null;
    endEntry();
+   if(why==='prefs'){const art=D.querySelector('#hero-modal-body[data-hero136="2177"] .wss-detail-portrait[data-rest136],figure[data-rest136]');if(art?.clientWidth)rest136(art)}
    if(why==='match'){own=null;by('dream136')?.remove();by('battle-screen')?.removeAttribute('data-cast136');stamp=''}
    if(why==='page'||why==='hide'){
      if(canvas)canvas.width=canvas.height=1;
@@ -1243,6 +1293,9 @@ globalThis.Origin136=(()=>{
    })().catch(()=>globalThis.postMessage(null));
    return
  }
+ try{chooseFace(localStorage.getItem(faceKey),false)}catch{chooseFace('still',false)}
+ addEventListener('storage',e=>{if(e.key===faceKey||e.key===null)chooseFace(e.newValue,false)});
+ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',attachFace,{once:true});else attachFace();
  function anticipate136(e){
    if(!M.small()&&!atlas&&e.target.closest?.('[data-comp-id="2177"],[data-zoom-hero="2177"],[data-pick-sc="2177"],[data-slip-hid="2177"]'))warm()
  }
@@ -1251,5 +1304,5 @@ globalThis.Origin136=(()=>{
  D.addEventListener('keydown',e=>{if(running?.demo&&e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();stop()}},true);
  addEventListener('resize',()=>stop(false));M.onClear(reset);
  D.addEventListener('visibilitychange',()=>{if(!D.hidden){const art=D.querySelector('#hero-modal-body[data-hero136="2177"] .wss-detail-portrait[data-rest136],figure[data-rest136]');if(by('dream136')||art)warm();if(art?.clientWidth)rest136(art)}});
- return Object.freeze({arrive,details,rest136,decorateLimit,gallery,play,warm,hud,stop,stats:()=>({skill:running?.key||'',suits:running?.key==='blue'?[running.card,running.judge,verdict(running)]:null,rig:!!rig,waiting:pending136?.key||'',duration:running?.len||0,ready:!!rig&&!!atlas,sea:!!atlas,entering:!!entry,worker:!!atlas?.deep?.close,frame:!!ticket,paths:paths.size})})
+ return Object.freeze({arrive,details,rest136,decorateLimit,gallery,play,warm,hud,stop,stats:()=>({face:faceMode,skill:running?.key||'',suits:running?.key==='blue'?[running.card,running.judge,verdict(running)]:null,rig:!!rig,waiting:pending136?.key||'',duration:running?.len||0,ready:!!rig&&!!atlas,sea:!!atlas,entering:!!entry,worker:!!atlas?.deep?.close,frame:!!ticket,paths:paths.size})})
 })();
