@@ -141,3 +141,12 @@ body #origin-stage136 .control136 button{font:600 13px "Microsoft YaHei",sans-se
 @media (orientation:landscape) and (max-height:360px) and (max-width:940px){
  html body #view-play #battle-screen:not(.hidden):has(#dream136){grid-template-rows:minmax(0,.85fr) clamp(61px,19vh,78px) minmax(0,1.14fr)!important}
 }
+
+/* Source paragraphs for the portrait sheet and combat tips. */
+.guide136 .sk-txt{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.62}
+.guide136 .sk-tag{white-space:nowrap;align-self:flex-start}
+.guide136 .sk-row:first-child{padding:7px 6px;background:#7c385438;border-radius:6px}
+#wss-art-tooltip:has(.guide136){max-width:calc(100vw - 22px)}
+#wss-art-tooltip:has(.guide136){width:min(485px,calc(100vw - 26px))}
+#wss-art-tooltip.touch-mode:has(.guide136){touch-action:pan-y}
+@media (max-width:490px){.guide136 .sk-row{display:block}.guide136 .sk-tag{margin:0 6px 3px 0}.guide136 .sk-txt{display:inline}}

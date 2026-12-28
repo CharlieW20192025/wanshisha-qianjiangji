@@ -336,7 +336,19 @@ window.Origin136=(()=>{
    stage.onclick=e=>{if(running?.demo&&!bar.contains(e.target))stop()};
    canvas.addEventListener('contextlost',()=>stop())
  }
+ // The combat scheduler never awaits this visual lane. Stretch the bloom
+ // around its midpoint, with one coalesced follow-up even during bursts.
+ const spans136={normal:[1200,1600],twin:[1750,2250],blue:[1600,2100],stars:[2400,3000],dawn:[2800,3500]};
+ const span136=key=>spans136[timeFor(key)][M.mode==='full'?1:0];
+ let pending136=null;
+ function finish136(job){
+   if(running!==job)return;
+   const next=pending136;
+   stop(false);
+   if(next&&view()===job.game&&!job.game?.over&&!D.hidden&&!by('battle-screen')?.classList.contains('hidden'))show(next.key,next.caption,next.opts)
+ }
  function stop(restore=true){
+   pending136=null;
    M.cancel(ticket);ticket=0;clearTimeout(finishTimer);
    if(!running)return;
    stage.remove();running=null;bar.hidden=true;
@@ -361,17 +373,27 @@ window.Origin136=(()=>{
    if(j.start===null)j.start=t;
    const u=unit((t-j.start)/j.len);
    if(u>=1){
-     if(!j.demo)return stop(false);
+     if(!j.demo)return finish136(j);
      paint(.72,true);return
    }
-   try{paint(j.still?.63:u,j.still)}catch(e){stop(false);throw e}
+   try{paint(j.still?.63:u+.078*Math.sin(2*Math.PI*u),j.still)}catch(e){stop(false);throw e}
    ticket=M.frame(tick)
  }
  function show(key,caption,opts={}){
    const demo=!!opts.demo;
    if(D.hidden||!demo&&M.fast())return;
    const weight=key==='bloom'||key==='dawn'?5:key==='blue'?4:key==='stars'?3:opts.twin?2:1;
-   if(!demo&&running&&(running.demo||running.game===view()&&running.weight>weight))return;
+   if(!demo&&running){
+     if(running.demo)return;
+     if(running.game===view()){
+       if(weight>=4&&running.weight<weight){
+         pending136=null // A fatal hit or limited resurrection takes priority.
+       }else if(!M.small()){
+         if(!pending136||weight>=pending136.weight)pending136={key,caption,opts,weight};
+         return
+       }else if(running.weight>weight)return;
+     }
+   }
    const same=running?.game===view()&&!demo&&!running?.demo;
    if(same){M.cancel(ticket);clearTimeout(finishTimer)}else stop(false);
    init();
@@ -383,7 +405,7 @@ window.Origin136=(()=>{
    W=portraitMode?670:1200;H=W*ch/cw;
    M.fit(canvas,still?1:Math.round(cw*ratio),still?1:Math.round(ch*ratio));
    const name=opts.twin?'twin':key;
-   const len=M.duration(timeFor(name));
+   const len=still?M.duration(timeFor(name)):span136(name);
    const job=running={level:M.tier(),enter:same?Number(stage.firstElementChild.style.opacity)||0:0,game:view(),key,weight,len,look:opts.look,fail:opts.fail,still,demo,twin:!!opts.twin,hp:opts.hp??4,start:null};
    stage.dataset.demo=demo?'1':'0';stage.dataset.still=still?'1':'0';stage.dataset.skill=key;
    stage.style.setProperty('--tint',colors[key]);stage.style.setProperty('--cw',cw+'px');stage.style.setProperty('--ch',ch+'px');
@@ -395,7 +417,7 @@ window.Origin136=(()=>{
    if(demo){
      returnTo=opts.button;bar.firstElementChild.focus({preventScroll:true});
      if(M.still()){paint(.64,true);return}
-   }else finishTimer=setTimeout(()=>{if(running===job)stop(false)},len+160);
+   }else finishTimer=setTimeout(()=>{if(running===job)finish136(job)},len+180);
    ticket=M.frame(tick)
  }
  function play(k,a,t,o,look){
@@ -426,7 +448,7 @@ window.Origin136=(()=>{
      b.textContent=k==='bloom'?'花开 · 绝绽':k==='dawn'?'花开 · 新生':titles[k];
      b.setAttribute('aria-label','预览'+b.textContent);
      b.onclick=()=>{
-       const len=M.duration(timeFor(k));
+       const len=span136(k);
        show(k==='twin'?'ember':k,(k==='twin'?'花烬  ×  月下花信  ·  ':'')+(len/1000).toFixed(2)+' 秒',{demo:true,look:look(),button:b,twin:k==='twin',hp:k==='blue'?0:2})
      };
      box.lastElementChild.append(b)
@@ -484,5 +506,5 @@ window.Origin136=(()=>{
  D.addEventListener('keydown',e=>{if(running?.demo&&e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();stop()}},true);
  addEventListener('resize',()=>stop(false));M.onClear(reset);
  D.addEventListener('visibilitychange',()=>{if(!D.hidden&&(by('dream136')||by('hero-modal-body')?.dataset.hero136==='2177'))warm()});
- return Object.freeze({details,gallery,play,warm,hud,stop,stats:()=>({skill:running?.key||'',duration:running?.len||0,ready:!!portrait,frame:!!ticket,paths:paths.size})})
+ return Object.freeze({details,gallery,play,warm,hud,stop,stats:()=>({skill:running?.key||'',waiting:pending136?.key||'',duration:running?.len||0,ready:!!portrait,frame:!!ticket,paths:paths.size})})
 })();
