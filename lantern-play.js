@@ -58,7 +58,7 @@ function resize(paint=true){
 }
 function stop(){
  clearMouse();
- cancelAnimationFrame(raf);raf=0;prev=0;tap=null;modal=null;
+ (globalThis.Motion136?.cancel||cancelAnimationFrame)(raf);raf=0;prev=0;tap=null;modal=null;
 }
 function close(next=null){
  if(!isOpen())return;stop();afterClose=next;el.close()
@@ -96,7 +96,7 @@ function start(o=opts,day=false,p=null){
  }
  K.preload(type,s.track);
  el.style.setProperty('--lampColor',R.routes[s.track].color);
- hud();cv.tabIndex=-1;cv.focus({preventScroll:true});resize();refresh(true);K.sfx('click');raf=requestAnimationFrame(loop)
+ hud();cv.tabIndex=-1;cv.focus({preventScroll:true});resize();refresh(true);K.sfx('click');raf=(globalThis.Motion136?.frame||requestAnimationFrame)(loop)
 }
 function actionButton(cmd,svg,title,key,sub){
  return btn(cmd,icon(svg)+'<span><b>'+title+'</b><small id="la-'+cmd+'">'+sub+'</small></span><kbd>'+key+'</kbd>','lampAct','aria-label="'+title+'"')
@@ -251,7 +251,7 @@ function toggle(){
   modal=ui.querySelector('.lampVeil');ui.querySelector('.lampHud').inert=true;modal.querySelector('[data-scene=resume]').focus({preventScroll:true})
  }else if(mode==='paused'&&!document.hidden){
   modal?.remove();modal=null;ui.querySelector('.lampHud').inert=false;cv.focus({preventScroll:true});
-  mode='run';el.dataset.state=mode;resume=performance.now()+960;prev=0;tune();raf=requestAnimationFrame(loop);
+  mode='run';el.dataset.state=mode;resume=performance.now()+960;prev=0;tune();raf=(globalThis.Motion136?.frame||requestAnimationFrame)(loop);
   ui.insertAdjacentHTML('beforeend','<div class="laContinue">准备</div>')
  }
 }
@@ -298,12 +298,12 @@ function loop(now){
   toggle();return
  }
  if(resume){
-  if(now<resume){raf=requestAnimationFrame(loop);return}
+  if(now<resume){raf=(globalThis.Motion136?.frame||requestAnimationFrame)(loop);return}
   ui.querySelector('.laContinue')?.remove();resume=0;prev=0
  }
  const ms=prev?Math.max(0,now-prev):0;prev=now;
  // The first paint may await a cold image decode. Keep the pre-roll at the starting line.
- if(ms>700){if(s.t>.25)return toggle();raf=requestAnimationFrame(loop);return}
+ if(ms>700){if(s.t>.25)return toggle();raf=(globalThis.Motion136?.frame||requestAnimationFrame)(loop);return}
  debt+=Math.min(ms,120)*.12*speed;
  const ticks=Math.floor(debt);debt-=ticks;
  simulate(ticks);
@@ -318,7 +318,7 @@ function loop(now){
   until=goal+span;if(until<=now+.8)until=now+span
  }
  if(s.done)return result();
- raf=requestAnimationFrame(loop)
+ raf=(globalThis.Motion136?.frame||requestAnimationFrame)(loop)
 }
 function act(cmd){
  if(mode!=='run'||playback||resume||!s||s.done)return;

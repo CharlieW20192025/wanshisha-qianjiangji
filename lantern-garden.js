@@ -473,7 +473,7 @@ function tick(now){
  if(!root.open)return;
  if(!alive()){root.close();return}
  if(document.hidden||paused||p?.done||drawer)return;
- frame=requestAnimationFrame(tick);
+ frame=(globalThis.Motion136?.frame||requestAnimationFrame)(tick);
  const budget=mode==='home'?(still()?85:K.lean()?55:33):K.lean()?31:15;
  if(now-last<budget)return;
  const dt=last?min(.085,(now-last)/1000):0;last=now;clock+=dt;
@@ -486,7 +486,7 @@ function tick(now){
  }
  paint()
 }
-function wake(){if(!frame&&root.open&&!document.hidden)frame=requestAnimationFrame(tick)}
+function wake(){if(!frame&&root.open&&!document.hidden)frame=(globalThis.Motion136?.frame||requestAnimationFrame)(tick)}
 function sound(){
  const b=book();b.sound=!b.sound;K.commit();header(mode==='home'?'双人游园':games[chosen].title);
  if(b.sound)sfx('pet')
@@ -559,7 +559,7 @@ function cancel(){
 }
 root.addEventListener('cancel',e=>{e.preventDefault();cancel()});
 root.addEventListener('close',()=>{
- cancelAnimationFrame(frame);frame=0;keys.clear();press=null;p=null;last=0;
+ (globalThis.Motion136?.cancel||cancelAnimationFrame)(frame);frame=0;keys.clear();press=null;p=null;last=0;
  cv.width=1;cv.height=1;w=h=0;mask.innerHTML=play.innerHTML=info.innerHTML=foot.innerHTML='';
  window.syncChase89?.()
 });
@@ -642,7 +642,7 @@ window.addEventListener('keyup',e=>keys.delete(e.code),true);
 window.addEventListener('blur',()=>{if(root.open&&p&&!p.done)pause()});
 document.addEventListener('visibilitychange',()=>{
  if(!root.open)return;
- if(document.hidden){pause();cancelAnimationFrame(frame);frame=0}
+ if(document.hidden){pause();(globalThis.Motion136?.cancel||cancelAnimationFrame)(frame);frame=0}
  else{last=0;wake()}
 });
 if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);

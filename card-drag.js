@@ -151,7 +151,7 @@ const CardDrag=(()=>{
     d.caption.style.transform='translate3d('+clamp(x,d.captionHalf,innerWidth-d.captionHalf)+'px,'+labelY+'px,0) translate(-50%,-50%)';
     d.aim.style.transform='translate3d('+(d.x-7)+'px,'+(d.y-7)+'px,0)';
     draw(d,now);
-    d.frame=requestAnimationFrame(t=>follow(d,t))
+    d.frame=(globalThis.Motion136?.frame||requestAnimationFrame)(t=>follow(d,t))
   }
   function live(d){
     return d.source.isConnected&&(!d.dialog||d.dialog.open)&&!document.hidden&&
@@ -159,12 +159,12 @@ const CardDrag=(()=>{
       (!d.plan?.valid||d.plan.valid())
   }
   function remove(d){
-    cancelAnimationFrame(d.frame);d.layer?.remove();d.source.classList.remove('flight-source');
+    (globalThis.Motion136?.cancel||cancelAnimationFrame)(d.frame);d.layer?.remove();d.source.classList.remove('flight-source');
     if(ending===d)ending=null
   }
   function finish(release=false,instant=false){
     const d=grip;if(!d)return;
-    grip=null;cancelAnimationFrame(d.frame);
+    grip=null;(globalThis.Motion136?.cancel||cancelAnimationFrame)(d.frame);
     if(!d.layer){if(d.scroll)blockClick=performance.now()+560;return}
     const z=release&&live(d)?point(d):null;
     const action=z?.run&&visible(z.el)?z.run:null;
@@ -187,9 +187,9 @@ const CardDrag=(()=>{
           transform(d,x,y,d.scale+((ok?.61:1)-d.scale)*k,d.tilt*(1-k),0);
           d.paper.style.opacity=ok?1-k:1-t**4;
           if(ok)draw(d,now,t);else if(d.ctx){d.ctx.clearRect(0,0,innerWidth,innerHeight);d.ctx=null}
-          d.frame=requestAnimationFrame(step)
+          d.frame=(globalThis.Motion136?.frame||requestAnimationFrame)(step)
         };
-        d.frame=requestAnimationFrame(step);
+        d.frame=(globalThis.Motion136?.frame||requestAnimationFrame)(step);
       }
     }
   }
@@ -275,11 +275,11 @@ const CardDrag=(()=>{
       if(!canvas.isConnected)return;
       ctx.clearRect(0,0,canvas.width,canvas.height);
       brush.paint(ctx,x,y,time,.73);
-      frame=requestAnimationFrame(tick)
+      frame=(globalThis.Motion136?.frame||requestAnimationFrame)(tick)
     }
     return {
-      move(a,b){x=a;y=b;if(!frame)frame=requestAnimationFrame(tick)},
-      stop(){cancelAnimationFrame(frame);canvas.remove()}
+      move(a,b){x=a;y=b;if(!frame)frame=(globalThis.Motion136?.frame||requestAnimationFrame)(tick)},
+      stop(){(globalThis.Motion136?.cancel||cancelAnimationFrame)(frame);canvas.remove()}
     }
   }
   return {bind,zone,cancel,visible,trail};

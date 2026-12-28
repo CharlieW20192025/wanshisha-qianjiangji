@@ -346,7 +346,7 @@ function mapDetail(first=false){
   <div class="storyBtns">${lock?btn('locate','去第 '+num(t.focus+1)+' 渡 '+icon('arrow'),'primary'):pending?btn('intro '+chapter,'换行装','')+btn('begin -1','接着走 · '+pending.path.length+' 步','primary'):btn('intro '+chapter,(done?'重读此章':'拆开信笺')+icon('arrow'),'primary')}</div>
  </div>`;
  box.scrollTop=0;
- if(first){requestAnimationFrame(()=>locate(true));root.querySelector('link').onload=()=>locate(true)}
+ if(first){(globalThis.Motion136?.frame||requestAnimationFrame)(()=>locate(true));root.querySelector('link').onload=()=>locate(true)}
  else locate()
 }
 function renderIntro(){
@@ -642,7 +642,7 @@ function event(e){
  }
  if(op==='pin'){chapter=i;return mapDetail()}
  if(op==='act'){chapter=4*i;return mapDetail()}
- if(op==='zoom'){zoom=!zoom;$('.mapPlate').classList.toggle('zoom',zoom);requestAnimationFrame(()=>locate(true));return}
+ if(op==='zoom'){zoom=!zoom;$('.mapPlate').classList.toggle('zoom',zoom);(globalThis.Motion136?.frame||requestAnimationFrame)(()=>locate(true));return}
  if(op==='locate'){chapter=stats().focus;return mapDetail()}
  if(op==='intro'||op==='week'){
   weekly=op==='week';if(!info(i,weekly))return;chapter=i;view='intro';run=null;confirm='';return draw()
@@ -683,6 +683,6 @@ function event(e){
   say(R.coord(i)+' · '+meaning(g,s,R.forecast(g,s,arm==='freeze'),i))
  }
 }
-window.addEventListener('resize',()=>{if(ok()&&view==='map')requestAnimationFrame(()=>locate(true))});
+window.addEventListener('resize',()=>{if(ok()&&view==='map')(globalThis.Motion136?.frame||requestAnimationFrame)(()=>locate(true))});
 return Object.freeze({open,reset,merge,record,report,photo,wallpaper,prizes,insignia,weekData})
 })();

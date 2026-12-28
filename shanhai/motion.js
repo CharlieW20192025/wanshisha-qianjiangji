@@ -2,7 +2,7 @@
 'use strict';
 (function(S){
  const palette=['#ff945a','#7dd6ff','#89ffb8','#86e8ff','#ffa844','#ffd795','#cca5ff','#eed799','#6ee1ff','#ffe786','#ff8b6b','#e4b3ff'];
- const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const reduced=()=>document.hidden||window.Motion136?.small()||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const assets=new Map();
  const url=(base,key,hero)=>base+'art/'+key+(1+Math.floor(hero/4))+'.webp';
  function warm(base,hero){
@@ -156,9 +156,9 @@
     }
    }
    for(const a of arcs)trail(a,t);for(const a of blows)burst(a,t);
-   ctx.restore();requestAnimationFrame(frame)
+   ctx.restore();(globalThis.Motion136?.frame||requestAnimationFrame)(frame)
   };
-  requestAnimationFrame(frame)
+  (globalThis.Motion136?.frame||requestAnimationFrame)(frame)
  }
  S.motion={warm,before,run,reduced}
 })(globalThis.ShanhaiLib);

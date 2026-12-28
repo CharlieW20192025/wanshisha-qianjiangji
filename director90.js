@@ -31,7 +31,7 @@ window.Director90=(()=>{
   const native=typeof m.requestVideoFrameCallback==='function'&&typeof m.cancelVideoFrameCallback==='function';
   function cancel(){
    if(job===null)return;
-   if(native)m.cancelVideoFrameCallback(job);else cancelAnimationFrame(job);
+   if(native)m.cancelVideoFrameCallback(job);else Motion136.cancel(job);
    job=null
   }
   function notify(time,force=false){
@@ -41,7 +41,7 @@ window.Director90=(()=>{
   }
   function schedule(){
    if(signal.aborted||job!==null||m.paused||m.ended||document.hidden||m.seeking)return;
-   job=native?m.requestVideoFrameCallback(next):requestAnimationFrame(next)
+   job=native?m.requestVideoFrameCallback(next):Motion136.frame(next)
   }
   function next(_,meta){job=null;notify(meta?.mediaTime??m.currentTime);schedule()}
   function refresh(){cancel();notify(m.currentTime,true);schedule()}
@@ -63,14 +63,21 @@ window.Director90=(()=>{
  // Keep the outgoing decoded surface until the incoming frame has reached compositing.
  function handoff(host){
   let outgoing=null,id=0;
-  function clear(){cancelAnimationFrame(id);release(outgoing);outgoing=null}
+  function clear(){Motion136.cancel(id);release(outgoing);outgoing=null}
   function hold(movie){
    if(!movie?.isConnected||movie.readyState<2)return false;
    clear();stop(movie);movie.pause();outgoing=movie;movie.classList.add('hold90');return true
   }
   function painted(movie){
    if(!outgoing||movie.parentNode!==host||id)return;
-   id=requestAnimationFrame(()=>{id=requestAnimationFrame(()=>{id=0;if(movie.parentNode===host)clear()})})
+   // Keep the last decoded picture until the next movie can actually paint.
+   let tries=0;
+   function present(){
+     id=0;if(movie.parentNode!==host||!outgoing)return;
+     if((movie.readyState<2||movie.seeking)&&++tries<90){id=Motion136.frame(present);return}
+     id=Motion136.frame(()=>{id=0;if(movie.parentNode===host)clear()})
+   }
+   id=Motion136.frame(present)
   }
   return {clear(){clear();id=0},hold(movie){const ok=hold(movie);if(ok)id=0;return ok},painted}
  }
@@ -233,7 +240,7 @@ window.MeridianPV=(()=>{
  const key='wss-film-size-meridian';
  let pref='auto',sound=false,owner=null;
  try{const a=localStorage.getItem(key);if(['auto','hd','eco'].includes(a))pref=a}catch{}
- const constrained=()=>!!(navigator.connection?.saveData||['slow-2g','2g','3g'].includes(navigator.connection?.effectiveType)||window.__WSS_PERF_ECO||matchMedia('(pointer:coarse)').matches);
+ const constrained=()=>!!(navigator.connection?.saveData||['slow-2g','2g','3g'].includes(navigator.connection?.effectiveType)||Motion136.tier()<=1||window.__WSS_PERF_ECO||matchMedia('(pointer:coarse)').matches);
  const lite=()=>pref==='eco'||pref==='auto'&&constrained();
  function file(name,low=lite()){
    return low?name.replace(/^(heyin-duet)\.mp4(?=\?|$)/,'$1-lite.mp4'):name

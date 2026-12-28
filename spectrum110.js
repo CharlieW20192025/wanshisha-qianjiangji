@@ -163,16 +163,17 @@ const TablePaint110=(()=>{
    return ({fire:'burn',burn:'burn',poison:'venom',lightning:'shock',shock:'shock',ice:'frost',frost:'frost',bomb:'bloom',water:'water',void:'void',pierce:'pierce'})[dmgType]||fallback
  }
  // Curved two-tone projectile between the actual attacker and defender. Stop on match changes.
- const links=[],stamp=new WeakMap();
+ const links=[],stamp=new WeakMap(),pool136=Motion136.surfaces(1);
+ Motion136.onClear(why=>{clear();if(why==='hide'||why==='page'){sprites.clear();unavailable.clear()}});
  let raf=0,layer=null;
  // All projectiles in a volley share a compositing layer. Coordinates are in viewport pixels.
  function projectileLayer(){
    if(layer?.el.isConnected)return layer;
    const w=innerWidth,h=innerHeight;
    if(!w||!h)return;
-   const r=Math.min(1.35,devicePixelRatio||1,Math.sqrt(1350000/(w*h)));
-   const el=document.createElement('canvas');
-   el.width=Math.ceil(w*r);el.height=Math.ceil(h*r);
+   const r=Math.min(1.35,devicePixelRatio||1,Math.sqrt((Motion136.tier()>=2?1200000:640000)/(w*h)));
+   const el=pool136.take();
+   Motion136.fit(el,Math.ceil(w*r),Math.ceil(h*r));
    el.className='line110 w66-float';el.setAttribute('aria-hidden','true');
    Object.assign(el.style,{left:'0',top:'0',width:w+'px',height:h+'px'});
    const ctx=el.getContext('2d',{alpha:true});
@@ -206,7 +207,7 @@ const TablePaint110=(()=>{
      ctx.globalAlpha=unit((1-u)*5);ctx.lineCap='round';ctx.lineJoin='round';
      const g=ctx.createLinearGradient(base.x,base.y,head.x+.001,head.y+.001);
      g.addColorStop(0,glow+'00');g.addColorStop(.6,glow+'ac');g.addColorStop(1,'#fffdee');
-     for(let line=-1;line<=1;line++){
+     for(let line=(links.length>4||Motion136.tier()<2)?0:-1;line<=((links.length>4||Motion136.tier()<2)?0:1);line++){
        ctx.beginPath();
        for(let i=0;i<=14;i++){
          const t=i/14,spread=(k==='volley'?27:14)*line*Math.sin(t*pi);
@@ -229,9 +230,9 @@ const TablePaint110=(()=>{
      ctx.fillStyle='white';ctx.beginPath();
      ctx.ellipse(0,0,shape?17:9,shape?2.4:4,0,0,TAU);ctx.fill()
    }
-   if(links.length>=24)links.shift();
+   if(links.length>=(Motion136.tier()<2?10:18))links.shift();
    links.push({game:G,surface,paint,start:now+Math.min(140,delay),duration});
-   if(!raf)raf=requestAnimationFrame(step);
+   if(!raf)raf=Motion136.frame(step);
    return true
  }
  function step(now){
@@ -247,11 +248,11 @@ const TablePaint110=(()=>{
      links[kept++]=l
    }
    links.length=kept;
-   if(kept)raf=requestAnimationFrame(step);else clear()
+   if(kept)raf=Motion136.frame(step);else clear()
  }
  function clear(){
-   if(raf)cancelAnimationFrame(raf);raf=0;
-   layer?.el.remove();layer=null;links.length=0
+   if(raf)Motion136.cancel(raf);raf=0;
+   if(layer)pool136.give(layer.el);layer=null;links.length=0
  }
  addEventListener('wss-match',clear);addEventListener('resize',clear);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear()});
@@ -327,7 +328,7 @@ const PaintSalon110=(()=>{
    if(off)return;
    TablePaint110.warm(skin.id);TablePaint110.warm(effect);
    const ref=serial;
-   requestAnimationFrame(()=>{if(serial===ref&&ui.open)run(action)})
+   Motion136.frame(()=>{if(serial===ref&&ui.open)run(action)})
  }
  function run(what){
    const skin=current();

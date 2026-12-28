@@ -2,6 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
+<script src="motion136.js?v=136"></script>
+<script src="origin136.js?v=136"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <!-- 只接管游戏文档收到的事件。保留浏览器的刷新、输入框编辑以及场内自定义手势。 -->
 <style id="game-surface-120">
@@ -68,10 +70,10 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
 <meta name="application-name" content="万界狂想曲" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=stars-57a60d00" />
 <link rel="icon" type="image/x-icon" href="app_5a.ico?v=stars-57a60d00" />
-<link rel="manifest" href="manifest.webmanifest?v=135" />
+<link rel="manifest" href="manifest.webmanifest?v=136" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=stars-57a60d00" />
 
-<title>万界狂想曲 | V135 行云流水</title>
+<title>万界狂想曲 | V136 梦羽长明</title>
 <link rel="preload" href="festival/gifts.webp" as="image" fetchpriority="high">
 <script>if(location.protocol!=='file:')for(const i of [1,0])document.write('<link rel="preload" href="ink/puppet84-'+i+'.webp" as="image" fetchpriority="high">')</script>
 <link rel="preload" href="ink/worlds-title.webp" as="image" fetchpriority="high">
@@ -204,7 +206,7 @@ try{if(localStorage.getItem("wss_type120")==="script")document.documentElement.d
  const root=document.documentElement;
  if(!window.IntersectionObserver||!window.MutationObserver)return;
  const controls='button,[role="button"],[role="tab"]';
- const protectedUI='#show89.lampArcade .lampHud button,#btn-start-game-hero,.wss-start-btn-5a,.lfTouchable,.wss-stair-primary,.wss-stair-card,.wss-stair-mini,.wss-rail-btn,.wss-stage-chip,.c70-launch,#btn-stage-quick-match,.modes120>button,.modeRail119>button,.card,.playing-card,.hero-art-card,[class*="poker-card"],[class*="hand-card"],[class*="joystick"],[class*="portrait"],[class*="card-face"],.wss-bamboo-slip,[data-no-art],[data-perf-toggle][hidden]';
+ const protectedUI='#motion136 button,#origin-stage136 button,#dream136,.choice136 button,.gallery136 button,#show89.lampArcade .lampHud button,#btn-start-game-hero,.wss-start-btn-5a,.lfTouchable,.wss-stair-primary,.wss-stair-card,.wss-stair-mini,.wss-rail-btn,.wss-stage-chip,.c70-launch,#btn-stage-quick-match,.modes120>button,.modeRail119>button,.card,.playing-card,.hero-art-card,[class*="poker-card"],[class*="hand-card"],[class*="joystick"],[class*="portrait"],[class*="card-face"],.wss-bamboo-slip,[data-no-art],[data-perf-toggle][hidden]';
  const volumes=[
  ['#title-splash-screen',1],['#account-modal',2],['#settings-modal',13],['#mail81',18],['#game-announcements',28],
  ['#view-finance',5],['#view-gacha',30],['#view-owned',16],['#view-heroes',6],['#view-rules',35],['#view-cards',3],
@@ -318,7 +320,7 @@ try{if(localStorage.getItem("wss_type120")==="script")document.documentElement.d
      else if(scanned.has(m.target)){watch.unobserve(m.target);watch.observe(m.target)}
     }else for(const n of m.addedNodes)if(n.nodeType===1)collect(n);
    }
-   if(pending.size&&!queued){queued=true;requestAnimationFrame(refresh)}
+   if(pending.size&&!queued){queued=true;Motion136.frame(refresh)}
   });
   changes.observe(node,{childList:true,subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['aria-selected','aria-pressed','aria-current','class']});
   collect(node);
@@ -1280,15 +1282,15 @@ document.body.append(veil);
     controls.lastElementChild.onclick=()=>finish(false);
     function tick(){
       if(epoch!==current)return;
-      if(document.hidden){frames=0;requestAnimationFrame(tick);return}
+      if(document.hidden){frames=0;Motion136.frame(tick);return}
       if(controls.lastElementChild.hidden)controls.lastElementChild.hidden=false;
       const key=check(),size=key&&key+'|'+innerWidth+'x'+innerHeight;
       frames=size&&size===last?frames+1:0;last=size;
       if(frames>=2)return finish(true);
-      if(!key){setTimeout(()=>{if(epoch===current)requestAnimationFrame(tick)},72);return}
-      requestAnimationFrame(tick)
+      if(!key){setTimeout(()=>{if(epoch===current)Motion136.frame(tick)},72);return}
+      Motion136.frame(tick)
     }
-    requestAnimationFrame(tick)
+    Motion136.frame(tick)
   }
   window.addEventListener('DOMContentLoaded',()=>{
     if(phase==='cover')waitForPaint(cover,'万界已就绪')
@@ -1301,7 +1303,7 @@ document.body.append(veil);
       swap();veil.advance('正在展开大厅画卷');
       waitForPaint(hall,'大厅已就绪')
     };
-    requestAnimationFrame(()=>{if(still())enter();else requestAnimationFrame(enter)})
+    Motion136.frame(()=>{if(still())enter();else Motion136.frame(enter)})
   }
 })();
 </script>
@@ -6836,8 +6838,8 @@ body.wss-in-battle #toast{top:max(6px,env(safe-area-inset-top));bottom:auto;max-
 })();
 const WssMotion=(()=>{
  const by=id=>document.getElementById(id),media=matchMedia('(prefers-reduced-motion: reduce)');
- const reduced=()=>media.matches||document.documentElement.classList.contains('wss-still');
- const eco=()=>!!window.__WSS_PERF_ECO,particles=()=>!reduced()&&!eco()&&window.__WSS_PARTICLES!==false;
+ const reduced=()=>Motion136.small()||media.matches||document.documentElement.classList.contains('wss-still');
+ const eco=()=>Motion136.tier()===0||!!window.__WSS_PERF_ECO,particles=()=>!reduced()&&!eco()&&window.__WSS_PARTICLES!==false;
  const active=()=>!document.hidden&&typeof G!=='undefined'&&G&&!G.over&&by('battle-screen')&&!by('battle-screen').classList.contains('hidden')&&document.body.classList.contains('wss-in-battle');
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)), gold='#ffd78c',mint='#7effd6',ice='#83e0ff';
  const easing='cubic-bezier(.2,.76,.24,1)';
@@ -6885,11 +6887,66 @@ const WssMotion=(()=>{
   return node
  }
  let bound=null,view=-1,hand=[],selection='',lastStats=new Map(),turn='',tasks=[],raf=0,clock=0;
- const charges=new Map();
+ const charges=new Map(),merges136=new Map(),hitPool136=Motion136.surfaces(10);
+ const taskPool136=Motion136.pool(()=>({}),f=>{if(!f.shared)hitPool136.give(f.c);f.shared=false;f.msg='';f.sheet=f.c=f.context=null},20);
+ const dropHit136=i=>taskPool136.give(tasks.splice(i,1)[0]);
+ Motion136.onClear(()=>{clean();hitPool136.drop()});
+ // In a crowd, render hits and short combat numbers on one reusable transparent
+ // surface. The projectile layer stays underneath it. Single hits keep a small tile.
+ const burstPool136=Motion136.surfaces(1);
+ let crowd136=false,surface136=null;
+ const forget136=()=>{
+   if(!surface136)return;
+   burstPool136.give(surface136.c);surface136=null
+ };
+ function surfaceFor136(){
+   if(surface136?.c.isConnected)return surface136;
+   const w=innerWidth,h=innerHeight;
+   const d=Math.min(devicePixelRatio||1,Motion136.tier()>=2?1.3:1,Math.sqrt(1024000/(w*h)));
+   const c=burstPool136.take();Motion136.fit(c,Math.ceil(w*d),Math.ceil(h*d));
+   c.style.width=w+'px';c.style.height=h+'px';mount(c,{x:0,y:0},23);
+   c.classList.add('burst136');
+   return surface136={c,g:c.getContext('2d'),d,w,h}
+ }
+ function bundle136(at,idx,kind,diameter,weight,sheet,start,duration,msg=''){
+   const {c,g,d}=surfaceFor136(),limit=28;
+   for(let i=tasks.length-1;i>=0;i--){
+     const f=tasks[i];
+     if(f.shared&&f.idx===idx&&f.kind===kind&&(!msg||f.msg===msg)&&Math.abs(f.start-start)<100)dropHit136(i)
+   }
+   if(tasks.length>=limit)dropHit136(0);
+   const slot=tasks.reduce((n,v)=>n+Number(v.idx===idx&&v.shared&&!!v.msg),0);
+   tasks.push(Object.assign(taskPool136.take(),{idx,kind,weight,sheet,start,duration,shared:true,context:g,c,d,
+      x:at.x,y:at.y-(msg?Math.min(2,slot)*18:0),diameter,msg}));
+   if(!raf)raf=Motion136.frame(tick)
+ }
+ function drawBatch136(f,u){
+   const {context:g,d,diameter,x,y,msg,kind}=f;
+   g.save();
+   if(msg){
+     g.setTransform(d,0,0,d,x*d,(y-24*u)*d);
+     g.globalAlpha=Math.min(1,u*10,(1-u)*4);g.textAlign='center';
+     g.font='bold '+(innerWidth<900?15:23)+'px "Microsoft YaHei",sans-serif';g.lineJoin='round';
+     g.strokeStyle='#090c25';g.lineWidth=4;g.strokeText(msg,0,0);
+     g.fillStyle=/^[-−]/.test(msg)?'#ffb39c':/^\+/.test(msg)?'#a6ffe1':'#ffdf9a';g.fillText(msg,0,0)
+   }else{
+     const s=d*diameter/220;g.setTransform(s,0,0,s,x*d,y*d);
+     if(!particles()||!TablePaint110.hit(g,kind,u,f.weight,f.sheet)){
+       g.globalAlpha=Math.sin(Math.PI*u);g.strokeStyle=inks[kind]||gold;g.lineWidth=3;
+       g.beginPath();g.arc(0,0,20+52*u,0,Math.PI*2);g.stroke();
+       g.fillStyle=g.strokeStyle;
+       for(let i=0;i<6;i++){
+         const a=i*Math.PI/3+u*.62,r=36+53*u;
+         g.fillRect(Math.cos(a)*r-2,Math.sin(a)*r-3,4,6)
+       }
+     }
+   }
+   g.restore()
+ }
  let flyUntil=0,stamps=new Map(),pending=new Map(),batch=0;
  function clean(){
-  cancelAnimationFrame(raf);cancelAnimationFrame(batch);batch=raf=0;
-  pending.clear();stamps.clear();charges.clear();tasks.length=0;clock=flyUntil=0;
+  Motion136.cancel(raf);Motion136.cancel(batch);batch=raf=0;
+  pending.clear();merges136.clear();stamps.clear();charges.clear();while(tasks.length)dropHit136(tasks.length-1);forget136();clock=flyUntil=0;
   for(const a of motions)a.cancel();
   motions.clear();
   document.querySelectorAll('.w66-float').forEach(n=>n.remove());
@@ -6898,12 +6955,13 @@ const WssMotion=(()=>{
  // Resolve all portrait anchors before the first effect enters the DOM.
  function onceFrame(key,fn,...seats){
    pending.set(key,{fn,seats});
-   if(!batch)batch=requestAnimationFrame(()=>{
+   if(!batch)batch=Motion136.frame(()=>{
     batch=0;const list=[...pending.values()];pending.clear();
-    if(!active())return;
+    if(!active()){merges136.clear();return}
     const points=new Map();
     for(const request of list)for(const id of request.seats)if(!points.has(id))points.set(id,pin(id));
-    for(const {fn,seats} of list)fn(...seats.map(id=>points.get(id)))
+    crowd136=list.length>=3&&(Motion136.mode!=='full'||Motion136.tier()<2);
+    try{for(const {fn,seats} of list)fn(...seats.map(id=>points.get(id)))}finally{crowd136=false}
    })
  }
  const inks={venom:'#a6ff70',shade:'#b792ff',water:'#78bfff',bloom:'#fc7153',thunder:'#6ccfff',volley:'#ffeea5',strike:'#ff955e',pierce:'#fff1b6',guard:'#68dcff',break:'#98ebff',dodge:'#7fe5ff',counter:'#d0a7ff',heal:mint,rescue:mint,charge:gold,burn:'#ff8035',frost:ice,shock:'#ffee79',danger:'#ff405f',dragon:'#ffae44',void:'#dd90ff',skill:gold,fall:'#cfb99a',mirror:'#cb91ff'};
@@ -6914,8 +6972,9 @@ const WssMotion=(()=>{
    if(reduced()||!at||at.edge)return;
    const big=kind==='dragon'||kind==='void'||kind==='rescue';
    const dia=Math.min(innerWidth*.88,big?336:Math.max(156,Math.min(240,at.w*2.32)));
-   const c=document.createElement('canvas'),dpr=eco()?1:Math.min(devicePixelRatio||1,1.5);
-   c.width=c.height=Math.round(dia*dpr);c.style.width=c.style.height=dia+'px';
+   if(crowd136)return bundle136(at,idx,kind,dia,clamp(weight,1,4),sheet,performance.now()+Math.max(wait,Math.min(240,flyUntil-performance.now()),0),big?820:Motion136.duration('normal'));
+   const c=hitPool136.take(),dpr=eco()?1:Math.min(devicePixelRatio||1,Motion136.tier()>1?1.5:1.12);
+   Motion136.fit(c,Math.round(dia*dpr),Math.round(dia*dpr));c.style.width=c.style.height=dia+'px';
    const context=c.getContext('2d');if(!context)return;
    mount(c,{x:at.x-dia/2,y:at.y-dia/2},22);
    const s=c.width/220;context.setTransform(s,0,0,s,c.width/2,c.height/2);
@@ -6924,30 +6983,32 @@ const WssMotion=(()=>{
    for(let i=tasks.length-1;i>=0;i--){
      const old=tasks[i];
      if(old.idx!==idx||old.kind!==kind||Math.abs(old.start-start)>110)continue;
-     old.c.remove();tasks.splice(i,1)
+     dropHit136(i)
    }
    // Keep different targets and kinds alive during a chain. Prefer replacing
    // repeated feedback at the same seat to evicting a different player's hit.
-   if(tasks.length>=(eco()?10:24)){
+   if(tasks.length>=(eco()?8:Motion136.tier()===1?10:16)){
     const i=tasks.findIndex(t=>t.idx===idx&&t.kind===kind);
-    tasks.splice(i<0?0:i,1)[0].c.remove()
+    dropHit136(i<0?0:i)
    }
-   tasks.push({idx,kind,context,c,sheet,start,duration:big?960:kind==='heal'?780:kind==='strike'?520:648,weight:clamp(weight,1,4)});
-   if(!raf)raf=requestAnimationFrame(tick)
+   tasks.push(Object.assign(taskPool136.take(),{idx,kind,context,c,sheet,start,duration:big?820:Motion136.duration('normal'),weight:clamp(weight,1,4)}));
+   if(!raf)raf=Motion136.frame(tick)
   },idx)
  }
  function tick(now){
   raf=0;
-  if(!active()||reduced()){tasks.forEach(f=>f.c.remove());tasks.length=0;return}
-  if(!eco()||now-clock>=32){
+  if(!active()||reduced()){while(tasks.length)dropHit136(tasks.length-1);forget136();return}
+  if(now-clock>=(eco()?31:tasks.length>=6?15:0)){
    clock=now;
+   if(surface136){const {c,g}=surface136;g.resetTransform();g.clearRect(0,0,c.width,c.height)}
    for(let i=tasks.length-1;i>=0;i--){
     const f=tasks[i],u=(now-f.start)/f.duration;
-    if(u>=1||!f.c.isConnected){f.c.remove();tasks.splice(i,1)}
-    else if(u>=0)paint(f,u)
+    if(u>=1||!f.c.isConnected){dropHit136(i)}
+    else if(u>=0){if(f.shared)drawBatch136(f,u);else paint(f,u)}
    }
   }
-  if(tasks.length)raf=requestAnimationFrame(tick)
+  if(surface136&&!tasks.some(f=>f.shared))forget136();
+  if(tasks.length)raf=Motion136.frame(tick)
  }
  function paint({context:g,kind:k,weight,sheet},u){
   const c=inks[k]||gold,pi=Math.PI,tau=2*pi,s=Math.sin,o=Math.cos,q=1-(1-u)**3,v=s(pi*u),flash=Math.min(1,u*14)*(1-u**1.6);
@@ -7040,9 +7101,18 @@ const WssMotion=(()=>{
  }
  function label(idx,text,color){
   if(!active())return;
-  const id=Symbol('label');
-  onceFrame(id,at=>{
+  if(Motion136.fast())return;
+  const match=/^([+-])([0-9]+) HP$/.exec(text),status=/梦羽 [0-9]+\/8/.test(text);
+  const id=idx+':'+(match?match[1]+'hp':status?'feather':text);
+  const item=merges136.get(id);
+  if(item){if(match)item.total+=+match[2];else if(status)item.msg=text;else item.count++;return}
+  const line={total:match?+match[2]:0,count:1,msg:text};
+  merges136.set(id,line);
+  onceFrame('merge:'+id,at=>{
+   merges136.delete(id);
+   text=match?match[1]+line.total+' HP':line.msg+(line.count>1?' ×'+line.count:'');
    if(!at)return;
+   if(crowd136&&!reduced()&&!at.edge&&text.length<=10)return bundle136(at,idx,'message',0,0,null,performance.now()+clamp(flyUntil-performance.now(),0,165),780,text);
    const owner=at.edge||idx;
    if(at.edge)text=at.edge+' '+(G.players[idx]?.hero?.n||'')+' '+text;
    const stack=[...document.querySelectorAll('.w66-note[data-owner="'+owner+'"]')];
@@ -7070,10 +7140,11 @@ const WssMotion=(()=>{
  }
  function shake(heavy=false,el=by('battle-screen')){
   if(!el||reduced()||eco()||window.__WSS_SHAKE===false||!active())return;
-  const t=performance.now(),power=(heavy?3.6:1.6)*Math.min(1,innerWidth/780);
+  const t=performance.now();
   if(t-(stamps.get(el.id||el.dataset.seatIdx)||-500)<200)return;
   stamps.set(el.id||el.dataset.seatIdx,t);
-  play(el,[0,-1,.74,-.39,.21,0].map((n,i)=>({translate:(power*n)+'px '+(power*n*(i%2?.52:-.36))+'px'})),heavy?235:175,clamp(flyUntil-t,0,195),'linear')
+  const hit=el===by('battle-screen')?by('table-played-cards'):el.querySelector('.portrait-frame');
+  if(hit)play(hit,[{scale:'1'},{scale:heavy?'1.028':'1.013',offset:.35},{scale:'1'}],175,clamp(flyUntil-t,0,150))
  }
  function cast(actor,card,table){
   if(!active()||reduced())return;
@@ -7185,7 +7256,7 @@ const WssMotion=(()=>{
   if(reduced())return;
   for(const e of stage.querySelectorAll('[data-slip-hid]')){
    const to={transform:e.style.transform,opacity:e.style.opacity};
-   const from=prev.get(e.dataset.slipHid)||{transform:'translateX('+Math.sign(delta)*66+'px) '+to.transform,opacity:0};
+   const from=prev.get(e.dataset.slipHid)||{transform:'translate3d('+Math.sign(delta)*55+'%,0,-85px) rotateY('+(-Math.sign(delta)*18)+'deg) '+to.transform,opacity:.1};
    play(e,[from,to],eco()?190:440);
    if(e.classList.contains('is-active'))enter(e.querySelector('.wss-showcase-plate'),105)
   }
@@ -7249,9 +7320,9 @@ const WssMotion=(()=>{
     g.fillRect(0,0,j%4?3:80*(1-q)+33,j%3?1:2.2);g.restore()
    }
    g.restore();
-   if(t<1)_cutinRafId=requestAnimationFrame(frame)
+   if(t<1)_cutinRafId=Motion136.frame(frame)
   }
-  _cutinRafId=requestAnimationFrame(frame)
+  _cutinRafId=Motion136.frame(frame)
  }
  function prefs(){
   document.documentElement.classList.toggle('w66-quiet',reduced());
@@ -8904,7 +8975,7 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
 <script src="storage130.js?v=130a"></script>
 <script src="keys90.js?v=crane-edge&ops=120&river=27&race=131a"></script>
 <script src="draw89.js?v=92&items=1&stones=1&race=131a&tips=brocade487a7e31b3"></script>
-<script src="director90.js?v=meridian1"></script>
+<script src="director90.js?v=meridian1&m=136"></script>
 <script src="ritual90.js?v=92&race=131a"></script>
 <script src="pvCut90.js?v=meridian1"></script>
 <script src="pvGifts90.js?v=meridian1"></script>
@@ -8915,13 +8986,13 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
 <script src="roads-bag113.js?v=1"></script>
 <script src="bag-ui113.js?v=1-gift1125&stones=1&gifts=2&tips=brocade487a7e31b3"></script>
 <script src="loot822.js?v=90motion&items=1&race=131a"></script>
-<script src="scroll821.js?v=93hd4&stones=1&race=131a&tips=brocade487a7e31b3"></script>
+<script src="scroll821.js?v=93hd4&stones=1&race=131a&tips=brocade487a7e31b3&m=136"></script>
 <script src="quick-card.js"></script>
 <script src="poker-wardrobe.js?v=ink110&stones=1"></script>
-<script src="spectrum110.js?v=1-drag1191&fx=flow135"></script>
-<script src="card-show.js?v=125&fx=flow135"></script>
+<script src="spectrum110.js?v=1-drag1191&fx=flow135&m=136"></script>
+<script src="card-show.js?v=125&fx=flow135&m=136"></script>
 <link rel="stylesheet" href="card-drag.css?v=125">
-<script src="card-drag.js?v=125&fx=flow135"></script>
+<script src="card-drag.js?v=125&fx=flow135&m=136"></script>
 <style id="bag-mobile-v80">
 #bag-category,#bag-tools,#bag-back{display:none}
 @media (max-width:1023px),(max-height:600px) and (pointer:coarse){
@@ -9834,7 +9905,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <nav>
       <button id="btn-title-account"><i id="title-acct-dot"></i><span id="title-acct-label">登录</span></button>
       <button id="btn-title-music-toggle" aria-label="切换音乐"><span id="title-music-ico">♫</span><span id="title-music-label">奏响战歌</span></button>
-      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V135 更新公告</button>
+      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V136 更新公告</button>
       <button id="btn-title-settings" aria-keyshortcuts="Escape" title="设置">设置</button>
     </nav>
   </div>
@@ -9922,7 +9993,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <button type="button" id="organize130" data-no-art style="flex:none;border:1px solid #81cdb599;background:#133743;color:#b7ffe9;border-radius:9px;padding:6px 11px;min-height:34px;font-weight:700">整理本机存档</button>
       <span id="usage130" role="status" style="flex:1;min-width:160px">只压缩本机副本，保留账号和进度。</span>
     </div>
-    <div class="edition121" id="edition-account121"><span>游戏版本</span> <strong translate="no">V135</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
+    <div class="edition121" id="edition-account121"><span>游戏版本</span> <strong translate="no">V136</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
 <details id="tools100"><summary>备用工具 · 直连换机、离线备份与注销</summary>
     <section hidden id="backups119"><p id="backupInfo119" role="status"></p>
 <button type="button" id="saveLocal119" hidden>保存合并前本机档</button>
@@ -10017,7 +10088,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="flex items-center justify-between pb-3 border-b border-slate-700/80">
       <div>
         <h3 id="settings-heading" class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
-        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V135</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="desk-install130" href="https://charliew20192025.github.io/wanshisha-qianjiangji/download/#windows" target="_blank" rel="noopener" translate="no">Windows 下载</a> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
+        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V136</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="desk-install130" href="https://charliew20192025.github.io/wanshisha-qianjiangji/download/#windows" target="_blank" rel="noopener" translate="no">Windows 下载</a> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
         <p id="art951" class="text-xs text-slate-300" hidden></p>
       </div>
       <div class="desk-home-actions">
@@ -10153,6 +10224,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <!-- 2. Smoothness & Robustness Section -->
     <div class="mt-4 pt-3 border-t border-slate-800 space-y-2.5">
       <div class="text-xs font-extrabold text-amber-200 tracking-wide">⚡ 丝滑流畅度与视觉特效</div>
+      <div id="motion136" role="group" aria-label="动画表现"></div><div class="text-xs text-slate-300">均衡会按帧耗时调整细节。极简保留数字与提示，快速结算还会缩短单机回合等待。剧情可单独选清晰度。</div>
       <div class="grid grid-cols-2 gap-2">
         <button id="btn-perf-ultra" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 border border-amber-400">✨ 极致绚丽 (全粒子)</button>
         <button id="btn-perf-eco" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700">⚡ 丝滑省电 (极速高帧)</button>
@@ -10167,7 +10239,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
         </label>
         <label class="flex items-center gap-2 cursor-pointer text-slate-200">
           <input id="chk-shake" type="checkbox" checked class="accent-amber-400 w-4 h-4" />
-          <span>击杀/道具震屏</span>
+          <span>击杀与道具命中反馈</span>
         </label>
       </div>
     </div>
@@ -10513,7 +10585,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="wss-stage-bottombar">
         <div class="wss-stage-summary">
           <span class="worlds-bar"><img class="worlds-sign" src="ink/worlds-small.webp" width="486" height="162" alt="万界狂想曲" translate="no" draggable="false"></span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V135 行云流水</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V136 梦羽长明</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万境星途 · 一万场超级活动已开放，进入「万史历」追踪</span>
         </div>
@@ -11956,8 +12028,9 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">当前版本与历史更新。点开版号查看更新内容。</p>
-    <div class="edition121" id="edition-news121"><span>游戏版本</span> <strong translate="no">V135</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
-    <details data-release="V135" open><summary><strong>V135</strong> 行云流水 · 牌局动效</summary><div class="release-note"><p><b>一气呵成</b>　出牌、摸牌、弃牌与判定沿用原有牌背纹样。飞牌只重画途经区域，拖牌时保留指尖轨迹，连出多张牌时桌上的旧牌不再重新入场。</p><p><b>箭雨齐发</b>　同一波攻击共用弹道画布，各目标分别显示命中与伤害。牌局提前准备特效图，摸牌时保留其他座位与手牌的动画。省电和减弱动态效果选项仍可用。</p></div></details>
+    <div class="edition121" id="edition-news121"><span>游戏版本</span> <strong translate="no">V136</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
+    <details data-release="V136" open><summary><strong>V136</strong> 梦羽长明 · 初梦浮光</summary><div class="release-note"><p><b>以血织梦</b>　月下花信、眠花、葬花、花烬、星海长明可额外失去 1 点体力，每自身回合共享一次。按失血后的体力计算强化，出招前可看代价与复活收益。落花仍可主动失血，每回合主动濒死限一次。</p><p><b>星海与花信</b>　沿用 Jinx（origin）原画，重绘梦羽、月轮与冰花，新增双绽合击、碎光归身和新生、绝绽两套限定演出。图鉴可逐招试看。</p><p><b>主将入席</b>　钦点后首页竹签定位到所选武将，角色详情放大，战斗中可看梦羽、残血增益、双绽与充能。设置可选完整、均衡、极简、快速结算。对局、过场与剧情按帧调度，切至后台清除过时反馈。</p></div></details>
+    <details data-release="V135"><summary><strong>V135</strong> 行云流水 · 牌局动效</summary><div class="release-note"><p><b>一气呵成</b>　出牌、摸牌、弃牌与判定沿用原有牌背纹样。飞牌只重画途经区域，拖牌时保留指尖轨迹，连出多张牌时桌上的旧牌不再重新入场。</p><p><b>箭雨齐发</b>　同一波攻击共用弹道画布，各目标分别显示命中与伤害。牌局提前准备特效图，摸牌时保留其他座位与手牌的动画。省电和减弱动态效果选项仍可用。</p></div></details>
     <details data-release="V134"><summary><strong>V134</strong> 鹤刃行 · 笔走轻锋</summary><div class="release-note"><p><b>寰宇绝品 · 初梦浮光</b>　新将 Jinx（origin）登场（寰宇绝品徽标升级深空星穹鎏金光绚特效，艺术字名同步全界面）。图鉴可搜 origin 或 2177。流萤织梦梦羽上限 8 层并随已损失体力（已损 ≥3 / ≥4 / ≥5）触发累计残血强化；听雨眠花可在落花、眠花、葬花、花烬四形态间自主抉择；星海长明穿甲增伤并支持回血/护甲/摸牌三选一与击杀返还；花开如初新增新生/绝绽双形态限定复活，配合浮光永生主动失重共鸣构建残血爆发循环。爆爆觉醒后的名称统一为「金克丝（觉醒）」。</p><p><b>万境画集</b>　点画卷查看元宝、成就数和等级要求。三项同时满足才可购买，付款后永久使用。收藏与放大预览免费，随机放映只会使用已购画卷。</p><p><b>山海劫 · 千相惊涛</b>　另启新航体验十阶新难度和千种异禀。悬停或长按敌人，可看增益、减益和连击总伤害。</p><p><b>邮箱补给</b>　领取信用卡额度 135、钻石 2 颗。另保留万界同庆、锦绣重开和凌霄补偿。以往公告中的其他旧信已下架，已得奖励不变。节礼、累签礼和退款请到「万史历 → 签到 → 活动与结算」查看。</p><button type="button" id="mail-jump134" hidden>领取千相惊涛补给</button><p><b>切换更快</b>　逐关闯关、连战六将、无尽和经典模式切换时保留场景与按钮。点兵试刃里更换角色、兵器和难度时，列表停在当前行。连续调整只保存最后的选择，战斗进度与奖励仍即时保存。</p><p><b>书法与清晰度</b>　模式、兵器和选诀按钮沿用原有书法字，说明与数值分开排印。万史历限时活动的「立即领取」去掉重影，手机和电脑都能看清。</p></div></details>
     <details data-release="V133"><summary><strong>V133</strong> 鹤刃行 · 暮山归鹤</summary><div class="release-note"><p><b>暮山选诀</b>　选武诀与灯诀时可见夕阳、双鹤与远山。各派武诀保留自己的印记和颜色，按键、效果和组合提示分开排列。</p><p><b>月下试刃</b>　角色、兵器和难度在月门武库里选择。保留原有出战、续战、关卡和无尽强化规则。</p></div></details>
     <details data-release="V132.1"><summary><strong>V132.1</strong> 霓城竞速</summary><div class="release-note"><p>四档显卡均可一次招募 640 抽。保底逐抽接续，RTX 5090 的随礼按 64 组十连结算。</p><p>天机阁奖池更新。5070 十连集齐百工八类。5070 Ti 可免费定向一类，每抽必得，每十连含一份定向传说。5080 每十连含神话道具，5090 每十连额外赠送七件道具。英雄概率和保底进度不变。</p><p>四段招募演出重新剪辑。修正万史历中「万境星途」的背景。</p></div></details>
@@ -13910,19 +13983,17 @@ function _schedulePortraitPreload(url) {
     const run = () => {
       _portraitPreloadScheduled = false;
       let n = 0;
-      while (PORTRAIT_PRELOAD_QUEUE.length && n < 6) {
+      while (PORTRAIT_PRELOAD_QUEUE.length && n < (Motion136.tier()>=2?3:1)) {
         const src = PORTRAIT_PRELOAD_QUEUE.shift();
-        const img = new Image();
-        img.decoding = 'async';
-        img.src = src;
+        Motion136.texture(src);
         n++;
       }
       if (PORTRAIT_PRELOAD_QUEUE.length) {
         _portraitPreloadScheduled = true;
-        requestAnimationFrame(run);
+        Motion136.frame(run);
       }
     };
-    requestAnimationFrame(run);
+    Motion136.frame(run);
   }
 }
 
@@ -14046,7 +14117,7 @@ function firePropAnimation(propKey, targetIdx, senderName = '你') {
       document.body.appendChild(pt);
       const ang = (Math.PI * 2 * i) / 14 + (Math.random() * 0.4);
       const dist = 42 + Math.random() * 68;
-      requestAnimationFrame(() => {
+      Motion136.frame(() => {
         pt.style.transform = `translate(${Math.cos(ang) * dist}px, ${Math.sin(ang) * dist}px) scale(1.25)`;
         pt.style.opacity = '0';
       });
@@ -14119,12 +14190,12 @@ function initAmbientFx() {
   let token=0;
   const allowed=()=>!document.hidden&&!window.__WSS_TITLE_ACTIVE&&WssMotion.particles()&&!covered100();
   function syncAmbient(){
-    if(!allowed()){cancelAnimationFrame(token);token=ambLast=0;ctx.clearRect(0,0,w,h)}
-    else if(!token)token=requestAnimationFrame(frame)
+    if(!allowed()){Motion136.cancel(token);token=ambLast=0;ctx.clearRect(0,0,w,h)}
+    else if(!token)token=Motion136.frame(frame)
   }
   function frame(ts) {
     if(!allowed()){syncAmbient();return}
-    token=requestAnimationFrame(frame);
+    token=Motion136.frame(frame);
     if(ts-ambLast<30)return;
     const dt=ambLast?Math.min(3,(ts-ambLast)*.06):1;
     ambLast = ts;
@@ -14217,7 +14288,7 @@ function initPwaSupport() {
     if (!document.querySelector('link[rel="manifest"]')) {
       const link = document.createElement('link');
       link.rel = 'manifest';
-      link.href = 'manifest.webmanifest?v=135';
+      link.href = 'manifest.webmanifest?v=136';
       document.head.appendChild(link);
     }
     // Register Service Worker on HTTPS/localhost so mobile Chrome/Edge enables native "Download Shortcut / Install App"
@@ -15862,7 +15933,7 @@ function drawFinanceChart(history,avgCost){
  if(!chartSize92||chartSize92.width<10||chartSize92.height<10)return
  const id=selectedGoodId,values=history.slice(),prior=lastQuote92,rect=chartSize92
  if(prior&&prior.id===id&&prior.rect===rect&&prior.avgCost===avgCost&&prior.values.length===values.length&&values.every((v,i)=>v===prior.values[i]))return
- cancelAnimationFrame(quoteFrame92)
+ Motion136.cancel(quoteFrame92)
  lastQuote92={id,values,avgCost,rect}
  const slide=prior&&prior.rect===rect&&prior.id===id&&values.length>1&&(prior.values.length===values.length||prior.values.length===values.length-1)&&values.slice(0,-1).every((v,i)=>v===prior.values[i+(prior.values.length===values.length?1:0)])&&!WssMotion.eco()&&!WssMotion.reduced()
  let start
@@ -15871,9 +15942,9 @@ function drawFinanceChart(history,avgCost){
   start??=now
   const u=slide?Math.min(1,(now-start)/320):1
   paintChart92(canvas,rect,values,avgCost,slide?prior.values:null,u*u*(3-2*u))
-  if(u<1)quoteFrame92=requestAnimationFrame(draw)
+  if(u<1)quoteFrame92=Motion136.frame(draw)
  }
- quoteFrame92=requestAnimationFrame(draw)
+ quoteFrame92=Motion136.frame(draw)
 }
 function paintChart92(canvas,rect,history,avgCost,prev92,t92){
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -17421,6 +17492,7 @@ const TurnWait = (() => {
   }
   function delay(ms) {
     if(G?.lab112)return Promise.resolve();
+    if(Motion136.fast()&&G&&!G.isOnlineMatch&&!G.isTutorial&&!G.onlineGuest&&G.mode!=='hotseat')ms=Math.min(32,ms);
     return wait(done => {
       const timer = setTimeout(done, ms);
       return () => clearTimeout(timer);
@@ -18062,11 +18134,12 @@ function renderOverdriveFxOverlay(p) {
 /* === COMBAT_OVERHAUL_PHASE_6_CUTIN === */
 let _cutinTimers = [];
 let _cutinRafId = 0;
+Motion136.onClear(dismissSkillCutIn);
 
 function dismissSkillCutIn() {
   for (const t of _cutinTimers) clearTimeout(t);
   _cutinTimers = [];
-  if (_cutinRafId) { cancelAnimationFrame(_cutinRafId); _cutinRafId = 0; }
+  if (_cutinRafId) { Motion136.cancel(_cutinRafId); _cutinRafId = 0; }
   const host = document.getElementById('wss-skill-cutin');
   if (host) {
     host.classList.add('hidden');
@@ -18078,7 +18151,8 @@ function dismissSkillCutIn() {
 
 
 function showSkillCutIn(actor, skillName, subtitle = '', tone = 'gold', triggerBadge = '') {
-  if(window.__wssPractice112)return;
+  if(window.__wssPractice112||document.hidden||Motion136.fast())return;
+  if(Motion136.small()){WssMotion.label(actor?.idx,skillName,'text-amber-200');return}
   const host = document.getElementById('wss-skill-cutin');
   if (!host || !actor || !actor.hero) return;
   dismissSkillCutIn();
@@ -18113,7 +18187,7 @@ function showSkillCutIn(actor, skillName, subtitle = '', tone = 'gold', triggerB
   host.classList.remove('hidden', 'cutin-fadeout');
 
   if(!lowFx) WssMotion.cinematic(document.getElementById('wss-cutin-fx-canvas'), useTone);
-  const totalMs = lowFx ? 850 : 1380;
+  const totalMs = Motion136.duration('stars');
   _cutinTimers.push(setTimeout(() => host.classList.add('cutin-fadeout'), totalMs - 280));
   _cutinTimers.push(setTimeout(() => dismissSkillCutIn(), totalMs));
 }
@@ -18919,26 +18993,6 @@ const Ruse112=(()=>{
 // 初梦浮光 · Six hand-drawn effects. One bounded canvas, independent of the simulation and card RNG.
 const OriginArt134=(()=>{
  const names={dream:'流萤织梦',moon:'月下花信',rain:'听雨眠花',stars:'星海长明',dawn:'花开如初',blue:'蔚蓝失重：浮光永生'};
- const icons=[
- 'M4 27Q6 7 27 3Q29 24 12 24M4 28L24 8M12 20L12 14M16 16L23 15M18 5L18 2M16 4H20',
- 'M22 4A13 13 0 1 0 28 22A13 13 0 0 1 22 4ZM20 10L19 16L25 17L19 18L18 24L17 18L12 17L17 16Z',
- 'M16 2Q10 10 10 15A6 6 0 0 0 22 15Q22 10 16 2ZM7 17Q-3 23 16 24Q35 23 25 17M3 24Q16 33 29 24',
- 'M16 2L19 13L30 16L19 19L16 30L13 19L2 16L13 13ZM6 6L11 11M26 6L21 11M6 26L11 21M26 26L21 21',
- 'M16 27Q7 15 16 3Q25 15 16 27ZM16 27Q1 25 3 10Q14 12 16 27Q29 25 29 10Q19 12 16 27ZM4 28Q12 30 16 27Q21 30 28 28',
- 'M16 16C4 -2 -4 25 10 22C18 18 24 1 29 14C32 25 21 25 16 16ZM16 3L18 7L16 11L14 7ZM10 27H22'
- ];
- const hue={dream:'#9efbe0',moon:'#ffe7a9',rain:'#88deff',stars:'#bca5ff',dawn:'#ffb6ce',blue:'#7ee8ff'};
- const demo={dream:{n:6,draw:2,tier:'残血强化'},moon:{n:3,draw:3},rain:{mode:'bury',modeName:'葬花',summary:'冰霜 · 护甲 +1 · 摸 3 牌 · 削 1 甲 · 1 穿甲伤',n:1},stars:{petals:6,n:4,bonusLabel:'灵感 · 摸 4 牌'},dawn:{n:1,formName:'绝绽'},blue:{ok:true,selfLoss:true}};
- function caption(k,o){
-   switch(k){
-    case 'dream':return '摸 '+(o.draw||1)+' 张牌　·　梦羽 '+o.n+' / 8'+(o.tier?'　·　'+o.tier:'');
-    case 'moon':return '摸 '+(o.draw||1)+' 张牌　·　'+o.n+' 点雷电伤害';
-    case 'rain':return o.summary||((o.modeName?o.modeName+'　·　':'')+'冰霜');
-    case 'stars':return '消耗 '+o.petals+' 层梦羽　·　'+o.n+' 点穿甲伤害'+(o.bonusLabel?'　·　'+o.bonusLabel:'');
-    case 'dawn':return '限定技 · '+(o.formName||'新生')+'　·　体力回到 '+o.n+'　·　梦羽补至 6 层 · 充能 +50';
-    case 'blue':return o.selfLoss?'主动失重共鸣　·　回至 1 血　·　梦羽 +1 · 充能 +10 · 双绽':o.auto?'非牌伤害　·　免判定，体力回复至 1 点':'致命牌 '+(o.card||'无')+'　判定 '+(o.judge||'无')+(o.ok?'　异花色，回复至 1 点':o.card&&o.judge?'　同花色，仍在濒死':'　判定未通过');
-   }
- }
  let serial134=0;
  function sigSvg(){
    const id='org-ink-'+(++serial134);
@@ -19007,7 +19061,7 @@ const OriginArt134=(()=>{
  let nameObs=null,pendingRoots=new Set(),flushScheduled=false;
  function collectRecords(ms){
    for(const m of ms){
-     if(m.type==='childList'){for(const n of m.addedNodes)if(n.isConnected)pendingRoots.add(n)}
+     if(m.type==='childList'){for(const n of m.addedNodes)if(n.isConnected&&(n.nodeType===3?/[oO]rigin/.test(n.nodeValue):n.nodeType===1&&n.tagName!=='CANVAS'&&n.tagName!=='IMG'&&n.tagName!=='SVG'))pendingRoots.add(n)}
      else if(m.type==='characterData'&&m.target?.isConnected)pendingRoots.add(m.target)
    }
  }
@@ -19015,7 +19069,7 @@ const OriginArt134=(()=>{
    flushScheduled=false;
    if(nameObs)collectRecords(nameObs.takeRecords());
    const list=[...pendingRoots];pendingRoots.clear();
-   for(const r of list)if(r?.isConnected)syncNames(r);
+   for(const r of list)if(r?.isConnected&&!r.parentElement?.closest('#battle-fx135,#origin-stage136,#dream136'))syncNames(r);
    if(nameObs)nameObs.takeRecords()
  }
  function startNameSync(){
@@ -19070,287 +19124,22 @@ const OriginArt134=(()=>{
  }
  function arrive(p){
    if(!G||G.lab112||window.__wssPractice112||document.hidden||PROFILE.lowFx||WssMotion.reduced()||!G.players?.some(x=>x.isHuman))return;
+   Origin136.warm();
    const el=document.createElement('aside');el.className='uni-enter';el.setAttribute('aria-hidden','true');
    el.innerHTML=sky()+'<span class="uni-sig"></span><b>寰宇绝品　·　初梦浮光</b>';sign(el.querySelector('.uni-sig'));
    document.body.append(el);setTimeout(()=>el.remove(),2150)
  }
 
  function mount(root){
-   const word=root.querySelector(':scope>div:first-child .text-lg');
+   const word=root.querySelector('.text-lg');
    if(word){word.classList.add('org-word');sign(word)}
-   const bar=document.createElement('section');bar.className='org-gallery';
-   bar.innerHTML='<header>初梦浮光 · 招式预览</header><div></div>';
-   Object.keys(names).forEach((k,i)=>{
-     const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','预览'+names[k]);b.title='预览'+names[k];
-     b.style.setProperty('--accent',hue[k]);b.dataset.origin=k;
-     b.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="'+icons[i]+'"/></svg><span>'+(k==='blue'?'浮光永生':names[k])+'</span>';
-     b.onclick=()=>{stop();render(k,null,null,demo[k],true,b)};
-     bar.lastElementChild.append(b)
-   });
-   wardrobe(bar);root.firstElementChild.after(bar)
+   Origin136.gallery(root,wardrobe,()=>look)
  }
- let running=null,queue=[];
- const stop=()=>{queue.length=0;running?.close()};
- function play(k,a,t,o){
+ const stop=()=>Origin136.stop();
+ function play(k,a,t,o={}){
    if(!G||G.lab112||window.__wssPractice112||document.hidden||(!G.onlineGuest&&!G.players?.some(p=>p.isHuman)))return;
-   const request={k,a,t,o,scene:G};
-   if(running&&running.scene===G){
-     if(k==='dream')return;
-     if(k==='blue'&&running.k!=='blue'){stop()}
-     else {if(queue.length>=2)queue.shift();queue.push(request);return}
-   }else if(running)stop();
-   render(k,a,t,o,false)
- }
- function render(k,a,t,o,preview,button){
-   const scene=G,quiet=matchMedia('(prefers-reduced-motion: reduce)').matches||!!PROFILE?.lowFx||WssMotion.reduced();
-   const W=innerWidth,H=innerHeight,eco=WssMotion.eco()||W*H<460000;
-   const node=document.createElement('div');node.className='org-stage';node.dataset.fx=k;const theme=look;node.dataset.universe=theme;
-   node.setAttribute('aria-live','polite');
-   if(preview)node.dataset.demo='1';
-   if(quiet)node.dataset.quiet='1';
-   node.innerHTML='<canvas aria-hidden="true"></canvas><div class="org-ribbon"><strong></strong><small></small></div>'+(preview?'<span class="org-closehint">点按收起　×</span>':'');
-   const ribbon=node.querySelector('.org-ribbon');ribbon.firstChild.textContent=names[k];ribbon.lastChild.textContent=caption(k,o);
-   if(preview||k==='dawn'||k==='stars'||k==='blue')sign(ribbon);
-   const parent=button?.closest('dialog[open]')||document.body;
-   parent.append(node);
-   let raf=0,timeout=0,closed=false;
-   const esc=e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();close()}};
-   function close(){
-     if(closed)return;closed=true;
-     cancelAnimationFrame(raf);clearTimeout(timeout);node.remove();
-     removeEventListener('keydown',esc,true);removeEventListener('resize',close);document.removeEventListener('visibilitychange',close);
-     if(running?.close!==close)return;running=null;
-     const next=queue.shift();
-     if(next&&G===next.scene&&!document.hidden)render(next.k,next.a,next.t,next.o,false);
-     else queue.length=0
-   }
-   running={k,scene,close};addEventListener('resize',close,{once:true});document.addEventListener('visibilitychange',close,{once:true});
-   if(preview){node.onclick=close;addEventListener('keydown',esc,true)}
-   const len=preview?2680:k==='dream'?850:k==='blue'||k==='dawn'||k==='stars'?1620:1050;
-   timeout=setTimeout(close,len+140);
-   const canvas=node.firstChild;
-   if(quiet){canvas.remove();return}
-   const dpr=Math.min(devicePixelRatio||1,eco?1.35:1.85,Math.sqrt((eco?580000:2000000)/(W*H)));
-   canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
-   const ctx=canvas.getContext('2d');if(!ctx)return;
-   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineCap='round';ctx.lineJoin='round';
-   const center=p=>{
-     const el=p&&(p.idx===getHumanViewIdx()?document.querySelector('#player-hero-info .wss-portrait-img'):document.querySelector('[data-seat-idx="'+p.idx+'"] .wss-portrait-img'));
-     const r=el?.getBoundingClientRect();return r?.width?[r.left+r.width*.5,r.top+r.height*.5]:[W*.5,H*.47]
-   };
-   const mid=[W*.5,H*(preview?.405:.49)];
-   const A=preview?[W*.22,H*.58]:center(a),T=preview?mid:center(t);
-   const C=preview||k==='blue'||k==='dawn'?mid:k==='dream'?A:T;
-   const R=Math.min(W,H)*(preview?.273:k==='dream'?.14:k==='rain'||k==='moon'?.18:.245),pi=Math.PI,tau=2*pi;
-   if(!preview){
-     C[0]=Math.max(R*.82,Math.min(W-R*.82,C[0]));
-     C[1]=Math.max(R*.87,Math.min(H-R*.73,C[1]));
-     if(k==='moon'||k==='stars'||k==='rain'){
-       const right=C[0]<W*.5;ribbon.style.left=right?'auto':'1%';ribbon.style.right=right?'1%':'auto';ribbon.style.width='min(46%,420px)';ribbon.style.transform='none'
-     }
-   }
-   const cos=Math.cos,sin=Math.sin,cap=x=>Math.max(0,Math.min(1,x)),ease=x=>1-(1-cap(x))**3;
-   const base=hue[k],gold='#ffe8ab',white='#fffbe9',ice='#a3f8ff',rose='#ffa7d7';
-   const line=(color,n=1)=>{ctx.strokeStyle=color;ctx.lineWidth=n;ctx.stroke()};
-   function light(x,y,r,col,op){
-     if(!(r>0))return;
-     const g=ctx.createRadialGradient(x,y,0,x,y,r);
-     g.addColorStop(0,col);g.addColorStop(.24,col+'99');g.addColorStop(1,col+'00');
-     ctx.save();ctx.globalAlpha*=op;ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);ctx.restore()
-   }
-   function star(x,y,r,col,ang=0){
-     ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.beginPath();ctx.moveTo(0,-r);
-     for(let j=0;j<4;j++){ctx.quadraticCurveTo(r*.06,-r*.06,r,0);ctx.rotate(pi/2)}
-     ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.restore()
-   }
-   function ring(r,col,lw=1,flat=1,turn=0,arc=tau){
-     if(r<=0)return;ctx.beginPath();ctx.ellipse(0,0,r,r*flat,turn,0,arc);line(col,lw)
-   }
-   function leaf(x,y,l,w,rot,c,feather=false){
-     ctx.save();ctx.translate(x,y);ctx.rotate(rot);
-     const g=ctx.createLinearGradient(-w,0,w,-l);g.addColorStop(0,c+'28');g.addColorStop(.62,c+'d9');g.addColorStop(1,white);
-     ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-w,-l*.31,-w*.55,-l*.76,l*.09,-l);ctx.bezierCurveTo(w,-l*.78,w,-l*.27,0,0);ctx.fillStyle=g;ctx.fill();line(white+'ca',.9);
-     ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(-w*.17,-l*.5,l*.09,-l*.94);
-     if(feather)for(let j=1;j<7;j++){const f=j/9;ctx.moveTo(-w*.02,-l*f);ctx.lineTo(w*.56,-l*(f+.15));ctx.moveTo(-w*.05,-l*f);ctx.lineTo(-w*.44,-l*(f+.12))}
-     line(white+'bf',.9);ctx.restore()
-   }
-   function wheel(r,rot,n,shade){
-     ctx.save();ctx.rotate(rot);ring(r,shade+'aa');ring(r*.956,shade+'77',1.2);
-     for(let i=0;i<n;i++){ctx.rotate(tau/n);
-       ctx.beginPath();ctx.moveTo(0,-r*.925);ctx.lineTo(r*.022,-r);ctx.lineTo(0,-r*1.036);ctx.lineTo(-r*.022,-r);ctx.closePath();line(shade,1);
-       if(i%3===0)star(0,-r*1.035,r*.067,white);
-       ctx.beginPath();ctx.arc(0,0,r*.89,-pi/2+.05,-pi/2+tau/n-.05);line(shade+'aa',1.6)
-     }ctx.restore()
-   }
-   function bloom(u){
-     const growth=ease((u-.06)*1.95);
-     for(let j=0;j<3;j++){
-       const f=ease((u-j*.07)*2.5),amt=12-j*3;
-       for(let i=0;i<amt;i++){
-         const a=tau*i/amt+u*(j===1?-.53:.43)+j*.16;
-         leaf(0,0,R*(1-j*.205)*f,R*(.245-j*.025)*growth,a,[rose,'#ffd2bd','#ffecb4'][j])
-       }
-     }
-     for(let i=0;i<12;i++)star(cos(i*pi/6+u)*R*.25,sin(i*pi/6+u)*R*.25,R*.044,gold);
-     light(0,0,R*.6,white,.7);star(0,0,R*.34,white,u)
-   }
-   function seal(x,y,a,v,tag){
-     ctx.save();ctx.translate(x,y);ctx.rotate(a);const w=R*.62,h=R*.92;
-     const g=ctx.createLinearGradient(-w,0,w,h);g.addColorStop(0,'#135082');g.addColorStop(.47,'#112044');g.addColorStop(1,'#43355e');
-     ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,Math.max(4,R*.07));ctx.fillStyle=g;ctx.fill();line(gold,1.5);
-     ctx.strokeStyle='#7fdfff99';ctx.strokeRect(-w*.44,-h*.456,w*.88,h*.912);
-     star(0,-h*.445,w*.095,gold);star(0,h*.445,w*.095,gold);
-     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=/[♦♥]/.test(v)?'#ff95ab':ice;
-     ctx.font='bold '+Math.round(w*.91)+'px Georgia,serif';ctx.fillText(v||'·',0,-h*.07);
-     ctx.fillStyle=white;ctx.font='600 '+Math.max(10,Math.round(R*.107))+'px sans-serif';ctx.fillText(tag,0,h*.26);ctx.restore()
-   }
-   function arcShot(u){
-     const v=cap((u-.03)*2.2),dx=A[0]-C[0],dy=A[1]-C[1];
-     for(let j=-1;j<=1;j++){
-       const xx=t=>dx*(1-t)+sin(t*pi)*R*.52*j, yy=t=>dy*(1-t)-sin(t*pi)*R*(.72+j*.23);
-       ctx.beginPath();
-       for(let z=0;z<=22;z++){const t=cap(v-(1-z/22)*.7);ctx.lineTo(xx(t),yy(t))}
-       line(base+'40',7);line(j?ice:gold,1.8);star(xx(v),yy(v),R*.13,white,u*4)
-     }
-   }
-   function frame(u){
-     ctx.clearRect(0,0,W,H);const f=cap(u*9)*cap((1-u)*5);ctx.globalAlpha=f;
-     node.style.opacity=String(cap(u*13)*cap((1-u)*6));
-     const v=ease(u*2.6),r=R*(.64+.34*v+.014*sin(tau*u));
-     ctx.save();ctx.translate(...C);
-     if(!preview&&k!=='dream')light(0,0,R*1.85,'#090b2e',.9);
-     light(0,0,r*1.46,base,.4);
-     ctx.save();
-     if(theme==='astral'){
-       const fall=k==='blue'?pi*(.5-.5*cos(pi*cap((u-.14)*1.85))):0;
-       const lit=k==='dream'?o.n:k==='stars'?o.petals:6;
-       for(let j=0;j<3;j++){
-         ctx.save();ctx.rotate(-.49+j*.47+u*.2);
-         const a=r*(1.28+j*.17),b=r*(.39+j*.16)*cos(fall+j*.24);
-         ctx.beginPath();ctx.ellipse(0,0,a,Math.abs(b),0,0,tau);line(j===1?'#ffe19eb0':'#99eeff95',.95);
-         for(let m=0;m<2;m++){
-           const q=tau*u*(.38+.09*j)+m*pi+j*1.75,x=a*cos(q),y=b*sin(q),on=j*2+m<lit;
-           const z=r*(.049+j*.016+.013*sin(q)),col=j===1?gold:ice;
-           ctx.save();ctx.translate(x,y);
-           if(on)light(0,0,3.6*z,col,.77);
-           const body=ctx.createRadialGradient(-z*.43,-z*.45,0,0,0,z);
-           body.addColorStop(0,on?white:'#939cc1');body.addColorStop(.37,on?col:'#414467');body.addColorStop(1,'#211855');
-           ctx.beginPath();ctx.arc(0,0,z,0,tau);ctx.fillStyle=body;ctx.fill();line(on?col:'#7283a2',.8);
-           if(on){ctx.rotate(-.4);ctx.beginPath();ctx.ellipse(0,0,1.62*z,.41*z,0,-.5,pi+.5);line(gold,1.1);star(-.46*z,-.48*z,z*.72,white,u)}
-           ctx.restore()
-         }
-         ctx.restore()
-       }
-     }else if(theme==='glass'){
-       const lift=ease((u-.28)*2.45)*(k==='blue'&&!o.ok?.26:1);
-       for(const side of [-1,1]){
-         ctx.save();ctx.scale(side,1);
-         for(let j=0;j<8;j++){
-           ctx.save();ctx.translate(lift*r*(.17+.031*j),lift*r*(j*.046-.17));ctx.rotate((j+.5)*pi/8*(1-lift*.45)+lift*.38);
-           const l=r*(1.42+lift*.47*cos(j*.41)),w=l*(.16-.033*lift),col=[ice,'#8296ff',rose,gold][j%4];
-           ctx.beginPath();ctx.moveTo(0,-l*.39);ctx.quadraticCurveTo(-w*1.42,-l*.75,0,-l);ctx.quadraticCurveTo(w*1.42,-l*.75,0,-l*.39);
-           ctx.fillStyle=col+'40';ctx.fill();line(gold+'bc',1.2);
-           ctx.beginPath();ctx.moveTo(0,-l*.49);ctx.lineTo(w*.63,-l*.76);ctx.lineTo(0,-l);ctx.lineTo(-w*.63,-l*.76);ctx.closePath();ctx.fillStyle=col+'65';ctx.fill();line(white+'c0',.72);
-           ctx.beginPath();ctx.moveTo(0,-l);ctx.lineTo(0,-l*.39);line(white+'a0',.8);
-           star(0,-l*.75,r*.064,white);if(j%2)light(0,-l,.15*r,col,.8);
-           ctx.restore()
-         }
-         ctx.restore()
-       }
-     }else{
-       for(let i=0;i<10;i++){
-         ctx.save();ctx.rotate(i*tau/10+u*.45);
-         const open=ease((u-.019*i)*2.85),l=r*(i%2?1.26:1.51)*(.74+.26*open),cx=sin(u*pi+i)*.16*r;
-         ctx.beginPath();ctx.moveTo(0,-r*.52);ctx.bezierCurveTo(r*.37,-l*.67,-r*.21,-l*.81,cx,-l);line('#f4ca99bd',1.28);
-         leaf(cx*.55,-l*.79,.25*r,.06*r,-1.03,ice);
-         ctx.translate(cx,-l);ctx.rotate(u*2+i);ctx.scale(open,open);
-         for(let m=0;m<5;m++)leaf(0,0,r*(.125+.07*open),.071*r,tau*m/5,i%2?rose:'#b3baff');
-         light(0,0,r*.16,gold,.8);star(0,0,r*.08,white);ctx.restore()
-       }
-     }
-     ctx.restore();
-     if(k==='moon'||k==='stars')arcShot(u);
-     if(k!=='dream'){
-       wheel(r,-.26+u*.65,k==='stars'?24:12,gold);
-       for(let i=0;i<3;i++)ring(r*(1.09+.054*i),base+'b5',1.1,.31,u*.65+tau*i/3,tau*.89);
-     }
-     if(k==='dream'){
-       for(let i=0;i<8;i++){
-         const a=i*tau/8+u*2.1,b=r*(.43+sin(pi*u)*.21),x=b*cos(a),y=b*sin(a);
-         if(i<6)ring(r*(1+i*.05),base+'92',1,.31,a);
-         if(i<o.n){leaf(x,y,r*.64,r*.15,a+.8,i%2?gold:ice,true);star(x,y,r*.095,white)}
-       }
-       star(0,0,r*.45,white,u);light(0,0,r*.55,ice,.74)
-     }else if(k==='moon'){
-       ctx.save();ctx.rotate(.8-u*1.12);
-       ctx.beginPath();ctx.arc(0,0,r*.78,-pi*.5,pi*.5,true);
-       ctx.bezierCurveTo(-r*.34,r*.58,-r*.34,-r*.58,0,-r*.78);
-       ctx.fillStyle=gold;ctx.fill();line(white,1.2);ctx.restore();
-       for(let i=0;i<o.n;i++){
-         const z=cap((u-.18-i*.07)*4);if(z<=0)continue;
-         const x=(i-(o.n-1)/2)*r*.5;
-         ctx.beginPath();ctx.moveTo(x,-1.53*r);
-         for(let j=1;j<=12;j++){const q=j*z/12;ctx.lineTo(x*(1-q)+sin(j*117+i+Math.floor(u*17))*.136*r,-r*1.53*(1-q))}
-         line('#b17cff65',9);line(ice,2.9);line(white,1);
-       }
-       star(0,0,r*.42,white,u);light(0,0,r*.56,ice,.83);
-       for(let j=0;j<5;j++)leaf(.2*r,.04*r,.32*r,.1*r,u+j*tau/5,rose)
-     }else if(k==='rain'){
-       for(let j=0;j<16;j++){const y=((j*.37+u*2)%1-.55)*r*2.4;const x=sin(251*j)*r;
-         ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+r*.046,y-r*.2);line(ice+'a2',1.3)}
-       for(let j=0;j<6;j++){
-         ctx.save();ctx.rotate(tau*j/6+.4*u);
-         ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-r*.78);
-         for(let z=1;z<4;z++){const y=-z*r*.16;ctx.moveTo(-r*.125,y-r*.13);ctx.lineTo(0,y);ctx.lineTo(r*.125,y-r*.13)}
-         line(ice,1.8);star(0,-r*.78,r*.07,white);ctx.restore()
-       }
-       for(let i=0;i<3;i++){ctx.save();ctx.translate(0,.63*r+i*.09*r);ring(r*((u+i/3)%1),ice,1,.19);ctx.restore()}
-       light(0,0,r*.35,white,.83);
-       if(!preview){ctx.save();ctx.translate(A[0]-C[0],A[1]-C[1]);wheel(r*.7,u,12,ice);ring(r*.55,white,1.8,.95);ctx.restore()}
-     }else if(k==='stars'){
-       for(let i=0;i<o.n;i++){
-         const step=cap((u-.09-i*.046)*3.45),q=i*tau/o.n+u*.49,x=cos(q)*r*(1-step)*1.56,y=sin(q)*r*(1-step)*1.56;
-         ctx.beginPath();ctx.moveTo(x+cos(q)*r*.61,y+sin(q)*r*.61);ctx.lineTo(x,y);line('#9e84ff61',11);line(ice,3);line(white,1);
-         star(x,y,.16*r,white,q);light(x,y,r*.25,base,.68)
-       }
-       const b=ease((u-.28)*3.9);
-       if(b){ctx.save();ctx.rotate(-.37);ctx.scale(1.65,.17);star(0,0,r*b*1.4,gold);ctx.restore();
-         star(0,0,r*b*.9,ice,u*.4);star(0,0,r*b*.72,white,pi/4+u*.4);light(0,0,r*.64,white,.89)}
-     }else if(k==='dawn'){
-       for(let i=0;i<8;i++){const y=((i*.31-u+1)%1-.5)*3*r;leaf(sin(i*1.2)*r*1.1,y,.26*r,.088*r,i+u*5,rose)}
-       bloom(u)
-     }else if(k==='blue'){
-       for(let j=0;j<2;j++){
-         ctx.beginPath();for(let i=0;i<=96;i++){
-           const a=tau*i/96+u*1.6;
-           ctx.lineTo(r*1.48*cos(a),r*.56*sin(2*a+j*.2))
-         }line(j?ice+'a4':gold+'a5',1.6)
-       }
-       if(o.auto){
-         for(let s of [-1,1])for(let j=0;j<6;j++)leaf(s*j*.093*r,-r*.013*j,r*(1.01-.105*j),r*.123,s*(.55+j*.28+cos(pi*u)*.21),j%2?ice:gold,true);
-         star(0,0,r*.59,white,u)
-       }else{
-         const sep=.44+.32*(1-v);
-         seal(-sep*r,0,-.12,o.card,'致命牌');seal(sep*r,0,.12,u<.23?'':o.judge,'判定牌');
-         if(u>.3){star(0,0,r*.26,o.ok?white:rose,u);light(0,0,r*.36,o.ok?ice:rose,.72)}
-       }
-     }
-     const count=eco?23:44;
-     for(let i=0;i<count;i++){
-       const a=2.39996*i+u*(i%2?1:-1),d=r*(.45+((i*.13+u*.81)%1)*1.26);
-       ctx.globalAlpha=f*(.4+.53*Math.abs(sin(i*17+u*6)));
-       star(cos(a)*d,sin(a)*d,R*(.014+(i%6)*.009),i%3?base:white,a)
-     }
-     ctx.restore()
-   }
-   const begin=performance.now();let last=-50;
-   const tick=now=>{
-     const dt=now-begin;
-     if(dt>=len||!node.isConnected||!preview&&scene!==G||preview&&!button.isConnected){close();return}
-     if(dt-last>=(eco?30:14)){frame(cap(dt/len));last=dt}
-     raf=requestAnimationFrame(tick)
-   };
-   raf=requestAnimationFrame(tick)
+   if(G.isOnlineMatch&&!G.onlineGuest&&k!=='gain')G.art136={seq:(G.art136?.seq||0)+1,k,a:a.idx,t:t.idx,o};
+   try{Origin136.play(k,a,t,o,look)}catch(e){console.warn('Jinx 动效未能显示',e)}
  }
  return {play,mount,stop,sign,sigHtml,syncNames,gallery,bindGallery,arrive,display}
 })();
@@ -19451,6 +19240,62 @@ const Dream134=(()=>{
  const discount=p=>!has(p)?0:lostHp(p)>=5?2:lostHp(p)>=4?1:0;
  const rainCost=(p,base)=>base<=0?0:Math.max(1,base-discount(p));
  const canSelfDie=p=>p._selfDyingTurn134!==turnKey(p);
+ // Each offer is priced once from the HP *after* payment. Paying does not
+ // call dealDamage, trigger an extra hit or consume a point of armor.
+ const notes136={
+   origin_dream:'失血强化按本次扣血后计算。已损 0–2、3、4、5 以上对应四档。五种额外失血选项每自身回合合用一次，落花不占该次数。主动濒死每回合一次。',
+   origin_moon:'可失 1 血，按已损档位得 1 / 2 / 3 / 4 羽。雷伤按扣血后、得羽前计算。追加的月下不再收费。',
+   companion112_2177:'眠花、葬花、花烬可先失 1 血，立即重算减耗。眠花额外摸 1 / 1 / 2 / 2 牌，第三档起另得 1 甲，不能同时选回血。葬花得 1 / 1 / 2 / 2 谋并削敌 0 / 1 / 1 / 2 谋。花烬额外充能 5 / 10 / 15 / 20，第二档起额外摸 1 牌。各项受上限限制。',
+   origin_stars:'星回可代替普通附加效果。消耗全部原有梦羽后失 1 血，按档位返 1 / 2 / 3 / 4 羽，第二档起冷却再减 1 回合。仍限自身回合一次。'
+ };
+ const afterLoss136=p=>Math.max(0,p.maxHp-Math.max(0,p.hp-1));
+ const rank136=x=>1+Number(x>=3)+Number(x>=4)+Number(x>=5);
+ function deathText136(p){
+   if(p.hp>1)return '';
+   if(!canSelfDie(p))return '本回合已主动濒死，不能再次主动濒死';
+   if(!has(p,'origin_blue')||p.isDragon)return '当前无法触发浮光永生';
+   const d=Math.min(2,1+Math.floor((p.maxHp-1)/2));
+   return '选失血将主动濒死 → 浮光永生免判定回至 1 血，摸 '+d+' 牌、+1 谋、+1 羽、+10 充能'+(p._inTwin134||p.twin134?'（双绽不叠加）':'、双绽')+'，不消耗花开如初。'
+ }
+ function offer136(p,key){
+   const x=afterLoss136(p),rank=rank136(x),hp=Math.max(1,p.hp-1),cd=rank>=2?1:0;
+   const ok=has(p)&&p.hp>0&&!p.isDragon&&p._bloodTurn136!==turnKey(p)&&(p.hp>1||canSelfDie(p)&&has(p,'origin_blue'));
+   const draws=key==='sleep'?1+Number(rank>=3):key==='ember'&&rank>=2?1:0;
+   const armor=key==='sleep'&&rank>=3?1:0;
+   const strategy=rank>=3?2:1,drain=rank===4?2:rank>=2?1:0;
+   const reward={
+     moon:'得 '+rank+' 梦羽',
+     sleep:'额外摸 '+draws+' 牌'+(armor?'、+1 甲':'')+'，不回血',
+     bury:'得 '+strategy+' 谋'+(drain?'、敌方 −'+drain+' 谋':''),
+     ember:'额外充能 +'+(5*rank)+(draws?'、摸 1 牌':''),
+     stars:'返 '+rank+' 梦羽'+(cd?'、冷却 −1':'')
+   }[key];
+   const reason=p._bloodTurn136===turnKey(p)?'本回合已额外失血':deathText136(p);
+   return {ok,x,rank,hp,cd,draws,armor,strategy,drain,reward,reason}
+ }
+ async function sacrifice136(p,t,key){
+   const scene=G,offer=offer136(p,key);
+   if(!offer.ok||!offer.reward||!t.alive||!p.alive||!scene||scene.over)return false;
+   p._bloodTurn136=turnKey(p);p.hp--;
+   p.minHpReached=Math.min(p.minHpReached??p.maxHp,p.hp);
+   text('失去 1 点体力，已损 '+offer.x+'，第 '+offer.rank+' 档。'+offer.reward+'（受上限限制）。');
+   if(p.hp<=0){
+     p._selfDyingTurn134=turnKey(p);p._selfLossDying134=true;
+     try{await handleDying(p,null,null)}finally{p._selfLossDying134=false}
+     if(G!==scene||scene.over||!p.alive||!t.alive||p.hp<=0)return false
+   }
+   if(offer.draws)drawCards(p,offer.draws);
+   if(offer.armor)shield(p,offer.armor);
+   if(key==='bury'){addStrat(p,offer.strategy);if(offer.drain)addStrat(t,-offer.drain)}
+   if(key==='ember')addDirectCharge(p,5*offer.rank);
+   if(key==='moon'||key==='stars')gain(p,offer.rank);
+   if(key==='stars'){
+     const u=p.ultState?.origin_stars;if(u)u.cd=Math.max(0,u.cd-offer.cd)
+   }
+   spawnFloat(p.idx,'−1 血 · '+offer.reward,'text-pink-200');
+   return true
+ }
+
  const usedRainForm=(p,mode)=>!!(p._rainFormsTurn134===turnKey(p)&&p._rainForms134?.has(mode));
  const markRainForm=(p,mode)=>{
    if(p._rainFormsTurn134!==turnKey(p)){p._rainFormsTurn134=turnKey(p);p._rainForms134=new Set()}
@@ -19480,7 +19325,7 @@ const Dream134=(()=>{
    }
    const before=petals(p),after=addCustomMark(p,suits,add);
    const gained=Math.max(0,after-before);
-   if(gained>0)addUltCharge(p,'dream134',gained);
+   if(gained>0){addUltCharge(p,'dream134',gained);OriginArt134.play('gain',p,p,{n:gained})}
    return gained;
  };
  const grantTwin=p=>{
@@ -19584,7 +19429,7 @@ const Dream134=(()=>{
        mode:'fall',name:'落花',cost:0,free:true,
        ok:!usedRainForm(a,'fall')&&!selfBlocked,
        reason:usedRainForm(a,'fall')?'本回合已选过落花':selfBlocked?'本回合已主动进入过濒死（每回合限 1 次）':'',
-       desc:'自身失 1 血（可主动濒死），得 2 梦羽、摸 '+dFall+' 牌（1+⌊X/2⌋）、+1 甲；并削目标 1 甲（无甲则失 1 谋略），再对其造成 1 点普通伤害。'
+       desc:'自身失 1 血（可主动濒死），得 '+(xFall>=4?3:2)+' 梦羽、摸 '+dFall+' 牌（1+⌊X/2⌋）、+1 甲；并削目标 1 甲（无甲则失 1 谋略），再对其造成 1 点普通伤害。'
      },
      {
        mode:'sleep',name:'眠花',cost:c2,
@@ -19623,55 +19468,90 @@ const Dream134=(()=>{
    const any=specs.find(x=>x.ok);
    return any?{mode:any.mode,heal:false}:null;
  }
- function chooseRain(a,t,inTwin){
-   const scene=G,specs=rainSpec(a,inTwin);
-   if(!specs.some(x=>x.ok)){
-     if(a.isHuman)showToast('当前没有可用的「听雨眠花」形态');
-     return Promise.resolve(null);
-   }
+ // A single list drives the local dialog and the remote seat. Choosing a row
+ // only returns a value. Action67 owns cancellation, locking and resolution.
+ function prompt136(a,t,title,summary,choices,ai,twin=false){
+   const scene=G;
    if(WssRoom.remote(a)){
-     const opts=[];
-     for(const s of specs){
-       if(!s.ok)continue;
-       if(s.mode==='sleep'&&s.canHeal){
-         opts.push({label:'眠花（耗'+s.cost+'羽 · 控血不回）',value:{mode:'sleep',heal:false}});
-         opts.push({label:'眠花（耗'+s.cost+'羽 · 回复1血）',value:{mode:'sleep',heal:true}});
-       }else opts.push({label:s.name+'（'+(s.cost?'耗'+s.cost+'羽':'0羽')+'）',value:{mode:s.mode,heal:false}});
-     }
-     opts.push({label:'取消',value:null});
-     return WssRoom.ask(getHeroDisplayName(a)+' · 听雨眠花','选择形态（梦羽 '+petals(a)+'/'+MAX_PETALS+'，体力 '+a.hp+'/'+a.maxHp+'）',opts,null);
+     const items=choices.filter(v=>!v.off).map(v=>({label:v.title+' · '+v.text,value:v.value}));
+     return WssRoom.ask(title,summary,items.concat({label:'取消',value:null}),false)
    }
-   if(!a.isHuman&&!(scene.humanLab134&&scene.players[0]===a))return Promise.resolve(aiPickRain(a,t,inTwin));
+   if(!a.isHuman&&!(scene.humanLab134&&scene.players[0]===a))return Promise.resolve(ai());
    if(scene.saga129)SagaView129.close();
    return TurnWait.wait((resolve,active)=>{
-     const dlg=document.createElement('dialog');
-     dlg.className='org-choice';
-     dlg.setAttribute('data-ink-off','');
-     const disc=discount(a);
-     const subParts=[
-       '目标：'+getHeroDisplayName(t)+'（体力 '+t.hp+'/'+t.maxHp+' · 护甲 '+t.shield+'）',
-       disc>0?'残血减耗 −'+disc+' 层（消耗类最低 1 层）':'施加 1 层冰霜后生效',
-       inTwin?'✨ 双绽已激活：结算后将自动追加「月下花信」':''
-     ].filter(Boolean).join('　｜　');
-     const cardsHtml=specs.map(s=>{
-       const costTag=s.cost?'耗 '+s.cost+' 羽':'失 1 血';
-       if(s.mode==='sleep'&&s.ok&&s.canHeal){
-         return '<div class="org-choice-card"><header><strong>'+s.name+'</strong><span class="org-choice-cost">'+costTag+'</span></header><p>'+s.desc+'</p><div class="org-choice-split"><button type="button" data-rain="sleep" data-heal="0">控血不回</button><button type="button" data-rain="sleep" data-heal="1">回复 1 血</button></div></div>';
-       }
-       return '<button type="button" class="org-choice-card'+(s.ok?'':' is-disabled')+'" data-rain="'+s.mode+'" data-heal="0"'+(s.ok?'':' disabled')+'><header><strong>'+s.name+'</strong><span class="org-choice-cost'+(s.free?' free':'')+'">'+costTag+'</span></header><p>'+s.desc+'</p>'+(s.reason?'<em>'+s.reason+'</em>':'')+'</button>';
-     }).join('');
-     dlg.innerHTML='<div class="org-limit-art"></div><div class="org-choice-wrap"><div class="org-choice-head"><div><small>'+getHeroDisplayName(a)+' · 体力 '+a.hp+'/'+a.maxHp+'（已损 '+lostHp(a)+'） · 梦羽 '+petals(a)+'/'+MAX_PETALS+'</small><h3>听雨眠花 · 四相择一</h3></div></div><div class="org-choice-sub">'+subParts+'</div><div class="org-choice-grid">'+cardsHtml+'</div><div class="org-choice-foot"><button type="button" data-cancel134>取消</button></div></div>';
-     const finish=v=>{if(active())resolve(G===scene&&!scene.over&&a.alive?v:null)};
-     dlg.querySelectorAll('[data-rain]').forEach(btn=>{
-       btn.onclick=()=>finish({mode:btn.dataset.rain,heal:btn.dataset.heal==='1'});
-     });
-     const cancelBtn=dlg.querySelector('[data-cancel134]');
-     cancelBtn.onclick=()=>finish(null);
+     const dlg=document.createElement('dialog'),focus=document.activeElement;
+     dlg.className='org-choice choice136';dlg.setAttribute('data-ink-off','');
+     dlg.setAttribute('aria-label',title);
+     dlg.innerHTML='<div class="org-choice-wrap"><div class="org-choice-head"><div><small></small><h3></h3></div><button type="button" data-cancel134>取消</button></div><div class="org-choice-sub"></div><section class="options136"></section><footer>预估为基础值，受资源上限、首伤、护甲与敌方技能影响。额外失血每自身回合共享一次。</footer></div>';
+     const extra=[];
+     if(a._dealt134!==turnKey(a))extra.push('首伤得 1 羽');
+     if(a._lowPetalTurn134!==turnKey(a)&&afterLoss136(a)>=3)extra.push('已损 ≥3 时首羽 +1');
+     if(a._lowDmgTurn134!==turnKey(a)&&afterLoss136(a)>=5)extra.push('已损 ≥5 时首伤 +1');
+     dlg.querySelector('footer').textContent=(extra.length?'本回合还可触发 '+extra.join('，')+'。':'')+'预览为基础值，受资源上限、护甲和技能影响。额外失血每自身回合共享一次。';
+     dlg.querySelector('h3').textContent=title;
+     dlg.querySelector('small').textContent='体力 '+a.hp+'/'+a.maxHp+'　梦羽 '+petals(a)+'/8　目标 '+getHeroDisplayName(t)+' · '+t.hp+' 血 '+t.shield+' 甲';
+     dlg.querySelector('.org-choice-sub').textContent=summary;
+     const finish=v=>{if(active())resolve(G===scene&&!scene.over&&a.alive&&t.alive?v:null)};
+     const grid=dlg.querySelector('.options136');
+     for(const c of choices){
+       const b=document.createElement('button');b.type='button';b.className='org-choice-card';
+       if(c.mode)b.dataset.rain=c.mode;
+       if(c.star)b.dataset.star=c.star;
+       if(c.moon)b.dataset.moon=c.moon;
+       b.dataset.heal=c.value?.heal?'1':'0';b.dataset.blood=c.blood?'1':'0';b.disabled=!!c.off;
+       b.innerHTML='<header><strong></strong><span class="org-choice-cost"></span></header><p></p>';
+       b.querySelector('strong').textContent=c.title;b.querySelector('span').textContent=c.price;
+       b.querySelector('p').textContent=c.off||c.text;
+       b.onclick=()=>finish(c.value);grid.append(b)
+     }
+     dlg.querySelector('[data-cancel134]').onclick=()=>finish(null);
      dlg.oncancel=e=>{e.preventDefault();finish(null)};
-     const oldFocus=document.activeElement;
-     document.body.append(dlg);dlg.showModal();
-     return ()=>{dlg.close();dlg.remove();if(oldFocus?.isConnected)oldFocus.focus({preventScroll:true})}
-   });
+     document.body.append(dlg);dlg.showModal();dlg.querySelector('[data-cancel134]').focus({preventScroll:true});
+     return ()=>{dlg.close();dlg.remove();if(focus?.isConnected)focus.focus({preventScroll:true})}
+   })
+ }
+ const chooseBlood136=(p,t,k)=>offer136(p,k).ok&&(p.hp>=4||p.hp===1&&!p.twin134||p.shield>=2&&!p.limitUsed?.origin_dawn);
+ const hint136=p=>p.hp===1?deathText136(p):'扣血后 '+(p.hp-1)+' 血 · 已损 '+afterLoss136(p)+' · 第 '+rank136(afterLoss136(p))+' 档';
+ const forecast136=(a,loss)=>loss?{...a,hp:Math.max(1,a.hp-1)}:a;
+ const draw136=a=>Math.min(3,1+Math.floor(lostHp(a)/2));
+ function chooseMoon136(a,t){
+   const o=offer136(a,'moon'),h=forecast136(a,true);
+   const row=(v,b)=>({title:b?'月下花信 · 织羽':'月下花信',price:b?'失 1 血':'不失血',moon:b?'blood':'base',blood:b,value:b?'blood':'base',
+      text:moonDmg(v)+' 雷伤 · 摸 '+draw136(v)+' 牌'+(b?' · '+o.reward:' · 不耗羽')});
+   return prompt136(a,t,'月下花信',o.ok?hint136(a):o.reason||'本次不额外失血。',[row(a,false),...(o.ok?[row(h,true)]:[])],
+    ()=>chooseBlood136(a,t,'moon')&&petals(a)<7?'blood':'base')
+ }
+ function validRain136(a,pick,inTwin){
+   if(pick.blood&&(!offer136(a,pick.mode).ok||!['sleep','bury','ember'].includes(pick.mode)||pick.heal))return false;
+   return !!rainSpec(forecast136(a,pick.blood),inTwin).find(x=>x.mode===pick.mode&&x.ok)
+ }
+ function chooseRain(a,t,inTwin){
+   const specs=rainSpec(a,inTwin),paid=rainSpec(forecast136(a,true),inTwin),choices=[];
+   for(const s of specs){
+     const mode=s.mode,fall=mode==='fall',sleep=mode==='sleep';
+     const o=offer136(a,mode);
+     const make=(x,blood,heal=false)=>{
+       const who=forecast136(a,blood||fall);
+       const next=heal?{...who,hp:Math.min(who.hp+1,who.maxHp)}:who;
+       const tail=inTwin||mode==='bury'?' · 追加月下 '+moonDmg(next,petals(a))+' 雷伤，摸 '+draw136(next)+' 牌':'';
+       const d=draw136(who);
+       const desc=fall?'摸 '+d+' 牌，+'+(afterLoss136(a)>=4?3:2)+' 羽、+1 甲，削敌 1 甲或 1 谋，造成 1 伤':
+         sleep?'摸 '+d+' 牌，+1 甲，'+(heal?'回 1 血，':'')+'令敌感电，'+(t.hand.length?'弃敌 1 牌':'空手改为 1 伤'):
+         mode==='bury'?'摸 '+d+' 牌，+1 甲，削敌 1 甲，造成 '+(inTwin?2:1)+' 穿甲伤':
+         '摸 '+Math.min(3,d+1)+' 牌，+2 甲、充能 +15'+(inTwin?'':'、双绽')+'，敌失 1 血、弃 1 牌、失 1 谋';
+       choices.push({mode,title:x.name+(blood?' · 失血':sleep?(heal?' · 回复':' · 控血'):''),price:fall?'失 1 血':(blood?'失 1 血 + ':'')+x.cost+' 羽',blood,
+        text:desc+(blood?' · '+o.reward:'')+tail,off:!x.ok&&x.reason,value:{mode,heal,blood}})
+     };
+     make(s,false);
+     if(sleep&&s.ok&&s.canHeal)make(s,false,true);
+     if(!fall&&o.ok)make(paid.find(x=>x.mode===mode),true)
+   }
+   if(choices.every(x=>x.off)){if(a.isHuman)showToast('本回合没有可用形态');return Promise.resolve(null)}
+   return prompt136(a,t,inTwin?'双绽 · 听雨眠花与月下花信':'听雨眠花 · 四相择一','先施加冰霜。'+hint136(a)+(a._bloodTurn136===turnKey(a)?'　额外失血已使用。':''),choices,()=>{
+     const pick=aiPickRain(a,t,inTwin);
+     if(pick&&pick.mode!=='fall'&&!pick.heal&&chooseBlood136(a,t,pick.mode))pick.blood=true;
+     return pick||choices.find(x=>!x.off).value
+   },inTwin)
  }
  function aiPickStars(a){
    if(a.hp<=1&&a.shield<3)return 'shield';
@@ -19680,44 +19560,26 @@ const Dream134=(()=>{
    return a.shield>=3?'draw':'shield';
  }
  function chooseStars(a,t,n,dmg){
-   const scene=G,tier=n>=6?1:0;
-   const hAmt=1+tier,sAmt=1+tier,dAmt=Math.min(3,1+Math.floor(lostHp(a)/2))+tier;
-   if(WssRoom.remote(a)){
-     return WssRoom.ask(getHeroDisplayName(a)+' · 星海长明','消耗 '+n+' 层梦羽 → 对 '+getHeroDisplayName(t)+' 造成 '+dmg+' 点穿甲伤害。选择附加效果：',[
-       {label:'生机：回复 '+hAmt+' 点体力',value:'heal'},
-       {label:'壁垒：获得 '+sAmt+' 点护甲',value:'shield'},
-       {label:'灵感：摸 '+dAmt+' 张牌（1+⌊X/2⌋，上限3'+(tier?'，≥6羽+1':'')+'）',value:'draw'},
-       {label:'取消',value:null}
-     ],null);
-   }
-   if(!a.isHuman&&!(scene.humanLab134&&scene.players[0]===a))return Promise.resolve(aiPickStars(a));
-   if(scene.saga129)SagaView129.close();
-   return TurnWait.wait((resolve,active)=>{
-     const dlg=document.createElement('dialog');
-     dlg.className='org-choice';
-     dlg.setAttribute('data-ink-off','');
-     const hpB=lostHp(a)>=4?1:0;
-     const formula='基础 1 + 梦羽 +'+Math.floor(n/3)+(hpB?' + 已损≥4 (+1)':'')+' → 共 '+dmg+' 点穿甲伤（上限 4）｜击杀返还 2 梦羽、15 充能、冷却 −1';
-     dlg.innerHTML='<div class="org-limit-art"></div><div class="org-choice-wrap"><div class="org-choice-head"><div><small>'+getHeroDisplayName(a)+' · 体力 '+a.hp+'/'+a.maxHp+'（已损 '+lostHp(a)+'） · 消耗 '+n+' 层梦羽'+(tier?'（≥6 层强化）':'')+'</small><h3>星海长明 · 自主抉择</h3></div></div><div class="org-choice-sub">'+formula+'</div><div class="org-choice-grid cols-3"><button type="button" class="org-choice-card" data-star="heal"><header><strong>💚 生机</strong><span class="org-choice-cost">+'+hAmt+' 血</span></header><p>回复 '+hAmt+' 点体力，稳住战线。</p></button><button type="button" class="org-choice-card" data-star="shield"><header><strong>🛡️ 壁垒</strong><span class="org-choice-cost">+'+sAmt+' 甲</span></header><p>获得 '+sAmt+' 点护甲（上限 4），保留已损体力增伤。</p></button><button type="button" class="org-choice-card" data-star="draw"><header><strong>🃏 灵感</strong><span class="org-choice-cost">+'+dAmt+' 牌</span></header><p>摸 '+dAmt+' 张牌（1+⌊X/2⌋ 上限 3'+(tier?'，≥6 羽再 +1':'')+'），延续过牌循环。</p></button></div><div class="org-choice-foot"><button type="button" data-cancel134>取消</button></div></div>';
-     const finish=v=>{if(active())resolve(G===scene&&!scene.over&&a.alive?v:null)};
-     dlg.querySelectorAll('[data-star]').forEach(btn=>{btn.onclick=()=>finish(btn.dataset.star)});
-     dlg.querySelector('[data-cancel134]').onclick=()=>finish(null);
-     dlg.oncancel=e=>{e.preventDefault();finish(null)};
-     const oldFocus=document.activeElement;
-     document.body.append(dlg);dlg.showModal();
-     return ()=>{dlg.close();dlg.remove();if(oldFocus?.isConnected)oldFocus.focus({preventScroll:true})}
-   });
+   const tier=n>=6?1:0,amt=1+tier,draw=draw136(a)+tier,o=offer136(a,'stars');
+   const choices=[['heal','生机','回 '+amt+' 血'],['shield','壁垒','得 '+amt+' 甲'],['draw','灵感','摸 '+draw+' 牌']];
+   if(o.ok)choices.push(['blood','星回',o.reward]);
+   return prompt136(a,t,'星海长明 · 择一','消耗全部 '+n+' 羽 · 击杀返 2 羽、15 充能、冷却 −1。'+(o.ok?hint136(a):o.reason),
+     choices.map(([key,title,extra])=>({star:key,value:key,title,blood:key==='blood',price:key==='blood'?'全羽 + 失 1 血':'全羽',text:
+        (key==='blood'?starsDmg(forecast136(a,true),n):dmg)+' 穿甲伤 · '+extra})),
+     ()=>chooseBlood136(a,t,'stars')&&a.shield>=2?'blood':aiPickStars(a))
  }
  async function executeRainForm(a,t,pick,inTwin){
    const scene=G,mode=pick.mode;
+   if(pick.blood&&!await sacrifice136(a,t,mode))return;
+   if(G!==scene||scene.over||!a.alive||!t.alive)return;
    markRainForm(a,mode);
    applyMark(t,'frost','听雨眠花',a);
    if(mode==='fall'){
      a.hp-=1;
      a.minHpReached=Math.min(a.minHpReached??a.maxHp,a.hp);
      const dFall=Math.min(3,1+Math.floor(lostHp(a)/2));
-     OriginArt134.play('rain',a,t,{mode,modeName:'落花',summary:'冰霜 · 失 1 血换 1 伤 · 破 1 甲/谋 · 摸 '+dFall+' 牌'});
-     const gPet=gain(a,2);
+     OriginArt134.play('rain',a,t,{mode,inTwin,modeName:'落花',summary:'冰霜 · 失 1 血换 1 伤 · 破 1 甲/谋 · 摸 '+dFall+' 牌'});
+     const gPet=gain(a,2+(lostHp(a)>=4?1:0));
      drawCards(a,dFall);
      shield(a,1);
      spawnFloat(a.idx,'落花 · −1血 +'+gPet+'羽 摸'+dFall,'text-cyan-200');
@@ -19751,7 +19613,7 @@ const Dream134=(()=>{
        dropped='（目标无手牌，改为造成 1 点普通伤害）';
      }
      const healed=pick.heal&&a.hp<a.maxHp?(healPlayerWithOverflow(a,1,false,a),true):false;
-     OriginArt134.play('rain',a,t,{mode,modeName:'眠花',summary:'冰霜+感电 · 耗 '+c+' 羽 · +1 甲 · 摸 '+dSleep+' 牌 · '+(emptyHit?'1 伤':'弃敌 1 牌')+(healed?' · 回 1 血':'')});
+     OriginArt134.play('rain',a,t,{mode,inTwin,modeName:'眠花',summary:'冰霜+感电 · 耗 '+c+' 羽 · +1 甲 · 摸 '+dSleep+' 牌 · '+(emptyHit?'1 伤':'弃敌 1 牌')+(healed?' · 回 1 血':'')});
      text('听雨眠花 · 眠花：消耗 '+c+' 层梦羽，得 1 甲、摸 '+dSleep+' 牌'+(healed?'、回复 1 血':'（控血不回血）')+'；令 '+getHeroDisplayName(t)+' 冰霜与感电'+dropped+'。');
      if(emptyHit&&t.alive)await dealDamage(a,t,1,'normal');
      if(G===scene&&!G.over&&t.alive)applyMark(t,'shock','听雨眠花 · 眠花',a);
@@ -19763,7 +19625,7 @@ const Dream134=(()=>{
      shield(a,1);drawCards(a,dBury);
      const broke=t.alive&&t.shield>0?(t.shield=Math.max(0,t.shield-1),true):false;
      const dmgN=inTwin?2:1;
-     OriginArt134.play('rain',a,t,{mode,modeName:'葬花',summary:'冰霜 · 耗 '+c+' 羽 · 摸 '+dBury+' 牌 · '+(broke?'削 1 甲 · ':'')+dmgN+' 穿甲伤'});
+     OriginArt134.play('rain',a,t,{mode,inTwin,modeName:'葬花',summary:'冰霜 · 耗 '+c+' 羽 · 摸 '+dBury+' 牌 · '+(broke?'削 1 甲 · ':'')+dmgN+' 穿甲伤'});
      text('听雨眠花 · 葬花：消耗 '+c+' 层梦羽，得 1 甲、摸 '+dBury+' 牌，令 '+getHeroDisplayName(t)+' 冰霜'+(broke?'、削去 1 点护甲':'')+'并受到 '+dmgN+' 点穿甲伤害'+(inTwin?'（双绽不重复月下）。':'，随后追加「月下花信」！'));
      await dealDamage(a,t,dmgN,'pierce');
      if(G!==scene||G.over||!a.alive||!t.alive)return;
@@ -19786,29 +19648,29 @@ const Dream134=(()=>{
        dropped='、弃置【'+CARD_MAP[card.id].name+'】';
      }
      if(t.alive&&t.strat>0){addStrat(t,-1);lostStrat=true}
-     OriginArt134.play('rain',a,t,{mode,modeName:'花烬',summary:'冰霜 · 耗 '+c+' 羽 · 摸 '+dEmber+' 牌 · 目标失 1 血/弃牌/失谋 · 充能 +'+chg});
+     OriginArt134.play('rain',a,t,{mode,inTwin,modeName:'花烬',summary:'冰霜 · 耗 '+c+' 羽 · 摸 '+dEmber+' 牌 · 目标失 1 血/弃牌/失谋 · 充能 +'+chg});
      text('听雨眠花 · 花烬：消耗 '+c+' 层梦羽，得 2 甲、摸 '+dEmber+' 牌、大招充能 +'+chg+(gotTwin?'并得「双绽」':'')+'；令 '+getHeroDisplayName(t)+' 冰霜、失去 1 点体力'+dropped+(lostStrat?'并失去 1 点谋略':'')+'！');
      await loseHp(a,t,1,'花烬');
    }
  }
  async function castRain(a,t){
-   const pick=await chooseRain(a,t,false);
-   if(!pick||!G||G.over||!a.alive||!t.alive)return;
+   const scene=G,pick=await chooseRain(a,t,false);
+   if(!pick||G!==scene||G.over||!a.alive||!t.alive||!validRain136(a,pick,false))return;
    a.skillUsed.companion112_2177=true;
    await executeRainForm(a,t,pick,false);
    renderAllBattle();
  }
  async function twin(a,t){
-   const prePetals=petals(a);
+   const scene=G,prePetals=petals(a);
    const pick=await chooseRain(a,t,true);
-   if(!pick||!G||G.over||!a.alive||!t.alive)return;
+   if(!pick||G!==scene||G.over||!a.alive||!t.alive||!validRain136(a,pick,true))return;
    a.twin134=false;
    a.skillUsed.companion112_2177=a.skillUsed.origin_moon=true;
    a._inTwin134=true;
    try{
      text('双绽 · 听雨眠花与月下花信同时发动（不叠加、不递归）。');
      await executeRainForm(a,t,pick,true);
-     if(!G.over&&t.alive&&a.alive){
+     if(G===scene&&!G.over&&t.alive&&a.alive){
        const n=moonDmg(a,prePetals);
        await moon(a,t,n,{free:true});
      }
@@ -19816,25 +19678,38 @@ const Dream134=(()=>{
    renderAllBattle();
  }
  async function moon(a,t,n=moonDmg(a),opts={}){
-   if(!opts.free)a.skillUsed.origin_moon=true;
+   if(!opts.free){
+     const scene=G,choice=await chooseMoon136(a,t);
+     if(!choice||G!==scene||G.over||!t.alive||!a.alive)return;
+     if(choice==='blood'){
+       const base=petals(a);
+       if(!await sacrifice136(a,t,'moon'))return;
+       n=moonDmg(a,base)
+     }
+     a.skillUsed.origin_moon=true
+   }
    const dMoon=Math.min(3,1+Math.floor(lostHp(a)/2));
    drawCards(a,dMoon);
    text('月下花信 · '+getHeroDisplayName(a)+' 摸 '+dMoon+' 张牌，向 '+getHeroDisplayName(t)+' 送出 '+n+' 点雷电伤害。');
-   OriginArt134.play('moon',a,t,{n,draw:dMoon});
+   if(!opts.free)OriginArt134.play('moon',a,t,{n,draw:dMoon});
    await dealDamage(a,t,n,'thunder');
  }
  function rain(){/* 已由 Dream134.castRain 接管 */}
  async function stars(a,t,sk){
-   const n=petals(a),dmg=starsDmg(a,n);
+   const startScene=G,n=petals(a);
+   let dmg=starsDmg(a,n);
    const pick=await chooseStars(a,t,n,dmg);
-   if(!pick||!G||G.over||!a.alive||!t.alive)return;
+   if(!pick||G!==startScene||G.over||!a.alive||!t.alive||petals(a)!==n||pick==='blood'&&!offer136(a,'stars').ok)return;
    a.skillUsed[ultimate]=true;
    a._ultTurn134=turnKey(a);
    consumeUltimate(a,sk);
    if(n)consumeCustomMark(a,suits,n);
    const tier=n>=6?1:0;
    let bonusLabel='',bonusDesc='';
-   if(pick==='heal'){
+   if(pick==='blood'){
+     try{if(!await sacrifice136(a,t,'stars')){a._castingUltEff=null;return}}catch(err){a._castingUltEff=null;throw err}
+     dmg=starsDmg(a,n);bonusLabel='星回';bonusDesc='星回 · 返羽减冷却';
+   }else if(pick==='heal'){
      const v=1+tier;healPlayerWithOverflow(a,v,false,a);
      bonusLabel='生机 · 回 '+v+' 血';bonusDesc='回复 '+v+' 点体力';
    }else if(pick==='shield'){
@@ -19909,7 +19784,7 @@ const Dream134=(()=>{
    OriginArt134.play('blue',p,p,{ok,selfLoss,card:suit(card),judge:suit(judge),auto:!card||selfLoss});
    return ok
  }
- return {lastJudge,has,twin,active,giftBlue,enterBlue,prepare,wound,returnAtDawn,moon,rain,castRain,stars,aiShelter,petals,lostHp,sharesNormal,infRange,normalBlocked,lowDmgBonus,shieldCap,tierTag,MAX_PETALS}
+ return {lastJudge,has,twin,active,giftBlue,offer136,moonDmg,starsDmg,rainSpec,canSelfDie,notes136,enterBlue,prepare,wound,returnAtDawn,moon,rain,castRain,stars,aiShelter,petals,lostHp,sharesNormal,infRange,normalBlocked,lowDmgBonus,shieldCap,tierTag,MAX_PETALS}
 })();
 const Masters112=(()=>{
  const choices=new Map(),index={};
@@ -20488,7 +20363,7 @@ const Brief81=(()=>{
     leblanc_mimic:'充能100，冷却2回合。复刻本回合最近成功的魔印、迷踪或普通锦囊，不耗牌。沿用原目标，失效或超距不可用。',
     origin_dream:'• 手牌上限改为 X+1（X 为已损失体力）；护甲上限 4 点；梦羽上限 8 层（每实际 +1 层充能 6，溢出不充能）\n• 准备摸 1+⌊X/2⌋ 牌（上限 3）并得 1 羽；每回合首伤/首受击各 +1；进出濒死各 +1，脱濒死得「双绽」\n• 已损 ≥3 首羽 +1｜已损 ≥4 无限距且月下 +1 伤｜已损 ≥5 首伤 +1 且双普通技独立',
     origin_moon:'• 出牌限 1 次（已损不足 5 与听雨眠花共用；已损 ≥5 各自独立）\n• 摸 1+⌊X/2⌋ 牌（上限 3），射程内 1 雷伤（≥4 羽 +1，已损 ≥4 再 +1，最高 3，不耗羽）\n• 持有「双绽」时消耗并先结算一次「听雨眠花」',
-    companion112_2177:'• 无视距离施加 1 冰霜，四相择一（各限 1 次；已损 ≥4 减耗 1，已损 ≥5 减耗 2，最低 1 羽；X 为已损失体力）\n• 落花（0羽）：失 1 血（可主动濒死限 1 次），+2 羽、摸 1+⌊X/2⌋（上限 3）、+1 甲；削敌 1 甲（无甲失 1 谋）并造 1 伤\n• 眠花（2羽）：+1 甲、摸 1+⌊X/2⌋（上限 3，可选回 1 血）；令敌感电并弃 1 牌（空手改造 1 伤）\n• 葬花（4羽）：+1 甲、摸 1+⌊X/2⌋（上限 3）；削敌 1 甲、造 1 穿甲伤，追加月下花信（双绽改 2 穿甲伤）\n• 花烬（6羽）：+2 甲、摸 2+⌊X/2⌋（上限 3）、+15 充能并得「双绽」；敌失 1 血、弃 1 牌并失 1 谋略',
+    companion112_2177:'• 无视距离施加 1 冰霜，四相择一（各限 1 次；已损 ≥4 减耗 1，已损 ≥5 减耗 2，最低 1 羽；X 为已损失体力）\n• 落花（0羽）：失 1 血（可主动濒死限 1 次），+2 羽（失血后 X≥4 时 +3 羽）、摸 1+⌊X/2⌋（上限 3）、+1 甲；削敌 1 甲（无甲失 1 谋）并造 1 伤\n• 眠花（2羽）：+1 甲、摸 1+⌊X/2⌋（上限 3，可选回 1 血）；令敌感电并弃 1 牌（空手改造 1 伤）\n• 葬花（4羽）：+1 甲、摸 1+⌊X/2⌋（上限 3）；削敌 1 甲、造 1 穿甲伤，追加月下花信（双绽改 2 穿甲伤）\n• 花烬（6羽）：+2 甲、摸 2+⌊X/2⌋（上限 3）、+15 充能并得「双绽」；敌失 1 血、弃 1 牌并失 1 谋略',
     origin_stars:'• 充能 100 / 冷却 3 轮 / 每回合限 1 次 / 无视距离\n• 耗全羽造穿甲伤：基础 1 + 每 3 羽 +1 + 已损≥4(+1)（上限 4）\n• 自选其一（≥6 羽每项 +1）：生机回 1/2 血｜壁垒 +1/2 甲｜灵感摸 1+⌊X/2⌋（上限 3，≥6 羽最高 4）\n• 击杀返还 2 羽 +15 充能，冷却 −1 回合',
     origin_dawn:'• 限定技（每局限 1 次）；「浮光永生」未脱濒死时二选一（可保留继续求救）\n• 新生：回至 3 血、+2 甲、摸 1+⌊X/2⌋ 牌（上限 3），梦羽补至 6 层、大招充能 +50 且冷却 −1\n• 绝绽：回至 1 血、+2 甲、摸 X 牌（上限 5），梦羽补至 6 层、充能 +50 并清冷却，得「双绽」并重置普通技',
     origin_blue:'• 濒死判定：牌伤翻判定异花色回 1 血；非牌效果免判定直接回 1 血\n• 被动濒死：进濒死摸 1、+1 谋、+1 羽；脱濒死摸 1+⌊X/2⌋（上限 2）、+1 甲、+1 羽并得「双绽」\n• 主动卖血濒死（每回合限 1 次）：免判定回 1 血，摸 1+⌊X/2⌋（上限 2）、+1 谋 +1 羽 +10 充能并得「双绽」'
@@ -20519,7 +20394,7 @@ const Brief81=(()=>{
       +'<div class="sk-row"><span class="sk-tag t-cyan">规则</span><div class="sk-txt">选一名其他角色（无视距离），先施加 <b>1</b> 层冰霜，再从四相中择一（每相每回合限 <b>1</b> 次；<b>X</b> 为已损失体力）</div></div>'
       +'<div class="sk-row"><span class="sk-tag t-rose">残血</span><div class="sk-txt"><b>已损 ≥4</b> 消耗 <b>−1</b> 层，<b>已损 ≥5</b> 消耗 <b>−2</b> 层（消耗类最低 <b>1</b> 层）；<b>已损 ≥5</b> 与 <span class="sk-ref">「月下花信」</span> 各自独立</div></div>'
       +'<div class="sk-box"><div class="sk-box-t">◈ 四相形态（摸牌随已损体力 X 成长）</div><div class="sk-cards">'
-      +'<div class="sk-card"><div class="sk-card-h"><strong>落花</strong><span class="sk-card-cost c-hp">失 1 血 / 0 羽</span></div><p>自身失 <b>1</b> 血（可主动濒死，限 <b>1</b> 次），得 <b>2</b> 羽、摸 <b>1+⌊X/2⌋</b> 牌（按失血后 X，上限 3）、<b>+1</b> 甲；削目标 <b>1</b> 甲（无甲则失 <b>1</b> 谋）并造成 <b>1</b> 点普通伤</p></div>'
+      +'<div class="sk-card"><div class="sk-card-h"><strong>落花</strong><span class="sk-card-cost c-hp">失 1 血 / 0 羽</span></div><p>自身失 <b>1</b> 血（可主动濒死，限 <b>1</b> 次），得 <b>2</b> 羽（失血后 X≥4 时为 3 羽）、摸 <b>1+⌊X/2⌋</b> 牌（按失血后 X，上限 3）、<b>+1</b> 甲；削目标 <b>1</b> 甲（无甲则失 <b>1</b> 谋）并造成 <b>1</b> 点普通伤</p></div>'
       +'<div class="sk-card"><div class="sk-card-h"><strong>眠花</strong><span class="sk-card-cost">耗 2 羽</span></div><p><b>+1</b> 甲、摸 <b>1+⌊X/2⌋</b> 牌（上限 3，自选回 <b>1</b> 血或控血）；令目标 <b>感电</b> 并随机弃 <b>1</b> 手牌（无手牌改造成 <b>1</b> 点普通伤）</p></div>'
       +'<div class="sk-card"><div class="sk-card-h"><strong>葬花</strong><span class="sk-card-cost">耗 4 羽</span></div><p><b>+1</b> 甲、摸 <b>1+⌊X/2⌋</b> 牌（上限 3）；削目标 <b>1</b> 甲、造成 <b>1</b> 点穿甲伤，追加 <span class="sk-ref">「月下花信」</span>（双绽中改 <b>2</b> 点穿甲伤）</p></div>'
       +'<div class="sk-card"><div class="sk-card-h"><strong>花烬</strong><span class="sk-card-cost c-gold">耗 6 羽</span></div><p><b>+2</b> 甲、摸 <b>2+⌊X/2⌋</b> 牌（上限 3）、得 <span class="sk-ref">「双绽」</span> 并充能 <b>+15</b>；令目标失 <b>1</b> 血、随机弃 <b>1</b> 手牌并失 <b>1</b> 谋略</p></div>'
@@ -20563,7 +20438,7 @@ const Brief81=(()=>{
   }
   function summary(id){
     const pr=PRIMITIVES[id];if(!pr)return '';
-    if(custom[id])return custom[id];
+    if(custom[id])return custom[id]+(Dream134.notes136[id]?'\n• '+Dream134.notes136[id]:'');
     if(pr.refit110)return short(pr.desc);
     if(pr.chronicle&&pr.condition&&pr.reward){
       const main=pr.desc.split(' 加成条件')[0].replace('出牌阶段限一次，指定其他存活角色，无视距离。','');
@@ -20609,7 +20484,7 @@ const Brief81=(()=>{
     return '<div class="'+cls+'"><div class="sk-lines">'+pts.map(p=>'<div class="sk-line">'+hl(p)+'</div>').join('')+'</div></div>';
   }
   function formatRich(id,rawText,compact=false){
-    if(id&&STRUCTURED[id])return STRUCTURED[id](compact);
+    if(id&&STRUCTURED[id])return STRUCTURED[id](compact)+(Dream134.notes136[id]?'<div class="sk-note blood136">'+Dream134.notes136[id]+'</div>':'');
     return formatPlain(rawText??PRIMITIVES[id]?.desc??'',compact);
   }
   function pair(id,original,details=false){
@@ -20998,7 +20873,7 @@ function _rbCardChip(card) {
 let _tablePlayedList = [],tableScroll135=0;
 const MAX_TABLE_CARDS = 7;
 function clearTablePlayedCards() {
-  if(tableScroll135){cancelAnimationFrame(tableScroll135);tableScroll135=0}
+  if(tableScroll135){Motion136.cancel(tableScroll135);tableScroll135=0}
   _tablePlayedList = [];
   const box = document.getElementById('table-played-cards');
   if (box) box.innerHTML = '<div class="tp-empty">等待首张出牌</div>';
@@ -21056,7 +20931,7 @@ function flyCardToTable(actor, card, target = null, badgeText = '') {
     tableEl.insertAdjacentHTML('beforeend',tableMarkup(entry,last))
   }else tableEl.innerHTML=_tablePlayedList.map(tableMarkup).join('');
   // One scroll after writes, before the queued flight samples the new destination.
-  if(!tableScroll135)tableScroll135=requestAnimationFrame(()=>{
+  if(!tableScroll135)tableScroll135=Motion136.frame(()=>{
     tableScroll135=0;
     if(tableEl.isConnected&&tableEl.lastElementChild?.dataset.sceneUid)tableEl.scrollLeft=tableEl.scrollWidth
   });
@@ -21216,7 +21091,7 @@ function addCustomMark(p, id, delta = 1, opts = {}) {
   p.customMarks[id] = next;
   if (next > prev && !opts.silent) {
     const valTxt = spec.labels ? spec.labels[next] : `${next}/${spec.max}`;
-    spawnFloat(p.idx, `${spec.icon}${spec.name} ${valTxt}`, 'text-amber-200');
+    if(id!=='origin_dream')spawnFloat(p.idx, `${spec.icon}${spec.name} ${valTxt}`, 'text-amber-200');
     if (typeof addUltCharge === 'function') addUltCharge(p, 'markStack', next - prev);
   }
   return next;
@@ -22783,7 +22658,7 @@ function studyEvent(event,arg){
  ||event==='power'&&step===3||event==='aim'&&step===4&&arg?.e==='chronicle_59'
  ||event==='cast'&&step===5&&arg?.e==='chronicle_59'||event==='recast'&&step===9;
  if(ok)updateTutorialCoach(step+1);
- else if(event==='select'&&step===9)requestAnimationFrame(positionTutSpotlight);
+ else if(event==='select'&&step===9)Motion136.frame(positionTutSpotlight);
 }
 function startStudyHand(a){
  const ids=['draw_two','fire_slash','dodge','peach','nullify','slash'];
@@ -22920,7 +22795,7 @@ function updateTutorialCoach(step) {
     const node = document.querySelector(st.sel);
     if (node) node.classList.add('tut-spotlight');
   }
-  requestAnimationFrame(positionTutSpotlight);
+  Motion136.frame(positionTutSpotlight);
   setTimeout(positionTutSpotlight, 180);
 }
 window.addEventListener('resize', () => { if (G && G.isTutorial) positionTutSpotlight(); }, { passive: true });
@@ -26737,6 +26612,7 @@ function renderAllBattle() {
   }
 
   const viewIdx = getHumanViewIdx(), human = G.players[viewIdx], curP = G.players[G.turnIdx];
+  Origin136.hud(human);
   document.getElementById('active-turn-label').textContent = `当前回合：${curP.isHuman ? '★ ' + curP.role : getHeroDisplayName(curP)} (${getHeroDisplayName(curP)})`;
   const phases = [['prepare','准备'],['judge','判定'],['draw','摸牌'],['play','出牌'],['discard','弃牌'],['end','结束']];
   panel100(document.getElementById('phase-stepper'), phases.map(([pid, pl]) => `<span class="px-2 py-0.5 rounded ${G.phase===pid?'bg-amber-500 text-slate-950 font-bold':'bg-slate-800 text-slate-500'}">${pl}</span>`).join(''))
@@ -26800,7 +26676,7 @@ function renderAllBattle() {
         ? 'background:linear-gradient(90deg,#161844,#ffe49e,#7ef2ff,#c99dff,#161844)'
         : `background:linear-gradient(90deg, ${f.color}, #f5c451, ${f.color})`;
     return `
-      <div data-seat-idx="${p.idx}" class="opp-plate relative imperial-panel ${dragonPlateCls} ${p.alive?'':'opacity-45 grayscale'} ${isTurn?'seat-active':''} ${canTarget?'seat-targetable':''} ${outOfRange?'seat-out-of-range':''}" title="${outOfRange ? rInfo.reason : '点击查看完整属性'}">
+      <div data-seat-idx="${p.idx}" ${p.hero.id===2177||p.subHero?.id===2177?`data-hp136="${Math.max(0,Math.min(4,p.hp))}"`:''} class="opp-plate relative imperial-panel ${dragonPlateCls} ${p.alive?'':'opacity-45 grayscale'} ${isTurn?'seat-active':''} ${canTarget?'seat-targetable':''} ${outOfRange?'seat-out-of-range':''}" title="${outOfRange ? rInfo.reason : '点击查看完整属性'}">
         <div class="opp-plate-ribbon" style="${ribbonStyle}"></div>
         <div class="flex items-center gap-2">
           <div class="wss-opp-avatar portrait-frame ${getHeroQualityFrameClass(p.hero)} ${getMultiDmgOverdriveClass(p)}" data-zoom-hero="${p.hero.id}" title="点击放大原画">
@@ -27534,6 +27410,7 @@ function openHeroModal(hid) {
     })()}
   `;
   const ust = getHeroUnlockStatus(h);
+  Origin136.details(h,document.getElementById('hero-modal-body'));
   if(h.id===2177)OriginArt134.mount(document.getElementById('hero-modal-body'));
   const buyBtn = document.getElementById('btn-buy-modal-hero');
   const pickBtn = document.getElementById('btn-pick-modal-hero');
@@ -27792,7 +27669,7 @@ const WssRoom = (() => {
     const logs=G.logs.slice(0,40).map(l=>[l.id,l.html.replace(/<[^>]*>/g,'')]);
     send({type:'board',game,seq:++seq,players,logs,round:G.round,phase:G.phase,turn:G.turnIdx,
       deck:G.deck.length,size:G.deckInitSize,discard:G.discard.length,era:G.eraEvent,
-      bag:G.dragonRoundBag?.length||0,win:G.onlineWinner,card:G.onlineCard,
+      bag:G.dragonRoundBag?.length||0,win:G.onlineWinner,card:G.onlineCard,art136:G.art136,
       blocked:G.phase==='summoning'||!!question||pending||Action67.busy(G.players[1])});
   }
   function paint(){
@@ -27833,6 +27710,11 @@ const WssRoom = (() => {
       discard:{length:clean.discard},eraEvent:clean.era,dragonRoundBag:Array(Math.min(100,clean.bag||0)),
       selectedCardUid:null,pendingSkill:null,pendingTactic:null});
     G.selectedDiscardUids.clear();
+    const fx=clean.art136;
+    if(fx&&Number.isSafeInteger(fx.seq)&&fx.seq>(G.seen136||0)&&players[fx.a]&&players[fx.t]&&['dream','moon','rain','stars','blue','dawn'].includes(fx.k)&&fx.o&&typeof fx.o==='object'){
+      G.seen136=fx.seq;
+      if(!fresh&&(fx.k!=='rain'||['fall','sleep','bury','ember'].includes(fx.o.mode)))OriginArt134.play(fx.k,players[fx.a],players[fx.t],fx.o)
+    }
     if(!G.receivedStats)G.receivedStats={};
     for(const key of ['cardsPlayed','tacticsUsed','recastsUsed','limitSkillsUsed','switchSkillsUsed','awakeningsTriggered','missionsCompleted','dodgesPlayed','nullifiesPlayed']){
       const count=players[1].onlineStats?.[key],delta=count-(G.receivedStats[key]||0);
@@ -28088,7 +27970,7 @@ function switchTab(tab) {
   if (tab === 'cards') renderCardCodex();
   if (tab === 'rules') renderRulesSkillGrid();
   window.Layout121?.show(tab,changed);
-  if(changed&&!WssMotion.reduced()&&!WssMotion.eco())requestAnimationFrame(()=>{
+  if(changed&&!WssMotion.reduced()&&!WssMotion.eco())Motion136.frame(()=>{
     if(currentTab!==tab)return;
     const active=document.getElementById('view-'+tab);
     const grid=active?.querySelector('#compendium-grid,#card-codex-grid,#owned-heroes-grid,#ach-grid,#rep-projects-grid,#rules-skill-grid');
@@ -30071,7 +29953,7 @@ const tutBtn1 = document.getElementById('btn-start-tutorial');
 
     let lastTs = 0;
     function draw(ts) {
-      requestAnimationFrame(draw);
+      Motion136.frame(draw);
       if (!window.__WSS_TITLE_ACTIVE || document.hidden || !cfg.particles) return;
       if (cfg.perfMode === 'eco' && ts - lastTs < 34) return;
       lastTs = ts;
@@ -30209,7 +30091,7 @@ const tutBtn1 = document.getElementById('btn-start-tutorial');
     if (!splash) return;
     window.__WSS_TITLE_ACTIVE = true;
     splash.classList.remove('title-hidden');
-    requestAnimationFrame(() => splash.classList.remove('title-exiting'));
+    Motion136.frame(() => splash.classList.remove('title-exiting'));
     if (cfg.bgmOn && !activeIsLocal) playTrack('title_epic', false);
   }
 
@@ -33310,7 +33192,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     ctx.fillRect(0, 0, cw, ch);
     ctx.restore();
   }
-  requestAnimationFrame(renderLivingBg);
+  Motion136.frame(renderLivingBg);
 })();
 </script>
 
@@ -35077,7 +34959,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const quotes = buildHeroQuotes(h);
     const txt = customText || quotes[Math.floor(Math.random() * quotes.length)];
     scBubble.textContent = `“${txt}”`;
-    scBubble.classList.add('show');
+    scBubble.classList.remove('speech136');scBubble.classList.add('show');
     clearTimeout(_bubbleTimer);
     _bubbleTimer = setTimeout(() => scBubble.classList.remove('show'), 4200);
   }
@@ -35144,10 +35026,11 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       if (qVal !== 'all' && h.q !== qVal) return false;
       if (!kw) return true;
       const fn = (typeof FACTION_MAP !== 'undefined' && FACTION_MAP[h.f]) ? FACTION_MAP[h.f].name.toLowerCase() : '';
-      return (h.n || '').toLowerCase().includes(kw) || (h.t || '').toLowerCase().includes(kw) || fn.includes(kw);
+      return String(h.id)===kw || (h.n || '').toLowerCase().includes(kw) || (h.t || '').toLowerCase().includes(kw) || fn.includes(kw);
     });
     const cur = getShowcaseHero();
     const slice = list.slice(0, 80);
+    if(cur&&list.includes(cur)&&!slice.includes(cur))slice.unshift(cur);
     pickerGrid.innerHTML = slice.map(h => {
       const active = cur && cur.id === h.id;
       const src = (typeof getHeroPortrait === 'function') ? getHeroPortrait(h) : `portraits/h_${h.id}.webp`;
@@ -35170,7 +35053,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
           PROFILE.showcaseHeroId = id;
           if (typeof saveProfile === 'function') saveProfile();
         }
-        renderShowcaseHero();
+        window.renderWssShowcaseHero(true);
         const h = getShowcaseHero();
         if (pickerModal) pickerModal.classList.add('hidden');
         showHeroSpeech(h, `谨遵主公之命，${h ? h.n : ''}今日坐镇凌霄殿！`);
@@ -35207,7 +35090,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       if (pick && typeof PROFILE !== 'undefined' && PROFILE) {
         PROFILE.showcaseHeroId = pick.id;
         if (typeof saveProfile === 'function') saveProfile();
-        renderShowcaseHero();
+        window.renderWssShowcaseHero(true);
         if (pickerModal) pickerModal.classList.add('hidden');
         showHeroSpeech(pick);
       }
@@ -35245,7 +35128,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 <!-- ==================== V29 STAGE 2: BACKGROUND GALLERY & RANDOM SLIDESHOW MODAL ==================== -->
 <link rel="stylesheet" href="world-gallery.css?v=120&tips=brocade487a7e31b3">
 <script src="world-art.js?v=1"></script>
-<script src="world-gallery.js?v=120&tips=brocade487a7e31b3"></script>
+<script src="world-gallery.js?v=120&tips=brocade487a7e31b3&m=136"></script>
 <div id="wss-bg-gallery-modal" class="hidden fixed inset-0" role="dialog" aria-labelledby="worldTitle" aria-modal="true">
  <section id="worldGallery">
   <header class="waHead">
@@ -36103,7 +35986,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 <script src="chronicle110.js?v=river110-quill1181"></script>
 <script src="riverTales.js?v=river110"></script>
 <script src="trailHints.js?v=river110"></script>
-<script src="ferry110.js?v=river110-quill1181"></script>
+<script src="ferry110.js?v=river110-quill1181&m=136"></script>
 <script>
 (function initV29CalendarAndEvents() {
   const SEASON_META = {
@@ -37279,7 +37162,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     }).join('')||'<p class="zero110">没有符合条件的活动</p>';
     listEl.scrollTop=oldY;listEl.scrollLeft=oldX;
     const focus=listEl.querySelector('[aria-pressed=true]');
-    if(focus)requestAnimationFrame(()=>{
+    if(focus)Motion136.frame(()=>{
       if(!focus.isConnected||!listEl.clientWidth)return;
       const box=listEl.getBoundingClientRect(),rect=focus.getBoundingClientRect();
       if(rect.left<box.left||rect.right>box.right)listEl.scrollLeft+=rect.left-box.left-8;
@@ -37527,7 +37410,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   },{passive:true});
   film.addEventListener('loadeddata',()=>{
     const ticket=prime92;
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    Motion136.frame(()=>Motion136.frame(()=>{
       if(ticket===prime92&&film.paused&&film.readyState>=2)sync()
     }))
   });
@@ -38453,17 +38336,17 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   function syncChase(){
     splash.querySelector('.wss-cover-frame').classList.toggle('chase-paused',!chaseActive());
     if(!chaseActive()){
-      cancelShot1125();freeInk();cancelAnimationFrame(ticket);ticket=0;
+      cancelShot1125();freeInk();Motion136.cancel(ticket);ticket=0;
     }else if(!ticket){
       if(classic100)prepInk();ensureCanvasSize();lastTs=performance.now();
-      ticket=requestAnimationFrame(frame);
+      ticket=Motion136.frame(frame);
     }
   }
   let paintedAt=0;
   function frame(now) {
     ticket=0;
     if(!chaseActive()){cancelShot1125();return}
-    ticket=requestAnimationFrame(frame);
+    ticket=Motion136.frame(frame);
     const lite=document.documentElement.classList.contains('w66-dry')||document.documentElement.classList.contains('w66-quiet');
     const frameBudget=!classic100&&still100.matches&&coverTime100-duelTime100>3&&!window.CoverRelay?.running&&!window.LanternFoyer?.active?240:lite?41:(W<940 || matchMedia('(pointer:coarse)').matches ? 32:15);
     if(now-paintedAt<frameBudget)return;
@@ -38984,7 +38867,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     window.saveProfile = function() {
       HeroPrison.normalize();
       if (!_saveRaf) {
-        _saveRaf = requestAnimationFrame(() => {
+        _saveRaf = Motion136.frame(() => {
           _saveRaf = null;
           if (typeof updateTopHud === 'function') updateTopHud();
         });
@@ -39046,8 +38929,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 
   function rebuildOwnedList() {
     if (typeof ALL_HEROES === 'undefined' || !ALL_HEROES.length) return [];
-    const unlIds = (typeof PROFILE !== 'undefined' && PROFILE && Array.isArray(PROFILE.unlockedIds) && PROFILE.unlockedIds.length)
-      ? PROFILE.unlockedIds : [1055, 1, 2, 3, 4, 5];
+    const unlIds=PROFILE?.adminMode?ALL_HEROES.map(h=>h.id):PROFILE?.unlockedIds?.length?PROFILE.unlockedIds:[1055,1,2,3,4,5];
     const unlSet = new Set(unlIds.map(String));
     const favSet = getFavSet();
     const list = ALL_HEROES.filter(h => unlSet.has(String(h.id)));
@@ -39061,10 +38943,12 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     ownedList = list.length ? list : ALL_HEROES.slice(0, 10);
     const savedId = (typeof PROFILE !== 'undefined' && PROFILE && PROFILE.showcaseHeroId) ? String(PROFILE.showcaseHeroId) : null;
     if (savedId) {
+      const guest=ALL_HEROES.find(h=>String(h.id)===savedId);
+      if(guest&&!unlSet.has(savedId)&&!ownedList.includes(guest))ownedList.unshift(guest);
       const found = ownedList.findIndex(h => String(h.id) === savedId);
       if (found >= 0) activeIdx = found;
     }
-    if (activeIdx >= ownedList.length) activeIdx = 0;
+    if (!savedId||activeIdx >= ownedList.length) activeIdx = 0;
     return ownedList;
   }
 
@@ -39081,7 +38965,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     const ultSk = skills.find(s => typeof getUltimateConfig === 'function' && getUltimateConfig(s, { hero: h }));
     const ultHint = ultSk ? ` ⚡大招充能：${window.formatUltChargeFormula(getUltimateConfig(ultSk, { hero: h }))}` : '';
     bubbleEl.textContent = `“${h.n}${h.t ? `「${h.t}」` : ''}听令！${skTxt}${ultHint}”`;
-    bubbleEl.classList.add('show');
+    bubbleEl.classList.add('show','speech136');
     clearTimeout(bubbleTimer);
     bubbleTimer = setTimeout(() => bubbleEl.classList.remove('show'), 4500);
   }
@@ -39176,7 +39060,8 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 
     if (counterEl && ownedList.length) {
       const cur = ownedList[activeIdx];
-      counterEl.textContent = `🎋 ${activeIdx + 1} / ${ownedList.length} 已拥有名将 · ${cur ? cur.n : ''}（左右滑动或滚轮切将）`;
+      counterEl.dataset.hero136=cur?.id||'';
+      counterEl.textContent = `🎋 ${activeIdx + 1} / ${ownedList.length} ${isHeroUnlocked(cur.id)?'主将':'预览 · 未拥有'} · ${cur ? cur.n : ''}（左右滑动或滚轮切将）`;
     }
   }
 
@@ -39190,6 +39075,8 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       if (typeof saveProfile === 'function') saveProfile();
     }
     if (typeof playSfx === 'function') playSfx('click');
+    bubbleEl?.classList.remove('show');
+    if(ownedList.some(x=>!isHeroUnlocked(x.id)))rebuildOwnedList();
     renderBambooStack(false);
     WssMotion.carousel(stage,prev,delta);
   }
@@ -39226,11 +39113,11 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if (!isDragging) return;
     dragDeltaX = e.clientX - dragStartX;
     if (Math.abs(dragDeltaX) > 10) dragMoved = true;
-    if(!dragFrame)dragFrame=requestAnimationFrame(()=>{dragFrame=0;if(isDragging)renderBambooStack(true)});
+    if(!dragFrame)dragFrame=Motion136.frame(()=>{dragFrame=0;if(isDragging)renderBambooStack(true)});
   });
   function finishDrag() {
     if (!isDragging) return;
-    cancelAnimationFrame(dragFrame);dragFrame=0;
+    Motion136.cancel(dragFrame);dragFrame=0;
     isDragging = false;
     stage.classList.remove('dragging');
     if (dragDeltaX < -42) stepCarousel(1);
@@ -39254,12 +39141,24 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     }
   }, { passive: false });
 
-  // Override renderWssShowcaseHero so showcase picker modal syncs directly with bamboo carousel!
-  window.renderWssShowcaseHero = function() {
+  // Both the picker and account refreshes resolve the ID *after* sorting favorites.
+  window.renderWssShowcaseHero = function(animate=false) {
+    const old=Number(stage.querySelector('.is-active')?.dataset.slipHid);
+    const poses=animate===true?WssMotion.collect(stage):null;
+    Motion136.cancel(dragFrame);dragFrame=dragDeltaX=0;
+    isDragging=dragMoved=false;stage.classList.remove('dragging');
+    clearTimeout(bubbleTimer);bubbleEl?.classList.remove('show');
     rebuildOwnedList();
+    const before=ownedList.findIndex(h=>h.id===old);
+    const delta=activeIdx-before;
     renderBambooStack(false);
+    if(poses&&old!==ownedList[activeIdx]?.id){
+      const step=Math.abs(delta)>ownedList.length/2?-Math.sign(delta):Math.sign(delta);
+      WssMotion.carousel(stage,poses,step||1)
+    }
   };
-
+  for(const ev of ['wss-profile-loaded','wss-cloud-applied','wss-entered'])
+    window.addEventListener(ev,()=>window.renderWssShowcaseHero());
   window.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
       rebuildOwnedList();
@@ -40606,7 +40505,7 @@ const HandTools = (() => {
   }
   function close(){
     for(const [el,anchor] of borrowed.splice(0)) anchor.replaceWith(el);
-    by('phone-sheet')?.remove();if(G?.isTutorial)requestAnimationFrame(positionTutSpotlight);
+    by('phone-sheet')?.remove();if(G?.isTutorial)Motion136.frame(positionTutSpotlight);
     document.body.classList.remove('phone-menu');
   }
   function open(key){
@@ -40620,7 +40519,7 @@ const HandTools = (() => {
     };
     const [title,...parts]=groups[key];
     const sheet=document.createElement('div');
-    sheet.id='phone-sheet';if(G?.isTutorial)requestAnimationFrame(positionTutSpotlight);
+    sheet.id='phone-sheet';if(G?.isTutorial)Motion136.frame(positionTutSpotlight);
     sheet.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="phone-title"><div><b id="phone-title"></b><button type="button">收起 ✕</button></div><div class="phone-content"></div></div>';
     document.body.append(sheet);
     by('phone-title').textContent=title;
@@ -40726,7 +40625,7 @@ const HandTools = (() => {
     if(hand.clientWidth)lastWidth=hand.parentElement.clientWidth;
     paint();
   }
-  function schedule(){if(enabled&&!frame)frame=requestAnimationFrame(resize)}
+  function schedule(){if(enabled&&!frame)frame=Motion136.frame(resize)}
   function listen(el,type,fn){
     el.addEventListener(type,fn);
     cleanups.push(()=>el.removeEventListener(type,fn));
@@ -40813,7 +40712,7 @@ const HandTools = (() => {
         if(i===2)scheduleChart();
       };
     });
-    function scheduleChart(){requestAnimationFrame(()=>{if(enabled&&currentTab==='finance')renderFinanceView()})}
+    function scheduleChart(){Motion136.frame(()=>{if(enabled&&currentTab==='finance')renderFinanceView()})}
     jump.insertAdjacentHTML('beforeend','<button class="xentry" onclick="Fin101.open(&quot;cycle&quot;)">经济</button><button class="enter97" onclick="Guild97.open()">商会</button>');
     jump.children[financePane].click();
     listen(by('fin-market-list'),'click',e=>{if(e.target.closest('[data-good-id]'))jump.children[2].click()});
@@ -40874,7 +40773,7 @@ const HandTools = (() => {
    });
  }
  function paint(ms){
-   frame=requestAnimationFrame(paint);
+   frame=Motion136.frame(paint);
    // Measure callback delays separately from the rendering cap. Recover after a brief stall.
    if(previous&&!WssMotion.eco()){
      const gap=ms-previous;
@@ -40909,7 +40808,7 @@ const HandTools = (() => {
    g.setTransform(1,0,0,1,0,0);g.globalAlpha=1
  }
  function sync(){
-   cancelAnimationFrame(frame);frame=0;
+   Motion136.cancel(frame);frame=0;
    const quiet=WssMotion.reduced(),on=enabled&&!quiet;
    if(!on||scene.clientWidth!==W||scene.clientHeight!==H){slow=false;glow.classList.remove('slow81')}
    btn.setAttribute('aria-pressed',String(on));btn.disabled=quiet;
@@ -40917,7 +40816,7 @@ const HandTools = (() => {
    btn.setAttribute('aria-label',btn.title);btn.lastElementChild.textContent=on?'樱花 · 开':'樱花 · 关';
    cv.hidden=true;
    if(!g||!on||document.hidden||cover.classList.contains('chase-paused')||!scene.matches('.classic-open:not(.title-hidden):not(.title-exiting)')){cv.width=1;cv.height=1;return}
-   setup();cv.hidden=false;slowTime=stableTime=previous=stamp=0;frame=requestAnimationFrame(paint);
+   setup();cv.hidden=false;slowTime=stableTime=previous=stamp=0;frame=Motion136.frame(paint);
  }
  btn.onclick=()=>{enabled=!enabled;try{localStorage.setItem('wss_sakura81',enabled?'on':'off')}catch{}sync()};
  const observer=new MutationObserver(sync);
@@ -40937,7 +40836,7 @@ const HandTools = (() => {
 <script src="arts91.js?v=voyage1"></script>
 <script src="weapons89.js?v=91"></script>
 <link rel="stylesheet" href="market99.css?v=river110"><script src="market99.js?v=river110"></script>
-<script src="twins83.js?v=125&tips=brocade487a7e31b3"></script>
+<script src="twins83.js?v=125&tips=brocade487a7e31b3&m=136"></script>
 <script src="guide89.js?v=119&stones=1&tide=120.1&double=128.1&tips=brocade487a7e31b3"></script>
 <link rel="stylesheet" href="scenery89.css?v=92">
 <script src="celbook89.js?v=891"></script>
@@ -40948,8 +40847,8 @@ const HandTools = (() => {
 <script src="reel93.js?v=894-quill1181"></script>
 <script src="blocking892.js?v=894"></script>
 <script src="celcore89.js?v=893"></script>
-<script src="gallery89.js?v=893"></script>
-<script src="prologue89.js?v=lantern1"></script>
+<script src="gallery89.js?v=893&m=136"></script>
+<script src="prologue89.js?v=lantern1&m=136"></script>
 <link rel="stylesheet" href="prologue89.css?v=92&fx=flow135">
 <link rel="stylesheet" href="screen90.css?v=93hd4">
 <link rel="stylesheet" href="credit89.css?v=92-quill1181&stones=1">
@@ -40960,11 +40859,11 @@ const HandTools = (() => {
 <link rel="stylesheet" href="orders86.css">
 <dialog id="orders86" aria-label="战前军令"></dialog>
 <script src="saga129.js"></script>
-<script src="saga-view129.js"></script>
-<script src="orders86.js"></script>
-<script src="silk88.js?v=crisp134&lp=lp54aa5df6dd"></script>
+<script src="saga-view129.js?m=136"></script>
+<script src="orders86.js?m=136"></script>
+<script src="silk88.js?v=crisp134&lp=lp54aa5df6dd&m=136"></script>
 <script src="folio89.js?v=923"></script>
-<script src="scenery89.js?v=92"></script>
+<script src="scenery89.js?v=92&m=136"></script>
 <style>
 #star93[open]{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;background:#060c19;overflow:hidden;transform:none!important}
 body:is(#star93[open],[data-scene135~="star93"]){overflow:hidden!important}
@@ -41079,8 +40978,8 @@ window.League95=(()=>{
 <script src="cross96.js?v=river110"></script>
 <script src="rift-sim110.js?v=rift112.1&ops=120&tactics=122&orders=1"></script>
 <script src="rift-view110.js?v=rift112.1-quill1181&tactics=122"></script>
-<script src="rift110.js?v=rift112.1-quill1181&ops=120&tactics=122&rack=1&orders=1&tips=brocade487a7e31b3"></script>
-<script src="star93.js?v=125&orders=1&tips=brocade487a7e31b3"></script>
+<script src="rift110.js?v=rift112.1-quill1181&ops=120&tactics=122&rack=1&orders=1&tips=brocade487a7e31b3&m=136"></script>
+<script src="star93.js?v=125&orders=1&tips=brocade487a7e31b3&m=136"></script>
 <script src="economy104.js?v=econ107"></script>
 <script src="clearing101.js?v=econ107"></script>
 <script src="trade97.js"></script>
@@ -41090,13 +40989,13 @@ window.League95=(()=>{
 <script src="puzzle104.js?v=river110&tips=brocade487a7e31b3"></script>
 <link rel="stylesheet" href="wishes.css?v=hire2"><script src="wishes.js?v=hire2&stones=1&tips=brocade487a7e31b3"></script>
 <script src="super104.js?v=river110-quill1181&race=131a"></script>
-<script src="locale120.js?v=135&race=131a"></script>
+<script src="locale120.js?v=136&race=131a"></script>
 <script src="locale97.js?v=121&tips=brocade487a7e31b3"></script>
 <script src="cinema109.js?v=meridian1"></script>
 <link rel="stylesheet" href="shan-map113.css">
 <link rel="stylesheet" href="shan-battle113.css">
 <link rel="stylesheet" href="shan113.css">
-<script src="shan-map113.js?v=125b&tips=brocade487a7e31b3"></script>
+<script src="shan-map113.js?v=125b&tips=brocade487a7e31b3&m=136"></script>
 <script src="shan-world113.js"></script>
 <script src="shan-battle113.js"></script>
 <script src="shan-rule113.js"></script>
@@ -41110,11 +41009,11 @@ window.League95=(()=>{
 <script src="lantern-kit.js?v=119"></script>
 <script src="lantern-art.js?v=1-quill1181&lp=lp54aa5df6dd"></script>
 <script src="lantern-menu.js?v=1&ops=120"></script>
-<script src="lantern-play.js?v=2-quill1181&ops=120&lp=lp54aa5df6dd"></script>
-<script src="lantern-garden.js?v=1-quill1181&ops=120&tips=brocade487a7e31b3"></script>
+<script src="lantern-play.js?v=2-quill1181&ops=120&lp=lp54aa5df6dd&m=136"></script>
+<script src="lantern-garden.js?v=1-quill1181&ops=120&tips=brocade487a7e31b3&m=136"></script>
 <script src="lantern-foyer.js?v=125&tips=brocade487a7e31b3"></script>
 <link rel="stylesheet" href="bag-ui113.css?v=1&fx=flow135">
-<link rel="stylesheet" href="shanhai/gate.css?fx=flow135"><script src="shanhai/cards.js?v=qf516b185da6"></script><script src="shanhai/atlas.js?v=qf516b185da6"></script><script src="shanhai/world.js?v=qf516b185da6"></script><script src="shanhai/realms.js?v=qf516b185da6"></script><script src="shanhai/lore.js?v=qf516b185da6"></script><script src="shanhai/chart.js?v=qf516b185da6"></script><script src="shanhai/omens.js?v=qf516b185da6"></script><script src="shanhai/omen-roll.js?v=qf516b185da6"></script><script src="shanhai/battle.js?v=qf516b185da6"></script><script src="shanhai/marshal.js?v=qf516b185da6"></script><script src="shanhai/oracle.js?v=qf516b185da6"></script><script src="shanhai/council.js?v=qf516b185da6"></script><script src="shanhai/run.js?v=qf516b185da6"></script><script src="shanhai/trade.js?v=qf516b185da6"></script><script src="shanhai/harbor.js?v=qf516b185da6"></script><script src="shanhai/fleet.js?v=qf516b185da6"></script><script src="shanhai/pursuit.js?v=qf516b185da6"></script><script src="shanhai/chronicle.js?v=qf516b185da6"></script><script src="shanhai/retake.js?v=qf516b185da6"></script><script src="shanhai/cases.js?v=qf516b185da6"></script><script src="shanhai/riddles.js?v=qf516b185da6"></script><script src="shanhai/bridge.js?v=qf516b185da6"></script><script src="shanhai/port.js?v=qf516b185da6"></script><script src="shanhai/garrison.js?v=qf516b185da6"></script><script src="shanhai/outpost.js?v=qf516b185da6"></script><script src="shanhai/watch.js?v=qf516b185da6"></script><script src="shanhai/motion.js?v=qf516b185da6"></script><script src="shanhai/trade-ui.js?v=qf516b185da6"></script><script src="shanhai/pursuit-ui.js?v=qf516b185da6"></script><script src="shanhai/ink-tips.js?v=qf516b185da6"></script><script src="shanhai/ink-guides.js?v=qf516b185da6"></script><script src="shanhai/ink-voyage.js?v=qf516b185da6"></script><script src="shanhai/ui.js?v=qf516b185da6"></script>
+<link rel="stylesheet" href="shanhai/gate.css?fx=flow135"><script src="shanhai/cards.js?v=qf516b185da6"></script><script src="shanhai/atlas.js?v=qf516b185da6"></script><script src="shanhai/world.js?v=qf516b185da6"></script><script src="shanhai/realms.js?v=qf516b185da6"></script><script src="shanhai/lore.js?v=qf516b185da6"></script><script src="shanhai/chart.js?v=qf516b185da6"></script><script src="shanhai/omens.js?v=qf516b185da6"></script><script src="shanhai/omen-roll.js?v=qf516b185da6"></script><script src="shanhai/battle.js?v=qf516b185da6"></script><script src="shanhai/marshal.js?v=qf516b185da6"></script><script src="shanhai/oracle.js?v=qf516b185da6"></script><script src="shanhai/council.js?v=qf516b185da6"></script><script src="shanhai/run.js?v=qf516b185da6"></script><script src="shanhai/trade.js?v=qf516b185da6"></script><script src="shanhai/harbor.js?v=qf516b185da6"></script><script src="shanhai/fleet.js?v=qf516b185da6"></script><script src="shanhai/pursuit.js?v=qf516b185da6"></script><script src="shanhai/chronicle.js?v=qf516b185da6"></script><script src="shanhai/retake.js?v=qf516b185da6"></script><script src="shanhai/cases.js?v=qf516b185da6"></script><script src="shanhai/riddles.js?v=qf516b185da6"></script><script src="shanhai/bridge.js?v=qf516b185da6"></script><script src="shanhai/port.js?v=qf516b185da6"></script><script src="shanhai/garrison.js?v=qf516b185da6"></script><script src="shanhai/outpost.js?v=qf516b185da6"></script><script src="shanhai/watch.js?v=qf516b185da6"></script><script src="shanhai/motion.js?v=qf516b185da6&m=136"></script><script src="shanhai/trade-ui.js?v=qf516b185da6"></script><script src="shanhai/pursuit-ui.js?v=qf516b185da6"></script><script src="shanhai/ink-tips.js?v=qf516b185da6"></script><script src="shanhai/ink-guides.js?v=qf516b185da6"></script><script src="shanhai/ink-voyage.js?v=qf516b185da6"></script><script src="shanhai/ui.js?v=qf516b185da6"></script>
 <link rel="stylesheet" href="crane-entry.css?fx=flow135">
 <!-- The mobile updater reads link targets before installing a version. Warm the game sheets at low priority. -->
 <link rel="prefetch" as="style" href="crane-edge.css?v=river27">
@@ -41130,7 +41029,7 @@ window.League95=(()=>{
 <script src="crane-vault.js?v=gates131"></script>
 <script src="crane-armory.js?v=gates131"></script>
 <script src="crane-horizon.js?v=ink133"></script>
-<script src="crane-edge.js?v=crisp134"></script>
+<script src="crane-edge.js?v=crisp134&m=136"></script>
 <style id="sky-controls1125">
 /* 万界同庆。保留现有按钮节点与手势，入口按主玩法和常用操作分组。 */
 #title-splash-screen #chase-shot1125{display:none}
@@ -41664,7 +41563,7 @@ window.Layout121=(()=>{
   const space='calc(var(--screen,100dvh) - '+height+'px - var(--top,0px)'+(foot?'':' - var(--bottom,0px)')+')';
   if(root.style.getPropertyValue('--space121')!==space)root.style.setProperty('--space121',space)
  }
- function resize(){if(!frame)frame=requestAnimationFrame(fit)}
+ function resize(){if(!frame)frame=Motion136.frame(fit)}
  function pageCount(key){
   if(key==='skills')return innerWidth<600?5:8;
   if(key==='stock')return innerWidth<560?8:innerWidth<760?10:12;
@@ -41838,5 +41737,6 @@ window.Layout121=(()=>{
 
 
 </script>
+<link rel="stylesheet" href="origin136.css?v=136">
 </body>
 </html>

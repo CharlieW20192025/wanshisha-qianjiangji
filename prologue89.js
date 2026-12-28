@@ -119,18 +119,19 @@ function showFilm(index=0,long=false){
 function toggle(){
  if(!['film','run'].includes(kind))return;pause=!pause;last=0;
  if(sequence){if(pause)sequence.pause();else resumeSequence()}
+ if(!pause&&!frame)frame=Motion136.frame(tick);
  ui.querySelector('[data-scene="pause"]').textContent=pause?'继续':'暂停';
  el.classList.toggle('stopped89',pause);if(kind==='film')reveal(pause)
 }
 function tick(now){
- if(!el.open)return;
- frame=requestAnimationFrame(tick);
- if(document.hidden||pause||buffering||kind==='result')return;
- if(last&&now-last<(window.__WSS_PERF_ECO||kind==='select'?32:14))return;
+ frame=0;if(!el.open||pause||kind==='result')return;
+ frame=Motion136.frame(tick);
+ if(document.hidden||buffering)return;
+ if(last&&now-last<(window.__WSS_PERF_ECO||Motion136.tier()===0||kind==='select'?31:12))return;
  const before=t;
  if(sequence){
   const {start,stop,end}=sequence.reel;
-  if(!standby&&t>stop-(navigator.connection?.saveData?3:12)&&chapterFiles[end])standby=newFilm(chapterFiles[end]);
+  if(!standby&&t>stop-(navigator.connection?.saveData?3:Motion136.tier()<2?5:12)&&chapterFiles[end])standby=newFilm(chapterFiles[end]);
   if(!sequence.seeking){
    t=sequence.ended?stop:Math.max(t,Math.min(stop,start+sequence.currentTime));
    if(t<stop&&(sequence.reel===fullMovie109||chapterFiles[chapterAt()]===sequence.reel))loaded=chapterAt();
@@ -155,12 +156,12 @@ function tick(now){
 function open(movie){
  if(el.open||!$('title-splash-screen')?.matches('.classic-open:not(.title-hidden,.title-exiting)'))return;
  el.showModal();window.syncChase89?.();resize();el.classList.remove('stopped89');showFilm(0,movie==='long');
- cancelAnimationFrame(frame);frame=requestAnimationFrame(tick)
+ Motion136.cancel(frame);frame=Motion136.frame(tick)
 }
 $('chase89').onclick=()=>window.LanternPlay?.open('chase');$('epic89').onclick=()=>open(true);
 const deepLink=new URL(location.href).searchParams.get('pv');
 if(['12','100'].includes(deepLink))window.addEventListener('load',()=>{if(!$('title-splash-screen')?.classList.contains('title-hidden'))open(deepLink==='100'?'long':true)},{once:true});
-el.onclose=()=>{if(el.classList.contains('lampArcade')||!kind)return;Director90.focus(el,false);Director90.subtitle(subtitles,null);unmountSequence();if(kind==='film')PvGifts90.finish();epoch++;buffering=false;loaded=-1;R.clear();clearTimeout(hideControls);el.classList.remove('chrome89','cinema89','stopped89');cancelAnimationFrame(frame);press=null;kind='';window.syncChase89?.()};
+el.onclose=()=>{if(el.classList.contains('lampArcade')||!kind)return;Director90.focus(el,false);Director90.subtitle(subtitles,null);unmountSequence();if(kind==='film')PvGifts90.finish();epoch++;buffering=false;loaded=-1;R.clear();clearTimeout(hideControls);el.classList.remove('chrome89','cinema89','stopped89');Motion136.cancel(frame);press=null;kind='';window.syncChase89?.()};
 function jump(step){reveal();if(t+step>=duration()&&!pause)toggle();seek(t+step)}
 function stepFrame(n){if(!pause)toggle();reveal();seek((currentFrame()+n+.15)/fps)}
 function seek(n){

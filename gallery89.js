@@ -34,7 +34,7 @@ window.actingGallery89=(()=>{
    action.value=r.id;draw()
   }
   function tick(now){
-   timer=requestAnimationFrame(tick);
+   timer=(globalThis.Motion136?.frame||requestAnimationFrame)(tick);
    if(!playing||document.hidden||!A.get(row.id))return;
    const delay=frame===length-1?600:Math.max(58,(row.b-row.a)*1000/length);
    if(now-t0>=delay){frame=(frame+1)%length;t0=now;draw()}
@@ -48,7 +48,7 @@ window.actingGallery89=(()=>{
    else{playing=false;frame=(frame+(cmd==='prev'?-1:1)+length)%length;draw()}
    play.textContent=playing?'暂停':'播放';t0=performance.now()
   }
-  el.onclose=()=>{cancelAnimationFrame(timer);el.remove();onReturn?.(point)};
+  el.onclose=()=>{(globalThis.Motion136?.cancel||cancelAnimationFrame)(timer);el.remove();onReturn?.(point)};
   el.onclick=e=>{const k=e.target.dataset.cel;if(k)command(k)};
   role.onchange=()=>set(rows.find(r=>A.sheets[r.id][0]===role.value));
   action.onchange=()=>set(rows.find(r=>r.id===+action.value));
@@ -57,7 +57,7 @@ window.actingGallery89=(()=>{
    const cmd=({ArrowLeft:'prev',ArrowRight:'next',Space:'play'})[e.code];
    if(cmd){e.preventDefault();command(cmd)}
   };
-  el.showModal();set(row);timer=requestAnimationFrame(tick)
+  el.showModal();set(row);timer=(globalThis.Motion136?.frame||requestAnimationFrame)(tick)
  }
  return {open}
 })();

@@ -127,7 +127,7 @@ const Scroll821=(()=>{
   function stop(){
     if(!play)return;
     for(const t of play.jobs)clearTimeout(t);
-    play.jobs.clear();cancelAnimationFrame(raf);raf=0;
+    play.jobs.clear();(globalThis.Motion136?.cancel||cancelAnimationFrame)(raf);raf=0;
   }
   function later(f,ms){
     const s=play;
@@ -340,7 +340,7 @@ const Scroll821=(()=>{
       if(!play||play.owner!==PROFILE||play.stage!=='wash')return;
       const t=(now-from)/duration;
       if(t>1)return;
-      raf=requestAnimationFrame(frame);
+      raf=(globalThis.Motion136?.frame||requestAnimationFrame)(frame);
       if(now-last<(compact&&WssMotion.eco()?30:15))return;
       last=now;
       ctx.clearRect(0,0,w,h);

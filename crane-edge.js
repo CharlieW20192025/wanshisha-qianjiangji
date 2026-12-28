@@ -112,7 +112,7 @@ function stopInput(){
 function shutdown(){
   if(!data)return;
   flushChoice();
-  token++;cancelAnimationFrame(anim);anim=0;stopInput();
+  token++;(globalThis.Motion136?.cancel||cancelAnimationFrame)(anim);anim=0;stopInput();
   clearTimeout(timer);loading=false;
   if(s&&!s.build127?.mask&&!s.practice&&!s.spar121&&['fight','pick'].includes(s.phase)&&profile()===owner&&window.__wssCanWrite81?.()!==false&&!window.Credit89?.stale){
     S.hold(data,s);vault.write();
@@ -154,7 +154,7 @@ function page(name,markup,backFn=null,over=false){
   // Restore scroll when returning from a subpage such as the forge or profession list.
   if(screen==='loadout')loadoutScroll133=layer.querySelector('.scroll')?.scrollTop||0;
   if(name==='home')loadoutScroll133=0;
-  stopInput();cancelAnimationFrame(anim);anim=0;preview=null;subBack=backFn;
+  stopInput();(globalThis.Motion136?.cancel||cancelAnimationFrame)(anim);anim=0;preview=null;subBack=backFn;
   screen=name;layer.hidden=false;layer.className=name;arena.hidden=!over;
   $('#world').dataset.screen=name;
   // Menus with their own artwork should keep it when the host decorates generic controls.
@@ -608,8 +608,8 @@ function fight(newRoom=false,resuming=false){
 }
 function ping(msg,ms=1500){queue.push([msg,ms])}
 function animate(){
-  cancelAnimationFrame(anim);
-  if(screen==='fight'||preview)anim=requestAnimationFrame(tick);
+  (globalThis.Motion136?.cancel||cancelAnimationFrame)(anim);
+  if(screen==='fight'||preview)anim=(globalThis.Motion136?.frame||requestAnimationFrame)(tick);
 }
 function tick(now){
   anim=0;
@@ -619,7 +619,7 @@ function tick(now){
     if(!preview.paused)preview.t=(preview.t+dt*.06)%C.LEN;
     if(preview.clip)V.preview($('#clip'),img,preview.clip,preview.t,preview.enemy);
     if($('#needle'))$('#needle').style.left=preview.t/C.LEN*100+'%';
-    anim=requestAnimationFrame(tick);return;
+    anim=(globalThis.Motion136?.frame||requestAnimationFrame)(tick);return;
   }
   if(screen!=='fight')return;
   if(profile()!==owner){pause();showToast('已切换账号，请退出后重进。',0);return}
@@ -634,16 +634,16 @@ function tick(now){
         if(el&&x>.6&&el.style.left!=='24%')el.style.left='24%';
         painter.draw(s)
       }
-      anim=requestAnimationFrame(tick);return
+      anim=(globalThis.Motion136?.frame||requestAnimationFrame)(tick);return
     }
-    readyUntil128=0;pressed={};acc=0;anim=requestAnimationFrame(tick);return
+    readyUntil128=0;pressed={};acc=0;anim=(globalThis.Motion136?.frame||requestAnimationFrame)(tick);return
   }
   if(grace132){
     if(now<grace132){
       if(C.readyMove131(s,control(),dt))painter.draw(s);
-      anim=requestAnimationFrame(tick);return
+      anim=(globalThis.Motion136?.frame||requestAnimationFrame)(tick);return
     }
-    grace132=0;$('#grace132')?.remove();pressed={};acc=0;anim=requestAnimationFrame(tick);return
+    grace132=0;$('#grace132')?.remove();pressed={};acc=0;anim=(globalThis.Motion136?.frame||requestAnimationFrame)(tick);return
   }
   if(now>=lockTill)acc+=dt;
   while(acc>=1000/60&&s.phase==='fight'){
@@ -661,7 +661,7 @@ function tick(now){
   }
   if(now-lastHud>39)updateHud();
   if(!s.practice&&!s.spar121&&now-lastSave>8500)saveFight();
-  anim=requestAnimationFrame(tick);
+  anim=(globalThis.Motion136?.frame||requestAnimationFrame)(tick);
 }
 function events(items){
   for(const e of items){

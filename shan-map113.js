@@ -460,7 +460,7 @@ function mount(host,options={}){
    return clamp(p,side-extent-pad,pad)
   };
   px=limit(px,w,W*z);py=limit(py,h,H*z);
-  if(!frame)frame=requestAnimationFrame(draw)
+  if(!frame)frame=(globalThis.Motion136?.frame||requestAnimationFrame)(draw)
  }
  function fit(){
   waitFocus=-1;fitMode=true;z=minZ;
@@ -556,7 +556,7 @@ function mount(host,options={}){
  resize();update();
  function destroy(){
   if(destroyed)return;
-  destroyed=true;observer.disconnect();cancelAnimationFrame(frame);active.clear();
+  destroyed=true;observer.disconnect();(globalThis.Motion136?.cancel||cancelAnimationFrame)(frame);active.clear();
   terrain.onerror=null;box.remove();canvas.width=canvas.height=0
  }
  return {update,focus,zoom,fit,destroy};

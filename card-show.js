@@ -814,30 +814,31 @@ const CardShow = (() => {
     c.restore()
   }
   // No global timeout and no stop-on-draw. Independent jobs keep their own flight, reveal and landing clocks.
-  const active=new WeakMap(),roots=new Set();
+  const active=new WeakMap(),roots=new Set(),flight136=Motion136.surfaces(1);
+  Motion136.onClear(()=>{for(const root of [...roots])stop(root);if(battleFrame)Motion136.cancel(battleFrame);battleFrame=0;battleBatch=lastBattle=null;played.clear()});
   function stop(root){
     const s=active.get(root);
-    if(s){cancelAnimationFrame(s.frame);s.canvas.remove();active.delete(root);roots.delete(root)}
+    if(s){Motion136.cancel(s.frame);flight136.give(s.canvas);active.delete(root);roots.delete(root)}
     if(root?.id==='battle-screen'){
-      if(battleFrame)cancelAnimationFrame(battleFrame);
+      if(battleFrame)Motion136.cancel(battleFrame);
       battleFrame=0;battleBatch=lastBattle=null;played.clear();
     }
   }
   function detach(s){
     if(active.get(s.root)===s){active.delete(s.root);roots.delete(s.root)}
-    s.canvas.remove()
+    flight136.give(s.canvas)
   }
   let lostContext=false;
   function createLayer(root,area,mode){
     const mobile=mode!=='large',eco=mode==='eco';
     const ratio=Math.min(devicePixelRatio||1,mobile?1.65:1.5,Math.sqrt((eco?650000:mobile?1100000:2100000)/(area.width*area.height)));
-    const canvas=document.createElement('canvas');canvas.className='p79-card-motion';
-    canvas.width=Math.max(1,Math.round(area.width*ratio));canvas.height=Math.max(1,Math.round(area.height*ratio));
+    const canvas=flight136.take();canvas.className='p79-card-motion';
+    Motion136.fit(canvas,Math.max(1,Math.round(area.width*ratio)),Math.max(1,Math.round(area.height*ratio)));
     canvas.setAttribute('aria-hidden','true');canvas.style.pointerEvents='none';
     // After a lost graphics context, use a software surface for future
     // flights in this session without changing the game or the other layers.
     const raster=lostContext;
-    canvas.addEventListener('contextlost',()=>{lostContext=true},{once:true});
+    if(!canvas.bound136){canvas.bound136=true;canvas.addEventListener('contextlost',()=>{lostContext=true;flight136.drop()},{once:true})}
     const c=canvas.getContext('2d',{alpha:true,willReadFrequently:raster});
     if(!c)return;
     const s={root,canvas,c,ratio,mode,raster,jobs:[],frame:0,last:-100,clock:0,w:area.width,h:area.height,low:0};
@@ -866,7 +867,7 @@ const CardShow = (() => {
       }
       const area=s.dirty={x:s.w,y:s.h,r:0,b:0};
       c.lineCap='round';c.lineJoin='round';
-      const busy=s.low>=3||s.jobs.length>8;
+      const busy=s.low>=3||s.jobs.length>6||Motion136.tier()<2;
       let count=0;
       for(const j of s.jobs){
         const age=s.clock-j.start,stopAt=j.duration+j.after;
@@ -874,7 +875,7 @@ const CardShow = (() => {
         s.jobs[count++]=j;
         if(age<0)continue;
         const t=age/j.duration,q=(age-j.duration)/j.after;
-        const lite=s.mode==='eco'||busy&&!!j.secondary;
+        const lite=s.mode==='eco'||busy&&(!!j.secondary||j.kind==='deal');
         if(t<1&&!j.celebrate){
           const P=position(j,t);
           markArea(area,P.x,P.y,(j.kind==='play'?176:153)*j.unit);
@@ -898,7 +899,7 @@ const CardShow = (() => {
       s.jobs.length=count;
       if(!count){detach(s);return}
     }
-    s.frame=requestAnimationFrame(time=>frame(s,time))
+    s.frame=Motion136.frame(time=>frame(s,time))
   }
   let sequence=0;
   function animate(root,skin,moves){
@@ -907,13 +908,13 @@ const CardShow = (() => {
     if(area.width<2||area.height<2)return;
     const mode=WssMotion.eco()?'eco':area.width<920||matchMedia('(pointer: coarse)').matches?'mobile':'large';
     const mobile=mode!=='large',eco=mode==='eco';
-    const max=eco?20:32;
+    const max=eco?10:Motion136.tier()<2?14:24;
     const features=inks[skin.id];
     if(!features)return;
     sprite(skin.id);const seal=TablePaint110.warm(skin.id);
     let s=active.get(root);
     if(s&&(!s.canvas.isConnected||s.mode!==mode||Math.abs(s.w-area.width)>1||Math.abs(s.h-area.height)>1)){
-      cancelAnimationFrame(s.frame);detach(s);s=null
+      Motion136.cancel(s.frame);detach(s);s=null
     }
     s=s||createLayer(root,area,mode);
     if(!s)return;
@@ -943,7 +944,7 @@ const CardShow = (() => {
     }
     s.canvas.dataset.motionSkin=skin.id;
     s.canvas.dataset.motionEvents=s.jobs.map(m=>m.kind).join(' ');
-    if(!s.frame)s.frame=requestAnimationFrame(now=>frame(s,now))
+    if(!s.frame)s.frame=Motion136.frame(now=>frame(s,now))
   }
 
   function tableCoordinates(root){
@@ -1166,11 +1167,11 @@ const CardShow = (() => {
     const main=[],rest=[];
     for(const g of groups.values()){
       const {kind,from,to,n,uids}=g;
-      const count=Math.min(n,kind==='deal'||to==='deck'?2:3);
+      const count=kind==='draw'?1:Math.min(n,kind==='deal'||to==='deck'?2:3);
       const show=kind!=='deal'||to===me;
       for(let i=0;i<count;i++){
         const caption=show&&!i?verbs[kind]+(n>1?' ×'+n:''):'';
-        (i?rest:main).push({kind,from,to,uid:uids[i],caption,secondary:i>0,bend:(i-(count-1)/2)*38})
+        (i?rest:main).push({kind,from,to,n,uid:uids[i],caption,secondary:i>0,bend:(i-(count-1)/2)*38})
       }
     }
     queueBattle(game,root,skin,main.concat(rest))
@@ -1301,11 +1302,15 @@ const CardShow = (() => {
     if(!changed.length)return;
     if(battleBatch?.game!==game||battleBatch.skin.id!==skin.id)battleBatch={game,root,skin,changed:[]};
     for(const m of changed){
+      if(m.kind==='draw'&&!m.public){
+        const group=battleBatch.changed.find(v=>v.kind==='draw'&&!v.public&&v.from===m.from&&v.to===m.to);
+        if(group){group.n=(group.n||1)+(m.n||1);group.caption=verbs.draw+' ×'+group.n;continue}
+      }
       if(m.public)battleBatch.changed.unshift(m);
       else if(battleBatch.changed.length<21)battleBatch.changed.push(m)
     }
     if(battleFrame)return;
-    battleFrame=requestAnimationFrame(()=>{
+    battleFrame=Motion136.frame(()=>{
       battleFrame=0;
       const b=battleBatch;battleBatch=null;
       if(!b||typeof G==='undefined'||G!==b.game||b.root.classList.contains('hidden')||disabled(b.skin)||chosen()?.id!==b.skin.id)return;
@@ -1344,11 +1349,11 @@ const CardShow = (() => {
     }
   }
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden)for(const root of [...roots])stop(root)
+    if(document.hidden){if(battleFrame)Motion136.cancel(battleFrame);battleFrame=0;battleBatch=lastBattle=null;for(const root of [...roots])stop(root)}
   });
   addEventListener('wss-match',()=>{const r=battleRoot();if(r)stop(r)});
   addEventListener('resize',()=>{for(const root of [...roots]){
-    const s=active.get(root);if(s){cancelAnimationFrame(s.frame);detach(s)}
+    const s=active.get(root);if(s){Motion136.cancel(s.frame);detach(s)}
   }});
   return {dragBrush,releasePoint,animate,description,disabled,snapshot,open,afterAction,showcase,battle,battlePlay,chosen,stop,faceArt,capture,judge};
 })();

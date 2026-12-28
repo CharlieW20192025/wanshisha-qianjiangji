@@ -9,7 +9,7 @@
   schedule()
  });
  let running=0,lastDraw=-100;
- function schedule(){if(!running&&!document.hidden)running=requestAnimationFrame(draw)}
+ function schedule(){if(!running&&!document.hidden)running=(globalThis.Motion136?.frame||requestAnimationFrame)(draw)}
  function attach(el,slot,id){
   if(!el||!A.sheets[id])return;
   let tile=el.querySelector('canvas.'+slot);
@@ -75,7 +75,7 @@
     }
    }
   }
-  if(again)running=requestAnimationFrame(draw)
+  if(again)running=(globalThis.Motion136?.frame||requestAnimationFrame)(draw)
  }
  let task;
  function queue(){clearTimeout(task);task=setTimeout(refresh,50)}

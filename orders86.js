@@ -117,7 +117,7 @@ function picker(id=selectedLobbyHeroId){
  <div id="list86"></div><div id="chosen86"></div><footer><button data-o="supply">${icon('pick')} 点将卡 × ${w.pick}　补给</button><button class="prime86" data-o="play">${w.pick?'消耗 1 张 · 出战':'前往补给'}</button></footer>`);
  $('text86').oninput=$('faction86').onchange=()=>{page=0;list()};
  page=Math.floor(a.findIndex(h=>h.id===chosen)/12);list();
- requestAnimationFrame(()=>{if(screen==='pick'&&dlg.open)$('list86').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'})})
+ (globalThis.Motion136?.frame||requestAnimationFrame)(()=>{if(screen==='pick'&&dlg.open)$('list86').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'})})
 }
 function list(){
  const q=$('text86').value.trim().toLowerCase(),f=$('faction86').value;

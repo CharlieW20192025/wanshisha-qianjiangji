@@ -23,7 +23,11 @@ const {chromium}=require(require.resolve('playwright',{paths:[__dirname,path.dir
   await click('catalog:hero');await click('rates')
   assert.equal(await p.locator('button.wishRateRow').count(),11)
   await snap('prices11')
-  await click('tier:1088800');assert.equal(await p.locator('[data-wish^="choose:hero:"]').count(),2)
+  await click('tier:1088800')
+  // 第十一档现在还列出 2177，核对实际 ID 和专属消耗，防止混入心愿折价。
+  const tier11=await p.locator('[data-wish^="choose:hero:"]').evaluateAll(bs=>bs.map(b=>Number(b.dataset.wish.split(':').pop())).sort((a,b)=>a-b))
+  assert.deepEqual(tier11,[1,1055,2177])
+  assert.match(await btn('choose:hero:2177').innerText(),/50\s*钻.*5\s*亿/)
   await click('choose:hero:1')
   assert(await locked(1))
   await click('close')

@@ -1986,7 +1986,7 @@ function leaveRift(ret){
 }
 function openRift(){
  if(frontier||!window.Rift110)return;
- cancelAnimationFrame(raf);raf=0;
+ (globalThis.Motion136?.cancel||cancelAnimationFrame)(raf);raf=0;
  layer=null;effects=[];g=null;map=null;hover=null;aim=false;
  classicHost.style.setProperty('display','none','important');
  dlg.setAttribute('aria-label','星门防线 · 裂星远征');
@@ -2455,7 +2455,7 @@ ${header101()}</header>
    e.preventDefault();if(!e.repeat)command(g.phase==='plan'?'launch':'pause')
   }
  });
- document.addEventListener('visibilitychange',()=>{if(!dlg.open||frontier)return;if(document.hidden){cancelAnimationFrame(raf);raf=0;if(g.phase==='live')paused=true;save();update()}else{last=0;wake93()}});
+ document.addEventListener('visibilitychange',()=>{if(!dlg.open||frontier)return;if(document.hidden){(globalThis.Motion136?.cancel||cancelAnimationFrame)(raf);raf=0;if(g.phase==='live')paused=true;save();update()}else{last=0;wake93()}});
  window.addEventListener('pagehide',()=>{if(dlg.open&&!frontier)save()})
 }
 function locate(e){
@@ -2481,7 +2481,7 @@ function pixelWidth93(cssWidth){
  return Math.round(clamp(cssWidth*Math.min(2,dpr),1000,cap))
 }
 function wake93(){
- if(!frontier&&!raf&&dlg.open&&!document.hidden)raf=requestAnimationFrame(frame)
+ if(!frontier&&!raf&&dlg.open&&!document.hidden)raf=(globalThis.Motion136?.frame||requestAnimationFrame)(frame)
 }
 function begin(run){
  pin104=-1;
@@ -2675,7 +2675,7 @@ function command(action){
   scan101=!scan101;all('[data-act="scan"]').forEach(el=>{el.classList.toggle('on',scan101);el.setAttribute('aria-pressed',String(scan101))});
   dirty=true;wake93();hud();return;
  case 'expedition':if(window.Rift110){save();openRift()}return;
- case 'exit':save();cancelAnimationFrame(raf);raf=0;dlg.close();window.dispatchEvent(new Event('wss-star-saved'));layer=null;effects=[];return;
+ case 'exit':save();(globalThis.Motion136?.cancel||cancelAnimationFrame)(raf);raf=0;dlg.close();window.dispatchEvent(new Event('wss-star-saved'));layer=null;effects=[];return;
  case 'back':if(['pick','result'].includes(overlay)){notify('请先选择下一步，或存档退出');return}hide();if(['won','lost','pick'].includes(g.phase))finish();return;
  case 'market99':Market99.open(0,'port');document.getElementById('foundry99').addEventListener('close',()=>{Market99.loadPort(g);deck();update()},{once:true});return;
  case 'orders':return modal('orders','星门防线 · '+map.name,'<div class="orders95">'+[['ops129','星门战令'],['scan',scan101?'关闭火网':'显示火网'],['market99','万象工坊'],['details','泊位详情'],['intel','来袭侦察'],['map','星图'],['hangar','星港'],['catalog','配装图鉴'],['tech','科研'],['help','帮助'],['speed','速度 '+g.speed+' 倍速'],['expedition','裂星远征'],['exit','存档退出']].map(([id,name])=>btn(id,name)).join('')+'</div>',true);

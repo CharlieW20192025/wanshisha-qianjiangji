@@ -226,7 +226,7 @@ const SagaView129=(()=>{
     return v?'<span class="s129-tip">'+v+'</span>':'';
   }
   function attach(){
-    window.addEventListener('resize',()=>{if(G?.saga129)requestAnimationFrame(place)});
+    window.addEventListener('resize',()=>{if(G?.saga129)(globalThis.Motion136?.frame||requestAnimationFrame)(place)});
     $('saga-bar129').addEventListener('click',()=>inspect());
     document.querySelectorAll('[data-saga-quick]').forEach(b=>b.addEventListener('click',()=>{
       const m=b.dataset.sagaQuick;

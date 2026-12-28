@@ -652,7 +652,7 @@ function cascade(t,fall,id){
  }
  let budget92=0,paintCost92=0;
  function paint(ms){
-  frame=requestAnimationFrame(paint);
+  frame=(globalThis.Motion136?.frame||requestAnimationFrame)(paint);
   const gap=ms-last;
   // Carry fractional refresh time on 90/144/165Hz displays. Never catch up missed frames.
   const step92=lite?50:intense||overlay||w<760?1000/30:1000/60;
@@ -686,7 +686,7 @@ function cascade(t,fall,id){
   if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}
  }
  let pending=0;
- function queue(){if(!pending)pending=requestAnimationFrame(sync)}
+ function queue(){if(!pending)pending=(globalThis.Motion136?.frame||requestAnimationFrame)(sync)}
  const ro=new ResizeObserver(queue);
  function sync(){
   pending=0;
@@ -716,7 +716,7 @@ function cascade(t,fall,id){
    stage.style.setProperty('--silk-b',palettes[theme][1]+'73')
   }else if(!wash)delete stage.dataset.glow88;
   if(stop){
-   cancelAnimationFrame(frame);frame=0;canvas.remove();panel.remove();ring.remove();ro.disconnect();surface=null;return
+   (globalThis.Motion136?.cancel||cancelAnimationFrame)(frame);frame=0;canvas.remove();panel.remove();ring.remove();ro.disconnect();surface=null;return
   }
   if(prev!==surface||!frame){
    ro.disconnect();ro.observe(surface);
@@ -732,7 +732,7 @@ function cascade(t,fall,id){
    panel.remove();if(canvas.parentElement!==host)host.append(canvas)
   }
   resize();
-  if(!frame)frame=requestAnimationFrame(paint)
+  if(!frame)frame=(globalThis.Motion136?.frame||requestAnimationFrame)(paint)
  }
  const observer=new MutationObserver(records=>{
   let changed=false;
@@ -757,6 +757,6 @@ function cascade(t,fall,id){
  window.addEventListener('w66prefs',()=>{lite=WssMotion.eco();slow=0;queue()});
  window.addEventListener('scroll',()=>{if(overlay&&surface&&surface.matches('section[id^="view-"],#battle-screen'))queue()},{passive:true});
  matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',queue);
- document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(frame);frame=last=0;delete stage.dataset.glow88}else queue()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){(globalThis.Motion136?.cancel||cancelAnimationFrame)(frame);frame=last=0;delete stage.dataset.glow88}else queue()});
  sync()
 })();

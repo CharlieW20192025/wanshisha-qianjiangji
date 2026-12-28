@@ -91,7 +91,7 @@ function modal(content,cls=''){
  if(run?.paused&&!run.done&&!run.waiting89&&!sheet.querySelector('[data-do=resume]'))queueLog100(run);
 }
 function clearSheet(){sheet?.remove();sheet=null}
-function stop(){releaseTide();clearTimeout(pendingSave100);pendingSave100=0;launchTicket94++;cancelAnimationFrame(previewFrame);clearTimeout(timer);cancelAnimationFrame(frame);clearSheet();run=table=null;window.Credit89?.sample();keys.clear();root.classList.remove('live')}
+function stop(){releaseTide();clearTimeout(pendingSave100);pendingSave100=0;launchTicket94++;(globalThis.Motion136?.cancel||cancelAnimationFrame)(previewFrame);clearTimeout(timer);(globalThis.Motion136?.cancel||cancelAnimationFrame)(frame);clearSheet();run=table=null;window.Credit89?.sample();keys.clear();root.classList.remove('live')}
 function home(){
  stop();root.scrollTop=0;root.className=book;
  if(book==='ink')inkHome();else tideHome();
@@ -1738,7 +1738,7 @@ function openBoard(){
  landFilter=kindFilter=-1;statusFilter=0;qPage=Math.floor(mission%180/9);board();
 }
 function animate84(el,pose){
- cancelAnimationFrame(previewFrame);
+ (globalThis.Motion136?.cancel||cancelAnimationFrame)(previewFrame);
  if(!el)return;
  const c=el.getContext('2d'),start=performance.now(),i=fighter,api=WSSMotion84;
  let last=-100,carry=0;
@@ -1751,7 +1751,7 @@ function animate84(el,pose){
    c.clearRect(0,0,el.width,el.height);
    api.draw(c,i,el.width/2,el.height*.53,el.height*.88,{...api.sample(pose,t),lite:document.body.classList.contains("perf-eco")},0,outfit===1)
   }
-  previewFrame=requestAnimationFrame(next)
+  previewFrame=(globalThis.Motion136?.frame||requestAnimationFrame)(next)
  }
  next(start);
 }
@@ -2535,9 +2535,9 @@ function resume(){
    modal(Arts91.choice(run,button),'forge89 picks91');return
   }
  }
- clearSheet();canvas.tabIndex=-1;canvas.focus({preventScroll:true});run.paused=false;window.Credit89?.sample();last=performance.now();cancelAnimationFrame(frame);frame=requestAnimationFrame(loop);
+ clearSheet();canvas.tabIndex=-1;canvas.focus({preventScroll:true});run.paused=false;window.Credit89?.sample();last=performance.now();(globalThis.Motion136?.cancel||cancelAnimationFrame)(frame);frame=(globalThis.Motion136?.frame||requestAnimationFrame)(loop);
 }
-function freeze(){releaseTide();run.paused=true;window.Credit89?.sample();run.stick=null;keys.clear();cancelAnimationFrame(frame)}
+function freeze(){releaseTide();run.paused=true;window.Credit89?.sample();run.stick=null;keys.clear();(globalThis.Motion136?.cancel||cancelAnimationFrame)(frame)}
 function pause(){
  const r=run;if(!r||r.paused)return;
  freeze();if(!r.lab89)checkpoint89(r,true);modal(`<small>${modes[mode]}　/　${scenes[scene]}　·　${time(r.t)}</small>${r.lab89?'':'<div data-sync100>'+esc(status100(relayPages100()[0]))+'</div>'}<h2>第 ${r.round87||1} ${mode===0?'波':'轮'} · ${r.round87?waveAt87(r.round87)[0]:'集结中'}</h2>${tideChoiceBar(r.simpleTide)}<div class="pauseBody121">${tideHistory(r)}${Journey109.atPause(r)}<p>等级 ${r.level}　经验 ${Math.floor(r.xp)} / ${r.need}　进阶 ${r.asc89.length} 次<br>下个门槛 · ${5*(1+Math.floor(r.level/5))} 级${Math.floor(r.level/5)%2?'大幅提升并进阶':'中幅提升'}</p><p>${objective()}　·　${zoneRules[zone(scene)]}</p>${mode===0?`<small>${taskText(currentQ(),true)} · 已夺 ${r.flags89} 旗 · 已破 ${r.bosses} 位首领<br>${hints89[currentQ().key]} · ${hints89[currentQ().aux]}<br>每波自动保存，暂停时记录当前战场。放弃或阵亡清除本局存档。</small>`:''}<details class="pauseFold121"><summary>招式与战斗提示</summary>${legend92}${skillsInfo88(true)}</details><details class="pauseFold121"><summary>武器与战斗属性</summary><small>${paths[route][0]} · ${styles[decor]}　${r.gifts.map(i=>gifts[i][0]).join(' / ')}</small>
@@ -2610,7 +2610,7 @@ function dash(){
  if(r.gifts.includes(2))nova();
 }
 let pending92;
-function resize92(){if(!run)return;cancelAnimationFrame(pending92);pending92=requestAnimationFrame(()=>fit())}
+function resize92(){if(!run)return;(globalThis.Motion136?.cancel||cancelAnimationFrame)(pending92);pending92=(globalThis.Motion136?.frame||requestAnimationFrame)(()=>fit())}
 window.addEventListener('resize',resize92);
 window.visualViewport?.addEventListener('resize',resize92);
 
@@ -2679,7 +2679,7 @@ function loop(now){
  if(!run||run.paused)return;
  const elapsed=now-last;
  // 持续掉帧才降低绘制分辨率，不改时间步长、碰撞范围或刷怪数量。
- if(touch125&&elapsed<15.5)return void(frame=requestAnimationFrame(loop));
+ if(touch125&&elapsed<15.5)return void(frame=(globalThis.Motion136?.frame||requestAnimationFrame)(loop));
  if(!light91){
   late91=Math.max(0,late91+(elapsed>(touch125?25:37)?2:-1));
   if(late91>=24){light91=true;run.stable92=0;fit(true)}
@@ -2690,7 +2690,7 @@ function loop(now){
  let dt=Math.min(.075,elapsed/1000);last=now;
  while(dt>0&&!run.paused){let t=Math.min(dt,.025);tick(t);dt-=t}
  if(run.paused||!touch125||!light91||now-lastPaint125>=30){lastPaint125=now;render()}
- if(!run.paused)frame=requestAnimationFrame(loop);
+ if(!run.paused)frame=(globalThis.Motion136?.frame||requestAnimationFrame)(loop);
 }
 function spawn(boss=false,at=null,d,forced,heading){
  const r=run;

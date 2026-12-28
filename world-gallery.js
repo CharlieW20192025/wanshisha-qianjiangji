@@ -384,7 +384,7 @@ const WorldGallery=(()=>{
    index.onchange=()=>to(index.value);
    catalogBar.onclick=e=>{const tag=e.target.closest('[data-wa-vol]');if(tag)to(tag.dataset.waVol)};
    act('waFavFilter',()=>to(cat==='stars'&&prior!=='stars'?prior:cat==='stars'?'all':'stars'));
-   search.oninput=()=>{page=0;if(renderClock)cancelAnimationFrame(renderClock);renderClock=requestAnimationFrame(()=>{renderClock=0;render()})};
+   search.oninput=()=>{page=0;if(renderClock)(globalThis.Motion136?.cancel||cancelAnimationFrame)(renderClock);renderClock=(globalThis.Motion136?.frame||requestAnimationFrame)(()=>{renderClock=0;render()})};
    function choose(b){
      if(!b)return;
      if(!owned134(b.id)){offer134(b.id);return}

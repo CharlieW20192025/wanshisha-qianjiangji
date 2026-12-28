@@ -75,7 +75,7 @@ function create(host,api){
   if(!api.save()){note('进度未写入，请检查本机空间或账号状态',4500);return false}
   return true
  };
- function stop(){if(raf)cancelAnimationFrame(raf);raf=0;prev=simTime=0}
+ function stop(){if(raf)(globalThis.Motion136?.cancel||cancelAnimationFrame)(raf);raf=0;prev=simTime=0}
  function shut(){
   save();active=false;stop();resize.disconnect();clearTimeout(toaster);clearTimeout(hoverTimer);
   snd.close();V.release();root.replaceChildren();g=null;render=null;touches.clear();
@@ -322,7 +322,7 @@ function create(host,api){
   if(battleOn&&(g.phase==='pick'||finished())){endPanel();return}
   if(battleOn&&!paused)wake()
  }
- function wake(){if(active&&render&&!popup&&!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
+ function wake(){if(active&&render&&!popup&&!raf&&!document.hidden)raf=(globalThis.Motion136?.frame||requestAnimationFrame)(frame)}
  function resetZoom(){render.zoom(1);toggle('mini',false);wake()}
  const resize=new ResizeObserver(()=>{if(render){render.refresh();wake()}});
  function mountBoard(){
