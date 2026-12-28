@@ -230,11 +230,7 @@ body #origin-stage136 .control136 button{font:600 13px "Microsoft YaHei",sans-se
  mask-image:linear-gradient(90deg,black 46%,transparent);
  background:url('portraits/jinx_origin_card.webp') 17% 40%/cover no-repeat;
 }
-#origin-stage136[data-still="1"] .curtain136>section{padding-left:35%;text-align:right}
-#origin-stage136[data-still="1"] .curtain136:before{
- content:'';position:absolute;inset:0 46% 0 0;mask-image:linear-gradient(90deg,black 62%,transparent);
- background:url('portraits/jinx_origin_card.webp') 16% 41%/cover no-repeat
-}
+
 :is(#battle-screen,#phone-sheet) .portrait-frame[data-zoom-hero="2177"],
 :is(#battle-screen,#phone-sheet) .portrait-frame:has(>img[data-wss-hero-id="2177"]){overflow:hidden}
 :is(#battle-screen,#phone-sheet) .portrait-frame>img[data-wss-hero-id="2177"],
@@ -251,3 +247,20 @@ body #origin-stage136 .control136 button{font:600 13px "Microsoft YaHei",sans-se
  object-fit:none!important;object-position:-200vw -200vh!important
 }
 #origin-stage136 .curtain136>canvas{contain:strict;pointer-events:none}
+
+/* Keep the left portrait, constellation and living sea in the same frame. */
+.uni-enter:has(.first-light136){
+ width:min(1040px,97vw,159vh);aspect-ratio:2.56;top:17%;
+ animation-duration:2.34s;
+ mask-image:linear-gradient(180deg,transparent,#000 9%,#000 90%,transparent);
+ -webkit-mask-image:linear-gradient(180deg,transparent,#000 9%,#000 90%,transparent)
+}
+.sea-entry136{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:0}
+.uni-enter[data-living] .first-light136{visibility:hidden;animation:none}
+.uni-enter:has(.first-light136) .uni-sky{opacity:.57;z-index:1;mix-blend-mode:screen}
+.uni-enter:has(.first-light136) .uni-sig{z-index:3;top:23%;left:47%;width:39%;filter:drop-shadow(0 1px 6px #030819);animation-duration:2.34s}
+.uni-enter:has(.first-light136)>b{z-index:3;left:39%;bottom:23%;animation-duration:2.34s;text-shadow:0 2px 4px #000,0 0 6px #070421}
+#origin-stage136[data-waiting] .curtain136:before{z-index:1;pointer-events:none;mask-image:linear-gradient(90deg,#000 18%,transparent 86%)}
+#origin-stage136 .curtain136>section{z-index:2}
+#origin-stage136[data-still="1"] .curtain136{height:min(225px,52vh);width:min(505px,88vw)}
+#origin-stage136[data-still="1"] .curtain136>section{position:absolute;inset:auto 0 0;padding:20px 10px 9px;text-align:center}
