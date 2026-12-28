@@ -716,6 +716,17 @@ body dialog#mail81.panel81[open]{width:992px;height:min(748px,93dvh);overflow:hi
 #mail81 #letters81 button[data-key=storm134]{background:linear-gradient(90deg,#091c34f5,#081933ac),url("shanhai/art/voyage.webp") 64% 44%/cover}
 #mail81 #letters81 button[data-key=storm134][aria-pressed=true]{border-color:#ecbe70;box-shadow:inset 3px 0 #ffcf7a}
 #parcels134{padding:5px 9px;font-size:12px;line-height:1.4;color:#ffe2a8;border:1px solid #dbb063a6;border-radius:7px;background:linear-gradient(110deg,#0c263ee8,#412a29ca),url("ink/worlds-sky.webp") center/cover}
+#mail81 #letterHero81[data-season=azir136]{background:linear-gradient(94deg,#0d1c2efa 0%,#271e24d9 47%,#50300c33 92%),url('portraits/h_1014.webp') 89% 25%/auto 220% no-repeat,linear-gradient(110deg,#342033,#8c5520);border-bottom-color:#e6b767ad}
+#mail81 #letters81 button[data-key=azirGift136]{background:linear-gradient(100deg,#102032f9 35%,#56330a88),url('portraits/h_1014.webp') right 28%/auto 220% no-repeat;border-color:#d9ac5a99;color:#fff1c8}
+#mail81 #letters81 button[data-key=azirGift136][aria-pressed=true]{border-color:#ffdc88;box-shadow:inset 3px 0 #ffcf7a}
+#mail81 #gift81 b.azir136{border-color:#ffd486aa;color:#ffe2a6;background:linear-gradient(125deg,#462f1b,#212132)}
+#mail81 #letterHero81[data-season=azir136] h2{color:#ffe4a6}
+@media(max-height:500px) and (orientation:landscape){
+ #mail81 #letterHero81[data-season=azir136]{padding:6px 12px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+ #mail81 #letterHero81[data-season=azir136] h2{font-size:17px}
+ #mail81 #letterHero81[data-season=azir136]+.paper81{padding:8px 12px}
+ #mail81 #letterHero81[data-season=azir136]+.paper81 #body81{white-space:normal;font-size:13px;line-height:1.5}
+}
 #mail81 #letterHero81[data-season=stars]{background:linear-gradient(95deg,#08142afb,#0e1b3bbb 42%,#0e193831),url("ink/worlds-sky.webp") center 51%/cover}
 #mail81 #letterHero81 h2{font-size:clamp(19px,2vw,27px);line-height:1.3;letter-spacing:.08em;font-family:"Ma Shan Zheng",KaiTi,serif}
 #mail81 #date81{font-size:12px;margin-top:7px;color:#f3e7d4}
@@ -12029,7 +12040,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">当前版本与历史更新。点开版号查看更新内容。</p>
     <div class="edition121" id="edition-news121"><span>游戏版本</span> <strong translate="no">V136</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
-    <details data-release="V136" open><summary><strong>V136</strong> 梦羽长明 · 初梦浮光</summary><div class="release-note"><p><b>深海星空</b>　Jinx（origin）保留原画，发辫、头颈和手臂随潮汐浮动。十一段演出加入水下星云、分层花瓣与碎光重聚。浮光永生重现致命牌与判定牌，可在招式预览分别查看异花色、同花色和免判定。技能数值不变。手机横屏查看招式时，立绘保留在左侧，重播画面铺满可用区域。</p><p><b>更新补偿</b>　在邮箱领取 128 张 RTX 5090，每份存档限领一次，永久保留。</p><p><b>割草选将</b>　鹤影潮生的艾希等武将可在选将页确认解封并立即选用。出战时显示所选武将，已有战档会分别标明新开和续战所用的武将。</p><p><b>花开留影</b>　延长 Jinx（origin）的招式演出，在绽放时放慢。均衡模式普通技 1.2 秒、星海长明 2.4 秒，完整模式更长。重写六项技能原文和简版，逐档列出失血收益。</p><p><b>以血织梦</b>　月下花信、眠花、葬花、花烬、星海长明可额外失去 1 点体力，每自身回合共享一次。按失血后的体力计算强化，出招前可看代价与复活收益。落花仍可主动失血，每回合主动濒死限一次。</p><p><b>星海与花信</b>　沿用 Jinx（origin）原画，重绘梦羽、月轮与冰花，新增双绽合击、碎光归身和新生、绝绽两套限定演出。图鉴可逐招试看。</p><p><b>主将入席</b>　钦点后首页竹签定位到所选武将，角色详情放大，战斗中可看梦羽、残血增益、双绽与充能。设置可选完整、均衡、极简、快速结算。对局、过场与剧情按帧调度，切至后台清除过时反馈。</p></div></details>
+    <details data-release="V136" open><summary><strong>V136</strong> 梦羽长明 · 初梦浮光</summary><div class="release-note"><p><b>深海星空</b>　Jinx（origin）保留原画，发辫、头颈和手臂随潮汐浮动。十一段演出加入水下星云、分层花瓣与碎光重聚。浮光永生重现致命牌与判定牌，可在招式预览分别查看异花色、同花色和免判定。技能数值不变。手机横屏查看招式时，立绘保留在左侧，重播画面铺满可用区域。</p><p><b>七日补偿 · 阿兹尔</b>　北京时间 2026 年 12 月 28 日 22:40 至 2027 年 1 月 4 日 22:40，打开邮箱领取「至臻·沙漠皇帝」阿兹尔。未拥有可永久解锁，已拥有改领 5 钻石。每份存档限领一次，逾期下架。</p><p><b>更新补偿</b>　在邮箱领取 128 张 RTX 5090，每份存档限领一次，永久保留。</p><p><b>割草选将</b>　鹤影潮生的艾希等武将可在选将页确认解封并立即选用。出战时显示所选武将，已有战档会分别标明新开和续战所用的武将。</p><p><b>花开留影</b>　延长 Jinx（origin）的招式演出，在绽放时放慢。均衡模式普通技 1.2 秒、星海长明 2.4 秒，完整模式更长。重写六项技能原文和简版，逐档列出失血收益。</p><p><b>以血织梦</b>　月下花信、眠花、葬花、花烬、星海长明可额外失去 1 点体力，每自身回合共享一次。按失血后的体力计算强化，出招前可看代价与复活收益。落花仍可主动失血，每回合主动濒死限一次。</p><p><b>星海与花信</b>　沿用 Jinx（origin）原画，重绘梦羽、月轮与冰花，新增双绽合击、碎光归身和新生、绝绽两套限定演出。图鉴可逐招试看。</p><p><b>主将入席</b>　钦点后首页竹签定位到所选武将，角色详情放大，战斗中可看梦羽、残血增益、双绽与充能。设置可选完整、均衡、极简、快速结算。对局、过场与剧情按帧调度，切至后台清除过时反馈。</p></div></details>
     <details data-release="V135"><summary><strong>V135</strong> 行云流水 · 牌局动效</summary><div class="release-note"><p><b>一气呵成</b>　出牌、摸牌、弃牌与判定沿用原有牌背纹样。飞牌只重画途经区域，拖牌时保留指尖轨迹，连出多张牌时桌上的旧牌不再重新入场。</p><p><b>箭雨齐发</b>　同一波攻击共用弹道画布，各目标分别显示命中与伤害。牌局提前准备特效图，摸牌时保留其他座位与手牌的动画。省电和减弱动态效果选项仍可用。</p></div></details>
     <details data-release="V134"><summary><strong>V134</strong> 鹤刃行 · 笔走轻锋</summary><div class="release-note"><p><b>寰宇绝品 · 初梦浮光</b>　新将 Jinx（origin）登场（寰宇绝品徽标升级深空星穹鎏金光绚特效，艺术字名同步全界面）。图鉴可搜 origin 或 2177。流萤织梦梦羽上限 8 层并随已损失体力（已损 ≥3 / ≥4 / ≥5）触发累计残血强化；听雨眠花可在落花、眠花、葬花、花烬四形态间自主抉择；星海长明穿甲增伤并支持回血/护甲/摸牌三选一与击杀返还；花开如初新增新生/绝绽双形态限定复活，配合浮光永生主动失重共鸣构建残血爆发循环。爆爆觉醒后的名称统一为「金克丝（觉醒）」。</p><p><b>万境画集</b>　点画卷查看元宝、成就数和等级要求。三项同时满足才可购买，付款后永久使用。收藏与放大预览免费，随机放映只会使用已购画卷。</p><p><b>山海劫 · 千相惊涛</b>　另启新航体验十阶新难度和千种异禀。悬停或长按敌人，可看增益、减益和连击总伤害。</p><p><b>邮箱补给</b>　领取信用卡额度 135、钻石 2 颗。另保留万界同庆、锦绣重开和凌霄补偿。以往公告中的其他旧信已下架，已得奖励不变。节礼、累签礼和退款请到「万史历 → 签到 → 活动与结算」查看。</p><button type="button" id="mail-jump134" hidden>领取千相惊涛补给</button><p><b>切换更快</b>　逐关闯关、连战六将、无尽和经典模式切换时保留场景与按钮。点兵试刃里更换角色、兵器和难度时，列表停在当前行。连续调整只保存最后的选择，战斗进度与奖励仍即时保存。</p><p><b>书法与清晰度</b>　模式、兵器和选诀按钮沿用原有书法字，说明与数值分开排印。万史历限时活动的「立即领取」去掉重影，手机和电脑都能看清。</p></div></details>
     <details data-release="V133"><summary><strong>V133</strong> 鹤刃行 · 暮山归鹤</summary><div class="release-note"><p><b>暮山选诀</b>　选武诀与灯诀时可见夕阳、双鹤与远山。各派武诀保留自己的印记和颜色，按键、效果和组合提示分开排列。</p><p><b>月下试刃</b>　角色、兵器和难度在月门武库里选择。保留原有出战、续战、关卡和无尽强化规则。</p></div></details>
@@ -17847,7 +17858,7 @@ const W81=window.W81=(()=>{
   };
   vault.onclose=()=>CardShow.stop(vault);
   const receipt=l=>PROFILE.mail81?.[l.id]||{};
-  const hasGift=l=>!!(l.credit||l.gems||l.red||l.gold||l.items||l.legacy);
+  const hasGift=l=>!!(l.heroId||l.credit||l.gems||l.red||l.gold||l.items||l.legacy);
 // 万界同庆。额外奖励与原礼共用邮件 ID；旧领取日期、红包结果及各版特殊回执原样保留。
   const plusDay1125=l=>l.topUp1125?receipt(l).plus1125:receipt(l).claimed;
   const count1125=(...packs)=>{
@@ -17906,8 +17917,26 @@ if(m.festival){
   let selected,owner813,shown=[],stamps=[],stampOwner,stampDay,stampCount;
   const empty813={};
   // 邮箱与活动奖励各自列出可领取内容。历史回执仍留在存档中，老账号不会重领。
-  const forever891=m=>m.comp===true;
+
+  // One fixed seven-day claim window across all saves. The receipt records
+  // what was actually delivered, so unlocking a hero cannot change its receipt.
+  const azirStart136=Date.parse('2026-12-28T22:40:00+08:00');
+  const azirEnd136=azirStart136+7*86400000;
+  const azirOpen136=(t=Date.now())=>t>=azirStart136&&t<azirEnd136;
+  const azirTime136=new Date(azirEnd136+8*3600000).toISOString().slice(0,16).replace('T',' ');
+  function azirLetter136(){
+    if(!azirOpen136())return [];
+    const id='azirGift136',entry=PROFILE.mail81?.[id],heroId=1014;
+    const duplicate=entry?.claimed?entry.reward136==='diamonds':PROFILE.unlockedIds?.includes(heroId);
+    return [{id,title:'沙漠皇帝 · 阿兹尔',date:'2026-12-28',from:'赤坂 朔',season:'azir136',comp:true,
+      expiresAt:azirEnd136,heroId:duplicate?0:heroId,gems:duplicate?5:0,
+      text:'主公，恕瑞玛的日轮再度升起。'+
+        '\n\n本封补偿限时 7 天。领取即可永久解锁「至臻·沙漠皇帝」阿兹尔，无需额外招募。领取时若已拥有，改发 5 钻石。'+
+        '\n\n每份存档限领一次。过期后邮件消失，已领取的奖励保留。'}]
+  }
+  const forever891=m=>m.comp===true&&!m.expiresAt;
   const expiry891=m=>{
+    if(m.id==='azirGift136')return azirTime136.slice(0,10);
     if(forever891(m))return '';
     const sent=m.date||'2026-12-23';
     const d=new Date(sent+'T00:00:00Z');if(!Number.isFinite(+d))return '2027-01-22';
@@ -17918,11 +17947,11 @@ if(m.festival){
     const storm={id:'storm134',title:'山海劫 · 千相惊涛补给',date:'2026-12-27',from:'赤坂 朔',season:'sea134',
       comp:true,credit:135000,gems:2,
       text:'主公，海上起风了。\n\n新航程里，敌人会护住受伤的同伴。若你连续出锋，记得留一张御，防他们趁隙追击。\n\n随信补发信用卡额度 135 和钻石 2 颗。未开卡的额度会暂存，免费开卡后自动入账。'};
-    if(!window.WSS_ITEMS)return [storm];
+    if(!window.WSS_ITEMS)return [...azirLetter136(),storm];
     const dream136={id:'originGift136',title:'V136 梦羽长明 · 更新补偿',date:'2026-12-28',season:'stars',comp:true,full1125:true,
       text:'主公，月轮升起时，别急着收起梦羽。\n\n这一次，你可以从容看完花开，也能在出招前看清每一点体力换来的收益。\n\n随信附上 128 张 RTX 5090，领取后可在天机阁招募。',items:{[Club82.id]:128}};
     const sky=Credit89.letters().find(m=>m.id==='comp89');
-    return [dream136,storm,jubilant1125(),brushGift123(),enrich1125(sky)].map(m=>({...m,from:'赤坂 朔'}));
+    return [...azirLetter136(),dream136,storm,jubilant1125(),brushGift123(),enrich1125(sky)].map(m=>({...m,from:'赤坂 朔'}));
   }
   // 签到、节礼、会籍退款和历史抽奖差额单独留在万史历。
   function parcels134(){
@@ -17969,7 +17998,7 @@ if(m.festival){
     $('notice822').textContent='';
     $('read822').disabled=!shown.some(m=>!receipt(m).read);
     $('claim822').disabled=!shown.some(m=>hasGift(m)&&pending(m));
-    $('letters81').innerHTML=shown.map((m,i)=>'<button data-letter="'+i+'" data-due="'+(hasGift(m)&&pending(m))+'" data-key="'+m.id+'" aria-pressed="'+(m===l)+'"><span>'+({storm134:'千相惊涛 · 补给',brush123:'锦绣重开 · 补偿',worlds1125:'万界同庆 · 补偿',comp89:'凌霄补偿'}[m.id]||m.title)+'</span><small>'+(forever891(m)?'永久　':expiry891(m).slice(5)+' 到期　')+(hasGift(m)?m.topUp1125?pending(m)?'待补领':'已补领':pending(m)?'待领取':'已领取':pending(m)?'未读':'已读')+'</small></button>').join('');
+    $('letters81').innerHTML=shown.map((m,i)=>'<button data-letter="'+i+'" data-due="'+(hasGift(m)&&pending(m))+'" data-key="'+m.id+'" aria-pressed="'+(m===l)+'"><span>'+({storm134:'千相惊涛 · 补给',brush123:'锦绣重开 · 补偿',worlds1125:'万界同庆 · 补偿',comp89:'凌霄补偿'}[m.id]||m.title)+'</span><small>'+(forever891(m)?'永久　':(m.expiresAt?azirTime136.slice(5):expiry891(m).slice(5))+' 到期　')+(hasGift(m)?m.topUp1125?pending(m)?'待补领':'已补领':pending(m)?'待领取':'已领取':pending(m)?'未读':'已读')+'</small></button>').join('');
     $('subject81').textContent=l.title;$('date81').textContent=l.from+(l.date?'　·　'+l.date:'');
     $('letterHero81').dataset.season=l.season||'spring';
 const taken=plusDay1125(l);
@@ -17985,6 +18014,7 @@ const taken=plusDay1125(l);
       preview='<b>'+WSS_ITEMS.get(l.lucky1125).name+' × 9 / 12 / 15 / 18</b>';
     }
     if(l.legacy&&!taken)preview='<b>随机随礼 × '+Gifts813.previous().total+' 份</b>';
+    if(l.id==='azirGift136'&&l.heroId)preview='<b class="money1125 azir136">阿兹尔 · 永久解锁</b>';
     if(l.credit)preview+='<b class="money1125 credit134">信用卡额度 +'+Number(Credit89.fmt(l.credit)).toLocaleString('zh-CN',{maximumFractionDigits:3})+'</b>';
     $('gift81').innerHTML=money+Gifts813.caption(loot)+preview;
     const inside=$('inside1125');
@@ -17992,7 +18022,8 @@ const taken=plusDay1125(l);
     inside.textContent=inside.hidden?'':WSS_ITEMS.get(Gifts813.base+l.index1125+1).desc;
     const btn=$('claim81');btn.disabled=!!taken;
     btn.textContent=gift?(taken?(l.topUp1125?'已补领 · ':'已领取 · ')+taken:l.topUp1125?'补领新增奖励':l.red?'拆开新春红包':l.legacy?'领取补发随礼':l.festival?'领取节礼':l.month?'领取签到礼':l.comp?'领取更新补偿':l.id==='orders86'?'领取战前礼包':l.id==='launch20261223'?'领取上线大礼':'领取附件'):l.id==='deck81'?'打开万象牌谱':'查看更新公告';
-    $('status81').textContent=forever891(l)?'每份存档限领一次 · 永久保留':expiry891(l)+(l.festival?' 北京时间':'')+'零时到期'+(gift&&!taken?' · 请及时领取':'');
+    if(l.id==='azirGift136'&&!taken)btn.textContent=l.heroId?'领取阿兹尔':'已拥有 · 领取 5 钻';
+    $('status81').textContent=l.expiresAt?'北京时间 '+azirTime136+' 到期':forever891(l)?'每份存档限领一次 · 永久保留':expiry891(l)+(l.festival?' 北京时间':'')+'零时到期'+(gift&&!taken?' · 请及时领取':'');
     badge();if(!box.open)box.showModal();
     const active=$('letters81').querySelector('[aria-pressed=true]');
     if(active)active.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -18004,6 +18035,7 @@ const taken=plusDay1125(l);
   $('letters81').onclick=e=>{const b=e.target.closest('button');if(b)mail(shown[+b.dataset.letter],calendar134)};
   $('claim81').onclick=()=>{
     const l=selected;
+    if(box.open&&l?.expiresAt&&PROFILE===owner813&&!azirOpen136()){mail(null,false);$('notice822').textContent='阿兹尔补偿已过期';return}
     if(!box.open||!l||PROFILE!==owner813||!currentLetters().some(m=>m.id===l.id)){box.close();return}
     if(!hasGift(l)){box.close();if(l.id==='deck81')switchTab('cards');else $('btn-title-announcements').click();return}
     if(plusDay1125(l))return;
@@ -18036,6 +18068,11 @@ const taken=plusDay1125(l);
       if(l.bonus86)for(const [k,n] of Object.entries(l.bonus86))loot[k]=(loot[k]||0)+n;
       patch.mail81[l.id]=l.topUp1125?{...receipt(l),read:true,plus1125:day,topUp1125:true}:
         {read:true,claimed:day,...(l.full1125?{plus1125:day}:{}),...(l.id==='comp91'?{qty91:128}:{}),bonus86:!!l.bonus86,...(packet||(l.legacy?{loot:items}:{}))};
+      if(l.id==='azirGift136'){
+        if(!azirOpen136())return;
+        if(l.heroId)patch.unlockedIds=[...PROFILE.unlockedIds,l.heroId];
+        patch.mail81[l.id].reward136=l.heroId?'hero':'diamonds'
+      }
       count++;gold+=prize.gold||0;rep+=l.rep||0;
       for(const [k,n] of Object.entries(items||{}))loot[k]=(loot[k]||0)+n;
       if(prize.credit){credit134+=prize.credit;Credit89.reward(patch,prize.credit,l.title)}
@@ -18051,21 +18088,27 @@ const taken=plusDay1125(l);
     const qty=Object.values(loot).reduce((a,b)=>a+b,0);
     if(qty)patch.bag=Gifts813.bagWith(loot);
     if(!persist(patch)){$('notice822').textContent='未能保存，本次未领取，请重试';return}
+    if(patch.unlockedIds){
+      if($('lobby-draft-grid')?.getClientRects().length)renderLobbyDraft($('lobby-hero-search')?.value||'');
+      if($('hero-search')?.getClientRects().length)renderCompendium()
+    }
     if(qty)$('stage-bag-dot')?.classList.remove('hidden');
     if(loot[Club82.id]||Draw89.cards.some((_,i)=>loot[Draw89.item(i).id]))renderGachaView();
     mail(selected,calendar134);
     const gpuQty=[...Draw89.cards.map((_,i)=>Draw89.item(i).id),Club82.id].map(k=>loot[k]||0);
     const others=qty-gpuQty.reduce((sum,x)=>sum+x,0)-(loot[Seals86.id(0)]||0)-(loot[Seals86.id(1)]||0);
-    const summary=[credit134&&('信用卡额度 +'+Number(Credit89.fmt(credit134))+(patch.credit89.issued?'':'（待开卡）')),gold&&gold.toLocaleString()+' 元宝',rep&&rep+' 声望',gems&&gems+' 钻石',loot[Seals86.id(0)]&&'点将卡 ×'+loot[Seals86.id(0)],loot[Seals86.id(1)]&&'换将卡 ×'+loot[Seals86.id(1)],gpuQty[0]&&gpuQty.every(x=>x===gpuQty[0])?'四款 RTX 各 '+gpuQty[0]+' 张':gpuQty.map((x,i)=>x?Draw89.model(i).name+' ×'+x:'').filter(Boolean).join(' · '),others&&'其他道具 ×'+others];
+    const summary=[patch.unlockedIds&&'永久解锁阿兹尔',credit134&&('信用卡额度 +'+Number(Credit89.fmt(credit134))+(patch.credit89.issued?'':'（待开卡）')),gold&&gold.toLocaleString()+' 元宝',rep&&rep+' 声望',gems&&gems+' 钻石',loot[Seals86.id(0)]&&'点将卡 ×'+loot[Seals86.id(0)],loot[Seals86.id(1)]&&'换将卡 ×'+loot[Seals86.id(1)],gpuQty[0]&&gpuQty.every(x=>x===gpuQty[0])?'四款 RTX 各 '+gpuQty[0]+' 张':gpuQty.map((x,i)=>x?Draw89.model(i).name+' ×'+x:'').filter(Boolean).join(' · '),others&&'其他道具 ×'+others];
     $('notice822').textContent='已领取 '+count+(calendar134?' 份 · ':' 封 · ')+summary.filter(Boolean).join(' · ');
     $('status81').textContent+=credit134&&!patch.credit89.issued?' · 额度待开卡':' · 奖励已到账';
     WssMotion.enter($('gift81'));
   }
-  let bDay='',localDay='';
+  let bDay='',localDay='',azirActive136=azirOpen136();
   function rollover(){
     if(document.hidden)return;
     const d=Gifts813.today(),k=getTodayKey();
-    if(bDay===d&&localDay===k)return;
+    const active=azirOpen136();
+    if(bDay===d&&localDay===k&&active===azirActive136)return;
+    azirActive136=active;
     bDay=d;localDay=k;if(window.__WSS_CURRENT_USER)Club82.sync();Club82.refresh();badge();
     if(box.open)mail(selected,calendar134);
     if(!$('view-gacha').classList.contains('hidden'))renderGachaView();
@@ -18074,6 +18117,9 @@ const taken=plusDay1125(l);
   document.addEventListener('visibilitychange',rollover);
   window.addEventListener('pageshow',rollover);
   setInterval(rollover,30000);
+  for(const edge of [azirStart136,azirEnd136]){
+    const wait=edge-Date.now();if(wait>0&&wait<2147483600)setTimeout(rollover,wait+25)
+  }
 
   document.querySelectorAll('[data-mail81]').forEach(b=>b.onclick=()=>{
     document.querySelectorAll('.wss-popover-menu').forEach(el=>el.classList.add('hidden'));mail();
