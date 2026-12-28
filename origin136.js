@@ -988,7 +988,7 @@ globalThis.Origin136=(()=>{
    ticket=0;const j=running;
    if(!j)return;
    if(D.hidden||!stage.isConnected||!j.demo&&(view()!==j.game||by('battle-screen')?.classList.contains('hidden')))return stop(false);
-   if(!j.still&&(!atlas||!rig)&&(!j.wait||t-j.wait<340)){
+   if(!j.still&&(!atlas||!rig)&&(j.demo?(!j.wait||t-j.wait<340):t-j.start<Math.min(210,j.len*.17))){
      j.wait=j.wait||t;stage.firstElementChild.style.opacity=String(.52+.48*smooth((t-j.wait)/230));
      if(!atlas&&!preparing)warm();ticket=M.frame(tick);return
    }
@@ -1030,7 +1030,7 @@ globalThis.Origin136=(()=>{
    M.fit(canvas,still?1:Math.round(cw*ratio),still?1:Math.round(ch*ratio));
    const name=opts.twin?'twin':key;
    const len=still?M.duration(timeFor(name)):span136(name);
-   const job=running={card:opts.card||'',judge:opts.judge||'',auto:!!opts.auto,selfLoss:!!opts.selfLoss,level:M.tier(),enter:same?Number(stage.firstElementChild.style.opacity)||0:0,game:view(),key,weight,len,look:opts.look,fail:opts.fail,still,demo,twin:!!opts.twin,hp:opts.hp??4,start:null};
+   const job=running={card:opts.card||'',judge:opts.judge||'',auto:!!opts.auto,selfLoss:!!opts.selfLoss,level:M.tier(),enter:same?Number(stage.firstElementChild.style.opacity)||0:0,game:view(),key,weight,len,look:opts.look,fail:opts.fail,still,demo,twin:!!opts.twin,hp:opts.hp??4,start:demo?null:performance.now()};
    const choice=bar.querySelector('select');choice.hidden=!demo||key!=='blue';choice.value='0';bar.querySelector('.slow136').textContent='1×';bar.querySelector('.slow136').setAttribute('aria-pressed','false');
    if(demo&&key==='blue')Object.assign(job,takes136[0]);
    stage.toggleAttribute('data-waiting',!still&&(!atlas||!rig));
@@ -1044,7 +1044,7 @@ globalThis.Origin136=(()=>{
    if(demo){
      returnTo=opts.button;bar.firstElementChild.focus({preventScroll:true});
      if(M.still()){paint(key==='blue'?.87:.64,true);return}
-   }else finishTimer=setTimeout(()=>{if(running===job)finish136(job)},len+530);
+   }else finishTimer=setTimeout(()=>{if(running===job)finish136(job)},len+55);
    ticket=M.frame(tick)
  }
  function play(k,a,t,o,look){
