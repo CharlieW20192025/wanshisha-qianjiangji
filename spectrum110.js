@@ -169,17 +169,19 @@ const TablePaint110=(()=>{
  // All projectiles in a volley share a compositing layer. Coordinates are in viewport pixels.
  function projectileLayer(){
    if(layer?.el.isConnected)return layer;
-   const w=innerWidth,h=innerHeight;
+   const board=document.getElementById("battle-screen")?.getBoundingClientRect();
+   const x=board?.width?Math.max(0,Math.floor(board.left)-54):0,w=board?.width?Math.min(innerWidth-x,Math.ceil(board.width)+108):innerWidth,h=innerHeight;
    if(!w||!h)return;
-   const r=Math.min(1.35,devicePixelRatio||1,Math.sqrt((Motion136.tier()>=2?1200000:640000)/(w*h)));
+   const trailPixels136=1560000;
+   const r=Math.min(1.35,devicePixelRatio||1,Math.sqrt(trailPixels136/(w*h)));
    const el=pool136.take();
    Motion136.fit(el,Math.ceil(w*r),Math.ceil(h*r));
    el.className='line110 w66-float';el.setAttribute('aria-hidden','true');
-   Object.assign(el.style,{left:'0',top:'0',width:w+'px',height:h+'px'});
+   Object.assign(el.style,{left:x+'px',top:'0',width:w+'px',height:h+'px'});
    const ctx=el.getContext('2d',{alpha:true});
    if(!ctx)return;
    WssMotion.overlay().append(el);
-   return layer={el,ctx,w,h,r}
+   return layer={el,ctx,x,w,h,r,last:0}
  }
  function trail(src,target,kind,a,b,delay=0){
    if(!src||!target||reduced()||WssMotion.eco()||!a||!b||a.edge||b.edge)return false;
@@ -203,7 +205,7 @@ const TablePaint110=(()=>{
    const bolt=k==='thunder'||k==='shock';
    function paint(u){
      const v=unit(u*1.24),v0=Math.max(0,u*1.24-.49),head=point(v),base=point(v0);
-     ctx.setTransform(r,0,0,r,0,0);
+     ctx.setTransform(r,0,0,r,-r*surface.x,0);
      ctx.globalAlpha=unit((1-u)*5);ctx.lineCap='round';ctx.lineJoin='round';
      const g=ctx.createLinearGradient(base.x,base.y,head.x+.001,head.y+.001);
      g.addColorStop(0,glow+'00');g.addColorStop(.6,glow+'ac');g.addColorStop(1,'#fffdee');
@@ -238,6 +240,8 @@ const TablePaint110=(()=>{
  function step(now){
    raf=0;
    if(!layer?.el.isConnected||!G||G.over||reduced()||WssMotion.eco()||!document.body.classList.contains('wss-in-battle'))return clear();
+   if(now-layer.last<(links.length>3?12:7)){raf=Motion136.frame(step);return}
+   layer.last=now;
    const {ctx,el}=layer;
    ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,el.width,el.height);
    let kept=0;

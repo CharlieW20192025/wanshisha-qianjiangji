@@ -2,8 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<script src="motion136.js?v=136"></script>
-<script src="origin136.js?v=136c"></script>
+<script src="motion136.js?v=136e"></script>
+<script src="origin136.js?v=136e"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <!-- 只接管游戏文档收到的事件。保留浏览器的刷新、输入框编辑以及场内自定义手势。 -->
 <style id="game-surface-120">
@@ -6850,7 +6850,7 @@ body.wss-in-battle #toast{top:max(6px,env(safe-area-inset-top));bottom:auto;max-
 const WssMotion=(()=>{
  const by=id=>document.getElementById(id),media=matchMedia('(prefers-reduced-motion: reduce)');
  const reduced=()=>Motion136.small()||media.matches||document.documentElement.classList.contains('wss-still');
- const eco=()=>Motion136.tier()===0||!!window.__WSS_PERF_ECO,particles=()=>!reduced()&&!eco()&&window.__WSS_PARTICLES!==false;
+ const eco=()=>Motion136.small()||!!window.__WSS_PERF_ECO,particles=()=>!reduced()&&!eco()&&window.__WSS_PARTICLES!==false;
  const active=()=>!document.hidden&&typeof G!=='undefined'&&G&&!G.over&&by('battle-screen')&&!by('battle-screen').classList.contains('hidden')&&document.body.classList.contains('wss-in-battle');
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)), gold='#ffd78c',mint='#7effd6',ice='#83e0ff';
  const easing='cubic-bezier(.2,.76,.24,1)';
@@ -6912,12 +6912,30 @@ const WssMotion=(()=>{
  };
  function surfaceFor136(){
    if(surface136?.c.isConnected)return surface136;
-   const w=innerWidth,h=innerHeight;
-   const d=Math.min(devicePixelRatio||1,Motion136.tier()>=2?1.3:1,Math.sqrt(1024000/(w*h)));
-   const c=burstPool136.take();Motion136.fit(c,Math.ceil(w*d),Math.ceil(h*d));
-   c.style.width=w+'px';c.style.height=h+'px';mount(c,{x:0,y:0},23);
-   c.classList.add('burst136');
-   return surface136={c,g:c.getContext('2d'),d,w,h}
+   const c=burstPool136.take();
+   mount(c,{x:0,y:0},23);c.classList.add('burst136');
+   return surface136={c,g:c.getContext('2d'),x:0,y:0,w:0,h:0,d:1}
+ }
+ // Fit just the affected band, skipping empty space between the seats
+ // and the hand. Expand only for a new group, never shrink during a hit.
+ function clearBatch136(){
+   const a=surface136;
+   let l=innerWidth,t=innerHeight,r=0,b=0;
+   for(const f of tasks)if(f.shared){
+     const d=f.msg?106:Math.ceil(f.diameter*.61);
+     l=Math.min(l,f.x-d);t=Math.min(t,f.y-d);r=Math.max(r,f.x+d);b=Math.max(b,f.y+d)
+   }
+   if(l>=r||t>=b)return;
+   l=Math.max(0,Math.floor(l/48)*48);t=Math.max(0,Math.floor(t/48)*48);
+   r=Math.min(innerWidth,Math.ceil(r/48)*48);b=Math.min(innerHeight,Math.ceil(b/48)*48);
+   if(!a.w||l<a.x||t<a.y||r>a.x+a.w||b>a.y+a.h){
+     if(a.w){l=Math.min(a.x,l);t=Math.min(a.y,t);r=Math.max(a.x+a.w,r);b=Math.max(a.y+a.h,b)}
+     const w=Math.max(1,r-l),h=Math.max(1,b-t);
+     a.x=l;a.y=t;a.w=w;a.h=h;a.d=Math.min(1.5,devicePixelRatio||1,Math.sqrt(2200000/(w*h)));
+     Motion136.fit(a.c,Math.ceil(w*a.d),Math.ceil(h*a.d));
+     Object.assign(a.c.style,{left:l+'px',top:t+'px',width:w+'px',height:h+'px'})
+   }
+   a.g.resetTransform();a.g.clearRect(0,0,a.c.width,a.c.height)
  }
  function bundle136(at,idx,kind,diameter,weight,sheet,start,duration,msg=''){
    const {c,g,d}=surfaceFor136(),limit=28;
@@ -6932,7 +6950,8 @@ const WssMotion=(()=>{
    if(!raf)raf=Motion136.frame(tick)
  }
  function drawBatch136(f,u){
-   const {context:g,d,diameter,x,y,msg,kind}=f;
+   const {context:g,diameter,msg,kind}=f;
+   const d=surface136.d,x=f.x-surface136.x,y=f.y-surface136.y;
    g.save();
    if(msg){
      g.setTransform(d,0,0,d,x*d,(y-24*u)*d);
@@ -6984,7 +7003,7 @@ const WssMotion=(()=>{
    const big=kind==='dragon'||kind==='void'||kind==='rescue';
    const dia=Math.min(innerWidth*.88,big?336:Math.max(156,Math.min(240,at.w*2.32)));
    if(crowd136)return bundle136(at,idx,kind,dia,clamp(weight,1,4),sheet,performance.now()+Math.max(wait,Math.min(240,flyUntil-performance.now()),0),big?820:Motion136.duration('normal'));
-   const c=hitPool136.take(),dpr=eco()?1:Math.min(devicePixelRatio||1,Motion136.tier()>1?1.5:1.12);
+   const c=hitPool136.take(),dpr=eco()?1:Math.min(devicePixelRatio||1,1.75);
    Motion136.fit(c,Math.round(dia*dpr),Math.round(dia*dpr));c.style.width=c.style.height=dia+'px';
    const context=c.getContext('2d');if(!context)return;
    mount(c,{x:at.x-dia/2,y:at.y-dia/2},22);
@@ -7011,7 +7030,7 @@ const WssMotion=(()=>{
   if(!active()||reduced()){while(tasks.length)dropHit136(tasks.length-1);forget136();return}
   if(now-clock>=(eco()?31:tasks.length>=6?15:0)){
    clock=now;
-   if(surface136){const {c,g}=surface136;g.resetTransform();g.clearRect(0,0,c.width,c.height)}
+   if(surface136)clearBatch136()
    for(let i=tasks.length-1;i>=0;i--){
     const f=tasks[i],u=(now-f.start)/f.duration;
     if(u>=1||!f.c.isConnected){dropHit136(i)}
@@ -9000,8 +9019,8 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
 <script src="scroll821.js?v=93hd4&stones=1&race=131a&tips=brocade487a7e31b3&m=136"></script>
 <script src="quick-card.js"></script>
 <script src="poker-wardrobe.js?v=ink110&stones=1"></script>
-<script src="spectrum110.js?v=1-drag1191&fx=flow135&m=136"></script>
-<script src="card-show.js?v=125&fx=flow135&m=136"></script>
+<script src="spectrum110.js?v=1-drag1191&fx=flow135&m=136e"></script>
+<script src="card-show.js?v=125&fx=flow135&m=136e"></script>
 <link rel="stylesheet" href="card-drag.css?v=125">
 <script src="card-drag.js?v=125&fx=flow135&m=136"></script>
 <style id="bag-mobile-v80">
@@ -12040,7 +12059,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">当前版本与历史更新。点开版号查看更新内容。</p>
     <div class="edition121" id="edition-news121"><span>游戏版本</span> <strong translate="no">V136</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
-    <details data-release="V136" open><summary><strong>V136</strong> 梦羽长明 · 初梦浮光</summary><div class="release-note"><p><b>深海星空</b>　Jinx（origin）保留原画，发辫、头颈和手臂随潮汐浮动。十一段演出加入水下星云、分层花瓣与碎光重聚。浮光永生重现致命牌与判定牌，可在招式预览分别查看异花色、同花色和免判定。技能数值不变。手机横屏查看招式时，立绘保留在左侧，重播画面铺满可用区域。</p><p><b>七日补偿 · 阿兹尔</b>　北京时间 2026 年 12 月 28 日 22:40 至 2027 年 1 月 4 日 22:40，打开邮箱领取「至臻·沙漠皇帝」阿兹尔。未拥有可永久解锁，已拥有改领 5 钻石。每份存档限领一次，逾期下架。</p><p><b>更新补偿</b>　在邮箱领取 128 张 RTX 5090，每份存档限领一次，永久保留。</p><p><b>割草选将</b>　鹤影潮生的艾希等武将可在选将页确认解封并立即选用。出战时显示所选武将，已有战档会分别标明新开和续战所用的武将。</p><p><b>花开留影</b>　延长 Jinx（origin）的招式演出，在绽放时放慢。均衡模式普通技 1.2 秒、星海长明 2.4 秒，完整模式更长。重写六项技能原文和简版，逐档列出失血收益。</p><p><b>以血织梦</b>　月下花信、眠花、葬花、花烬、星海长明可额外失去 1 点体力，每自身回合共享一次。按失血后的体力计算强化，出招前可看代价与复活收益。落花仍可主动失血，每回合主动濒死限一次。</p><p><b>星海与花信</b>　沿用 Jinx（origin）原画，重绘梦羽、月轮与冰花，新增双绽合击、碎光归身和新生、绝绽两套限定演出。图鉴可逐招试看。</p><p><b>主将入席</b>　钦点后首页竹签定位到所选武将，角色详情放大，战斗中可看梦羽、残血增益、双绽与充能。设置可选完整、均衡、极简、快速结算。对局、过场与剧情按帧调度，切至后台清除过时反馈。</p></div></details>
+    <details data-release="V136" open><summary><strong>V136</strong> 梦羽长明 · 初梦浮光</summary><div class="release-note"><p><b>深海星空</b>　Jinx（origin）保留原画，发辫、头颈和手臂随潮汐浮动。十一段演出加入水下星云、分层花瓣与碎光重聚。浮光永生重现致命牌与判定牌，可在招式预览分别查看异花色、同花色和免判定。技能数值不变。手机横屏查看招式时，立绘保留在左侧，重播画面铺满可用区域。</p><p><b>至臻典藏 · 金克丝</b>　「震荡电磁波」与「枪炮交响」分别计次。不限距离，摸 1 牌并得 1 狂热，造成 1 雷伤，叠后达到 2 层改为 1 穿甲。命中结算后给存活目标 1 感电，下一击可追伤。飞弹过载仍只刷新枪炮交响。</p><p><b>左侧原画与出牌流畅度</b>　Jinx（origin）的专属演出先从左侧渐显原画面容，肩颈、发辫与水光缓慢起伏，再接技能和判定。通用出牌保留牌面与卡背清晰度，减少八人场连续出牌时的布局重算和临时画布切换。</p><p><b>七日补偿 · 阿兹尔</b>　北京时间 2026 年 12 月 28 日 22:40 至 2027 年 1 月 4 日 22:40，打开邮箱领取「至臻·沙漠皇帝」阿兹尔。未拥有可永久解锁，已拥有改领 5 钻石。每份存档限领一次，逾期下架。</p><p><b>更新补偿</b>　在邮箱领取 128 张 RTX 5090，每份存档限领一次，永久保留。</p><p><b>割草选将</b>　鹤影潮生的艾希等武将可在选将页确认解封并立即选用。出战时显示所选武将，已有战档会分别标明新开和续战所用的武将。</p><p><b>花开留影</b>　延长 Jinx（origin）的招式演出，在绽放时放慢。均衡模式普通技 1.2 秒、星海长明 2.4 秒，完整模式更长。重写六项技能原文和简版，逐档列出失血收益。</p><p><b>以血织梦</b>　月下花信、眠花、葬花、花烬、星海长明可额外失去 1 点体力，每自身回合共享一次。按失血后的体力计算强化，出招前可看代价与复活收益。落花仍可主动失血，每回合主动濒死限一次。</p><p><b>星海与花信</b>　沿用 Jinx（origin）原画，重绘梦羽、月轮与冰花，新增双绽合击、碎光归身和新生、绝绽两套限定演出。图鉴可逐招试看。</p><p><b>主将入席</b>　钦点后首页竹签定位到所选武将，角色详情放大，战斗中可看梦羽、残血增益、双绽与充能。设置可选完整、均衡、极简、快速结算。对局、过场与剧情按帧调度，切至后台清除过时反馈。</p></div></details>
     <details data-release="V135"><summary><strong>V135</strong> 行云流水 · 牌局动效</summary><div class="release-note"><p><b>一气呵成</b>　出牌、摸牌、弃牌与判定沿用原有牌背纹样。飞牌只重画途经区域，拖牌时保留指尖轨迹，连出多张牌时桌上的旧牌不再重新入场。</p><p><b>箭雨齐发</b>　同一波攻击共用弹道画布，各目标分别显示命中与伤害。牌局提前准备特效图，摸牌时保留其他座位与手牌的动画。省电和减弱动态效果选项仍可用。</p></div></details>
     <details data-release="V134"><summary><strong>V134</strong> 鹤刃行 · 笔走轻锋</summary><div class="release-note"><p><b>寰宇绝品 · 初梦浮光</b>　新将 Jinx（origin）登场（寰宇绝品徽标升级深空星穹鎏金光绚特效，艺术字名同步全界面）。图鉴可搜 origin 或 2177。流萤织梦梦羽上限 8 层并随已损失体力（已损 ≥3 / ≥4 / ≥5）触发累计残血强化；听雨眠花可在落花、眠花、葬花、花烬四形态间自主抉择；星海长明穿甲增伤并支持回血/护甲/摸牌三选一与击杀返还；花开如初新增新生/绝绽双形态限定复活，配合浮光永生主动失重共鸣构建残血爆发循环。爆爆觉醒后的名称统一为「金克丝（觉醒）」。</p><p><b>万境画集</b>　点画卷查看元宝、成就数和等级要求。三项同时满足才可购买，付款后永久使用。收藏与放大预览免费，随机放映只会使用已购画卷。</p><p><b>山海劫 · 千相惊涛</b>　另启新航体验十阶新难度和千种异禀。悬停或长按敌人，可看增益、减益和连击总伤害。</p><p><b>邮箱补给</b>　领取信用卡额度 135、钻石 2 颗。另保留万界同庆、锦绣重开和凌霄补偿。以往公告中的其他旧信已下架，已得奖励不变。节礼、累签礼和退款请到「万史历 → 签到 → 活动与结算」查看。</p><button type="button" id="mail-jump134" hidden>领取千相惊涛补给</button><p><b>切换更快</b>　逐关闯关、连战六将、无尽和经典模式切换时保留场景与按钮。点兵试刃里更换角色、兵器和难度时，列表停在当前行。连续调整只保存最后的选择，战斗进度与奖励仍即时保存。</p><p><b>书法与清晰度</b>　模式、兵器和选诀按钮沿用原有书法字，说明与数值分开排印。万史历限时活动的「立即领取」去掉重影，手机和电脑都能看清。</p></div></details>
     <details data-release="V133"><summary><strong>V133</strong> 鹤刃行 · 暮山归鹤</summary><div class="release-note"><p><b>暮山选诀</b>　选武诀与灯诀时可见夕阳、双鹤与远山。各派武诀保留自己的印记和颜色，按键、效果和组合提示分开排列。</p><p><b>月下试刃</b>　角色、兵器和难度在月门武库里选择。保留原有出战、续战、关卡和无尽强化规则。</p></div></details>
@@ -19184,7 +19203,8 @@ const OriginArt134=(()=>{
    if(!G||G.lab112||window.__wssPractice112||document.hidden||PROFILE.lowFx||WssMotion.reduced()||!G.players?.some(x=>x.isHuman))return;
    Origin136.warm();
    const el=document.createElement('aside');el.className='uni-enter';el.setAttribute('aria-hidden','true');
-   el.innerHTML=sky()+'<span class="uni-sig"></span><b>寰宇绝品　·　初梦浮光</b>';sign(el.querySelector('.uni-sig'));
+   document.querySelector('.uni-enter')?.remove();
+   el.innerHTML=sky()+'<span class="first-light136"><img alt="" decoding="async" src="portraits/jinx_origin_card.webp"></span><span class="uni-sig"></span><b>寰宇绝品　·　初梦浮光</b>';sign(el.querySelector('.uni-sig'));
    document.body.append(el);setTimeout(()=>el.remove(),2150)
  }
 
@@ -19923,8 +19943,19 @@ const Masters112=(()=>{
   ({a,t,mark,draw})=>{a.tempRangeBonus+=2;a.nextSlashUnblockable=true;if(t.equips.armor){G.discard.push(t.equips.armor);t.equips.armor=null;a.enemyDiscardsForced++;draw()}else mark('shock')});
  learn(1033,'switch_delay_seal','遗迹测绘','若目标有延迟爆印，取弃牌堆最近的普通锦囊或奇谋，没有则摸 1。随后防守，得 2 甲。无爆印改为摸 1 牌，射程 +2，终极技充能 15。','尽早清除延迟爆印，让对手无法借此补给。',a=>a.hp<=3&&a.shield===0,
   ({a,t,search,draw,charge})=>{if(t.delayBombs){search(c=>['trick','tactic'].includes(CARD_MAP[c.id].cat));a.shield+=2}else{draw();a.tempRangeBonus+=2;charge(15)}});
- learn(1055,'jinx_switcheroo','逆向装填','把 1 层狂热换成 1 甲和 1 谋略。若没有狂热，改为摸 1 牌并获得 1 层狂热。武器保留当前形态。','出现装填时不会再切枪，留意手里最后一张闪。',a=>a.hp===1&&!a.hand.length,
-  ({a,draw})=>{if(a.jinxExcited>0){a.jinxExcited--;a.shield++;addStrat(a,1)}else{draw();a.jinxExcited=1}});
+ learn(1055,'jinx_switcheroo','震荡电磁波','出牌阶段限一次，与「枪炮交响」次数独立，不切换武器。无视距离选一名其他角色。摸 1 牌，获得 1 层狂热（上限 4），触发「罪恶快感」的层数奖励。随后造成 1 点雷电伤害，获得狂热后达到 2 层时改为 1 点穿甲伤害。结算后若目标仍存活，施加 1 层感电，下次受伤时消耗 1 层并多受 1 点伤害。','她可先放电再切枪。身上已有感电时，优先净化或防住下一击。',()=>true,
+  async({a,t,draw,hit,mark})=>{
+    const game=G;
+    draw();
+    triggerJinxExcitedStack(a,false,'震荡电磁波');
+    const hot=a.jinxExcited>=2;
+    addLog('震荡电磁波 · 狂热 '+(a.jinxExcited||0)+'/4，'+(hot?'穿甲':'雷电')+' 1','text-sky-200');
+    await hit(1,hot?'pierce':'thunder');
+    if(G===game&&!game.over&&t.alive)mark('shock')
+  });
+ // Keep the old effect id for saves, network actions and practice records.
+ delete index[1055].sk.shared112;
+ PRIMITIVES.companion112_1055.desc=index[1055].text;
  learn(1062,'switch_blade_shield','折刃追猎','目标手牌至多 2 张时造成 1 点穿甲并得 1 甲。否则令其随机弃 1 手牌并摸 1。你所有未用绝技充能 15。','手牌少时有穿甲风险，尽量保持至少三张。',(a,t)=>t.hand.length<=2||a.hp<=3,
   async({a,t,hit,draw,drop,charge})=>{charge(15);if(t.hand.length<=2){a.shield++;await hit(1)}else{drop();draw()}});
 
@@ -19979,7 +20010,8 @@ const Masters112=(()=>{
     if(a.limitUsed[getBaseEff(other.e)])continue;
     const z=ensureUltState(a,other);if(z)z.charge=Math.min(z.maxCharge,z.charge+n)
   }};
-  a.skillUsed[sk.e]=a.skillUsed[info.e]=a.skillUsed[getBaseEff(info.e)]=true;
+  a.skillUsed[sk.e]=true;
+  if(sk.shared112)a.skillUsed[info.e]=a.skillUsed[getBaseEff(info.e)]=true;
   if(info.e==='xiangyu_chuan')addStrat(a,-2);
   addLog('【'+sk.n+'】'+getHeroDisplayName(a)+' → '+getHeroDisplayName(t)+' · '+info.text,'text-teal-200');
   spawnFloat(a.idx,sk.n,'text-teal-200');
@@ -20315,7 +20347,7 @@ const Academy112=(()=>{
   const school=SCHOOL_BOOK[h.a]||[],alt=h.s.find(k=>k.shared112),first=h.s.find(k=>k.e===alt?.shared112),r=PRIMITIVES[alt?.e],counter=r?.ruse112?Ruse112.moves[r.ruse112][3]:Masters112.index[h.id]?.idea;
   return '<div class="lm-who112">'+portrait(h)+'<div><div style="color:'+tone(h)+'">'+esc(grade(h))+' · '+esc(FACTION_MAP[h.f]?.name)+'</div><h2>'+esc(h.n)+'</h2><p>'+esc(ARCH_NAMES[h.a])+'　体力 '+h.hp+'　射程 '+getHeroBaseRange(h)+'</p>'+btn('train',h.id,'用这名武将试招 →',true)+'</div></div>'+
    '<article class="lm-advice112"><h3>'+esc(school[0])+' · 起手建议</h3>'+msg(school[1]+'每次自身准备刷新。'+school[2])+msg(opening112(h))+
-   (first?msg('「'+first.n+'」与「'+alt.n+'」本回合只能选一招。'+(r.condition?'若'+r.condition+'，选变招还可以'+r.reward+'。':'')+(h.id===204?'缺血优先红牌，准备出杀优先黑牌。':h.id===1174?'先打不同类别，授业放在最后。':'')):'')+
+   (h.id===1055?msg('震荡电磁波与枪炮交响各用一次。先放电补牌和狂热，再用鱼骨头引爆感电。超究极死神飞弹过载只刷新枪炮交响。'):first?msg('「'+first.n+'」与「'+alt.n+'」本回合只能选一招。'+(r.condition?'若'+r.condition+'，选变招还可以'+r.reward+'。':'')+(h.id===204?'缺血优先红牌，准备出杀优先黑牌。':h.id===1174?'先打不同类别，授业放在最后。':'')):'')+
    (counter?msg('对手怎么防　'+counter,'lm-hint112'):'')+'</article>'+
    h.s.map(k=>{const p=PRIMITIVES[k.e],costTxt=linkedCost112(h,k);return '<article><div class="lm-tag112">'+(k.shared112?'变招':isSkillActiveClickable(k,{hero:h})?(getUltimateConfig(k,{hero:h})?'充能绝技':'主动'):'自动生效')+' · '+esc(p.type||'技能')+'</div><h3>'+esc(k.n)+'</h3>'+Brief81.formatRich(k.e,p.desc||'',false)+(costTxt?'<div class="sk-note" style="margin-top:4px">'+esc(costTxt.trim())+'</div>':'')+'</article>'}).join('')
  }
@@ -20416,6 +20448,7 @@ const Brief81=(()=>{
     leblanc_mimic:'充能100，冷却2回合。复刻本回合最近成功的魔印、迷踪或普通锦囊，不耗牌。沿用原目标，失效或超距不可用。',
     origin_dream:"• 【失血强化】五招可选失 1 血，每自身回合共 1 次，落花另计。扣血后已损 X 分 0–2 / 3 / 4 / ≥5 四档。\n• 【梦羽】上限 8 羽，实际得 1 羽充能 +6。手牌上限 X+1，最多 4 甲。\n• 【织梦】准备得 1 羽、摸 1+⌊X/2⌋ 牌（最多 3）。每自身回合首伤、首受击各得 1 羽。\n• 【残血】X≥3 首羽 +1，≥4 无限距且月下伤害 +1，≥5 首伤 +1 且双技独立。\n• 【双绽】脱离濒死得双绽，先听雨后月下，不叠加、不递归。",
     origin_moon:"• 【织羽】可失 1 血，扣后已损 X 为 0–2 / 3 / 4 / ≥5 时得 1 / 2 / 3 / 4 羽。雷伤按得羽前算。\n• 【月下】摸 1+⌊X/2⌋ 牌（最多 3）。射程内 1 雷伤，原有 ≥4 羽、X≥4 各 +1，不耗羽。\n• 【次数】与听雨共用 1 次，X≥5 各 1 次。额外失血五招共用 1 次。\n• 【双绽】双绽先听雨，追加的月下不再织羽。",
+    companion112_1055:'每回合独立 1 次，不切枪、不限距。摸 1 牌，得 1 狂热。造成 1 雷伤，叠后 ≥2 层改为 1 穿甲。结算后若目标存活，施加 1 感电，下一次受伤 +1。',
     companion112_2177:"• 【失血强化】后三相可先失 1 血，五招共用 1 次，落花另计。扣后已损 X 分 0–2 / 3 / 4 / ≥5 四档。\n• 【听雨】不限距，先加 1 冰霜。与月下共次，X≥5 独立。X≥4 / ≥5 减 1 / 2 羽，最低 1 羽。基础摸 1+⌊X/2⌋（最多 3）。\n• 【落花 · 0 羽】失 1 血得 2 羽，X≥4 得 3 羽。基础摸牌、+1 甲，削敌 1 甲或谋、造 1 伤。\n• 【眠花 · 2 羽】失血多摸 1 / 1 / 2 / 2 牌，X≥4 再 +1 甲，放弃回血。基础摸牌、+1 甲，敌感电弃 1 牌或受 1 伤。\n• 【葬花 · 4 羽】失血得 1 / 1 / 2 / 2 谋，削敌 0 / 1 / 1 / 2 谋。基础摸牌、+1 甲，破 1 甲、1 穿甲加月下，双绽改 2 穿甲。\n• 【花烬 · 6 羽】失血额外充能 5 / 10 / 15 / 20，X≥3 再摸 1。得 2 甲、摸 2–3、充能 +15、得双绽。敌失 1 血、弃 1、失 1 谋。",
     origin_stars:"• 【星回】第四项，失 1 血替代其他奖励。扣后已损 X 为 0–2 / 3 / 4 / ≥5 时返 1 / 2 / 3 / 4 羽，X≥3 冷却 −1。五招共用 1 次。\n• 【贯星】100 充能，冷却 3 回合，每回合 1 次。耗全羽，不限距。穿甲 1 + 每 3 羽 1 + X≥4 时 1（最高 4）。\n• 【常规选项】常规可选回 1 血、得 1 甲或摸 1+⌊X/2⌋ 牌（最多 3）。耗 ≥6 羽所选 +1。\n• 【击杀】另返 2 羽、15 充能，冷却 −1。",
     origin_dawn:"• 【限定】浮光永生失败才可选，限 1 次。可保留继续求救。主动失血复归不消耗。\n• 【共通】得 2 甲，梦羽至少 6，充能 +50。X 按复活后已损体力算。\n• 【新生】回至 3 血，摸 1+⌊X/2⌋（最多 3），冷却 −1。\n• 【绝绽】回至 1 血，摸 X 牌（最多 5），清冷却、得双绽并重置双普通技。大招仍限 1 次。",
@@ -26414,12 +26447,14 @@ async function runAiPlayPhase(ai) {
   }
   for (const sk of getPlayerSkills(ai)) {
     if(!current67())return;
+    if(sk.e==='companion112_1055')continue; // already considered before the switch
     if(sk.shared112&&!(sk.e==='companion112_2177'&&!Dream134.sharesNormal(ai)))continue;
     if(sk.e!=='sun_teach'&&Masters112.choices.has(sk)){
       const twin=Masters112.choices.get(sk),t=Action67.aim(ai,twin);
       if(t&&Masters112.options(ai,t,sk)){
         await executeActiveSkill(ai,twin,t);await TurnWait.delay(180);
-        if(!(sk.e==='origin_moon'&&!Dream134.sharesNormal(ai)))continue;
+        if(sk.e!=='jinx_switcheroo'&&!(sk.e==='origin_moon'&&!Dream134.sharesNormal(ai)))continue;
+        if(!current67()||!ai.alive||G.over)return;
       }
     }
     if(Action67.cost(ai,sk))continue;
@@ -26809,7 +26844,7 @@ function renderAllBattle() {
     const canUse = isHumanPlay && isAct && !used && !cost67;
     const stObj = SKILL_TYPE_MAP[sk.st] || { name: prim.type || '技能', color: '#64748b' };
     const isPend = G.pendingSkill && G.pendingSkill.sk.e === sk.e;
-    const badge = sk.e==='origin_dawn'?(isLimitSpent?'已用':'濒死双态'):sk.e==='origin_dream'?('梦羽 '+Dream134.petals(human)+'/8'+(human.twin134?' · 双绽':'')):human.twin134&&(sk.e==='origin_moon'||sk.e==='companion112_2177')&&!used?'双绽':(sk.e==='origin_moon'||sk.e==='companion112_2177')&&!Dream134.sharesNormal(human)&&!used?'独立可用':prim.companion112?(human.skillUsed[sk.e]?'已用':cost67?'未就绪':'变招'):prim.chronicle?(human.skillUsed[sk.e]?'已用':sk.shared112&&human.skillUsed[sk.shared112]?'共用已用':cost67?.includes('休整')?'休整':cost67?'谋略不足':G.players.some(t=>t.alive&&t!==human&&chronicleReady(human,t,prim.chronicle[1]))?(prim.ruse112?'变招＋':'加成可用'):(prim.ruse112?'变招':'基础可用')):getSkillProgressBadge(human,sk);
+    const badge = sk.e==='companion112_1055'?(used?'已用':human.jinxExcited>=1?'独立 · 穿甲':'独立 · 雷伤'):sk.e==='origin_dawn'?(isLimitSpent?'已用':'濒死双态'):sk.e==='origin_dream'?('梦羽 '+Dream134.petals(human)+'/8'+(human.twin134?' · 双绽':'')):human.twin134&&(sk.e==='origin_moon'||sk.e==='companion112_2177')&&!used?'双绽':(sk.e==='origin_moon'||sk.e==='companion112_2177')&&!Dream134.sharesNormal(human)&&!used?'独立可用':prim.companion112?(human.skillUsed[sk.e]?'已用':cost67?'未就绪':'变招'):prim.chronicle?(human.skillUsed[sk.e]?'已用':sk.shared112&&human.skillUsed[sk.shared112]?'共用已用':cost67?.includes('休整')?'休整':cost67?'谋略不足':G.players.some(t=>t.alive&&t!==human&&chronicleReady(human,t,prim.chronicle[1]))?(prim.ruse112?'变招＋':'加成可用'):(prim.ruse112?'变招':'基础可用')):getSkillProgressBadge(human,sk);
     let tip = `[${stObj.name}] ${prim.desc}${(sk.st && (sk.st.startsWith('u') || sk.st === 'std_lord') && stObj.rule) ? ` ｜【${stObj.name}规则】${stObj.rule}` : ''}`;
     if (sk.st === 'std_switch' && prim.yangDesc && prim.yinDesc) {
       const m = (human.switchState && human.switchState[getBaseEff(sk.e)]) || 'yang';
@@ -41747,6 +41782,6 @@ window.Layout121=(()=>{
 
 
 </script>
-<link rel="stylesheet" href="origin136.css?v=136d">
+<link rel="stylesheet" href="origin136.css?v=136e">
 </body>
 </html>

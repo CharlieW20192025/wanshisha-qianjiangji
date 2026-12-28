@@ -14,15 +14,23 @@ window.Motion136=(()=>{
  const fast=()=>mode==='fast',small=()=>fast()||mode==='minimal'||still();
  const tier=()=>small()?0:Math.max(0,Math.min(window.__WSS_PERF_ECO?1:3,(mode==='full'?3:2)-pressure));
  function mark(){
-   html.dataset.motion136=mode;
-   html.dataset.load136=String(tier());
+   if(html.dataset.motion136!==mode)html.dataset.motion136=mode;
+   if(html.dataset.load136!==String(tier()))html.dataset.load136=String(tier());
  }
+ // Count sustained pressure only. A decode, an idle pause or changing
+ // panels should never downgrade a whole effect or discard a card in flight.
+ let sampleMs=0,sampleCount=0;
  function observe(dt){
-   if(dt<1||dt>480)return;
-   if(dt>23){late+=dt>40?3:1;good=0}
-   else if(dt<19){if(late)late--;good++}
-   if(late>=5){if(pressure<2){pressure++;mark()}good=late=0}
-   if(good>150&&pressure>(weak?1:0)){pressure--;good=late=0;mark()}
+   if(dt<1||dt>180){sampleMs=sampleCount=late=good=0;return}
+   sampleMs+=dt;sampleCount++;
+   if(dt>=24)late++;
+   if(sampleMs<410)return;
+   const slow=late>=4&&late>sampleCount*.24;
+   const smooth=sampleCount*18.8>sampleMs&&late<=1;
+   good=smooth?good+1:0;
+   if(slow&&pressure<2){pressure++;mark()}
+   else if(good>=3&&pressure>(weak?1:0)){pressure--;good=0;mark()}
+   sampleCount=sampleMs=late=0
  }
  function wake(){if(!native&&!doc.hidden&&!inFrame&&pending.size)native=requestAnimationFrame(step)}
  function step(t){
@@ -50,7 +58,7 @@ window.Motion136=(()=>{
    for(const fn of release)try{fn(reason)}catch(e){console.error(e)}
  }
  function visibility(){
-   previous=late=good=0;
+   previous=late=good=sampleMs=sampleCount=0;
    if(doc.hidden){
      if(native)cancelAnimationFrame(native);native=0;
      purge('hide')
@@ -58,7 +66,7 @@ window.Motion136=(()=>{
  }
  function set(name){
    if(!levels.includes(name))return;
-   mode=name;pressure=weak?1:0;good=late=0;mark();
+   mode=name;pressure=weak?1:0;good=late=sampleMs=sampleCount=0;mark();
    try{localStorage.setItem('wss_motion136',mode)}catch{}
    purge('prefs');ui();
    if(typeof WssMotion!=='undefined')WssMotion.prefs();

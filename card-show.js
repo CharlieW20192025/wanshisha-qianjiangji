@@ -667,9 +667,9 @@ const CardShow = (() => {
     const sheet=j.frontSheet,source=sheet?.bitmap135||(!sheet?.pending135&&sheet?.naturalWidth?sheet:null);
     if(j.front&&j.frontSource===source)return j.front;
     const layer=j.front||document.createElement('canvas');
-    const width=200,height=280,x=-width/2,y=-height/2;
+    const width=240,height=336,x=-width/2,y=-height/2;
     if(!j.front){layer.width=width;layer.height=height}
-    const c=layer.getContext('2d',{willReadFrequently:true});
+    const c=layer.getContext('2d');
     if(!c)return;
     c.setTransform(1,0,0,1,-x,-y);
     c.clearRect(x,y,width,height);
@@ -751,7 +751,7 @@ const CardShow = (() => {
     const text=j.caption,fs=clamp(j.unit*16,12,18),h=fs+9;
     // Lay out the caption once. Keep a sharp 2x source even on a small viewport.
     if(!j.label){
-      const canvas=document.createElement('canvas'),g=canvas.getContext('2d',{willReadFrequently:true});
+      const canvas=document.createElement('canvas'),g=canvas.getContext('2d');
       if(!g)return;
       const font='bold '+fs+'px '+window.WssLetter.face;
       g.font=font;
@@ -769,7 +769,8 @@ const CardShow = (() => {
     const x=clamp(P.x+Math.min(21,w*.15),w*.5+4,j.w-w*.5-4);
     const y=clamp(P.y+offset*((play?68:56)*j.unit+5),h*.5+4,j.h-h*.5-4);
     markArea(area,x,y,w/2+6,h/2+6);
-    c.drawImage(canvas,x-w/2-2,y-h/2-2,canvas.width/2,canvas.height/2);
+    const d=j.pixels136;
+    c.drawImage(canvas,Math.round((x-w/2-2)*d)/d,Math.round((y-h/2-2)*d)/d,canvas.width/2,canvas.height/2);
     c.restore()
   }
   function arrival(c,j,t,lite){
@@ -831,7 +832,10 @@ const CardShow = (() => {
   let lostContext=false;
   function createLayer(root,area,mode){
     const mobile=mode!=='large',eco=mode==='eco';
-    const ratio=Math.min(devicePixelRatio||1,mobile?1.65:1.5,Math.sqrt((eco?650000:mobile?1100000:2100000)/(area.width*area.height)));
+    // Keep the same backing store for a whole flight. Cap only for unusually
+    // large surfaces and explicit power saving. Particle pressure affects tails.
+    const cardPixels136=mobile?eco?1500000:2304000:4400000;
+    const ratio=Math.min(devicePixelRatio||1,2,Math.sqrt(cardPixels136/(area.width*area.height)));
     const canvas=flight136.take();canvas.className='p79-card-motion';
     Motion136.fit(canvas,Math.max(1,Math.round(area.width*ratio)),Math.max(1,Math.round(area.height*ratio)));
     canvas.setAttribute('aria-hidden','true');canvas.style.pointerEvents='none';
@@ -852,7 +856,7 @@ const CardShow = (() => {
     if(!s.canvas.isConnected||!s.root.isConnected||document.hidden||s.root.classList.contains('hidden')||WssMotion.reduced()||window.__WSS_PARTICLES===false||s.root.tagName==='DIALOG'&&!s.root.open){detach(s);return}
     const dt=now-s.last;
     // Use the display clock. A fixed 13ms gate loses every third frame at 165Hz.
-    const step=s.mode==='eco'?1000/30:1000/(s.raster||s.jobs.length>3||s.low>=2?60:120);
+    const step=s.mode==='eco'?1000/30:1000/(s.raster||s.jobs.length>3||s.low>=2||Motion136.tier()<2?60:120);
     if(dt+(s.remainder||0)>=step-.65){
       s.remainder=dt>step*2?0:clamp(dt+(s.remainder||0)-step,0,step-.1);
       if(s.last>0){s.clock+=Math.min(70,dt);s.low=clamp(s.low+(dt>33?1:-.52),0,8)}
@@ -867,7 +871,7 @@ const CardShow = (() => {
       }
       const area=s.dirty={x:s.w,y:s.h,r:0,b:0};
       c.lineCap='round';c.lineJoin='round';
-      const busy=s.low>=3||s.jobs.length>6||Motion136.tier()<2;
+      const busy=s.low>=2||s.jobs.length>4||Motion136.tier()<2;
       let count=0;
       for(const j of s.jobs){
         const age=s.clock-j.start,stopAt=j.duration+j.after;
@@ -888,7 +892,7 @@ const CardShow = (() => {
             markArea(area,x,y,d*.54);
             TablePaint110.frame(c,j.skin.id,t,d,x,y,.98,j.seal)
           }
-          tail(c,j,t,lite||busy&&j.kind==='deal',P,area);movingCard(c,j,P,t,lite);caption(c,j,P,t,area)
+          tail(c,j,t,lite||busy&&(j.kind==='deal'||j.kind==='draw'||j.secondary||s.jobs.length>=8&&j.kind!=='play'),P,area);movingCard(c,j,P,t,lite);caption(c,j,P,t,area)
         }else{
           const reach=(j.celebrate?1.35:1)*j.unit*(j.kind==='drop'?218:182);
           markArea(area,j.to.x,j.to.y,reach);
@@ -926,7 +930,7 @@ const CardShow = (() => {
       const duration=m.duration||(m.celebrate?100:Math.round(features.duration*(play?1.1:drop?.95:deal?.84:.98)*(eco?.83:1)));
       const after=m.after||Math.round((play?746:deal?355:drop?478:588)*(eco?.62:1));
       const start=s.clock+(m.delay??Math.min(315,(deal?44:62)*i));
-      const job={...m,features,skin,seed:skin.id+i,unit,w:s.w,h:s.h,duration,after,start,
+      const job={...m,features,skin,pixels136:s.ratio,seed:skin.id+i,unit,w:s.w,h:s.h,duration,after,start,
         distance:Math.hypot(m.to.x-m.from.x,m.to.y-m.from.y)||1,
         frontSheet:m.face?.id?ensureArt(m.face.id):null,
         seal,spellSheet:m.spell!=null?TablePaint110.warm(m.spell):seal,
@@ -1114,6 +1118,7 @@ const CardShow = (() => {
       if(root)stop(root);return
     }
     if(lastBattle&&(lastBattle.game!==game||lastBattle.skin!==skin.id))stop(root);
+    if(!lastBattle){sprite(skin.id);TablePaint110.warm(skin.id)}
     const prior=lastBattle,current=zones(game),now=performance.now();
     const hands=game.players.map(p=>p?.hand?.length||0);
     const discard=game.discard?.length||0;
