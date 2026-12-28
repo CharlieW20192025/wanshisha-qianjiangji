@@ -19509,13 +19509,13 @@ const Dream134=(()=>{
        mode:'fall',name:'落花',cost:0,free:true,
        ok:!usedRainForm(a,'fall')&&!selfBlocked,
        reason:usedRainForm(a,'fall')?'本回合已选过落花':selfBlocked?'本回合已主动进入过濒死（每回合限 1 次）':'',
-       desc:'失去 1 点体力（可主动濒死），获得 2 层梦羽、摸 1 张牌、获得 1 点护甲。'
+       desc:'自身失 1 血（可主动濒死），得 2 梦羽、摸 1 牌、+1 甲；并削目标 1 甲（无甲则失 1 谋略），再对其造成 1 点穿甲伤害。'
      },
      {
        mode:'sleep',name:'眠花',cost:c2,
        ok:!usedRainForm(a,'sleep')&&cur>=c2,
        reason:usedRainForm(a,'sleep')?'本回合已选过眠花':cur<c2?'需 '+c2+' 层梦羽（现有 '+cur+'）':'',
-       desc:'获得 2 点护甲、摸 1 张牌、随机弃置目标 1 张手牌，并可自主选择是否回复 1 点体力。',
+       desc:'得 2 甲、摸 1 牌，自选回 1 血或控血；令目标感电并随机弃其 1 手牌（无手牌则改为造成 1 点穿甲伤害）。',
        canHeal:a.hp<a.maxHp
      },
      {
@@ -19523,16 +19523,16 @@ const Dream134=(()=>{
        ok:!usedRainForm(a,'bury')&&cur>=c4,
        reason:usedRainForm(a,'bury')?'本回合已选过葬花':cur<c4?'需 '+c4+' 层梦羽（现有 '+cur+'）':'',
        desc:inTwin
-         ?'获得 2 点护甲、摸 2 张牌，令目标失去 2 点体力（双绽中转为额外失血，不重复触发月下）。'
-         :'获得 2 点护甲、摸 2 张牌，令目标失去 1 点体力，并追加一次不耗次数的「月下花信」。'
+         ?'得 2 甲、摸 2 牌；削目标 1 甲并令其失去 2 点体力（双绽中转为额外失血，不重复触发月下）。'
+         :'得 2 甲、摸 2 牌；削目标 1 甲、令其失去 1 点体力，并追加一次不耗次数的「月下花信」。'
      },
      {
        mode:'ember',name:'花烬',cost:c6,
        ok:!usedRainForm(a,'ember')&&cur>=c6,
        reason:usedRainForm(a,'ember')?'本回合已选过花烬':cur<c6?'需 '+c6+' 层梦羽（现有 '+cur+'）':'',
        desc:inTwin
-         ?'获得 3 点护甲、摸 2 张牌，令目标失去 2 点体力，并为「星海长明」充能 20（双绽不递归）。'
-         :'获得 3 点护甲、摸 2 张牌，令目标失去 2 点体力，获得「双绽」并为「星海长明」充能 20。'
+         ?'得 3 甲、摸 2 牌、大招充能 +20（双绽不递归）；令目标失去 2 点体力、随机弃 1 手牌并失 1 谋略。'
+         :'得 3 甲、摸 2 牌、得「双绽」并充能 +20；令目标失去 2 点体力、随机弃 1 手牌并失 1 谋略。'
      }
    ];
  }
@@ -19638,43 +19638,55 @@ const Dream134=(()=>{
    markRainForm(a,mode);
    applyMark(t,'frost','听雨眠花',a);
    if(mode==='fall'){
-     OriginArt134.play('rain',a,t,{mode,modeName:'落花',summary:'冰霜 · 失 1 血 · 梦羽 +2 · 摸 1 牌 · 护甲 +1'});
+     OriginArt134.play('rain',a,t,{mode,modeName:'落花',summary:'冰霜 · 失 1 血换 1 穿甲伤 · 破 1 甲/谋 · +2 羽'});
      a.hp-=1;
      a.minHpReached=Math.min(a.minHpReached??a.maxHp,a.hp);
      const gPet=gain(a,2);
      drawCards(a,1);
      shield(a,1);
-     text('听雨眠花 · 落花：'+getHeroDisplayName(a)+' 主动失去 1 点体力（剩余 '+Math.max(0,a.hp)+'），获得 '+gPet+' 层梦羽、摸 1 牌、得 1 甲，并令 '+getHeroDisplayName(t)+' 冰霜。');
-     spawnFloat(a.idx,'落花 · −1血 +'+(gPet)+'羽','text-cyan-200');
+     spawnFloat(a.idx,'落花 · −1血 +'+gPet+'羽','text-cyan-200');
      renderAllBattle();
      if(a.hp<=0&&a.alive&&!G.over){
        a._selfDyingTurn134=turnKey(a);
        a._selfLossDying134=true;
        try{await handleDying(a,null,null)}finally{a._selfLossDying134=false}
-       if(G!==scene||G.over)return;
+       if(G!==scene||G.over||!a.alive)return;
      }
+     let breakTxt='';
+     if(t.alive){
+       if(t.shield>0){t.shield=Math.max(0,t.shield-1);breakTxt='，削去 1 点护甲'}
+       else if(t.strat>0){addStrat(t,-1);breakTxt='，令其失去 1 点谋略'}
+     }
+     text('听雨眠花 · 落花：'+getHeroDisplayName(a)+' 主动失去 1 点体力（剩余 '+Math.max(0,a.hp)+'），得 '+gPet+' 梦羽、摸 1 牌、+1 甲；对 '+getHeroDisplayName(t)+' 施加冰霜'+breakTxt+'，并造成 1 点穿甲伤害！');
+     if(t.alive)await dealDamage(a,t,1,'pierce');
    }else if(mode==='sleep'){
      const c=rainCost(a,2);
      consumeCustomMark(a,suits,c);
      shield(a,2);drawCards(a,1);
-     let dropped='';
+     let dropped='',emptyHit=false;
      if(t.alive&&t.hand.length){
        const idx=Math.floor(Math.random()*t.hand.length);
        const card=t.hand.splice(idx,1)[0];
        G.discard.push(card);a.enemyDiscardsForced++;
        dropped='，弃置 '+getHeroDisplayName(t)+'【'+CARD_MAP[card.id].name+'】';
+     }else if(t.alive){
+       emptyHit=true;
+       dropped='（目标无手牌，改为造成 1 点穿甲伤害）';
      }
      const healed=pick.heal&&a.hp<a.maxHp?(healPlayerWithOverflow(a,1,false,a),true):false;
-     OriginArt134.play('rain',a,t,{mode,modeName:'眠花',summary:'冰霜 · 耗 '+c+' 羽 · 护甲 +2 · 摸 1 牌'+(healed?' · 回 1 血':' · 控血')});
-     text('听雨眠花 · 眠花：消耗 '+c+' 层梦羽，获得 2 点护甲、摸 1 张牌'+dropped+(healed?'，并回复 1 点体力':'（选择控血不回血）')+'；'+getHeroDisplayName(t)+' 受到冰霜。');
+     OriginArt134.play('rain',a,t,{mode,modeName:'眠花',summary:'冰霜+感电 · 耗 '+c+' 羽 · +2 甲 · '+(emptyHit?'1 穿甲伤':'弃敌 1 牌')+(healed?' · 回 1 血':'')});
+     text('听雨眠花 · 眠花：消耗 '+c+' 层梦羽，得 2 甲、摸 1 牌'+(healed?'、回复 1 血':'（控血不回血）')+'；令 '+getHeroDisplayName(t)+' 冰霜与感电'+dropped+'。');
+     if(emptyHit&&t.alive)await dealDamage(a,t,1,'pierce');
+     if(G===scene&&!G.over&&t.alive)applyMark(t,'shock','听雨眠花 · 眠花',a);
    }else if(mode==='bury'){
      const c=rainCost(a,4);
      const preMoonPetals=petals(a);
      consumeCustomMark(a,suits,c);
      shield(a,2);drawCards(a,2);
+     const broke=t.alive&&t.shield>0?(t.shield=Math.max(0,t.shield-1),true):false;
      const loss=inTwin?2:1;
-     OriginArt134.play('rain',a,t,{mode,modeName:'葬花',summary:'冰霜 · 耗 '+c+' 羽 · 护甲 +2 · 摸 2 牌 · 目标失 '+loss+' 血'});
-     text('听雨眠花 · 葬花：消耗 '+c+' 层梦羽，获得 2 点护甲、摸 2 张牌，令 '+getHeroDisplayName(t)+' 冰霜并失去 '+loss+' 点体力'+(inTwin?'（双绽不重复月下，改为额外失血）。':'，随后追加「月下花信」！'));
+     OriginArt134.play('rain',a,t,{mode,modeName:'葬花',summary:'冰霜 · 耗 '+c+' 羽 · '+(broke?'削 1 甲 · ':'')+'目标失 '+loss+' 血'});
+     text('听雨眠花 · 葬花：消耗 '+c+' 层梦羽，得 2 甲、摸 2 牌，令 '+getHeroDisplayName(t)+' 冰霜'+(broke?'、削去 1 点护甲':'')+'并失去 '+loss+' 点体力'+(inTwin?'（双绽不重复月下，改为额外失血）。':'，随后追加「月下花信」！'));
      await loseHp(a,t,loss,'葬花');
      if(G!==scene||G.over||!a.alive||!t.alive)return;
      if(!inTwin){
@@ -19687,8 +19699,16 @@ const Dream134=(()=>{
      shield(a,3);drawCards(a,2);
      const chg=addDirectCharge(a,20);
      const gotTwin=grantTwin(a);
-     OriginArt134.play('rain',a,t,{mode,modeName:'花烬',summary:'冰霜 · 耗 '+c+' 羽 · 护甲 +3 · 摸 2 牌 · 目标失 2 血 · 充能 +'+chg});
-     text('听雨眠花 · 花烬：消耗 '+c+' 层梦羽，获得 3 点护甲、摸 2 张牌，令 '+getHeroDisplayName(t)+' 冰霜并失去 2 点体力，大招充能 +'+chg+(gotTwin?'，并获得「双绽」！':'。'));
+     let dropped='',lostStrat=false;
+     if(t.alive&&t.hand.length){
+       const idx=Math.floor(Math.random()*t.hand.length);
+       const card=t.hand.splice(idx,1)[0];
+       G.discard.push(card);a.enemyDiscardsForced++;
+       dropped='、弃置【'+CARD_MAP[card.id].name+'】';
+     }
+     if(t.alive&&t.strat>0){addStrat(t,-1);lostStrat=true}
+     OriginArt134.play('rain',a,t,{mode,modeName:'花烬',summary:'冰霜 · 耗 '+c+' 羽 · 目标失 2 血/弃牌/失谋 · 充能 +'+chg});
+     text('听雨眠花 · 花烬：消耗 '+c+' 层梦羽，得 3 甲、摸 2 牌、大招充能 +'+chg+(gotTwin?'并得「双绽」':'')+'；令 '+getHeroDisplayName(t)+' 冰霜、失去 2 点体力'+dropped+(lostStrat?'并失去 1 点谋略':'')+'！');
      await loseHp(a,t,2,'花烬');
    }
  }
@@ -19825,8 +19845,8 @@ const Masters112=(()=>{
  h.s.push({n:'破釜沉舟',e:'xiangyu_chuan',c:18,st:'std_normal'});
  PRIMITIVES.xiangyu_chuan={label:'破釜沉舟',type:'专属',active:true,target:true,ignoreDist:true,cost:18,desc:'出牌限一次。消耗 2 谋略并指定一人。对方有甲时，卸其 1 甲，破尽时下一张杀不可闪。若本无甲，你摸 1 牌、得 1 战意。'};
  const learn=companion;
- learn(2177,'origin_moon','听雨眠花','已损体力不足 5 时与「月下花信」共用次数，已损 ≥5 体力时各自独立。先施加 1 层冰霜，再自主选择四形态（同回合限各 1 次；已损 ≥4 体力减耗 1 层，已损 ≥5 体力减耗 2 层，消耗类最低需 1 层）：落花（0 羽）失 1 血（可主动濒死，每自身回合限 1 次）得 2 梦羽、1 牌、1 甲；眠花（2 羽）得 2 甲、1 牌、弃目标 1 手牌，可选回 1 血；葬花（4 羽）得 2 甲、2 牌、目标失 1 血并追加「月下花信」（双绽中改为额外失 1 血）；花烬（6 羽）得 3 甲、2 牌、目标失 2 血、得「双绽」与 20 充能。','留意她的已损失体力与梦羽：已损体力越多减耗越强，已损 ≥5 时两招独立且可借落花触发主动濒死共鸣。',Dream134.aiShelter,Dream134.rain);
- PRIMITIVES.companion112_2177.desc='【专属变招】已损体力不足 5 时与「月下花信」共用次数，已损 ≥5 体力时各自独立。选一名其他角色，无视距离。先施加 1 层冰霜，再自主选择四形态（同回合限各 1 次；已损 ≥4 体力减耗 1 层，已损 ≥5 体力减耗 2 层，消耗类最低需 1 层）：落花（0 羽）失 1 血（可主动濒死，每自身回合限 1 次）得 2 梦羽、1 牌、1 甲；眠花（2 羽）得 2 甲、1 牌、弃目标 1 手牌，可选回 1 血；葬花（4 羽）得 2 甲、2 牌、目标失 1 血并追加「月下花信」（双绽中改为额外失 1 血）；花烬（6 羽）得 3 甲、2 牌、目标失 2 血、得「双绽」与 20 充能。';
+ learn(2177,'origin_moon','听雨眠花','已损体力不足 5 时与「月下花信」共用次数，已损 ≥5 体力时各自独立。先施加 1 层冰霜，再四相择一（每相每回合限 1 次；已损 ≥4 减耗 1 层，已损 ≥5 减耗 2 层，消耗类最低 1 层）：落花（0 羽）自身失 1 血（可主动濒死，限 1 次），得 2 梦羽、1 牌、1 甲，削目标 1 甲（无甲则失 1 谋）并造成 1 点穿甲伤害；眠花（2 羽）得 2 甲、1 牌（可选回 1 血），令目标感电并随机弃 1 手牌（无手牌改造成 1 点穿甲伤）；葬花（4 羽）得 2 甲、2 牌，削目标 1 甲、令其失 1 血并追加「月下花信」（双绽中改额外失 1 血）；花烬（6 羽）得 3 甲、2 牌、+20 充能并得「双绽」，令目标失 2 血、随机弃 1 手牌并失 1 谋略。','留意她的已损失体力与梦羽：已损越多减耗越强，四相均有破甲、穿甲或控场压制，已损 ≥5 时双普通技各自独立。',Dream134.aiShelter,Dream134.rain);
+ PRIMITIVES.companion112_2177.desc='【专属变招】已损体力不足 5 时与「月下花信」共用次数，已损 ≥5 体力时各自独立。选一名其他角色，无视距离。先施加 1 层冰霜，再四相择一（每相每回合限 1 次；已损 ≥4 减耗 1 层，已损 ≥5 减耗 2 层，消耗类最低 1 层）：落花（0 羽）自身失 1 血（可主动濒死，限 1 次），得 2 梦羽、1 牌、1 甲，削目标 1 甲（无甲则失 1 谋）并造成 1 点穿甲伤害；眠花（2 羽）得 2 甲、1 牌（可选回 1 血），令目标感电并随机弃 1 手牌（无手牌改造成 1 点穿甲伤）；葬花（4 羽）得 2 甲、2 牌，削目标 1 甲、令其失 1 血并追加「月下花信」（双绽中改额外失 1 血）；花烬（6 羽）得 3 甲、2 牌、+20 充能并得「双绽」，令目标失 2 血、随机弃 1 手牌并失 1 谋略。';
  learn(19,'baiqi_shashen','长平围阵','令目标失去 2 谋略并冰霜。若其有甲，你摸 2 牌，下一张杀不可闪。','白起会在拆甲与断粮间选择，别同时囤谋略和护甲。',(a,t)=>t.shield>=2&&t.hp>3&&a.hp>2,
   ({a,t,draw,mark})=>{addStrat(t,-2);mark('frost');if(t.shield){draw(2);a.nextSlashUnblockable=true}});
  learn(101,'liubang_haoling','大风起兮','对手装备多于你，随机取其 1 件装备，否则摸 1 牌。随后造成 1 点穿甲伤害，受伤时再回复 1 血。','己方装备多时优先花掉装备技，预防被取走。',(a,t)=>parts(t).length>parts(a).length||t.shield>1&&t.hp<=3||a.hp<=2,
@@ -20383,7 +20403,7 @@ const Brief81=(()=>{
     leblanc_mimic:'充能100，冷却2回合。复刻本回合最近成功的魔印、迷踪或普通锦囊，不耗牌。沿用原目标，失效或超距不可用。',
     origin_dream:'• 梦羽上限 8 层（每实际 +1 层充能 10，溢出不充能）；护甲上限 6 点\n• 准备摸 1 得 2 羽；每回合首伤/首受击各 +1；进出濒死各 +1，脱濒死得「双绽」\n• 已损 ≥3：首羽额外 +1｜已损 ≥4：无限距且月下 +1 伤｜已损 ≥5：首伤 +1 且双普通技独立',
     origin_moon:'• 出牌限 1 次（已损不足 5 与听雨眠花共用；已损 ≥5 各自独立）\n• 摸 1 牌，射程内造成 2 点雷电伤（≥4 羽 +1，已损 ≥4 再 +1，最高 4，不耗羽）\n• 持有「双绽」时消耗并先结算一次「听雨眠花」',
-    companion112_2177:'• 无视距离施加 1 冰霜，四相择一（各限 1 次；已损 ≥4 减耗 1，已损 ≥5 减耗 2，最低 1 羽）\n• 落花（0羽）：失 1 血（可主动濒死限 1 次），+2 羽 +1 牌 +1 甲\n• 眠花（2羽）：+2 甲 +1 牌、弃敌 1 牌，自选回 1 血或控血\n• 葬花（4羽）：+2 甲 +2 牌、敌失 1 血，追加月下花信（双绽中改额外失 1 血）\n• 花烬（6羽）：+3 甲 +2 牌、敌失 2 血、+20 充能并得「双绽」',
+    companion112_2177:'• 无视距离施加 1 冰霜，四相择一（各限 1 次；已损 ≥4 减耗 1，已损 ≥5 减耗 2，最低 1 羽）\n• 落花（0羽）：失 1 血（可主动濒死限 1 次），+2 羽 +1 牌 +1 甲；削敌 1 甲（无甲失 1 谋）并造 1 穿甲伤\n• 眠花（2羽）：+2 甲 +1 牌（可选回 1 血）；令敌感电并弃 1 牌（空手改造 1 穿甲伤）\n• 葬花（4羽）：+2 甲 +2 牌；削敌 1 甲、敌失 1 血，追加月下花信（双绽改额外失 1 血）\n• 花烬（6羽）：+3 甲 +2 牌、+20 充能并得「双绽」；敌失 2 血、弃 1 牌并失 1 谋略',
     origin_stars:'• 充能 100 / 冷却 2 轮 / 每回合限 1 次 / 无视距离\n• 耗全羽造穿甲伤：基础 2 + 每 2 羽 +1 + 已损≥3(+1) + 已损≥5(+1)（上限 7）\n• 自选其一（≥6 羽每项 +1）：生机回 1/2 血｜壁垒 +2/3 甲｜灵感摸 2/3 牌\n• 击杀返还 3 羽 +20 充能，冷却 −1 回合',
     origin_dawn:'• 限定技（每局限 1 次）；「浮光永生」未脱濒死时二选一（可保留继续求救）\n• 新生：回至 3 血、+3 甲、摸 2 牌，满 8 羽满大招清冷却\n• 绝绽：回至 1 血、+3 甲、摸 3 牌，满 8 羽满大招清冷却，得「双绽」并重置普通技',
     origin_blue:'• 濒死判定：牌伤翻判定异花色回 1 血；非牌效果免判定直接回 1 血\n• 被动濒死：进、出濒死各摸 1 牌、+1 谋略、+1 甲、+1 梦羽\n• 主动卖血濒死（每回合限 1 次）：免判定回 1 血，1 牌 1 谋 1 甲 +2 羽 +15 充能并得「双绽」'
@@ -20413,10 +20433,10 @@ const Brief81=(()=>{
       +'<div class="sk-row"><span class="sk-tag t-cyan">规则</span><div class="sk-txt">选一名其他角色（无视距离），先施加 <b>1</b> 层冰霜，再从四相中择一（每相每回合限 <b>1</b> 次）</div></div>'
       +'<div class="sk-row"><span class="sk-tag t-rose">残血</span><div class="sk-txt"><b>已损 ≥4</b> 消耗 <b>−1</b> 层，<b>已损 ≥5</b> 消耗 <b>−2</b> 层（消耗类最低 <b>1</b> 层）；<b>已损 ≥5</b> 与 <span class="sk-ref">「月下花信」</span> 各自独立</div></div>'
       +'<div class="sk-box"><div class="sk-box-t">◈ 四相形态</div><div class="sk-cards">'
-      +'<div class="sk-card"><div class="sk-card-h"><strong>落花</strong><span class="sk-card-cost c-hp">失 1 血 / 0 羽</span></div><p>失去 <b>1</b> 血（可主动濒死，每自身回合限 <b>1</b> 次），得 <b>2</b> 梦羽、摸 <b>1</b> 牌、<b>+1</b> 甲</p></div>'
-      +'<div class="sk-card"><div class="sk-card-h"><strong>眠花</strong><span class="sk-card-cost">耗 2 羽</span></div><p><b>+2</b> 甲、摸 <b>1</b> 牌、随机弃目标 <b>1</b> 手牌，自选回复 <b>1</b> 血或控血</p></div>'
-      +'<div class="sk-card"><div class="sk-card-h"><strong>葬花</strong><span class="sk-card-cost">耗 4 羽</span></div><p><b>+2</b> 甲、摸 <b>2</b> 牌、目标失 <b>1</b> 血，追加 <span class="sk-ref">「月下花信」</span>（双绽中改目标额外失 <b>1</b> 血）</p></div>'
-      +'<div class="sk-card"><div class="sk-card-h"><strong>花烬</strong><span class="sk-card-cost c-gold">耗 6 羽</span></div><p><b>+3</b> 甲、摸 <b>2</b> 牌、目标失 <b>2</b> 血，得 <span class="sk-ref">「双绽」</span> 并大招充能 <b>+20</b></p></div>'
+      +'<div class="sk-card"><div class="sk-card-h"><strong>落花</strong><span class="sk-card-cost c-hp">失 1 血 / 0 羽</span></div><p>自身失 <b>1</b> 血（可主动濒死，限 <b>1</b> 次），得 <b>2</b> 羽、摸 <b>1</b> 牌、<b>+1</b> 甲；削目标 <b>1</b> 甲（无甲则失 <b>1</b> 谋略）并造成 <b>1</b> 点穿甲伤害</p></div>'
+      +'<div class="sk-card"><div class="sk-card-h"><strong>眠花</strong><span class="sk-card-cost">耗 2 羽</span></div><p><b>+2</b> 甲、摸 <b>1</b> 牌（自选回 <b>1</b> 血或控血）；令目标 <b>感电</b> 并随机弃 <b>1</b> 手牌（无手牌改造成 <b>1</b> 点穿甲伤害）</p></div>'
+      +'<div class="sk-card"><div class="sk-card-h"><strong>葬花</strong><span class="sk-card-cost">耗 4 羽</span></div><p><b>+2</b> 甲、摸 <b>2</b> 牌；削目标 <b>1</b> 甲、令其失 <b>1</b> 血，追加 <span class="sk-ref">「月下花信」</span>（双绽中改目标额外失 <b>1</b> 血）</p></div>'
+      +'<div class="sk-card"><div class="sk-card-h"><strong>花烬</strong><span class="sk-card-cost c-gold">耗 6 羽</span></div><p><b>+3</b> 甲、摸 <b>2</b> 牌、得 <span class="sk-ref">「双绽」</span> 并充能 <b>+20</b>；令目标失 <b>2</b> 血、随机弃 <b>1</b> 手牌并失 <b>1</b> 谋略</p></div>'
       +'</div></div></div>'},
     origin_stars(c){return '<div class="sk-fmt'+(c?' sk-fmt-tip':'')+'">'
       +'<div class="sk-row"><span class="sk-tag t-gold">条件</span><div class="sk-txt">充能 <b>100</b>、冷却 <b>2</b> 轮，<b>每自身回合最多释放 1 次</b>，无视距离</div></div>'
