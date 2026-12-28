@@ -1,10 +1,10 @@
 {
-  "versionName": "1.4.0",
-  "gameVersion": "V134",
+  "versionName": "1.5.0",
+  "gameVersion": "V135",
   "platform": "windows",
   "arch": "x64",
   "url": "Wanjie-Windows-x64.exe",
-  "size": 97064955,
-  "sha256": "158a09888c20cb196d4ae523ce747f23283d13419afb11d04a6a16b5a310fdb1",
-  "contentCommit": "143557afba7dfa16b7397add98d1c29f1975a2ab"
+  "size": 102603019,
+  "sha256": "8de2e0b8db944b5f282b24ded19c6c96418f984643bb401509d6016d29454a7f",
+  "contentCommit": "32b54f6de482ac2505892011b38e6f1eeeaaa80f"
 }
