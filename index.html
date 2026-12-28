@@ -849,7 +849,8 @@ img[src*="jinx_origin_card.webp"]{object-position:20% 44%!important}
 #hero-modal-body:has(.org-gallery)>div:first-child:before{content:'';position:absolute;inset:0;background:linear-gradient(95deg,#0c1b38cb 5%,#131932f4 39%,#141830bd 72%,#101a3755),url('portraits/jinx_origin_card.webp') center 44%/cover;z-index:-1}
 #hero-modal-body:has(.org-gallery)>div:first-child .text-lg{font:italic 700 clamp(19px,3.4vw,30px)/1.18 Georgia,serif;color:#fff1d3;text-shadow:0 2px 6px #121635}
 #hero-modal-body:has(.org-gallery) .space-y-2>div.rounded-xl{background:linear-gradient(115deg,#1d2c49,#1f1b36);border-color:#9cc2ef3d}
-#hero-modal-body:has(.org-gallery) .space-y-2>div.rounded-xl:nth-child(5){border-color:#ffda8970}
+#hero-modal-body:has(.org-gallery) .space-y-2>div.rounded-xl:nth-child(4){border-color:#fbbf246b}
+#hero-modal-body:has(.org-gallery) .space-y-2>div.rounded-xl:nth-child(5){border-color:#f9a8d475}
 #hero-modal-body:has(.org-gallery) .space-y-2>div.rounded-xl:nth-child(6){border-color:#7cfbff80}
 .org-gallery{margin-block:10px;padding:9px 11px 11px;border:1px solid #b9b3d559;background:radial-gradient(ellipse at top,#51496e63,transparent 70%),#0f1b32;border-radius:14px}
 .org-gallery>header{display:flex;align-items:center;justify-content:center;gap:10px;letter-spacing:3px;color:#f6dfb5;font:600 13px/1.6 'Songti SC','SimSun',serif}
@@ -4799,7 +4800,10 @@ body.wss-zen-bg .wss-dock-pill {
   left: 0;
   top: 0;
   z-index: 9999;
-  width: min(336px, calc(100vw - 24px));
+  width: min(404px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
   pointer-events: none;
   opacity: 0;
   transform: translate3d(0, 6px, 0) scale(0.97);
@@ -4888,6 +4892,7 @@ body.wss-zen-bg .wss-dock-pill {
   line-height: 1.62;
   color: #e2e8f0;
   word-break: break-word;
+  white-space: pre-line;
 }
 .wss-tip-foot {
   margin-top: 8px;
@@ -9144,8 +9149,49 @@ body #battle-screen #player-dashboard #phone-actions #phone-self{
 
 .short81,.orig81,html.brief81 .long81{display:none!important}
 html.brief81 .short81{display:inline!important}
+html.brief81 div.short81{display:block!important}
 html.brief81 .orig81{display:block!important;font-size:12px;color:#b9ccd4;padding-top:4px}
 .orig81 summary{cursor:pointer;color:#82dfdb}
+/* 技能描述分点换行排版组件（全武将通用 + Jinx origin 专属结构化卡片） */
+.sk-fmt{display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:1.62;color:#e6eef8;white-space:normal}
+.sk-fmt b{color:#fff7d6;font-weight:700}
+.sk-fmt .sk-hl{color:#fde68a;font-weight:700}
+.sk-fmt .sk-ref{color:#a5f3fc;font-weight:600}
+.sk-row{display:flex;align-items:flex-start;gap:7px}
+.sk-tag{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:46px;padding:1px 6px;margin-top:2px;border-radius:5px;font-size:10.5px;font-weight:800;letter-spacing:.02em;line-height:1.45;background:rgba(148,163,184,.16);border:1px solid rgba(148,163,184,.34);color:#e2e8f0;white-space:nowrap}
+.sk-tag.t-gold{background:rgba(245,158,11,.18);border-color:rgba(251,191,36,.48);color:#fde68a}
+.sk-tag.t-cyan{background:rgba(6,182,212,.16);border-color:rgba(103,232,249,.45);color:#a5f3fc}
+.sk-tag.t-rose{background:rgba(244,63,94,.18);border-color:rgba(251,113,133,.5);color:#fecdd3}
+.sk-tag.t-violet{background:rgba(139,92,246,.2);border-color:rgba(196,181,253,.48);color:#ddd6fe}
+.sk-tag.t-emerald{background:rgba(16,185,129,.18);border-color:rgba(110,231,183,.46);color:#a7f3d0}
+.sk-txt{min-width:0;flex:1}
+.sk-box{display:flex;flex-direction:column;gap:5px;padding:7px 9px;border-radius:9px;background:rgba(7,13,26,.54);border:1px solid rgba(148,163,184,.2)}
+.sk-box-t{font-size:11px;font-weight:800;color:#fcd34d;letter-spacing:.03em}
+.sk-ul{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;list-style:none}
+.sk-ul li{position:relative;padding-left:12px}
+.sk-ul li::before{content:'•';position:absolute;left:1px;top:0;color:#7dd3fc;font-weight:900}
+.sk-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:2px}
+.sk-card{display:flex;flex-direction:column;gap:3px;padding:6px 8px;border-radius:8px;background:rgba(15,24,46,.74);border:1px solid rgba(148,163,184,.25)}
+.sk-card-h{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.sk-card-h strong{font-size:11.5px;font-weight:800;color:#fff3cd}
+.sk-card-cost{font-size:10px;font-weight:800;padding:0 6px;border-radius:999px;background:rgba(56,189,248,.16);border:1px solid rgba(125,211,252,.42);color:#bae6fd;white-space:nowrap}
+.sk-card-cost.c-hp{background:rgba(244,63,94,.2);border-color:rgba(251,113,133,.5);color:#fecdd3}
+.sk-card-cost.c-gold{background:rgba(245,158,11,.2);border-color:rgba(251,191,36,.52);color:#fde68a}
+.sk-card p{margin:0;font-size:11px;line-height:1.52;color:#d6e3f2}
+.sk-note{font-size:11px;line-height:1.48;color:#94a3b8;padding-left:2px}
+.sk-lines{display:flex;flex-direction:column;gap:4px}
+.sk-line{position:relative;padding-left:12px}
+.sk-line::before{content:'•';position:absolute;left:1px;top:0;color:#fbbf24;font-weight:900}
+.sk-tip-extras{margin-top:7px;padding-top:6px;border-top:1px dashed rgba(248,218,138,.24);display:flex;flex-direction:column;gap:3px;font-size:11px;line-height:1.5;color:#bae6fd;white-space:normal}
+.sk-tip-extra{position:relative;padding-left:11px}
+.sk-tip-extra::before{content:'▸';position:absolute;left:0;top:0;color:#fbbf24;font-size:10px}
+.sk-fmt-tip{font-size:11.5px;line-height:1.55;gap:5px}
+.sk-fmt-tip .sk-box{padding:5px 7px;gap:3px}
+.sk-fmt-tip .sk-cards{grid-template-columns:1fr;gap:4px}
+.sk-fmt-tip .sk-card{padding:4px 7px;gap:2px}
+.sk-fmt-tip .sk-tag{min-width:42px;font-size:10px;padding:0 5px}
+@media(max-width:520px){.sk-cards{grid-template-columns:1fr}}
+#quickSkills81 p{white-space:pre-line}
 [data-brief81]{border:1px solid #648fa4!important;background:#11273b!important;color:#c0dee9!important;padding:5px 9px!important;font-size:12px!important;white-space:nowrap;border-radius:6px 10px;min-height:32px}
 [data-brief81][aria-pressed=true]{background:#105055!important;border-color:#7addc7!important;color:#a0ffed!important}
 #quickSkills81:empty{display:none}
@@ -20214,7 +20260,7 @@ const Academy112=(()=>{
     body+='<div class="lm-bar112 lm-tools112">'+retry+(item?btn('hint',0,hint?'收起提示':'看下一步提示'):btn('hero',a.hero.id,'查看技能'))+'</div>';
     if(hint&&item)body+=msg(item.hint,'lm-hint112')
    }
-   if(item?.group===art||free())body+=getPlayerSkills(a).filter(k=>k.shared112).map(k=>msg(k.n+'　'+PRIMITIVES[k.e].desc,'lm-detail112')).join('');
+   if(item?.group===art||free())body+=getPlayerSkills(a).filter(k=>k.shared112).map(k=>'<div class="lm-detail112"><strong>'+esc(k.n)+'</strong>'+Brief81.formatRich(k.e,PRIMITIVES[k.e].desc,true)+'</div>').join('');
    const live=Ruse112.list(a);if(live.length)body+=live.map(z=>msg('等待 · '+z.title+'　'+z.rule,'lm-hint112')).join('');
    if(!item)body+=msg('本场使用预设牌，选牌费用自动支付。刷新行动只重开出牌窗口，补 2 牌、1 谋略和准备充能，不模拟完整回合。','lm-detail112');
    if(g.history112?.length)body+=title('伤害拆解')+Review112.html(g,8);
@@ -20238,7 +20284,7 @@ const Academy112=(()=>{
    '<article class="lm-advice112"><h3>'+esc(school[0])+' · 起手建议</h3>'+msg(school[1]+'每次自身准备刷新。'+school[2])+msg(opening112(h))+
    (first?msg('「'+first.n+'」与「'+alt.n+'」本回合只能选一招。'+(r.condition?'若'+r.condition+'，选变招还可以'+r.reward+'。':'')+(h.id===204?'缺血优先红牌，准备出杀优先黑牌。':h.id===1174?'先打不同类别，授业放在最后。':'')):'')+
    (counter?msg('对手怎么防　'+counter,'lm-hint112'):'')+'</article>'+
-   h.s.map(k=>{const p=PRIMITIVES[k.e];return '<article><div class="lm-tag112">'+(k.shared112?'变招':isSkillActiveClickable(k,{hero:h})?(getUltimateConfig(k,{hero:h})?'充能绝技':'主动'):'自动生效')+' · '+esc(p.type||'技能')+'</div><h3>'+esc(k.n)+'</h3>'+msg((p.desc||'')+linkedCost112(h,k))+'</article>'}).join('')
+   h.s.map(k=>{const p=PRIMITIVES[k.e],costTxt=linkedCost112(h,k);return '<article><div class="lm-tag112">'+(k.shared112?'变招':isSkillActiveClickable(k,{hero:h})?(getUltimateConfig(k,{hero:h})?'充能绝技':'主动'):'自动生效')+' · '+esc(p.type||'技能')+'</div><h3>'+esc(k.n)+'</h3>'+Brief81.formatRich(k.e,p.desc||'',false)+(costTxt?'<div class="sk-note" style="margin-top:4px">'+esc(costTxt.trim())+'</div>':'')+'</article>'}).join('')
  }
  function heroList(){
   const terms=state.term.toLowerCase().trim().split(/\s+/).filter(Boolean);
@@ -20334,7 +20380,66 @@ const Brief81=(()=>{
     leblanc_mirror:'每局首次将受伤时免伤并摸1。',
     leblanc_sigil:'每回合1次，射程3。造成1普通伤并留魔印。目标下次受伤耗印，随机弃1，再受1穿甲伤。印可净化、不叠加。',
     leblanc_distort:'每回合1次，不限距离。造成1穿甲伤并摸1。本回合造成过伤害，结束时向回合初状态恢复1点，先血后甲。',
-    leblanc_mimic:'充能100，冷却2回合。复刻本回合最近成功的魔印、迷踪或普通锦囊，不耗牌。沿用原目标，失效或超距不可用。'
+    leblanc_mimic:'充能100，冷却2回合。复刻本回合最近成功的魔印、迷踪或普通锦囊，不耗牌。沿用原目标，失效或超距不可用。',
+    origin_dream:'• 梦羽上限 8 层（每实际 +1 层充能 10，溢出不充能）；护甲上限 6 点\n• 准备摸 1 得 2 羽；每回合首伤/首受击各 +1；进出濒死各 +1，脱濒死得「双绽」\n• 已损 ≥3：首羽额外 +1｜已损 ≥4：无限距且月下 +1 伤｜已损 ≥5：首伤 +1 且双普通技独立',
+    origin_moon:'• 出牌限 1 次（已损不足 5 与听雨眠花共用；已损 ≥5 各自独立）\n• 摸 1 牌，射程内造成 2 点雷电伤（≥4 羽 +1，已损 ≥4 再 +1，最高 4，不耗羽）\n• 持有「双绽」时消耗并先结算一次「听雨眠花」',
+    companion112_2177:'• 无视距离施加 1 冰霜，四相择一（各限 1 次；已损 ≥4 减耗 1，已损 ≥5 减耗 2，最低 1 羽）\n• 落花（0羽）：失 1 血（可主动濒死限 1 次），+2 羽 +1 牌 +1 甲\n• 眠花（2羽）：+2 甲 +1 牌、弃敌 1 牌，自选回 1 血或控血\n• 葬花（4羽）：+2 甲 +2 牌、敌失 1 血，追加月下花信（双绽中改额外失 1 血）\n• 花烬（6羽）：+3 甲 +2 牌、敌失 2 血、+20 充能并得「双绽」',
+    origin_stars:'• 充能 100 / 冷却 2 轮 / 每回合限 1 次 / 无视距离\n• 耗全羽造穿甲伤：基础 2 + 每 2 羽 +1 + 已损≥3(+1) + 已损≥5(+1)（上限 7）\n• 自选其一（≥6 羽每项 +1）：生机回 1/2 血｜壁垒 +2/3 甲｜灵感摸 2/3 牌\n• 击杀返还 3 羽 +20 充能，冷却 −1 回合',
+    origin_dawn:'• 限定技（每局限 1 次）；「浮光永生」未脱濒死时二选一（可保留继续求救）\n• 新生：回至 3 血、+3 甲、摸 2 牌，满 8 羽满大招清冷却\n• 绝绽：回至 1 血、+3 甲、摸 3 牌，满 8 羽满大招清冷却，得「双绽」并重置普通技',
+    origin_blue:'• 濒死判定：牌伤翻判定异花色回 1 血；非牌效果免判定直接回 1 血\n• 被动濒死：进、出濒死各摸 1 牌、+1 谋略、+1 甲、+1 梦羽\n• 主动卖血濒死（每回合限 1 次）：免判定回 1 血，1 牌 1 谋 1 甲 +2 羽 +15 充能并得「双绽」'
+  };
+  const STRUCTURED={
+    origin_dream(c){return '<div class="sk-fmt'+(c?' sk-fmt-tip':'')+'">'
+      +'<div class="sk-box"><div class="sk-box-t">✧ 梦羽获取 · 上限 8 层</div><ul class="sk-ul">'
+      +'<li><b>准备阶段</b>：摸 <b>1</b> 张牌，获得 <b>2</b> 层梦羽</li>'
+      +'<li><b>每自身回合</b>：首次伤害他人、首次被他人伤害各得 <b>1</b> 层（准备时重置）</li>'
+      +'<li><b>进入/脱离濒死</b>：每次各得 <b>1</b> 层；脱离濒死另得 <span class="sk-ref">「双绽」</span>（不叠加、不递归）</li>'
+      +'<li><b>充能转化</b>：每实际新增 <b>1</b> 层梦羽为 <span class="sk-ref">「星海长明」</span> 充能 <b>10</b>（溢出不充能）</li>'
+      +'</ul></div>'
+      +'<div class="sk-box"><div class="sk-box-t">✦ 残血强化 · 按已损失体力累计生效</div>'
+      +'<div class="sk-row"><span class="sk-tag t-emerald">已损 ≥3</span><div class="sk-txt">每自身回合首次获得梦羽，额外 <b>+1</b> 层</div></div>'
+      +'<div class="sk-row"><span class="sk-tag t-gold">已损 ≥4</span><div class="sk-txt">攻击距离 <b>无限</b>，<span class="sk-ref">「月下花信」</span> 伤害 <b>+1</b></div></div>'
+      +'<div class="sk-row"><span class="sk-tag t-rose">已损 ≥5</span><div class="sk-txt">每自身回合首次对他人造成伤害 <b>+1</b>，<span class="sk-ref">「月下花信」</span> 与 <span class="sk-ref">「听雨眠花」</span> <b>不再共用次数</b></div></div>'
+      +'</div>'
+      +'<div class="sk-note">限制：自身护甲上限至多 <b>6</b> 点。</div>'
+      +'</div>'},
+    origin_moon(c){return '<div class="sk-fmt'+(c?' sk-fmt-tip':'')+'">'
+      +'<div class="sk-row"><span class="sk-tag t-cyan">次数</span><div class="sk-txt">出牌阶段限 <b>1</b> 次（已损体力不足 5 时与 <span class="sk-ref">「听雨眠花」</span> 共用；<b>已损 ≥5</b> 各自独立）</div></div>'
+      +'<div class="sk-row"><span class="sk-tag t-gold">基础</span><div class="sk-txt">摸 <b>1</b> 张牌，对射程内一人造成 <b>2</b> 点雷电伤害（不消耗梦羽）</div></div>'
+      +'<div class="sk-row"><span class="sk-tag t-rose">增伤</span><div class="sk-txt">发动时梦羽 <b>≥4</b> 层 <b>+1</b>；<b>已损 ≥4</b> 再 <b>+1</b>（单次最高 <b>4</b> 点）</div></div>'
+      +'<div class="sk-row"><span class="sk-tag t-violet">双绽</span><div class="sk-txt">持有 <span class="sk-ref">「双绽」</span> 时消耗之，先结算一次 <span class="sk-ref">「听雨眠花」</span>，再结算本招</div></div>'
+      +'</div>'},
+    companion112_2177(c){return '<div class="sk-fmt'+(c?' sk-fmt-tip':'')+'">'
+      +'<div class="sk-row"><span class="sk-tag t-cyan">规则</span><div class="sk-txt">选一名其他角色（无视距离），先施加 <b>1</b> 层冰霜，再从四相中择一（每相每回合限 <b>1</b> 次）</div></div>'
+      +'<div class="sk-row"><span class="sk-tag t-rose">残血</span><div class="sk-txt"><b>已损 ≥4</b> 消耗 <b>−1</b> 层，<b>已损 ≥5</b> 消耗 <b>−2</b> 层（消耗类最低 <b>1</b> 层）；<b>已损 ≥5</b> 与 <span class="sk-ref">「月下花信」</span> 各自独立</div></div>'
+      +'<div class="sk-box"><div class="sk-box-t">◈ 四相形态</div><div class="sk-cards">'
+      +'<div class="sk-card"><div class="sk-card-h"><strong>落花</strong><span class="sk-card-cost c-hp">失 1 血 / 0 羽</span></div><p>失去 <b>1</b> 血（可主动濒死，每自身回合限 <b>1</b> 次），得 <b>2</b> 梦羽、摸 <b>1</b> 牌、<b>+1</b> 甲</p></div>'
+      +'<div class="sk-card"><div class="sk-card-h"><strong>眠花</strong><span class="sk-card-cost">耗 2 羽</span></div><p><b>+2</b> 甲、摸 <b>1</b> 牌、随机弃目标 <b>1</b> 手牌，自选回复 <b>1</b> 血或控血</p></div>'
+      +'<div class="sk-card"><div class="sk-card-h"><strong>葬花</strong><span class="sk-card-cost">耗 4 羽</span></div><p><b>+2</b> 甲、摸 <b>2</b> 牌、目标失 <b>1</b> 血，追加 <span class="sk-ref">「月下花信」</span>（双绽中改目标额外失 <b>1</b> 血）</p></div>'
+      +'<div class="sk-card"><div class="sk-card-h"><strong>花烬</strong><span class="sk-card-cost c-gold">耗 6 羽</span></div><p><b>+3</b> 甲、摸 <b>2</b> 牌、目标失 <b>2</b> 血，得 <span class="sk-ref">「双绽」</span> 并大招充能 <b>+20</b></p></div>'
+      +'</div></div></div>'},
+    origin_stars(c){return '<div class="sk-fmt'+(c?' sk-fmt-tip':'')+'">'
+      +'<div class="sk-row"><span class="sk-tag t-gold">条件</span><div class="sk-txt">充能 <b>100</b>、冷却 <b>2</b> 轮，<b>每自身回合最多释放 1 次</b>，无视距离</div></div>'
+      +'<div class="sk-box"><div class="sk-box-t">✦ 穿甲伤害 · 消耗全部梦羽（上限 7 点）</div><ul class="sk-ul">'
+      +'<li>基础 <b>2</b> 点 ＋ 每 <b>2</b> 层梦羽 <b>+1</b> 点</li>'
+      +'<li>按已损体力额外增伤：<b>已损 ≥3</b> 时 <b>+1</b>，<b>已损 ≥5</b> 再 <b>+1</b></li>'
+      +'</ul></div>'
+      +'<div class="sk-row"><span class="sk-tag t-cyan">自选</span><div class="sk-txt">发动时三选一（消耗 <b>≥6</b> 羽每项 <b>+1</b>）：<b>生机</b> 回 1/2 血 · <b>壁垒</b> +2/3 甲 · <b>灵感</b> 摸 2/3 牌</div></div>'
+      +'<div class="sk-row"><span class="sk-tag t-emerald">击杀</span><div class="sk-txt">击杀目标后返还 <b>3</b> 层梦羽、<b>+20</b> 充能，冷却 <b>−1</b> 回合</div></div>'
+      +'</div>'},
+    origin_dawn(c){return '<div class="sk-fmt'+(c?' sk-fmt-tip':'')+'">'
+      +'<div class="sk-row"><span class="sk-tag t-violet">时机</span><div class="sk-txt">限定技，每局限 <b>1</b> 次。若 <span class="sk-ref">「浮光永生」</span> 未能让你脱离濒死，可在求救前二选一（保留则继续求救且不耗次数）</div></div>'
+      +'<div class="sk-cards">'
+      +'<div class="sk-card"><div class="sk-card-h"><strong>🌸 新生</strong><span class="sk-card-cost">3 血稳态</span></div><p>回至 <b>3</b> 血、<b>+3</b> 甲、摸 <b>2</b> 牌；补满 <b>8</b> 层梦羽，大招充满并清冷却</p></div>'
+      +'<div class="sk-card"><div class="sk-card-h"><strong>✧ 绝绽</strong><span class="sk-card-cost c-hp">1 血极限</span></div><p>回至 <b>1</b> 血、<b>+3</b> 甲、摸 <b>3</b> 牌；补满 <b>8</b> 层梦羽，大招充满并清冷却，立得 <span class="sk-ref">「双绽」</span> 并重置 <span class="sk-ref">「月下花信」</span> 与 <span class="sk-ref">「听雨眠花」</span></p></div>'
+      +'</div>'
+      +'<div class="sk-note">限制：大招每个自身回合仍限释放 <b>1</b> 次。</div>'
+      +'</div>'},
+    origin_blue(c){return '<div class="sk-fmt'+(c?' sk-fmt-tip':'')+'">'
+      +'<div class="sk-row"><span class="sk-tag t-cyan">判定</span><div class="sk-txt">进入濒死时，牌伤翻判定牌，<b>异花色</b>则体力回至 <b>1</b> 点；非牌效果免判定直接回至 <b>1</b> 点</div></div>'
+      +'<div class="sk-row"><span class="sk-tag t-emerald">被动</span><div class="sk-txt">外部致濒死时，进入与脱离濒死<b>各</b>摸 <b>1</b> 牌、<b>+1</b> 谋略、<b>+1</b> 甲、<b>+1</b> 梦羽</div></div>'
+      +'<div class="sk-row"><span class="sk-tag t-rose">卖血</span><div class="sk-txt">自身主动卖血进濒死并复活（每自身回合限 <b>1</b> 次）：免判定直接回至 <b>1</b> 血，合并基础补给（1 牌 / 1 谋 / 1 甲 / 1 梦羽），并额外触发 <b>失重共鸣</b>（<b>+1</b> 梦羽、<b>+15</b> 大招充能、得 <span class="sk-ref">「双绽」</span>）</div></div>'
+      +'</div>'}
   };
   function short(s){
     return String(s||'').replace(/\s+/g,'').replace(/[⚙🔥❄⚡🧪☀🌙✅❌️]/gu,'')
@@ -20352,8 +20457,8 @@ const Brief81=(()=>{
   }
   function summary(id){
     const pr=PRIMITIVES[id];if(!pr)return '';
-    if(pr.refit110)return short(pr.desc);
     if(custom[id])return custom[id];
+    if(pr.refit110)return short(pr.desc);
     if(pr.chronicle&&pr.condition&&pr.reward){
       const main=pr.desc.split(' 加成条件')[0].replace('出牌阶段限一次，指定其他存活角色，无视距离。','');
       return '出牌限1次，选其他存活角色，不限距。'+short(main)+'。发动前若'+short(pr.condition)+'，结算后'+short(pr.reward)+'。';
@@ -20363,10 +20468,53 @@ const Brief81=(()=>{
   }
   const enabled=()=>document.documentElement.classList.contains('brief81');
   const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const hl=s=>esc(s)
+    .replace(/(【[^】]{1,20}】)/g,'<span class="sk-hl">$1</span>')
+    .replace(/(「[^」]{1,18}」)/g,'<span class="sk-ref">$1</span>');
+  function splitPoints(raw){
+    const text=String(raw||'').trim();
+    if(!text)return [];
+    if(text.includes('\n'))return text.split(/\n+/).map(x=>x.replace(/^[•·▪\-]\s*/,'').trim()).filter(Boolean);
+    const out=[];let cur='',depth=0;
+    const splitLong=text.length>=46;
+    for(let i=0;i<text.length;i++){
+      const ch=text[i],next=text[i+1]||'';
+      if(ch==='（'||ch==='(')depth++;
+      else if((ch==='）'||ch===')')&&depth>0)depth--;
+      if(depth===0&&ch==='【'&&cur.trim().length>=8&&/[。！？；：\s]$/.test(cur)){
+        out.push(cur.trim());cur=ch;continue;
+      }
+      cur+=ch;
+      if(depth===0){
+        if(ch==='；'){out.push(cur.slice(0,-1).trim());cur='';}
+        else if(splitLong&&(ch==='。'||ch==='！')&&next&&next!=='”'&&next!=='」'&&next!=='）'){
+          out.push(cur.trim());cur='';
+        }
+      }
+    }
+    if(cur.trim())out.push(cur.trim());
+    return out.map(x=>x.replace(/^[•·▪]\s*/,'').trim()).filter(Boolean);
+  }
+  function formatPlain(raw,compact=false){
+    const pts=splitPoints(raw);
+    if(!pts.length)return '';
+    const cls='sk-fmt'+(compact?' sk-fmt-tip':'');
+    if(pts.length===1)return '<div class="'+cls+'">'+hl(pts[0])+'</div>';
+    return '<div class="'+cls+'"><div class="sk-lines">'+pts.map(p=>'<div class="sk-line">'+hl(p)+'</div>').join('')+'</div></div>';
+  }
+  function formatRich(id,rawText,compact=false){
+    if(id&&STRUCTURED[id])return STRUCTURED[id](compact);
+    return formatPlain(rawText??PRIMITIVES[id]?.desc??'',compact);
+  }
   function pair(id,original,details=false){
     const full=PRIMITIVES[id]?.desc||original||'',brief=summary(id)||short(full);
-    return '<span class="long81">'+esc(original??full)+'</span><span class="short81">'+esc(brief)+'</span>'+
-      (details?'<details class="orig81"><summary>查看完整说明</summary>'+esc(full)+'</details>':'');
+    if(details){
+      const richFull=formatRich(id,original??full,false);
+      const richBrief=formatPlain(brief,false);
+      return '<div class="long81">'+richFull+'</div><div class="short81">'+richBrief+'</div>'+
+        '<details class="orig81"><summary>查看完整说明</summary>'+richFull+'</details>';
+    }
+    return '<span class="long81">'+esc(original??full)+'</span><span class="short81">'+esc(brief.replace(/\n+/g,' '))+'</span>';
   }
   function tip(host){
     const data=host.dataset,full=data.wssTipBody||'';
@@ -20375,8 +20523,26 @@ const Brief81=(()=>{
     if(data.wssTipKind!=='skill')return full;
     const id=data.skillEff,pr=PRIMITIVES[id];
     if(!pr||!full.includes(pr.desc))return short(full);
-    const extra=full.slice(full.indexOf(pr.desc)+pr.desc.length);
-    return summary(id)+short(extra);
+    const extra=full.slice(full.indexOf(pr.desc)+pr.desc.length).replace(/^\s*[｜|]\s*/,'');
+    return summary(id)+(extra?' ｜ '+short(extra):'');
+  }
+  function renderTip(el,data){
+    if(!el)return;
+    const raw=String(data?.body||'').trim();
+    if(data?.kind!=='skill'){
+      el.textContent=raw;return;
+    }
+    const parts=raw.split(/\s*[｜|]\s*/).map(s=>s.trim()).filter(Boolean);
+    let main=(parts.shift()||'').replace(/^\[[^\]]{1,16}\]\s*/,'');
+    const id=data.skillEff||'';
+    let html='';
+    if(!enabled()&&id&&STRUCTURED[id])html=STRUCTURED[id](true);
+    else if(enabled()&&id&&custom[id])html=formatPlain(custom[id],true);
+    else html=formatPlain(main,true);
+    if(parts.length){
+      html+='<div class="sk-tip-extras">'+parts.map(x=>'<div class="sk-tip-extra">'+hl(x)+'</div>').join('')+'</div>';
+    }
+    el.innerHTML=html;
   }
   function sync(){
     const on=enabled();
@@ -20390,13 +20556,13 @@ const Brief81=(()=>{
       const seen=new Set();
       if(on)for(const b of document.querySelectorAll('#player-skills-bar [data-skill-eff]')){
         const line=document.createElement('p'),strong=document.createElement('strong');
-        strong.textContent=b.dataset.wssTipTitle+'　';
-        const parts=tip(b).split('｜').filter(t=>{if(!t.startsWith('扶危'))return true;if(seen.has(t))return false;seen.add(t);return true});
-        line.append(strong,parts.join(' ｜ '));list.append(line);
+        strong.textContent=b.dataset.wssTipTitle+'\n';
+        const parts=tip(b).split(/\s*[｜|]\s*/).filter(t=>{if(!t.startsWith('扶危'))return true;if(seen.has(t))return false;seen.add(t);return true});
+        line.append(strong,parts.join('\n▸ '));list.append(line);
       }
     }
   }
-  return {summary,pair,tip,sync,enabled,short};
+  return {summary,pair,tip,renderTip,formatRich,formatPlain,sync,enabled,short};
 })();
 
 function getPlayerSkills(p) {
@@ -20882,7 +21048,7 @@ function canReachTarget(actor, target, ctx = {}) {
 
 // 2. UNIFIED CUSTOM MARK / TOKEN ENGINE (Anti-Homogenization)
 const HERO_MARKS_REGISTRY = {
-  origin_dream:{name:'梦羽',icon:'✧',max:8,persist:true,dispellable:false,color:'#dfcaff',desc:'上限 8 层，每实际新增 1 层为星海长明充能 10（溢出不充能）。按已损失体力累计强化：已损 ≥3 每回合首羽 +1；已损 ≥4 无限攻击距离且月下花信 +1 伤；已损 ≥5 首次造成伤害 +1 且双普通技独立。'},
+  origin_dream:{name:'梦羽',icon:'✧',max:8,persist:true,dispellable:false,color:'#dfcaff',desc:'上限 8 层，每实际 +1 层为星海长明充能 10（溢出不充能）\n• 已损 ≥3：每自身回合首次得梦羽 +1 层\n• 已损 ≥4：无限攻击距离，且月下花信伤害 +1\n• 已损 ≥5：每回合首次造伤 +1，且双普通技独立'},
   yan_impeach: {name:'弹章',icon:'⚠',max:1,persist:false,dispellable:false,color:'#ff8296',desc:'不可驱散。下次自身准备前，受到其他角色的第一笔伤害 +1 且穿甲，随后移除。'},
   hex_parts:     { name: '海克斯零件', icon: '⚙️', max: 4, persist: true,  dispellable: false, color: '#38bdf8', desc: '爆爆专属：达到4层且已成功引爆至少1次发条猴炸弹时自动触发【微光蜕变】觉醒，并按比例转化为狂躁与大招充能。' },
   shimmer_adapt: { name: '微光适应',   icon: '🧪', max: 2, persist: false, dispellable: false, color: '#e879f9', desc: '觉醒过渡缓冲：单次受击伤害-1，随回合衰减完成后解锁全额射程与爆发。' },
@@ -21163,7 +21329,7 @@ function openOpponentDetail(playerIdx) {
         <span class="text-xs font-extrabold ${sk.st==='std_derived' ? 'text-rose-300' : getBaseEff(sk.e).startsWith('neg_') ? 'text-rose-300' : 'text-amber-300'}">${sk.st==='std_derived' ? '🌟' : getBaseEff(sk.e).startsWith('neg_') ? '☠️' : '✨'}【${sk.n}】${badge ? ` <span class="text-[10px] text-cyan-300">[${badge}]</span>` : ''}</span>
         <span class="text-[9.5px] px-1.5 py-0.5 rounded text-white font-bold" style="background:${st.color}">${st.name}</span>
       </div>
-      <div class="text-[11px] text-slate-300 leading-relaxed">${Brief81.pair(sk.e,undefined,true)}${(sk.st && (sk.st.startsWith('u') || sk.st === 'std_lord') && st.rule) ? `<div class="mt-0.5 text-[10px] text-cyan-300/90">◈ ${st.name}：${st.rule}</div>` : ''}</div>
+      <div class="text-[11px] text-slate-200 mt-1.5 leading-relaxed">${Brief81.pair(sk.e,undefined,true)}${(sk.st && (sk.st.startsWith('u') || sk.st === 'std_lord') && st.rule) ? `<div class="mt-1 text-[10px] text-cyan-300/90">◈ ${st.name}：${st.rule}</div>` : ''}</div>
       ${derivedPreview}
     </div>`;
   }).join('');
@@ -27185,7 +27351,7 @@ function openHeroModal(hid) {
             </div>
             <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 ${getBaseEff(s.e).startsWith('neg_')?'text-rose-300':'text-slate-300'}">${getBaseEff(s.e).startsWith('neg_')?'双刃':uCfg?s.st==='std_limit'?'本局一次':'充能技':s.e==='origin_dawn'?'濒死时可选':isSkillActiveClickable(s,{hero:h})?'出牌阶段':'自动触发'}</span>
           </div>
-          <div class="text-xs text-slate-200 mt-1">${Brief81.pair(s.e,undefined,true)}</div>
+          <div class="text-xs text-slate-200 mt-2 leading-relaxed">${Brief81.pair(s.e,undefined,true)}</div>
           ${uCfg ? `<div class="mt-1.5 p-2 rounded-lg bg-amber-950/45 border border-amber-400/40 text-[11px] text-amber-100 flex flex-wrap items-center justify-between gap-1.5"><span><strong class="text-amber-300">⚡ 充能途径（满${uCfg.maxCharge}且冷却${uCfg.maxCd}轮归0）：</strong>${uFormula}${uCfg.reqMark ? ` · <strong class="text-rose-300">前置：需${uCfg.reqMark.label}</strong>` : ''}</span><button type="button" onclick="document.getElementById('hero-modal').classList.add('hidden');switchTab('rules');setTimeout(()=>{const b=document.querySelector('[data-rchap=ult_guide]');if(b)b.click();},60)" class="px-2 py-0.5 rounded bg-amber-500/25 hover:bg-amber-500/40 border border-amber-300/50 text-amber-200 text-[10px] font-bold shrink-0">📖 充能全解 ▸</button></div>` : ''}
           ${PRIMITIVES[s.e] && PRIMITIVES[s.e].derived ? `<div class="mt-1.5 p-2 rounded-lg bg-rose-950/45 border border-rose-500/40 text-[11px] text-rose-200"><strong class="text-rose-300">🌟 觉醒/达成解锁衍生技【${PRIMITIVES[s.e].derived.n}】：</strong>${Brief81.pair(PRIMITIVES[s.e].derived.e)}</div>` : ''}
           ${st.rule ? `<p class="text-[10px] text-slate-400 mt-1">机制说明（${st.name}）：${st.rule}</p>` : ''}
@@ -33396,6 +33562,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       return {
         host,
         kind: host.dataset.wssTipKind,
+        skillEff: host.dataset.skillEff || '',
         title: host.dataset.wssTipTitle || '',
         badge: host.dataset.wssTipBadge || (host.dataset.wssTipKind === 'card' ? '卡牌' : host.dataset.wssTipKind === 'equip' ? '装备' : '技能'),
         meta: host.dataset.wssTipMeta || '',
@@ -33457,7 +33624,8 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     tipBadge.textContent = data.badge || '信息';
     if (data.meta) { tipMeta.textContent = data.meta; tipMeta.classList.remove('hidden'); }
     else tipMeta.classList.add('hidden');
-    tipBody.textContent = data.body || '';
+    if (typeof Brief81 !== 'undefined' && Brief81.renderTip) Brief81.renderTip(tipBody, data);
+    else tipBody.textContent = data.body || '';
     if (data.foot) { tipFoot.textContent = data.foot; tipFoot.classList.remove('hidden'); }
     else tipFoot.classList.add('hidden');
     tipEl.classList.toggle('touch-mode', !!isTouch);
