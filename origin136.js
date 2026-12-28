@@ -267,7 +267,7 @@ globalThis.Origin136=(()=>{
    D.documentElement.dataset.face136=next;
    if(persist)try{localStorage.setItem(faceKey,next)}catch{}
    reflectFace(D);
-   if(change){
+   if(change&&!idleCanvas){
      const host=idleHost||D.querySelector('#hero-modal-body[data-hero136="2177"] .wss-detail-portrait[data-rest136],figure[data-rest136]');
      if(host?.isConnected)rest136(host);
    }
@@ -275,7 +275,7 @@ globalThis.Origin136=(()=>{
  function facePicker(){
    const bar=D.createElement('section');bar.className='face-pick136';
    bar.setAttribute('role','group');bar.setAttribute('aria-label','Jinx（origin）头像形态');
-   bar.innerHTML='<span>Jinx 头像</span><button type="button" data-face-option136="still">静态原画</button><button type="button" data-face-option136="live">动态立绘</button>';
+   bar.innerHTML='<span>Jinx 头像</span><button type="button" data-face-option136="still">静态头像</button><button type="button" data-face-option136="live">动态头像</button>';
    for(const b of bar.querySelectorAll('button')){
      b.setAttribute('data-ink-off','');b.onclick=()=>chooseFace(b.dataset.faceOption136)
    }
@@ -1041,7 +1041,7 @@ globalThis.Origin136=(()=>{
    idleHost=host;idleCanvas=null;
    if(!host)return;
    host.dataset.rest136="";
-   if(!moving()||M.small()||D.hidden)return;
+   if(M.small()||D.hidden)return;
    warm();
    const el=idleCanvas=D.createElement('canvas');el.className='drift136';el.setAttribute('aria-hidden','true');
    if(host.querySelector('figcaption'))host.querySelector('figcaption').before(el);else host.append(el);
@@ -1058,12 +1058,17 @@ globalThis.Origin136=(()=>{
        try{
          c=el.getContext('2d');c.resetTransform();W=el.width;H=el.height;L=0;
          const t=now*.00132,wide=W/H>1.48;
-         c.drawImage(atlas.deep,0,0,W,H);
-         c.save();c.globalAlpha=.6;c.drawImage(atlas.spiral,W*.32,0,W*.83,H*.82);
-         c.drawImage(atlas.surf,0,0,W,H*.35);c.globalAlpha=.67;
-         c.drawImage(rig.back,-W*.095+sin(t)*W*.035,0,W*1.27,H*.82);c.restore();
-         const size=max(W*1.16,H*1.08);
-         actor(W*(wide?.31:.369)+sin(t)*W*.018,H*(wide?.41:.448)+cos(t)*H*.03,size,t,0,0,-.04);
+         // The scene has its own clock. Only the subject can hold a fixed pose.
+         ocean(t,false,false);
+         const size=max(W*1.16,H*1.08),x=W*(wide?.31:.369),y=H*(wide?.41:.448);
+         orbit(W*.48,H*.483,W*.437,t*.69,ice,-.46);
+         orbit(W*.5,H*.522,W*.473,-t*.42,gold,.31);
+         if(moving())actor(x+sin(t)*W*.018,y+cos(t)*H*.03,size,t,0,0,-.04);
+         else actor(x,y,size,0,0);
+         for(let j=0;j<9;j++){
+           const z=(seed(j+47)+t*.073)%1;
+           blit('petal',W*(.72+.25*seed(j)+.052*sin(t+j)),H*z,12+6*seed(j),22+9*seed(j),t+j,.8)
+         }
          for(let i=0;i<10;i++){
            const s=4+W*.059*seed(i+82);
            blit('bubble',W*seed(i)+sin(i+t)*W*.024,((seed(i+29)+1-(t%tau)/tau)%1)*H,s,s,0,.65)
