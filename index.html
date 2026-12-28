@@ -13075,7 +13075,7 @@ body #btn-install-app{display:flex!important}
       <small><span>Windows 10 / 11 · x64 · 98.0 MB</span><a href="https://charliew20192025.github.io/wanshisha-qianjiangji/download/#windows" target="_blank" rel="noopener">安装说明</a></small>
     </div>
       <p>安卓手机可用系统浏览器下载，无需另装 Chrome。微信或 QQ 未开始下载时，请从右上角菜单选择用浏览器打开。</p>
-      <a class="get104" href="https://charliew20192025.github.io/wanshisha-qianjiangji/download/#mobile" target="_blank" rel="noopener">下载安卓 App</a>
+      <a class="get104" href="https://charliew20192025.github.io/wanshisha-qianjiangji/download/" target="_blank" rel="noopener">下载安卓 App</a>
       <a class="more104" href="https://raw.githubusercontent.com/CharlieW20192025/wanshisha-qianjiangji/main/download/Wanshisha.apk" target="_blank" rel="noopener">备用直链下载 APK</a>
       <p>iPhone 和 iPad 请用 Safari 打开游戏，点分享，选择「添加到主屏幕」。</p>
       <button id="btn-pwa-native-install" class="hidden w-full py-2 text-emerald-300 font-bold">添加网页到主屏幕</button>
@@ -13218,7 +13218,8 @@ const Atlas = (() => {
   const log = msg=>addLog('📜 '+msg,'text-amber-200');
   const note = (p,c)=>log(getHeroDisplayName(p)+' · '+def(c).name+'　'+def(c).desc);
   const gain = (p,n=1)=>drawCards(p,n);
-  const find = (p,test,n=1)=>{ // 只查当前摸牌堆，不复制实体牌或翻动弃牌堆。
+  const find = (p,test,n=1)=>{ // 牌堆为空时先重洗弃牌堆，非空时只查当前摸牌堆不翻动弃牌堆。
+    if(!G.deck.length)ensureDeck(1);
     let got=0;
     for(let i=G.deck.length-1;i>=0&&got<n;i--)if(test(G.deck[i])){p.hand.push(G.deck.splice(i,1)[0]);got++}
     return got;
@@ -13237,14 +13238,17 @@ const Atlas = (() => {
     return askHumanResponse(title,detail+'（放弃则自动选择）',cards,a).then(c=>cards.includes(c)?c:best);
   }
   async function draft(a,n,keep=1,bury=true){
-    // 选择完毕才移动实体牌，取消回合不会留下未归还的牌。
-    const match=G, top=G.deck.slice(-n).reverse(), chosen=[];
+    // 选择完毕才移动实体牌，取消回合不会留下未归还的牌。牌堆不足时先将弃牌堆洗入牌底以保牌顶顺序。
+    ensureDeck(n);
+    const match=G, takeN=Math.min(n,G.deck.length);
+    if(!takeN)return;
+    const top=G.deck.slice(-takeN).reverse(), chosen=[];
     while(top.length&&keep-->0){
       const c=await choose(a,top,'选取牌堆顶的牌',bury?'其余沉底':'其余按原顺序放回',x=>BattleAI.keep(a,x));
       if(G!==match||G.over||!a.alive)return;
       chosen.push(c);top.splice(top.indexOf(c),1);
     }
-    G.deck.splice(-n);
+    G.deck.splice(G.deck.length-takeN,takeN);
     a.hand.push(...chosen);
     if(bury)G.deck.unshift(...top.reverse());else G.deck.push(...top.reverse());
   }
@@ -13272,7 +13276,7 @@ const Atlas = (() => {
   const hand = a=>a.hand.length>=2?12:0;
   const healValue = a=>wounded(a)?(a.hp<=2?28:14):0;
   const hard = (a,t)=>t.shield?10:0;
-  const guard = a=>a.shield<(a.maxShield??a.maxHp)?10:0;
+  const guard = a=>a.shield<getShieldCap(a)?10:0;
   const sameSuit = a=>new Set(a.hand.map(c=>c.suit)).size;
   const colors = a=>new Set(a.hand.map(c=>c.color)).size;
   const cutQuota = (a,n=1)=>a.atlasCuts=(a.atlasCuts||0)+n;
@@ -13305,8 +13309,12 @@ const Atlas = (() => {
   byId.get('damascus').desc='持有期间，你造成的伤害无视护甲。';
   byId.get('plague').desc='梅花判定受到1点穿甲伤害，否则传给下家。';
   play('volley_arrow','目标出闪，否则受1伤。你本回合已出杀则再摸1牌。',async(a,t,c)=>{
-    if(!await requestCardFromPlayer(t,'dodge','连珠箭','是否出闪？',{actor:a,triggerCard:c,target:t}))await harm(a,t,1,'trick',c);
-    if(a.alive&&!G.over&&a.slashesUsed>0)gain(a);
+    const match=G;
+    if(!await requestCardFromPlayer(t,'dodge','连珠箭','是否出闪？',{actor:a,triggerCard:c,target:t})){
+      if(G!==match||G.over||!a.alive||!t.alive)return;
+      await harm(a,t,1,'trick',c);
+    }
+    if(G===match&&a.alive&&!G.over&&a.slashesUsed>0)gain(a);
   },a=>a.slashesUsed>0?12:4);
   play('elixir','获得1甲，清除全部感电与冰霜。',a=>{a.shield++;a.marks.frost=a.marks.shock=0},a=>tags(a).length?15:guard(a));
   play('charge_talisman','本回合出杀次数+1、射程+2。摸1牌。',a=>{cutQuota(a);a.tempRangeBonus+=2;gain(a)},a=>hasCut(a)?18:9);
@@ -13336,8 +13344,8 @@ const Atlas = (() => {
   play('beauty_trap','随机弃目标1张手牌，红色则你回1血，黑色则其失1甲。',(a,t)=>{const c=take(t);if(c){discard(c);if(c.color==='red')heal(a);else t.shield--}},useful);
   play('flee_best','本回合若尚未出杀，回复1血并清空判定区，否则摸1。',a=>{if(a.slashesUsed>0)gain(a);else{heal(a);purge(a)}},a=>a.slashesUsed?6:a.delayed.length?15:healValue(a));
   play('borrow_arrows','从牌堆取至多2张杀或箭，未找到则摸1。',a=>{if(!find(a,isCut,2))gain(a)});
-  play('burn_camps','其他角色各失1甲，无甲者改受1层灼烧。',a=>{for(const t of most(a,p=>p.shield))if(t.shield)t.shield--;else mark(a,t,'burn')});
-  play('flood_seven','其他角色有装备则装备退回手中1件，否则受冰霜。',a=>{for(const t of most(a,p=>p.hp)){const c=gear(t)[0];if(c)t.hand.push(strip(t,def(c).slot));else mark(a,t,'frost')}});
+  play('burn_camps','其他角色各失1甲，无甲者改受1层灼烧。',a=>{for(const t of clockwisePlayers(a,false))if(!G.saga129||!Saga129.ally(a,t)){if(t.shield)t.shield--;else mark(a,t,'burn')}});
+  play('flood_seven','其他角色有装备则装备退回手中1件，否则受冰霜。',a=>{for(const t of clockwisePlayers(a,false))if(!G.saga129||!Saga129.ally(a,t)){const c=gear(t)[0];if(c)t.hand.push(strip(t,def(c).slot));else mark(a,t,'frost')}});
 
   // 延时牌只结算一次。对自己使用的灾变采用风险与收益判定。
   judge('frostbite','黑色判定受冰霜，本回合出杀次数-1。',(p,c)=>{if(c.color==='black'){mark(null,p,'frost');cutQuota(p,-1)}});
@@ -13374,10 +13382,10 @@ const Atlas = (() => {
   strike('seven_star','点数≥10的杀不可闪。',(p,x)=>rank(x.card)>=10,(p,x)=>x.sure=true);
   hit('yitian','若你无甲则获得1甲。',ward,unarmored);
   strike('qinggang','对穿戴防具的目标，杀无视护甲。',(p,x)=>x.t.equips.armor,(p,x)=>x.pierce=true);
-  hit('twin_swords','若目标手牌更多，夺1牌。',(p,x)=>steal(p,x.t),(p,x)=>x.t.hand.length>p.hand.length);
+  hit('twin_swords','若目标手牌更多，夺1牌。',(p,x)=>steal(p,x.t),(p,x)=>x.t.alive&&x.t.hand.length>p.hand.length);
   dodge('rock_axe','目标失去2甲。',(p,x)=>x.t.shield-=2);
-  hit('qilin_bow','弃目标坐骑。',(p,x)=>disarm(x.t,'mount'),(p,x)=>x.t.equips.mount);
-  hit('feather_fan','附加灼烧。',(p,x)=>mark(p,x.t,'burn'));
+  hit('qilin_bow','弃目标坐骑。',(p,x)=>disarm(x.t,'mount'),(p,x)=>x.t.alive&&x.t.equips.mount);
+  hit('feather_fan','附加灼烧。',(p,x)=>mark(p,x.t,'burn'),(p,x)=>x.t.alive);
   dodge('frost_sword','使目标冰霜。',(p,x)=>mark(p,x.t,'frost'));
   strike('three_blade','本回合打出第3张牌起，杀伤害+1。',p=>p.cardsPlayedThisTurn>=3,(p,x)=>x.dmg++);
   dodge('wu_six_swords','获2谋略并获1甲。',p=>{addStrat(p,2);ward(p)});
@@ -13385,10 +13393,10 @@ const Atlas = (() => {
   strike('excalibur','红色杀命中后摸1牌。',(p,x)=>x.card.color==='red',(p,x)=>x.draw=true);
   strike('longinus','距离≥2时杀穿甲。',(p,x)=>calcSeatDistance(p.idx,x.t.idx)>=2,(p,x)=>x.pierce=true);
   hit('mjolnir','给存活目标感电。',(p,x)=>mark(p,x.t,'shock'),(p,x)=>x.t.alive);
-  hit('trident','若目标仍有甲，夺取1甲。',(p,x)=>{x.t.shield--;ward(p)},(p,x)=>x.t.shield);
+  hit('trident','若目标仍有甲，夺取1甲。',(p,x)=>{x.t.shield--;ward(p)},(p,x)=>x.t.alive&&x.t.shield);
   strike('achilles_spear','对体力≤2的角色出杀不可闪。',(p,x)=>x.t.hp<=2,(p,x)=>x.sure=true);
   strike('infinity_edge','J/Q/K的杀伤害+1并穿甲。',(p,x)=>rank(x.card)>10,(p,x)=>{x.dmg++;x.pierce=true});
-  strike('trinity_force','本回合已出过锦囊时，首张杀命中摸1并追加出杀次数。',p=>p._tricksThisTurn&&p.slashesUsed===1,(p,x)=>{x.draw=true;cutQuota(p)});
+  hit('trinity_force','本回合已出过锦囊时，首张杀命中摸1并追加出杀次数。',p=>{gain(p);cutQuota(p)},p=>p._tricksThisTurn&&p.slashesUsed===1);
   once('bloodthirster','hit','杀造成体力伤害后回1血。',(p,x)=>x.hurt&&wounded(p),heal);
   resist('vine_armor','普通伤害-1，火伤+1。',(p,x)=>['normal','fire'].includes(x.type),(p,x)=>x.dmg+=x.type==='fire'?1:-1);
   start('mingguang','清除灼烧，有灼烧则摸1牌。',p=>p.marks.burn,p=>{p.marks.burn=0;gain(p)});
@@ -13412,7 +13420,7 @@ const Atlas = (() => {
   start('ferghana','体力较低（≤2）时，出杀次数+1。',p=>p.hp<=2,p=>cutQuota(p));
   end('wuzhui','本回合造成至少2伤，回复1血。',p=>p.dmgDealtThisTurn>=2&&wounded(p),heal);
   start('jade_lion','若无甲，获1甲并清除感电。',unarmored,p=>{ward(p);p.marks.shock=0});
-  hit('mongol_steed','若目标手牌≥3张，随机弃其1张。',(p,x)=>drop(x.t),(p,x)=>x.t.hand.length>=3);
+  hit('mongol_steed','若目标手牌≥3张，随机弃其1张。',(p,x)=>drop(x.t),(p,x)=>x.t.alive&&x.t.hand.length>=3);
   start('arabian','谋略≤2时补2谋略。',p=>p.strat<=2,p=>addStrat(p,2));
   end('war_elephant','有武器则获1甲，否则获1谋略。',any,p=>p.equips.weapon?ward(p):plan(p));
   end('wooden_ox','若手牌少于体力，摸至体力，最多摸2。',p=>p.hand.length<p.hp,p=>gain(p,Math.min(2,p.hp-p.hand.length)));
@@ -13425,7 +13433,7 @@ const Atlas = (() => {
   start('taiping_scroll','每清除一种元素印记获得1甲。',p=>tags(p).length,p=>{p.shield+=tags(p).length;cleanse(p)});
   end('mengde_book','出过两种锦囊，取回最近的杀或箭。',p=>(p.trickIdsThisTurn?.size||0)>=2,p=>salvage(p,isCut));
   once('qingnang_book','card','出桃或金疮药时额外回1血。',(p,x)=>x.d.eff==='peach'&&p.hp<=p.maxHp-2,heal);
-  start('armillary','若牌堆顶为红色，立即取得，否则获得1谋。',any,p=>G.deck.at(-1)?.color==='red'?gain(p):plan(p));
+  start('armillary','若牌堆顶为红色，立即取得，否则获得1谋。',any,p=>{ensureDeck(1);return G.deck.at(-1)?.color==='red'?gain(p):plan(p)});
   start('sinan','射程+1，手牌上限+1。',any,p=>{p.tempRangeBonus++;cap(p,1)});
   once('movable_type','card','出与上一张同花色牌时摸2。',(p,x)=>x.prev===x.card.suit,p=>gain(p,2));
   once('athena_owl','respond','出无懈时获1甲并摸1。',(p,x)=>x.need==='nullify',p=>{ward(p);gain(p)});
@@ -13440,9 +13448,16 @@ const Atlas = (() => {
   play('three_talents','手中牌类别每有1种摸1牌，最少1，最多3。',a=>gain(a,Math.max(1,Math.min(3,new Set(a.hand.map(group)).size))));
   play('four_gates','目标每有两件装备失1甲，随后弃其防具。',(a,t)=>{t.shield-=Math.floor(gear(t).length/2);disarm(t,'armor')},(a,t)=>t.equips.armor||gear(t).length>=2&&t.shield?8:0);
   play('five_tigers','手牌最多的另外两人各出杀，否则各随机弃2手牌。',async(a,t,c)=>{
-    for(const p of most(a,x=>x.hand.length).slice(0,2))if(p.hand.length&&!G.over&&!await requestCardFromPlayer(p,'slash','五虎群羊阵','出杀保留手牌？',{actor:a,target:p,triggerCard:c})){drop(p);drop(p)}
+    const match=G,targets=clockwisePlayers(a,false).filter(x=>!G.saga129||!Saga129.ally(a,x)).sort((x,y)=>y.hand.length-x.hand.length).slice(0,2);
+    for(const p of targets){
+      if(G!==match||G.over)break;
+      if(!p.alive||!p.hand.length)continue;
+      const resp=await requestCardFromPlayer(p,'slash','五虎群羊阵','出杀保留手牌？',{actor:a,target:p,triggerCard:c});
+      if(G!==match||G.over)break;
+      if(!resp&&p.alive){drop(p);drop(p)}
+    }
   });
-  play('six_ding','每有2点谋略转化为1甲，至多转化4点，再摸1。',a=>{const n=Math.min(2,Math.floor(a.strat/2), (a.maxShield??a.maxHp)-a.shield);addStrat(a,-2*n);a.shield+=n;gain(a)});
+  play('six_ding','每有2点谋略转化为1甲，至多转化4点，再摸1。',a=>{const n=Math.max(0,Math.min(2,Math.floor(a.strat/2),getShieldCap(a)-a.shield));addStrat(a,-2*n);a.shield+=n;gain(a)});
   play('seven_stars','看牌顶7张，选1入手，其余依次放回牌顶。',a=>draft(a,7,1,false));
   play('nine_palaces','本回合手牌上限+2，手牌每种花色获得1谋。',a=>{cap(a,2);addStrat(a,sameSuit(a))});
   play('heaven_net','目标有冰霜则随机弃2手牌，否则施加冰霜并失1甲。',(a,t)=>{if(t.marks.frost){drop(t);drop(t)}else{mark(a,t,'frost');t.shield--}},(a,t)=>t.marks.frost?useful(a,t):6);
@@ -13452,13 +13467,20 @@ const Atlas = (() => {
     if(G!==match||G.over||!a.alive)return;
     find(a,x=>x.suit===c.suit);find(a,x=>x.rank===c.rank);
   });
-  play('crane_wing','其他距离恰为1的角色各受1伤，你每击中一人获1谋。',async (a,unused,c)=>{for(const t of near(a))if(!G.over&&a.alive&&t.alive){plan(a);await harm(a,t,1,'trick',c)}});
+  play('crane_wing','其他距离恰为1的角色各受1伤，你每击中一人获1谋。',async (a,unused,c)=>{
+    const match=G;
+    for(const t of near(a)){
+      if(G!==match||G.over||!a.alive)break;
+      if(!t.alive||(G.saga129&&Saga129.ally(a,t)))continue;
+      plan(a);await harm(a,t,1,'trick',c);
+    }
+  });
   play('fish_scale','手牌每有一种花色获1甲，至多3甲。',a=>a.shield+=Math.min(3,sameSuit(a)),guard);
   play('arrowhead','削目标至多2甲，本回合你下一张杀不可闪。',(a,t)=>{t.shield-=2;a.nextSlashUnblockable=true},(a,t)=>hasCut(a)?16:hard(a,t));
   play('square_circle','回复1血，本回合手牌上限增加已损体力值。',a=>{cap(a,a.maxHp-a.hp);heal(a)},healValue);
   play('crescent','对手牌数为偶数的目标造成1伤，奇数则使其感电。',(a,t,c)=>t.hand.length%2?mark(a,t,'shock'):harm(a,t,1,'trick',c));
   play('wild_goose','摸1张，若你比其他所有人手牌都少，再摸2。',a=>{gain(a);if(live().every(p=>p===a||p.hand.length>a.hand.length))gain(a,2)});
-  const near=a=>live().filter(t=>t!==a&&calcSeatDistance(a.idx,t.idx)===1);
+  const near=a=>clockwisePlayers(a,false).filter(t=>calcSeatDistance(a.idx,t.idx)===1);
   // 时代统一由原有两轮时钟驱动，替换事件后立即停止。
   start('era_zhenguan','体力不足一半则回1血。',p=>2*p.hp<p.maxHp,heal);
   start('era_kaiyuan','有空装备栏则检索1张可填空栏的装备。',p=>gear(p).length<4,p=>find(p,c=>group(c)==='equip'&&!p.equips[def(c).slot]));
@@ -13490,26 +13512,28 @@ const Atlas = (() => {
   const trick=(id,name,icon,desc,fn,value)=>{add(id,name,icon,'trick');play(id,desc,fn,value)};
   const duel=(id,name,icon,desc,fn,value)=>{add(id,name,icon,'trick','enemy');play(id,desc,fn,value)};
   trick('compass','卜问天机','🧭','查看牌顶3张，指定1张放在最上，其余沉底。摸底牌1张。',async a=>{
-    const match=G,cs=G.deck.slice(-3);
-    if(!cs.length)return;
+    ensureDeck(3);
+    const match=G,takeN=Math.min(3,G.deck.length);
+    if(!takeN)return;
+    const cs=G.deck.slice(-takeN);
     const c=await choose(a,cs,'卜问天机','选择留在牌顶的牌',c=>-BattleAI.keep(a,c));
     if(G!==match||G.over||!a.alive)return;
-    G.deck.splice(-3);
+    G.deck.splice(G.deck.length-takeN,takeN);
     cs.splice(cs.indexOf(c),1);G.deck.unshift(...cs);G.deck.push(c);
-    a.hand.push(G.deck.shift());
+    if(G.deck.length)a.hand.push(G.deck.shift());
   });
   trick('relic_hunt','沙里淘金','🪙','回收最近弃置的装备并直接穿戴。没有则摸1。',a=>{if(salvage(a,c=>group(c)==='equip'))equipFrom(a,a.hand.pop());else gain(a)});
   trick('night_watch','秉烛夜读','📖','从牌顶连续取黑牌，最多3张，首张红牌留顶。未取牌则获2谋。',a=>{
-    let n=0;while(n<3&&G.deck.at(-1)?.color==='black'){gain(a);n++}if(!n)addStrat(a,2)
+    let n=0;while(n<3){ensureDeck(1);if(G.deck.at(-1)?.color!=='black')break;gain(a);n++}if(!n)addStrat(a,2)
   });
-  trick('paper_kite','纸鸢探路','🪁','将手中1张牌沉底，取牌堆中2张与之同色的异类牌。',a=>pay(a,'沉底并检索两张同色异类牌',c=>{G.deck.unshift(c);find(a,x=>x.color===c.color&&group(x)!==group(c),2)}),hand);
+  trick('paper_kite','纸鸢探路','🪁','将手中1张牌沉底，取牌堆中2张与之同色的异类牌。',a=>pay(a,'沉底并检索两张同色异类牌',c=>{ensureDeck(1);G.deck.unshift(c);find(a,x=>x.color===c.color&&group(x)!==group(c),2)}),hand);
   trick('forge_scroll','百炼成钢','⚒️','弃1张手牌，按其点数每5点获1甲，余数转为谋略。',a=>pay(a,'弃置并按点数锻造',c=>{discard(c);a.shield+=Math.floor(rank(c)/5);addStrat(a,rank(c)%5)}),a=>a.hand.length>1&&a.hand.some(c=>rank(c)>=10)?8:0);
   trick('beacon','烽火传书','🏮','你与体力最低的另一人各摸1，你取1张无懈。',a=>{gain(a);const t=most(a,x=>-x.hp)[0];if(t)gain(t);find(a,c=>def(c).eff==='nullify')});
-  trick('fish_hook','沉钩取珠','🪝','牌堆底3张中，取得所有非基本牌，基本牌放回牌顶。',a=>{for(const c of G.deck.splice(0,3))(group(c)==='basic'?G.deck:a.hand).push(c)});
+  trick('fish_hook','沉钩取珠','🪝','牌堆底3张中，取得所有非基本牌，基本牌放回牌顶。',a=>{ensureDeck(3);for(const c of G.deck.splice(0,3))(group(c)==='basic'?G.deck:a.hand).push(c)});
   trick('rain_gong','鸣金收兵','🔔','本回合出杀上限降为0，每已出一次杀摸1，最多2。',a=>{a.atlasCease=true;gain(a,Math.min(2,Math.max(0,a.slashesUsed)))},a=>a.slashesUsed>0&&!hasCut(a)?12:0);
   trick('turn_tide','否极泰来','☯️','本回合重置重铸机会，重铸过则回1血，否则摸1。',a=>{if(a.recastUsed)heal(a);else gain(a);a.recastUsed=false});
   trick('odd_even','单双筹','🎲','翻开牌顶，奇数收入手中并获1甲，偶数弃掉并取1杀或箭及1闪。',a=>{
-    const c=G.deck.pop();if(!c)return;log('单双筹 '+c.suit+c.rank);if(rank(c)%2){a.hand.push(c);ward(a)}else{discard(c);find(a,isCut);find(a,x=>def(x).eff==='dodge')}
+    const c=popDeckCard();if(!c)return;log('单双筹 '+c.suit+c.rank);if(rank(c)%2){a.hand.push(c);ward(a)}else{discard(c);find(a,isCut);find(a,x=>def(x).eff==='dodge')}
   });
   duel('cross_river','渡河焚舟','⛵','把你和目标的随机手牌各1张沉底。双方都放牌则目标受1伤。',(a,t,c)=>{const x=take(a),y=take(t);if(x)G.deck.unshift(x);if(y)G.deck.unshift(y);if(x&&y)return harm(a,t,1,'trick',c)},(a,t)=>hand(a)&&useful(a,t));
   duel('suit_duel','斗彩','🎴','双方各亮1张随机手牌，同色则你夺其牌，异色则其受1伤。',(a,t,c)=>{
@@ -13526,7 +13550,10 @@ const Atlas = (() => {
   duel('tax','征调军资','💰','目标每比你多2张手牌，夺其1牌，最少夺1、最多2。',(a,t)=>{const n=t.hand.length-a.hand.length;steal(a,t);if(n>=4)steal(a,t)},useful);
   duel('blockade','封锁关隘','🚧','将目标武器放到牌顶。无武器则使其随机手牌1张置顶。',(a,t)=>{const c=strip(t,'weapon')||take(t);if(c)G.deck.push(c)},(a,t)=>t.equips.weapon?11:useful(a,t));
   duel('drum','击鼓挑战','🥁','目标出杀则你获2甲，否则你对其造成1伤并获1谋。',async(a,t,c)=>{
-    if(await requestCardFromPlayer(t,'slash','击鼓挑战','出杀使对手获2甲，否则受伤。',{actor:a,target:t,triggerCard:c}))a.shield+=2;else{plan(a);await harm(a,t,1,'trick',c)}
+    const match=G;
+    const resp=await requestCardFromPlayer(t,'slash','击鼓挑战','出杀使对手获2甲，否则受伤。',{actor:a,target:t,triggerCard:c});
+    if(G!==match||G.over||!a.alive)return;
+    if(resp)a.shield+=2;else if(t.alive){plan(a);await harm(a,t,1,'trick',c)}
   });
   duel('weigh','权衡轻重','⚖️','双方各弃随机1手牌。你点数大则回收两牌，否则你摸2。',(a,t)=>{
     if(!a.hand.length||!t.hand.length)return;const x=take(a),y=take(t);log('权衡 '+x.rank+' 对 '+y.rank);
@@ -13556,7 +13583,7 @@ const Atlas = (() => {
   equipment('echo_knife','回声刃','🗡️','weapon');
   dodge('echo_knife','从牌堆取1张与该杀同花色的锦囊。',(p,x)=>find(p,c=>group(c)==='trick'&&c.suit===x.card.suit&&c.id!=='dragon_descent'));
   equipment('shatter','碎星锤','🔨','weapon');
-  hit('shatter','若造成体力伤害，弃目标宝物。',(p,x)=>disarm(x.t,'treasure'),(p,x)=>x.hurt&&x.t.equips.treasure);
+  hit('shatter','若造成体力伤害，弃目标宝物。',(p,x)=>disarm(x.t,'treasure'),(p,x)=>x.t.alive&&x.hurt&&x.t.equips.treasure);
   equipment('reed','苇叶衣','🍃','armor');
   once('reed','block','护甲恰好耗尽时摸2。',unarmored,p=>gain(p,2));
   equipment('ice_shell','凝霜甲','❄️','armor');
@@ -13566,7 +13593,7 @@ const Atlas = (() => {
   equipment('kite','凌云鸢','🪶','mount');
   end('kite','本回合出过3类牌时，获1甲并取1张闪。',p=>p.uState.playedCats.size>=3,p=>{ward(p);find(p,c=>def(c).eff==='dodge')});
   equipment('jade_die','玉骰','🎲','treasure');
-  once('jade_die','card','打出点数为6的牌时，取牌顶和牌底各1张。',(p,x)=>x.card.rank==='6',p=>{gain(p);if(G.deck.length)p.hand.push(G.deck.shift())});
+  once('jade_die','card','打出点数为6的牌时，取牌顶和牌底各1张。',(p,x)=>x.card.rank==='6',p=>{gain(p);ensureDeck(1);if(G.deck.length)p.hand.push(G.deck.shift())});
   equipment('bronze_bell','编钟','🔔','treasure');
   end('bronze_bell','若手牌有重复点数，获得1甲并回收最近弃置的锦囊（巨龙除外）。',p=>new Set(p.hand.map(rank)).size<p.hand.length,p=>{ward(p);salvage(p,c=>group(c)==='trick')});
   equipment('inkstone','松烟砚','🖌️','treasure');
@@ -13587,7 +13614,7 @@ const Atlas = (() => {
     p.atlasRoad=p.atlasLamps=null;p.atlasCuts=p.atlasCap=0;
     if(p.atlasCamp){p.atlasCamp=false;gain(p,2);log('安营扎寨 · 摸2')}
     if(p.atlasGate){
-      const c=G.deck.pop();discard(c);
+      const c=popDeckCard();discard(c);
       const ok=c?.suit===p.atlasGate;
       log('天门阵 '+(c?.suit||'空')+' '+(ok?'获2甲摸2':'摸1'));if(ok)p.shield+=2;gain(p,ok?2:1);p.atlasGate=null;
     }
@@ -13616,15 +13643,19 @@ const Atlas = (() => {
     const x={src,dmg,type};fire(p,'resist',x);return Math.max(0,x.dmg);
   }
   function missed(p,t,card){
-    if(p.atlasPivot&&G.discard.includes(card)){
-      G.discard.splice(G.discard.indexOf(card),1);p.hand.push(card);p.atlasPivot=false;cutQuota(p);log('回锋阵 · 收杀')
+    if(p.atlasPivot&&!p.hand.includes(card)){
+      const gi=G.discard.indexOf(card);
+      if(gi>=0)G.discard.splice(gi,1);
+      p.hand.push(card);p.atlasPivot=false;cutQuota(p);log('回锋阵 · 收杀')
     }
     fire(p,'miss',{t,card});
   }
   function hitTarget(p,t,card,hurt){
-    if(!p.alive||!t.alive||G.over)return;
-    if(p.atlasOil){p.atlasOil=false;mark(p,t,'burn')}
-    if(card.id==='poison_slash')addStrat(t,-1);
+    if(!p.alive||G.over)return;
+    if(t.alive){
+      if(p.atlasOil){p.atlasOil=false;mark(p,t,'burn')}
+      if(card.id==='poison_slash')addStrat(t,-1);
+    }else if(p.atlasOil){p.atlasOil=false}
     fire(p,'hit',{t,card,hurt});
   }
   function area(a,e){
@@ -18176,16 +18207,81 @@ function createDeck(mode='5p',options={}){return DeckPlan.make(mode,W81.match(mo
 
 
 
+function ensureDeck(need = 1) {
+  if (!G || G.deck.length >= need || !G.discard.length) return G ? G.deck.length : 0;
+  // Prepend shuffled discard to bottom so cards placed on top of G.deck remain on top.
+  G.deck.unshift(...shuffle(G.discard));
+  G.discard = [];
+  return G.deck.length;
+}
+function popDeckCard() {
+  if (!G) return null;
+  ensureDeck(1);
+  return G.deck.pop() || null;
+}
+function getShieldCap(p) {
+  if (!p) return 0;
+  const rawCap = (p.maxShield != null) ? Math.max(0, p.maxShield) : Math.max(0, p.maxHp || 0);
+  return (p.hero?.id === 2177 || p.subHero?.id === 2177) ? Math.min(4, rawCap) : rawCap;
+}
+function grantSlashQuota(p, n = 1) {
+  if (p && n) p.atlasCuts = (p.atlasCuts || 0) + n;
+}
+function clockwisePlayers(actor, includeSelf = false) {
+  if (!G?.players?.length) return [];
+  const n = G.players.length;
+  const start = actor ? actor.idx : 0;
+  const res = [];
+  for (let s = includeSelf ? 0 : 1; s < n; s++) {
+    const p = G.players[(start + s) % n];
+    if (p && p.alive) res.push(p);
+  }
+  return res;
+}
+function passDelayedCard(fromPlayer, dc) {
+  if (!G?.players?.length || !dc) return;
+  const n = G.players.length;
+  for (let s = 1; s < n; s++) {
+    const cand = G.players[(fromPlayer.idx + s) % n];
+    if (cand && cand.alive && !cand.delayed.some(x => x.id === dc.id)) {
+      cand.delayed.push(dc);
+      return;
+    }
+  }
+  G.discard.push(dc);
+}
+function isIronChainTarget(actor, p) {
+  if (!p || !p.alive || p === actor) return false;
+  if (G.saga129 && Saga129.ally(actor, p)) return false;
+  if (G.court70) return !(Court70.ally(actor, p) && Court70.known(p, actor));
+  if (['boss', 'doudizhu', 'guozhan'].includes(G.mode) && isDyingAlly(actor, p)) return false;
+  return true;
+}
+function cardTargetBlockReason(actor, def, target, isReplay = false) {
+  if (!actor || !def) return '';
+  if (isReplay) {
+    if (['gate','seal_wax','paper_kite','forge_scroll','cast_brick','cross_river','suit_duel','weigh'].includes(def.id) && actor.hand.length < 1) return '需要手牌';
+  }
+  const atlasWhy = Atlas.reason(actor, def, target);
+  if (atlasWhy && !(isReplay && atlasWhy === '需要另有1张手牌' && actor.hand.length >= 1)) return atlasWhy;
+  if (!target) return '';
+  if (def.eff === 'dismantle' || def.eff === 'snatch') {
+    const hasAny = (target.hand?.length || 0) > 0 || Object.values(target.equips || {}).some(Boolean) || (target.delayed?.length || 0) > 0;
+    if (!hasAny) return '目标没有可拆顺的牌';
+  }
+  if (def.eff === 'discard2' || def.eff === 'feint') {
+    if (!(target.hand?.length > 0)) return '目标没有手牌';
+  }
+  return '';
+}
+
 function drawCards(player, count) {
-  if(G?.over)return;
+  if(G?.over)return [];
   const drawn = [];
   for (let i = 0; i < count; i++) {
-    if (G.deck.length === 0) {
-      if (G.discard.length === 0) break;
-      G.deck = shuffle(G.discard); G.discard = [];
-    }
-    const c = G.deck.pop();
-    if (c) { player.hand.push(c); drawn.push(c); }
+    const c = popDeckCard();
+    if (!c) break;
+    player.hand.push(c); drawn.push(c);
   }
   return drawn;
 }
@@ -18889,7 +18985,7 @@ const Ruse112=(()=>{
      consume();if(r.cat&&CARD_MAP[opt.card.id].cat!==r.cat){healPlayerWithOverflow(a,1,true,a);reward()}else addStrat(a,1)
     }else if(phase==='order'){
      if(against&&r.key==='warrant'){consume();addStrat(a,2);applyMark(t,'frost',title(r),a)}
-     if(own&&r.key==='spur'){consume();a.slashesUsed--;applyMark(t,'shock',title(r),a)}
+     if(own&&r.key==='spur'){consume();grantSlashQuota(a,1);applyMark(t,'shock',title(r),a)}
     }else if(phase==='strike'){
      if(own&&target===t&&r.key==='dawn'){consume();if(t.shield)opt.pierce=true;else opt.dmg++}
      if(own&&target===t&&r.key==='march'){consume();opt.march112=true;opt.dmg++}
@@ -18988,7 +19084,7 @@ const Ruse112=(()=>{
    }
    case 'archive':if(a.trickIdsThisTurn?.size){draw(2);addStrat(a,-1)}else{gain(2);a.nextTrickDrawBonus=true}break;
    case 'flank':if(calcSeatDistance(a.idx,t.idx)>=2){range(1);await hit(1,'pierce')}else if(t.shield){t.shield--;mark('shock')}else await hit();break;
-   case 'metal':if(a._slashPlayed){a.slashesUsed--;draw()}else{a.shield++;a.nextSlashUnblockable=true}break;
+   case 'metal':if(a._slashPlayed){grantSlashQuota(a,1);draw()}else{a.shield++;a.nextSlashUnblockable=true}break;
    case 'swap':if(t.strat>a.strat){const n=t.strat;t.strat=Math.min(t.maxStrat,a.strat);a.strat=Math.min(a.maxStrat,n)}else{a.shield++;draw()}break;
    case 'drum':if(a.hp*2<=a.maxHp){a.shield++;a.stratBoostNext=true}else{mark('burn');draw()}break;
    case 'grain':if(t.hand.length>=4){a.hand.push(take(a,t));gain()}else{mark('frost');a.shield++}break;
@@ -20036,7 +20132,7 @@ const Masters112=(()=>{
  learn(1153,'viktor_siphon','机巧演进','若你有装备，从弃牌堆取最近红牌，没有则摸 1 张。再施加感电。若你没装备，取最近装备，找不到就摸 1，再得 1 甲。','拆掉装备能截断红牌与死亡射线的配合。',a=>parts(a).length&&a.hand.every(c=>c.color!=='red'),
   ({a,search,mark})=>{if(parts(a).length){search(c=>c.color==='red');mark('shock')}else{search(c=>CARD_MAP[c.id].cat==='equip');a.shield++}});
  learn(1161,'yasuo_windwall','逐风连斩','摸 1 牌。若本回合已出杀，返还 1 次出杀机会。否则消去自己 1 层冰霜，令目标冰霜。本回合射程 +2。','对方选择连斩即放弃风墙，别把闪过早用完。',(a,t)=>calcSeatDistance(a.idx,t.idx)>getAttackRange(a)&&armed(a),
-  ({a,draw,mark})=>{draw();a.tempRangeBonus+=2;if(a._slashPlayed)a.slashesUsed--;else{if(a.marks.frost)a.marks.frost--;mark('frost')}});
+  ({a,draw,mark})=>{draw();a.tempRangeBonus+=2;if(a._slashPlayed)grantSlashQuota(a,1);else{if(a.marks.frost)a.marks.frost--;mark('frost')}});
  learn(1168,'zed_deathmark','移形换影','从自己转移 1 层灼烧、1 层感电给目标。都没有时改为你得 1 甲、1 谋略。你进入潜渊。','少用灼烧与感电起手，预留一次小额攻击打掉潜渊。',a=>a.marks.burn&&a.marks.shock||a.hp<=2&&a.marks.burn,
   ({a,mark})=>{let n=0;for(const k of ['burn','shock'])if(a.marks[k]){a.marks[k]--;mark(k);n++}if(!n){a.shield++;addStrat(a,1)}a.uState.stealth=true});
  learn(1174,'sun_teach','因材施教','追溯本回合打过的牌类，从弃牌堆取最近一张未打过类别的牌。若找不到就摸 1。未满 2 类再得 1 甲、1 谋略。已满 2 类则回 1 血并移除对手 2 甲。','授业能造成穿甲伤害，因材施教能拆厚甲。迫使老师花掉本回合二选一的机会。',(a,t)=>sunCount110(a)<2&&t.shield&&a.hp<=3||sunCount110(a)===2&&t.shield>=4&&t.hp>=4,
@@ -20770,7 +20866,7 @@ async function resolveChronicle(a,t,sk,pr) {
     case 'archer':a.nextSlashUnblockable=true;await hit();break;
     case 'counter':a.shield++;if(a.hp<a.maxHp)await hit(1,'pierce');else draw();break;
     case 'siege':if(t.shield){t.shield=Math.max(0,t.shield-2);draw()}else await hit();break;
-    case 'wind':draw();extend(2);if(a._slashPlayed)a.slashesUsed--;else addStrat(a,1);break;
+    case 'wind':draw();extend(2);if(a._slashPlayed)grantSlashQuota(a,1);else addStrat(a,1);break;
     case 'veil':{const c=take();if(c)a.hand.push(c);else{mark('frost');draw()}break}
     case 'edict':addStrat(a,2);if(a.hand.length<=t.hand.length)a.shield++;draw();break;
     case 'ink':{draw(2);const k=elements.find(k=>a.marks[k]);if(k){a.marks[k]--;mark(k)}break}
@@ -20822,9 +20918,13 @@ async function resolveChronicle(a,t,sk,pr) {
 function canReplayMirror(a) {
   const r=a._lbReplay;
   if(!r||a._lbMimicking)return false;
-  if(!r.target)return !!r.card;
+  if(!r.target)return !!r.card&&!cardTargetBlockReason(a,CARD_MAP[r.card.id],null,true);
   if(!r.target.alive||r.target===a)return false;
-  if(r.card)return !isCardRangeChecked(CARD_MAP[r.card.id])||canReachTarget(a,r.target).ok;
+  if(r.card){
+    const def=CARD_MAP[r.card.id];
+    if(cardTargetBlockReason(a,def,r.target,true))return false;
+    return !isCardRangeChecked(def)||canReachTarget(a,r.target).ok;
+  }
   return r.eff==='leblanc_distort'||canReachTarget(a,r.target,{maxRange:3}).ok;
 }
 async function castMirrorArt(a,t,eff) {
@@ -21526,10 +21626,11 @@ const Blessing891=(()=>{
    const seat=makePlayerObj(p.idx,p.isHuman,sun,p.role,p.roleRevealed,null,sun.hp);
    // Keep seat ownership and rules of the match, give the temporary general
    // fresh marks, equipment, skill counters, hand, judge zone and shield setter.
-   for(const key of ['isBoss','isLandlord','isLord','isOnline','isRemote','team','side','seat','teamId','isAI','roomName','nickname','aiLevel','turnsTaken','aiPlayCount','guard70','vanguard70'])if(key in p)seat[key]=p[key];
+   for(const key of ['isBoss','isLandlord','isLord','isOnline','isRemote','team','side','seat','teamId','isAI','roomName','nickname','aiLevel','turnsTaken','aiPlayCount','guard70','vanguard70','issued70','publicHits70','spyKill70','guardRound70','block70','dragonSlayer'])if(key in p)seat[key]=p[key];
    seat.aiAttackers=(p.aiAttackers||[]).slice();
    const name=getHeroDisplayName(p);
    p.hand.splice(p.hand.indexOf(card),1);
+   p.cardsPlayed=(p.cardsPlayed||0)+1;
    const snapshot=Object.getOwnPropertyDescriptors(p);
    saved.set(p,{snapshot,game:G,card});
    replace(p,Object.getOwnPropertyDescriptors(seat));
@@ -21549,9 +21650,34 @@ const Blessing891=(()=>{
    saved.delete(p);
    const remaining=[...p.hand,...p.delayed,...Object.values(p.equips),record.card].filter(Boolean);
    G.discard.push(...new Set(remaining));
-   const elapsedTurns120=p.turnsTaken||0;
+   const carry={
+     turnsTaken:p.turnsTaken||0,
+     issued70:!!p.issued70,
+     roleRevealed:!!p.roleRevealed,
+     spyKill70:!!p.spyKill70,
+     publicHits70:p.publicHits70||0,
+     guardRound70:p.guardRound70,
+     block70:p.block70,
+     dragonSlayer:p.dragonSlayer||0,
+     dmgDealt:p.dmgDealt||0,
+     killsCount:p.killsCount||0,
+     cardsPlayed:p.cardsPlayed||0,
+     dmgTakenTotal:p.dmgTakenTotal||0,
+     onlinePeak:p.onlinePeak||0
+   };
    replace(p,record.snapshot);
-   p.turnsTaken=Math.max(p.turnsTaken||0,elapsedTurns120);
+   p.turnsTaken=Math.max(p.turnsTaken||0,carry.turnsTaken);
+   p.issued70=p.issued70||carry.issued70;
+   p.roleRevealed=p.roleRevealed||carry.roleRevealed;
+   p.spyKill70=p.spyKill70||carry.spyKill70;
+   p.publicHits70=Math.max(p.publicHits70||0,carry.publicHits70);
+   if(carry.guardRound70!=null){p.guardRound70=carry.guardRound70;p.block70=carry.block70}
+   p.dragonSlayer=Math.max(p.dragonSlayer||0,carry.dragonSlayer);
+   p.dmgDealt=(p.dmgDealt||0)+carry.dmgDealt;
+   p.killsCount=(p.killsCount||0)+carry.killsCount;
+   p.cardsPlayed=(p.cardsPlayed||0)+carry.cardsPlayed;
+   p.dmgTakenTotal=(p.dmgTakenTotal||0)+carry.dmgTakenTotal;
+   p.onlinePeak=Math.max(p.onlinePeak||0,carry.onlinePeak);
    addLog('【祥学赐福】'+reason+'，'+getHeroDisplayName(p)+' 复原，原手牌、装备、判定与技能状态归位。','text-teal-200');
    return true
  }
@@ -21564,7 +21690,7 @@ function makePlayerObj(idx, isHuman, hero, role, roleRevealed, subHero, maxHp) {
     idx, isHuman, hero, subHero, role, roleRevealed,
     hp: maxHp, maxHp, _shield: 0,
     get shield() { return this._shield; },
-    set shield(v) { const rawCap = (this.maxShield != null) ? Math.max(0, this.maxShield) : Math.max(0, this.maxHp || 0); const cap = (this.hero?.id===2177||this.subHero?.id===2177) ? Math.min(4, rawCap) : rawCap; this._shield = Math.max(0, Math.min(cap, Math.round(v || 0))); },
+    set shield(v) { const cap = getShieldCap(this); this._shield = Math.max(0, Math.min(cap, Math.round(v || 0))); },
     alive: true, hand: [],
     equips: { weapon: null, armor: null, mount: null, treasure: null },
     delayed: [], slashesUsed: 0, wineActive: false, wineUsed: false,
@@ -21761,7 +21887,7 @@ function executePlayCard(p,c,t){if(G?.onlineGuest)return WssRoom.act('card',c.ui
 function blocked96(p,def){
  if(!def||def.target==='none')return '仅限响应'
  if(['slash','fire_slash','thunder_slash','ice_slash','poison_slash','shadow_slash','pierce_arrow'].includes(def.eff)&&p.slashesUsed>=getMaxSlashes(p))return '出杀次数已满'
- if(def.eff==='peach'&&p.hp>=p.maxHp)return '体力已满'
+ if(def.eff==='peach'&&p.hp>=p.maxHp&&!(def.id==='salve'&&(p.marks?.burn||0)>0))return '体力已满'
  if(def.eff==='wine'&&p.wineUsed)return '本回合已饮酒'
  return Atlas.reason(p,def)||''
 }
@@ -21962,14 +22088,14 @@ const Court70=(()=>{
  }
  function support(p){
   const h=G.players[G.court70.holder];
-  if(h?.alive&&ally(h,p)&&h.shield<h.maxHp)return h;
-  return live().filter(x=>x!==p&&ally(p,x)&&x.shield<x.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp||a.shield-b.shield)[0]||p
+  if(h?.alive&&ally(h,p)&&h.shield<getShieldCap(h))return h;
+  return live().filter(x=>x!==p&&ally(p,x)&&x.shield<getShieldCap(x)).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp||a.shield-b.shield)[0]||p
  }
  function order(p){
   if(!enhanced()||p.isDragon||p.issued70||!Action67.current(p)||Action67.busy(p))return false;
   const c=G.court70,t=c.flag?support(p):p.role==='忠臣'?lord():p;
   if(!t?.alive)return false;
-  if(c.flag&&t.shield>=t.maxHp){if(p.isHuman)showToast('受援者护甲已满，身份令保留');return false}
+  if(c.flag&&t.shield>=getShieldCap(t)){if(p.isHuman)showToast('受援者护甲已满，身份令保留');return false}
   p.issued70=true;p.roleRevealed=true;
   if(c.flag||p.role==='主公'||p.role==='忠臣')t.shield+=2;
   if(G.mode==='8p'&&p.role==='忠臣')p.shield+=2;
@@ -22191,9 +22317,10 @@ function startMatch(heroId, mode, extraOpts = {}) {
     pendingSkill: null, logs: [], logSeq: 0, over: false, _dmgDepth: 0, extraOpts
   };
   G.arcOwner=String(window.__WSS_CURRENT_USER||'guest');
+  G.deckInitSize=G.deck.length;
   Court70.start(mode,id70,players);
   if(Saga129.active(mode))Saga129.init(G);
-  G.deckInitSize=G.deck.length;document.getElementById('match-mode-badge').title='';
+  document.getElementById('match-mode-badge').title='';
   document.body.classList.remove('wss-dying-active');
   if (typeof hideTutorialSpotlight === 'function') hideTutorialSpotlight();
   if(chapter&&extraOpts.crane===2){
@@ -22429,7 +22556,7 @@ function triggerAwakeningSkill(p, sk, forced = false) {
   } else if (sk.e === 'awake_lowhp') {
     p.maxHp++;p.hp=Math.min(p.maxHp,p.hp+1);drawCards(p,2);
   } else if (sk.e === 'awake_damage') {
-    drawCards(p, 2); p.shield += 2; addStrat(p, 2); p.slashesUsed -= 1;
+    drawCards(p, 2); p.shield += 2; addStrat(p, 2); grantSlashQuota(p, 1);
   } else if (sk.e === 'awake_endure') {
     if (p.hp < p.maxHp) p.hp += 1;
     p.shield += 2; drawCards(p, 2);
@@ -22490,7 +22617,7 @@ function checkAwakeningAndMissions(p, evt = '') {
       } else if (res === 'failed') {
         p.missionState[sk.e] = 'failed';
         if (sk.e === 'mission_conquer') { if (p.maxHp > 2) p.maxHp -= 1; clampShield(p); p.hp = Math.min(p.hp, p.maxHp); drawCards(p, 3); p.shield += 2; }
-        else if (sk.e === 'mission_fortress') { p.shield = 0; p.slashesUsed -= 2; p.stratBoostNext = true; }
+        else if (sk.e === 'mission_fortress') { p.shield = 0; grantSlashQuota(p, 2); p.stratBoostNext = true; }
         else if (sk.e === 'mission_scholar') { addStrat(p, -1); p.shield += 2; }
         else if (sk.e === 'mission_reaper') { if (p.maxHp > 2) p.maxHp -= 1; clampShield(p); p.hp = Math.min(p.maxHp, Math.max(p.hp, 2)); drawCards(p, 3); }
         playSfx('hit');
@@ -22503,23 +22630,22 @@ function checkAwakeningAndMissions(p, evt = '') {
 
 async function performOracleScry(actor, drawCount = 1, bonusPower = false) {
   if (!G) return;
-  if (G.deck.length < 3 && G.discard.length > 0) {
-    G.deck = shuffle(G.discard.concat(G.deck));
-    G.discard = [];
-  }
-  const top = [];
-  for (let i = 0; i < 3 && G.deck.length > 0; i++) top.push(G.deck.pop());
-  if (!top.length) return;
+  const scryMatch = G;
+  ensureDeck(3);
+  const takeN = Math.min(3, G.deck.length);
+  if (!takeN) return;
+  const top = G.deck.slice(-takeN).reverse();
   let picked = null;
   if (actor.isHuman) {
     picked = await askHumanResponse('🔭 观星预言（牌堆顶3张）', '请选择 1 张加入手牌，其余牌将重排回牌堆顶/弃置：', top, actor);
-    if (!picked) picked = top[0];
+    if (G !== scryMatch || G.over || !actor.alive) return;
+    if (!picked || !top.includes(picked)) picked = top[0];
   } else {
     picked = top.find(c => ['peach','draw2','draw3','nullify','fire_slash'].includes(CARD_MAP[c.id]?.eff)) || top[0];
   }
+  G.deck.splice(G.deck.length - takeN, takeN);
   actor.hand.push(picked);
-  const rest = top.filter(c => c.uid !== picked.uid);
-  // Put helpful red/basic cards on top, others discarded or bottom
+  const rest = top.filter(c => c.uid !== picked.uid).reverse();
   for (const rc of rest) G.deck.push(rc);
   if (bonusPower) actor.stratBoostNext = true;
   addStrat(actor, 1);
@@ -22537,7 +22663,7 @@ function triggerJinxExcitedStack(actor, allowDraw = true, reason = '') {
   }
   if(actor.jinxExcited>=2&&(actor.skillUsed._frenzy112||0)<2){
     actor.skillUsed._frenzy112=(actor.skillUsed._frenzy112||0)+1;
-    actor.slashesUsed -= 1;
+    grantSlashQuota(actor, 1);
     addStrat(actor, 1);
     actor.stratBoostNext = true;
     spawnFloat(actor.idx, `⚡罪恶快感(${actor.jinxExcited}层)!`, 'text-fuchsia-300');
@@ -22604,7 +22730,7 @@ function triggerUniqueOnCardPlay(actor, def, target) {
   actor.cardsPlayedThisTurn++;
   actor.uState.playedCats.add(def.cat);
   if (def.strat) addStrat(actor, def.strat);
-  if (def.mark && !isBattleSlash(def) && target?.alive) applyMark(target,def.mark,getHeroDisplayName(actor),actor);
+  if (def.mark && !isBattleSlash(def) && def.cat !== 'delayed' && def.eff !== 'fire_attack' && target?.alive) applyMark(target,def.mark,getHeroDisplayName(actor),actor);
 
   const sts = getPlayerSkillTypes(actor);
   if (sts.includes('u02') && actor.cardsPlayedThisTurn === 2) { addStrat(actor, 1); drawCards(actor, 1); spawnFloat(actor.idx, '连携+1牌💠', 'text-orange-300'); }
@@ -22654,8 +22780,8 @@ async function tactic67(actor, cmd, target = null) {
 
   if(cmd==='power'&&actor.stratBoostNext){if(actor.isHuman)showToast('破阵已就绪，不能叠加');return false}
   const cost = costs[cmd];
-  if (cmd === 'shield' && actor.shield >= actor.maxHp) {
-    if (actor.isHuman) showToast(`护甲已达上限（${actor.maxHp}点，等于体力上限），无法继续叠加！`);
+  if (cmd === 'shield' && actor.shield >= getShieldCap(actor)) {
+    if (actor.isHuman) showToast(`护甲已达上限（${getShieldCap(actor)}点），无法继续叠加！`);
     return false;
   }
   if (actor.strat < cost) { if (actor.isHuman) showToast(`谋略值不足！需要 ${cost} 💠`); return false; }
@@ -22688,7 +22814,7 @@ async function tactic67(actor, cmd, target = null) {
     const gained = actor.shield - before;
     playSfx('shield');
     spawnFloat(actor.idx, `🛡️+${gained}护甲`, 'text-sky-300');
-    addLog(`🛡️ 【${getHeroDisplayName(actor)}】耗4💠发动【固若金汤】，获得${gained}点护甲（当前 ${actor.shield}/${actor.maxHp}）！`, 'text-sky-300');
+    addLog(`🛡️ 【${getHeroDisplayName(actor)}】耗4💠发动【固若金汤】，获得${gained}点护甲（当前 ${actor.shield}/${getShieldCap(actor)}）！`, 'text-sky-300');
     if (gained > 0) addUltCharge(actor, 'shieldGiven', gained);
   } else if (cmd === 'draw') {
     drawCards(actor, 2); playSfx('card');
@@ -23112,21 +23238,26 @@ async function beginTurnSteps() {
   while (p.delayed && p.delayed.length > 0 && p.alive && !G.over) {
     const dc = p.delayed.pop(), def = CARD_MAP[dc.id];
     if (!def) continue;
-    if (G.deck.length === 0 && G.discard.length > 0) { G.deck = shuffle(G.discard); G.discard = []; }
-    const jc = G.deck.pop(); if (jc) G.discard.push(jc);
-    const jSuit = jc ? jc.suit : '♥';
-    const jLbl = jc ? (jc.suit + jc.rank) : '♥A';
+    const jc = popDeckCard(); if (jc) G.discard.push(jc);
+    if (!jc) {
+      G.discard.push(dc);
+      addLog(`⚖️ 牌堆与弃牌堆均已为空，【${getHeroDisplayName(p)}】的延时锦囊【${def.name}】无法判定并弃置。`, 'text-slate-400');
+      renderAllBattle();
+      continue;
+    }
+    const jSuit = jc.suit;
+    const jLbl = jc.suit + jc.rank;
     setCenterCard(dc, getHeroDisplayName(p), `判定【${def.name}】：${jLbl}`);
-    if(jc)CardShow.judge(G,p,jc);
+    CardShow.judge(G,p,jc);
     await TurnWait.delay(340);
     if(G!==match67||G.over)return;
     if(def.judge){
       G.discard.push(dc);Atlas.note(p,dc);
-      if(jc)await def.judge(p,jc,dc);
-    }else     if (def.eff === 'indulgence') { const hit = jSuit !== '♥'; if (hit) skipPlay = true; G.discard.push(dc); addLog(`⚖️ 【${getHeroDisplayName(p)}】判定乐不思蜀(${jLbl}) → ${hit ? '生效(跳过出牌)' : '通过'}`, hit ? 'text-rose-300' : 'text-emerald-300'); }
+      await def.judge(p,jc,dc);
+    }else if (def.eff === 'indulgence') { const hit = jSuit !== '♥'; if (hit) skipPlay = true; G.discard.push(dc); addLog(`⚖️ 【${getHeroDisplayName(p)}】判定乐不思蜀(${jLbl}) → ${hit ? '生效(跳过出牌)' : '通过'}`, hit ? 'text-rose-300' : 'text-emerald-300'); }
     else if (def.eff === 'supply_short') { const hit = jSuit !== '♣'; if (hit) skipDraw = true; G.discard.push(dc); addLog(`⚖️ 【${getHeroDisplayName(p)}】判定兵粮寸断(${jLbl}) → ${hit ? '生效(跳过摸牌)' : '通过'}`, hit ? 'text-rose-300' : 'text-emerald-300'); }
-    else if (def.eff === 'lightning') { if (jSuit === '♠') { G.discard.push(dc); addLog(`⚡ 【${getHeroDisplayName(p)}】判定闪电(${jLbl}) 劈中！`, 'text-rose-400 font-bold'); await dealDamage(null, p, 3, 'thunder',dc); } else { const nx = getNextAlive(p.idx); if (nx && nx.idx !== p.idx) nx.delayed.push(dc); else G.discard.push(dc); } }
-    else if (def.eff === 'plague') { if (jSuit === '♣') { G.discard.push(dc); await dealDamage(null, p, 1, 'pierce',dc); } else { const nx = getNextAlive(p.idx); if (nx && nx.idx !== p.idx) nx.delayed.push(dc); else G.discard.push(dc); } }
+    else if (def.eff === 'lightning') { if (jSuit === '♠') { G.discard.push(dc); addLog(`⚡ 【${getHeroDisplayName(p)}】判定闪电(${jLbl}) 劈中！`, 'text-rose-400 font-bold'); await dealDamage(null, p, 3, 'thunder',dc); } else { passDelayedCard(p, dc); } }
+    else if (def.eff === 'plague') { if (jSuit === '♣') { G.discard.push(dc); await dealDamage(null, p, 1, 'pierce',dc); } else { passDelayedCard(p, dc); } }
     else if (def.eff === 'skyfire') { G.discard.push(dc); if (jSuit === '♥') await dealDamage(null, p, 2, 'fire',dc); }
     renderAllBattle();
     if (G.over) return;
@@ -23250,6 +23381,7 @@ async function runDiscardPhase() {
     if (p.isHuman) { G.selectedDiscardUids.clear(); renderAllBattle(); return; }
     for (let i = 0; i < need; i++) {
       const card=BattleAI.spare(p);
+      if(!card)break;
       G.discard.push(p.hand.splice(p.hand.indexOf(card),1)[0]);
     }
     discardBenefits(p,need);
@@ -24001,6 +24133,7 @@ async function handleDyingCore134(target,killer) {
     document.body.classList.add('wss-dying-active');
     !G?.lab112&&WssMotion.impact(target.idx,'danger');
     try {
+      const dyingMatch = G;
       addLog(`🆘 【濒死求救】${getHeroDisplayName(target)} 体力降至 ${target.hp}，全场依次响应救援！`, 'text-rose-300 font-extrabold');
       const totalP = G.players.length;
       const startIdx = (typeof G.turnIdx === 'number' && G.turnIdx >= 0) ? G.turnIdx : target.idx;
@@ -24010,7 +24143,7 @@ async function handleDyingCore134(target,killer) {
         if (!rescuer || !rescuer.alive || rescuer.isDragon) continue;
         const isSelf = rescuer.idx === target.idx;
         const validEffs = isSelf ? ['peach', 'big_peach', 'heal_shield', 'wine'] : ['peach', 'big_peach', 'heal_shield'];
-        while (target.hp <= 0 && !G.over) {
+        while (target.hp <= 0 && !G.over && G === dyingMatch && rescuer.alive) {
           const rescues = rescuer.hand.filter(c => CARD_MAP[c.id] && validEffs.includes(CARD_MAP[c.id].eff));
           if (!rescues.length) break;
           let chosen = null;
@@ -24021,13 +24154,14 @@ async function handleDyingCore134(target,killer) {
               ? `你当前体力为 ${target.hp}（需回复 ${needHp} 点），是否打出回血牌/【酒】自救？`
               : `【${getHeroDisplayName(target)}】(${Court70.display(target)}) 濒死（体力 ${target.hp}，需回 ${needHp} 点），是否出牌相救？`;
             chosen = await askHumanResponse(title, desc, rescues, rescuer);
+            if (G !== dyingMatch || G.over || !target.alive || !rescuer.alive) return;
           } else if (isDyingAlly(rescuer, target)||G.court70&&rescuer.role==='内奸'&&target.role==='主公'&&G.players.filter(x=>x.alive&&!x.isDragon).length>2) {
             // 需要两点以上优先大桃。只缺一点时自救先用酒，留桃救队友。
             const preferred = target.hp<0 ? 'big_peach' : isSelf ? 'wine' : 'heal_shield';
             chosen = rescues.find(c=>CARD_MAP[c.id].eff===preferred)
               || rescues.find(c=>CARD_MAP[c.id].eff!=='big_peach') || rescues[0];
           }
-          if (!chosen) break;
+          if (!chosen || !rescuer.hand.includes(chosen)) break;
           removeCardFromHand(rescuer, chosen.uid);
           G.discard.push(chosen);
           const eff = CARD_MAP[chosen.id].eff;
@@ -24043,6 +24177,7 @@ async function handleDyingCore134(target,killer) {
           addLog(`💚 【${isSelf ? '濒死自救' : '仗义相救'}】${getHeroDisplayName(rescuer)} 对【${getHeroDisplayName(target)}】打出【${CARD_MAP[chosen.id].name}】，回复 ${healAmt} 点体力（当前 ${target.hp}）！`, 'text-emerald-300 font-bold');
           renderAllBattle();
           await TurnWait.delay(240);
+          if (G !== dyingMatch || G.over) return;
         }
       }
       if (target.hp > 0) {
@@ -24347,7 +24482,7 @@ async function requestCardFromPlayer(target, neededType, promptTitle, promptDesc
   const trigCard = ctx && ctx.triggerCard ? ctx.triggerCard : null;
   const needName = neededType === 'dodge' ? '【闪】' : (neededType === 'slash' ? '【杀】' : (neededType === 'nullify' ? '【无懈可击】' : '【响应牌】'));
   if (neededType === 'dodge' && getEquipEff(target, 'armor') === 'eight_diagram') {
-    const jc = G.deck.pop();
+    const jc = popDeckCard();
     if (jc) {
       G.discard.push(jc);
       if (jc.color === 'red') {
@@ -24401,10 +24536,10 @@ async function requestCardFromPlayer(target, neededType, promptTitle, promptDesc
       addLog('【空城绝阵】'+getHeroDisplayName(target)+' 以黑桃牌打出无懈可击。','text-cyan-200');
     }
     Atlas.respond(target,neededType);
-    if (chosen.id === 'spirit_dodge') target.shield += 1;
+    if (neededType === 'dodge' && chosen.id === 'spirit_dodge') target.shield += 1;
     if (neededType === 'dodge' && hasSkill(target, 'dodge_convert') && chosen.suit === '♠') {
       drawCards(target, 1);
-      const curAttacker = G.players[G.turnIdx];
+      const curAttacker = srcActor || G.players[G.turnIdx];
       if (curAttacker && curAttacker.alive && curAttacker.idx !== target.idx) applyMark(curAttacker, 'frost');
       spawnFloat(target.idx, '黑桃化闪+1牌·❄️冰霜', 'text-sky-300');
     }
@@ -24424,7 +24559,7 @@ async function playCard67(actor, card, target = null) {
   if(!actor.hand.includes(card)||!CARD_MAP[card.id])return;
   const def = CARD_MAP[card.id], eff = def.eff;
   if(def.target==='none'||def.target==='enemy'&&!Action67.target(actor,target))return;
-  if(eff==='peach'&&actor.hp>=actor.maxHp||eff==='wine'&&actor.wineUsed)return;
+  if(eff==='peach'&&actor.hp>=actor.maxHp&&!(card.id==='salve'&&(actor.marks?.burn||0)>0)||eff==='wine'&&actor.wineUsed)return;
   if(['slash','fire_slash','thunder_slash','ice_slash','poison_slash','shadow_slash','pierce_arrow'].includes(eff)&&actor.slashesUsed>=getMaxSlashes(actor))return;
   if (target && isCardRangeChecked(def)) {
     const rchk = canReachTarget(actor, target);
@@ -24433,7 +24568,7 @@ async function playCard67(actor, card, target = null) {
       return;
     }
   }
-  const unavailable=Atlas.reason(actor,def,target);
+  const unavailable=cardTargetBlockReason(actor,def,target);
   if(unavailable){if(actor.isHuman)showToast(unavailable+'，可重铸此牌');return}
   if(eff==='sun_blessing'){Blessing891.invoke(actor,card);return}
   if (!BattleAI.allowed(actor,eff,target,true)) return;
@@ -24560,8 +24695,7 @@ async function playCard67(actor, card, target = null) {
     renderAllBattle(); return;
   }
 
-  G.discard.push(card);
-
+  const playMatch = G;
   if (def.cat === 'trick' || def.cat === 'tactic') {
     // 锦囊计数在准备阶段清零。
     actor._tricksThisTurn++;
@@ -24589,19 +24723,29 @@ async function playCard67(actor, card, target = null) {
   }
   if (def.cat === 'trick' && G.eraEvent && G.eraEvent.eff === 'era_renaiss') drawCards(actor, 1);
 
-  await resolvePlayedEffect(actor,card,target,stab);
+  try {
+    await resolvePlayedEffect(actor,card,target,stab);
+  } finally {
+    // Processing Zone rule: only move the resolved card into discard AFTER resolution finishes
+    // (unless already reclaimed into a hand/deck/equip/delayed zone, e.g. by 回锋阵).
+    const cardElsewhere = playMatch.discard.includes(card) || playMatch.deck.includes(card) ||
+      playMatch.players.some(pl => pl.hand.includes(card) || pl.delayed.includes(card) || Object.values(pl.equips).includes(card));
+    if (!cardElsewhere) playMatch.discard.push(card);
+  }
   if(eff==="dragon_descent")return;
-  if(G&&!G.over&&actor.alive)checkAwakeningAndMissions(actor,'play');
+  if(G===playMatch&&!G.over&&actor.alive)checkAwakeningAndMissions(actor,'play');
   renderAllBattle();
 }
 async function resolvePlayedEffect(actor,card,target,stab=false){
-  const def=CARD_MAP[card.id],eff=def.eff;
+  const def=CARD_MAP[card.id],eff=def.eff,match=G;
   if(def.action){
-    const match=G;
     setCenterCard(card,getHeroDisplayName(actor),def.desc);
     if(def.target==='enemy'){
       if(!Action67.target(actor,target))return;
-      if(def.cat==='trick'&&await requestCardFromPlayer(target,'nullify','无懈可击？','是否抵消【'+def.name+'】？',{actor,triggerCard:card,target}))return;
+      if(def.cat==='trick'&&await requestCardFromPlayer(target,'nullify','无懈可击？','是否抵消【'+def.name+'】？',{actor,triggerCard:card,target})){
+        setCenterCard(card,getHeroDisplayName(actor),`对【${getHeroDisplayName(target)}】的【${def.name}】被【无懈可击】抵消`);
+        return;
+      }
       if(G!==match||G.over||!actor.alive||!target.alive)return;
     }
     Atlas.note(actor,card);
@@ -24662,10 +24806,11 @@ async function resolvePlayedEffect(actor,card,target,stab=false){
       playSfx('shield'); spawnFloat(target.idx, '防具格挡!', 'text-sky-300'); renderAllBattle(); return;
     }
     const dodged = unblockable ? null : await requestCardFromPlayer(target, 'dodge', `⚔️ 受到【${def.name}】！`, `是否打出【闪】抵消？`, { actor, triggerCard: card, target });
+    if (G !== match || G.over || !actor.alive || !target.alive) return;
     if (dodged) {
       spawnFloat(target.idx, '闪避!', 'text-amber-300');
-      if(strike.march112){actor.slashesUsed--;actor.shield++;addLog('【轻骑折返】返还出杀次数，得 1 甲。','text-teal-300')}
-      if(feint){actor.slashesUsed--;drawCards(actor,2);addLog('【诱闪】返还出杀次数，摸 2 牌。','text-teal-300')}
+      if(strike.march112){grantSlashQuota(actor,1);actor.shield++;addLog('【轻骑折返】返还出杀次数，得 1 甲。','text-teal-300')}
+      if(feint){grantSlashQuota(actor,1);drawCards(actor,2);addLog('【诱闪】返还出杀次数，摸 2 牌。','text-teal-300')}
       if (hasSkillType(target, 'u37')) { addStrat(target, 1); drawCards(target, 1); spawnFloat(target.idx, '御风+1牌💠', 'text-cyan-300'); }
       if (hasSkill(target, 'dodge_convert')) {
       battleVariant(target,'dodge_convert',actor); addStrat(target, 1); drawCards(target, 1); spawnFloat(target.idx, '幻步+1牌💠', 'text-sky-300'); }
@@ -24675,24 +24820,29 @@ async function resolvePlayedEffect(actor,card,target,stab=false){
       if(def.mark)applyMark(target,def.mark,def.name,actor);
       const shredBefore110=target.shield,shred=Number(eff==='thunder_slash')+Number(hasSkill(actor,'pierce_master'));
       if(shred&&target.shield){target.shield=Math.max(0,target.shield-shred);if(hasSkill(actor,'pierce_master')){drawCards(actor,1);battleVariant(actor,'pierce_master',target)}}
-      const dtype = (eff === 'pierce_arrow' || eff === 'poison_slash' || pierceBonus) ? 'pierce' : (eff === 'fire_slash' ? 'fire' : 'normal');
+      const dtype = (eff === 'pierce_arrow' || eff === 'poison_slash' || pierceBonus) ? 'pierce' : (eff === 'fire_slash' ? 'fire' : eff === 'thunder_slash' ? 'thunder' : eff === 'ice_slash' ? 'ice' : 'normal');
       if(hasSkill(actor,'pierce_master')&&!actor.skillUsed._unarm110&&!target.shield&&!shredBefore110){
       actor.skillUsed._unarm110=true;drawCards(actor,1);addStrat(actor,1);
       battleVariant(actor,'pierce_master',target);
     }
-    const healthBefore=target.hp;
+    const dmgTakenBefore = target.dmgTakenTotal || 0;
       await dealDamage(actor, target, dmg, dtype,card);
-      Atlas.hitTarget(actor,target,card,target.hp<healthBefore);
+      if (G !== match || G.over) return;
+      const dealtHpDmg = (target.dmgTakenTotal || 0) > dmgTakenBefore;
+      Atlas.hitTarget(actor,target,card,dealtHpDmg);
       if (applyBurnOnHit && target.alive) applyMark(target, 'burn');
       if (drawOnHit && actor.alive) drawCards(actor, 1);
-      if (eff === 'ice_slash' && target.alive && target.hand.length > 0) {
+      if (eff === 'ice_slash' && actor.alive && target.alive && target.hand.length > 0) {
         const picked = await pickCardFromTarget(actor, target, '冰杀弃置', false);
+        if (G !== match || G.over) return;
         if (picked) { G.discard.push(picked.card); flyCardToTable(target, picked.card, null, '冰弃'); }
       }
     }
   } else if (eff === 'peach') {
+    const hadBurn = card.id === 'salve' && (actor.marks?.burn || 0) > 0;
     if(card.id==='salve')actor.marks.burn=0;
-    if (actor.hp < actor.maxHp) { actor.hp++; playSfx('heal'); spawnFloat(actor.idx, '+1 HP', 'text-emerald-400'); setCenterCard(card, getHeroDisplayName(actor), '回复1点体力'); }
+    if (actor.hp < actor.maxHp) { actor.hp++; playSfx('heal'); spawnFloat(actor.idx, hadBurn ? '+1 HP · 清灼烧' : '+1 HP', 'text-emerald-400'); setCenterCard(card, getHeroDisplayName(actor), hadBurn ? '回复1点体力并清除灼烧' : '回复1点体力'); }
+    else if (hadBurn) { playSfx('heal'); spawnFloat(actor.idx, '清除灼烧', 'text-emerald-300'); setCenterCard(card, getHeroDisplayName(actor), '清除全部灼烧印记'); }
   } else if (eff === 'big_peach' || eff === 'heal_shield') {
     if (actor.hp < actor.maxHp) actor.hp++;
     actor.shield += 1; playSfx('heal'); spawnFloat(actor.idx, '+1血 +1盾', 'text-emerald-300'); setCenterCard(card, getHeroDisplayName(actor), '回血并获护甲');
@@ -24712,91 +24862,126 @@ async function resolvePlayedEffect(actor,card,target,stab=false){
   else if (eff === 'bitter_draw') { if (actor.hp > 1) actor.hp--; drawCards(actor, 3); setCenterCard(card, getHeroDisplayName(actor), '苦肉摸3牌'); }
   else if (eff === 'dismantle' && target) {
     const nul = await requestCardFromPlayer(target, 'nullify', '🚫 无懈可击？', `是否抵消【${def.name}】？`, { actor, triggerCard: card, target });
-    if (!nul) {
-      const picked = await pickCardFromTarget(actor, target, '弃置', true);
-      if (picked) {
-        G.discard.push(picked.card);
-        flyCardToTable(target, picked.card, null, `拆${picked.zoneName.slice(0,2)}`);
-        addLog(`🗑️ 【${getHeroDisplayName(actor)}】从【${getHeroDisplayName(target)}】${picked.zoneName}拆除了【${CARD_MAP[picked.card.id].name}】！`, 'text-amber-200');
-      }
+    if (G !== match || G.over || !actor.alive || !target.alive) return;
+    if (nul) {
+      setCenterCard(card, getHeroDisplayName(actor), `对【${getHeroDisplayName(target)}】的【${def.name}】被【无懈可击】抵消`);
+      return;
+    }
+    const picked = await pickCardFromTarget(actor, target, '弃置', true);
+    if (G !== match || G.over) return;
+    if (picked) {
+      G.discard.push(picked.card);
+      flyCardToTable(target, picked.card, null, `拆${picked.zoneName.slice(0,2)}`);
+      addLog(`🗑️ 【${getHeroDisplayName(actor)}】从【${getHeroDisplayName(target)}】${picked.zoneName}拆除了【${CARD_MAP[picked.card.id].name}】！`, 'text-amber-200');
     }
     setCenterCard(card, getHeroDisplayName(actor), `拆毁【${getHeroDisplayName(target)}】牌`);
   } else if (eff === 'snatch' && target) {
     const nul = await requestCardFromPlayer(target, 'nullify', '🚫 无懈可击？', `是否抵消【${def.name}】？`, { actor, triggerCard: card, target });
-    if (!nul) {
-      const picked = await pickCardFromTarget(actor, target, '获得', true);
-      if (picked) {
-        actor.hand.push(picked.card);
-        addLog(`🤏 【${getHeroDisplayName(actor)}】从【${getHeroDisplayName(target)}】${picked.zoneName}获得了 1 张牌！`, 'text-amber-200');
-      }
+    if (G !== match || G.over || !actor.alive || !target.alive) return;
+    if (nul) {
+      setCenterCard(card, getHeroDisplayName(actor), `对【${getHeroDisplayName(target)}】的【${def.name}】被【无懈可击】抵消`);
+      return;
+    }
+    const picked = await pickCardFromTarget(actor, target, '获得', true);
+    if (G !== match || G.over) return;
+    if (picked) {
+      actor.hand.push(picked.card);
+      addLog(`🤏 【${getHeroDisplayName(actor)}】从【${getHeroDisplayName(target)}】${picked.zoneName}获得了 1 张牌！`, 'text-amber-200');
     }
     setCenterCard(card, getHeroDisplayName(actor), `夺取【${getHeroDisplayName(target)}】牌`);
   } else if (eff === 'barbarians' || eff === 'archery') {
     const need = eff === 'barbarians' ? 'slash' : 'dodge';
     setCenterCard(card, getHeroDisplayName(actor), `全场发动【${def.name}】！`);
-    for (const p of G.players) if (p.alive && p.idx !== actor.idx && !G.over) {
+    for (const p of clockwisePlayers(actor, false)) {
+      if (G !== match || G.over) break;
+      if (!p.alive || (G.saga129 && Saga129.ally(actor, p))) continue;
       const resp = await requestCardFromPlayer(p, need, `${def.icon} 响应【${def.name}】`, `请打出1张${need==='slash'?'【杀】':'【闪】'}！`, { actor, triggerCard: card, target: p });
-      if (!resp) await dealDamage(actor, p, 1, 'trick',card);
+      if (G !== match || G.over) break;
+      if (!resp && p.alive) await dealDamage(actor, p, 1, 'trick',card);
     }
   } else if (eff === 'duel' && target) {
+    setCenterCard(card, getHeroDisplayName(actor), `向【${getHeroDisplayName(target)}】发起决斗`);
     let cur = target, other = actor;
-    while (cur.alive && other.alive && !G.over) {
+    while (G === match && cur.alive && other.alive && !G.over) {
       const resp = await requestCardFromPlayer(cur, 'slash', '🤺 决斗响应！', '请打出1张【杀】！', { actor: other, triggerCard: card, target: cur });
+      if (G !== match || G.over || !cur.alive || !other.alive) break;
       if (!resp) { await dealDamage(other, cur, 1, 'trick',card); break; }
       [cur, other] = [other, cur];
     }
   } else if (eff === 'peach_garden') {
     playSfx('heal');
-    for (const p of G.players) if (p.alive && p.hp < p.maxHp) { p.hp++; spawnFloat(p.idx, '+1 HP', 'text-emerald-400'); }
+    for (const p of clockwisePlayers(actor, true)) if (p.hp < p.maxHp) { p.hp++; spawnFloat(p.idx, '+1 HP', 'text-emerald-400'); }
     setCenterCard(card, getHeroDisplayName(actor), '全场回复体力');
   } else if (eff === 'harvest') {
-    for (const p of G.players) if (p.alive) drawCards(p, p.idx === actor.idx ? 2 : 1);
+    for (const p of clockwisePlayers(actor, true)) drawCards(p, p.idx === actor.idx ? 2 : 1);
     setCenterCard(card, getHeroDisplayName(actor), '全员摸牌');
   } else if (eff === 'borrow_sword' && target) {
-    if (target.equips.weapon) { G.discard.push(target.equips.weapon); target.equips.weapon = null; }
-    else await dealDamage(actor, target, 1, 'trick',card);
+    if (target.equips.weapon) {
+      const wp = target.equips.weapon;
+      G.discard.push(wp); target.equips.weapon = null;
+      setCenterCard(card, getHeroDisplayName(actor), `卸除【${getHeroDisplayName(target)}】武器【${CARD_MAP[wp.id]?.name||''}】`);
+      addLog(`⚔️ 【${getHeroDisplayName(actor)}】发动【${def.name}】，弃置了【${getHeroDisplayName(target)}】的【${CARD_MAP[wp.id]?.name||'武器'}】！`, 'text-amber-200');
+    } else {
+      setCenterCard(card, getHeroDisplayName(actor), `【${getHeroDisplayName(target)}】无武器，承受1伤`);
+      await dealDamage(actor, target, 1, 'trick',card);
+    }
   } else if (eff === 'fire_attack' && target) {
+    setCenterCard(card, getHeroDisplayName(actor), `对【${getHeroDisplayName(target)}】发动火攻`);
+    applyMark(target, 'burn', def.name, actor);
     if (target.hand.length > 0) {
       const picked = await pickCardFromTarget(actor, target, '火攻弃置', false);
+      if (G !== match || G.over) return;
       if (picked) { G.discard.push(picked.card); flyCardToTable(target, picked.card, null, '火弃'); }
     }
-    await dealDamage(actor, target, 1, 'fire',card);
+    if (target.alive && !G.over) await dealDamage(actor, target, 1, 'fire',card);
   } else if (eff === 'iron_chain') {
-    drawCards(actor, 1); for (const p of G.players) if (p.alive && p.idx !== actor.idx && p.shield > 0) p.shield--;
+    drawCards(actor, 1);
+    for (const p of clockwisePlayers(actor, false)) if (isIronChainTarget(actor, p) && p.shield > 0) p.shield--;
+    setCenterCard(card, getHeroDisplayName(actor), '摸1牌并削减敌方护甲');
   } else if (eff === 'direct_dmg' && target) {
     setCenterCard(card, getHeroDisplayName(actor), `奇袭【${getHeroDisplayName(target)}】`);
     await dealDamage(actor, target, 1, 'trick',card);
   } else if (eff === 'discard2' && target) {
-    for (let i = 0; i < 2 && target.hand.length > 0; i++) {
+    for (let i = 0; i < 2 && target.alive && target.hand.length > 0; i++) {
       const picked = await pickCardFromTarget(actor, target, `弃置(第${i + 1}/2张)`, false);
-      if (!picked) break;
+      if (G !== match || G.over || !picked) break;
       G.discard.push(picked.card);
       flyCardToTable(target, picked.card, null, '弃置');
     }
-    setCenterCard(card, getHeroDisplayName(actor), `令【${getHeroDisplayName(target)}】弃2牌`);
+    if (G === match && !G.over) setCenterCard(card, getHeroDisplayName(actor), `令【${getHeroDisplayName(target)}】弃2牌`);
   } else if (eff === 'feint' && target) {
     if (target.hand.length > 0) {
       const picked = await pickCardFromTarget(actor, target, '声东击西获得', false);
-      if (picked) { actor.hand.push(picked.card); drawCards(target, 1); }
+      if (G !== match || G.over) return;
+      if (picked && actor.alive) { actor.hand.push(picked.card); if (target.alive) drawCards(target, 1); }
     }
-  } else if (eff === 'eight_arrays') { actor.shield += 2; drawCards(actor, 1); playSfx('shield'); }
-  else if (eff === 'last_stand') { if (actor.hp > 1) actor.hp--; drawCards(actor, 3); actor.slashesUsed -= 2; }
+    if (G === match && !G.over) setCenterCard(card, getHeroDisplayName(actor), `声东击西扰乱【${getHeroDisplayName(target)}】`);
+  } else if (eff === 'eight_arrays') { actor.shield += 2; drawCards(actor, 1); playSfx('shield'); setCenterCard(card, getHeroDisplayName(actor), '八阵图：+2护甲并摸1牌'); }
+  else if (eff === 'last_stand') { if (actor.hp > 1) actor.hp--; drawCards(actor, 3); grantSlashQuota(actor, 2); setCenterCard(card, getHeroDisplayName(actor), '背水一战：摸3牌且出杀+2'); }
   else if (eff === 'empty_fort') {
     for (let i = 0; i < 2 && actor.hand.length > 0; i++) {
-      const disc = await pickCardForSkill(actor, actor.hand, `🏯 【空城计】弃牌 (${i + 1}/2)`, '请选择 1 张手牌弃置以获得 3 点护甲：');
+      let disc = await pickCardForSkill(actor, actor.hand, `🏯 【空城计】弃牌 (${i + 1}/2)`, '请选择 1 张手牌弃置以获得 3 点护甲（放弃则自动弃置最低价值手牌）：');
+      if (G !== match || G.over || !actor.alive) return;
+      if (!disc && actor.hand.length > 0) {
+        const autoPick = BattleAI.spare(actor);
+        if (autoPick) disc = removeCardFromHand(actor, autoPick.uid);
+      }
       if (!disc) break;
       G.discard.push(disc);
       flyCardToTable(actor, disc, actor, '弃置');
     }
-    actor.shield += 3; playSfx('shield');
+    if (G !== match || G.over || !actor.alive) return;
+    actor.shield += 3; playSfx('shield'); setCenterCard(card, getHeroDisplayName(actor), '空城计：弃至多2牌，获得3点护甲');
   }
   else if (eff === 'ten_ambush' && target) {
+    setCenterCard(card, getHeroDisplayName(actor), `十面埋伏碎甲重创【${getHeroDisplayName(target)}】`);
     target.shield = 0;
     if (target.hand.length > 0) {
       const picked = await pickCardFromTarget(actor, target, '十面埋伏弃置', false);
+      if (G !== match || G.over) return;
       if (picked) { G.discard.push(picked.card); flyCardToTable(target, picked.card, null, '弃置'); }
     }
-    await dealDamage(actor, target, 1, 'pierce',card);
+    if (target.alive && !G.over) await dealDamage(actor, target, 1, 'pierce',card);
   }
   else if (eff === 'dragon_descent') {
     const summoningMatch=G; G.phase='summoning';
@@ -24878,15 +25063,19 @@ async function resolvePlayedEffect(actor,card,target,stab=false){
     return;
   }
   else if (eff === 'aoe_top2') {
-    const tops = G.players.filter(p => p.alive && p.idx !== actor.idx).sort((a,b) => b.hp - a.hp).slice(0, 2);
-    for (const t of tops) if (!G.over) await dealDamage(actor, t, 1, 'trick',card);
+    setCenterCard(card, getHeroDisplayName(actor), `发动【${def.name}】，打击血量最高的两名对手`);
+    const tops = clockwisePlayers(actor, false).filter(p => !G.saga129 || !Saga129.ally(actor, p)).sort((a,b) => b.hp - a.hp).slice(0, 2);
+    for (const t of tops) {
+      if (G !== match || G.over) break;
+      if (t.alive) await dealDamage(actor, t, 1, 'trick',card);
+    }
   } else if (def.cat === 'era') {
     G.eraEvent = { id: def.id, eff: def.eff, name: def.name, desc: def.desc, turnsLeft: 2 };
     playSfx('era');
     setCenterCard(card, getHeroDisplayName(actor), `开启时代事件【${def.name}】`);
-    if (def.eff === 'era_silkroad') { for (const p of G.players) if (p.alive) drawCards(p, 1); }
-    else if (def.eff === 'era_renaiss') { for (const p of G.players) if (p.alive && p.hp < p.maxHp) p.hp++; }
-    else if (def.eff === 'era_industry') for (const p of G.players) if (p.alive) { p.shield += 2; drawCards(p, 1); }
+    if (def.eff === 'era_silkroad') { for (const p of clockwisePlayers(actor, true)) drawCards(p, 1); }
+    else if (def.eff === 'era_renaiss') { for (const p of clockwisePlayers(actor, true)) if (p.hp < p.maxHp) p.hp++; }
+    else if (def.eff === 'era_industry') for (const p of clockwisePlayers(actor, true)) { p.shield += 2; drawCards(p, 1); }
   }
 
 }
@@ -25143,7 +25332,7 @@ async function castSkill67(actor, sk, target = null) {
   } else if (eff === 'supreme_command') {
     drawCards(actor, 1); actor.skillUsed[eff] = true; playSfx('era');
     if (actor.hp > 2) {
-      actor.slashesUsed -= 1; actor.stratBoostNext = true;
+      grantSlashQuota(actor, 1); actor.stratBoostNext = true;
       spawnFloat(actor.idx, `【${sk.n}】强攻+1杀+1伤`, 'text-amber-300');
       addLog(`👑 【${getHeroDisplayName(actor)}】高血发动【${sk.n}】，出杀上限+1且下次伤害+1破甲！`, 'text-amber-300');
     } else {
@@ -25290,7 +25479,7 @@ async function castSkill67(actor, sk, target = null) {
       if ((shBefore > 0 && p.shield < shBefore) || p.hp <= 2) bonusCount++;
     }
     if (bonusCount > 0 && actor.alive) {
-      bonusCount=Math.min(2,bonusCount);addStrat(actor, bonusCount); actor.slashesUsed -= bonusCount;
+      bonusCount=Math.min(2,bonusCount);addStrat(actor, bonusCount); grantSlashQuota(actor, bonusCount);
       spawnFloat(actor.idx, `横扫追击+${bonusCount}谋+${bonusCount}杀`, 'text-amber-300');
       addLog(`🌪️ 【${getHeroDisplayName(actor)}】横扫重创${bonusCount}名敌军，获得${bonusCount}点谋略与${bonusCount}次额外出杀！`, 'text-amber-300');
     }
@@ -25328,7 +25517,7 @@ async function castSkill67(actor, sk, target = null) {
       G.discard.push(disc);
     } else { if (actor.isHuman) showToast('手牌与体力均不足'); return; }
     actor.skillUsed[eff] = true;
-    drawCards(actor, 3); actor.slashesUsed -= 1; actor.nextSlashUnblockable = true;
+    drawCards(actor, 3); grantSlashQuota(actor, 1); actor.nextSlashUnblockable = true;
     playSfx('era'); spawnFloat(actor.idx, '🌟血契+3牌·必中', 'text-rose-300');
     addLog(`🌟 【${getHeroDisplayName(actor)}】发动衍生技【${sk.n}】，摸3牌、+1出杀且下张杀不可闪避！`, 'text-rose-300 font-bold');
   } else if (eff === 'derived_mirror_shift' && target) {
@@ -25584,7 +25773,7 @@ async function castSkill67(actor, sk, target = null) {
     } else {
       flipSwitch();
       if(heat136){Heat136.spend(actor,heat136);actor.shield+=2;clampShield(actor)}
-      drawCards(actor,heat136?3:2); actor.slashesUsed -= 1; actor.nextSlashUnblockable = true;
+      drawCards(actor,heat136?3:2); grantSlashQuota(actor, 1); actor.nextSlashUnblockable = true;
       triggerJinxExcitedStack(actor, false, '砰砰机枪');
       playSfx('card'); spawnFloat(actor.idx, heat136?'火力掩护 · 3牌 2甲':'🌙砰砰机枪+2牌·必中', 'text-cyan-300');
       addLog(`🔫 【${getHeroDisplayName(actor)}】切换🌙砰砰轻机枪${heat136?'摸3牌得2甲':'摸2牌'}、+1出杀必中并积攒⚡狂热，已切至☀️鱼骨头！`, 'text-cyan-300 font-bold');
@@ -25926,7 +26115,7 @@ async function castSkill67(actor, sk, target = null) {
   }
   else if (eff === 'prestige_sovereign') {
     consumeUltimate(actor,sk);actor.skillUsed[eff] = true;
-    drawCards(actor, 2); actor.shield += 2; addStrat(actor, 2); actor.slashesUsed -= 1; actor.stratBoostNext = true;
+    drawCards(actor, 2); actor.shield += 2; addStrat(actor, 2); grantSlashQuota(actor, 1); actor.stratBoostNext = true;
     const enemies = G.players.filter(p => p.alive && p.idx !== actor.idx).sort((a,b) => b.hp - a.hp);
     if (enemies.length >= 2 && enemies[0].hand.length > 0) {
       G.discard.push(enemies[0].hand.pop()); actor.enemyDiscardsForced++;
@@ -26251,7 +26440,8 @@ const BattleAI = (() => {
       case 'soraka_wish': return all.filter(x => !(G.court70&&Court70.ally(a,x)) && !(x.role===a.role && x.role!=='豪杰') && !(G.mode==='boss' && !x.isBoss && !a.isBoss));
       case 'supreme_command': return a.hp<=2 ? all.filter(x => x.hand.length) : [];
       case 'switch_delay_seal': return t ? primary : all.filter(x => x.delayBombs);
-      case 'iron_chain': case 'derived_forge_soul': return all.filter(x => x.shield);
+      case 'iron_chain': return all.filter(x => isIronChainTarget(a, x) && x.shield);
+      case 'derived_forge_soul': return all.filter(x => x.shield);
       case 'borrow_strike': return all;
       case 'jinx_mid_rocket': return getCustomMark(a,'jinx_mania')>=2 ? all : primary;
       case 'jinx_switcheroo': case 'napoleon_artillery': case 'viktor_ray':
@@ -26401,7 +26591,7 @@ const BattleAI = (() => {
   }
   function plan(a,stepsLeft) {
     let best=null;
-    const wounded=a.hp<a.maxHp, space=(a.maxShield??a.maxHp)-a.shield;
+    const wounded=a.hp<a.maxHp, space=Math.max(0,getShieldCap(a)-a.shield);
     const offer=(card,score,target=null)=>{
       if (score<=0 || !Number.isFinite(score)) return;
       if(G.saga129)score+=Saga129.bonus(a,card);
@@ -26438,7 +26628,7 @@ const BattleAI = (() => {
       if (!allowed(a,e,null)) continue;
       switch (e) {
         case 'peach': case 'big_peach': case 'heal_shield':
-          if (wounded) offer(card,(a.hp<=2?36:18)+(e!=='peach'&&space?2:0));
+          if (wounded || (card.id === 'salve' && (a.marks?.burn || 0) > 0)) offer(card,(a.hp<=2?36:wounded?18:11)+(e!=='peach'&&space?2:0));
           break;
         case 'shield': case 'big_shield':
           if (space>0) offer(card,(a.hp<=2&&!a.shield?23:10)+(e==='big_shield'&&space>=2?1:0));
@@ -26753,7 +26943,7 @@ function renderAllBattle() {
   cardRow135(oppRow, opps.map(p => {
     const f = FACTION_MAP[p.hero.f] || { color: '#e11d48', name: '太古龙族' }, isTurn = G.turnIdx === p.idx && p.alive;
     const rInfo = p.alive ? canReachTarget(human, p, { maxRange: pendMaxRange, ignoreDist: !checkSelRange }) : { ok: false, dist: 0, range: humanRange };
-    const reason=G.pendingSkill?artBlock(human,G.pendingSkill.sk,p):'';
+    const reason=G.pendingSkill?artBlock(human,G.pendingSkill.sk,p):(canPlay96&&selCard&&CARD_MAP[selCard.id].target==='enemy'?cardTargetBlockReason(human,CARD_MAP[selCard.id],p):'');
     const canTarget = needTarget && p.alive && (!G.saga129||!Saga129.ally(human,p)) && !reason && (!checkSelRange || rInfo.ok);
     const art=G.pendingSkill&&PRIMITIVES[G.pendingSkill.sk.e];
     const artPlus=art?.chronicle&&chronicleReady(human,p,art.chronicle[1]);
@@ -26840,7 +27030,7 @@ function renderAllBattle() {
       if (needTarget && G.players[idx]?.alive) {
         if(G.saga129&&Saga129.ally(human,G.players[idx])){showToast('同队不能互相攻击');return}
         if(Action67.busy(human))return;
-        const reason=G.pendingSkill?artBlock(human,G.pendingSkill.sk,G.players[idx]):'';
+        const reason=G.pendingSkill?artBlock(human,G.pendingSkill.sk,G.players[idx]):(canPlay96&&selCard&&CARD_MAP[selCard.id].target==='enemy'?cardTargetBlockReason(human,CARD_MAP[selCard.id],G.players[idx]):'');
         if(reason){showToast(reason);return}
         if(checkSelRange){const r=canReachTarget(human,G.players[idx],{maxRange:pendMaxRange});if(!r.ok){showToast(r.reason);return}}
         if (!Action67.current(human) || Action67.busy(human)) return;
@@ -26979,7 +27169,7 @@ function renderAllBattle() {
       b.style.boxShadow=ready?'inset 0 0 0 1px #ffe29b,0 0 10px #ff96314d':''
       return
     }
-    const atCap = b.dataset.tactic === 'shield' && human.shield >= human.maxHp;
+    const atCap = b.dataset.tactic === 'shield' && human.shield >= getShieldCap(human);
     const dis = !isHumanPlay || human.strat < cMap[b.dataset.tactic] || atCap;
     b.disabled = dis;
     b.classList.toggle('opacity-40', dis);
@@ -28900,9 +29090,11 @@ window.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-confirm-discard').addEventListener('click', async () => {
     const vi = getHumanViewIdx(); if (!G || G.turnIdx !== vi || G.phase !== 'discard') return;
     const h = G.players[vi], need = Math.max(0, h.hand.length - getHandLimit(h));
-    if (G.selectedDiscardUids.size !== need) { showToast(`请正好选择 ${need} 张手牌`); return; }
-    if(G.onlineGuest)return WssRoom.act('discard',[...G.selectedDiscardUids]);
-    for (const uid of G.selectedDiscardUids) { const rm = removeCardFromHand(h, uid); if (rm) G.discard.push(rm); }
+    const validUids = [...G.selectedDiscardUids].filter(uid => h.hand.some(c => c.uid === uid));
+    if (validUids.length !== need) { G.selectedDiscardUids = new Set(validUids); showToast(`请正好选择 ${need} 张手牌`); renderAllBattle(); return; }
+    if(G.onlineGuest)return WssRoom.act('discard',validUids);
+    G.phase = 'end';
+    for (const uid of validUids) { const rm = removeCardFromHand(h, uid); if (rm) G.discard.push(rm); }
     G.selectedDiscardUids.clear(); discardBenefits(h,need); await runEndPhase();
   });
   const unstuckBtn = document.getElementById('btn-unstuck-turn');
@@ -40543,7 +40735,7 @@ const HandTools = (() => {
           const check=canReachTarget(owner,t);
           if(!check.ok)return check.reason||'超出射程'
         }
-        return Atlas.reason(owner,def,t)||''
+        return cardTargetBlockReason(owner,def,t)||''
       }
       if(recast){
         const cast=()=>{if(!valid()||!canRecast96(owner))return false;choose();recastSelectedCard(owner)};
