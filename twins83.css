@@ -1416,3 +1416,11 @@ body #twins83.tide .bar .relayTide100 .qBust100{height:33px;width:32px}
  html:not(:lang(zh)) body #twins83.tide .wrap .split #go83 .land>h2{font-size:14px!important;min-width:0;letter-spacing:0}
  html:not(:lang(zh)) body #twins83.tide .wrap .split #go83 button{letter-spacing:0}
 }
+
+/* The art and the name form one touch target. */
+#twins83.tide .heroes.cast button[data-tide-id]{touch-action:manipulation;position:relative;isolation:isolate}
+#twins83.tide .heroes.cast button[data-tide-id] *{pointer-events:none}
+#twins83.tide .heroes.cast .sealedHero136 .qBust100{filter:grayscale(.8);opacity:.65}
+#twins83.tide .heroes.cast .lock136{position:absolute;z-index:3;inset:0 auto auto 0;padding:1px 5px;background:#692934;color:#fff2c3;font-size:clamp(10px,1.5vh,13px);line-height:1.35;border-radius:0 0 6px}
+#twins83.tide .sealed136 .row{display:flex;gap:10px;flex-wrap:wrap}
+#twins83.tide .sealed136 .releaseNote136:empty{display:none}

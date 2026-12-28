@@ -1719,7 +1719,39 @@ function tideEarlyLevel(r){
 function tideCooldown(r){
  return !r.simpleTide&&r.pickAfterTide>r.t
 }
+// Portrait clicks are resolved against the roster, independently of grid order.
+// Save slots keep the historical zero-based fighter index.
+function selectFighter136(i){
+ const f=roster[i],grid=$('.heroes.cast');
+ if(!f||!grid||!root.open||book!=='tide'||run||owner!==account())return;
+ const name=esc(f.h.n);
+ if(!allowed(f.h)){
+  modal('<small>鹤影潮生　/　选将</small><h2>'+name+' · 已封将</h2><p>这位武将在天牢名单中。解封后也能在其他模式出战，其他武将的封将和保护设置不会改变。</p>'
+   +'<p role="status" class="releaseNote136"></p><div class="row">'+button('dismiss','保留封将')+button('freeTide136:'+i,'解封并选用'+name,'gold')+'</div>','sealed136');
+  return
+ }
+ fighter=i;
+ for(const btn of grid.querySelectorAll('[data-do^="fighter:"]')){
+  const chosen=btn.dataset.do==='fighter:'+i;
+  btn.classList.toggle('on',chosen);btn.setAttribute('aria-pressed',String(chosen))
+ }
+ preview()
+}
+function releaseFighter136(i){
+ const f=roster[i];
+ if(!f||run||owner!==account()||!sheet?.classList.contains('sealed136')||!sheet.querySelector('[data-do="freeTide136:'+i+'"]'))return;
+ if(!allowed(f.h)&&!HeroPrison.releaseTide136(f.h.id)){
+  $('.releaseNote136').textContent='解封未保存，请检查可用空间或重新进入选将。';return
+ }
+ clearSheet();fighter=i;tideHome()
+}
+function rosterButton136({h,i}){
+ const locked=!allowed(h),name=esc(h.n.replace('(符文)',''));
+ const s=button('fighter:'+i,portrait(h)+'<b>'+name+'</b>'+(locked?'<span class="lock136">封将</span>':''),locked?'sealedHero136':i===fighter?'on':'');
+ return s.replace('<button ','<button aria-label="'+name+(locked?'，已封将，点按解封':'')+'" aria-pressed="'+(i===fighter&&!locked)+'" data-tide-id="'+h.id+'" ')
+}
 function tideHome(){
+ if(!roster[fighter]||!allowed(roster[fighter].h))fighter=roster.findIndex(f=>allowed(f.h));
  theatre94.warm();
  const d=data();
  if(mode===0)scene=currentQ().land;
@@ -1727,7 +1759,7 @@ function tideHome(){
  root.innerHTML=head('鹤影潮生',relayTab100()+button('styleMenu','行装')+button('atlas','图鉴'))+`<div class="wrap">
  <div class="lead land94-${mode}"><div><small>贰　/　水墨生存</small><h1>鹤影潮生<span class="titleMark100">九渡</span></h1><p>任务 ${Object.keys(d.records84||{}).length}/540　·　闯关 ${d.stage||0}/30　·　无尽 ${time(d.longest||0)}　·　九渡 ${d.book109?.best||0}/9</p></div></div>
  <div class="split"><div><div class="row tabs modes94">${modes.map((m,i)=>button('mode:'+i,WSSLand88.icon([21,24,23,20][i])+m,mode===i?'on':'')).join('')}</div>
- ${divineDeck()}<div class="row label"><b>选择英雄</b><small class="pc87">20 人 · 自由试用</small>${button('jConfig','风浪 · '+Journey109.name()+' ›','degree109')}${tideChoiceBar(!!d.simpleTide)}</div><div class="heroes cast">${roster.map(({h,i})=>button('fighter:'+i,`${portrait(h)}<b>${esc(h.n.replace('(符文)',''))}</b>`,i===fighter?'on':'',!allowed(h))).join('')}</div></div>
+ ${divineDeck()}<div class="row label"><b>选择英雄</b><small class="pc87">20 人 · 自由试用</small>${button('jConfig','风浪 · '+Journey109.name()+' ›','degree109')}${tideChoiceBar(!!d.simpleTide)}</div><div class="heroes cast">${roster.map(rosterButton136).join('')}</div></div>
  <div class="side" id="go83"></div></div></div>`;
  preview();
 }
@@ -1775,11 +1807,11 @@ function showKit121(){
 }
 function preview(){
  const f=roster[fighter],e=zone(scene),q=currentQ(),d=data();
- $('#go83').innerHTML=(!f?'<p>请先解除封将</p>':`<div class="heroInfo" style="--aura100:${f.color}"><div class="portraitTide100" aria-hidden="true">${portrait(f.h)}</div>${button('motions','<canvas width="300" height="284"></canvas><small>动作预览</small>','actor84')}<div><h2>${esc(f.h.n)}</h2><small>生命 ${f.hp}　移速 ${f.speed}　攻击 ${f.dmg}</small><p>${kit88()[0]} · ${kit88()[1]}</p><small>迎战 · ${openings87[f.i][0]}　前两轮随英雄变化</small></div></div>${skillsInfo88()}${button('kit121','<b>招式与目标 ›</b><span>'+[kit88()[2],kit88()[5],secrets99[fighter][0]].map(esc).join(' · ')+'</span>','kit121')}`)+
+ $('#go83').innerHTML=(!f?'<p>点按任意带「封将」的头像，可确认解封后出战。</p>':`<div class="heroInfo" style="--aura100:${f.color}"><div class="portraitTide100" aria-hidden="true">${portrait(f.h)}</div>${button('motions','<canvas width="300" height="284"></canvas><small>动作预览</small>','actor84')}<div><h2>${esc(f.h.n)}</h2><small>生命 ${f.hp}　移速 ${f.speed}　攻击 ${f.dmg}</small><p>${kit88()[0]} · ${kit88()[1]}</p><small>迎战 · ${openings87[f.i][0]}　前两轮随英雄变化</small></div></div>${skillsInfo88()}${button('kit121','<b>招式与目标 ›</b><span>'+[kit88()[2],kit88()[5],secrets99[fighter][0]].map(esc).join(' · ')+'</span>','kit121')}`)+
  (mode===3?Journey109.previewInfo():(mode===0?`<div class="brief84">${button('board',`<small>委托榜　${grades84[q.rank]} · № ${String(q.id+1).padStart(3,'0')}　${data().records89?.[q.id]?'✓ 已完成':doneQ(q)?'旧版 ✓':''}</small><h2>${q.title}</h2><b>选任务 ›</b>`,'land wide')}</div>`:
  button('map',`<small>战场 ${pad(scene+1)} / 30　·　切换 ›</small><h2>${scenes[scene]}</h2><small>${terrain92.layouts[scene][3]} · ${zoneRules[e]}</small>`,'land wide'))+
  (mode===1?`<div class="row tabs vows">${vows.map((s,i)=>button('vow:'+i,s+((d.seals84?.[scene]||0)&(1<<i)?'✓':''),i===vow?'on':'')).join('')}</div>`:'')+
- `<p>${objective()}</p><small class="desc84">${!mode?hints89[q.key]+' · '+hints89[q.aux]+' 胜 +'+[8,13,18][q.rank]+' 元宝':mode===1?vow?'挑战通关 +18 元宝':'通关 +12 元宝，解锁下一境':`每位首领 +4 元宝 · 最高击败 ${d.waves84||0} 位`}　·　${paths[route][0]}</small>`)+`${savedButton89()}${button('shop89','复活卡 '+stock89()+' 张'+'　补给 / 工坊 ›','stock89')}${button('start','出 战　›','gold wide',!f)}`;
+ `<p>${objective()}</p><small class="desc84">${!mode?hints89[q.key]+' · '+hints89[q.aux]+' 胜 +'+[8,13,18][q.rank]+' 元宝':mode===1?vow?'挑战通关 +18 元宝':'通关 +12 元宝，解锁下一境':`每位首领 +4 元宝 · 最高击败 ${d.waves84||0} 位`}　·　${paths[route][0]}</small>`)+`${savedButton89()}${button('shop89','复活卡 '+stock89()+' 张'+'　补给 / 工坊 ›','stock89')}${button('start',f?'出战 · '+esc(f.h.n.replace('(符文)',''))+' ›':'请选择英雄','gold wide',!f)}`;
  $('.land').style.setProperty('--land',bg(mode===3?13:scene));
  if(f){preload94(fighter,scene);animate84($('.actor84 canvas'),-1)}
  hints87(root);
@@ -1893,15 +1925,18 @@ function tideClick(a,n){
  case 'again84':home();openBoard();break;
  case 'motions':motionMenu();break;
  case 'pose':previewPose(n);break;
- case 'fighter':fighter=n;$('.cast .on')?.classList.remove('on');$('.cast').children[n].classList.add('on');preview();break;
+ case 'fighter':selectFighter136(n);break;
+ case 'freeTide136':releaseFighter136(n);break;
  case 'map':maps();break;
  case 'scene':scene=n;clearSheet();preview();break;
  case 'atlas':atlas(n||0);break;
  case 'pages':atlas(Math.floor(n/10000),n%10000);break;
  case 'start':{
-  const cp=saved89();
-  if(!cp&&!window.Lab89?.battle&&relayPages100().some(v=>v.key===voyageKey100()))modal('<h2>本机关卡没有完整战档</h2><p>这场战斗可能只保存在原设备。重新出战将替换原有记录。</p><div class="row">'+button('dismiss','返回')+button('restart89','重新出战')+'</div>');
-  else if(cp&&!window.Lab89?.battle)modal(`<h2>已有续战存档</h2><p>${esc(roster[cp.fighter].h.n)} · ${round100(cp)}。重新出战将移除这份进度。</p><div class="row">${button('dismiss','返回')}${button('restart89','重新出战')}${button('continue89','继续远征','gold',!allowed(roster[cp.fighter].h))}</div>`);
+  if(!roster[fighter]||owner!==account())return;
+  if(!allowed(roster[fighter].h))return selectFighter136(fighter);
+  const cp=saved89(),pickedName=esc(roster[fighter].h.n);
+  if(!cp&&!window.Lab89?.battle&&relayPages100().some(v=>v.key===voyageKey100()))modal('<h2>本机关卡没有完整战档</h2><p>这场战斗可能只保存在原设备。重新出战将替换原有记录。</p><div class="row">'+button('dismiss','返回')+button('restart89','改用 '+pickedName+' 重新出战')+'</div>');
+  else if(cp&&!window.Lab89?.battle)modal(`<h2>已有续战存档</h2><p>${esc(roster[cp.fighter].h.n)} · ${round100(cp)}。重新出战将移除这份进度。</p><div class="row">${button('dismiss','返回')}${button('restart89',pickedName+' · 重新出战')}${button('continue89',esc(roster[cp.fighter].h.n)+' · 续战','gold',!allowed(roster[cp.fighter].h))}</div>`);
   else launch94(fighter,()=>start());
   break;
  }
@@ -2431,7 +2466,8 @@ function preload94(i,s){
  return [hero,mobsArt,WSSLand88.layer(s)]
 }
 function launch94(i,begin,s=scene){
- if(!roster[i]||!allowed(roster[i].h)||owner!==account())return;
+ if(!roster[i]||owner!==account())return;
+ if(!allowed(roster[i].h)){if(!run)selectFighter136(i);return}
  const assets=preload94(i,s),ticket=++launchTicket94;
  terrain92.prepare(s);
  if(assets.every(im=>im.naturalWidth)){begin();return}
@@ -2444,6 +2480,7 @@ function launch94(i,begin,s=scene){
   clearTimeout(timer94);
   if(ticket!==launchTicket94||waiting!==sheet||!root.open||owner!==account())return;
   if(document.hidden){home();return}
+  if(!allowed(roster[i].h)){home();selectFighter136(i);return}
   begin()
  })
 }
@@ -2641,9 +2678,9 @@ function hints87(scope){
 function navigate87(dir){
  const map=!!sheet&&sheet.querySelector('.maps');
  if(sheet&&!map)return false;
- const list=[...(map||$('.cast'))?.querySelectorAll('button:not(:disabled)')||[]];
+ const list=[...(map||$('.cast'))?.querySelectorAll('button:not(:disabled):not(.sealedHero136)')||[]];
  if(!list.length)return false;
- let current=list.indexOf(document.activeElement);
+ let current=map?list.indexOf(document.activeElement):-1;
  if(current<0)current=list.findIndex(b=>b.classList.contains('on'));
  const target=list[(Math.max(0,current)+dir+list.length)%list.length];
  if(map)target.focus();else target.click();
