@@ -94,7 +94,6 @@ html:is([data-motion136="fast"],[data-motion136="minimal"],[data-load136="0"]) :
  .choice136 .org-choice-wrap{padding:8px 14px}
  .choice136 .options136 button{min-height:57px;padding:6px!important}
  .choice136 .org-choice-head{position:sticky;z-index:2;top:0;background:#13233d}
- #origin-stage136[data-demo="1"] .curtain136{transform:translateY(-5vh)}
 }
 @media(max-height:530px),(max-width:950px){
  body #battle-screen #dream136{font-size:10px!important;gap:5px;padding:2px 5px 4px!important}
@@ -185,4 +184,20 @@ body #origin-stage136 .control136 button{font:600 13px "Microsoft YaHei",sans-se
  #origin-stage136 .control136 button{font-size:12px!important;padding:3px 5px!important}
  #origin-stage136 .control136 select{font-size:12px;max-width:27vw}
  #origin-stage136 .control136 input{width:10vw;padding:0}
+}
+
+
+/* Keep the portrait and right column independent when a short, wide
+   viewport cannot contain both the full portrait and the hero metadata. */
+@media (orientation:landscape) and (max-height:620px){
+ body #hero-modal #hero-modal-body[data-hero136]{--landscape-art136:calc(92dvh - 94px);align-items:start;grid-template-columns:minmax(0,.83fr) minmax(0,1.48fr)}
+ body #hero-modal #hero-modal-body[data-hero136]>div:first-child{display:contents!important}
+ body #hero-modal #hero-modal-body[data-hero136]>div:first-child:after{display:none!important}
+ body #hero-modal #hero-modal-body[data-hero136]>div:first-child>.wss-detail-portrait{
+    grid-column:1;grid-row:1/span 7;position:sticky!important;top:0!important;align-self:start;isolation:isolate;
+    width:100%!important;height:max(108px,var(--landscape-art136))!important;min-width:0;min-height:0;
+    box-sizing:border-box;border:1px solid #ecd294ba!important
+ }
+ body #hero-modal #hero-modal-body[data-hero136]>div:first-child>div:last-child{grid-column:2;grid-row:1;min-width:0;padding:7px 10px;background:linear-gradient(110deg,#152948,#221934);border-radius:9px;overflow-wrap:anywhere}
+ body #hero-modal #hero-modal-body[data-hero136]>.gallery136{grid-column:2;grid-row:2;margin-top:0!important}
 }
