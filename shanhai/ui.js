@@ -165,6 +165,108 @@ function sealWords(d,z){
   '<small>收势前　'+a.rule+'。</small><small>失手时　'+a.desc+'。</small>'+
   '<small>破印得 7 甲，并造成 '+(z?z.n+' 点':'其生命上限 10%（最多 36 点）的')+'穿甲伤害。封招、眩晕或改招也可阻止咒印。</small></div>'
 }
+// 观潮台复用实战的镜头和计时。仅重复播放表现层，不启动战斗或写入存档。
+let reel=null;
+function stagePanel(){
+ const {hero,foe,mode,rate,cycle}=reel,h=heroes[hero],d=foes[foe];
+ const options=(list,current)=>list.map((v,i)=>'<option value="'+i+'"'+(i===current?' selected':'')+'>'+(i+1)+'　'+esc(v.name)+'</option>').join('');
+ const choose=(k,who,copy,art,inner)=>'<div class="choiceFilm '+k+'">'+btn('browse:'+k+':-1','‹','stepFilm',false,'上一位')+
+  '<label>'+art+'<span><small>'+copy+'</small><b>'+esc(who.name)+' ﹀</b></span><select data-film="'+k+'" aria-label="选择'+(k==='hero'?'船长':'敌人')+'">'+inner+'</select></label>'+btn('browse:'+k+':1','›','stepFilm',false,'下一位')+'</div>';
+ const group=['敌袭','敌术','出锋','架御','施术','绝技','反击'];
+ return '<div class="veil"><article class="modal seaReel" style="--silk:'+h.color+';--view:url(&quot;'+A+'art/'+(d.secret?'mirrorsea':'sea'+d.area)+'.webp&quot;)">'+
+  '<div class="reelTitle"><strong>观潮台</strong><small>第 '+(d.area+1)+' 境　 ·　 '+(d.secret?'镜海':seas[d.area].name)+'</small>'+btn('close','返回　×','filmClose')+'</div>'+
+  '<div class="bill">'+choose('hero',h,h.title,face(hero),options(heroes,hero))+ '<span class="crossFilm">交锋</span>'+choose('foe',d,d.rank,monster(foe),options(foes,foe))+'</div>'+
+  '<div class="practiceDeck" data-hero="'+hero+'" data-foe="'+foe+'"><div class="u-1">'+crew(hero)+'</div><div class="u0">'+monster(foe)+'</div></div>'+
+  '<div class="reelBottom"><div class="filmActions">'+[2,3,4,5,6,0,1].map(i=>btn('filmAct:'+i,group[i],i===mode?'on':'',false,i===5?S.ultimates[hero].name:i===4?h.skill:group[i])).join('')+'</div>'+
+  '<div class="filmBar">'+btn('filmPlay','暂停','filmPlay')+'<input class="filmTime" type="range" min="0" max="1000" step="1" value="0" aria-label="拖动查看招式动作"><output class="filmWord">入场</output>'+
+  btn('filmRate',rate===1?'常速':'慢放','filmRate')+btn('filmLoop',cycle?'连演':'单招','filmLoop')+'</div></div></article></div>'
+}
+const filmModes=[2,0,3,1,4,6,5];
+function launchReel(position=0,paused=false){
+ const el=$('.seaReel'),state=reel;
+ if(!state||modal!=='seaShow'||!el)return;
+ clearTimeout(state.wait);S.motion.stop();state.player=null;
+ const key=++state.key,valid=()=>state===reel&&state.key===key&&el.isConnected&&modal==='seaShow'&&dlg.open;
+ const play=$('.filmPlay'),label=$('.filmWord'),bar=$('.filmTime');
+ const tag=()=>{if(valid())play.textContent=state.paused?'播放':'暂停'};
+ state.position=position;state.paused=paused;tag();
+ bar.value=position*1000;label.textContent='入场';
+ for(const b of el.querySelectorAll('.filmActions button'))b.classList.toggle('on',b.dataset.a==='filmAct:'+state.mode);
+ const current=()=>state.position;
+ function next(){
+  if(!state.cycle){state.paused=true;tag();return}
+  state.wait=setTimeout(()=>{
+   if(!valid()||state.paused)return;
+   state.mode=filmModes[(filmModes.indexOf(state.mode)+1)%filmModes.length];launchReel()
+  },260)
+ }
+ const update=(t,finished)=>{
+  if(!valid())return;
+  state.position=t;bar.value=Math.round(t*1000);
+  const phase=t<.13?'起势':t<.39?'蓄力':t<.57?state.mode===3?'格挡':state.mode===6?'招架':'出手':t<.77?state.mode===6?'反击':'余势':'收招';
+  if(label.textContent!==phase)label.textContent=phase;
+  if(finished)next()
+ };
+ const loading=S.motion.warmFilm(A,state.hero,[{id:state.foe,hp:1}]);
+ Promise.race([Promise.all(loading),new Promise(resolve=>setTimeout(resolve,1350))]).then(()=>{
+  if(!valid())return;
+  state.player=S.motion.preview(main,A,state.hero,state.foe,state.mode,{update,rate:state.rate,paused:state.paused,position:current()});
+  if(!state.player){state.paused=true;label.textContent='已停止';tag()}
+ })
+}
+function clearReel(){
+ if(reel){clearTimeout(reel.wait);reel.key++;reel=null;S.motion.stop()}
+}
+function reelCommand(a,i,k,j){
+ if(a==='onDeck'){
+  const el=$('.practiceDeck');
+  if(!bk.options.fx||S.motion.reduced()){tell('请先开启动效，并检查系统的减少动态效果选项');return}
+  reel={from:modal,hero:el?+el.dataset.hero:20,foe:modal==='beast'&&el?+el.dataset.foe:240,
+   rate:.55,cycle:true,mode:modal==='beast'?0:2,position:0,key:0,paused:false};
+  modal='seaShow';render();return
+ }
+ if(!reel||modal!=='seaShow')return;
+ const q=reel;
+ if(a==='browse'){
+  const n=k==='hero'?heroes.length:foes.length;
+  q[k]=(q[k]+j+n)%n;render()
+ }else if(a==='filmAct'){
+  q.mode=i;launchReel()
+ }else if(a==='filmRate'){
+  q.rate=q.rate===1?.55:1;$('.filmRate').textContent=q.rate===1?'常速':'慢放';
+  if(q.player)q.player.rate(q.rate)
+ }else if(a==='filmLoop'){
+  q.cycle=!q.cycle;$('.filmLoop').textContent=q.cycle?'连演':'单招';
+  if(!q.cycle&&q.position>=1){clearTimeout(q.wait);q.paused=true;$('.filmPlay').textContent='播放'}
+  else if(q.cycle&&q.paused)launchReel(q.position===1?0:q.position)
+ }else if(a==='filmPlay'){
+  clearTimeout(q.wait);q.paused=!q.paused;
+  if(!q.paused&&q.position===1)return launchReel();
+  $('.filmPlay').textContent=q.paused?'播放':'暂停';
+  if(q.player)q.player.pause(q.paused);
+  else if(!q.paused)launchReel(q.position)
+ }
+}
+root.addEventListener('input',e=>{
+ if(!reel||modal!=='seaShow'||!e.target.matches('.filmTime'))return;
+ clearTimeout(reel.wait);reel.paused=true;reel.position=e.target.valueAsNumber/1000;
+ $('.filmPlay').textContent='播放';
+ reel.player?.seek(reel.position)
+});
+root.addEventListener('change',e=>{
+ const k=e.target.dataset.film;
+ if(!reel||modal!=='seaShow'||!['hero','foe'].includes(k))return;
+ reel[k]=+e.target.value;render()
+});
+let resizeFilm;
+function resetFilm(){
+ clearTimeout(resizeFilm);
+ if(reel&&modal==='seaShow'&&dlg.open&&!document.hidden){
+  const q=reel;resizeFilm=setTimeout(()=>{if(q===reel)launchReel(q.position,q.paused)},100)
+ }
+}
+addEventListener('resize',resetFilm,{passive:true});
+document.addEventListener('visibilitychange',resetFilm);
 function audition(hero,id,pilot){
  const foe=foes[id],picture=foe.sigil?.art??id;
  const family=pilot?[]:foes.filter(f=>(f.sigil?.art??f.id)===picture);
@@ -172,7 +274,7 @@ function audition(hero,id,pilot){
  const style=pilot?heroes[hero].skill:foe.sigil?.title||foe.rank;
  const action=(n,name)=>btn('take:'+n,name,'',!bk.options.fx||S.motion.reduced());
  return '<div class="practiceDeck" data-hero="'+hero+'" data-foe="'+id+'" style="--view:url(&quot;'+A+'art/sea'+foe.area+'.webp&quot;)"><div class="u-1">'+crew(hero)+'</div><div class="u0">'+monster(id)+'</div></div>'+
- '<div class="takeButtons">'+(pilot?action(2,'攻击')+action(3,'格挡')+action(4,'施法 · '+style)+action(5,'绝技 · '+S.ultimates[hero].name):action(0,'看攻击')+action(1,'看招式')+(other?btn('compare:'+other.id,'同源 · '+other.name+' ›'):''))+'</div>'+
+ '<div class="takeButtons">'+(pilot?action(2,'攻击')+action(3,'格挡')+action(4,'施法 · '+style)+action(5,'绝技 · '+S.ultimates[hero].name):action(0,'看攻击')+action(1,'看招式')+(other?btn('compare:'+other.id,'同源 · '+other.name+' ›'):''))+btn('onDeck','观潮台　›','enterReel',!bk.options.fx||S.motion.reduced())+'</div>'+
  (!bk.options.fx||S.motion.reduced()?'<small>动效已关闭，开启游戏动画并关闭系统减少动态效果后可观招。</small>':'')
 }
 function beastPage(d){
@@ -319,7 +421,7 @@ function nav(){
 }
 function home(){
  const resume=r&&r.screen!=='result';
- return '<section class="home"><div class="masthead"><span class="insignia">'+(dock.badge()||'万界狂想曲　·　千帆卷')+'</span><h1>山海劫<i>千<br>帆</i></h1><div class="line"><i></i> 以牌为舟　以身改命 <i></i></div><div class="homebuttons">'+(resume?btn('resume','继续航行　›<small>'+(r.surge?'咒潮 · ':r.gale?'破印 · ':'旧航 · ')+heroes[r.hero].name+' · '+modes[r.mode][0]+' · 第 '+(r.act+1)+' 章</small>','prime resume'):'')+btn('new',resume?'另启新航 · 破印':'启程 · 破印　›',resume?'':'prime')+row(btn('daily','今日同航'),btn('fort:open','镇海司'+(bk.postage?'<i class="dotLive"></i>':''),'watchBtn'),btn('trials','百劫令 '+bk.seen.trials.length+'/100'))+dock.menu()+row(btn('lab','试招台','labLink'),btn('archive','图鉴'),btn('honors','功簿'),btn('history','航海志'))+'</div></div><div class="topright">'+(standalone?'':btn('trade:plan','通商行','tradeBtn tradeGate'))+btn('help','玩法')+btn('settings','设置')+(standalone?'':btn('exit','返回大厅'))+'</div><div class="homefoot">已渡 '+bk.seen.seas.length+' / 24 境　 ·　 结局 '+bk.seen.ends.length+' / '+S.endings.length+'　 ·　 最佳 '+bk.best+'</div></section>'
+ return '<section class="home"><div class="masthead"><span class="insignia">'+(dock.badge()||'万界狂想曲　·　千帆卷')+'</span><h1>山海劫<i>千<br>帆</i></h1><div class="line"><i></i> 以牌为舟　以身改命 <i></i></div><div class="homebuttons">'+(resume?btn('resume','继续航行　›<small>'+(r.surge?'咒潮 · ':r.gale?'破印 · ':'旧航 · ')+heroes[r.hero].name+' · '+modes[r.mode][0]+' · 第 '+(r.act+1)+' 章</small>','prime resume'):'')+btn('new',resume?'另启新航 · 破印':'启程 · 破印　›',resume?'':'prime')+row(btn('daily','今日同航'),btn('fort:open','镇海司'+(bk.postage?'<i class="dotLive"></i>':''),'watchBtn'),btn('trials','百劫令 '+bk.seen.trials.length+'/100'))+dock.menu()+row(btn('lab','试招台','labLink'),btn('archive','图鉴'),btn('honors','功簿'),btn('history','航海志'))+'</div></div><div class="topright">'+(standalone?'':btn('trade:plan','通商行','tradeBtn tradeGate'))+btn('onDeck','观潮台','filmEnter',false,'自由搭配船长与敌人，慢放观招')+btn('help','玩法')+btn('settings','设置')+(standalone?'':btn('exit','返回大厅'))+'</div><div class="homefoot">已渡 '+bk.seen.seas.length+' / 24 境　 ·　 结局 '+bk.seen.ends.length+' / '+S.endings.length+'　 ·　 最佳 '+bk.best+'</div></section>'
 }
 function setup(){
  const daily=cfg.mode===3,trial=cfg.mode===4?trials[cfg.trial]:null;
@@ -515,7 +617,12 @@ function badgeLine(b){
   const tied=b.threadRound===b.turn&&b.enemies[b.threadMark];
   const cue=h===16?b.beatDone===b.turn?'已合拍':b.beatTurn===b.turn&&b.beatCost?'再付 '+b.beatCost+' 气':'同费连拍':
    h===17?!tied?'出术系线':!tied.hp?'线已断':(b.pulled?'已牵':'出御牵')+' · '+foes[tied.id].name:
-   h===18?b.spearTurn===b.turn?'已穿云':p.armor?'重锋横扫':'重锋得甲':'炮弹 '+(b.powder||0)+' / 2';
+   h===18?b.spearTurn===b.turn?'已穿云':p.armor?'重锋横扫':'重锋得甲':
+   h===19?'炮弹 '+(b.powder||0)+' / 2':
+   h===20?b.hookTurn!==b.turn?'出锋挂钩':b.reeled?'已收钩':'钩 · '+foes[b.enemies[b.hook].id].name:
+   h===21?'旧影 '+(b.mirrorOpen===b.turn?b.reflected?'已映':b.oldGlass||'无':b.mirrorOpen===b.turn-1?b.glass:'无')+' · 新影 '+(b.mirrorOpen===b.turn?b.glass:'待出'):
+   h===22?'潜流 '+(b.wake||0)+' / 3'+(b.submerged===b.turn?' · 已蓄':''):
+   (b.folded?'收伞 · 出锋':'开伞 · 出御')+(b.rainTurn===b.turn?'（下轮）':'');
   tags.unshift(cue)
  }else if(h>=12){
   const current=b.songTurn===b.turn,seq=current?b.songChain:'',last=seq.slice(-1);
@@ -1010,6 +1117,7 @@ function partners(){
 }
 function pop(){
  if(!modal)return '';
+ if(modal==='seaShow')return stagePanel();
  if(modal==='fort')return watch.panel();
  if(modal==='trade')return exchange.panel();
  const b=r?.b;
@@ -1119,10 +1227,13 @@ function render(){
  }
  // Selecting another card, opening a tooltip or refreshing counters is not navigation.
  if(bk.options.fx&&(view==='setup'||modal==='lab'||modal==='beast'))S.motion?.warm(A,modal==='lab'?bk.lab.hero:modal==='perform'?focused:cfg.hero);
+ const stage=$('.practiceDeck');
+ if(stage&&bk.options.fx)S.motion?.warmFilm(A,+stage.dataset.hero,[{id:+stage.dataset.foe,hp:1}]);
  const sceneKey=[view,view==='run'?r.screen:'',modal,modal==='archive'?tab:modal==='trade'?exchange.page:modal==='dock'?dock.activePane:view==='fort'?watch.key:''].join('/');
  const pageEl=modal?$('.modal'):combat?$('.fight'):main.querySelector('section')||main;
  window.Folio89?.route(dlg,sceneKey,pageEl,'sea',combat&&!modal||view==='fort'&&!!watch.beat,!bk.options.fx);
  if(view==='fort'&&bk.options.fx&&watch.beat)S.motion?.replay(main,A,watch.beat);
+ if(modal==='seaShow')launchReel();
  if(saveWarning)tell(saveWarning)
  if(view==='run'&&r.screen==='map'){
   if(r.pin)pointRoute(...r.pin);
@@ -1130,7 +1241,7 @@ function render(){
   if(sc&&current)sc.scrollTop=chartX??Math.max(0,current.offsetTop-sc.clientHeight*.35)
  }
 }
-function close(){if(modal==='trade'&&exchange.close())return;if(view==='fort')return watch.back();if(dock.close())return;if(modal==='study'||modal==='omen'||modal==='beast'){modal='archive';render();return}if(labPicking&&modal==='archive'){labPicking=false;modal='lab';render();return}if(modal)modal='';else if(r?.practice)finishPractice();else if(selected>=0)selected=-1;else if(view!=='home')view='home';else if(!standalone){dlg.close();return}render()}
+function close(){if(modal==='seaShow'){modal=reel.from;clearReel();render();return}if(modal==='trade'&&exchange.close())return;if(view==='fort')return watch.back();if(dock.close())return;if(modal==='study'||modal==='omen'||modal==='beast'){modal='archive';render();return}if(labPicking&&modal==='archive'){labPicking=false;modal='lab';render();return}if(modal)modal='';else if(r?.practice)finishPractice();else if(selected>=0)selected=-1;else if(view!=='home')view='home';else if(!standalone){dlg.close();return}render()}
 function handle(s){
  if(s.startsWith('trade:'))return exchange.handle(s);
  if(s.startsWith('fort:'))return watch.handle(s);
@@ -1143,6 +1254,7 @@ function handle(s){
   return command(k,j,Number(s.split(':')[3]))
  }
  switch(a){
+ case 'onDeck':case 'browse':case 'filmPlay':case 'filmAct':case 'filmLoop':case 'filmRate':return reelCommand(a,i,k,j);
  case 'take':{
   const el=$('.practiceDeck');if(el&&bk.options.fx)S.motion.preview(main,A,+el.dataset.hero,+el.dataset.foe,i);return
  }
@@ -1347,7 +1459,7 @@ dlg.addEventListener('keydown',e=>{
  else if(e.key===' '){e.preventDefault();command('end')}
  else if(e.key==='Enter'&&selected>=0){e.preventDefault();command('play',selected)}
 });
-dlg.addEventListener('close',()=>{if(dlg.open)return;S.motion?.stop();dock.reset();watch.reset();exchange.reset();account=null;owner=null});
+dlg.addEventListener('close',()=>{if(dlg.open)return;clearReel();S.motion?.stop();dock.reset();watch.reset();exchange.reset();account=null;owner=null});
 const gate=document.getElementById('gate-shanhai');
 gate?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();open()});
 window.Shanhai={open};

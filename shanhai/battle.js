@@ -830,6 +830,38 @@ function cast(r,c,delayed=false,paid=0){
     while(hitCount<n&&e.hp>0){damage(r,e,2,true);hitCount++}
     triggered=true;word='发射 '+hitCount+' 发，每发穿甲 2'
    }
+  }else if(r.hero===20&&paid&&blade&&e){
+   if(b.hookTurn!==b.turn){
+    b.hookTurn=b.turn;b.hook=e.i;b.reeled=false
+   }else if(!b.reeled){
+    const first=b.enemies[b.hook];
+    b.reeled=true;triggered=true;
+    if(first===e){damage(r,e,4,true);word='收钩，穿甲 4 点'}
+    else{for(const other of [first,e])op(r,'cut',2,other);word='交锁，钩住的存活目标本轮每击少打 2'}
+   }
+  }else if(r.hero===21&&paid){
+   if(b.mirrorOpen!==b.turn){
+    b.oldGlass=b.mirrorOpen===b.turn-1?b.glass:'';
+    b.glass=t;b.mirrorOpen=b.turn;b.reflected=false
+   }
+   if(!b.reflected&&b.oldGlass===t){
+    b.reflected=true;triggered=true;
+    if(def){guard(r,4);word='御影，得 4 甲'}
+    else if(blade){damage(r,e,4,true);word='锋影，穿甲 4 点'}
+    else{adjust(p,'ward',1);draw(r,1);word='术影，抽 1 张并得 1 净障'}
+   }
+  }else if(r.hero===22&&paid){
+   if(def&&b.submerged!==b.turn){
+    b.submerged=b.turn;b.wake=Math.min(3,(b.wake||0)+1)
+   }
+   if(paid>=2&&b.wake){
+    const n=2*b.wake;b.wake=0;wave(r,n);
+    word='浮鲸，全敌各受 '+n+' 点攻击';triggered=true
+   }
+  }else if(r.hero===23&&paid&&b.rainTurn!==b.turn&&(b.folded?blade:def)){
+   b.rainTurn=b.turn;b.folded=!b.folded;triggered=true;
+   if(def){op(r,'cut',2,e);word='收伞，目标本轮每击少打 2'}
+   else{damage(r,e,3,true);draw(r,1);word='开伞，穿甲 3 点并抽 1 张'}
   }
   if(triggered){
    thread(r);fx(r,'word',-1,S.heroes[r.hero].skill);
@@ -1066,7 +1098,17 @@ const ultimates=[
  ['鹤过孤峰',2,1,'实付至少 2 气出锋','对目标穿甲 11 点。若击破，获得 8 甲。若目标仍存活，施加 2 层破绽。',
   (r,e)=>{damage(r,e,11,true);if(e.hp>0)applyEnemy(r,e,'open',2);else guard(r,8)}],
  ['绯帆齐射',1,2,'用锋牌点炮','消耗全部炮弹，每发对全敌造成 4 点伤害。若空膛，则装满 2 发并获得 4 甲。',
-  (r,e,p,b)=>{if(!b.powder){b.powder=2;guard(r,4)}else{const n=b.powder;b.powder=0;for(let i=0;i<n;i++)wave(r,4)}}]
+  (r,e,p,b)=>{if(!b.powder){b.powder=2;guard(r,4)}else{const n=b.powder;b.powder=0;for(let i=0;i<n;i++)wave(r,4)}}],
+ ['金锁断江',1,2,'收紧双钩','目标承受 6 点穿甲。若目标本轮已被减攻，再封住其本轮附效。否则令其每击少打 2。',
+  (r,e)=>{op(r,e.cut?'seal':'cut',2,e);damage(r,e,6,true)}],
+ ['照影成双',1,1,'兑现上轮留影','照出本轮记下的新影。锋穿甲 8 点，御得 8 甲，术抽 2 张并得 1 净障。还没留影则抽 1 张、得 4 甲。',
+  (r,e,p,b)=>{const g=b.mirrorOpen===b.turn?b.glass:'';
+   if(g==='锋')damage(r,e,8,true);else if(g==='御')guard(r,8);
+   else if(g==='术'){draw(r,2);adjust(p,'ward',1)}else{guard(r,4);draw(r,1)}}],
+ ['万里归潮',1,1,'唤起潜流','获得 5 甲。若有潜流，消耗全部，每道再得 3 甲。没有潜流则蓄 2 道。',
+  (r,e,p,b)=>{guard(r,5+3*(b.wake||0));b.wake=b.wake?0:2}],
+ ['半步听澜',1,2,'变换伞势','立即换势，重置本轮被动。原本收伞则开伞，得 6 甲。原本开伞则收伞，穿甲 6 点。',
+  (r,e,p,b)=>{if(b.folded)guard(r,6);else damage(r,e,6,true);b.folded=!b.folded;b.rainTurn=0}]
 ].map(([name,cost,need,goal,desc,execute,lock])=>({name,cost,need,goal,desc,execute,lock}));
 function technique(r){
  const b=r.b,d=ultimates[r.hero],e=b&&target(r);

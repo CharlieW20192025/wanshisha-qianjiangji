@@ -26,11 +26,12 @@ let root=new Part(),panel=new Part();
 class Path {constructor(s){assert(s&&s[0]==='M')}}
 const scene={ShanhaiLib:S,document:{createElement:()=>new Part()},innerWidth:800,devicePixelRatio:2,Path2D:Path,performance:{now:()=>ms},addEventListener(){},setTimeout(){},clearTimeout(){},CSS:{supports:()=>true},requestAnimationFrame(cb){frames.push(cb);return 1},cancelAnimationFrame(){frames=[]}};
 scene.window=scene;
-let text=fs.readFileSync(require('node:path').join(__dirname,'../shanhai/motion.js'),'utf8').replace('S.motion={warm','S.motion={rig,marked,rituals,hems,novas,mounts,hands,strokes,arcane,glyph,conduct,foesById,captains,warm');
+let text=fs.readFileSync(require('node:path').join(__dirname,'../shanhai/motion.js'),'utf8').replace('S.motion={warm','S.motion={bodyFrame,choreography,rig,marked,rituals,hems,novas,mounts,hands,strokes,arcane,glyph,conduct,foesById,captains,warm');
 vm.runInNewContext(text,scene);
 const {rig,mounts,hands,strokes,arcane,glyph,run,stop}=S.motion;
 assert.equal(mounts.length,241);assert.equal(new Set(hands).size,S.heroes.length);
 const {conduct,foesById,captains}=S.motion;
+const {bodyFrame,choreography,impact}=S.motion;
 const {plate,marked,novas,rituals,hems}=S.motion;
 assert.equal(marked.length,528);
 assert.equal(hems.length,S.foes.length);
@@ -45,6 +46,31 @@ for(let id=241;id<769;id++){
  tiles.add(atlas*16+cell)
 }
 assert.equal(tiles.size,528);
+assert.equal(choreography.length,S.heroes.length);
+assert.equal(new Set(choreography.map(t=>t.join(' '))).size,S.heroes.length);
+for(const row of choreography){
+ const frames=new Set();
+ for(let k=0;k<4;k++){
+  for(let i=0;i<=100;i++){
+   const n=bodyFrame(row,k,i/100,1);
+   assert(Number.isInteger(n)&&n>=0&&n<16);
+   frames.add(n)
+  }
+  assert.equal(bodyFrame(row,k,.445,1),[4,9,14,14][k])
+ }
+ // Hurt and counter frames are driven by the opponent's combat events.
+ for(const n of [0,1,2,3,4,5,6,7,8,9,12,13,14,15])assert(frames.has(n),row+' lacks '+n);
+}
+const impactCells=new Set(S.foes.map(f=>{const a=impact(f.id);return a.atlas*16+a.cell}));
+assert.equal(impactCells.size,769);
+for(const [tag,n] of [['form',24],['rush',49],['soul',6],['face',6],['lady',12]]){
+ for(let i=0;i<n;i++){
+  const file=require('node:path').resolve(__dirname,'../shanhai/art/'+tag+i+'.webp');
+  const b=fs.readFileSync(file);
+  assert.equal(b.toString('ascii',8,12),'WEBP',file);
+  assert(b.length>4096,file)
+ }
+}
 const invocations=S.foes.map(f=>rig(f.id,true).score);
 const scores=[...foesById,...captains,...novas,...invocations];
 assert.equal(foesById.length,S.foes.length);

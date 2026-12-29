@@ -58,6 +58,45 @@ for(let i=0;i<S.heroes.length;i++){
  play(r,0);assert.equal(r.b.powder,0);assert.equal(r.b.renown,1);play(r,1);play(r,0);
  assert.equal(r.b.renown,2);assert(S.act(r,'surpass'));assert.equal(r.b.powder,2)
 }
+{
+ const r=id(20),b=r.b,[a,c]=b.enemies;
+ play(r,0,{light:true});assert.equal(b.hook,undefined);
+ play(r,0);assert.equal(b.hook,0);assert(S.act(r,'target',1));
+ play(r,0);assert.equal(a.cut,2);assert.equal(c.cut,2);
+ play(r,0);assert.equal(b.renown,1);
+ assert(S.act(r,'end'));play(r,0);play(r,0);assert.equal(b.renown,2);
+ assert(S.act(r,'surpass'));assert.equal(S.target(r).cut,2);
+ const t=id(20),e=t.b.enemies[0];e.armor=60;e.veil=false;
+ play(t,0);const v=e.hp;play(t,0);assert.equal(e.hp,v-4)
+}
+{
+ const glass=()=>S.drill({hero:21,diff:0,seed:2357,team:[48]});
+ const r=glass(),b=r.b;
+ play(r,2);assert.equal(b.glass,undefined);play(r,1);play(r,0);
+ assert.equal(b.glass,'御');assert(!b.renown);assert(S.act(r,'end'));
+ play(r,4);assert.equal(b.glass,'术');assert.equal(b.oldGlass,'御');
+ const p=b.p.armor;play(r,1);assert(b.p.armor>=p+9);assert.equal(b.renown,1);
+ const w=b.p.ward;assert(S.act(r,'surpass'));assert.equal(b.p.ward,w+1);
+ assert(S.act(r,'end'));play(r,4);assert.equal(r.stat.thread,2);
+ const t=glass();play(t,0);assert(S.act(t,'end'));assert(S.act(t,'end'));play(t,0);assert(!t.b.renown)
+}
+{
+ const r=id(22),b=r.b;
+ play(r,38);assert(!b.wake);play(r,1);play(r,1);assert.equal(b.wake,1);
+ assert(S.act(r,'end'));play(r,1);assert.equal(b.wake,2);
+ play(r,22);assert.equal(b.wake,0);assert.equal(b.renown,1);
+ assert(S.act(r,'surpass'));assert.equal(b.wake,2);
+ const t=id(22);play(t,10);assert.equal(t.b.renown,1);assert.equal(t.b.wake,0);
+ play(t,1);assert(!t.b.wake)
+}
+{
+ const r=id(23),b=r.b;
+ play(r,0);assert(!b.folded);play(r,1);assert.equal(b.folded,true);assert.equal(b.enemies[0].cut,2);
+ play(r,0);assert.equal(b.renown,1);assert(S.act(r,'end'));
+ play(r,0);assert.equal(b.folded,false);assert.equal(b.renown,2);
+ assert(S.act(r,'surpass'));assert.equal(b.folded,true);play(r,0);
+ assert.equal(b.folded,false);assert.equal(r.stat.thread,3)
+}
 console.log('PASS all optional finishers, predictions and locks, charge conditions, redirects, dead targets, ammo carry');
 for(const [hero,list] of [[12,[1,0]],[13,[0,0]],[14,[0,4,1]],[15,[4,1]],[15,[4,0]],[16,[1,0]],[17,[4,1]],[18,[1,22]]]){
  const r=S.drill({hero,diff:0,seed:2357,team:[48]});
@@ -79,7 +118,7 @@ for(const [hero,list] of [[12,[1,0]],[13,[0,0]],[14,[0,4,1]],[15,[4,1]],[15,[4,0
  assert.equal(r.stat.thread,2);
  console.log(S.heroes[hero].name,'twice over two rounds',hp,r.hp)
 }
-for(let hero=0;hero<20;hero++){
+for(let hero=0;hero<S.heroes.length;hero++){
  assert.equal(S.endings[S.letterId(hero)][0],S.stories[hero][0]);
  for(let school=-1;school<=3;school++)for(let seed=1;seed<=25;seed++){
   const opts={hero,school,seed,diff:seed%10,mode:1,crew:[hero,12,13,15],open:seed%3};
@@ -99,4 +138,4 @@ for(let hero=0;hero<20;hero++){
   }
  }
 }
-console.log('PASS 2500 seeded starters, fleets, drafts, replay and 10000 offers');
+console.log('PASS 3000 seeded starters, fleets, drafts, replay and 12000 offers');

@@ -467,3 +467,93 @@ section.setup.scroll .sitting span{text-align:right;padding:17% 8% 5%;letter-spa
  :host .reserveMenu .formList .surpass small{margin:2px 0;line-height:1.33}
  :host .reserveMenu .formList .surpass .notes{clear:both}
 }
+.fighter1381 .actionCel{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fighter1381[data-leap]>.sprite{opacity:0!important}
+section.setup.scroll .choices{grid-template-columns:repeat(8,minmax(0,1fr))}
+@media(min-width:1080px),(max-height:510px) and (min-width:760px) and (orientation:landscape){
+ section.setup.scroll .choices{grid-template-columns:repeat(12,minmax(0,1fr))}
+}
+@media(max-width:560px) and (orientation:portrait){
+ section.setup.scroll .choices{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+ section.setup.scroll .choices button[data-a^="hero:"] span{font-size:clamp(10px,2.96vw,14px);letter-spacing:0}
+}
+@media(max-width:352px) and (orientation:portrait){section.setup.scroll .choices{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* 观潮台 · 动作回看 */
+main section.home .topright [data-plate].filmEnter,main .takeButtons button.enterReel{color:#ffebba;border-color:#e5bc70;--wash:linear-gradient(110deg,#75372ba8,#4c152980 67%,#29152c55)}
+:host .modal.seaReel{position:relative;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;align-content:stretch;width:min(96vw,1440px);height:min(94dvh,930px);max-width:none;max-height:99dvh;padding:0;background:linear-gradient(140deg,#122132,#081221 54%,#132f40);border-radius:6px 28px;border:1px solid #deb56c;box-shadow:0 18px 60px #010710,0 0 0 4px #201c19b3;overflow:hidden}
+.seaReel :is(.reelTitle,.bill,.filmActions,.filmBar,.choiceFilm,.choiceFilm label){display:flex;align-items:center;justify-content:space-between}
+.seaReel .reelTitle{padding:clamp(5px,.8dvh,12px) 2%;gap:14px;border-bottom:1px solid #c8ae7552;background:linear-gradient(110deg,#081e33ad,#162743cd),var(--view) 50% 20%/cover}
+.reelTitle strong,.crossFilm{font-family:var(--brush);letter-spacing:.11em;font-weight:500;white-space:nowrap;color:#ffeac4}
+.reelTitle strong{font-size:clamp(21px,4.7vmin,40px);text-shadow:0 2px #482615}
+.reelTitle small{font-size:clamp(12px,1.95vmin,17px);color:#d4e5ee;flex:1;text-align:left;letter-spacing:.06em}
+.seaReel .bill{padding:.67% 2%;background:linear-gradient(90deg,#10536a57,transparent 50%,#b33a2840);position:relative;gap:10px}
+.seaReel .crossFilm{font-size:clamp(18px,4.1vmin,30px);color:#ffe3ab}
+.seaReel .choiceFilm{gap:5px;width:min(38%,405px);min-width:0}
+.seaReel .choiceFilm label{position:relative;flex:1;min-width:0;gap:8px;justify-content:center}
+.seaReel .choiceFilm label span{min-width:0;display:block;text-align:left}
+.seaReel .choiceFilm label :is(small,b){display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;line-height:1.4}
+.seaReel .choiceFilm label small{font-size:clamp(11px,1.65vmin,15px);color:#b4ccd9}
+.seaReel .choiceFilm label b{font-family:var(--brush);font-size:clamp(15px,2.9vmin,26px);color:#fff0d5;font-weight:bold}
+.seaReel .choiceFilm.foe label{flex-direction:row-reverse}
+.seaReel .choiceFilm.foe label span{text-align:right}
+.seaReel .choiceFilm select{position:absolute;inset:0;margin:0;padding:0;min-width:0;width:100%;height:100%;opacity:0;cursor:pointer;color:#fff0d5;background:#0a1c31}
+.seaReel .choiceFilm label:focus-within{outline:1px solid #fbc776}
+.seaReel .choiceFilm label>.art{flex:none;width:clamp(34px,7.3vmin,66px);height:auto;aspect-ratio:1;max-height:none;border-radius:50%;border:1px solid #fbd68e;padding:0;margin:0}
+.seaReel .choiceFilm label>.sprite{background-color:#1f1429}
+.seaReel .practiceDeck{margin:0;border-radius:0;align-self:stretch;width:100%;height:100%;min-height:0;padding:0 8%;isolation:isolate;box-shadow:inset 0 0 0 1px #f1bf735e;background:linear-gradient(#0412282e,#16233c12 48%,#06162666 90%,#071c34ae),var(--view) 50% 63%/cover;container-type:size}
+.seaReel .practiceDeck:before{content:'';pointer-events:none;position:absolute;inset:0;background:radial-gradient(ellipse at 22% 84%,#09132096 0,transparent 15%),radial-gradient(ellipse at 78% 84%,#0913209c 0,transparent 15%);z-index:-1}
+.seaReel .practiceDeck>div{height:auto;max-height:88%;width:43%;max-width:86cqh;margin-top:1%}
+.seaReel .practiceDeck>div>.sprite{align-self:center;aspect-ratio:1;height:auto;max-height:none;width:100%;filter:drop-shadow(0 7px 5px #0004)}
+.seaReel .reelBottom{padding:clamp(7px,1.5vmin,18px) 2% 1%;position:relative}
+.seaReel .filmActions{gap:clamp(3px,.9vw,12px)}
+:host .seaReel button[data-plate]{min-width:0;min-height:clamp(36px,5.8vmin,56px);padding:4px 14px;line-height:1.2;white-space:nowrap;font-size:clamp(14px,2.2vmin,19px);color:#fbf1dc}
+:host .seaReel .filmActions button{flex:1;padding:4px 0;letter-spacing:.11em}
+:host .seaReel .filmActions button:is(:nth-child(6),:nth-child(7)){border-color:#e0827690;--wash:linear-gradient(100deg,#56222fab,#1d1b3bc9);color:#ffd4b8}
+:host .seaReel .filmActions button.on{box-shadow:inset 0 1px #ffe29e70,0 0 10px #ffbc482b;color:#fff2bd;border-color:#ffdc8c;--wash:linear-gradient(108deg,#b06537da,#a12a1773)}
+:host .seaReel .stepFilm{font:500 26px Georgia,serif;min-width:34px;padding:0 6px;color:#ffdda3}
+.seaReel .filmBar{margin-top:clamp(5px,1.2dvh,14px);gap:8px}
+.seaReel .filmBar input.filmTime{margin:0;padding:0;min-width:0;width:0;flex:1;accent-color:#ffda8e;cursor:pointer;touch-action:none;background:none;border:0;height:35px}
+.seaReel .filmWord{font-size:clamp(12px,2vmin,17px);color:#fad089}
+@media(orientation:portrait) and (max-width:720px){
+ :host .modal.seaReel{width:97vw;height:min(93dvh,145vw);border-radius:5px 16px}
+ .seaReel .crossFilm,.seaReel .choiceFilm label>.art{display:none}
+ .seaReel .bill{padding:2% 1%;gap:2%}
+ .seaReel .choiceFilm{width:49%;gap:1px}
+ .seaReel .choiceFilm label :is(small,b){text-align:center}
+ .seaReel .choiceFilm label b{font-size:clamp(12px,3.6vw,18px)}
+ .seaReel .reelTitle{gap:6px}
+ .seaReel .practiceDeck{padding:0 1%}
+ .seaReel .practiceDeck>div{width:50%}
+  .seaReel .filmActions{gap:4px}
+ :host .seaReel .filmActions button[data-plate]{letter-spacing:0;padding-inline:2px}
+ :host .seaReel button[data-plate]{padding:4px 8px;min-height:40px}
+ :host .seaReel button.stepFilm{padding:0 3px;min-width:28px}
+ .seaReel .filmBar{gap:4px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ :host .modal.seaReel{width:99vw;height:98dvh;border-radius:3px 12px;grid-template-rows:auto minmax(0,1fr) auto}
+ .seaReel .reelTitle{position:absolute;inset:0 41% auto 41%;padding:0;justify-content:center;background:none;border:0;height:46px;pointer-events:none;z-index:1}
+ .seaReel .reelTitle :is(strong,small),.seaReel .crossFilm{display:none}
+ .seaReel .reelTitle button{pointer-events:auto;margin:auto}
+ .seaReel .bill{height:46px;padding:0 1%}
+ .seaReel .choiceFilm{width:40%;gap:1px}
+ .seaReel .choiceFilm label :is(small,b){line-height:1.17}
+ .seaReel .choiceFilm label{gap:5px}
+ :host .seaReel button[data-plate]{min-height:34px;padding:4px 10px;font-size:14px}
+ :host .seaReel button.stepFilm{padding:0 5px;min-width:34px;font-size:22px}
+ .seaReel .reelBottom{padding:4px 1.4%}
+ .seaReel .filmBar{gap:6px;margin-top:2px}
+ .seaReel .filmBar input.filmTime{height:32px}
+ .seaReel .practiceDeck{padding:0 12%}
+ .seaReel .practiceDeck>div{max-width:87cqh}
+ .pilotPreview .takeButtons .enterReel{grid-column:1/-1}
+}
+@media(max-width:660px) and (orientation:landscape){.seaReel .choiceFilm label>.art{display:none}.seaReel .choiceFilm label b{font-size:13px}}
+
+.clash1381 .artFlag{z-index:8}
+@media(max-width:730px){.home .topright .filmEnter{min-width:0}}
+@media(max-width:365px){
+ :host .home .topright{gap:3px}
+ :host .home .topright button[data-plate]{font-size:12px;padding:3px 5px;min-width:0}
+ .seaReel .filmWord{display:none}
+}

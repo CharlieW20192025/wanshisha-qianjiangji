@@ -75,7 +75,19 @@
   ['羽阵','术',1,'下轮多抽 1 张，蓄锋 2。','reserve1 focus2'],
   ['齐发','锋',2,'先打 4 点，再穿甲 3 点。','bolt4 pierce3'],
   ['铸炮','术',1,'埋下 4 点穿甲，下轮触发。蓄锋 1。','pike4 focus1'],
-  ['船舷','御',1,'得 2 甲，下轮获得 3 甲。','armor2 shield3']
+  ['船舷','御',1,'得 2 甲，下轮获得 3 甲。','armor2 shield3'],
+  ['飞钩','锋',1,'穿甲 3 点。','pierce3'],
+  ['绊索','御',1,'获得 2 甲，目标本轮每击少打 1。','armor2 cut1'],
+  ['回链','术',2,'夺取目标至多 4 甲，蓄锋 2。','steal4 focus2'],
+  ['折光','术',1,'本轮抽 1 张。','draw1'],
+  ['花照','御',1,'净障 1，下轮得 3 甲。','ward1 shield3'],
+  ['两生','锋',2,'连续两次各穿甲 3 点。','pierce3 pierce3'],
+  ['鲸落','锋',2,'全敌各受 3 点伤害。','all3'],
+  ['回湾','御',1,'获得 4 甲。','armor4'],
+  ['长歌','术',2,'下轮多 1 气，获得 3 甲。','charge1 armor3'],
+  ['斜雨','锋',1,'打 3 点，令目标本轮每击少打 1。','bolt3 cut1'],
+  ['伞骨','御',1,'得 2 甲，本轮反击 1。','armor2 parry1'],
+  ['听檐','术',2,'抽 1 张，封住目标本轮附效。','draw1 seal1']
  ].map(([name,type,cost,desc,ops],id)=>({id,name,type,cost,desc,ops:ops.split(' ').map(s=>[s.replace(/\d+$/,''),Number(s.match(/\d+$/)[0])])}));
  const common=list.slice(36,48).map(v=>v.id);
  const valid=(x,n)=>Number.isSafeInteger(x)&&x>=0&&x<n;
