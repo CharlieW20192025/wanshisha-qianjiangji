@@ -274,7 +274,7 @@ wss-whisper[data-ink-ui][data-tight] ink-tail:before{top:9px}`;
  W.addEventListener('pointerover',e=>{
   if(e.pointerType!=='mouse')return;
   needsMove=true;
-  if(e.target.closest?.('.enemy[data-a^="do:target:"]'))hover(e)
+  if(e.composedPath().some(n=>n.matches?.('.enemy[data-a^="do:target:"]')))hover(e)
  },true);
  function leave(e){
   if(e.pointerType==='mouse'&&over&&(!e.relatedTarget?.nodeType||!over.contains(e.relatedTarget))&&live?.kind!=='touch')hide()

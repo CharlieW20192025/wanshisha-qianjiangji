@@ -267,11 +267,13 @@ let resizeFilm;
 function resetFilm(){
  clearTimeout(resizeFilm);
  if(reel&&modal==='seaShow'&&dlg.open&&!document.hidden){
-  const q=reel;resizeFilm=setTimeout(()=>{if(q===reel)launchReel(q.position,q.paused)},100)
+  const q=reel;resizeFilm=setTimeout(()=>{if(q===reel&&!S.motion.reduced())launchReel(q.position,q.paused)},100)
  }
 }
 addEventListener('resize',resetFilm,{passive:true});
 document.addEventListener('visibilitychange',resetFilm);
+window.matchMedia?.('(prefers-reduced-motion: reduce)')?.addEventListener?.('change',resetFilm);
+window.Motion136?.onClear?.(reason=>{if(reason==='prefs')resetFilm()});
 function audition(hero,id,pilot){
  const foe=foes[id],picture=foe.sigil?.art??id;
  const family=pilot?[]:foes.filter(f=>(f.sigil?.art??f.id)===picture);
@@ -1346,7 +1348,7 @@ function render(){
  const pageEl=modal?$('.modal'):combat?$('.fight'):main.querySelector('section')||main;
  window.Folio89?.route(dlg,sceneKey,pageEl,'sea',combat&&!modal||view==='fort'&&!!watch.beat,!bk.options.fx);
  if(view==='fort'&&bk.options.fx&&watch.beat)S.motion?.replay(main,A,watch.beat);
- if(modal==='seaShow')launchReel();
+ if(modal==='seaShow')launchReel(reel.paused?reel.position:0,reel.paused);
  if(saveWarning)tell(saveWarning)
  if(view==='run'&&r.screen==='map'){
   if(r.pin)pointRoute(...r.pin);
