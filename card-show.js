@@ -628,7 +628,15 @@ const CardShow = (() => {
 
   // Stable physical card IDs, so a later deck reorder won't change the artwork.
   const artIndex=new Map('slash fire_slash thunder_slash ice_slash poison_slash shadow_slash dodge spirit_dodge peach immortal_peach wine strong_wine shield iron_shield pierce_arrow volley_arrow salve elixir charge_talisman armor_breaker draw_two dismantle snatch barbarians archery duel peach_garden harvest nullify borrow_sword fire_attack iron_chain secret_march undermine rest_ready feint_east cast_brick deceive_sky besiege_wei loot_fire dagger_smile plum_peach startle_snake borrow_corpse lure_tiger loose_capture capture_king muddy_water cicada_shell shut_door ally_far borrow_path steal_beams point_mulberry feign_mad remove_ladder bloom_tree guest_host beauty_trap bitter_flesh chain_strat flee_best borrow_arrows burn_camps flood_seven indulgence supply_short lightning plague skyfire frostbite thick_fog internal_strife rumors earthquake drought locusts cut_supply low_morale meteor crossbow green_blade serpent_spear halberd ancient_blade damascus ganjiang goujian_sword xuanyuan overlord_spear dragon_spear seven_star yitian qinggang twin_swords rock_axe qilin_bow feather_fan frost_sword three_blade wu_six_swords muramasa excalibur longinus mjolnir trident achilles_spear infinity_edge trinity_force bloodthirster eight_diagram renwang vine_armor silver_lion plate_armor mingguang golden_chain shanwen scale_armor oyoroi spartan_shield aegis xuanwu hedgehog silk_armor frozen_heart randuin thornmail warmog zhonya red_hare dilu jueying zhuahuang ferghana wuzhui jade_lion mongol_steed arabian war_elephant wooden_ox warship treasure_ship trojan_horse pegasus imperial_seal heshi_jade art_of_war taiping_scroll mengde_book qingnang_book armillary sinan movable_type athena_owl solomon_ring holy_grail phil_stone hextech_core rabadon_hat eight_arrays last_stand empty_fort ten_ambush long_snake twin_dragon three_talents four_gates five_tigers six_ding seven_stars nine_palaces heaven_net mandarin_duck crane_wing fish_scale arrowhead square_circle crescent wild_goose era_hundred era_silkroad era_renaiss era_voyage era_industry era_zhenguan era_kaiyuan era_wenjing era_kangqian era_yongle era_crusade era_discovery era_enlighten era_meiji era_science era_paxromana era_alexander era_mongol era_blackdeath era_runewar dragon_descent field_ration oil_flask seal_wax salt field_kit compass relic_hunt night_watch paper_kite forge_scroll beacon fish_hook rain_gong turn_tide odd_even cross_river suit_duel flip_seal ash_burst ice_pick storm_rod tax blockade drum weigh caltrops mirror_wall open_road encamp silent reserve lanterns pivot gate water_clock scorch crows quicksand tribute nightmare bamboo_bow echo_knife shatter reed ice_shell camel kite jade_die bronze_bell inkstone sun_blessing'.split(' ').map((s,i)=>[s,i]));
+  // 牌面、手牌和飞牌共用此索引。两页 4×4 装备，一页 2×2 事件，一页 4×4 锦囊。
+  const emblems138='rapid_cannon phantom_dancer nashor_tooth rageblade qin_cross tang_saber agincourt legion_pilum nature_guard spirit_visage sunfire chibi_cloak qijun roman_testudo song_lamellar plate_mail swift_boots mercury_boots han_rider zhao_rider silk_camel clipper waterloo relay_horse redemption seraph luden tiger_tally dunhuang armada bamboo_book bronze_mirror era_zhao era_chibi era_zhenghe era_print regroup138 rain138 ward138 map138 relic138 rope138 graft138 reflect138 feather138 raid138 tea138 boat138 hour138 cart138 straw138 chain138'.split(' ');
+  emblems138.forEach((id,i)=>artIndex.set(id,i<36?256+i:304+i-36));
   const artSheets=[],artOrder=new Set();
+  function sheet110(k){return k>=16?'ink/print138-'+k+'.webp':'ink/print110-'+k+'.webp'}
+  function cell138(n){
+    const cols=n>=288&&n<304?2:4, i=n%16, inset=.014;
+    return {cols,x:i%cols+inset,y:Math.floor(i/cols)+inset,span:1-2*inset};
+  }
   addEventListener('online',()=>{
     for(const a of [sprites,artSheets])a.forEach((img,i)=>{if(img?.complete&&!img.naturalWidth&&!img.pending135&&!img.bitmap135)delete a[i]});
     const root=battleRoot();if(root&&!root.classList.contains('hidden')){
@@ -639,6 +647,10 @@ const CardShow = (() => {
     if(id==='nine_yin')return '--print110:url(ink/jiuyin137.webp);--pos110:50% 50%;--size137:100% 100%;';
     const n=artIndex.get(id);
     if(n==null)return '';
+    if(n>=256){
+      const {cols,x,y,span}=cell138(n),size=100*cols/span+'%',step=100/(cols-span);
+      return '--print110:url('+sheet110(n>>4)+');--pos110:'+x*step+'% '+y*step+'%;--size137:'+size+' '+size+';';
+    }
     return '--print110:url(ink/print110-'+(n>>4)+'.webp);--pos110:'+(n%4*100/3)+'% '+((n>>2)%4*100/3)+'%;'
   }
   function ensureArt(id){
@@ -646,7 +658,7 @@ const CardShow = (() => {
     if(!book&&n==null)return false;
     const k=book?32:n>>4;
     if(!artSheets[k]){
-      const a=artSheets[k]=new Image();a.decoding='async';TablePaint110.prepare(a,book?'ink/jiuyin137.webp':'ink/print110-'+k+'.webp')
+      const a=artSheets[k]=new Image();a.decoding='async';TablePaint110.prepare(a,book?'ink/jiuyin137.webp':sheet110(k))
     }
     artOrder.delete(k);artOrder.add(k);
     while(artOrder.size>(innerWidth<930?6:12)){
@@ -657,6 +669,10 @@ const CardShow = (() => {
   function art(c,id,x,y,d,img){
     if(id==='nine_yin'){c.drawImage(img,x,y,d,d);return true}
     const n=artIndex.get(id);
+    if(n>=256){
+      const r=cell138(n),w=img.width/r.cols,h=img.height/r.cols;
+      c.drawImage(img,w*r.x,h*r.y,w*r.span,h*r.span,x,y,d,d);return true
+    }
     const w=img.width/4,h=img.height/4;
     c.drawImage(img,w*(n%4),h*((n>>2)%4),w,h,x,y,d,d);return true
   }
@@ -1296,7 +1312,7 @@ const CardShow = (() => {
     }
     const face=drop?undefined:{id:card.id,name:def?.name||'',value:String(card.rank??''),suit:String(card.suit??''),red:card.color==='red'};
     const first=actor?String(actor.idx):'deck';
-    const slot=first+':equip:'+(def?.slot||'');
+    const slot=first+':equip:'+(card.displaySlot==='mount2'?'mount2':def?.slot||'');
     if(!drop&&def?.cat==='equip')TablePaint110.warm('equip');
     queueBattle(game,root,skin,[{kind,from:first,fixedFrom:takeRelease(game,uid,root),to:drop?'discard':'table',uid,ref,face,public:true,
       caption:(badge||verbs[kind])+(def?.name?' · '+def.name:'')}]);

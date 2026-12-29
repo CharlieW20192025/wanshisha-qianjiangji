@@ -1,7 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict');
-for(const file of ["cards","atlas","world","realms","lore","chart","omens","omen-roll","battle","marshal","oracle","council","run","trade","harbor","fleet","pursuit","chronicle","retake","cases","riddles","garrison","outpost","watch","trade-ui","pursuit-ui","ink-tips","ink-guides","ink-voyage"])require('../shanhai/'+file+'.js');
+for(const file of ["cards","atlas","world","realms","lore","chart","omens","omen-roll","sorcery","battle","marshal","oracle","council","run","trade","harbor","fleet","pursuit","chronicle","retake","cases","riddles","garrison","outpost","watch","trade-ui","pursuit-ui","ink-tips","ink-guides","ink-voyage"])require('../shanhai/'+file+'.js');
 const S=globalThis.ShanhaiLib;
+const legacyDrill=v=>S.drill(v,true,false);
 const list=S.foes.filter(d=>d.sigil);
 assert.equal(list.length,528);assert.equal(new Set(S.foes.map(d=>d.name)).size,769);
 assert.equal(new Set(list.map(d=>[d.sigil.rule,d.sigil.desc].join('/'))).size,528);
@@ -18,7 +19,7 @@ for(let i=0;i<24;i++){
 }
 assert(list.every(d=>seen.has(d.id)));console.log('maps',seen.size,'new',list.length);
 for(const d of list){
- const r=S.drill({team:[d.id],diff:9,seed:80313});
+ const r=legacyDrill({team:[d.id],diff:9,seed:80313});
  assert.equal(r.b.enemies[0].id,d.id);
  r.hp=r.max=500;
  const e=r.b.enemies[0];
@@ -39,7 +40,7 @@ for(const d of list){
 assert.equal(spent,528);assert.equal(found.size,22);
 console.log('preview checks',rolls,'triggered on pass',spent,'tests',found.size);
 for(let d of list.slice(0,22)){
- const r=S.drill({team:[d.id],seed:2026247});S.act(r,'end');
+ const r=legacyDrill({team:[d.id],seed:2026247});S.act(r,'end');
  const b=r.b,e=b.enemies[0];b.p.armor=7;b.heavyCast=true;b.qi=1;b.queued=true;e.startLife=e.hp+22;
  b.sequence=['锋御','御锋','术锋','锋术','锋锋','御御','锋御术','锋御锋','御','御术','术','术','锋御','御','锋','御','锋御','御锋','锋术','御锋','锋御术','御御锋'][d.sigil.slot];
  assert(S.sealState(r,e).met,d.name);S.act(r,'end');
@@ -47,13 +48,13 @@ for(let d of list.slice(0,22)){
 }
 console.log('counter cases',met);
 for(let d=0;d<10;d++){
- const r=S.drill({team:[0],diff:d}),e=r.b.enemies[0],z=S.level(r);
+ const r=legacyDrill({team:[0],diff:d}),e=r.b.enemies[0],z=S.level(r);
  const omen=S.omens.chance(d,'boss');assert(omen>=360);
- if(d){const a=S.drill({team:[0],diff:d-1}).b.enemies[0];assert(e.max>a.max&&e.atk>a.atk)}
+ if(d){const a=legacyDrill({team:[0],diff:d-1}).b.enemies[0];assert(e.max>a.max&&e.atk>a.atk)}
  assert.equal(S.rank(r),9);
 }
 function testHand(hand,link=0){
- const r=S.drill({team:[0],diff:9});r.b.hand=hand.map(id=>({id}));r.b.qi=12;r.b.link=link;return r
+ const r=legacyDrill({team:[0],diff:9});r.b.hand=hand.map(id=>({id}));r.b.qi=12;r.b.link=link;return r
 }
 const play=r=>assert(S.act(r,'play',0));
 let r=testHand([0,0,1,4]);play(r);play(r);assert.equal(r.b.link,1);

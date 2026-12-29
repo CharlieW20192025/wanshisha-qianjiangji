@@ -117,6 +117,7 @@ function enemy(r,id,hpScale=1,powerScale=1,summoned=false){
  return e
 }
 function phase(r,e){
+ if(r.surge)magic.phase(r,e);
  const data=foes[e.id];
  if(e.hp>0&&e.hp*2<=e.max&&e.trait===2&&!e.frenzy){e.frenzy=true;e.str+=2;fx(r,'word',e.i,'怒涛')}
  if(data.rank!=='首领'||e.phase)return;
@@ -744,7 +745,7 @@ function cast(r,c,delayed=false,paid=0){
   }
  }
  b.last3.push({...c});if(b.last3.length>3)b.last3.shift();
- if(!c.memory&&b.last3.length===3&&!b.last3.some(x=>x.memory)){
+ if(!c.memory&&b.last3.length===3&&!b.last3.some(x=>x.memory||x.reserveForm)){
   const list=b.last3.map(x=>{const {castAt,visits,held,light,...card}=x;return card});
   const score=list.reduce((s,x)=>s+cost(x)+(x.up?1:0)+(x.link?2:0),0);
   const signature=list.map(label).join('/');
@@ -780,7 +781,7 @@ function cast(r,c,delayed=false,paid=0){
   }
  }
  b.boost=0;
- if(c.memory||flag(c,'exhaust'))burn(r,c);else b.dis.push(c);
+ if(!c.reserveForm){if(c.memory||flag(c,'exhaust'))burn(r,c);else b.dis.push(c)}
  if(r.hero===0&&blade&&v===3){thread(r);damage(r,target(r),2);if(b.played===3)draw(r,1)}
  if(b.played===1&&hazard(r,6))lose(r,1);
  if(b.played===3&&owns(r,18))wave(r,5);
@@ -793,6 +794,7 @@ function cast(r,c,delayed=false,paid=0){
   fire(r,'delay',e)
  }
  imprint(r,t);if(r.storm===1)S.omens.react(r,t,omenOps);b.delayed=false;b.playing='';
+ if(b.hexes?.slow&&b.played===3){note(r,'迟钝 · 第三张牌，失去 3 生命。');lose(r,3)}
  setTarget(r,b.target)
 }
 const moves={弱:'虚弱',毒:'中毒',惧:'破绽',锚:'朽锚',烧:'烧痕',强:'力量',群强:'全体力量',群疗:'全体治疗',净疗:'净化回血',群甲:'全体加甲',刺:'反刺',阻:'封气',迷:'失抽',破:'削甲',掠:'劫财',溺:'瘴气',援:'呼援',篡:'洗乱',蚀:'噬毒',隐:'净障',饮:'吸血',逆:'逆潮',摧:'拆机',蝶:'噬蝶',散:'乱阵',断:'封援',噤:'抹印',冰:'封锋',断刃:'折锋',焦:'焚本',耀:'星落'};
@@ -810,7 +812,7 @@ function pressOrder(r){
  if(b.turn<3||b.turn%2!==1||b.mirror||b.ambush)return;
  const team=S.admiral.order(r);
  if(!r.gale&&(r.diff<3&&b.kind!=='boss'||r.diff<5&&!b.hard||r.diff<7&&!b.hard&&team.length<2))return;
- const source=team.find(e=>!e.summoned&&!e.skip&&foes[e.id].moves[e.step%foes[e.id].moves.length].attack);
+ const source=team.find(e=>!e.summoned&&!e.skip&&!magic.warn(r,e)&&foes[e.id].moves[e.step%foes[e.id].moves.length].attack);
  if(!source)return;
  const kind=b.brief?.dominant??0;
  b.press={turn:b.turn,i:source.i,step:source.step,kind,n,route:breaks[kind][1],done:0};
@@ -843,7 +845,7 @@ function lineUp(r){
 function pursue(r){
  const b=r.b;if(!b.read?.reckless||b.press||b.ambush||b.mirror)return;
  const priority=e=>foes[e.id].moves[e.step%foes[e.id].moves.length].hits*2+Number(e.i!==b.lineGuard?.i)*10;
- const list=alive(r).filter(e=>!e.skip&&!e.summoned&&foes[e.id].moves[e.step%foes[e.id].moves.length].attack).sort((a,c)=>priority(c)-priority(a));
+ const list=alive(r).filter(e=>!e.skip&&!e.summoned&&!magic.warn(r,e)&&foes[e.id].moves[e.step%foes[e.id].moves.length].attack).sort((a,c)=>priority(c)-priority(a));
  if(!list.length)return;
  const a=list[0],n=r.gale?3+Math.floor(r.diff/5):2+Number(r.diff>=6);
  b.pounce={i:a.i,turn:b.turn,step:a.step,n};
@@ -857,7 +859,8 @@ function pursuitHit(r){
 }
 function intent(r,e,offset=0){
  const b=r.b,p=b.p,m=foes[e.id].moves;
- const step=e.step+offset,a=m[step%m.length];
+ const step=e.step+offset,z=!offset&&r.surge?magic.current(r,e):null;
+ const a=z?.pure?{attack:0,guard:0,hits:0,n:0,effect:""}:m[step%m.length];
  const spread=a.attack&&a.attack>=5?S.roll(S.branch(e.roll||0,step,55),-1,1):0;
  const sealed=!!(e.seal&&a.effect&&!offset);
  const scaled=Math.round(a.attack*e.atk),edge=e.edge||0,raw=Math.max(1,scaled+edge+spread);
@@ -866,16 +869,18 @@ function intent(r,e,offset=0){
  const bonus=press&&!press.broken?press.n:0;
  const chase=!offset&&b.pounce?.i===e.i?pursuitHit(r):null;
  const extra=chase&&!chase.broken?chase.n:0;
- const base=Math.max(0,raw+add+bonus+extra);
+ const opening=!offset&&r.surge?magic.ambush(r,e):0;
+ const base=Math.max(0,raw+add+bonus+extra+opening);
  const weak=e.weak>0?.75:1,vuln=p.open>0?1.35:1;
  const n=a.attack?Math.min(p.clamp,Math.floor(base*weak*vuln)):0;
  const skip=!!((e.skip>0||e.summoned)&&!offset);
  const sides=[a.guard?'护甲 +'+a.guard:'',a.effect?(moves[a.effect]||a.effect)+' '+a.n+(sealed?'（封）':''):''].filter(Boolean);
+ if(z&&!z.shifted)sides.push(z.off?"咒已断":(z.pure?"吟唱":"附术")+z.art.name+" · "+z.art.key+"可截");
  const text=[a.attack?S.hitWords(n,a.hits):'',...sides].filter(Boolean).join(' · ');
  const short=[a.attack?(a.hits>1?a.hits+'击共'+n*a.hits+'点':'攻击 '+n):'',...sides].filter(Boolean).join(' · ');
- const terms=['基础 '+scaled,edge?'个体 '+(edge>0?'+':'')+edge:'',a.attack>=5?'波动 '+(spread>0?'+':'')+spread:'',e.str?'力量 '+(e.str>0?'+':'')+e.str:'',add!==e.str?'其他修正 '+(add>e.str?'+':'')+(add-e.str):'',extra?'追击 +'+extra:'',bonus?press.name+' +'+bonus:'',weak<1?'虚弱减伤 25%':'',vuln>1?'破绽增伤 35%':'',p.clamp<99?'单击上限 '+p.clamp:''].filter(Boolean);
+ const terms=['基础 '+scaled,opening?'迎头阵 +'+opening:'',edge?'个体 '+(edge>0?'+':'')+edge:'',a.attack>=5?'波动 '+(spread>0?'+':'')+spread:'',e.str?'力量 '+(e.str>0?'+':'')+e.str:'',add!==e.str?'其他修正 '+(add>e.str?'+':'')+(add-e.str):'',extra?'追击 +'+extra:'',bonus?press.name+' +'+bonus:'',weak<1?'虚弱减伤 25%':'',vuln>1?'破绽增伤 35%':'',p.clamp<99?'单击上限 '+p.clamp:''].filter(Boolean);
  const halt=e.summoned?'刚入场':'行动中止';
- return {...a,raw,spread,scaled,sealed,dmg:skip?0:n,skip,text:skip?halt:text,short:skip?halt:short,formula:a.attack?terms.join(' · ')+' → 每击 '+n+' 点':''}
+ return {...a,raw,spread,scaled,sealed,dmg:skip?0:n,skip,text:skip?halt:text+(opening?' · 迎头阵每击加 '+opening+'，出两类牌可破':''),short:skip?halt:short,formula:a.attack?terms.join(' · ')+' → 每击 '+n+' 点':''}
 }
 function summon(r,e){
  if(alive(r).length>=3||r.b.enemies.length>=7)return;
@@ -889,6 +894,7 @@ function foeAct(r,e,a,queue,hitLog){
  if(e.summoned){e.summoned=false;return}
  S.commander.remember(e,e.step);
  if(e.skip){e.skip--;e.step++;return}
+ if(r.surge&&magic.current(r,e)?.off===false)b.ritual={...b.ritual,cast:true};
  e.step++;e.armor+=a.guard;
  const hp=r.hp;
   if(hitLog&&!a.sealed&&a.effect==='破')hitLog.cut=Math.min(a.n,p.armor);
@@ -968,6 +974,7 @@ function finish(r){
 function advance(r){
  const b=r.b,p=b.p;
  b.turn++;r.stat.turns++;b.volley=false;
+ if(r.surge)magic.refresh(r);
  if(r.gale){b.paired=0;b.pairedCount=0;b.sequence='';b.heavyCast=false}
  const first=b.turn===1;
  Object.assign(b,{fusions:0,mixes:0,freeCount:0,spent:0,tossed:0,paid:0,awoke:0,surged:0,changes:0,signals:0,kills:0,retained:b.hand.length>0,wasHit:false,aim:null,shed:false,fixed:false,trail:false,hits:{}});
@@ -1015,7 +1022,9 @@ function advance(r){
  if(finish(r))return;
  if(r.fleet)S.fleet.next(r);
  b.carryArmor=p.armor;b.damageAtStart=r.stat.damage;
- lineUp(r);S.commander.plan(r);S.commander.prepare(r);mirrored(r);pressOrder(r);
+ lineUp(r);S.commander.plan(r);S.commander.prepare(r);mirrored(r);
+ if(r.surge)magic.plan(r);
+ pressOrder(r);
  if(r.storm===1)pursue(r);
  if(r.gale)openSigils(r);
  if(r.storm===1)S.omens.open(r);
@@ -1087,10 +1096,11 @@ function closeSigils(r){
  const b=r.b;
  b.counter=0;
  if(braceReady(b)){
-  guard(r,6);b.counter=18;note(r,'借力 · 获得 6 甲，本轮由护甲完全挡下的攻击逐击反弹，合计最多 18 点。')
+  const n=6+(r.surge?r.diff:0);guard(r,n);b.counter=3*n;note(r,'借力 · 获得 '+n+' 甲，本轮由护甲完全挡下的攻击逐击反弹，合计最多 '+b.counter+' 点。')
  }
  const plan=alive(r).map(e=>[e,sealState(r,e)]);
  const press=pressure(r);
+ if(r.surge)magic.reversal(r,plan,press);
  if(press?.done===2&&press.source?.hp){
   const n=Math.min(48,Math.ceil(press.source.max*.14));
   guard(r,9);damage(r,press.source,n,true);fx(r,'word',press.i,'逆击');
@@ -1130,6 +1140,7 @@ function endRound(r,onUnit){
  if(p.fade){p.armor=Math.max(0,p.armor-p.fade);p.fade=0}
  if(r.sea===20){damage(r,target(r),3);receive(r,2,false)}
  if(!b.fixed)flip(r,!b.high,false);
+ if(r.surge)magic.checkHand(r);
  for(const c of b.hand){const o=cards[c.id].ops.find(o=>o[0]==='rust');if(o)lose(r,value(c,o,r))}
  b.dis.push(...b.hand.filter(c=>!flag(c,'retain')));b.hand=b.hand.filter(c=>flag(c,'retain'));for(const c of b.hand)delete c.held;
  if(!p.armor&&owns(r,52))guard(r,5);
@@ -1171,6 +1182,7 @@ function endRound(r,onUnit){
  for(const [key,n] of queue)debuff(r,key,n);
  if(r.gale&&r.hp>0)settleSigils(r);
  if(r.storm===1&&r.hp>0)S.omens.resolve(r,omenOps);
+ if(r.surge&&r.hp>0)magic.resolve(r);
  b.lastLoss=oldHp-r.hp;
  if(!finish(r))advance(r)
 }
@@ -1202,6 +1214,7 @@ function combat(r,ids,kind){
  if(hazard(r,1))junk(r,194,2);if(r.sea===16)junk(r,195,1);
  if(owns(r,60)||S.level(r).junk||r.sea===11)junk(r,193,2*owns(r,60)+S.level(r).junk+(r.sea===11));
  if(owns(r,63))lose(r,3);
+ if(r.surge)magic.start(r);
  note(r,b.enemies.map(e=>foes[e.id].name).join('、')+' 来袭。');
  advance(r)
 }
@@ -1228,16 +1241,19 @@ function assist(r,i){
  }
  fire(r,'ally',e);fx(r,'duo',i,duo[i][1]);note(r,duo[i][0]+' · '+duo[i][1])
 }
-const handLimit=r=>hazard(r,7)?5:24;
+const handLimit=r=>r.b?.hexes?.limit?4:hazard(r,7)?5:24;
 // 对同一张实体牌的重复回收计费，同名副本、寄潮及复刻不相互牵连。
 function fatigue(r,c){return c.castAt===r.b.turn?Math.min(4,Math.max(0,(c.visits||0)-1)):0}
 function playCost(r,c,delay=0){
+ if(r.surge&&magic.residue(c))return 1;
  const second=c.link&&r.b.fusions>0&&!delay&&S.cost(c)<4&&S.parts(c).some(v=>cost({id:v.id,g:v.g,up:v.up})>0);
- return Number(!!second)+cost(c,r.b.p.discount+delay-(cardType(c)==='锋'?(r.b.p.ice||0):0))+(delay?0:fatigue(r,c))
+ return Number(!!second)+cost(c,r.b.p.discount+delay-(cardType(c)==='锋'?(r.b.p.ice||0):0))+(delay?0:fatigue(r,c))+(r.surge?magic.penalty(r.b,c):0)+Number(!!c.reserveForm&&magic.forms[r.b.lastForm]?.id===c.id)
 }
 function blocked(r,i,delay=0){
  const b=r.b,c=b.hand[i];if(!c)return '请选择手牌';
+ if(r.surge&&magic.residue(c))return delay?'污染牌不能寄潮':b.qi<1?'净除需要 1 气':'';
  if(flag(c,'bad'))return '劫厄无法打出';
+ if(delay&&b.hexes?.moor)return '本轮禁止寄潮';
  if(delay){
   if(![1,2].includes(delay))return '无效回合';
   if(b.queued)return '每回合只能寄一张';
@@ -1270,7 +1286,8 @@ function fightAction(r,action,i,j,onUnit){
   const wait=action==='delay'?j:0;
   if(action==='delay'&&![1,2].includes(wait)||blocked(r,i,wait))return rejectAction(b,previousFX);
   const c=b.hand.splice(i,1)[0];
-  const amount=playCost(r,c,wait);b.qi-=amount;b.spent+=amount;b.p.discount=0;
+  if(r.surge&&magic.residue(c)){magic.purge(r,c);finish(r);return true}
+  const amount=playCost(r,c,wait);if(r.surge)magic.pay(b,c);b.qi-=amount;b.spent+=amount;b.p.discount=0;
   if(cardType(c)==='锋')b.p.ice=0;delete c.light;delete c.held;
   if(wait){
    b.queued=true;b.pending.push({turn:b.turn+wait,c,target:b.target});r.stat.future++;
@@ -1282,8 +1299,16 @@ function fightAction(r,action,i,j,onUnit){
   if(!S.admiral?.commit(r))return rejectAction(b,previousFX)
  }else if(action==='steal'){
   if(!steal(r,i))return rejectAction(b,previousFX)
+ }else if(action==='reserve'){
+  if(!r.surge||!Number.isSafeInteger(i)||!magic.canForm(r,i))return rejectAction(b,previousFX);
+  const c={...magic.forms[i]},amount=playCost(r,c);
+  b.formUsed=i;magic.pay(b,c);b.qi-=amount;b.spent+=amount;b.p.discount=0;
+  if(cardType(c)==='锋')b.p.ice=0;
+  r.stat.forms=(r.stat.forms||0)+1;cast(r,c,false,amount)
+ }else if(action==='interrupt'){
+  if(!r.surge||!Number.isSafeInteger(i)||!magic.interrupt(r,i))return rejectAction(b,previousFX)
  }else if(action==='assist'){
-  if(b.help||!duo[i]||b.link<(i===2?6:3))return rejectAction(b,previousFX);
+  if(b.hexes?.alone||b.help||!duo[i]||b.link<(i===2?6:3))return rejectAction(b,previousFX);
   assist(r,i)
  }else if(action==='clock'){
   if(r.compass<1||b.shift||target(r).skip||target(r).summoned)return rejectAction(b,previousFX);
@@ -1295,7 +1320,7 @@ function fightAction(r,action,i,j,onUnit){
   b.inherited=true;for(const c of r.memory)fillHand(r,{...c,memory:1});
   note(r,'回响 · 取回上次航行的三张牌，用后焚去')
  }else if(action==='potion'){
-  const item=items[r.bag[i]];if(!item)return rejectAction(b,previousFX);
+  const item=items[r.bag[i]];if(b.hexes?.flask||!item)return rejectAction(b,previousFX);
   r.bag.splice(i,1);op(r,item.op,item.n,target(r));
   fire(r,'brew');if(item.op==='repair')heal(r,6);
   if(owns(r,46))heal(r,4);
@@ -1332,5 +1357,6 @@ function incomingForecast(r){
  }
  return {units,awake,hp,loss:r.hp-hp,round:b.turn,won:q.screen!=='fight'&&hp>0&&q.reflection!=='lost'}
 }
+const magic=S.sorcery=S.bindSorcery({guard,note,fx,lose,damage,receive,alive,flip,summon,debuff,burn,shuffle,draw});
 Object.assign(S,{pursuitHit,physique,bodyFactor,pressure,incomingForecast,techniques,syllabus,pattern,steal,modernize,condition,specimen,moveExplain,clip,owns,hazard,random,int,shuffle,track,note,heal,alive,target,intent,tideHit,ghost,combat,fightAction,handLimit,blocked,fatigue,playCost,preview,talents,duo});
 })(globalThis.ShanhaiLib);

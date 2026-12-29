@@ -131,7 +131,7 @@
  // 只投影已公开的远航信息，用独立空手牌沙盘推演守将开局。原始牌库、药囊和随机状态不读入。
  function opening(r){
   const node=r.map.at(-1)[0],id=node.team[0],m=S.foes[id];
-  const q=S.newRun({mode:r.mode,seed:7,hero:r.hero,diff:r.diff,sail:r.sail},undefined,r.storm===1,r.gale===1);
+  const q=S.newRun({mode:r.mode,seed:7,hero:r.hero,diff:r.diff,sail:r.sail},undefined,r.storm===1,r.gale===1,r.surge===1);
   for(const k of ['sea','act','depth','row','max','gold','compass','tactics','tells','trapMemory','rules','relics','equip','talents','torch','revived','chart']){
    if(r[k]!=null)q[k]=structuredClone(r[k])
   }

@@ -189,9 +189,9 @@ const difficulty=[
  [195,169, 5,18, 9,10,5],[201,173, 5,19, 9,10,5],
  [207,177, 5,20,10,11,5],[214,181, 4,22,10,12,6]
 ].map(([hp,atk,heal,shop,elite,guard,press],id)=>({...stormLevels[9],id,name:stormLevels[id].name,hp:hp/100,atk:atk/100,heal,shop,elite,guard,press}));
-const level=r=>(r.gale===1?difficulty:r.storm===1?stormLevels:classic)[r.diff];
+const level=r=>(r.surge===1?S.difficulty:r.gale===1?difficulty:r.storm===1?stormLevels:classic)[r.diff];
 const rank=r=>level(r).rank??r.diff;
-const windName=r=>(r.gale===1?'':'旧航 · ')+level(r).name;
+const windName=r=>(r.surge===1?'':r.gale===1?'破印 · ':'旧航 · ')+level(r).name;
 const stormWinds=stormLevels.map(({name,hp,atk,heal,shop,elite,guard,junk,id,rank,press})=>{
  const tactic=rank<8?'首领偶数轮、精英第二轮可设伏':'精英与首领每逢偶数轮可设伏';
  const who=id<3?'首领':id<5?'精英与首领':id<7?'强敌及敌群':'所有敌人';
@@ -206,7 +206,7 @@ const winds=difficulty.map(({name,hp,atk,heal,shop,elite,guard,id,press})=>[name
  '全敌可施压，每击加 '+press+' 点，照提示出牌破招',
  '行商加价 '+shop+'% · 强敌攻血另加 '+elite+'% · 初甲 '+guard+' · 每战一张朽锚'
 ].join('。')+'。',hp,atk]);
-Object.assign(S,{stormWinds,legacyTier,difficulty,classic,level,rank,windName});
+Object.assign(S,{galeLevels:difficulty,galeWinds:winds,stormWinds,legacyTier,difficulty,classic,level,rank,windName});
 const flags=[
  ['破浪','开战获得 1 力量。'],['守望','开战获得 7 甲。'],['千帆','首回合多抽 1 张并回复 1 气。'],
  ['春生','每次胜战后回复 2 生命。'],['鸣金','每次胜利获得 12 钱。'],['奇策','开战给全敌施加 1 回合虚弱。']

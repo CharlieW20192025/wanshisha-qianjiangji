@@ -41,7 +41,7 @@
   return t.limit+' 轮内击破领航人'
  }
  function launch(t){
-  const r=S.drill(t.cfg,t.kind===3);
+  const r=S.drill(t.cfg,t.kind===3,false);
   if(t.kind!==3){r.hp=min(r.max,t.hp);r.compass=t.kind;r.bag=t.kind?[1]:[]}
   r.b.read={guard:5,attack:1.5,utility:1,poison:0,marks:0,pain:14,tempo:3,uses:0,delay:0,turn:0};
   return r

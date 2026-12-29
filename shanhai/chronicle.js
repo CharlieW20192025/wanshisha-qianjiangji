@@ -2,8 +2,8 @@
  * 不接收远端的页面、存档对象、脚本、成绩、奖励或人物立绘。 */
 'use strict';
 (function(S){
- const version='QH6',maxLength=96000,cap=24000;
- const compatible=v=>v===version||v==='QH5'||v==='QH4';
+ const version='QH7',maxLength=96000,cap=24000;
+ const compatible=v=>v===version||v==='QH6'||v==='QH5'||v==='QH4';
  const codes='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
  const groups=[
   ['quit','leave','pass','forecast','heal','bless','bottle','reflection','end','wager','clock','echo','draftBack','draftDone'],
@@ -11,7 +11,7 @@
   ['signal','ballot','rig','delay','pin','equip']
  ];
  const specials=['remove','up','copy','gem','fuse'];
- const ops=[...groups.flat(),'craft','aim','hunt'];
+ const ops=[...groups.flat(),'craft','aim','hunt','interrupt','reserve'];
  const check=(ok,msg='航迹中的操作不适用')=>{if(!ok)throw Error(msg)};
  const valid=S.harbor.valid;
  const index=(i,n,otherwise=0)=>valid(i,n)?i:otherwise;
@@ -27,7 +27,7 @@
   if(a==='craft'){check(specials.includes(i)&&Array.isArray(j));return id+integer(specials.indexOf(i))+integer(j[0])+integer(j[1])}
   if(groups[0].includes(a))return id;
   check(Number.isSafeInteger(i));
-  if(a==='hunt'||groups[1].includes(a))return id+integer(i);
+  if(a==='hunt'||a==='interrupt'||a==='reserve'||groups[1].includes(a))return id+integer(i);
   if(a!=='equip'&&!(a==='pin'&&i===-1))check(Number.isSafeInteger(j));
   return id+integer(i)+integer(j)
  }
@@ -52,7 +52,7 @@
    }
    if(groups[0].includes(a)){out.push([a]);continue}
    const i=integer();check(i!=null);
-   if(a==='hunt'||groups[1].includes(a)){out.push([a,i]);continue}
+   if(a==='hunt'||a==='interrupt'||a==='reserve'||groups[1].includes(a)){out.push([a,i]);continue}
    const j=integer();check(j!=null||a==='equip'||a==='pin'&&i===-1);
    out.push([a,i,j])
   }
@@ -65,7 +65,7 @@
   tape.data+=s;tape.count++
  }
  function safeCard(c,sub=false){
-  check(c&&valid(c.id,S.cards.length)&&S.cards[c.id],'不支持的前尘卡');
+  check(c&&valid(c.id,S.sorcery.oldCards)&&S.cards[c.id],'不支持的前尘卡');
   const a={id:c.id};
   if(c.up)a.up=true;
   if(valid(c.g,8))a.g=c.g;
@@ -86,7 +86,7 @@
    if(dailyDate!=null)check(dateOK(dailyDate),'每日航线日期无效');
    char.seed=dailyDate||S.today();char.hero=char.seed%S.heroes.length;char.diff=3;char.sail=0;char.school=-1;char.trial=0
   }else if(mode===4){
-   char.seed=S.trialSeed(char.trial,rules===version);char.sail=0;char.school=-1;char.diff=S.trials[char.trial].diff
+   char.seed=S.trialSeed(char.trial,rules===version||rules==='QH6');char.sail=0;char.school=-1;char.diff=S.trials[char.trial].diff
   }else if([1,2].includes(q.memoryMode)&&Array.isArray(q.memory)&&q.memory.length===3){
    char.memory=q.memory.map(c=>safeCard(c));char.memoryMode=q.memoryMode
   }
@@ -94,7 +94,7 @@
   return char
  }
  function fresh(setup,track=true,rules=version){
-  const r=S.newRun(setup,setup.mode===3?setup.seed:undefined,rules!=='QH4',rules===version);
+  const r=S.newRun(setup,setup.mode===3?setup.seed:undefined,rules!=='QH4',rules===version||rules==='QH6',rules===version);
   if(setup.custom)S.harbor.init(r,setup);
   if(track)r.tape={version:rules,start:structuredClone(setup),data:'',count:0};
   return r
@@ -136,7 +136,7 @@
   return {version:parts[0],start:setup,data:parts[2],count:actions.length}
  }
  const label={
-  hunt:'猎航',quit:'返港',leave:'离开',pass:'放弃悬赏',forecast:'重绘海图',heal:'休整',bless:'祈福',bottle:'收药',reflection:'进入镜海',
+  reserve:'备式',interrupt:'截咒',hunt:'猎航',quit:'返港',leave:'离开',pass:'放弃悬赏',forecast:'重绘海图',heal:'休整',bless:'祈福',bottle:'收药',reflection:'进入镜海',
   end:'结束回合',wager:'反读立约',clock:'拨针',echo:'继承',draftBack:'撤回选牌',draftDone:'确定起手',take:'取珍',area:'选海',rotate:'换位',go:'靠岸',vow:'立誓',mirror:'取影',option:'事件抉择',blood:'换牌',buy:'交易',pick:'战利品',train:'过章',ending:'选择结局',target:'锁定',left:'移到最左',play:'出牌',aim:'出牌',steal:'拆招',assist:'搭档',potion:'用药',discard:'弃药',draft:'轮选',signal:'号令',ballot:'议航',rig:'换令',delay:'寄潮',pin:'标记',equip:'换装',craft:'锻造'
  };
  function explain(r,step){
@@ -150,6 +150,8 @@
    if(e?.[aim])x+=' → '+S.foes[e[aim].id].name
   }else if(a==='go')x=S.nodes[r.map[r.row][i].kind][0];
   else if(a==='area')x=S.seas[i].name;
+  else if(a==='reserve')x=S.label(S.sorcery.forms[i]);
+  else if(a==='interrupt')x=b?.hand[i]?S.label(b.hand[i]):'';
   else if(a==='hunt')x=i===0?'探旗':i===1?r.hunt?.lock?.reverse?'收回反伏':'布置反伏':'首领起手 · '+(r.hunt?.final?.moves?.[i-2]||'调令');
   else if(a==='target')x=S.foes[e[i].id].name;
   else if(a==='signal')x=(i+1)+' 席 · '+(j===20?'留守':S.fleet.state(r,i).cards[Math.floor(j/10)].name);
@@ -204,6 +206,7 @@
  function finish(book,r,info){
   if(r.storm===1)info.storm=1;
   if(r.gale===1)info.gale=1;
+  if(r.surge===1)info.surge=1;
   info.relics=r.relics.slice();info.reason=r.reason||'';info.reflection=r.reflection;
   info.path=r.path.slice();info.life=r.hp;info.max=r.max;info.title=S.harbor.title(r);
   if(r.tape&&!r.tape.full)info.tape=structuredClone(r.tape);

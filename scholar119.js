@@ -12,7 +12,7 @@ const prize=k=>{
  if(k==='special:tutorial'||k==='special:edge')return deals.special;
  if(/^grid:([0-9]|[1-4]\d):([0-9]|1\d)$/.test(k))return deals.grid;
  if(/^book:[\u4e00-\u9fff]{2,8}$/.test(k))return deals.book;
- if(/^(?:lesson:[a-zA-Z0-9_-]{1,60}|guide:(?:\d|1[0-6])|lab:(?:\d|1\d)|quiz:(?:\d|1[0-5])|demo:[01])$/.test(k))return deals.lesson
+ if(/^(?:lesson:[a-zA-Z0-9_-]{1,60}|guide:(?:\d|1[0-6])|lab:(?:\d|1\d|2[0-7])|quiz:(?:\d|1[0-5])|demo:[01])$/.test(k))return deals.lesson
 };
 function total(keys){
  const out=make();
@@ -56,10 +56,10 @@ function earned(p){
  if(starters.every(k=>done.has(k)))keys.push('path');
  for(const [k,n] of groups)if(counts.get(k)===n)keys.push('book:'+k);
  for(const k of list(p.schoolGrids119))if(prize('grid:'+k))keys.push('grid:'+k);
- for(const [name,flag,cap,title] of [['guide','guide89',17,'新手学堂'],['lab','lessons119',20,'武将研习'],['quiz','manual119',16,'实战手册'],['demo','checkout119',2,'收银演练']]){
+ for(const [name,flag,cap,title] of [['guide','guide89',17,'新手学堂'],['lab','lessons119',28,'武将研习'],['quiz','manual119',16,'实战手册'],['demo','checkout119',2,'收银演练']]){
   const a=unique(p[flag]).filter(i=>Number.isInteger(i)&&i>=0&&i<cap);
   for(const i of a)keys.push(name+':'+i);
-  if(a.length===cap)keys.push('book:'+title)
+  if(name==="lab"?a.filter(i=>i<20).length===20:a.length===cap)keys.push('book:'+title)
  }
  if(p.tutorialClearedV51===true)keys.push('special:tutorial');
  if(p.modes119?.edge?.lesson===true||p.guestEdge119===true)keys.push('special:edge');
@@ -78,7 +78,7 @@ function initial(){
   }catch{}
   if(!Array.isArray(PROFILE.lessons119)&&PROFILE.uid)try{
    const ids=JSON.parse(localStorage.getItem('wss_lessons112_'+PROFILE.uid)||'null');
-   if(Array.isArray(ids))patch.lessons119=unique(ids).filter(n=>Number.isInteger(n)&&n>=0&&n<20)
+   if(Array.isArray(ids))patch.lessons119=unique(ids).filter(n=>Number.isInteger(n)&&n>=0&&n<28)
   }catch{}
  }
  return patch

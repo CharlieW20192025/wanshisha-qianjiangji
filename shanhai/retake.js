@@ -80,8 +80,11 @@
  function candidates(r){
   const b=r.b,seen=new Set(),list=[];
   const add=(move,aim=b.target)=>list.push(aim===b.target?[move]:[['target',aim],move]);
+  if(r.surge)for(let i=0;i<3;i++)if(S.sorcery.canForm(r,i)){if(i===0)for(const e of S.alive(r))add(['reserve',i],e.i);else add(['reserve',i])}
   const foes=S.alive(r).sort((e,f)=>+(f.i===b.target)-+(e.i===b.target)||e.i-f.i);
   for(const [i,c] of b.hand.entries()){
+   const counter=r.surge&&S.sorcery.payment(r,i);
+   if(counter&&counter.cost<=b.qi)add(['interrupt',i]);
    if(S.blocked(r,i))continue;
    const key=JSON.stringify(c);
    if(seen.has(key))continue;seen.add(key);

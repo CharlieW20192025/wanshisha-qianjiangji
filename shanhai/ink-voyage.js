@@ -83,10 +83,10 @@ abandon|放弃航程|结束当前航程。放弃后不能从此处续航。`.spl
    return tip(h.name,h.skill+' · '+h.passive,[h.tip],{meta:meta||h.title+' · 生命 '+h.hp,seal:'领航',art:'sea'+(id*2)})
   };
   if(cmd==='partners')return tip('双星同行',S.linkRule(ui.view==='run'?r:null),[b&&r.gale?'本轮已计 '+b.pairedCount+' 类。':'','3 点支援，6 点合击，每轮限一次。','借力需两类付费牌、手动以御收尾，且不支援。'],{art:'duet'});
-  if(cmd==='arch'&&x==='foes')return tip('敌谱','共 '+S.foes.length+' 名敌人，其中 528 名印兽。',['可搜海域、破印条件、效果，点敌人查看招式。'],{art:'horizon'});
+  if(cmd==='arch'&&x==='foes')return tip('敌谱','共 '+S.foes.length+' 名敌人，其中 528 名印兽。',['可搜海域、破印条件、528 套法术和污染牌，点敌人查看招式。'],{art:'horizon'});
   if((cmd==='beast'||cmd==='labFoe')&&S.foes[i]){
    const m=S.foes[i],z=m.sigil;
-   return tip(m.name,z?z.title+' · 偶数轮收势时判断':m.rank+' · 基础生命 '+m.hp,z?['破印　'+z.rule+'。','失手　'+z.desc+'。']:[m.phase||'共 '+m.moves.length+' 式'],{seal:'敌谱',art:'sea'+m.area})
+   return tip(m.name,z?z.title+' · 偶数轮收势时判断':m.rank+' · 基础生命 '+m.hp,z?['破印　'+z.rule+'。','失手　'+z.desc+'。','本命术 · '+S.sorcery.arts[m.artId].name+'　'+S.sorcery.arts[m.artId].desc]:[m.phase||'共 '+m.moves.length+' 式'],{seal:'敌谱',art:'sea'+m.area})
   }
   if(cmd==='arch'&&x==='omens')return tip('千相异禀','收录 1000 种敌人随机加成。',S.omens.caveat,{seal:'图鉴',art:'horizon'});
   if(cmd==='omen'||el.dataset.inkOmen!=null){
@@ -97,7 +97,7 @@ abandon|放弃航程|结束当前航程。放弃后不能从此处续航。`.spl
   if(cmd==='hero'&&S.heroes[i])return hero(i);
   if(cmd==='mode'&&S.modes[i])return tip(S.modes[i][0],S.modes[i][2],i===1?'一场紧凑的挑战，首领和精英仍会设伏。':i===4?'选择一条令状，先核对额外目标。':'每章击破首领，整备后继续远航。',{seal:'航程',art:['horizon','voyage','sea9','sea5','sea21','sea18'][i]});
   if(cmd==='wind'&&S.winds[i]){
-   const [name,desc]=S.winds[i],d=desc.split('。').filter(Boolean);
+   const [name,desc]=(cfg.mode===4?S.galeWinds:S.winds)[i],d=desc.split('。').filter(Boolean);
    return tip(name+' · 第 '+(i+1)+' 阶',d[0],['异禀　'+S.omens.explain(i),...d.slice(1)],{meta:'十阶风浪 · '+(el.disabled?'本航固定':el.getAttribute('aria-pressed')==='true'?'已选难度':'选择难度'),seal:'风浪',art:'sea'+(i*2+1)})
   }
   if(cmd==='sail')return tip(S.flags[cfg.sail][0],S.flags[cfg.sail][1],'切换到下一面船旗，改变整局航程的开局优势。',{seal:'船旗'});
@@ -113,6 +113,13 @@ abandon|放弃航程|结束当前航程。放弃后不能从此处续航。`.spl
    const list=v.team.flatMap((id,k)=>S.omens.roll(r,id,k,v).map(x=>S.omens.catalog[x].name));
    return tip(d[0],d[1],[list.length?tone('异禀　'+list.join('、'),'bad'):'',enemies.length?'驻守　'+enemies.join('、'):'',S.weather[v.sky]?.[1],pair?tone('星路　'+S.beacons[pair.id][1],'good'):''],{meta:'第 '+(i+1)+' 站 · '+ui.skyName(v),seal:'海图',foot:i===r.row&&S.reachable(r,j)?'点开查看站点，再决定是否前往。':i<r.row?'本排已过。':'点开查看路线与起手意图。'})
   }
+  if(b&&r.surge&&cmd==='forms')return tip('预备三式','每轮可主动出一式。与上轮相同多耗 1 气。',['锋 · 撞盾，护甲越高伤害越高。','御 · 回桨，获得护甲并抽牌。','术 · 狮吼，全敌虚弱，获得护甲。'],{seal:'备式'});
+  if(b&&key==='do:reserve'&&S.sorcery.forms[j]){const c=S.sorcery.forms[j];return tip(S.label(c),S.desc(c,true,r),['计入破印与船令，本轮不能再选其他备式。'],{seal:'备式'})}
+  if(b&&r.surge&&(cmd==='ritual'||key==='do:interrupt')){
+   const z=S.sorcery.current(r),pay=S.sorcery.payment(r,j);
+   if(z&&!z.off)return tip(z.art.name,z.art.desc,[z.pure?'敌人放弃原招吟唱，截断后这次行动失效。':'附术独立于原招，截咒后仍要防御原招。',pay?'封存「'+S.label(b.hand[j])+'」，'+(pay.exact?'不花气，得 '+pay.armor+' 甲。':'消耗 1 气。'):'封存'+z.art.key+'牌不花气，其他非劫厄牌花 1 气。','第 '+(b.turn+2)+' 轮解封，回到弃牌堆。'],{meta:S.foes[z.caster.id].name+' · 收势后施术',seal:'截咒',art:'sea'+z.art.area});
+   return tip('咒潮','污染 '+S.sorcery.load(b)+' 张，封存 '+(b.bound?.length||0)+' 张。','点开查看禁制和解封时间。',{seal:'咒潮'})
+  }
   if((key==='do:target'||cmd==='inspect')&&b){
    const e=b.enemies[cmd==='inspect'?i:j];if(!e?.hp)return false;
    const m=S.foes[e.id],move=S.intent(r,e),effects=ui.enemyEffects(e),press=S.pressure(r),trap=S.commander.trapInfo(b);
@@ -120,8 +127,8 @@ abandon|放弃航程|结束当前航程。放弃后不能从此处续航。`.spl
    const detail=press?.i===e.i?ui.pressLine(press):trap?.source===e&&!trap.cancelled?'设伏 · '+trap.cond+'后，'+trap.effect+'。':move.effect&&!move.skip?S.moveExplain(move,e):'';
    const omens=S.omens.states(r,e),now=omens.find(z=>z.active)||omens.find(z=>!z.done);
    const warn=now?tone('异禀　'+now.d.name+' · '+now.state+'（'+now.d.when+'）',now.active?'bad':'good'):'';
-   const seal=S.sealState(r,e);
-   return tip(m.name,move.text,[...(seal?[tone(seal.state+' · '+seal.rule,seal.due&&!seal.met&&!seal.halted?'bad':'good'),'失手　'+seal.desc+'。']:[]),tone(ui.strikeLine(e),move.dmg?'bad':'good'),tone('增益　'+list(false),'good'),tone('减益　'+list(true),'bad'),warn,now?now.d.first+'。'+now.d.second+'。':'',detail],
+   const seal=S.sealState(r,e),z=S.sorcery.current(r,e);
+   return tip(m.name,move.text,[...(z&&!z.off?[tone(z.art.desc,'bad'),tone('封存'+z.art.key+'牌，免费截咒。'+(z.pure?'':'仍须抵挡原招。'),'good')]:[]),...(seal?[tone(seal.state+' · '+seal.rule,seal.due&&!seal.met&&!seal.halted?'bad':'good'),'失手　'+seal.desc+'。']:[]),tone(ui.strikeLine(e),move.dmg?'bad':'good'),tone('增益　'+list(false),'good'),tone('减益　'+list(true),'bad'),warn,now?now.d.first+'。'+now.d.second+'。':'',detail],
    {id:'seaScout',wait:ui.quiet()-performance.now(),meta:m.rank+' · '+numbers(e.hp,e.max)+' · 甲 '+e.armor,seal:'敌情',art:m.secret?'mirrorsea':'sea'+m.area,foot:now?now.d.hint+' 点敌情看全部。':ui.adviceFor(e,move)+' 点头像看详情。'})
   }
   if(cmd==='status'&&b){
@@ -150,7 +157,7 @@ abandon|放弃航程|结束当前航程。放弃后不能从此处续航。`.spl
   }
   if(key==='do:assist'&&b){
    const [n,s,d]=S.partners(r)[j],fee=j===2?6:3;
-   return tip(s,d,[r.gale?(S.braceReady(b)?'支援会放弃本轮借力。':'本轮自然积累 '+b.pairedCount+' / 2，支援后停止自然积累。'):'',b.help?'本轮已经支援过了。':b.link<fee?'还差 '+(fee-b.link)+' 点默契。':'本轮可以发动。每回合限支援一次。'],{meta:n+' · 消耗 '+fee+' 默契',seal:'支援',art:'duet'})
+   return tip(s,d,[r.gale?(S.braceReady(b)?'支援会放弃本轮借力。':'本轮自然积累 '+b.pairedCount+' / 2，支援后停止自然积累。'):'',b.hexes?.alone?'禁制 · 本轮不能召唤搭档。':b.help?'本轮已经支援过了。':b.link<fee?'还差 '+(fee-b.link)+' 点默契。':'本轮可以发动。每回合限支援一次。'],{meta:n+' · 消耗 '+fee+' 默契',seal:'支援',art:'duet'})
   }
   if(key==='do:delay'&&b){
    const order=b.pending.find(it=>it.turn===b.turn+k),c=b.hand[j],lead=order?S.label(order.c)+' 将在第 '+order.turn+' 回合自动打出。':c?S.label(c)+' · 现在支付 '+S.playCost(r,c,k)+' 气。':'先选一张手牌，或直接拖到此处。';
@@ -165,6 +172,9 @@ abandon|放弃航程|结束当前航程。放弃后不能从此处续航。`.spl
    const c=index>=0?b?.hand[index]:cmd==='choose'?r.deck[i]:cmd==='study'?{id:i}:cmd==='reward'?r.loot?.choices[i]:cmd==='blood'?r.sacred[i]:cmd==='mirror'?r.refraction[i]:null;
    if(c){
     const d=S.cards[c.id],desc=S.desc(c,true,ui.view==='run'?r:null),price=index>=0?S.playCost(r,c):S.cost(c),lines=[];
+    if(d.bane)return tip(d.name,desc,['污染只影响本场战斗。'],{meta:'污染 · 净除消耗 1 气',seal:'咒潮'});
+    const interrupt=index>=0&&r.surge&&S.sorcery.payment(r,index);
+    if(interrupt?.exact)lines.push(tone('可用此牌免费截咒并得 '+interrupt.armor+' 甲。','good'));
     const err=index>=0&&S.blocked(r,index);
     if(err)lines.push(tone(err,'bad'));
     else if(index>=0){

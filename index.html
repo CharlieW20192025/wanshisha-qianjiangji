@@ -73,7 +73,7 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
 <link rel="manifest" href="manifest.webmanifest?v=136" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=stars-57a60d00" />
 
-<title>万界狂想曲 | V137 玄卷判官</title>
+<title>万界狂想曲 | V138.1 山海劫 · 咒潮</title>
 <link rel="preload" href="festival/gifts.webp" as="image" fetchpriority="high">
 <script>if(location.protocol!=='file:')for(const i of [1,0])document.write('<link rel="preload" href="ink/puppet84-'+i+'.webp" as="image" fetchpriority="high">')</script>
 <link rel="preload" href="ink/worlds-title.webp" as="image" fetchpriority="high">
@@ -4984,10 +4984,13 @@ body.wss-zen-bg .wss-dock-pill {
   transition: transform 0.15s ease, filter 0.15s ease, border-color 0.15s ease;
   cursor: help;
 }
+/* 独立于活动地图的同名 gear110 样式，防止装备图被挤成长条。 */
+.wss-equip-pill .gear110.print110{box-sizing:border-box;flex:0 0 28px;display:inline-block;width:28px;height:28px;min-height:0;min-width:0;padding:0;border:1px solid #ffda9677}
+@media(max-width:930px){.wss-equip-pill .gear110.print110{flex-basis:24px;width:24px;height:24px}}
 .wss-equip-pill:hover { transform: translateY(-1px); filter: brightness(1.12); }
 .wss-equip-weapon { background: linear-gradient(135deg, rgba(127,29,29,0.78), rgba(69,10,10,0.92)); border: 1px solid rgba(248,113,113,0.62); color: #fecaca; }
 .wss-equip-armor  { background: linear-gradient(135deg, rgba(12,74,110,0.80), rgba(8,47,73,0.92)); border: 1px solid rgba(56,189,248,0.62); color: #bae6fd; }
-.wss-equip-mount  { background: linear-gradient(135deg, rgba(6,78,59,0.78), rgba(2,44,34,0.92)); border: 1px solid rgba(52,211,153,0.60); color: #a7f3d0; }
+.wss-equip-mount,.wss-equip-mount2  { background: linear-gradient(135deg, rgba(6,78,59,0.78), rgba(2,44,34,0.92)); border: 1px solid rgba(52,211,153,0.60); color: #a7f3d0; }
 .wss-equip-treasure { background: linear-gradient(135deg, rgba(120,53,15,0.82), rgba(69,26,3,0.92)); border: 1px solid rgba(251,191,36,0.65); color: #fde68a; }
 .wss-equip-delayed { background: linear-gradient(135deg, rgba(88,28,135,0.82), rgba(59,7,100,0.92)); border: 1px solid rgba(192,132,252,0.65); color: #e9d5ff; }
 .wss-equip-empty { background: rgba(15,23,42,0.72); border: 1px dashed rgba(100,116,139,0.38); color: #64748b; font-weight: 600; cursor: default; box-shadow: none; }
@@ -9042,7 +9045,7 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
 <script src="quick-card.js"></script>
 <script src="poker-wardrobe.js?v=ink110&stones=1"></script>
 <script src="spectrum110.js?v=1-drag1191&fx=flow135&m=136e&exam=137"></script>
-<script src="card-show.js?v=125&fx=flow135&m=136e&exam=137"></script>
+<script src="card-show.js?v=125&fx=flow135&m=136e&exam=137&gear=138b"></script>
 <link rel="stylesheet" href="card-drag.css?v=125">
 <script src="card-drag.js?v=125&fx=flow135&m=136"></script>
 <style id="bag-mobile-v80">
@@ -9957,7 +9960,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <nav>
       <button id="btn-title-account"><i id="title-acct-dot"></i><span id="title-acct-label">登录</span></button>
       <button id="btn-title-music-toggle" aria-label="切换音乐"><span id="title-music-ico">♫</span><span id="title-music-label">奏响战歌</span></button>
-      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V137 更新公告</button>
+      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V138.1 更新公告</button>
       <button id="btn-title-settings" aria-keyshortcuts="Escape" title="设置">设置</button>
     </nav>
   </div>
@@ -10045,7 +10048,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <button type="button" id="organize130" data-no-art style="flex:none;border:1px solid #81cdb599;background:#133743;color:#b7ffe9;border-radius:9px;padding:6px 11px;min-height:34px;font-weight:700">整理本机存档</button>
       <span id="usage130" role="status" style="flex:1;min-width:160px">只压缩本机副本，保留账号和进度。</span>
     </div>
-    <div class="edition121" id="edition-account121"><span>游戏版本</span> <strong translate="no">V137</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
+    <div class="edition121" id="edition-account121"><span>游戏版本</span> <strong translate="no">V138.1</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
 <details id="tools100"><summary>备用工具 · 直连换机、离线备份与注销</summary>
     <section hidden id="backups119"><p id="backupInfo119" role="status"></p>
 <button type="button" id="saveLocal119" hidden>保存合并前本机档</button>
@@ -10140,7 +10143,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="flex items-center justify-between pb-3 border-b border-slate-700/80">
       <div>
         <h3 id="settings-heading" class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
-        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V137</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="desk-install130" href="https://charliew20192025.github.io/wanshisha-qianjiangji/download/#windows" target="_blank" rel="noopener" translate="no">Windows 下载</a> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
+        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V138.1</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="desk-install130" href="https://charliew20192025.github.io/wanshisha-qianjiangji/download/#windows" target="_blank" rel="noopener" translate="no">Windows 下载</a> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
         <p id="art951" class="text-xs text-slate-300" hidden></p>
       </div>
       <div class="desk-home-actions">
@@ -10637,7 +10640,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="wss-stage-bottombar">
         <div class="wss-stage-summary">
           <span class="worlds-bar"><img class="worlds-sign" src="ink/worlds-small.webp" width="486" height="162" alt="万界狂想曲" translate="no" draggable="false"></span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V137 玄卷判官</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V138.1 山海劫 · 咒潮</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万境星途 · 一万场超级活动已开放，进入「万史历」追踪</span>
         </div>
@@ -11703,7 +11706,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
           <option value="1v1">单挑 / 同屏 · 302 张</option><option value="3p">三人 / 争地主 · 462 张</option>
           <option value="5p" selected>五人 / 国战 / 首领 · 682 张</option><option value="8p">八人 / 无尽 · 962 张</option>
         </select>
-        <label style="cursor:pointer"><input id="atlas-fresh" type="checkbox" onchange="renderCardCodex()"> 只看新增 50 种</label>
+        <label style="cursor:pointer"><input id="atlas-fresh" type="checkbox" onchange="renderCardCodex()"> 只看本次新增 52 种</label>
         <span id="atlas-summary"></span>
       </div>
       <div id="card-cat-filters" class="flex flex-wrap gap-1.5"></div>
@@ -11735,10 +11738,11 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg sm:text-2xl font-extrabold text-amber-300">万界狂想曲 · 实战学堂</h2>
-          <p class="text-xs sm:text-sm text-slate-300 mt-0.5">先跟教练打一轮，再进武将研习查将、试招或挑战 20 道练习。长卷可以按关键词搜索。</p>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5">先跟教练打一轮，再进武将研习查将、试招或挑战 28 道练习。长卷可以按关键词搜索。</p>
         </div>
         <button type="button" data-school119 class="lab-entry112">模式学堂 · 玩法演练</button>
           <button type="button" id="academy-launch112" class="lab-entry112" onclick="Academy112.open()">武将研习 · 试招与规则</button>
+        <button type="button" id="field-lab138" class="lab-entry112" onclick="Academy112.open(204,1,20)">V138 · 双骑与锦囊实练</button>
         <button id="btn-rules-launch-tut" class="touch-btn shimmer-btn px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-110 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg">
           🎓 进入 16 步实战教学 · 首通加赠 68,888 元宝与 5 钻
         </button>
@@ -12080,8 +12084,25 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">当前版本与历史更新。点开版号查看更新内容。</p>
-    <div class="edition121" id="edition-news121"><span>游戏版本</span> <strong translate="no">V137</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
-    <details data-release="V137" open><summary><strong>V137</strong> 玄卷判官</summary><div class="release-note"><p><b>判官出征</b>　拥有孙宏祥即可在指定选将、同屏或好友对战中独立选择玄卷判官。直接出战持 3 墨、50 充能，持续全局。</p><p><b>丹墨换卷</b>　孙宏祥觉醒时，墨浪从白袍漫至面庞，显出玄卷判官。祥学赐福期间也可觉醒，满血换牌并重计三轮。</p><p><b>对战与演出优化</b>　选牌、切换目标和更新手牌数时复用头像和卡面。全屏演出暂缓绘制被遮住的大厅装饰，返回后恢复。保留静态头像选择、动态海景与复活花色。</p><p><b>临场换卷</b>　至臻孙宏祥累计发动两次杏坛宗师或因材施教（每回合计一次），或在同一回合主动打出三类牌后授业，觉醒为孙宏祥·玄卷判官。回 1 血，溢出转甲，摸 1 牌。原牌与装备保留。图鉴可以切换形态预览。</p><p><b>暗设考点</b>　暗押对手下回合主动打出的第一张牌。基本牌还是非基本牌？押中打 2 点穿甲并得 2 墨，押错对手摸 1 牌，白卷打 1 点穿甲。朱批倒扣用墨减伤，九阴终卷满墨可先削 2 甲、摸 2 牌，再打 4 点穿甲。</p><p><b>九阴祥经</b>　标准和自定牌堆各固定一张黑桃 9。打出即化为满血玄卷判官，含本轮持续三轮，或体力耗尽提前复原。赐福觉醒时视为打出《九阴祥经》，从当轮起重计三轮，结束后恢复最初武将。两种化身不可手动叠加。</p><p><b>沙海奇袭</b>　沿用隆美尔红色品质、阿兹尔五沙兵、德莱厄斯和盖伦（符文）的调整，以及各档武将的技能加成。</p></div></details>
+    <div class="edition121" id="edition-news121"><span>游戏版本</span> <strong translate="no">V138.1</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
+    <details data-release="V138.1" open><summary><strong>V138.1</strong> 山海劫 · 咒潮</summary><div class="release-note">
+      <p><b>更新补偿</b>　邮箱可领 28 CNY 游戏内信用卡额度。永久保留，每份存档限领一次。未开卡的额度将暂存。</p><button type="button" id="mail-jump1381" hidden>领取 V138.1 补偿</button>
+      <p><b>预备三式</b>　手牌不合适时，点「备式」选择撞盾、回桨或狮吼。每轮限一式，连用同一备式额外花 1 气，也算入船令、破印和借力。</p>
+      <p><b>新敌术</b>　24 片海域共 528 套法术，24 种污染牌。留意吟唱与附术的区别，附术被打断后仍要防住原招。选指定牌型免费截咒并得护甲，再达成借力、破印或逆击即可触发回澜。</p>
+      <p><b>十阶风浪</b>　首战迎头阵会额外加伤，打出两种牌型就能破阵。提高各阶敌人攻血，逐阶增加施术频率、针对性和污染压力。开启新航生效，旧存档、历史航迹和百劫令沿用开局规则。</p>
+    </div></details>
+    <details data-release="V138"><summary><strong>V138</strong> 整军备战</summary><div class="release-note">
+      <p><b>更新补偿</b>　邮箱可领 1 颗钻石，永久保留，每份存档限领一次。</p><button type="button" id="mail-jump138" hidden>领取 V138 补偿</button>
+      <p><b>新入牌谱</b>　12件英雄联盟主题装备、20件历史装备、4张历史事件与16张新锦囊。牌谱勾选「只看本次新增」即可查看。标准牌堆大小不变，常规牌中装备约13%，坐骑约4%。杀、闪、急救、酒、无懈的张数保持不变。</p>
+      <p><b>锦囊新招</b>　13张普通锦囊与3张延时锦囊加入。用移花接木转移判定，用锦囊护身准备无懈，双骑齐备再按图索骥。规则页可直接进入第21至28题实操。</p>
+      <p><b>双骑并行</b>　每位角色均有两个通用坐骑栏，两匹坐骑同时生效，同方向距离相加，最短距离仍为1。第三匹可选替换，取消保留手牌。单次卸马只处理一匹，未指定时优先第一栏。</p>
+      <p><b>先装再战</b>　每回合各栏第一次从手中打出装备时，武器补杀或箭（已有则得1谋），防具得1甲，坐骑得2谋，宝物摸1。宝物在场时手牌上限另加1。换装、收回再打不会刷新同栏次数，直接交换与回收穿戴不触发首装。</p>
+      <p><b>常态生效</b>　狂徒铠甲准备时受伤就回复，半血或以下回2。大宛汗血马装备后出杀次数直接加1。绝影在手牌不足4张时补牌。玉骰看偶数，点数6另有奖励。</p>
+      <p><b>后手补给</b>　普通本地单挑与双人同屏使用标准牌堆时，后手额外摸牌后仍无装备，就从牌堆取 1 件装备。普通本地三人乱斗使用标准牌堆时，第22个自身回合起按国战规则结算疲劳。</p>
+      <p><b>用计时机</b>　手牌紧缺时无中生有能摸3，树上开花按每件装备多摸1，过河拆桥还会削甲或减谋。对同一人使用第5张及以后的单体锦囊或奇谋，该目标每次获得1甲。自用牌不计入。</p>
+      <p>打开万象牌谱可查每张牌的条件和上限。联机建议双方更新到同一版。</p>
+    </div></details>
+    <details data-release="V137"><summary><strong>V137</strong> 玄卷判官</summary><div class="release-note"><p><b>判官出征</b>　拥有孙宏祥即可在指定选将、同屏或好友对战中独立选择玄卷判官。直接出战持 3 墨、50 充能，持续全局。</p><p><b>丹墨换卷</b>　孙宏祥觉醒时，墨浪从白袍漫至面庞，显出玄卷判官。祥学赐福期间也可觉醒，满血换牌并重计三轮。</p><p><b>对战与演出优化</b>　选牌、切换目标和更新手牌数时复用头像和卡面。全屏演出暂缓绘制被遮住的大厅装饰，返回后恢复。保留静态头像选择、动态海景与复活花色。</p><p><b>临场换卷</b>　至臻孙宏祥累计发动两次杏坛宗师或因材施教（每回合计一次），或在同一回合主动打出三类牌后授业，觉醒为孙宏祥·玄卷判官。回 1 血，溢出转甲，摸 1 牌。原牌与装备保留。图鉴可以切换形态预览。</p><p><b>暗设考点</b>　暗押对手下回合主动打出的第一张牌。基本牌还是非基本牌？押中打 2 点穿甲并得 2 墨，押错对手摸 1 牌，白卷打 1 点穿甲。朱批倒扣用墨减伤，九阴终卷满墨可先削 2 甲、摸 2 牌，再打 4 点穿甲。</p><p><b>九阴祥经</b>　标准和自定牌堆各固定一张黑桃 9。打出即化为满血玄卷判官，含本轮持续三轮，或体力耗尽提前复原。赐福觉醒时视为打出《九阴祥经》，从当轮起重计三轮，结束后恢复最初武将。两种化身不可手动叠加。</p><p><b>沙海奇袭</b>　沿用隆美尔红色品质、阿兹尔五沙兵、德莱厄斯和盖伦（符文）的调整，以及各档武将的技能加成。</p></div></details>
     <details data-release="V136"><summary><strong>V136</strong> 沙海奇袭 · 梦羽长明</summary><div class="release-note"><p><b>沙漠之狐</b>　隆美尔升为红色绝代史诗，已拥有的武将直接升级。钢锋突袭用体力与护甲换手牌，合计不超过 3 点时翻倍。尘烟疑阵在回合末弃尽手牌，按弃牌数与本回合伤害回血，溢出转甲。漠狐孤影使空手时受到的敌方伤害减少 1 点。</p><p><b>沙漠皇帝</b>　沙兵上限提高到 5。满兵猛攻打 4 点穿甲，出杀上限额外 +3。禁军之墙增援 3 兵，得 4 甲，满兵时全体敌人各受 3 点穿甲，禁军还能在首次完全挡伤时反击。冷却缩短至 2 个自身回合。</p><p><b>技型加成</b>　26 名至臻典藏和 1 名寰宇绝品的 53 个原普通技全部获得加成。李白异色可多出杀，达·芬奇检索装备，唐寅和张若虚增强续航。其他档位的史传与变招按招式获得攻坚、掩护、补给、运筹、奋战或锻甲。每名武将每局共用一次额外奖励，主副将分开计算。教学局暂停这六种额外奖励。</p><p><b>符文对决</b>　盖伦（符文）的致命打击削减 1 谋略，强化只作用于本回合下一张杀。德莱厄斯的断头裁决卸尽护甲后追击，穷追夺甲取尽护甲后多摸 1 牌。</p><p><b>头像形态</b>　Jinx（origin）默认使用静态原画。点角色详情、设置里的「Jinx 头像」或战斗梦羽栏的形态按钮，即可随时切换动态立绘。本机记住选择。静态只固定人物，待机水波、星轨和花瓣持续流动。两种形态共享星海、花朵、技能与复活翻牌演出。</p><p><b>星海同潮</b>　修复离线查看和战斗中只剩头像的问题。原画与动态海面、星轨、梦羽、冰花同步入场。人物加载延迟时，星海、技能和复活翻牌仍独立播放。</p><p><b>深海星空</b>　Jinx（origin）保留原画，发辫、头颈和手臂随潮汐浮动。十一段演出加入水下星云、分层花瓣与碎光重聚。浮光永生重现致命牌与判定牌，可在招式预览分别查看异花色、同花色和免判定。技能数值不变。手机横屏查看招式时，立绘保留在左侧，重播画面铺满可用区域。</p><p><b>至臻典藏 · 金克丝</b>　狂热上限提升至 8 层。鱼骨头可耗 1 或 3 层切换穿甲弹和破城弹，机枪可耗 2 层多摸 1 牌并得 2 甲，电磁波可耗 2 层打 2 穿甲并施加冰霜，飞弹可耗 2 或 5 层过载。发动前可预览收益或保留狂热。「震荡电磁波」与「枪炮交响」分别计次。不限距离，摸 1 牌并得 1 狂热，造成 1 雷伤，叠后达到 2 层改为 1 穿甲。命中结算后给存活目标 1 感电，下一击可追伤。飞弹过载仍只刷新枪炮交响。</p><p><b>左侧原画与出牌流畅度</b>　Jinx（origin）的专属演出先从左侧渐显原画面容，肩颈、发辫与水光缓慢起伏，再接技能和判定。通用出牌保留牌面与卡背清晰度，减少八人场连续出牌时的布局重算和临时画布切换。</p><p><b>七日补偿 · 阿兹尔</b>　北京时间 2026 年 12 月 28 日 22:40 至 2027 年 1 月 4 日 22:40，打开邮箱领取「至臻·沙漠皇帝」阿兹尔。未拥有可永久解锁，已拥有改领 5 钻石。每份存档限领一次，逾期下架。</p><p><b>更新补偿</b>　在邮箱领取 128 张 RTX 5090，每份存档限领一次，永久保留。</p><p><b>割草选将</b>　鹤影潮生的艾希等武将可在选将页确认解封并立即选用。出战时显示所选武将，已有战档会分别标明新开和续战所用的武将。</p><p><b>花开留影</b>　延长 Jinx（origin）的招式演出，在绽放时放慢。均衡模式常规招式 1.2 秒、星海长明 2.4 秒，完整模式更长。重写六项技能原文和简版，逐档列出失血收益。</p><p><b>以血织梦</b>　月下花信、眠花、葬花、花烬、星海长明可额外失去 1 点体力，每自身回合共享一次。按失血后的体力计算强化，出招前可看代价与复活收益。落花仍可主动失血，每回合主动濒死限一次。</p><p><b>星海与花信</b>　沿用 Jinx（origin）原画，重绘梦羽、月轮与冰花，新增双绽合击、碎光归身和新生、绝绽两套限定演出。图鉴可逐招试看。</p><p><b>主将入席</b>　钦点后首页竹签定位到所选武将，角色详情放大，战斗中可看梦羽、残血增益、双绽与充能。设置可选完整、均衡、极简、快速结算。对局、过场与剧情按帧调度，切至后台清除过时反馈。</p></div></details>
     <details data-release="V135"><summary><strong>V135</strong> 行云流水 · 牌局动效</summary><div class="release-note"><p><b>一气呵成</b>　出牌、摸牌、弃牌与判定沿用原有牌背纹样。飞牌只重画途经区域，拖牌时保留指尖轨迹，连出多张牌时桌上的旧牌不再重新入场。</p><p><b>箭雨齐发</b>　同一波攻击共用弹道画布，各目标分别显示命中与伤害。牌局提前准备特效图，摸牌时保留其他座位与手牌的动画。省电和减弱动态效果选项仍可用。</p></div></details>
     <details data-release="V134"><summary><strong>V134</strong> 鹤刃行 · 笔走轻锋</summary><div class="release-note"><p><b>寰宇绝品 · 初梦浮光</b>　新将 Jinx（origin）登场（寰宇绝品徽标升级深空星穹鎏金光绚特效，艺术字名同步全界面）。图鉴可搜 origin 或 2177。流萤织梦梦羽上限 8 层并随已损失体力（已损 ≥3 / ≥4 / ≥5）触发累计残血强化；听雨眠花可在落花、眠花、葬花、花烬四形态间自主抉择；星海长明穿甲增伤并支持回血/护甲/摸牌三选一与击杀返还；花开如初新增新生/绝绽双形态限定复活，配合浮光永生主动失重共鸣构建残血爆发循环。爆爆觉醒后的名称统一为「金克丝（觉醒）」。</p><p><b>万境画集</b>　点画卷查看元宝、成就数和等级要求。三项同时满足才可购买，付款后永久使用。收藏与放大预览免费，随机放映只会使用已购画卷。</p><p><b>山海劫 · 千相惊涛</b>　另启新航体验十阶新难度和千种异禀。悬停或长按敌人，可看增益、减益和连击总伤害。</p><p><b>邮箱补给</b>　领取信用卡额度 135、钻石 2 颗。另保留万界同庆、锦绣重开和凌霄补偿。以往公告中的其他旧信已下架，已得奖励不变。节礼、累签礼和退款请到「万史历 → 签到 → 活动与结算」查看。</p><button type="button" id="mail-jump134" hidden>领取千相惊涛补给</button><p><b>切换更快</b>　逐关闯关、连战六将、无尽和经典模式切换时保留场景与按钮。点兵试刃里更换角色、兵器和难度时，列表停在当前行。连续调整只保存最后的选择，战斗进度与奖励仍即时保存。</p><p><b>书法与清晰度</b>　模式、兵器和选诀按钮沿用原有书法字，说明与数值分开排印。万史历限时活动的「立即领取」去掉重影，手机和电脑都能看清。</p></div></details>
@@ -12415,7 +12436,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <details data-release="V81">
       <summary><strong>V81</strong> 星辉万象</summary>
       <div class="release-note"><ul>
-        <li>在万象牌谱或战前点将台进入牌堆工坊。9 种模式分别保存，251 种牌均可调整。按张数直接指定，按权重分配 64–2000 张，支持六大类别比例、禁用单牌和恢复标准。</li>
+        <li>在万象牌谱或战前点将台进入牌堆工坊。11 种模式分别保存，303 种牌可调整，两张化身牌固定各1张。按张数直接指定，按权重分配 64–2000 张，支持六大类别比例、禁用单牌和恢复标准。</li>
         <li>邮箱上线大礼内含 18,888 元宝、888 声望、9 钻石。钻石阁按累计胜场发放一次性奖励，每次 1 钻，可兑换永久卡背光效。</li>
         <li>鹤羽金笺增加轻金羽光，其他 49 款强化飞行与落印。调整出牌、技能、结算、面板过渡和省电效果。</li>
         <li>互动封面新增飘落樱花，点顶部花朵开关即可切换。跑道护盾改为无字晶纹，更新金克丝和凯特琳的点击台词。选择会保留，进入游戏或播放影片时自动暂停。</li>
@@ -12755,6 +12776,12 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       const giftLink=document.getElementById('mail-jump1125');
       giftLink.hidden=!document.getElementById('title-splash-screen').classList.contains('title-hidden');
       if(!giftLink.hidden)giftLink.textContent=PROFILE.mail81?.worlds1125?.claimed?'查看万界同庆回执':'领取万界同庆补偿';
+      const surge=document.getElementById('mail-jump1381');
+      surge.hidden=giftLink.hidden;
+      if(!surge.hidden)surge.textContent=PROFILE.mail81?.surge1381?.claimed?'查看 V138.1 回执':'领取 V138.1 补偿';
+      const cavalry=document.getElementById('mail-jump138');
+      cavalry.hidden=giftLink.hidden;
+      if(!cavalry.hidden)cavalry.textContent=PROFILE.mail81?.cavalry138?.claimed?'查看 V138 回执':'领取 V138 补偿';
       const supply=document.getElementById('mail-jump134');
       supply.hidden=giftLink.hidden;
       if(!supply.hidden)supply.textContent=PROFILE.mail81?.storm134?.claimed?'查看千相惊涛回执':'领取千相惊涛补给';
@@ -13216,6 +13243,31 @@ if (!CARD_DEFS.some(c => c.id === 'dragon_descent')) {
   });
 }
 // 万象牌谱 · 规则和牌面说明在同一处登记。装备与时代监听战斗事件，不改变存档。
+const OFF_MOUNT_IDS = new Set(['red_hare','jueying','zhuahuang','ferghana','wuzhui','mongol_steed','arabian','pegasus','trojan_horse','kite']);
+const DEF_MOUNT_IDS = new Set(['dilu','jade_lion','war_elephant','wooden_ox','warship','treasure_ship','camel']);
+const LONG_WEAPON_2 = new Set(['qilin_bow','longinus','achilles_spear','trident']);
+const LONG_WEAPON_1 = new Set(['serpent_spear','halberd','overlord_spear','dragon_spear','three_blade','green_blade','feather_fan']);
+// 牌的类别始终是 mount。实际槽位只保存在人物装备区，移回手牌后不会带走原槽。
+const Saddle137=(()=>{
+  const keys=['mount','mount2'];
+  const all=p=>keys.map(k=>p?.equips?.[k]).filter(Boolean);
+  const any=p=>p?.equips?.mount||p?.equips?.mount2;
+  const free=p=>keys.find(k=>!p.equips[k]);
+  const existing=(p,c)=>Object.keys(p.equips).find(k=>p.equips[k]===c);
+  function preferred(p,d){
+    if(d.slot!=='mount')return d.slot;
+    return free(p)||(BattleAI.gearValue(p,p.equips.mount)<BattleAI.gearValue(p,p.equips.mount2)?'mount':'mount2');
+  }
+  async function choose(p,d,found=false){
+    if(d.slot!=='mount'||free(p)||!p.isHuman)return preferred(p,d);
+    const pair=all(p),match=G;
+    const out=await askHumanResponse('让哪匹坐骑离场？','准备装备【'+d.name+'】。从左到右为坐骑一、二。选中的坐骑将被弃置。'+(found?'放弃则将新坐骑留在手中。':'放弃则取消本次换装。'),pair,p);
+    if(match!==G||G.over||!p.alive||!out||!pair.includes(out))return null;
+    return existing(p,out)||null;
+  }
+  return {keys,all,any,free,existing,preferred,choose}
+})();
+
 const Atlas = (() => {
   const byId = new Map(CARD_DEFS.map(d=>[d.id,d]));
   const def = c=>byId.get(c?.id);
@@ -13233,13 +13285,16 @@ const Atlas = (() => {
   const take = (p,c=random(p.hand))=>c&&removeCardFromHand(p,c.uid);
   const discard = c=>{if(c)G.discard.push(c)};
   const drop = p=>discard(take(p));
-  const strip = (p,k)=>{const c=p.equips[k];p.equips[k]=null;return c};
+  const strip = (p,k)=>{
+    if(k==='mount'&&!p.equips.mount)k='mount2';
+    const c=p.equips[k];p.equips[k]=null;return c
+  };
   const disarm = (p,k)=>discard(strip(p,k));
   const steal = (a,t)=>{const c=take(t);if(c)a.hand.push(c)};
   const mark = (a,t,k)=>applyMark(t,k,'',a);
   const harm = (a,t,n=1,type='trick',card=null)=>dealDamage(a,t,n,type,card);
   const log = msg=>addLog('📜 '+msg,'text-amber-200');
-  const note = (p,c)=>log(getHeroDisplayName(p)+' · '+def(c).name+'　'+def(c).desc);
+  const note = (p,c)=>log(getHeroDisplayName(p)+' · '+def(c).name+'　'+(def(c).passive||def(c).desc));
   const gain = (p,n=1)=>drawCards(p,n);
   const find = (p,test,n=1)=>{ // 牌堆为空时先重洗弃牌堆，非空时只查当前摸牌堆不翻动弃牌堆。
     if(!G.deck.length)ensureDeck(1);
@@ -13305,9 +13360,37 @@ const Atlas = (() => {
   const cutQuota = (a,n=1)=>a.atlasCuts=(a.atlasCuts||0)+n;
   const cap = (a,n)=>a.atlasCap=(a.atlasCap||0)+n;
   const purge = a=>{G.discard.push(...a.delayed);a.delayed.length=0};
-  const equipFrom = (p,c)=>{const k=def(c).slot;disarm(p,k);p.equips[k]=c};
+  async function equipFrom(p,c){
+    const match=G,k=await Saddle137.choose(p,def(c),true);
+    if(!k||G!==match||G.over||!p.alive||!p.hand.includes(c))return;
+    disarm(p,k);p.equips[k]=take(p,c);
+  }
   const most = (a,score)=>live().filter(x=>x!==a).sort((x,y)=>score(y)-score(x));
   const first = (p,key)=>{const used=p.atlasUsed??=new Set();if(used.has(key))return false;used.add(key);return true};
+  // 每个栏位在自己的两个准备阶段之间只结算一次。借用、互换、直接穿戴不算打出装备牌。
+  const fitText={
+    weapon:'本回合首装武器，缺杀箭则取1，已有或找不到得1谋。',
+    armor:'本回合首装防具，得1甲，满甲改得1谋。',
+    mount:'每栏首装得2谋，满谋改摸1。',
+    treasure:'本回合首装宝物，摸1。'
+  };
+  const fitReady=(p,slot)=>!p.atlasUsed?.has('fit:'+slot);
+  function fit(p,d,slot){
+    if(!p.alive||G.over||!first(p,'fit:'+slot))return;
+    const armor=p.shield,hand=p.hand.length,strat=p.strat;
+    switch(d.slot){
+      case 'weapon': if(hasCut(p)||!find(p,isCut))plan(p);break;
+      case 'armor': wardOrPlan(p);break;
+      case 'mount': if(p.strat<p.maxStrat)addStrat(p,2);else gain(p);break;
+      case 'treasure': gain(p);break;
+    }
+    const gains=[[p.hand.length-hand,'牌'],[p.shield-armor,'甲'],[p.strat-strat,'谋']].filter(([n])=>n>0).map(([n,k])=>'+'+n+k).join(' ');
+    if(gains){
+      log(getHeroDisplayName(p)+' · 首装【'+d.name+'】 '+gains);
+      spawnFloat(p.idx,'首装 '+gains,'text-amber-200');
+    }
+  }
+
   function fire(p,hook,ctx={}){
     if(!p?.alive||G.over)return;
     for(const c of [...gear(p),G.eraEvent]){
@@ -13325,10 +13408,30 @@ const Atlas = (() => {
   byId.get('poison_slash').desc='命中无视护甲，削减目标1谋略。';
   byId.get('fire_slash').desc='施加灼烧，再出火杀。目标有甲时伤害+1。';
   byId.get('ice_slash').desc='施加冰霜，再出冰杀。命中弃目标1张手牌。';
-  byId.get('snatch').desc='射程内获得目标手牌、装备或判定牌1张，可无懈。';
-  byId.get('dismantle').desc='弃目标手牌、装备或判定牌1张，可无懈。';
-  byId.get('nullify').desc='抵消对你的拆、顺或标有「可无懈」的单体计策。';
+  // 保留旧 eff，确保复刻、响应、牌组编辑与已有存档继续按相同 ID 识别。
+  for(const [id,desc] of Object.entries({
+    draw_two:'摸2。结算时手牌≤2张改摸3。',
+    rest_ready:'摸2牌并获得2甲。',
+    bitter_flesh:'体力大于1时失去1血摸4，否则摸3。',
+    peach_garden:'所有受伤角色各回1血，使用者改回2血，原本满血得1甲。',
+    harvest:'其他角色各摸1牌，你摸3。',
+    borrow_sword:'卸下目标武器收入手中，无武器则造成1伤。',
+    iron_chain:'摸1。所有敌方各失2甲。',
+    undermine:'弃目标至多2张手牌。其原本至少5张则改弃3张。',
+    feint_east:'夺取目标手牌1张，双方随后各摸1。',
+    secret_march:'造成1点不可闪避的伤害。若目标有护甲，先削1甲。',
+    eight_arrays:'获得3甲并摸2张牌。',
+    last_stand:'体力大于1时失去1血摸4，否则摸3。本回合出杀次数+2。',
+    empty_fort:'依次弃至多2手牌，获3甲，每弃1张再得1甲。'
+  }))byId.get(id).desc=desc;
+  byId.get('snatch').desc='射程内获得目标手牌、装备或判定牌1张，拿到装备再得1甲。可无懈。';
+  byId.get('dismantle').desc='弃目标手牌、装备或判定牌1张，再削1甲，原本无甲则其失1谋。可无懈。';
+  byId.get('nullify').desc='抵消对你的拆、顺或标有「可无懈」的单体计策，响应成功得1谋。';
   byId.get('fire_attack').desc='施加灼烧，弃目标1张手牌并造成1点火伤。';
+  byId.get('green_blade').desc='杀被闪避摸1，首次再获1次出杀。';
+  byId.get('serpent_spear').desc='出杀次数+1。';
+  byId.get('ancient_blade').desc='对手牌至多2张的目标，杀伤害+1。';
+  byId.get('imperial_seal').desc='摸牌阶段多摸1，手牌上限额外+1。';
   byId.get('damascus').desc='持有期间，你造成的伤害无视护甲。';
   byId.get('plague').desc='梅花判定受到1点穿甲伤害，否则传给下家。';
   play('volley_arrow','目标出闪，否则受1伤。你本回合已出杀则再摸1牌。',async(a,t,c)=>{
@@ -13341,46 +13444,46 @@ const Atlas = (() => {
   },a=>a.slashesUsed>0?12:4);
   play('elixir','获得1甲，清除全部感电与冰霜。',a=>{a.shield++;a.marks.frost=a.marks.shock=0},a=>tags(a).length?15:guard(a));
   play('charge_talisman','本回合出杀次数+1、射程+2。摸1牌。',a=>{cutQuota(a);a.tempRangeBonus+=2;gain(a)},a=>hasCut(a)?18:9);
-  play('cast_brick','弃1手牌，摸2。弃装备则再摸1。',a=>pay(a,'弃置，装备多摸1张',c=>{discard(c);gain(a,group(c)==='equip'?3:2)}),hand);
-  play('deceive_sky','看牌顶4张，选2入手，其余沉底。',a=>draft(a,4,2));
-  play('besiege_wei','目标失去2谋略。若你体力更低，另造成1伤。',(a,t,c)=>{addStrat(t,-2);if(a.hp<t.hp)return harm(a,t,1,'trick',c)},(a,t)=>a.hp<t.hp?11:t.strat>=2?4:0);
-  play('loot_fire','灼烧目标被夺1张手牌，否则对其施加灼烧。',(a,t)=>{if(t.marks.burn)steal(a,t);else mark(a,t,'burn')},(a,t)=>t.marks.burn?useful(a,t):6);
-  play('dagger_smile','双方各摸1牌，随后目标受到1点穿甲伤害。',(a,t,c)=>{gain(a);gain(t);return harm(a,t,1,'pierce',c)});
-  play('plum_peach','回复1血并获1甲，濒死救援时施救者另获1谋。',a=>{heal(a);a.shield++},healValue);
+  play('cast_brick','弃1手牌，摸3。弃装备则再摸1。',a=>pay(a,'弃置，装备多摸1张',c=>{discard(c);gain(a,group(c)==='equip'?4:3)}),hand);
+  play('deceive_sky','看牌顶5张，选2入手，其余沉底。获1谋。',async a=>{const m=G;await draft(a,5,2);if(G===m&&!G.over&&a.alive)plan(a)});
+  play('besiege_wei','目标失去至多3谋略。若你体力更低，另造成1伤。',(a,t,c)=>{addStrat(t,-3);if(a.hp<t.hp)return harm(a,t,1,'trick',c)},(a,t)=>a.hp<t.hp?11:t.strat?Math.min(9,3*t.strat):0);
+  play('loot_fire','未灼烧则施加灼烧并摸1，已灼烧则夺1手牌并得1甲。',(a,t)=>{if(t.marks.burn){steal(a,t);ward(a)}else{mark(a,t,'burn');gain(a)}},(a,t)=>t.marks.burn?useful(a,t)+guard(a)*0.5:7);
+  play('dagger_smile','你摸2牌，目标摸1牌并受到1点穿甲伤害。',(a,t,c)=>{gain(a,2);gain(t);return harm(a,t,1,'pierce',c)});
+  play('plum_peach','主动使用回1血并获2甲。濒死救援时施救者另获1谋。',a=>{heal(a);a.shield+=2},a=>healValue(a)||guard(a));
   byId.get('plum_peach').eff='heal_shield';
-  play('startle_snake','随机亮出目标1张手牌，基本牌弃掉，其他牌你摸1。',(a,t)=>{const c=random(t.hand);if(c){log('亮出 '+def(c).name);if(group(c)==='basic')discard(take(t,c));else gain(a)}},useful);
-  play('borrow_corpse','取回弃牌堆最近的桃类牌，找不到则回复1血。',a=>{if(!salvage(a,c=>['peach','big_peach'].includes(def(c).eff)))heal(a)},healValue);
-  play('lure_tiger','坐骑退回目标手中，令其下回合射程-1。',(a,t)=>{const c=strip(t,'mount');if(c)t.hand.push(c);t.atlasShort=true},(a,t)=>t.equips.mount?9:3);
-  play('loose_capture','目标先摸2牌，你再随机夺取其2张手牌。',(a,t)=>{gain(t,2);steal(a,t);steal(a,t)});
-  play('capture_king','目标至多保留1甲，若其体力全满则造成1伤。',(a,t,c)=>{t.shield=Math.min(t.shield,1);if(!wounded(t))return harm(a,t,1,'trick',c)},(a,t)=>!wounded(t)||t.shield>1?9:0);
-  play('muddy_water','摸1牌，手牌红黑俱全则从弃牌堆取最近的闪。',a=>{gain(a);if(colors(a)===2)salvage(a,c=>def(c).eff==='dodge')});
-  play('cicada_shell','清空自己的判定区，每弃1张摸1张，至少摸1。',a=>{const n=a.delayed.length;purge(a);gain(a,Math.max(1,n))});
-  play('shut_door','若目标手牌至多1张则造成2点火伤，否则随机弃1牌。',(a,t,c)=>t.hand.length<2?harm(a,t,2,'fire',c):drop(t),(a,t)=>t.hand.length<2?13:3);
-  play('ally_far','摸1牌。每有一名距离≥2的其他角色，多摸1牌，最多多摸2。',a=>gain(a,1+Math.min(2,live().filter(p=>calcSeatDistance(a.idx,p.idx)>=2).length)));
-  play('borrow_path','夺取目标坐骑入手，没有坐骑则本回合距离-2并摸1。',(a,t)=>{const c=strip(t,'mount');if(c)a.hand.push(c);else{a.tempOffDistBonus+=2;gain(a)}});
-  play('steal_beams','你与目标交换武器栏，包括空栏。',(a,t)=>{[a.equips.weapon,t.equips.weapon]=[t.equips.weapon,a.equips.weapon]},(a,t)=>t.equips.weapon&&!a.equips.weapon?11:0);
-  play('point_mulberry','弃目标宝物。若无宝物，令其失去1甲、1谋。',(a,t)=>{if(t.equips.treasure)disarm(t,'treasure');else{t.shield--;addStrat(t,-1)}},(a,t)=>t.equips.treasure?10:t.shield||t.strat?5:0);
-  play('feign_mad','手牌少于3张时补至3张，否则手牌上限本回合+3。',a=>{if(a.hand.length<3)gain(a,3-a.hand.length);else cap(a,3)},a=>a.hand.length<=3?11:0);
-  play('remove_ladder','将目标随机1张手牌沉底。若其仍有4张以上，再弃1张。',(a,t)=>{if(t.hand.length)G.deck.unshift(take(t));if(t.hand.length>=4)drop(t)},useful);
-  play('bloom_tree','摸1张，每有两件装备多摸1张。',a=>gain(a,1+Math.floor(gear(a).length/2)));
-  play('guest_host','交换双方护甲，最多各转移2点差额。',(a,t)=>{const d=Math.max(-2,Math.min(2,t.shield-a.shield));a.shield+=d;t.shield-=d},(a,t)=>t.shield>a.shield?12:0);
-  play('beauty_trap','随机弃目标1张手牌，红色则你回1血，黑色则其失1甲。',(a,t)=>{const c=take(t);if(c){discard(c);if(c.color==='red')heal(a);else t.shield--}},useful);
-  play('flee_best','本回合若尚未出杀，回复1血并清空判定区，否则摸1。',a=>{if(a.slashesUsed>0)gain(a);else{heal(a);purge(a)}},a=>a.slashesUsed?6:a.delayed.length?15:healValue(a));
-  play('borrow_arrows','从牌堆取至多2张杀或箭，未找到则摸1。',a=>{if(!find(a,isCut,2))gain(a)});
-  play('burn_camps','其他角色各失1甲，无甲者改受1层灼烧。',a=>{for(const t of clockwisePlayers(a,false))if(!G.saga129||!Saga129.ally(a,t)){if(t.shield)t.shield--;else mark(a,t,'burn')}});
-  play('flood_seven','其他角色有装备则装备退回手中1件，否则受冰霜。',a=>{for(const t of clockwisePlayers(a,false))if(!G.saga129||!Saga129.ally(a,t)){const c=gear(t)[0];if(c)t.hand.push(strip(t,def(c).slot));else mark(a,t,'frost')}});
+  play('startle_snake','亮出目标随机1手牌，基本牌弃掉并摸1，其他牌你摸2。',(a,t)=>{const c=random(t.hand);if(c){log('亮出 '+def(c).name);if(group(c)==='basic'){discard(take(t,c));gain(a)}else gain(a,2)}},useful);
+  play('borrow_corpse','取回弃牌堆最近的桃类牌，找不到则回1血。另获1甲。',a=>{if(!salvage(a,c=>['peach','big_peach','heal_shield'].includes(def(c).eff)))heal(a);ward(a)},a=>healValue(a)||guard(a)||5);
+  play('lure_tiger','卸下目标1匹坐骑退回其手，令其下回合射程−2。你摸1。',(a,t)=>{const c=strip(t,'mount');if(c)t.hand.push(c);t.atlasShort=true;gain(a)},(a,t)=>Saddle137.any(t)?11:t.atlasShort?0:6);
+  play('loose_capture','目标先摸1牌，你再随机夺取其至多2张手牌。',(a,t)=>{gain(t);steal(a,t);steal(a,t)});
+  play('capture_king','清空目标护甲，若其体力全满则造成1伤。',(a,t,c)=>{t.shield=0;if(!wounded(t))return harm(a,t,1,'trick',c)},(a,t)=>!wounded(t)||t.shield?8+Math.min(5,t.shield):0);
+  play('muddy_water','摸1牌，若手牌红黑俱全则回收弃牌堆最近的闪，找不到改从牌堆取闪。',a=>{gain(a);if(colors(a)===2&&!salvage(a,c=>def(c).eff==='dodge'))find(a,c=>def(c).eff==='dodge')});
+  play('cicada_shell','清空判定区，摸1牌，每清掉1张再摸1，最多共摸4。',a=>{const n=a.delayed.length;purge(a);gain(a,1+Math.min(3,n))},a=>a.delayed.length?17:6);
+  play('shut_door','目标手牌至多1张则造成2点火伤，否则随机弃1牌并削1甲。',(a,t,c)=>{if(t.hand.length<2)return harm(a,t,2,'fire',c);drop(t);t.shield--},(a,t)=>t.hand.length<2?13:5);
+  play('ally_far','摸2牌，每有一名距离≥2的其他角色多摸1，最多共摸4。',a=>gain(a,2+Math.min(2,live().filter(p=>calcSeatDistance(a.idx,p.idx)>=2).length)));
+  play('borrow_path','本回合距离−2并摸1。目标有坐骑则额外夺取1匹。',(a,t)=>{const c=strip(t,'mount');if(c)a.hand.push(c);a.tempOffDistBonus+=2;gain(a)},(a,t)=>Saddle137.any(t)?12:5);
+  play('steal_beams','交换双方武器栏（可含空栏），你摸1。',(a,t)=>{[a.equips.weapon,t.equips.weapon]=[t.equips.weapon,a.equips.weapon];gain(a)},(a,t)=>t.equips.weapon&&!a.equips.weapon?12:0);
+  play('point_mulberry','目标失2谋，并弃宝物；无宝物则削2甲。',(a,t)=>{addStrat(t,-2);if(t.equips.treasure)disarm(t,'treasure');else t.shield-=2},(a,t)=>t.equips.treasure?12:t.shield||t.strat?7:0);
+  play('feign_mad','补至4张手牌，最多摸3。本回合手牌上限+3。',a=>{if(a.hand.length<4)gain(a,Math.min(3,4-a.hand.length));cap(a,3)},a=>a.hand.length<=3?14:a.hand.length>getHandLimit(a)+1?5:0);
+  play('remove_ladder','将目标随机1张手牌沉底。若其仍有至少2张，再弃1张。',(a,t)=>{if(t.hand.length)G.deck.unshift(take(t));if(t.hand.length>=2)drop(t)},(a,t)=>t.hand.length>=3?10:useful(a,t));
+  play('bloom_tree','摸1牌，每有一件装备多摸1，最多共摸4。',a=>gain(a,1+Math.min(3,gear(a).length)),a=>6+gear(a).length*3);
+  play('guest_host','与目标交换护甲，最多各转移4点差额，受各自护甲上限限制。',(a,t)=>{const d=Math.max(-4,t.shield-getShieldCap(t),Math.min(4,t.shield-a.shield,getShieldCap(a)-a.shield));a.shield+=d;t.shield-=d},(a,t)=>t.shield>a.shield&&spareArmor(a)?12:0);
+  play('beauty_trap','随机弃目标1手牌。红色则你回1血，满血改获1甲；黑色则其失2甲。',(a,t)=>{const c=take(t);if(c){discard(c);if(c.color==='red'){if(wounded(a))heal(a);else ward(a)}else t.shield-=2}},useful);
+  play('flee_best','清空判定区。未出杀则回1血，满血或已出杀改摸2。',a=>{purge(a);if(a.slashesUsed>0||!wounded(a))gain(a,2);else heal(a)},a=>a.delayed.length?17:a.slashesUsed?10:healValue(a)||10);
+  play('borrow_arrows','取至多2张杀或箭，找不到摸1。本回合出杀次数+1。',a=>{if(!find(a,isCut,2))gain(a);cutQuota(a)});
+  play('burn_camps','其他角色各失2甲，无甲者改受1层灼烧。',a=>{for(const t of clockwisePlayers(a,false))if(!G.saga129||!Saga129.ally(a,t)){if(t.shield)t.shield-=2;else mark(a,t,'burn')}});
+  play('flood_seven','其他角色各退回1件装备并失1谋；无装备改受冰霜。',a=>{for(const t of clockwisePlayers(a,false))if(!G.saga129||!Saga129.ally(a,t)){const c=gear(t)[0];if(c){t.hand.push(strip(t,Saddle137.existing(t,c)));addStrat(t,-1)}else mark(a,t,'frost')}});
 
   // 延时牌只结算一次。对自己使用的灾变采用风险与收益判定。
-  judge('frostbite','黑色判定受冰霜，本回合出杀次数-1。',(p,c)=>{if(c.color==='black'){mark(null,p,'frost');cutQuota(p,-1)}});
-  judge('thick_fog','非方块判定本回合射程-2。',(p,c)=>{if(c.suit!=='♦')p.tempRangeBonus-=2});
-  judge('internal_strife','黑桃弃武器，其他花色失1谋略。',(p,c)=>{if(c.suit==='♠')disarm(p,'weapon');else addStrat(p,-1)});
-  judge('rumors','红色判定随机弃1手牌，黑色失1甲。',(p,c)=>{if(c.color==='red')drop(p);else p.shield--});
-  judge('earthquake','黑桃失去所有护甲，其他花色获2甲。',(p,c)=>{p.shield=c.suit==='♠'?0:p.shield+2});
-  judge('drought','红色判定受灼烧，黑色弃坐骑。',(p,c)=>{if(c.color==='red')mark(null,p,'burn');else disarm(p,'mount')});
-  judge('locusts','非梅花判定，手牌多于2时弃至2，最多弃2张。',(p,c)=>{if(c.suit!=='♣')for(let i=0;i<2&&p.hand.length>2;i++)drop(p)});
-  judge('cut_supply','黑色判定本回合手牌上限-2，否则失1谋。',(p,c)=>{if(c.color==='black')cap(p,-2);else addStrat(p,-1)});
+  judge('frostbite','施加冰霜，黑色判定额外令本回合出杀次数−1。',(p,c)=>{mark(null,p,'frost');if(c.color==='black')cutQuota(p,-1)});
+  judge('thick_fog','非方块判定本回合射程−2。方块改为失1谋。',(p,c)=>{if(c.suit!=='♦')p.tempRangeBonus-=2;else addStrat(p,-1)});
+  judge('internal_strife','黑色判定且有武器则弃武器，否则失2谋。',(p,c)=>{if(c.color==='black'&&p.equips.weapon)disarm(p,'weapon');else addStrat(p,-2)});
+  judge('rumors','红色判定随机弃1手牌并失1谋，黑色失2甲。',(p,c)=>{if(c.color==='red'){drop(p);addStrat(p,-1)}else p.shield-=2});
+  judge('earthquake','黑桃失去所有护甲，其他花色获3甲。',(p,c)=>{p.shield=c.suit==='♠'?0:p.shield+3});
+  judge('drought','黑色且有坐骑则弃坐骑，否则施加灼烧。',(p,c)=>{if(c.color==='black'&&Saddle137.any(p))disarm(p,'mount');else mark(null,p,'burn')});
+  judge('locusts','非梅花判定，手牌多于2时弃至2，最多弃3张。',(p,c)=>{if(c.suit!=='♣')for(let i=0;i<3&&p.hand.length>2;i++)drop(p)});
+  judge('cut_supply','黑色判定本回合手牌上限−3，否则失2谋。',(p,c)=>{if(c.color==='black')cap(p,-3);else addStrat(p,-2)});
   judge('low_morale','判定点数≤7，失去全部谋略。',(p,c)=>{if(rank(c)<=7)p.strat=0});
-  judge('meteor','人头牌J/Q/K受2点火伤，其他点数取1张杀或箭。',(p,c,dc)=>rank(c)>10?harm(null,p,2,'fire',dc):find(p,isCut));
+  judge('meteor','判定J/Q/K受2点火伤，其他点数取至多2张杀或箭。',(p,c,dc)=>rank(c)>10?harm(null,p,2,'fire',dc):find(p,isCut,2));
   // 钩子返回 false 表示条件未满足，不显示触发战报。
   const when=(id,hook,desc,test,run)=>event(id,hook,desc,(p,x)=>{if(!test(p,x))return false;run(p,x)});
   const start=(id,desc,test,run)=>when(id,'start','准备时'+desc,test,run);
@@ -13390,6 +13493,11 @@ const Atlas = (() => {
   const strike=(id,desc,test,fn)=>when(id,'strike',desc,test,fn);
   const resist=(id,desc,test,fn)=>when(id,'resist',desc,test,fn);
   const reduce=(p,x)=>x.dmg--;
+  const half=p=>p.hp*2<=p.maxHp;
+  const recover=(p,n)=>{p.hp=Math.min(p.maxHp,p.hp+n)};
+  const spareArmor=p=>p.shield<getShieldCap(p);
+  const supplyCut=p=>{if(!find(p,isCut))gain(p)};
+  const wardOrPlan=p=>spareArmor(p)?ward(p):plan(p);
   const any=()=>true;
   const empty=p=>!p.hand.length;
   const unarmored=p=>!p.shield;
@@ -13397,79 +13505,82 @@ const Atlas = (() => {
   const ward=p=>p.shield++;
   const plan=p=>addStrat(p,1);
   const once=(id,hook,desc,test,run)=>when(id,hook,'两次准备间限一次，'+desc,(p,x)=>test(p,x)&&first(p,id),run);
-  strike('ganjiang','出杀时手中仍有同点数牌，伤害+1。',(p,x)=>p.hand.some(c=>c.rank===x.card.rank),(p,x)=>x.dmg++);
-  strike('goujian_sword','体力低于目标时，杀无视护甲。',(p,x)=>p.hp<x.t.hp,(p,x)=>x.pierce=true);
-  strike('xuanyuan','对满血目标出杀，伤害+1。',(p,x)=>!wounded(x.t),(p,x)=>x.dmg++);
-  strike('overlord_spear','本回合首次出杀，先削目标1甲。',p=>p.slashesUsed===1,(p,x)=>x.t.shield--);
-  dodge('dragon_spear','每回合首次追加1次出杀。',p=>{if(!first(p,'spear'))return false;cutQuota(p)});
-  strike('seven_star','点数≥10的杀不可闪。',(p,x)=>rank(x.card)>=10,(p,x)=>x.sure=true);
-  hit('yitian','若你无甲则获得1甲。',ward,unarmored);
-  strike('qinggang','对穿戴防具的目标，杀无视护甲。',(p,x)=>x.t.equips.armor,(p,x)=>x.pierce=true);
-  hit('twin_swords','若目标手牌更多，夺1牌。',(p,x)=>steal(p,x.t),(p,x)=>x.t.alive&&x.t.hand.length>p.hand.length);
-  dodge('rock_axe','目标失去2甲。',(p,x)=>x.t.shield-=2);
-  hit('qilin_bow','弃目标坐骑。',(p,x)=>disarm(x.t,'mount'),(p,x)=>x.t.alive&&x.t.equips.mount);
+  dodge('green_blade','摸1，首次再获1次出杀。',p=>{gain(p);if(first(p,'green'))cutQuota(p)});
+  start('plate_armor','获2甲，原本满甲则得1谋。',any,p=>spareArmor(p)?p.shield+=2:plan(p));
+  end('red_hare','摸1，出过杀再获1谋。',any,p=>{gain(p);if(p.slashesUsed)plan(p)});
+  strike('ganjiang','手中有同点或同花色牌时，杀伤害+1。',(p,x)=>p.hand.some(c=>c.rank===x.card.rank||c.suit===x.card.suit),(p,x)=>x.dmg++);
+  strike('goujian_sword','体力不高于目标或自己已受伤时，杀穿甲。',(p,x)=>p.hp<=x.t.hp||wounded(p),(p,x)=>x.pierce=true);
+  strike('xuanyuan','对体力至少三分之二的目标，杀伤害+1。',(p,x)=>x.t.hp*3>=x.t.maxHp*2,(p,x)=>x.dmg++);
+  strike('overlord_spear','首杀先削2甲，对方无甲则获2谋。',p=>p.slashesUsed===1,(p,x)=>{if(x.t.shield)x.t.shield-=2;else addStrat(p,2)});
+  dodge('dragon_spear','每回合首次追加1次出杀并取1杀或箭，找不到摸1。',p=>{if(!first(p,'spear'))return false;cutQuota(p);supplyCut(p)});
+  strike('seven_star','点数≥7的杀不可闪。',(p,x)=>rank(x.card)>=7,(p,x)=>x.sure=true);
+  hit('yitian','获1甲，原本无甲改获2甲。',p=>p.shield+=p.shield?1:2,spareArmor);
+  strike('qinggang','目标有防具或至少2甲时，杀穿甲。',(p,x)=>x.t.equips.armor||x.t.shield>=2,(p,x)=>x.pierce=true);
+  hit('twin_swords','若目标手牌不少于你或至少3张，夺1牌。',(p,x)=>steal(p,x.t),(p,x)=>x.t.alive&&x.t.hand.length>0&&x.t.hand.length>=Math.min(3,p.hand.length));
+  dodge('rock_axe','目标失去至多3甲，原本无甲则随机弃1手牌。',(p,x)=>{if(x.t.shield)x.t.shield-=3;else drop(x.t)});
+  hit('qilin_bow','弃目标1匹坐骑。没有则每回合首次摸1。',(p,x)=>{if(Saddle137.any(x.t))disarm(x.t,'mount');else if(first(p,'bow'))gain(p)},(p,x)=>x.t.alive&&(Saddle137.any(x.t)||!p.atlasUsed?.has('bow')));
   hit('feather_fan','附加灼烧。',(p,x)=>mark(p,x.t,'burn'),(p,x)=>x.t.alive);
-  dodge('frost_sword','使目标冰霜。',(p,x)=>mark(p,x.t,'frost'));
-  strike('three_blade','本回合打出第3张牌起，杀伤害+1。',p=>p.cardsPlayedThisTurn>=3,(p,x)=>x.dmg++);
-  dodge('wu_six_swords','获2谋略并获1甲。',p=>{addStrat(p,2);ward(p)});
-  strike('muramasa','有甲时出杀消耗1甲，伤害+1。',p=>p.shield,(p,x)=>{p.shield--;x.dmg++});
-  strike('excalibur','红色杀命中后摸1牌。',(p,x)=>x.card.color==='red',(p,x)=>x.draw=true);
-  strike('longinus','距离≥2时杀穿甲。',(p,x)=>calcSeatDistance(p.idx,x.t.idx)>=2,(p,x)=>x.pierce=true);
+  dodge('frost_sword','令目标冰霜，每回合首次再摸1。',(p,x)=>{mark(p,x.t,'frost');if(first(p,'frostBlade'))gain(p)});
+  strike('three_blade','本回合打出第2张牌起，杀伤害+1。',p=>p.cardsPlayedThisTurn>=2,(p,x)=>x.dmg++);
+  dodge('wu_six_swords','获2谋和1甲，原本满谋额外摸1。',p=>{if(p.strat>=p.maxStrat)gain(p);addStrat(p,2);ward(p)});
+  strike('muramasa','有甲时耗1甲，杀伤害+1。每回合首次无甲出杀先获1甲。',(p,x)=>p.shield||first(p,'muramasa'),(p,x)=>{if(p.shield){p.shield--;x.dmg++}else ward(p)});
+  strike('excalibur','首张杀或红色杀命中后摸1。',(p,x)=>p.slashesUsed===1||x.card.color==='red',(p,x)=>x.draw=true);
+  strike('longinus','距离≥2或目标有坐骑时杀穿甲，否则首杀获2谋。',any,(p,x)=>{if(calcSeatDistance(p.idx,x.t.idx)>=2||Saddle137.any(x.t))x.pierce=true;else if(p.slashesUsed===1)addStrat(p,2)});
   hit('mjolnir','给存活目标感电。',(p,x)=>mark(p,x.t,'shock'),(p,x)=>x.t.alive);
-  hit('trident','若目标仍有甲，夺取1甲。',(p,x)=>{x.t.shield--;ward(p)},(p,x)=>x.t.alive&&x.t.shield);
-  strike('achilles_spear','对体力≤2的角色出杀不可闪。',(p,x)=>x.t.hp<=2,(p,x)=>x.sure=true);
-  strike('infinity_edge','J/Q/K的杀伤害+1并穿甲。',(p,x)=>rank(x.card)>10,(p,x)=>{x.dmg++;x.pierce=true});
-  hit('trinity_force','本回合已出过锦囊时，首张杀命中摸1并追加出杀次数。',p=>{gain(p);cutQuota(p)},p=>p._tricksThisTurn&&p.slashesUsed===1);
-  once('bloodthirster','hit','杀造成体力伤害后回1血。',(p,x)=>x.hurt&&wounded(p),heal);
+  hit('trident','从目标夺至多2甲，无甲则自己得1甲。',(p,x)=>{const n=Math.min(2,x.t.shield);x.t.shield-=n;p.shield+=n||1},(p,x)=>x.t.alive);
+  strike('achilles_spear','对体力不高于三分之二的目标，杀不可闪。否则首杀摸1。',any,(p,x)=>{if(3*x.t.hp<=2*x.t.maxHp)x.sure=true;else if(p.slashesUsed===1)gain(p)});
+  strike('infinity_edge','点数≥8的杀穿甲，J/Q/K再加1伤。',(p,x)=>rank(x.card)>=8,(p,x)=>{if(rank(x.card)>10)x.dmg++;x.pierce=true});
+  hit('trinity_force','每回合首次摸1。已出过锦囊或奇谋再追加1次出杀。',p=>{gain(p);if(p._tricksThisTurn)cutQuota(p)},p=>first(p,'trinity'));
+  once('bloodthirster','hit','杀扣血后回1血，已满血或只打到甲则得1甲。',any,(p,x)=>x.hurt&&wounded(p)?heal(p):ward(p));
   resist('vine_armor','普通伤害-1，火伤+1。',(p,x)=>['normal','fire'].includes(x.type),(p,x)=>x.dmg+=x.type==='fire'?1:-1);
-  start('mingguang','清除灼烧，有灼烧则摸1牌。',p=>p.marks.burn,p=>{p.marks.burn=0;gain(p)});
-  resist('golden_chain','体力全满时受到多于1点伤害，减1。',(p,x)=>!wounded(p)&&x.dmg>1,reduce);
-  end('shanwen','手牌红黑俱全，获1甲和1谋。',p=>colors(p)===2,p=>{ward(p);plan(p)});
-  resist('scale_armor','有至少2甲时，穿甲伤害-1。',(p,x)=>p.shield>=2&&x.type==='pierce',reduce);
-  end('oyoroi','若本回合未造成伤害，获2甲。',p=>!p.dmgDealtThisTurn,p=>p.shield+=2);
-  once('spartan_shield','resist','以2谋抵消1伤。',p=>p.strat>=2,(p,x)=>{addStrat(p,-2);reduce(p,x)});
-  resist('aegis','锦囊伤害超过1时，改为1。',(p,x)=>x.type==='trick'&&x.dmg>1,(p,x)=>x.dmg=1);
-  resist('xuanwu','无手牌时，受到的多点伤害减1。',(p,x)=>empty(p)&&x.dmg>1,reduce);
-  once('hedgehog','resist','受到近身伤害前随机弃来源1牌。',(p,x)=>x.src?.alive&&x.src!==p&&calcSeatDistance(p.idx,x.src.idx)===1&&x.src.hand.length,(p,x)=>drop(x.src));
-  once('silk_armor','respond','出闪时摸1。',(p,x)=>x.need==='dodge',draw);
-  once('frozen_heart','resist','对伤害来源施加冰霜。',(p,x)=>x.src?.alive&&x.src!==p,(p,x)=>mark(p,x.src,'frost'));
-  resist('randuin','单次受到3点以上伤害，减2。',(p,x)=>x.dmg>=3,(p,x)=>x.dmg-=2);
-  once('thornmail','block','护甲挡伤时使来源感电。',(p,x)=>x.src?.alive&&x.src!==p,(p,x)=>mark(p,x.src,'shock'));
-  start('warmog','若体力≤2且无甲，回1血。',p=>p.hp<=2&&unarmored(p)&&wounded(p),heal);
+  start('mingguang','摸1；有灼烧再清空灼烧并获1甲。',any,p=>{gain(p);if(p.marks.burn){p.marks.burn=0;ward(p)}});
+  resist('golden_chain','体力至少一半时，多点伤害减1。低于一半则两次准备之间限一次。',(p,x)=>x.dmg>1&&(2*p.hp>=p.maxHp||first(p,'chainMail')),reduce);
+  end('shanwen','得1甲，手牌红黑俱全再得2谋。',any,p=>{ward(p);if(colors(p)===2)addStrat(p,2)});
+  resist('scale_armor','有甲时穿甲伤害减1；两次准备间首次无甲受穿甲伤害也减1。',(p,x)=>x.type==='pierce'&&(p.shield||first(p,'scales')),reduce);
+  end('oyoroi','获1甲，未造成伤害改获3甲。',spareArmor,p=>p.shield+=p.dmgDealtThisTurn?1:3);
+  once('spartan_shield','resist','耗1谋减1伤，若原伤害≥3则减2。',p=>p.strat>=1,(p,x)=>{addStrat(p,-1);x.dmg-=x.dmg>=3?2:1});
+  resist('aegis','锦囊、延时或奇谋的多点伤害降为1，两次准备间首次单点也抵消。',(p,x)=>(x.type==='trick'||['trick','tactic','delayed'].includes(group(x.card)))&&(x.dmg>1||first(p,'aegis')),(p,x)=>x.dmg=x.dmg>1?1:0);
+  resist('xuanwu','手牌不超过3张时，多点伤害减1；空手时每次伤害减1。',(p,x)=>empty(p)||p.hand.length<=3&&x.dmg>1,reduce);
+  once('hedgehog','resist','受距离≤2的来源伤害前，随机弃其1手牌，若其空手则减1伤。',(p,x)=>x.src?.alive&&x.src!==p&&calcSeatDistance(p.idx,x.src.idx)<=2,(p,x)=>x.src.hand.length?drop(x.src):reduce(p,x));
+  once('silk_armor','respond','打出闪摸2，其他响应摸1。',any,(p,x)=>gain(p,x.need==='dodge'?2:1));
+  once('frozen_heart','resist','使伤害来源冰霜，若已有冰霜再减1伤。',(p,x)=>x.src?.alive&&x.src!==p,(p,x)=>{if(x.src.marks.frost)reduce(p,x);mark(p,x.src,'frost')});
+  resist('randuin','受到2点伤害减1，3点以上减2。',(p,x)=>x.dmg>=2,(p,x)=>x.dmg-=x.dmg>=3?2:1);
+  once('thornmail','block','护甲挡伤时使来源感电，且自己摸1。',(p,x)=>x.src?.alive&&x.src!==p,(p,x)=>{mark(p,x.src,'shock');gain(p)});
+  start('warmog','受伤就回1血，体力不高于一半改回2血。',wounded,p=>recover(p,half(p)?2:1));
   when('zhonya','lethal','遭受致命伤害时，弃此防具抵消本次伤害。',(p,x)=>x.dmg>=p.hp,(p,x)=>{disarm(p,'armor');x.dmg=0});
-  start('dilu','清除最晚进入判定区的1张牌。',p=>p.delayed.length,p=>discard(p.delayed.pop()));
-  end('jueying','若没有手牌，摸2。',empty,p=>gain(p,2));
-  strike('zhuahuang','每回合首次出杀时，获得1谋。',p=>p.slashesUsed===1,plan);
-  start('ferghana','体力较低（≤2）时，出杀次数+1。',p=>p.hp<=2,p=>cutQuota(p));
-  end('wuzhui','本回合造成至少2伤，回复1血。',p=>p.dmgDealtThisTurn>=2&&wounded(p),heal);
-  start('jade_lion','若无甲，获1甲并清除感电。',unarmored,p=>{ward(p);p.marks.shock=0});
-  hit('mongol_steed','若目标手牌≥3张，随机弃其1张。',(p,x)=>drop(x.t),(p,x)=>x.t.alive&&x.t.hand.length>=3);
-  start('arabian','谋略≤2时补2谋略。',p=>p.strat<=2,p=>addStrat(p,2));
-  end('war_elephant','有武器则获1甲，否则获1谋略。',any,p=>p.equips.weapon?ward(p):plan(p));
-  end('wooden_ox','若手牌少于体力，摸至体力，最多摸2。',p=>p.hand.length<p.hp,p=>gain(p,Math.min(2,p.hp-p.hand.length)));
-  start('warship','清除冰霜，若有冰霜则获2甲。',p=>p.marks.frost,p=>{p.marks.frost=0;p.shield+=2});
-  end('treasure_ship','本回合重铸过则取1张装备。',p=>p.recastUsed,p=>find(p,c=>group(c)==='equip'));
-  dodge('trojan_horse','获得目标1谋略（若有）。',(p,x)=>{if(!x.t.strat)return false;addStrat(x.t,-1);plan(p)});
-  start('pegasus','若手中没有杀或箭，取1张杀或箭。',p=>!hasCut(p),p=>find(p,isCut));
-  start('heshi_jade','若有至少4谋略，消耗2谋回1血。',p=>p.strat>=4&&wounded(p),p=>{addStrat(p,-2);heal(p)});
-  once('art_of_war','card','出奇谋时摸2。',(p,x)=>x.d.cat==='tactic',p=>gain(p,2));
-  start('taiping_scroll','每清除一种元素印记获得1甲。',p=>tags(p).length,p=>{p.shield+=tags(p).length;cleanse(p)});
-  end('mengde_book','出过两种锦囊，取回最近的杀或箭。',p=>(p.trickIdsThisTurn?.size||0)>=2,p=>salvage(p,isCut));
-  once('qingnang_book','card','出桃或金疮药时额外回1血。',(p,x)=>x.d.eff==='peach'&&p.hp<=p.maxHp-2,heal);
-  start('armillary','若牌堆顶为红色，立即取得，否则获得1谋。',any,p=>{ensureDeck(1);return G.deck.at(-1)?.color==='red'?gain(p):plan(p)});
-  start('sinan','射程+1，手牌上限+1。',any,p=>{p.tempRangeBonus++;cap(p,1)});
-  once('movable_type','card','出与上一张同花色牌时摸2。',(p,x)=>x.prev===x.card.suit,p=>gain(p,2));
-  once('athena_owl','respond','出无懈时获1甲并摸1。',(p,x)=>x.need==='nullify',p=>{ward(p);gain(p)});
-  end('solomon_ring','将满谋略中的3点转为2张牌。',p=>p.strat===p.maxStrat,p=>{addStrat(p,-3);gain(p,2)});
-  end('holy_grail','未出杀且有甲，失1甲回1血。',p=>!p.slashesUsed&&p.shield&&wounded(p),p=>{p.shield--;heal(p)});
-  start('phil_stone','若手牌至少4张，手牌上限+2并获2谋。',p=>p.hand.length>=4,p=>{cap(p,2);addStrat(p,2)});
-  once('hextech_core','card','打出装备时获1甲、1谋。',(p,x)=>x.d.cat==='equip',p=>{ward(p);plan(p)});
-  once('rabadon_hat','card','出黑色锦囊后，下一次伤害+1并穿甲。',(p,x)=>x.d.cat==='trick'&&x.card.color==='black',p=>p.stratBoostNext=true);
+  start('dilu','清除最后进入的1张判定牌，若无判定则得1甲。',any,p=>p.delayed.length?discard(p.delayed.pop()):ward(p));
+  end('jueying','手牌不足4张则补至4张，最多摸3。',p=>p.hand.length<4,p=>gain(p,Math.min(3,4-p.hand.length)));
+  strike('zhuahuang','每回合首次出杀，获2谋并摸1。',p=>p.slashesUsed===1,p=>{addStrat(p,2);gain(p)});
+  event('ferghana','start','出杀次数常驻+1。准备时体力不高于一半，取1杀或箭，找不到摸1。',p=>{if(!half(p))return false;supplyCut(p)});
+  end('wuzhui','本回合造成过伤害则回1血，满血改得1甲。',p=>p.dmgDealtThisTurn>0,p=>wounded(p)?heal(p):ward(p));
+  start('jade_lion','清除感电并获1甲，原本无甲改获2甲。',any,p=>{p.marks.shock=0;p.shield+=p.shield?1:2});
+  hit('mongol_steed','若目标手牌≥2张，随机弃其1张。否则首次得1谋。',(p,x)=>{if(x.t.hand.length>=2)drop(x.t);else if(first(p,'mongol'))plan(p)},(p,x)=>x.t.alive);
+  start('arabian','补2谋。原本已有至少4谋再摸1。',any,p=>{if(p.strat>=4)gain(p);addStrat(p,2)});
+  end('war_elephant','得1甲和1谋，有武器额外得1甲。',any,p=>{p.shield+=p.equips.weapon?2:1;plan(p)});
+  end('wooden_ox','手牌少于当前体力则补至体力，至少按4血算，最多摸3。',p=>p.hand.length<Math.max(4,p.hp),p=>gain(p,Math.min(3,Math.max(4,p.hp)-p.hand.length)));
+  start('warship','获得1甲，有冰霜则清空冰霜并改获3甲。',any,p=>{p.shield+=p.marks.frost?3:1;p.marks.frost=0});
+  end('treasure_ship','重铸过则取1装备并摸1；否则摸1。',any,p=>{if(p.recastUsed)find(p,c=>group(c)==='equip');gain(p)});
+  dodge('trojan_horse','夺目标至多2谋。若目标无谋，改为摸1。',(p,x)=>{const n=Math.min(2,x.t.strat);if(n){addStrat(x.t,-n);addStrat(p,n)}else gain(p)});
+  start('pegasus','缺杀箭则取1杀或箭，已有或找不到摸1。',any,p=>hasCut(p)?gain(p):supplyCut(p));
+  start('heshi_jade','受伤且有谋时，耗1谋回1血；否则得2谋。',any,p=>{if(p.strat&&wounded(p)){addStrat(p,-1);heal(p)}else addStrat(p,2)});
+  once('art_of_war','card','打出普通锦囊摸1，奇谋改摸2。',(p,x)=>['trick','tactic'].includes(x.d.cat),(p,x)=>gain(p,x.d.cat==='tactic'?2:1));
+  start('taiping_scroll','清除所有元素印记，获1甲，每清除一种再得1甲。',any,p=>{p.shield+=1+tags(p).length;cleanse(p)});
+  end('mengde_book','出过锦囊或奇谋则回收最近的杀或箭，找不到摸1。打出两种再摸1。',p=>p._tricksThisTurn>0,p=>{if(!salvage(p,isCut))gain(p);if(p.trickIdsThisTurn.size>=2)gain(p)});
+  once('qingnang_book','card','打出桃类牌后，额外回1血，溢出这1点转为1甲。',(p,x)=>['peach','heal_shield','big_peach'].includes(x.d.eff),p=>{if(p.hp<p.maxHp-1)heal(p);else ward(p)});
+  start('armillary','取得牌顶1张，若是黑色再得1谋。',any,p=>{const c=gain(p)[0];if(c?.color==='black')plan(p)});
+  start('sinan','射程+2，本回合手牌上限额外+2。',any,p=>{p.tempRangeBonus+=2;cap(p,2)});
+  once('movable_type','card','打出与上一张同色的牌时摸1，同花色改摸2。',(p,x)=>x.prev&&('♥♦'.includes(x.prev)===('♥♦'.includes(x.card.suit))),(p,x)=>gain(p,x.prev===x.card.suit?2:1));
+  once('athena_owl','respond','打出响应牌得1甲并摸1，无懈再摸1。',any,(p,x)=>{ward(p);gain(p,x.need==='nullify'?2:1)});
+  end('solomon_ring','至少3谋时消耗2谋摸2。',p=>p.strat>=3,p=>{addStrat(p,-2);gain(p,2)});
+  end('holy_grail','受伤时回1血，出过杀需消耗1甲。',p=>wounded(p)&&(!p.slashesUsed||p.shield),p=>{if(p.slashesUsed)p.shield--;heal(p)});
+  start('phil_stone','得2谋，手牌至少2张则本回合手牌上限额外+3，否则摸1。',any,p=>{if(p.hand.length>=2)cap(p,3);else gain(p);addStrat(p,2)});
+  once('hextech_core','card','打出装备或基本牌时获1甲、1谋；装备额外摸1。',(p,x)=>x.d.cat==='equip'||x.d.cat==='basic',(p,x)=>{ward(p);plan(p);if(x.d.cat==='equip')gain(p)});
+  once('rabadon_hat','card','打出黑色锦囊或任意奇谋后，下一次伤害+1并穿甲。',(p,x)=>x.d.cat==='tactic'||x.d.cat==='trick'&&x.card.color==='black',p=>p.stratBoostNext=true);
 
-  play('long_snake','本回合距离-2，取1张杀或箭。',a=>{a.tempOffDistBonus+=2;find(a,isCut)});
-  play('twin_dragon','本回合出杀次数+1，红黑手牌俱全则取1张元素杀。',a=>{cutQuota(a);if(colors(a)===2)find(a,c=>def(c).eff.endsWith('_slash'))});
-  play('three_talents','手中牌类别每有1种摸1牌，最少1，最多3。',a=>gain(a,Math.max(1,Math.min(3,new Set(a.hand.map(group)).size))));
-  play('four_gates','目标每有两件装备失1甲，随后弃其防具。',(a,t)=>{t.shield-=Math.floor(gear(t).length/2);disarm(t,'armor')},(a,t)=>t.equips.armor||gear(t).length>=2&&t.shield?8:0);
+  play('long_snake','本回合距离−2，取至多2张杀或箭，找不到摸1。',a=>{a.tempOffDistBonus+=2;if(!find(a,isCut,2))gain(a)});
+  play('twin_dragon','本回合出杀次数+1，取1张元素杀，找不到摸1。原有红黑手牌再得1谋。',a=>{cutQuota(a);if(colors(a)===2)plan(a);if(!find(a,c=>def(c).eff.endsWith('_slash')))gain(a)});
+  play('three_talents','手中每有1种牌类摸1牌，最少2，最多4。',a=>gain(a,Math.max(2,Math.min(4,new Set(a.hand.map(group)).size))));
+  play('four_gates','弃目标防具并削甲，削甲数为其装备数加1，最多4。',(a,t)=>{t.shield-=Math.min(4,1+gear(t).length);disarm(t,'armor')},(a,t)=>t.equips.armor||t.shield?9:0);
   play('five_tigers','手牌最多的另外两人各出杀，否则各随机弃2手牌。',async(a,t,c)=>{
     const match=G,targets=clockwisePlayers(a,false).filter(x=>!G.saga129||!Saga129.ally(a,x)).sort((x,y)=>y.hand.length-x.hand.length).slice(0,2);
     for(const p of targets){
@@ -13480,10 +13591,10 @@ const Atlas = (() => {
       if(!resp&&p.alive){drop(p);drop(p)}
     }
   });
-  play('six_ding','每有2点谋略转化为1甲，至多转化4点，再摸1。',a=>{const n=Math.max(0,Math.min(2,Math.floor(a.strat/2),getShieldCap(a)-a.shield));addStrat(a,-2*n);a.shield+=n;gain(a)});
-  play('seven_stars','看牌顶7张，选1入手，其余依次放回牌顶。',a=>draft(a,7,1,false));
-  play('nine_palaces','本回合手牌上限+2，手牌每种花色获得1谋。',a=>{cap(a,2);addStrat(a,sameSuit(a))});
-  play('heaven_net','目标有冰霜则随机弃2手牌，否则施加冰霜并失1甲。',(a,t)=>{if(t.marks.frost){drop(t);drop(t)}else{mark(a,t,'frost');t.shield--}},(a,t)=>t.marks.frost?useful(a,t):6);
+  play('six_ding','每2谋转1甲，至多转化6谋，再摸2。',a=>{const n=Math.max(0,Math.min(3,Math.floor(a.strat/2),getShieldCap(a)-a.shield));addStrat(a,-2*n);a.shield+=n;gain(a,2)});
+  play('seven_stars','看牌顶7张，选2入手，其余依次放回牌顶。',a=>draft(a,7,2,false));
+  play('nine_palaces','摸1牌，本回合手牌上限+3，手牌每种花色获得1谋。',a=>{gain(a);cap(a,3);addStrat(a,sameSuit(a))});
+  play('heaven_net','目标有冰霜则随机弃2手牌，否则施加冰霜并失2甲。',(a,t)=>{if(t.marks.frost){drop(t);drop(t)}else{mark(a,t,'frost');t.shield-=2}},(a,t)=>t.marks.frost?useful(a,t):6);
   play('mandarin_duck','选1张手牌，取同花色、同点数牌各1张。空手则摸1。',async a=>{
     if(empty(a)){gain(a);return}
     const match=G,c=await choose(a,a.hand,'鸳鸯阵','指定花色与点数，不弃牌',c=>BattleAI.keep(a,c));
@@ -13498,15 +13609,15 @@ const Atlas = (() => {
       plan(a);await harm(a,t,1,'trick',c);
     }
   });
-  play('fish_scale','手牌每有一种花色获1甲，至多3甲。',a=>a.shield+=Math.min(3,sameSuit(a)),guard);
-  play('arrowhead','削目标至多2甲，本回合你下一张杀不可闪。',(a,t)=>{t.shield-=2;a.nextSlashUnblockable=true},(a,t)=>hasCut(a)?16:hard(a,t));
-  play('square_circle','回复1血，本回合手牌上限增加已损体力值。',a=>{cap(a,a.maxHp-a.hp);heal(a)},healValue);
-  play('crescent','对手牌数为偶数的目标造成1伤，奇数则使其感电。',(a,t,c)=>t.hand.length%2?mark(a,t,'shock'):harm(a,t,1,'trick',c));
-  play('wild_goose','摸1张，若你比其他所有人手牌都少，再摸2。',a=>{gain(a);if(live().every(p=>p===a||p.hand.length>a.hand.length))gain(a,2)});
+  play('fish_scale','手牌每有一种花色获1甲，至少2甲，至多4甲。',a=>a.shield+=Math.min(4,Math.max(2,sameSuit(a))),guard);
+  play('arrowhead','削目标至多3甲，本回合你下一张杀不可闪。',(a,t)=>{t.shield-=3;a.nextSlashUnblockable=true},(a,t)=>hasCut(a)?16:hard(a,t));
+  play('square_circle','本回合手牌上限增加已损体力值，回1血，半血或以下改回2。',a=>{cap(a,a.maxHp-a.hp);recover(a,half(a)?2:1)},healValue);
+  play('crescent','目标手牌数为偶数则造成1伤，奇数则感电并失1谋。',(a,t,c)=>{if(t.hand.length%2){mark(a,t,'shock');addStrat(t,-1)}else return harm(a,t,1,'trick',c)});
+  play('wild_goose','摸2张，摸牌前手牌比其他所有人都少则改摸4。',a=>gain(a,live().every(p=>p===a||p.hand.length>a.hand.length)?4:2));
   const near=a=>clockwisePlayers(a,false).filter(t=>calcSeatDistance(a.idx,t.idx)===1);
   // 时代统一由原有两轮时钟驱动，替换事件后立即停止。
   start('era_zhenguan','体力不足一半则回1血。',p=>2*p.hp<p.maxHp,heal);
-  start('era_kaiyuan','有空装备栏则检索1张可填空栏的装备。',p=>gear(p).length<4,p=>find(p,c=>group(c)==='equip'&&!p.equips[def(c).slot]));
+  start('era_kaiyuan','有空装备栏则检索1张可填空栏的装备。',p=>gear(p).length<5,p=>find(p,c=>group(c)==='equip'&&(def(c).slot==='mount'?Saddle137.free(p):!p.equips[def(c).slot])));
   end('era_wenjing','未出杀则摸1牌并获1甲。',p=>!p.slashesUsed,p=>{gain(p);ward(p)});
   end('era_kangqian','手牌花色齐全，回1血并获2谋。',p=>sameSuit(p)===4,p=>{heal(p);addStrat(p,2)});
   start('era_yongle','取弃牌堆最近的普通锦囊（巨龙除外）。',any,p=>salvage(p,c=>group(c)==='trick'));
@@ -13517,7 +13628,7 @@ const Atlas = (() => {
   once('era_science','respond','响应时摸1并获1谋。',any,p=>{gain(p);plan(p)});
   once('era_paxromana','resist','多点伤害减1。',(p,x)=>x.dmg>1,reduce);
   start('era_alexander','出杀次数+1。',any,p=>cutQuota(p));
-  strike('era_mongol','有坐骑时，杀无视护甲。',p=>p.equips.mount,(p,x)=>x.pierce=true);
+  strike('era_mongol','有坐骑时，杀无视护甲。',p=>Saddle137.any(p),(p,x)=>x.pierce=true);
   end('era_blackdeath','手牌超过3张者受灼烧。',p=>p.hand.length>3,p=>mark(p,p,'burn'));
   once('era_runewar','hit','杀未被闪避时，给存活目标附加感电。',(p,x)=>x.t.alive,(p,x)=>mark(p,x.t,'shock'));
   // 新增 50 种。每条定义绑定实际执行函数和（可选）AI 使用条件。
@@ -13530,35 +13641,39 @@ const Atlas = (() => {
   async function chooseGear(a){
     const match=G,c=await choose(a,gear(a),'急缮','收回一件装备并回1血',c=>-BattleAI.keep(a,c));
     if(G!==match||G.over||!gear(a).includes(c))return;
-    a.hand.push(strip(a,def(c).slot));heal(a);
+    a.hand.push(strip(a,Saddle137.existing(a,c)));heal(a);
   }
   const trick=(id,name,icon,desc,fn,value)=>{add(id,name,icon,'trick');play(id,desc,fn,value)};
   const duel=(id,name,icon,desc,fn,value)=>{add(id,name,icon,'trick','enemy');play(id,desc,fn,value)};
-  trick('compass','卜问天机','🧭','查看牌顶3张，指定1张放在最上，其余沉底。摸底牌1张。',async a=>{
-    ensureDeck(3);
-    const match=G,takeN=Math.min(3,G.deck.length);
+  trick('compass','卜问天机','🧭','查看牌顶4张，指定1张放在最上，其余沉底。取底牌至多2张。',async a=>{
+    ensureDeck(4);
+    const match=G,takeN=Math.min(4,G.deck.length);
     if(!takeN)return;
     const cs=G.deck.slice(-takeN);
     const c=await choose(a,cs,'卜问天机','选择留在牌顶的牌',c=>-BattleAI.keep(a,c));
     if(G!==match||G.over||!a.alive)return;
     G.deck.splice(G.deck.length-takeN,takeN);
     cs.splice(cs.indexOf(c),1);G.deck.unshift(...cs);G.deck.push(c);
-    if(G.deck.length)a.hand.push(G.deck.shift());
+    for(let i=0;i<2&&G.deck.length>1;i++)a.hand.push(G.deck.shift());
   });
-  trick('relic_hunt','沙里淘金','🪙','回收最近弃置的装备并直接穿戴。没有则摸1。',a=>{if(salvage(a,c=>group(c)==='equip'))equipFrom(a,a.hand.pop());else gain(a)});
-  trick('night_watch','秉烛夜读','📖','从牌顶连续取黑牌，最多3张，首张红牌留顶。未取牌则获2谋。',a=>{
-    let n=0;while(n<3){ensureDeck(1);if(G.deck.at(-1)?.color!=='black')break;gain(a);n++}if(!n)addStrat(a,2)
+  trick('relic_hunt','沙里淘金','🪙','回收最近弃置的装备并直接穿戴，摸1。没有装备改摸2。',async a=>{
+    if(!salvage(a,c=>group(c)==='equip')){gain(a,2);return}
+    const match=G;await equipFrom(a,a.hand.at(-1));
+    if(G===match&&a.alive&&!G.over)gain(a)
   });
-  trick('paper_kite','纸鸢探路','🪁','将手中1张牌沉底，取牌堆中2张与之同色的异类牌。',a=>pay(a,'沉底并检索两张同色异类牌',c=>{ensureDeck(1);G.deck.unshift(c);find(a,x=>x.color===c.color&&group(x)!==group(c),2)}),hand);
-  trick('forge_scroll','百炼成钢','⚒️','弃1张手牌，按其点数每5点获1甲，余数转为谋略。',a=>pay(a,'弃置并按点数锻造',c=>{discard(c);a.shield+=Math.floor(rank(c)/5);addStrat(a,rank(c)%5)}),a=>a.hand.length>1&&a.hand.some(c=>rank(c)>=10)?8:0);
-  trick('beacon','烽火传书','🏮','你与体力最低的另一人各摸1，你取1张无懈。',a=>{gain(a);const t=most(a,x=>-x.hp)[0];if(t)gain(t);find(a,c=>def(c).eff==='nullify')});
-  trick('fish_hook','沉钩取珠','🪝','牌堆底3张中，取得所有非基本牌，基本牌放回牌顶。',a=>{ensureDeck(3);for(const c of G.deck.splice(0,3))(group(c)==='basic'?G.deck:a.hand).push(c)});
-  trick('rain_gong','鸣金收兵','🔔','本回合出杀上限降为0，每已出一次杀摸1，最多2。',a=>{a.atlasCease=true;gain(a,Math.min(2,Math.max(0,a.slashesUsed)))},a=>a.slashesUsed>0&&!hasCut(a)?12:0);
-  trick('turn_tide','否极泰来','☯️','本回合重置重铸机会，重铸过则回1血，否则摸1。',a=>{if(a.recastUsed)heal(a);else gain(a);a.recastUsed=false});
+  trick('night_watch','秉烛夜读','📖','从牌顶连取黑牌，最多4张，首张红牌留顶。未取牌则得2谋和1甲。',a=>{
+    let n=0;while(n<4){ensureDeck(1);if(G.deck.at(-1)?.color!=='black')break;gain(a);n++}if(!n){addStrat(a,2);ward(a)}
+  });
+  trick('paper_kite','纸鸢探路','🪁','沉底1张手牌，取至多3张同色异类牌。',a=>pay(a,'沉底并检索三张同色异类牌',c=>{ensureDeck(1);G.deck.unshift(c);find(a,x=>x.color===c.color&&group(x)!==group(c),3)}),hand);
+  trick('forge_scroll','百炼成钢','⚒️','弃1手牌，按点数每4点得1甲，余数转为谋略，至少1甲。',a=>pay(a,'弃置并按点数锻造',c=>{discard(c);a.shield+=Math.max(1,Math.floor(rank(c)/4));addStrat(a,rank(c)%4)}),a=>hand(a)&&guard(a)?9:0);
+  trick('beacon','烽火传书','🏮','你摸2牌，体力最低的另一人摸1。你再取1张无懈。',a=>{gain(a,2);const t=most(a,x=>-x.hp)[0];if(t)gain(t);find(a,c=>def(c).eff==='nullify')});
+  trick('fish_hook','沉钩取珠','🪝','取牌堆底4张中的所有非基本牌。基本牌置顶，未取得则摸1。',a=>{ensureDeck(4);let n=0;for(const c of G.deck.splice(0,4)){if(group(c)==='basic')G.deck.push(c);else{a.hand.push(c);n++}}if(!n)gain(a)});
+  trick('rain_gong','鸣金收兵','🔔','本回合不可再出杀。摸1，每已出一次杀多摸1，最多共摸4。',a=>{a.atlasCease=true;gain(a,1+Math.min(3,Math.max(0,a.slashesUsed)))},a=>a.slashesUsed>0&&(!hasCut(a)||a.slashesUsed>=getMaxSlashes(a))?12:0);
+  trick('turn_tide','否极泰来','☯️','重置重铸机会，摸1。若已重铸再回1血。',a=>{if(a.recastUsed)heal(a);gain(a);a.recastUsed=false});
   trick('odd_even','单双筹','🎲','翻开牌顶，奇数收入手中并获1甲，偶数弃掉并取1杀或箭及1闪。',a=>{
     const c=popDeckCard();if(!c)return;log('单双筹 '+c.suit+c.rank);if(rank(c)%2){a.hand.push(c);ward(a)}else{discard(c);find(a,isCut);find(a,x=>def(x).eff==='dodge')}
   });
-  duel('cross_river','渡河焚舟','⛵','把你和目标的随机手牌各1张沉底。双方都放牌则目标受1伤。',(a,t,c)=>{const x=take(a),y=take(t);if(x)G.deck.unshift(x);if(y)G.deck.unshift(y);if(x&&y)return harm(a,t,1,'trick',c)},(a,t)=>hand(a)&&useful(a,t));
+  duel('cross_river','渡河焚舟','⛵','双方随机1手牌沉底，你摸1。都放牌则目标受1伤。',(a,t,c)=>{const x=take(a),y=take(t);if(x)G.deck.unshift(x);if(y)G.deck.unshift(y);gain(a);if(x&&y)return harm(a,t,1,'trick',c)},(a,t)=>hand(a)&&useful(a,t));
   duel('suit_duel','斗彩','🎴','双方各亮1张随机手牌，同色则你夺其牌，异色则其受1伤。',(a,t,c)=>{
     const x=random(a.hand),y=random(t.hand);if(!x||!y)return;
     log('斗彩 '+def(x).name+x.suit+' / '+def(y).name+y.suit);
@@ -13567,11 +13682,11 @@ const Atlas = (() => {
   duel('flip_seal','倒转乾坤','🌀','把自己最后挂入的判定牌转给目标。无牌可转或同名冲突则使目标感电。',(a,t)=>{
     const c=a.delayed.at(-1);if(c&&!t.delayed.some(x=>x.id===c.id))t.delayed.push(a.delayed.pop());else mark(a,t,'shock')
   },a=>a.delayed.length?12:7);
-  duel('ash_burst','焚风','🌋','消耗目标所有灼烧，每层造成1火伤，最多2。没有则施加灼烧。',(a,t,c)=>{const n=t.marks.burn;if(!n)mark(a,t,'burn');else{t.marks.burn=0;return harm(a,t,Math.min(2,n),'fire',c)}},(a,t)=>t.marks.burn?12:5);
+  duel('ash_burst','焚风','🌋','消耗目标所有灼烧，每层造成1火伤，最多2。没有则施加灼烧并摸1。',(a,t,c)=>{const n=t.marks.burn;if(!n){mark(a,t,'burn');gain(a)}else{t.marks.burn=0;return harm(a,t,Math.min(2,n),'fire',c)}},(a,t)=>t.marks.burn?12:7);
   duel('ice_pick','凿冰','🧊','若目标有冰霜，清除冰霜并弃其防具、造成1伤，否则冰霜并摸1。',(a,t,c)=>{if(!t.marks.frost){mark(a,t,'frost');gain(a)}else{t.marks.frost=0;disarm(t,'armor');return harm(a,t,1,'trick',c)}});
-  duel('storm_rod','引雷针','⚡','将自身每种元素印记各转1层给目标。无印记则造成1点雷伤。',(a,t,c)=>{const ks=tags(a);if(!ks.length)return harm(a,t,1,'thunder',c);for(const k of ks){a.marks[k]--;mark(a,t,k)}});
-  duel('tax','征调军资','💰','目标每比你多2张手牌，夺其1牌，最少夺1、最多2。',(a,t)=>{const n=t.hand.length-a.hand.length;steal(a,t);if(n>=4)steal(a,t)},useful);
-  duel('blockade','封锁关隘','🚧','将目标武器放到牌顶。无武器则使其随机手牌1张置顶。',(a,t)=>{const c=strip(t,'weapon')||take(t);if(c)G.deck.push(c)},(a,t)=>t.equips.weapon?11:useful(a,t));
+  duel('storm_rod','引雷针','⚡','将自身每种元素印记各转1层给目标并摸1。无印记则造成1点雷伤。',(a,t,c)=>{const ks=tags(a);if(!ks.length)return harm(a,t,1,'thunder',c);for(const k of ks){a.marks[k]--;mark(a,t,k)}gain(a)});
+  duel('tax','征调军资','💰','先夺1手牌。结算前目标比你多至少2张则共夺2张，多至少5张共夺3张。',(a,t)=>{const n=t.hand.length-a.hand.length;steal(a,t);if(n>=2)steal(a,t);if(n>=5)steal(a,t)},(a,t)=>t.hand.length?6+Math.min(6,Math.max(0,t.hand.length-a.hand.length+1)*2):0);
+  duel('blockade','封锁关隘','🚧','将目标武器放到牌顶，没有则改放随机1手牌。目标再失2谋。',(a,t)=>{const c=strip(t,'weapon')||take(t);if(c)G.deck.push(c);addStrat(t,-2)},(a,t)=>t.equips.weapon?11:useful(a,t));
   duel('drum','击鼓挑战','🥁','目标出杀则你获2甲，否则你对其造成1伤并获1谋。',async(a,t,c)=>{
     const match=G;
     const resp=await requestCardFromPlayer(t,'slash','击鼓挑战','出杀使对手获2甲，否则受伤。',{actor:a,target:t,triggerCard:c});
@@ -13584,43 +13699,211 @@ const Atlas = (() => {
   },(a,t)=>hand(a)&&useful(a,t));
 
   const formation=(id,name,icon,desc,fn,value)=>{add(id,name,icon,'tactic');play(id,desc,fn,value)};
-  formation('caltrops','蒺藜阵','🪤','下次受到伤害前，令来源随机弃1手牌。摸1张。',a=>{a.atlasTrap=true;gain(a)},a=>a.atlasTrap?0:11);
-  formation('mirror_wall','照壁阵','🪞','下次受到多点伤害时，消耗1谋将其降为1。获1谋。',a=>{a.atlasMirror=true;plan(a)},a=>a.atlasMirror?0:14);
+  formation('caltrops','蒺藜阵','🪤','下次受伤前令来源随机弃1牌，若其仍有至少3张再弃1。摸1。',a=>{a.atlasTrap=true;gain(a)},a=>a.atlasTrap?0:11);
+  formation('mirror_wall','照壁阵','🪞','下次受多点伤害时耗1谋将其降为1。获2谋。',a=>{a.atlasMirror=true;addStrat(a,2)},a=>a.atlasMirror?0:14);
   formation('open_road','开道阵','⛰️','本回合每装备1件不同栏位的装备，摸2张。先取1装备。',a=>{a.atlasRoad=new Set();find(a,c=>group(c)==='equip')});
-  formation('encamp','安营扎寨','⛺','下个准备阶段摸2张。现在若无甲，获1甲。',a=>{a.atlasCamp=true;if(!a.shield)ward(a)},a=>a.atlasCamp?0:12);
-  formation('silent','偃旗息鼓','🏳️','本回合结束时若未造成伤害，回1血并从牌堆取1闪。',a=>a.atlasSilent=true,a=>a.atlasSilent||a.dmgDealtThisTurn?0:healValue(a));
-  formation('reserve','伏兵阵','🏹','下次出闪时，从牌堆取1张杀或箭、获1谋。现在取1闪。',a=>{a.atlasReserve=true;find(a,c=>def(c).eff==='dodge')},a=>a.atlasReserve?0:14);
-  formation('lanterns','连灯阵','🏮','本回合后续首张红牌回1血、首张黑牌获1甲。',a=>a.atlasLamps=new Set(['red','black']),a=>a.atlasLamps?.size||!hand(a)?0:18);
+  formation('encamp','安营扎寨','⛺','下个准备阶段摸3张。立即获1甲。',a=>{a.atlasCamp=true;ward(a)},a=>a.atlasCamp?0:12);
+  formation('silent','偃旗息鼓','🏳️','回合结束时取1闪，若未造成伤害再回1血。',a=>a.atlasSilent=true,a=>a.atlasSilent?0:healValue(a)||7);
+  formation('reserve','伏兵阵','🏹','下次出闪时，从牌堆取1张杀或箭、获2谋。现在取1闪。',a=>{a.atlasReserve=true;find(a,c=>def(c).eff==='dodge')},a=>a.atlasReserve?0:14);
+  formation('lanterns','连灯阵','🏮','本回合后续首张红牌回1血（满血得1甲）、首张黑牌获2甲。',a=>a.atlasLamps=new Set(['red','black']),a=>a.atlasLamps?.size||!hand(a)?0:18);
   formation('pivot','回锋阵','🔁','本回合下一张被闪避的杀收回手中，并增加1次出杀机会。',a=>a.atlasPivot=true,a=>a.atlasPivot?0:attack(a));
-  formation('gate','天门阵','🏯','把手中1张牌置顶。下回合准备时若判定为同花色，获2甲摸2，否则摸1。',a=>pay(a,'置顶并记下花色',c=>{G.deck.push(c);a.atlasGate=c.suit}),a=>a.atlasGate?0:hand(a));
-  formation('water_clock','漏刻阵','⏳','本回合结束时每打过3张牌摸1张，最多3张。立即摸1。',a=>{a.atlasClock=true;gain(a)},a=>a.atlasClock?0:14);
+  formation('gate','天门阵','🏯','把手中1牌置顶。下次准备判定同花色获3甲摸3，否则摸2。',a=>pay(a,'置顶并记下花色',c=>{G.deck.push(c);a.atlasGate=c.suit}),a=>a.atlasGate?0:hand(a));
+  formation('water_clock','漏刻阵','⏳','立即摸1，结束时每打过2张牌摸1，最多4张。',a=>{a.atlasClock=true;gain(a)},a=>a.atlasClock?0:14);
   const delay=(id,name,icon,desc,fn)=>{add(id,name,icon,'delayed','enemy',3);judge(id,desc,fn)};
-  delay('scorch','赤地千里','🔥','红桃受到等于现有护甲的火伤（至多3），否则失1甲。',(p,c,dc)=>{if(c.suit!=='♥')p.shield--;else if(p.shield)return harm(null,p,Math.min(3,p.shield),'fire',dc)});
-  delay('crows','乌鸦蔽月','🌑','有与判定牌同点数的手牌则弃其中1张，否则受感电。',(p,c)=>{const x=p.hand.find(k=>k.rank===c.rank);if(x)discard(take(p,x));else mark(null,p,'shock')});
-  delay('quicksand','流沙','⌛','黑色将装备退回手中1件，红色本回合距离+1。',(p,c)=>{if(c.color==='red')p.tempOffDistBonus--;else{const x=gear(p)[0];if(x)p.hand.push(strip(p,def(x).slot))}});
-  delay('tribute','苛捐','🪙','判定为基本牌则失2谋，其他牌令随机1手牌沉底。',(p,c)=>{if(group(c)==='basic')addStrat(p,-2);else if(p.hand.length)G.deck.unshift(take(p))});
+  delay('scorch','赤地千里','🔥','红桃受等于护甲的火伤（至多3），其余情况失2甲，无甲改失1谋。',(p,c,dc)=>{if(c.suit==='♥'&&p.shield)return harm(null,p,Math.min(3,p.shield),'fire',dc);if(p.shield)p.shield-=2;else addStrat(p,-1)});
+  delay('crows','乌鸦蔽月','🌑','有与判定牌同点或同花色的手牌则弃其中1张，否则感电。',(p,c)=>{const x=p.hand.find(k=>k.rank===c.rank||k.suit===c.suit);if(x)discard(take(p,x));else mark(null,p,'shock')});
+  delay('quicksand','流沙','⌛','黑色退回1装备并失1谋，红色本回合进攻距离+2。',(p,c)=>{if(c.color==='red')p.tempOffDistBonus-=2;else{const x=gear(p)[0];if(x)p.hand.push(strip(p,Saddle137.existing(p,x)));addStrat(p,-1)}});
+  delay('tribute','苛捐','🪙','判定为基本牌则失3谋，其他牌令随机1手牌沉底并失1甲。',(p,c)=>{if(group(c)==='basic')addStrat(p,-3);else{if(p.hand.length)G.deck.unshift(take(p));p.shield--}});
   delay('nightmare','惊梦','🌘','判定为黑桃，受到1穿甲伤害。红桃则摸1，其他花色受冰霜。',(p,c,dc)=>{if(c.suit==='♠')return harm(null,p,1,'pierce',dc);if(c.suit==='♥')gain(p);else mark(null,p,'frost')});
   const equipment=(id,name,icon,slot)=>add(id,name,icon,'equip','self',2,slot);
   equipment('bamboo_bow','竹影弓','🏹','weapon');
-  strike('bamboo_bow','手牌空时杀不可闪且无视护甲。',empty,(p,x)=>{x.sure=x.pierce=true});
+  strike('bamboo_bow','剩余手牌≤3张时杀穿甲，≤1张时再不可闪。',p=>p.hand.length<=3,(p,x)=>{x.pierce=true;if(p.hand.length<=1)x.sure=true});
   equipment('echo_knife','回声刃','🗡️','weapon');
-  dodge('echo_knife','从牌堆取1张与该杀同花色的锦囊。',(p,x)=>find(p,c=>group(c)==='trick'&&c.suit===x.card.suit&&c.id!=='dragon_descent'));
+  dodge('echo_knife','取1张同花色普通锦囊，没有则摸1。',(p,x)=>{if(!find(p,c=>group(c)==='trick'&&c.suit===x.card.suit&&!transformation137(c.id)&&c.id!=='dragon_descent'))gain(p)});
   equipment('shatter','碎星锤','🔨','weapon');
-  hit('shatter','若造成体力伤害，弃目标宝物。',(p,x)=>disarm(x.t,'treasure'),(p,x)=>x.t.alive&&x.hurt&&x.t.equips.treasure);
+  hit('shatter','扣血则弃目标宝物。未能拆宝物则削2甲，无甲改得1谋。',(p,x)=>{if(x.hurt&&x.t.equips.treasure)disarm(x.t,'treasure');else if(x.t.shield)x.t.shield-=2;else plan(p)},(p,x)=>x.t.alive);
   equipment('reed','苇叶衣','🍃','armor');
-  once('reed','block','护甲恰好耗尽时摸2。',unarmored,p=>gain(p,2));
+  once('reed','block','护甲挡伤摸1，甲耗尽改摸2。',any,p=>gain(p,p.shield?1:2));
   equipment('ice_shell','凝霜甲','❄️','armor');
-  resist('ice_shell','受火伤前若有冰霜，消耗1层抵消火伤。',(p,x)=>x.type==='fire'&&p.marks.frost,(p,x)=>{p.marks.frost--;x.dmg=0});
+  resist('ice_shell','火伤减1，若有冰霜则消耗1层抵消本次火伤。',(p,x)=>x.type==='fire',(p,x)=>{if(p.marks.frost){p.marks.frost--;x.dmg=0}else reduce(p,x)});
   equipment('camel','沙海驼','🐪','mount');
-  start('camel','若有判定牌，提前摸1并获1谋。',p=>p.delayed.length,p=>{gain(p);plan(p)});
+  start('camel','摸1，有判定牌额外获2谋。',any,p=>{gain(p);if(p.delayed.length)addStrat(p,2)});
   equipment('kite','凌云鸢','🪶','mount');
-  end('kite','本回合出过3类牌时，获1甲并取1张闪。',p=>p.uState.playedCats.size>=3,p=>{ward(p);find(p,c=>def(c).eff==='dodge')});
+  end('kite','本回合出过2类牌就获1甲并取1张闪，找不到摸1。',p=>p.uState.playedCats.size>=2,p=>{ward(p);if(!find(p,c=>def(c).eff==='dodge'))gain(p)});
   equipment('jade_die','玉骰','🎲','treasure');
-  once('jade_die','card','打出点数为6的牌时，取牌顶和牌底各1张。',(p,x)=>x.card.rank==='6',p=>{gain(p);ensureDeck(1);if(G.deck.length)p.hand.push(G.deck.shift())});
+  once('jade_die','card','打出偶数点牌摸1，点数为6再取1张底牌。',(p,x)=>rank(x.card)>0&&rank(x.card)%2===0,(p,x)=>{gain(p);if(rank(x.card)===6){ensureDeck(1);if(G.deck.length)p.hand.push(G.deck.shift())}});
   equipment('bronze_bell','编钟','🔔','treasure');
-  end('bronze_bell','若手牌有重复点数，获得1甲并回收最近弃置的锦囊（巨龙除外）。',p=>new Set(p.hand.map(rank)).size<p.hand.length,p=>{ward(p);salvage(p,c=>group(c)==='trick')});
+  end('bronze_bell','手牌有同点或同花色则获1甲，回收最近的普通锦囊，找不到摸1。',p=>new Set(p.hand.map(rank)).size<p.hand.length||sameSuit(p)<p.hand.length,p=>{ward(p);if(!salvage(p,c=>group(c)==='trick'&&!transformation137(c.id)))gain(p)});
   equipment('inkstone','松烟砚','🖌️','treasure');
-  once('inkstone','card','打出梅花牌，下一张锦囊额外摸1。',(p,x)=>x.card.suit==='♣',p=>p.atlasInk=true);
+  once('inkstone','card','打出黑牌，下一张普通锦囊额外摸2。',(p,x)=>x.card.color==='black',p=>p.atlasInk=true);
+
+  // V138。新装备沿用统一的结算顺序。附加效果不能再次打出牌，避免触发自身。
+  const forge137=(id,name,slot,icon,series,score=5)=>{
+    equipment(id,name,icon,slot);
+    Object.assign(byId.get(id),{series137:series,ai137:score});
+  };
+  const league137=(id,name,slot,icon,score)=>forge137(id,name+'(LOL)',slot,icon,'英雄联盟',score);
+  const history137=(id,name,slot,icon,score)=>forge137(id,name,slot,icon,'历史装备',score);
+  const mounts=p=>Saddle137.all(p).length;
+  league137('rapid_cannon','疾射火炮','weapon','炮',7);LONG_WEAPON_2.add('rapid_cannon');
+  strike('rapid_cannon','首杀距离≥2时不可闪，近身改为先削1甲。',p=>p.slashesUsed===1,(p,x)=>{if(calcSeatDistance(p.idx,x.t.idx)>=2)x.sure=true;else x.t.shield--});
+  league137('phantom_dancer','幻影之舞','weapon','影');
+  dodge('phantom_dancer','取1张闪，找不到获1甲。每回合首次再追加1次出杀。',p=>{if(!find(p,c=>def(c).eff==='dodge'))ward(p);if(first(p,'phantom'))cutQuota(p)});
+  league137('nashor_tooth','纳什之牙','weapon','牙',6);
+  once('nashor_tooth','card','打出锦囊或奇谋后取1杀或箭，缺牌改摸1。', (p,x)=>['trick','tactic'].includes(x.d.cat),supplyCut);
+  league137('rageblade','鬼索的狂暴之刃','weapon','刃',7);
+  strike('rageblade','首杀获1谋并追加1次出杀，后续杀穿甲。',any,(p,x)=>{if(p.slashesUsed===1){plan(p);cutQuota(p)}else x.pierce=true});
+  league137('nature_guard','自然之力','armor','风',6);
+  resist('nature_guard','火、雷、冰伤害减1，首次触发再清除身上所有元素印记。',(p,x)=>['fire','thunder','ice'].includes(x.type),(p,x)=>{reduce(p,x);if(first(p,'nature'))cleanse(p)});
+  league137('spirit_visage','振奋盔甲','armor','振',7);
+  start('spirit_visage','受伤则回1血并清除灼烧，满血则得1甲。',any,p=>{if(wounded(p)){heal(p);p.marks.burn=0}else ward(p)});
+  league137('sunfire','日炎圣盾','armor','焰',6);
+  once('sunfire','block','护甲挡伤时给伤害来源施加灼烧并获得2谋。',(p,x)=>x.src?.alive&&x.src!==p,(p,x)=>{mark(p,x.src,'burn');addStrat(p,2)});
+  league137('swift_boots','轻灵之靴','mount','靴');OFF_MOUNT_IDS.add('swift_boots');
+  start('swift_boots','解除冰霜，本回合射程+1。若原有冰霜再摸1。',any,p=>{p.tempRangeBonus++;if(p.marks.frost){p.marks.frost=0;gain(p)}});
+  league137('mercury_boots','水银之靴','mount','汞',6);DEF_MOUNT_IDS.add('mercury_boots');
+  start('mercury_boots','每种元素印记各清1层，原有印记则摸1，否则得1谋。',any,p=>{const ks=tags(p);for(const k of ks)p.marks[k]--;if(ks.length)gain(p);else plan(p)});
+  league137('redemption','救赎','treasure','光',7);
+  when('redemption','lethal','受致命伤害时弃此宝物，将这笔伤害降至恰好保留1血。',(p,x)=>p.hp>0&&x.dmg>=p.hp,(p,x)=>{disarm(p,'treasure');x.dmg=p.hp-1});
+  league137('seraph','炽天使之拥','treasure','翼',6);
+  once('seraph','resist','受到多点伤害前，消耗1谋获得2甲。',(p,x)=>x.dmg>1&&p.strat&&spareArmor(p)&&x.type!=='pierce',(p,x)=>{addStrat(p,-1);p.shield+=2});
+  league137('luden','卢登的回声','treasure','鸣');
+  once('luden','card','打出单体锦囊或奇谋后，取1张与之同色的基本牌，找不到得2谋。',(p,x)=>x.d.target==='enemy'&&['trick','tactic'].includes(x.d.cat),(p,x)=>{if(!find(p,c=>group(c)==='basic'&&c.color===x.card.color))addStrat(p,2)});
+  history137('qin_cross','秦军强弩','weapon','弩',7);LONG_WEAPON_2.add('qin_cross');
+  strike('qin_cross','首杀先削目标至多等同于己方坐骑数加1的护甲。',p=>p.slashesUsed===1,(p,x)=>x.t.shield-=1+mounts(p));
+  history137('tang_saber','陌刀','weapon','刀',6);LONG_WEAPON_1.add('tang_saber');
+  hit('tang_saber','目标有坐骑则令其失2谋，否则你得1甲。',(p,x)=>Saddle137.any(x.t)?addStrat(x.t,-2):ward(p),(p,x)=>x.t.alive);
+  history137('agincourt','阿金库尔长弓','weapon','弓',6);LONG_WEAPON_2.add('agincourt');
+  once('agincourt','miss','杀被闪避则令目标防具退回手牌，无防具则你摸2。',any,(p,x)=>{const c=strip(x.t,'armor');if(c)x.t.hand.push(c);else gain(p,2)});
+  history137('legion_pilum','罗马重标枪','weapon','矛',6);LONG_WEAPON_1.add('legion_pilum');
+  strike('legion_pilum','首杀对有防具者穿甲，否则摸1。',p=>p.slashesUsed===1,(p,x)=>{if(x.t.equips.armor)x.pierce=true;else gain(p)});
+  history137('chibi_cloak','赤壁浸水袍','armor','浪');
+  resist('chibi_cloak','火伤减1，清除灼烧并得1谋。',(p,x)=>x.type==='fire',(p,x)=>{reduce(p,x);p.marks.burn=0;plan(p)});
+  history137('qijun','戚家军藤牌','armor','藤',6);
+  once('qijun','resist','远处来源的伤害减1，近处来源则令其失2谋。',(p,x)=>x.src?.alive&&x.src!==p,(p,x)=>{if(calcSeatDistance(x.src.idx,p.idx)>1)reduce(p,x);else addStrat(x.src,-2)});
+  history137('roman_testudo','龟甲方盾','armor','盾',6);
+  end('roman_testudo','得1甲，已装备至少3件则得2甲。',spareArmor,p=>p.shield+=gear(p).length>=3?2:1);
+  history137('song_lamellar','步人甲','armor','甲',6);
+  once('song_lamellar','resist','受到普通或穿甲伤害减1，原本无甲则得1谋。',(p,x)=>['normal','pierce'].includes(x.type),(p,x)=>{reduce(p,x);if(!p.shield)plan(p)});
+  history137('plate_mail','米兰板甲','armor','铠');
+  once('plate_mail','block','护甲抵挡后取回最近弃置的闪，没有则补1甲。',any,p=>{if(!salvage(p,c=>def(c).eff==='dodge'))ward(p)});
+  history137('han_rider','河西骠骑','mount','骠',6);OFF_MOUNT_IDS.add('han_rider');
+  strike('han_rider','首杀得1谋，双骑齐备再摸1。',p=>p.slashesUsed===1,p=>{plan(p);if(mounts(p)===2)gain(p)});
+  history137('zhao_rider','赵边胡马','mount','骑',6);OFF_MOUNT_IDS.add('zhao_rider');
+  start('zhao_rider','若有武器则追加1次出杀，否则取1武器，找不到摸1。',any,p=>{if(p.equips.weapon)cutQuota(p);else if(!find(p,c=>def(c)?.slot==='weapon'))gain(p)});
+  history137('silk_camel','西域商驼','mount','驼',6);DEF_MOUNT_IDS.add('silk_camel');
+  end('silk_camel','本回合打出过装备则摸1，否则得2谋。',any,p=>p.uState.playedCats.has('equip')?gain(p):addStrat(p,2));
+  history137('clipper','飞剪船','mount','帆');OFF_MOUNT_IDS.add('clipper');
+  start('clipper','射程+1，若还有另一匹坐骑，再获1甲。',any,p=>{p.tempRangeBonus++;if(mounts(p)===2)ward(p)});
+  history137('waterloo','滑铁卢军马','mount','马');DEF_MOUNT_IDS.add('waterloo');
+  end('waterloo','若体力不高于一半则取1闪，找不到补1甲，否则得2谋。',any,p=>{if(!half(p))addStrat(p,2);else if(!find(p,c=>def(c).eff==='dodge'))ward(p)});
+  history137('relay_horse','八百里驿马','mount','驿',6);OFF_MOUNT_IDS.add('relay_horse');
+  end('relay_horse','本回合打出至少2个牌类则取1杀或箭，找不到摸1，否则得1谋。',any,p=>p.uState.playedCats.size>=2?supplyCut(p):plan(p));
+  history137('tiger_tally','调兵虎符','treasure','符',6);
+  once('tiger_tally','card','主动装备武器或坐骑时取1杀或箭，找不到摸1。',(p,x)=>['weapon','mount'].includes(x.d.slot),supplyCut);
+  history137('dunhuang','敦煌星图','treasure','星',6);
+  start('dunhuang','取1张与当前手牌花色均不同的牌，四种花色齐全或找不到则得2谋。',any,p=>{const suits=new Set(p.hand.map(c=>c.suit));if(!find(p,c=>!suits.has(c.suit)))addStrat(p,2)});
+  history137('armada','远航星盘','treasure','盘');
+  end('armada','本回合出过锦囊或奇谋且有坐骑则摸2，否则得1谋。',any,p=>p._tricksThisTurn&&mounts(p)?gain(p,2):plan(p));
+  history137('bamboo_book','银雀山兵简','treasure','简',6);
+  once('bamboo_book','card','打出奇谋或延时牌时摸1，得2谋。',(p,x)=>['tactic','delayed'].includes(x.d.cat),p=>{gain(p);addStrat(p,2)});
+  history137('bronze_mirror','唐花鸟铜镜','treasure','镜',6);
+  once('bronze_mirror','respond','打出响应牌时获得1甲。若是无懈再得2谋。',any,(p,x)=>{ward(p);if(x.need==='nullify')addStrat(p,2)});
+  function age137(id,name,icon){
+    add(id,name,icon,'era','all',1);
+    byId.get(id).series137='历史事件';
+  }
+  age137('era_zhao','胡服骑射','骑');
+  start('era_zhao','坐骑未填满则取1坐骑，找不到获1谋。双骑齐备则本回合出杀+1。',any,p=>{if(mounts(p)===2)cutQuota(p);else if(!find(p,c=>def(c)?.slot==='mount'))plan(p)});
+  age137('era_chibi','赤壁之战','火');
+  once('era_chibi','hit','杀命中有装备的存活目标时使其灼烧。',(p,x)=>x.t.alive&&gear(x.t).length>0,(p,x)=>mark(p,x.t,'burn'));
+  age137('era_zhenghe','郑和下西洋','航');
+  end('era_zhenghe','有坐骑则得1谋，有宝物则摸1，可同时触发。',p=>mounts(p)||p.equips.treasure,p=>{if(mounts(p))plan(p);if(p.equips.treasure)gain(p)});
+  age137('era_print','活字印刷','印');
+  once('era_print','card','主动打出普通锦囊或奇谋则摸1。',(p,x)=>['trick','tactic'].includes(x.d.cat),draw);
+
+
+  // 每张锦囊沿用正常出牌、无懈、判定、弃牌与复刻流程。选牌后先确认对局与来源区。
+  const strat138=(id,name,icon,kind,style,desc,fn,value)=>{
+    if(kind==='self')trick(id,name,icon,desc,fn,value);
+    else if(kind==='enemy')duel(id,name,icon,desc,fn,value);
+    else if(kind==='delay')delay(id,name,icon,desc,fn);
+    else{add(id,name,icon,'trick','all');play(id,desc,fn,value)}
+    byId.get(id).series137='锦囊 · '+style;
+  };
+  const choose138=async(a,cards,title,score,run)=>{
+    const match=G,c=await choose(a,cards,title,'选一张牌',score);
+    if(c&&G===match&&!match.over&&a.alive&&cards.includes(c))run(c)
+  };
+  strat138('regroup138','重整旗鼓','旗','self','换牌','将另1张手牌沉底，摸2。沉底的是装备则再得2甲。无其他手牌改摸2。',a=>{
+    if(!a.hand.length){gain(a,2);return}
+    return choose138(a,a.hand,'将哪张牌放到牌堆底？',c=>(group(c)==='equip'?2:0)-BattleAI.keep(a,c),c=>{
+      G.deck.unshift(take(a,c));gain(a,2);if(group(c)==='equip')a.shield+=2
+    })
+  },a=>a.hand.length<=2?14:8);
+  strat138('rain138','甘霖洗尘','雨','self','净化','清除自身火、霜、电和所有延时牌。摸1，每清除一种元素或一张延时牌多摸1，共至多3。',a=>{
+    const n=tags(a).length+a.delayed.length;cleanse(a);purge(a);gain(a,Math.min(3,1+n))
+  },a=>tags(a).length+a.delayed.length?19:4);
+  strat138('ward138','锦囊护身','护','self','反制','取1张无懈，找不到得2甲。下次准备前首次响应无懈后摸1、得1甲。多次使用不叠加返还。',a=>{
+    if(!find(a,c=>def(c).eff==='nullify'))a.shield+=2;
+    a.atlasWard138=true
+  },a=>a.atlasWard138?3:12);
+  strat138('map138','按图索骥','图','self','双骑','未满骑时取1坐骑，双骑齐备改取1武器和1防具。若一件都没取到则摸2。',a=>{
+    const get=slot=>find(a,c=>def(c)?.slot===slot);
+    const n=mounts(a)<2?get('mount'):get('weapon')+get('armor');
+    if(!n)gain(a,2)
+  },a=>mounts(a)===2?15:10);
+  strat138('relic138','沙场拾遗','遗','self','回收','从弃牌堆最近3件装备中选1件入手，并获2谋。无装备改为取1装备，仍无则摸1。',a=>{
+    const pool=G.discard.filter(c=>group(c)==='equip').slice(-3).reverse();
+    if(!pool.length){if(!find(a,c=>group(c)==='equip'))gain(a);return}
+    return choose138(a,pool,'回收哪件装备？',c=>BattleAI.gearValue(a,c),c=>{
+      const i=G.discard.indexOf(c);
+      if(i>=0){a.hand.push(...G.discard.splice(i,1));addStrat(a,2)}
+    })
+  },a=>G.discard.some(c=>group(c)==='equip')?12:7);
+  strat138('rope138','绊马索','索','enemy','双骑','选目标1匹坐骑沉底，你获2谋。没有坐骑则令其冰霜，你摸1。',(a,t)=>{
+    const rides=Saddle137.all(t);
+    if(!rides.length){mark(a,t,'frost');gain(a);return}
+    return choose138(a,rides,'令哪匹坐骑沉底？',c=>BattleAI.gearValue(t,c),c=>{
+      const k=Saddle137.existing(t,c);
+      if(k&&t.alive){G.deck.unshift(strip(t,k));addStrat(a,2)}
+    })
+  },(a,t)=>mounts(t)?14:6);
+  strat138('graft138','移花接木','枝','enemy','转移','将自己判定区最新1张延时牌移给目标。同名则弃该牌。你摸1。无延时牌则将目标随机1手牌沉底并摸1。',(a,t)=>{
+    const c=a.delayed.pop();
+    if(c){if(t.delayed.some(d=>d.id===c.id))discard(c);else t.delayed.push(c)}
+    else if(t.hand.length)G.deck.unshift(take(t));
+    gain(a)
+  },(a,t)=>a.delayed.length?15:t.hand.length?7:2);
+  strat138('reflect138','以彼之道','镜','enemy','反制','清除自身火、霜、电，原有的每种元素各给目标施加1层。没有元素则施加1层感电。你获2谋。',(a,t)=>{
+    const keys=tags(a);cleanse(a);for(const k of keys.length?keys:['shock'])mark(a,t,k);addStrat(a,2)
+  },a=>tags(a).length?15:6);
+  strat138('feather138','剪其羽翼','羽','enemy','拆装','将目标的防具退回其手，无防具则退回宝物。令其失去2甲，未退回装备时你再摸1。',(a,t)=>{
+    const c=strip(t,'armor')||strip(t,'treasure');if(c)t.hand.push(c);else gain(a);t.shield-=2
+  },(a,t)=>t.equips.armor||t.equips.treasure?12:t.shield?9:3);
+  strat138('raid138','偷营劫寨','劫','enemy','谋略','目标失去至多3谋，你获得等量谋略。实际夺得不足2谋则取1杀或箭，找不到摸1。',(a,t)=>{
+    const n=Math.min(3,t.strat);addStrat(t,-n);addStrat(a,n);if(n<2)supplyCut(a)
+  },(a,t)=>t.strat>=3&&a.strat<a.maxStrat?12:6);
+  strat138('tea138','围炉夜话','茶','all','支援','所有手牌少于3张的角色各摸1。你再摸1并得2谋。',a=>{
+    const list=live().filter(p=>p.hand.length<3);for(const p of list)gain(p);gain(a);addStrat(a,2)
+  },a=>a.hand.length<=3?12:4);
+  strat138('boat138','同舟共济','舟','all','支援','所有无甲角色各得1甲。你再得1甲，每有一名其他角色因此获甲，你摸1，至多摸2。',a=>{
+    const list=live().filter(unarmored);for(const p of list)ward(p);ward(a);
+    const n=list.filter(p=>p!==a&&p.shield>0).length;if(n)gain(a,Math.min(2,n))
+  },a=>!a.shield||live().filter(unarmored).length>=2?13:5);
+  strat138('hour138','计日程功','漏','self','蓄势','现在摸1。下次准备时，手牌不超过3张则摸2，否则获2甲、2谋。多次使用不叠加准备效果。',a=>{
+    gain(a);a.atlasHour138=true
+  },a=>a.atlasHour138?2:10);
+  strat138('cart138','辎重倾覆','粮','delay','断粮','黑色判定则将随机至多2张手牌沉底，红色则失2谋。',(p,c)=>{
+    if(c.color==='black'){for(let j=0;j<2&&p.hand.length;j++)G.deck.unshift(take(p))}
+    else addStrat(p,-2)
+  });
+  strat138('straw138','草木皆兵','疑','delay','限攻','判定点数≤8，本回合出杀次数−1，否则失2甲。',(p,c)=>{if(rank(c)<=8)cutQuota(p,-1);else p.shield-=2});
+  strat138('chain138','铁锁横江','锁','delay','封路','非方块判定则将1匹坐骑退回手中，本回合射程−2。方块则失1谋。',(p,c)=>{
+    if(c.suit==='♦'){addStrat(p,-1);return}
+    const ride=strip(p,'mount');if(ride)p.hand.push(ride);p.tempRangeBonus-=2
+  });
+
 
   function reason(p,d,t){
     if(transformation137(d.id)){if(p.isDragon)return '巨龙无法化身';if(p.blessUntil891)return '化身期间不可叠加';if(Fox136.active(p))return '请先结算钢锋突袭'}
@@ -13632,39 +13915,46 @@ const Atlas = (() => {
   }
   function prepare(p){
     p.atlasUsed=new Set();p.atlasSuit=null;
-    if(p.atlasShort)p.tempRangeBonus--;
+    p.atlasWard138=false;
+    if(p.atlasHour138){
+      p.atlasHour138=false;
+      if(p.hand.length<=3){gain(p,2);log('计日程功 · 摸2')}
+      else{p.shield+=2;addStrat(p,2);log('计日程功 · 获2甲、2谋')}
+    }
+  if(p.atlasShort)p.tempRangeBonus-=2;
     p.atlasShort=false;
     p.atlasCease=p.atlasPivot=p.atlasSilent=p.atlasClock=p.atlasOil=p.atlasInk=false;
     p.atlasRoad=p.atlasLamps=null;p.atlasCuts=p.atlasCap=0;
-    if(p.atlasCamp){p.atlasCamp=false;gain(p,2);log('安营扎寨 · 摸2')}
+  if(p.atlasCamp){p.atlasCamp=false;gain(p,3);log('安营扎寨 · 摸3')}
     if(p.atlasGate){
       const c=popDeckCard();discard(c);
       const ok=c?.suit===p.atlasGate;
-      log('天门阵 '+(c?.suit||'空')+' '+(ok?'获2甲摸2':'摸1'));if(ok)p.shield+=2;gain(p,ok?2:1);p.atlasGate=null;
+    log('天门阵 '+(c?.suit||'空')+' '+(ok?'获3甲摸3':'摸2'));if(ok)p.shield+=3;gain(p,ok?3:2);p.atlasGate=null;
     }
     fire(p,'start');
   }
-  function onCard(p,d,card){
-    if(p.atlasLamps?.delete(card.color)){card.color==='red'?heal(p):ward(p);log('连灯阵 · '+(card.color==='red'?'红灯':'黑灯'))}
-    if(p.atlasRoad&&d.slot&&!p.atlasRoad.has(d.slot)){gain(p,2);p.atlasRoad.add(d.slot);log('开道阵 · 摸2')}
-    if(p.atlasInk&&d.cat==='trick'){gain(p);p.atlasInk=false;log('松烟砚 · 摸1')}
+  function onCard(p,d,card,slot=d.slot){
+  if(p.atlasLamps?.delete(card.color)){const red=card.color==='red'&&wounded(p);if(red)heal(p);else p.shield+=card.color==='red'?1:2;log('连灯阵 · '+(red?'回1血':card.color==='red'?'得1甲':'得2甲'))}
+    if(p.atlasRoad&&slot&&!p.atlasRoad.has(slot)){gain(p,2);p.atlasRoad.add(slot);log('开道阵 · 摸2')}
+  if(p.atlasInk&&d.cat==='trick'){gain(p,2);p.atlasInk=false;log('松烟砚 · 摸2')}
     fire(p,'card',{card,d,prev:p.atlasSuit});p.atlasSuit=card.suit;
   }
   function finish(p){
-    if(p.atlasSilent&&!p.dmgDealtThisTurn){heal(p);find(p,c=>def(c).eff==='dodge');log('偃旗息鼓 · 休整')}
-    if(p.atlasClock){const n=Math.min(3,Math.floor(p.cardsPlayedThisTurn/3));gain(p,n);log('漏刻阵 · 摸'+n)}
+  if(p.atlasSilent){if(!p.dmgDealtThisTurn)heal(p);find(p,c=>def(c).eff==='dodge');log('偃旗息鼓 · 休整')}
+  if(p.atlasClock){const n=Math.min(4,Math.floor(p.cardsPlayedThisTurn/2));gain(p,n);log('漏刻阵 · 摸'+n)}
     fire(p,'end');
     p.atlasSilent=p.atlasClock=p.atlasPivot=p.atlasOil=false;p.atlasLamps=p.atlasRoad=null;
   }
   function respond(p,need){
-    if(p.atlasReserve&&need==='dodge'){find(p,isCut);plan(p);p.atlasReserve=false;log('伏兵阵 · 补给')}
+    if(p.atlasWard138&&need==='nullify'){p.atlasWard138=false;gain(p);ward(p);log('锦囊护身 · 摸1、获1甲')}
+  if(p.atlasReserve&&need==='dodge'){find(p,isCut);addStrat(p,2);p.atlasReserve=false;log('伏兵阵 · 补给')}
     fire(p,'respond',{need});
   }
-  function resistDamage(p,src,dmg,type){
+  function resistDamage(p,src,dmg,type,card){
     if(dmg<=0)return dmg;
-    if(p.atlasTrap&&src?.alive&&src!==p){drop(src);p.atlasTrap=false;log('蒺藜阵 · 反制')}
+  if(p.atlasTrap&&src?.alive&&src!==p){drop(src);if(src.hand.length>=3)drop(src);p.atlasTrap=false;log('蒺藜阵 · 反制')}
     if(p.atlasMirror&&p.strat&&dmg>1){p.atlasMirror=false;addStrat(p,-1);dmg=1;log('照壁阵 · 减伤')}
-    const x={src,dmg,type};fire(p,'resist',x);return Math.max(0,x.dmg);
+    const x={src,dmg,type,card};fire(p,'resist',x);return Math.max(0,x.dmg);
   }
   function missed(p,t,card){
     if(p.atlasPivot&&!p.hand.includes(card)){
@@ -13689,16 +13979,23 @@ const Atlas = (() => {
   }
   function status(p){
     const list=[];
-    for(const [key,name] of Object.entries({Trap:'蒺藜',Mirror:'照壁',Camp:'扎寨',Reserve:'伏兵',Oil:'桐油',Silent:'偃旗',Clock:'漏刻',Pivot:'回锋',Road:'开道',Short:'下回合短射程',Ink:'松烟',Cease:'收兵'}))
+    for(const [key,name] of Object.entries({Ward138:'锦囊护身',Hour138:'计日程功',Trap:'蒺藜',Mirror:'照壁',Camp:'扎寨',Reserve:'伏兵',Oil:'桐油',Silent:'偃旗',Clock:'漏刻',Pivot:'回锋',Road:'开道',Short:'下回合短射程',Ink:'松烟',Cease:'收兵'}))
       if(p['atlas'+key])list.push(name);
     if(p.atlasGate)list.push('天门'+p.atlasGate);
     if(p.atlasLamps?.size)list.push('连灯'+(p.atlasLamps.has('red')?'红':'')+(p.atlasLamps.has('black')?'黑':''));
     return list.join(' · ');
   }
   for(const d of CARD_DEFS){
+    if(d.cat==='equip'){
+      d.desc=d.desc.replace(/^(武器|防具|坐骑|宝物)：/,'');
+      d.passive=d.desc;
+      if(d.slot==='weapon')d.rangeBonus=LONG_WEAPON_2.has(d.id)?2:LONG_WEAPON_1.has(d.id)?1:0;
+      const position=d.rangeBonus?'射程+'+d.rangeBonus+'。':OFF_MOUNT_IDS.has(d.id)?'进攻距离−1。':DEF_MOUNT_IDS.has(d.id)?'被攻击距离+1。':d.slot==='treasure'?'手牌上限+1。':'';
+      d.desc+=position+fitText[d.slot];
+    }
     if(d.cat==='era'&&d.hook)d.desc='【全场·2轮】'+d.desc;
     if(d.action&&d.target==='enemy'&&d.cat==='trick')d.desc+='可无懈。';
-    if(d.strat)d.desc+=' 出牌+'+d.strat+'谋。';
+    if(d.strat&&d.id!=='nullify')d.desc+=' 出牌+'+d.strat+'谋。';
   }
   CARD_DEFS.push({id:'sun_blessing',name:'祥学赐福',cat:'trick',target:'self',eff:'sun_blessing',copies:1,icon:'凤',fresh:true,
  desc:'全牌堆仅一张。封存原将全部状态与剩余手牌、装备和判定牌。满血孙宏祥登场，另摸至手牌上限。含本轮共三轮，或体力耗尽立即复原。旧牌原样归还。赐福期间觉醒视为打出《九阴祥经》，满血换牌并重计三轮。不可手动叠加化身。'});
@@ -13706,7 +14003,7 @@ const Atlas = (() => {
   CARD_DEFS.push({id:'nine_yin',name:'九阴祥经',cat:'trick',target:'self',eff:'nine_yin',copies:1,icon:'卷',fresh:true,
     desc:'全牌堆仅一张。封存原将、手牌、装备和判定，化为满血孙宏祥·玄卷判官，持 3 墨，另摸至上限。含本轮共三轮，或化身体力耗尽立即复原。临时牌弃置，旧牌原样归还。两张化身牌不可叠加。'});
   byId.set('nine_yin',CARD_DEFS.at(-1));
-  return {reason,fire,prepare,finish,onCard,respond,resistDamage,missed,hitTarget,area,status,note};
+  return {reason,fire,prepare,finish,onCard,respond,resistDamage,missed,hitTarget,area,status,note,fit,fitReady,fitText};
 })();
 function transformation137(id){return id==='sun_blessing'||id==='nine_yin'}
 const CARD_MAP = Object.fromEntries(CARD_DEFS.map(c => [c.id, c]));
@@ -17609,7 +17906,7 @@ const TurnWait = (() => {
 const MODE_DECK_SIZES = { 'tome': 680, 'nian': 680, '1v1': 300, 'hotseat': 300, '3p': 460, 'doudizhu': 460, '5p': 680, '8p': 960, 'guozhan': 680, 'boss': 680, 'endless': 960 };
 // 每千张常规牌的席位。多人局控制群攻和跳阶段的密度，八人局略增单体进攻。
 const DeckPlan = (()=>{
-  const names=['杀与穿云矢','闪避','急救','酒','护甲','基本辅助','单体计策','调度补给','群体锦囊','无懈','延时','装备','阵法','时代'];
+  const names=['杀与穿云矢','闪避','急救','酒','护甲','基本辅助','单体计策','调度补给','群体锦囊','无懈','延时','武器','阵法','时代','防具','坐骑','宝物'];
   const quotas=[
     [215,150,75,20,45,30,115,65,25,45,35,110,50,20],
     [220,140,70,20,40,30,120,65,30,45,40,110,50,20],
@@ -17627,7 +17924,8 @@ const DeckPlan = (()=>{
       return 5;
     }
     if(d.cat==='trick')return d.eff==='nullify'?9:d.target==='all'?8:d.target==='enemy'?6:7;
-    return {delayed:10,equip:11,tactic:12,era:13}[d.cat];
+    if(d.cat==='equip')return {weapon:11,armor:14,mount:15,treasure:16}[d.slot];
+    return {delayed:10,tactic:12,era:13}[d.cat];
   }
   const weights={
     slash:115,fire_slash:11,thunder_slash:10,ice_slash:11,poison_slash:11,shadow_slash:10,pierce_arrow:8,
@@ -17642,7 +17940,7 @@ const DeckPlan = (()=>{
   const groups=names.map(()=>[]);
   for(const d of CARD_DEFS){
     const i=bucket(d);if(i<0)continue;
-    d.copies=weights[d.id]??[1,1,1,1,1,4,4,4,3,1,3,2,3,1][i];
+    d.copies=d.series137?.startsWith('锦囊')?2:weights[d.id]??[1,1,1,1,1,4,4,4,3,1,3,2,3,1,2,2,2][i];
     d.pool=i;groups[i].push(d);
   }
   const totals=groups.map(g=>g.reduce((n,d)=>n+d.copies,0));
@@ -17652,6 +17950,13 @@ const DeckPlan = (()=>{
     const out=row.map(n=>Math.floor(size*n/1000));
     const order=row.map((n,i)=>[i,size*n%1000]).sort((a,b)=>b[1]-a[1]);
     for(let i=0,left=size-out.reduce((a,b)=>a+b,0);i<left;i++)out[order[i][0]]++;
+    // 装备从约11%到13%。只从基本辅助、调度、延时和阵法小幅转出；不动杀闪桃酒和无懈。
+    const more=Math.round(size*.13)-out[11],donors=[5,7,10,12];
+    for(let i=0;i<more;i++)out[donors[i%4]]--;
+    out[14]=Math.round(size*.026);
+    out[15]=Math.round(size*.04);
+    out[16]=Math.round(size*.024);
+    out[11]+=more-out[14]-out[15]-out[16];
     return out;
   }
   function estimate(d,slots){return transformation137(d.id)?1:d.pool==null?2:slots[d.pool]*d.copies/totals[d.pool]}
@@ -18025,14 +18330,18 @@ if(m.festival){
   };
   // 旧信按完整附件挑选，名单不随账号领取进度变化。新信不参与旧批次加赠。
   function mailList(){
+    const surge1381={id:'surge1381',title:'V138.1 山海劫 · 咒潮补偿',date:'2026-12-29',season:'sea134',from:'赤坂 朔',comp:true,full1125:true,credit:28000,
+      text:'主公，今夜海面上响起了第二道钟声。\\n\\n见敌人吟唱，先看截咒要用哪一类牌。手里若只剩一张御，别忘了备式里还有回桨。\\n\\n随信附上 28 CNY 游戏内信用卡额度。尚未开卡的额度会先暂存，免费开卡后自动入账。每份存档限领一次。'};
+    const cavalry138={id:'cavalry138',title:'V138 整军备战 · 更新补偿',date:'2026-12-29',season:'stars',from:'赤坂 朔',comp:true,full1125:true,gems:1,
+      text:'主公，第二副马鞍已经备好。\n\n这次出征，可以一骑追敌，一骑护身。兵器与锦囊也有了新用法，记得翻翻万象牌谱。\n\n随信附上 1 颗钻石。此信永久保留，每份存档限领一次。'};
     const storm={id:'storm134',title:'山海劫 · 千相惊涛补给',date:'2026-12-27',from:'赤坂 朔',season:'sea134',
       comp:true,credit:135000,gems:2,
       text:'主公，海上起风了。\n\n新航程里，敌人会护住受伤的同伴。若你连续出锋，记得留一张御，防他们趁隙追击。\n\n随信补发信用卡额度 135 和钻石 2 颗。未开卡的额度会暂存，免费开卡后自动入账。'};
-    if(!window.WSS_ITEMS)return [...azirLetter136(),storm];
+    if(!window.WSS_ITEMS)return [surge1381,cavalry138,...azirLetter136(),storm];
     const dream136={id:'originGift136',title:'V136 梦羽长明 · 更新补偿',date:'2026-12-28',season:'stars',comp:true,full1125:true,
       text:'主公，月轮升起时，别急着收起梦羽。\n\n这一次，你可以从容看完花开，也能在出招前看清每一点体力换来的收益。\n\n随信附上 128 张 RTX 5090，领取后可在天机阁招募。',items:{[Club82.id]:128}};
     const sky=Credit89.letters().find(m=>m.id==='comp89');
-    return [...azirLetter136(),dream136,storm,jubilant1125(),brushGift123(),enrich1125(sky)].map(m=>({...m,from:'赤坂 朔'}));
+    return [surge1381,cavalry138,...azirLetter136(),dream136,storm,jubilant1125(),brushGift123(),enrich1125(sky)].map(m=>({...m,from:'赤坂 朔'}));
   }
   // 签到、节礼、会籍退款和历史抽奖差额单独留在万史历。
   function parcels134(){
@@ -18096,7 +18405,8 @@ const taken=plusDay1125(l);
     }
     if(l.legacy&&!taken)preview='<b>随机随礼 × '+Gifts813.previous().total+' 份</b>';
     if(l.id==='azirGift136'&&l.heroId)preview='<b class="money1125 azir136">阿兹尔 · 永久解锁</b>';
-    if(l.credit)preview+='<b class="money1125 credit134">信用卡额度 +'+Number(Credit89.fmt(l.credit)).toLocaleString('zh-CN',{maximumFractionDigits:3})+'</b>';
+    if(l.id==='surge1381')preview+='<b class="money1125 credit134">信用卡额度 +28 CNY</b>';
+    else if(l.credit)preview+='<b class="money1125 credit134">信用卡额度 +'+Number(Credit89.fmt(l.credit)).toLocaleString('zh-CN',{maximumFractionDigits:3})+'</b>';
     $('gift81').innerHTML=money+Gifts813.caption(loot)+preview;
     const inside=$('inside1125');
     inside.hidden=l.index1125==null;
@@ -18112,6 +18422,8 @@ const taken=plusDay1125(l);
   }
   $('mail-jump123').onclick=()=>{ $('game-announcements').close();mail('brush123') };
   $('mail-jump1125').onclick=()=>{ $('game-announcements').close();mail('worlds1125') };
+  $('mail-jump1381').onclick=()=>{ $('game-announcements').close();mail('surge1381') };
+  $('mail-jump138').onclick=()=>{ $('game-announcements').close();mail('cavalry138') };
   $('mail-jump134').onclick=()=>{ $('game-announcements').close();mail('storm134') };
   $('letters81').onclick=e=>{const b=e.target.closest('button');if(b)mail(shown[+b.dataset.letter],calendar134)};
   $('claim81').onclick=()=>{
@@ -18422,6 +18734,11 @@ const MUSTER_BOOK={mythic:'首次触发职业时得 1 甲并摸 1 牌',legendary
 function prepareSecondSeat(a){
  a._rear112=true;
   a.uState.stealth=true;drawCards(a,1);
+  // 只取牌堆里已有的实体牌。自定义牌组仍按原顺序发牌。
+  if(!G.custom81&&!a.hand.some(c=>CARD_MAP[c.id].cat==='equip')){
+    const i=G.deck.findLastIndex(c=>CARD_MAP[c.id].cat==='equip');
+    if(i>=0)a.hand.push(...G.deck.splice(i,1));
+  }
 }
 function cadence110(a){
  if(a.isDragon)return;
@@ -18897,7 +19214,8 @@ function fatigueCost(a){
   const first=G.mode==='3p'&&G.trial67.id==='wind'?36:G.mode==='1v1'&&['mirror','forge'].includes(G.trial67.id)?24:0;
   if(first)return Math.max(0,1+Math.floor(((a.turnsTaken||0)-first)/2));
  }
- if(G?.mode==='guozhan'&&!G.isOnlineMatch&&!G.isTutorial&&!G.trial67&&!a.isDragon&&a.alive&&(a.turnsTaken||0)>=22){
+ const classicThree=G?.mode==='3p'&&!G.extraOpts?.festival&&!G.extraOpts?.trial&&G.extraOpts?.crane==null&&!G.saga129&&!G.custom81;
+ if((classicThree||G?.mode==='guozhan')&&!G.isOnlineMatch&&!G.isTutorial&&!G.trial67&&!a.isDragon&&a.alive&&(a.turnsTaken||0)>=22){
   return Math.min(5,1+Math.floor((a.turnsTaken-22)/2))
  }
 
@@ -19118,7 +19436,7 @@ const Ruse112=(()=>{
   }
   switch(m){
    case 'anvil':if(a.equips.weapon){a.shield+=2;heal()}else{if(!salvage(a,c=>CARD_MAP[c.id].cat==='equip'))draw();gain()}break;
-   case 'cavalry':range(1);if(a.equips.mount||t.equips.mount){await hit(1,'pierce');if(t.alive&&!G.over)mark('frost')}else{draw();a.shield++}break;
+   case 'cavalry':range(1);if(Saddle137.any(a)||Saddle137.any(t)){await hit(1,'pierce');if(t.alive&&!G.over)mark('frost')}else{draw();a.shield++}break;
    case 'scales':{const n=Math.max(0,Math.min(2,t.shield,(a.maxShield??a.maxHp)-a.shield));if(n){a.shield+=n;t.shield-=n;if(sk.e==='ruse112_1026'&&!t.shield)draw()}else{gain();await hit()}break}
    case 'banner':if(t.hp>a.hp){draw();await hit(1,'pierce')}else{if(t.shield)t.shield--;mark('burn')}break;
    case 'embers':{const n=Math.min(2,a.marks.burn);a.marks.burn-=n;if(!n)draw();for(let i=0;i<Math.max(1,n);i++)mark('burn');break}
@@ -19193,7 +19511,7 @@ const Ruse112=(()=>{
    case 'lantern':score+=late||!a.hand.length?-3:a._lastSchoolCard?1:0;break;
    case 'archive':score+=!late&&a.hand.some(c=>['trick','tactic'].includes(CARD_MAP[c.id].cat))?1:0;break;
    case 'anvil':if(a.equips.weapon&&a.hp<a.maxHp)score+=2;break;
-   case 'cavalry':if(t.equips.mount||a.equips.mount)score+=1.7;break;
+   case 'cavalry':if(Saddle137.any(t)||Saddle137.any(a))score+=1.7;break;
    case 'scales':if(t.shield>=2&&a.shield<=1)score+=2.5;break;
    case 'banner':score+=t.hp>a.hp?1.7:-.5;break;
    case 'embers':score+=a.marks.burn?3:0;break;
@@ -20528,9 +20846,21 @@ function refreshLabels112(){
 refreshLabels112();
 
 
-const chapters112=[["第一局，跟着按钮走", ["先来一次不会输的演习｜打开规则，点「进入 16 步实战教学」。跟着发亮区域点选手牌和目标，练完过牌、战术、发动技能、出杀、觉醒、重铸、拖牌和弃牌。教学局固定了手牌、对手和部分数值，并免去史传修习费用及相应奖励。正式对局要重新检查你的起手和谋略。", "不认识任何牌也能开始｜点「闯关练习」的第 1 题，观察体力条下的血、甲、牌、谋。点一张桃，再看变化行。过关后读原因，点下一题。想看看错误选择会怎样，按重开本题，先用盾再看体力。练习不消耗体力，不计战绩。每题首通有 8,888 元宝、88 声望、军令和 RTX 5090，全通另送钻石。借来的武将不会加入收藏。", "想玩指定武将｜点「查武将」，搜姓名、编号、技能名或职业。选一人，看最上方的手牌、护甲和谋略，再找一项想触发的收益。点「用这名武将试招」，先看标准局面，再试残血或重甲。想试满充能大招，切到满充能再发动。", "如何获胜｜新手推荐单挑。将对手体力打到 0 或以下并让救援失败，自己仍存活便能取胜。多人局的胜利目标跟模式和身份走，开局先读阵营提示。练习木人只用于对比一次结算，不会代替真实对手出完整回合。"]], ["把第一回合拆成六步", ["准备｜查看本回合的标记、职业状态、技能冷却和持续效果。上轮放出去的伏兵可能在这里失效或兑现。不要把队友的准备阶段当成自己的刷新点。角色上方的护甲不会自动等量换成体力。", "判定｜如果头像边有延时牌，先看哪张后放。翻出判定牌后，根据花色决定本回合是否跳过摸牌或出牌等。手里有能应对的牌时按响应框处理。被跳过出牌时，少做一轮进攻计划，观察自己能留几张防守牌。", "摸牌｜看新增手牌，确认杀、闪、桃、装备和过牌锦囊有没有成组。摸牌总数会受技能、身份和印记影响。手牌再多也不保证能全部留到回合外。", "出牌｜对自己使用的牌先选牌，再点使用。需要目标时，选牌或技能后点高亮头像。若目标不亮，检查攻击距离、目标是否存活、杀次数、谋略或当前响应。可取消待选目标，已结算的出牌无法撤回。", "弃牌｜点击结束出牌。超出上限要处理多余手牌，手选需要弃置的牌再确认。智能弃牌会把已经选中的牌算进去、补足剩余张数并立即确认。想留下关键闪或桃时，自己选更稳妥。", "结束｜等结束阶段的补牌、清算和换席完成。轮到别人时仍可能问你是否出闪、打无懈或救人。状态未结算前反复点同一个按钮不会增加一次攻击机会。"]], ["第一手的三种选择", ["手里有杀、酒、闪和桃｜先看目标有几层护甲。对方手牌很多，第一张杀可能被闪掉。能先用过河拆桥削掉一张手牌，往往比直接喝酒稳妥。满血时别消耗桃。对方下一手能出杀时尽量留闪。", "手里缺杀｜先打无中生有，再看新牌能否接技能。没有过牌手段就考虑重铸闲牌。谋略够 3 点也可选运筹帷幄。别为了追杀把本回合仅有的防守牌换光。", "手里只有进攻牌｜先确认本回合能不能结束战斗。不能时，装备防具或使用盾，给自己留一次失误空间。先交防守牌会降低手牌数，有时能打开少手牌条件，有时会关闭手牌至少 4 张的加成。", "算一个例子｜对手有 2 甲、3 血，你有普通杀、酒、2 谋略。喝酒和破阵后，杀若命中且没有其他修正，直扣 3 血并保留对手 2 甲。若对方有闪，先找必中或拆牌。对方有免伤时，穿甲也不保证击倒。"]], ["血、甲、手牌与距离", ["看懂体力条｜当前体力决定能否存活，也是手牌上限的基础。默认留牌上限从当前体力算，至少 1 张。技能、装备、阵营关系和时代效果还能加减。宏学通贯让上限再加 1，扩充手牌上限的专门技能可再加 3。多留一张牌可能意味着下一轮多一次救援。", "护甲的上限｜普通角色的护甲上限等于体力上限，巨龙另有上限。普通伤害先扣甲再扣血。破坏护甲、护甲抵伤和无视护甲是三件事。前者直接移除甲，中者拦截伤害，后者可能让体力减少而护甲仍在。", "怎么判断够不够远｜看技能是否注明无视距离，再看武将射程、装备和临时距离调整。通常从存活座位沿两个方向取较近者。两个人隔着多名玩家时，疾行能让这回合的进攻多够到一格。自己有更长射程不代表被攻击时也更远。", "贴身也有用｜基础射程为 1 的人物，贴身造成符合条件的普通或元素伤害时，本周期首次可得 1 谋略和 1 战意。累积到 3 战意消耗 3 层，使该击加 1 并穿甲。看见战意接近 3 时，先确认攻击距离再决定谁来吃这一击。"]], ["谋略和五种战术", ["先算余额｜常规上限为 6，特定身份和模式可能调整。武将详情会列出普通起手。先看史传花多少，再留下一次想用的战术费用。例如 4 谋略可以先花 2 发动调度，再花 2 破阵。若先花 3 摸牌，剩 1 就不能立即调度。", "疾行突袭 · 2｜本回合的进攻距离缩短 1。多名角色存活时用来够到后排。只剩两名角色时，它也能满足明确注明单挑疾行替代的远距条件。已经打得到目标时，先想想是否值得触发拓路或借令。", "蓄势破阵 · 2｜下一次符合结算的伤害加 1 并穿甲。已有破阵不能重复购买。同类效果覆盖成一次，无法通过连续购买滚高伤害。若先发动伤害技能，破阵可能先被技能用掉。若杀被闪避，通常不会进入伤害结算。", "固若金汤 · 4｜至多增加 2 甲。距离上限只差 1 就只能加到 1，已经满甲时不会支付。对手以穿甲为主时，可把这些谋略用于过牌或进攻。", "运筹帷幄 · 3｜摸 2 牌。过牌本身不算打出一张锦囊，不能靠这个动作给授业凑类别。若手牌已大幅超过上限，先考虑能不能用掉新牌。", "奇袭破敌 · 4｜选一名其他角色，先造成 1 点穿甲伤害，再给仍存活的目标 1 层感电。感电给下一击用。反击已经导致终局时，不再向胜者补挂感电。目标准备免伤时，先判断是否值得花 4 点消耗它。"]], ["技能按钮为什么灰了", ["看技能类别｜主动技可以在出牌阶段点击。锁定、觉醒、使命和大部分被动技看触发条件自动结算。转换技每次成功使用会切换状态，以按钮当前展示的一面为准。限定技满足条件并使用后，本局不能再靠补充充能重复发动。", "看手里能支付的牌｜要求黑色时只能选黑桃或梅花，要求红色时选红桃或方块，要求红桃则只有红桃有效。对方没有手牌时不能进行需要双方都有手牌的交换。部分技能另有装备、充能和射程要求。", "先选后付｜无装备时熔铸要选两张牌，两张选全才一起支付。选了第一张又取消，原牌还在原位。交换、移花接木和黑牌夺取也会先核验手牌和目标。已经决定付费并完成效果后，不再回退。", "再看次数和冷却｜主招和变招共享使用机会。点过其中一招后，即使还能负担费用，另一招也会停用。本回合限一次、下个自身回合休整、本局限一次分别表示三种恢复规则，补手牌不能绕过其中任意一条。"]], ["史传主招和变招", ["两条路线｜2,127 名拥有史传的武将保留主招，并且获得一种基于个人打法安排的变招。余下 49 名采用专属搭配。打开查将看同源的两项名称。先试按主招，再重开试变招，比看身价更容易找到合适打法。", "加成看哪个时间点｜发动时先看当下的手牌、体力、谋略、装备、距离和目标状态。之后结算修习、技能和符合条件的奖励。举例来说，条件是自己无甲，发动前有 1 甲，本招后来花掉那层甲也不会补发奖励。", "满足条件再点还是先点｜奖励若要求手牌至少 4 张，当前正好 4 张，优先发动。若要求手牌不超过 3 张，先打出一张再考虑。要求本回合未出牌时，技能和战术通常不会消耗打出手牌的记录，出装备则会计数。", "条件与目标｜目标有甲、目标牌数更多、距离为 1 都需要选定具体对手。对甲厚目标有额外效果的技能，可能对无甲角色更适合用另一招。自由试招会显示当前木人能触发的加成。若主效果已经结束战斗，后续奖励不继续结算。"]], ["修习如何算账", ["只认武将配置｜修习写在个人的史传和变招末尾。两种招式共用首次、次数和休整。不会按玩家输赢或付费情况改变。主副将有各自的史传时分别记账，职业和品质补给取主将。", "需要准备资源｜用计花 1 谋略，调度花 2。筹划花 1 并休整，决策花 2 并休整，按兵和蓄锐都花 3 并休整，蓄锐另有小体力起手限制。假如你在自己的第 2 个回合使用休整技，第 3 个不能用，第 4 个才恢复。", "次数有限的收益｜从容在本局首次得 1 谋略，伏兵在首次摸 1 牌并得 1 甲，储备只奖励前两次。首次用变招也会占用这个奖励。由于护甲和谋略有上限，必要时要先花掉一部分。", "连续行动收益｜整军每次摸 1 牌、得 1 甲。安营有一次在带伤时把甲换成回复。续战摸 1 并回 1，满血改得甲。振旅在续战基础上首次还会获得破阵。破围每次摸 1、得 1 甲并获得破阵。破阵不能自行叠出多层。"]], ["品质、起手与后手", ["先看个人起手｜普通对局默认发 4 牌、2 谋略，额外物资和轻体力补给按武将配置调整。部分武将会增减一张起手牌或改变初始甲与谋略。小体力起手加摸适用于上限至多 6 的常规非巨躯人物及相应至臻，蓄锐除外。传世名宿体力上限恰为 7 也有额外 1 牌。", "百战良将与九州名将｜良将入场得 1 甲，能帮你扛第一下普通伤害。名将首次触发自己的职业能力时，额外得 1 谋略。对手品质不会再临时触发额外的低品质补偿，身价也不直接换算成单次伤害。", "绝代史诗与传世名宿｜史诗第一次用战术返 1 谋略，当时无甲另得 1 甲。名宿首次真正扣血后存活则摸 1、得 2 甲并回 1 血。穿甲可以造成这次扣血，但纯扣甲不会触发。对方已交这份补给，再考虑投入第二波。", "无双神将与至臻典藏｜神将首次触发职业时摸 1 并得 1 甲。至臻体力上限至多 7 时入场得 1 甲，部分另有个人物资。至臻本命绝技以满充能起步，其他绝技按个人规则。孙宏祥以每回合的职业、授业和准备效果为主。", "标准单挑的后手｜标准本地单挑和同屏双人中，后手多 1 牌，有一次潜伏减伤。第一次进入出牌阶段前，通常伤害不能把后手打到 2 血以下，已经低于 2 不会因此回血。进入出牌阶段后保护消失。活动、教程和联网房间不套用这套额外后手物资。"]], ["看懂一次伤害", ["先看牌有没有命中｜杀先过是否能响应和是否打出闪。成功闪避时，通常不结算这张杀的直接伤害和附带元素，已经触发的出牌事件仍可能生效。不可闪只能关闭闪这一道门。", "再看伤害修正｜牌面基础值可能已包含酒、特定技能和元素杀的基础加成。进入伤害后再算贴身、破阵、额外强击、感电和武将修正。之后检查免伤、方阵、转移、减伤和挡伤。个别反击会在原攻击完成之前先结算。", "护甲示例｜目标有 2 甲。3 点普通伤害先移除 2 甲，再扣 1 血。若是 3 点穿甲，护甲保留而扣 3 血。若技能先卸 1 甲再打 1 点普通伤害，剩下的甲仍能挡住这 1 点。技能卸甲不等于护甲成功挡伤。", "打开复盘｜战斗中点开记录，选择伤害复盘。最近 48 笔按发动先后编号，点击一行看各步骤。直扣表示伤害入账值，体力前后还受回复、救援或连锁影响。编号旁的转折符号表示嵌套伤害。闪掉的杀没有进入伤害流程，去出牌记录找。"]], ["元素、印记和防线", ["火与霜｜灼烧威胁后续体力，冰霜影响摸牌节奏。两者与护甲分开记录，靠堆甲不能清除标记。对手正要进入准备和摸牌阶段时，先考虑施加元素能否比一笔普通伤害带来更多收益。", "感电｜进入伤害的目标每次消耗 1 层并让伤害增加 1。之后仍有减伤、免伤和护甲。看见感电减少却没有掉血，先查复盘。普通火、霜、感电各自最多 3 层，不要把同一种印记连续叠到溢出。", "延迟爆印｜埋下后等目标准备阶段引爆，每层 2 点穿甲。若埋印者此前让目标实际掉血，可以提前引爆，每层改为 1 点穿甲。提前引爆不再额外摸牌。目标马上出手且血量很低时，抢先引爆可能更重要。", "其他标记｜战意、星阵、诗墨、印玺和武将专属标记各有规则。净化基础元素通常只处理火、霜、感电。延时锦囊、爆印和挂在对手身上的变招要分别看清理条件。"]], ["变招不是按亮就赚", ["伏兵与绕行｜给目标布设等待锦囊或装备的变招时，先想对方是否必须出这些牌。对方可以选择先用基本牌，或干脆改走战术。闯关第 17 题先设伏再让木人过牌，重开后颠倒顺序，观察前一次出牌为何不会补算。", "封令与借令｜有的变招监听目标下令，有的监听自己下令。对手谋略不够时，用封令可能白等。自己准备疾行时，先用借令类招式可以同时得到距离和攻击机会。预留谋略支付前置费用，否则后一步会变灰。", "延后发生的收益｜有些效果在下一次挡伤、第一次出杀、第一次真正受伤或下次准备时结算。触发一次后从待办中移走。伤害复盘顶部列出与你相关的待触发变招、来源和对策。别把同名图标当作额外次数。", "主招案例｜先用留营，再由护甲挡住伤害，就能把防御换成手牌。若面对穿甲，没挡到时就只能等下次准备的保底。合约则让双方过牌，自己先得甲，违约时再补甲并让对方付出手牌。两者都值得提前发动，适合的对手不同。"]], ["充能、觉醒和使命", ["先看两个门槛｜看充能条是否到顶，再看冷却、次数、支付与目标是否合法。普通绝技入场至少按上限的 35% 起算，至臻普通绝技为 50%，标为至臻本命的绝技初始满充。准备阶段另补常规 15% 或本命 25%，按上限取整且不超过上限。特殊模式可能再给补充。", "怎么继续充能｜查看技能的充能提示。攻击、承伤、护甲抵挡、治疗、破甲等事件可根据绝技配置补充进度，已使用的限定技不会因为进度条变化而多一次。自己回合中途充满时，可以在结束前再检查一次。", "觉醒与衍生｜觉醒是达到条件自动触发，可能改变体力上限并增加技能。看到新按钮先读费用，再决定是否要付牌。濒危觉醒不等于死亡免疫，若致命一击直接让你进入救援，要先想办法存活。", "使命可能失败｜使命会观察累计伤害、强制失牌、存活轮次或其他目标。成功和失败只会走其中一条。看清第几轮检查及失败条件。单挑缺少多人击杀机会时，部分使命有累计伤害替代要求，按个人条目查看。"]], ["诸葛亮 · 先选星，再定攻守", ["开局看什么｜找出卧龙观星、空城绝阵和七星续命。先算这一回合能否用杀。如果能，取黑星的冰霜、感电和必中很有价值。若手牌里没有杀，又处在危险血量，红星的护甲与回复更直接。", "实际点法｜点观星，选目标，从牌堆顶的三张里取一张，未取的保持相对顺序。取消不花次数。成功得 1 谋略，续命尚未消耗时另充 12 点。红牌给自己 1 甲，目标灼烧，自己体力不超过 3 时再回 1 血。黑牌给目标冰霜、感电各一层，本回合下一张杀不可闪。", "空城看手牌｜自己每次准备刷新一次防线。至多 2 张手牌时，首次符合条件的伤害会被免去，并补 1 甲和 1 谋略。手牌至少 3 张时，首次达到 2 点的重击改为减 1 并摸 1。两种效果共用机会。还有一次用黑桃牌当无懈的机会，要考虑会不会打乱自己的留牌。", "点灯还是留灯｜充满后主动使用可摸 2 牌，重置出杀和重铸，下两笔伤害各加 1 并穿甲。保留满灯到濒死则自动消耗，体力回到 2 并清掉灼烧。两条路径共用全局一次。如果手里有第二张杀，且能结束战斗，可以先打一张再点灯。", "对手怎么打｜看他的手牌数和灯。先用较小的攻击逼出低手牌空城，下一笔再投入高价值伤害。三张以上时轻击不会消耗重击防线。看见他主动点灯后，记得他失去了在濒死时自动续命的机会。"]], ["孙宏祥 · 三类授业", ["准备阶段留一层甲｜百祥赐福在准备时补 1 甲。进入准备时已经有甲，再得 1 谋略和破阵。若上一轮可以用闪保住最后 1 甲，下一轮有机会多出一笔穿甲伤害。别让无关的小伤害先花掉破阵。", "宏学通贯｜摸牌阶段多摸 1，手牌上限加 1。每个自身回合的首张普通锦囊或奇谋多摸 1。打出第一张无中生有，先少一张，再摸两张外加一张，净增两张。第二张同类牌没有这笔额外摸牌。", "授业按已经打出的种类计｜尚未出牌或只出一类时，摸 1 并造成 1 普通伤害。两类时摸 1，回 1 血，满血换成 1 甲，再造成 1 穿甲。三类及以上时保留补给，随机弃目标 1 手牌，穿甲提高到 2。对方没手牌也能吃到伤害。", "实操路线｜先用盾，再打无中生有，接诸葛连弩。此时基本、锦囊、装备三类已经齐全。检查提示后使用杏坛宗师。两张不同名字的基本牌仍是同一类。发战术、拿牌、获得装备和手里持有不同类都不能替代成功出牌。", "什么时候换招｜没凑齐牌类时可试因材施教，观察补到哪一类。对手护甲很厚时也可选择拆甲供队友追击。授业和变招当回合只能二选一。对手可以提前拆掉他的关键装备牌、压手牌数量，或在他准备前破掉最后一层甲。"]], ["让每个职业上场", ["先问一个问题｜你打算用哪一个动作触发职业？出门前只记这一条，比背整套技能容易。以下职业效果从对局规则表读取。每个自身准备周期通常只发动一次，双将以主将职业为准。"]], ["怎样安排出牌顺序", ["先拆再攻｜目标只有两张手牌，可能藏着闪。先用拆牌类效果降低防守资源，再打需要命中的牌。若你的技能要求对方手牌多，先读条件再决定拆不拆。目标空手会直接关闭某些手牌交换。", "先穿再拆｜你有一笔穿甲和一张普通杀，对手 2 甲。若某招要求目标有甲，先兑现这个条件，再用穿甲压血。若后续攻击都不穿甲，先卸甲更合算。没有一种固定顺序适合所有人。", "先用还是等下轮｜点亮的伤害招可以逼出免伤，也可能替对手触发低血觉醒。准备交大招前，记住对方有没有留灯、首伤防线和可救援队友。只剩一张价值很高的牌时，最好别在没看清支付要求前点熔铸。", "反打例子｜你有两层甲，对方有反击。主动伤害刚好能打穿对方护甲并不代表自己安全。看复盘中带转折符号的单独记录，先确认反伤什么时候到，再决定要不要提前用桃。"]], ["锦囊、延时牌和响应", ["想用闪却点不动｜闪通常只在需要你回应杀或特定群攻时出现。等响应框显示有效牌，选中后确认。目标不可闪、没有合格牌或已结算时不会再给补出窗口。对方已经出杀后再点自己的主动技能通常来不及。", "无懈用在什么时候｜响应框会写明待抵消的对象和效果。群体锦囊可能按角色分别处理。手里只有一张无懈时，先看自己是否马上会被跳过关键阶段，以及队友能否自保。能把别的牌转换成无懈也要付出对应手牌。", "延时判定速查｜乐不思蜀判红桃能过，否则跳过出牌。兵粮寸断判梅花能过，否则跳过摸牌。闪电判黑桃会造成 3 伤，未触发则传给下一存活者。瘟疫判梅花触发 1 穿甲，否则传递。天火判到红桃触发 2 火伤。具体卡面还可在万象牌谱核对。", "同名延时牌｜先看目标判定区。已有同名时，重复使用通常变为自己补牌，不能靠重复放同名牌强行让对方连续跳过几个回合。判定和延迟爆印走不同流程，拆掉一张延时锦囊不会把身上的爆印一同清掉。"]], ["濒死、救援与反击", ["负体力是什么意思｜1 血承受 2 点有效伤害会变成负 1。需要补 2 点体力才能回到 1。普通桃只能补 1，蟠桃可补 2。护甲不能代替需要补回的体力。先判断现有救援总量够不够，再决定要不要冒险。", "谁可以救｜通常从当前行动席起顺时针询问存活的非巨龙角色。能救的人可继续出牌直到至少回到 1。酒在自己的濒死窗口可用，不能用来救别人。自动续命类效果会按各自时机先行检查。", "反击先结束了对局｜出手者在反击里先阵亡并且已经分出胜负，原伤害链会中止。去复盘查看直扣和最终血量，如果一次伤害引发救援，最终血量可能高于简单相减的数字。", "巨龙例外｜巨龙直接造成的致命伤害会留 1 血，真正危险的是后续玩家补刀。巨龙自己不进入普通求救。不要把巨龙的留命当成抵挡普通攻击、印记和其他来源的保险。"]], ["身份和多人局", ["身份局的第一步｜先读本局身份和开局简报，确认主公、队友、对手和当前胜利条件。五人、八人和争旗的目标不同。半公开身份下别人可能尚未表态，群攻会波及其他角色，不能把每个人都视为安全攻击目标。", "国战双将｜两位武将的体力取平均并向上取整，同势力开局多 1 甲。职业看主将，技能合并且相同编号不会重复加入。选搭档时检查行动顺序是否冲突，例如两招都想消耗最后一张黑牌，就需要更多补牌。", "斗地主和挑战｜地主有额外体力，农民要配合集火并考虑互救。挑战首领时，联军合力对付高血量魔神。见到队友只剩 1 血，打群攻前先判断会不会先把自己人送走。能拆甲的武将应尽量在主攻队友前行动。", "单挑和同屏｜同屏轮流操作时，交接前先结束当前响应和弃牌，接手后再确认自己的手牌与视角。标准本地单挑的后手护持只陪你到首次出牌，不会在下个回合回来。"]], ["巨龙和残局", ["如何登场｜常规牌堆额外加入巨龙降临。使用后自己回 1 血、得 1 甲并摸 3 牌。场上没有活龙时召唤 20 血、10 甲、起手 8 牌的巨龙。已经有活龙时改为补给巨龙。巨龙不占常规模式的胜利席位。", "行动可能换序｜注意额外行动提示。巨龙登场会插入行动，召唤者也会取得额外行动。之后出现乱序轮次时，先确认下一个能行动的是谁。巨龙存在时，第 3 次全场准备计数起会发生量子坍塌，相关体力和护甲上限逐步衰减。", "争夺最后一击｜巨龙有甲时可以先靠普通攻击消耗，也能用穿甲抢最后一击。坍塌击倒巨龙时还要看最后伤害来源。对手若已经快要倒下，别为争龙给他多出一轮摸牌、回血和充能。", "拖到残局｜长局注意疲劳提示和自己的行动次数。体力直接下降与受到普通伤害不同，护甲不一定能帮忙。教学、联网、特定试炼和特殊模式有自己的节奏，以局内提示为准。本地国战自第 22 个自身回合起进入疲劳，每两个自身回合加 1，至多 5 点。"]], ["复盘清单和练习路线", ["刚输掉第一局｜先看最后一次直接扣血，再顺着记录往前找最后一次能改变结果的选择。是先花了破阵，还是多出一张牌没留闪？重新进入自由试招选一个相似的预设，只改一件事，看直扣值如何变化。", "不会用低品质武将｜按职业搜「伏刃」「拓路」或「折冲」，先用标准木人完成职业条件，再切重甲对手。比较主招与变招哪个能保手牌，哪个能留谋略。强招有费用和休整，第二个自身回合通常要靠装备、战术或职业接力。", "三段练习｜第 1 至 8 题先练体力、战术、护甲和伤害。第 9 至 16 题练观星、留灯、宏学和授业。第 17 至 20 题练等待对方行动的变招。可以任意跳题，失败时重开，完成记录只保存在本机。", "怎样查更多细节｜查武将能搜个人技能和职业，规则长卷能搜关键字，实战手册保留各模式和判定细节，万象牌谱用于核对牌名与数量。实战遇到未理解的伤害，先打开出牌记录中的伤害复盘。"]]];
+const fieldRules138=[
+ ['入门','双坐骑与五栏首装',[
+ '武器、防具、坐骑一、坐骑二、宝物各占一栏。两匹进攻坐骑能把距离3减到1。也能一攻一守，或装备两匹防守坐骑。双方修正合算，距离最低1。第三匹可选换任意一匹或取消，取消不消耗牌。',
+ '从手牌主动打出时，每栏在两次准备之间只给一次首装。武器在缺杀箭时取1张，已有或找不到得1谋。防具得1甲，满甲得1谋。坐骑每栏各得2谋，满谋改摸1。宝物摸1，在场增加1点手牌上限。首装后换同栏不会刷新，直接穿戴、交换与夺取不计。',
+ '绊马索可点选其中一匹。未指定的卸马效果优先处理坐骑一，一栏空时才卸另一匹。打开武将研习的第21至23题试双骑和首装。']],
+ ['结算','V138 锦囊与反制',[
+ '单体锦囊先检查无懈。锦囊护身先取一张无懈，仍需在提示时响应。甘霖洗尘清除元素和延时牌，以彼之道只清除并转移元素，移花接木只移动最新延时牌。延时爆印不属于以上两类。',
+ '同一出牌回合对同一敌人打出第5张及之后的单体普通锦囊或奇谋，每次给目标1甲。切换目标分别计数。无中生有在结算时数手牌，手里最多2张时摸3，否则摸2。',
+ '在万象牌谱勾选「只看本次新增」后搜索「锦囊」或具体用途。新牌在各类既有张数内轮换。常规牌约13%是装备，其中坐骑约占全部常规牌4%。以下列出16种新计策，练习见第24至28题。']],
+ ...['自用','单体','群体','延时'].map((label,i)=>['结算','新锦囊 · '+label,CARD_DEFS.filter(d=>d.series137?.startsWith('锦囊')&&(d.cat==='delayed'?3:d.target==='self'?0:d.target==='enemy'?1:2)===i).map(d=>d.name+' · '+d.desc)])
+];
+const chapters112=[["第一局，跟着按钮走", ["先来一次不会输的演习｜打开规则，点「进入 16 步实战教学」。跟着发亮区域点选手牌和目标，练完过牌、战术、发动技能、出杀、觉醒、重铸、拖牌和弃牌。教学局固定了手牌、对手和部分数值，并免去史传修习费用及相应奖励。正式对局要重新检查你的起手和谋略。", "不认识任何牌也能开始｜点「闯关练习」的第 1 题，观察体力条下的血、甲、牌、谋。点一张桃，再看变化行。过关后读原因，点下一题。想看看错误选择会怎样，按重开本题，先用盾再看体力。练习不消耗体力，不计战绩。每题首通有 8,888 元宝、88 声望、军令和 RTX 5090。完成前20题另送毕业钻石，新增8题各有首通礼。借来的武将不会加入收藏。", "想玩指定武将｜点「查武将」，搜姓名、编号、技能名或职业。选一人，看最上方的手牌、护甲和谋略，再找一项想触发的收益。点「用这名武将试招」，先看标准局面，再试残血或重甲。想试满充能大招，切到满充能再发动。", "如何获胜｜新手推荐单挑。将对手体力打到 0 或以下并让救援失败，自己仍存活便能取胜。多人局的胜利目标跟模式和身份走，开局先读阵营提示。练习木人只用于对比一次结算，不会代替真实对手出完整回合。"]], ["把第一回合拆成六步", ["准备｜查看本回合的标记、职业状态、技能冷却和持续效果。上轮放出去的伏兵可能在这里失效或兑现。不要把队友的准备阶段当成自己的刷新点。角色上方的护甲不会自动等量换成体力。", "判定｜如果头像边有延时牌，先看哪张后放。翻出判定牌后，根据花色决定本回合是否跳过摸牌或出牌等。手里有能应对的牌时按响应框处理。被跳过出牌时，少做一轮进攻计划，观察自己能留几张防守牌。", "摸牌｜看新增手牌，确认杀、闪、桃、装备和过牌锦囊有没有成组。摸牌总数会受技能、身份和印记影响。手牌再多也不保证能全部留到回合外。", "出牌｜对自己使用的牌先选牌，再点使用。需要目标时，选牌或技能后点高亮头像。若目标不亮，检查攻击距离、目标是否存活、杀次数、谋略或当前响应。可取消待选目标，已结算的出牌无法撤回。", "弃牌｜点击结束出牌。超出上限要处理多余手牌，手选需要弃置的牌再确认。智能弃牌会把已经选中的牌算进去、补足剩余张数并立即确认。想留下关键闪或桃时，自己选更稳妥。", "结束｜等结束阶段的补牌、清算和换席完成。轮到别人时仍可能问你是否出闪、打无懈或救人。状态未结算前反复点同一个按钮不会增加一次攻击机会。"]], ["第一手的三种选择", ["手里有杀、酒、闪和桃｜先看目标有几层护甲。对方手牌很多，第一张杀可能被闪掉。能先用过河拆桥削掉一张手牌，往往比直接喝酒稳妥。满血时别消耗桃。对方下一手能出杀时尽量留闪。", "手里缺杀｜先打无中生有，再看新牌能否接技能。没有过牌手段就考虑重铸闲牌。谋略够 3 点也可选运筹帷幄。别为了追杀把本回合仅有的防守牌换光。", "手里只有进攻牌｜先确认本回合能不能结束战斗。不能时，装备防具或使用盾，给自己留一次失误空间。先交防守牌会降低手牌数，有时能打开少手牌条件，有时会关闭手牌至少 4 张的加成。", "算一个例子｜对手有 2 甲、3 血，你有普通杀、酒、2 谋略。喝酒和破阵后，杀若命中且没有其他修正，直扣 3 血并保留对手 2 甲。若对方有闪，先找必中或拆牌。对方有免伤时，穿甲也不保证击倒。"]], ["血、甲、手牌与距离", ["看懂体力条｜当前体力决定能否存活，也是手牌上限的基础。默认留牌上限从当前体力算，至少 1 张。技能、装备、阵营关系和时代效果还能加减。宏学通贯让上限再加 1，扩充手牌上限的专门技能可再加 3。多留一张牌可能意味着下一轮多一次救援。", "护甲的上限｜普通角色的护甲上限等于体力上限，巨龙另有上限。普通伤害先扣甲再扣血。破坏护甲、护甲抵伤和无视护甲是三件事。前者直接移除甲，中者拦截伤害，后者可能让体力减少而护甲仍在。", "怎么判断够不够远｜看技能是否注明无视距离，再看武将射程、装备和临时距离调整。通常从存活座位沿两个方向取较近者。两个人隔着多名玩家时，疾行能让这回合的进攻多够到一格。自己有更长射程不代表被攻击时也更远。", "贴身也有用｜基础射程为 1 的人物，贴身造成符合条件的普通或元素伤害时，本周期首次可得 1 谋略和 1 战意。累积到 3 战意消耗 3 层，使该击加 1 并穿甲。看见战意接近 3 时，先确认攻击距离再决定谁来吃这一击。"]], ["谋略和五种战术", ["先算余额｜常规上限为 6，特定身份和模式可能调整。武将详情会列出普通起手。先看史传花多少，再留下一次想用的战术费用。例如 4 谋略可以先花 2 发动调度，再花 2 破阵。若先花 3 摸牌，剩 1 就不能立即调度。", "疾行突袭 · 2｜本回合的进攻距离缩短 1。多名角色存活时用来够到后排。只剩两名角色时，它也能满足明确注明单挑疾行替代的远距条件。已经打得到目标时，先想想是否值得触发拓路或借令。", "蓄势破阵 · 2｜下一次符合结算的伤害加 1 并穿甲。已有破阵不能重复购买。同类效果覆盖成一次，无法通过连续购买滚高伤害。若先发动伤害技能，破阵可能先被技能用掉。若杀被闪避，通常不会进入伤害结算。", "固若金汤 · 4｜至多增加 2 甲。距离上限只差 1 就只能加到 1，已经满甲时不会支付。对手以穿甲为主时，可把这些谋略用于过牌或进攻。", "运筹帷幄 · 3｜摸 2 牌。过牌本身不算打出一张锦囊，不能靠这个动作给授业凑类别。若手牌已大幅超过上限，先考虑能不能用掉新牌。", "奇袭破敌 · 4｜选一名其他角色，先造成 1 点穿甲伤害，再给仍存活的目标 1 层感电。感电给下一击用。反击已经导致终局时，不再向胜者补挂感电。目标准备免伤时，先判断是否值得花 4 点消耗它。"]], ["技能按钮为什么灰了", ["看技能类别｜主动技可以在出牌阶段点击。锁定、觉醒、使命和大部分被动技看触发条件自动结算。转换技每次成功使用会切换状态，以按钮当前展示的一面为准。限定技满足条件并使用后，本局不能再靠补充充能重复发动。", "看手里能支付的牌｜要求黑色时只能选黑桃或梅花，要求红色时选红桃或方块，要求红桃则只有红桃有效。对方没有手牌时不能进行需要双方都有手牌的交换。部分技能另有装备、充能和射程要求。", "先选后付｜无装备时熔铸要选两张牌，两张选全才一起支付。选了第一张又取消，原牌还在原位。交换、移花接木和黑牌夺取也会先核验手牌和目标。已经决定付费并完成效果后，不再回退。", "再看次数和冷却｜主招和变招共享使用机会。点过其中一招后，即使还能负担费用，另一招也会停用。本回合限一次、下个自身回合休整、本局限一次分别表示三种恢复规则，补手牌不能绕过其中任意一条。"]], ["史传主招和变招", ["两条路线｜2,127 名拥有史传的武将保留主招，并且获得一种基于个人打法安排的变招。余下 49 名采用专属搭配。打开查将看同源的两项名称。先试按主招，再重开试变招，比看身价更容易找到合适打法。", "加成看哪个时间点｜发动时先看当下的手牌、体力、谋略、装备、距离和目标状态。之后结算修习、技能和符合条件的奖励。举例来说，条件是自己无甲，发动前有 1 甲，本招后来花掉那层甲也不会补发奖励。", "满足条件再点还是先点｜奖励若要求手牌至少 4 张，当前正好 4 张，优先发动。若要求手牌不超过 3 张，先打出一张再考虑。要求本回合未出牌时，技能和战术通常不会消耗打出手牌的记录，出装备则会计数。", "条件与目标｜目标有甲、目标牌数更多、距离为 1 都需要选定具体对手。对甲厚目标有额外效果的技能，可能对无甲角色更适合用另一招。自由试招会显示当前木人能触发的加成。若主效果已经结束战斗，后续奖励不继续结算。"]], ["修习如何算账", ["只认武将配置｜修习写在个人的史传和变招末尾。两种招式共用首次、次数和休整。不会按玩家输赢或付费情况改变。主副将有各自的史传时分别记账，职业和品质补给取主将。", "需要准备资源｜用计花 1 谋略，调度花 2。筹划花 1 并休整，决策花 2 并休整，按兵和蓄锐都花 3 并休整，蓄锐另有小体力起手限制。假如你在自己的第 2 个回合使用休整技，第 3 个不能用，第 4 个才恢复。", "次数有限的收益｜从容在本局首次得 1 谋略，伏兵在首次摸 1 牌并得 1 甲，储备只奖励前两次。首次用变招也会占用这个奖励。由于护甲和谋略有上限，必要时要先花掉一部分。", "连续行动收益｜整军每次摸 1 牌、得 1 甲。安营有一次在带伤时把甲换成回复。续战摸 1 并回 1，满血改得甲。振旅在续战基础上首次还会获得破阵。破围每次摸 1、得 1 甲并获得破阵。破阵不能自行叠出多层。"]], ["品质、起手与后手", ["先看个人起手｜普通对局默认发 4 牌、2 谋略，额外物资和轻体力补给按武将配置调整。部分武将会增减一张起手牌或改变初始甲与谋略。小体力起手加摸适用于上限至多 6 的常规非巨躯人物及相应至臻，蓄锐除外。传世名宿体力上限恰为 7 也有额外 1 牌。", "百战良将与九州名将｜良将入场得 1 甲，能帮你扛第一下普通伤害。名将首次触发自己的职业能力时，额外得 1 谋略。对手品质不会再临时触发额外的低品质补偿，身价也不直接换算成单次伤害。", "绝代史诗与传世名宿｜史诗第一次用战术返 1 谋略，当时无甲另得 1 甲。名宿首次真正扣血后存活则摸 1、得 2 甲并回 1 血。穿甲可以造成这次扣血，但纯扣甲不会触发。对方已交这份补给，再考虑投入第二波。", "无双神将与至臻典藏｜神将首次触发职业时摸 1 并得 1 甲。至臻体力上限至多 7 时入场得 1 甲，部分另有个人物资。至臻本命绝技以满充能起步，其他绝技按个人规则。孙宏祥以每回合的职业、授业和准备效果为主。", "标准单挑的后手｜标准本地单挑和同屏双人中，后手多 1 牌，有一次潜伏减伤。使用标准牌堆时，若此时手里没有装备，再从牌堆取 1 件。第一次进入出牌阶段前，通常伤害不能把后手打到 2 血以下，已经低于 2 不会因此回血。进入出牌阶段后保护消失。活动、教程和联网房间不套用这套额外后手物资。"]], ["看懂一次伤害", ["先看牌有没有命中｜杀先过是否能响应和是否打出闪。成功闪避时，通常不结算这张杀的直接伤害和附带元素，已经触发的出牌事件仍可能生效。不可闪只能关闭闪这一道门。", "再看伤害修正｜牌面基础值可能已包含酒、特定技能和元素杀的基础加成。进入伤害后再算贴身、破阵、额外强击、感电和武将修正。之后检查免伤、方阵、转移、减伤和挡伤。个别反击会在原攻击完成之前先结算。", "护甲示例｜目标有 2 甲。3 点普通伤害先移除 2 甲，再扣 1 血。若是 3 点穿甲，护甲保留而扣 3 血。若技能先卸 1 甲再打 1 点普通伤害，剩下的甲仍能挡住这 1 点。技能卸甲不等于护甲成功挡伤。", "打开复盘｜战斗中点开记录，选择伤害复盘。最近 48 笔按发动先后编号，点击一行看各步骤。直扣表示伤害入账值，体力前后还受回复、救援或连锁影响。编号旁的转折符号表示嵌套伤害。闪掉的杀没有进入伤害流程，去出牌记录找。"]], ["元素、印记和防线", ["火与霜｜灼烧威胁后续体力，冰霜影响摸牌节奏。两者与护甲分开记录，靠堆甲不能清除标记。对手正要进入准备和摸牌阶段时，先考虑施加元素能否比一笔普通伤害带来更多收益。", "感电｜进入伤害的目标每次消耗 1 层并让伤害增加 1。之后仍有减伤、免伤和护甲。看见感电减少却没有掉血，先查复盘。普通火、霜、感电各自最多 3 层，不要把同一种印记连续叠到溢出。", "延迟爆印｜埋下后等目标准备阶段引爆，每层 2 点穿甲。若埋印者此前让目标实际掉血，可以提前引爆，每层改为 1 点穿甲。提前引爆不再额外摸牌。目标马上出手且血量很低时，抢先引爆可能更重要。", "其他标记｜战意、星阵、诗墨、印玺和武将专属标记各有规则。净化基础元素通常只处理火、霜、感电。延时锦囊、爆印和挂在对手身上的变招要分别看清理条件。"]], ["变招不是按亮就赚", ["伏兵与绕行｜给目标布设等待锦囊或装备的变招时，先想对方是否必须出这些牌。对方可以选择先用基本牌，或干脆改走战术。闯关第 17 题先设伏再让木人过牌，重开后颠倒顺序，观察前一次出牌为何不会补算。", "封令与借令｜有的变招监听目标下令，有的监听自己下令。对手谋略不够时，用封令可能白等。自己准备疾行时，先用借令类招式可以同时得到距离和攻击机会。预留谋略支付前置费用，否则后一步会变灰。", "延后发生的收益｜有些效果在下一次挡伤、第一次出杀、第一次真正受伤或下次准备时结算。触发一次后从待办中移走。伤害复盘顶部列出与你相关的待触发变招、来源和对策。别把同名图标当作额外次数。", "主招案例｜先用留营，再由护甲挡住伤害，就能把防御换成手牌。若面对穿甲，没挡到时就只能等下次准备的保底。合约则让双方过牌，自己先得甲，违约时再补甲并让对方付出手牌。两者都值得提前发动，适合的对手不同。"]], ["充能、觉醒和使命", ["先看两个门槛｜看充能条是否到顶，再看冷却、次数、支付与目标是否合法。普通绝技入场至少按上限的 35% 起算，至臻普通绝技为 50%，标为至臻本命的绝技初始满充。准备阶段另补常规 15% 或本命 25%，按上限取整且不超过上限。特殊模式可能再给补充。", "怎么继续充能｜查看技能的充能提示。攻击、承伤、护甲抵挡、治疗、破甲等事件可根据绝技配置补充进度，已使用的限定技不会因为进度条变化而多一次。自己回合中途充满时，可以在结束前再检查一次。", "觉醒与衍生｜觉醒是达到条件自动触发，可能改变体力上限并增加技能。看到新按钮先读费用，再决定是否要付牌。濒危觉醒不等于死亡免疫，若致命一击直接让你进入救援，要先想办法存活。", "使命可能失败｜使命会观察累计伤害、强制失牌、存活轮次或其他目标。成功和失败只会走其中一条。看清第几轮检查及失败条件。单挑缺少多人击杀机会时，部分使命有累计伤害替代要求，按个人条目查看。"]], ["诸葛亮 · 先选星，再定攻守", ["开局看什么｜找出卧龙观星、空城绝阵和七星续命。先算这一回合能否用杀。如果能，取黑星的冰霜、感电和必中很有价值。若手牌里没有杀，又处在危险血量，红星的护甲与回复更直接。", "实际点法｜点观星，选目标，从牌堆顶的三张里取一张，未取的保持相对顺序。取消不花次数。成功得 1 谋略，续命尚未消耗时另充 12 点。红牌给自己 1 甲，目标灼烧，自己体力不超过 3 时再回 1 血。黑牌给目标冰霜、感电各一层，本回合下一张杀不可闪。", "空城看手牌｜自己每次准备刷新一次防线。至多 2 张手牌时，首次符合条件的伤害会被免去，并补 1 甲和 1 谋略。手牌至少 3 张时，首次达到 2 点的重击改为减 1 并摸 1。两种效果共用机会。还有一次用黑桃牌当无懈的机会，要考虑会不会打乱自己的留牌。", "点灯还是留灯｜充满后主动使用可摸 2 牌，重置出杀和重铸，下两笔伤害各加 1 并穿甲。保留满灯到濒死则自动消耗，体力回到 2 并清掉灼烧。两条路径共用全局一次。如果手里有第二张杀，且能结束战斗，可以先打一张再点灯。", "对手怎么打｜看他的手牌数和灯。先用较小的攻击逼出低手牌空城，下一笔再投入高价值伤害。三张以上时轻击不会消耗重击防线。看见他主动点灯后，记得他失去了在濒死时自动续命的机会。"]], ["孙宏祥 · 三类授业", ["准备阶段留一层甲｜百祥赐福在准备时补 1 甲。进入准备时已经有甲，再得 1 谋略和破阵。若上一轮可以用闪保住最后 1 甲，下一轮有机会多出一笔穿甲伤害。别让无关的小伤害先花掉破阵。", "宏学通贯｜摸牌阶段多摸 1，手牌上限加 1。每个自身回合的首张普通锦囊或奇谋多摸 1。第一张无中生有先扣掉用出的牌，再结算宏学多摸1。此时手中最多2张则锦囊摸3，否则摸2。第二张同类牌没有这笔额外摸牌。", "授业按已经打出的种类计｜尚未出牌或只出一类时，摸 1 并造成 1 普通伤害。两类时摸 1，回 1 血，满血换成 1 甲，再造成 1 穿甲。三类及以上时保留补给，随机弃目标 1 手牌，穿甲提高到 2。对方没手牌也能吃到伤害。", "实操路线｜先用盾，再打无中生有，接诸葛连弩。此时基本、锦囊、装备三类已经齐全。检查提示后使用杏坛宗师。两张不同名字的基本牌仍是同一类。发战术、拿牌、获得装备和手里持有不同类都不能替代成功出牌。", "什么时候换招｜没凑齐牌类时可试因材施教，观察补到哪一类。对手护甲很厚时也可选择拆甲供队友追击。授业和变招当回合只能二选一。对手可以提前拆掉他的关键装备牌、压手牌数量，或在他准备前破掉最后一层甲。"]], ["让每个职业上场", ["先问一个问题｜你打算用哪一个动作触发职业？出门前只记这一条，比背整套技能容易。以下职业效果从对局规则表读取。每个自身准备周期通常只发动一次，双将以主将职业为准。"]], ["怎样安排出牌顺序", ["先拆再攻｜目标只有两张手牌，可能藏着闪。先用拆牌类效果降低防守资源，再打需要命中的牌。若你的技能要求对方手牌多，先读条件再决定拆不拆。目标空手会直接关闭某些手牌交换。", "先穿再拆｜你有一笔穿甲和一张普通杀，对手 2 甲。若某招要求目标有甲，先兑现这个条件，再用穿甲压血。若后续攻击都不穿甲，先卸甲更合算。没有一种固定顺序适合所有人。", "先用还是等下轮｜点亮的伤害招可以逼出免伤，也可能替对手触发低血觉醒。准备交大招前，记住对方有没有留灯、首伤防线和可救援队友。只剩一张价值很高的牌时，最好别在没看清支付要求前点熔铸。", "反打例子｜你有两层甲，对方有反击。主动伤害刚好能打穿对方护甲并不代表自己安全。看复盘中带转折符号的单独记录，先确认反伤什么时候到，再决定要不要提前用桃。"]], ["锦囊、延时牌和响应", ["想用闪却点不动｜闪通常只在需要你回应杀或特定群攻时出现。等响应框显示有效牌，选中后确认。目标不可闪、没有合格牌或已结算时不会再给补出窗口。对方已经出杀后再点自己的主动技能通常来不及。", "无懈用在什么时候｜响应框会写明待抵消的对象和效果。群体锦囊可能按角色分别处理。手里只有一张无懈时，先看自己是否马上会被跳过关键阶段，以及队友能否自保。能把别的牌转换成无懈也要付出对应手牌。", "延时判定速查｜乐不思蜀判红桃能过，否则跳过出牌。兵粮寸断判梅花能过，否则跳过摸牌。闪电判黑桃会造成 3 伤，未触发则传给下一存活者。瘟疫判梅花触发 1 穿甲，否则传递。天火判到红桃触发 2 火伤。具体卡面还可在万象牌谱核对。", "同名延时牌｜先看目标判定区。已有同名时，重复使用通常变为自己补牌，不能靠重复放同名牌强行让对方连续跳过几个回合。判定和延迟爆印走不同流程，拆掉一张延时锦囊不会把身上的爆印一同清掉。"]], ["濒死、救援与反击", ["负体力是什么意思｜1 血承受 2 点有效伤害会变成负 1。需要补 2 点体力才能回到 1。普通桃只能补 1，蟠桃可补 2。护甲不能代替需要补回的体力。先判断现有救援总量够不够，再决定要不要冒险。", "谁可以救｜通常从当前行动席起顺时针询问存活的非巨龙角色。能救的人可继续出牌直到至少回到 1。酒在自己的濒死窗口可用，不能用来救别人。自动续命类效果会按各自时机先行检查。", "反击先结束了对局｜出手者在反击里先阵亡并且已经分出胜负，原伤害链会中止。去复盘查看直扣和最终血量，如果一次伤害引发救援，最终血量可能高于简单相减的数字。", "巨龙例外｜巨龙直接造成的致命伤害会留 1 血，真正危险的是后续玩家补刀。巨龙自己不进入普通求救。不要把巨龙的留命当成抵挡普通攻击、印记和其他来源的保险。"]], ["身份和多人局", ["身份局的第一步｜先读本局身份和开局简报，确认主公、队友、对手和当前胜利条件。五人、八人和争旗的目标不同。半公开身份下别人可能尚未表态，群攻会波及其他角色，不能把每个人都视为安全攻击目标。", "国战双将｜两位武将的体力取平均并向上取整，同势力开局多 1 甲。职业看主将，技能合并且相同编号不会重复加入。选搭档时检查行动顺序是否冲突，例如两招都想消耗最后一张黑牌，就需要更多补牌。", "斗地主和挑战｜地主有额外体力，农民要配合集火并考虑互救。挑战首领时，联军合力对付高血量魔神。见到队友只剩 1 血，打群攻前先判断会不会先把自己人送走。能拆甲的武将应尽量在主攻队友前行动。", "单挑和同屏｜同屏轮流操作时，交接前先结束当前响应和弃牌，接手后再确认自己的手牌与视角。标准本地单挑的后手护持只陪你到首次出牌，不会在下个回合回来。"]], ["巨龙和残局", ["如何登场｜常规牌堆额外加入巨龙降临。使用后自己回 1 血、得 1 甲并摸 3 牌。场上没有活龙时召唤 20 血、10 甲、起手 8 牌的巨龙。已经有活龙时改为补给巨龙。巨龙不占常规模式的胜利席位。", "行动可能换序｜注意额外行动提示。巨龙登场会插入行动，召唤者也会取得额外行动。之后出现乱序轮次时，先确认下一个能行动的是谁。巨龙存在时，第 3 次全场准备计数起会发生量子坍塌，相关体力和护甲上限逐步衰减。", "争夺最后一击｜巨龙有甲时可以先靠普通攻击消耗，也能用穿甲抢最后一击。坍塌击倒巨龙时还要看最后伤害来源。对手若已经快要倒下，别为争龙给他多出一轮摸牌、回血和充能。", "拖到残局｜长局注意疲劳提示和自己的行动次数。体力直接下降与受到普通伤害不同，护甲不一定能帮忙。教学、联网、特定试炼和特殊模式有自己的节奏，以局内提示为准。普通本地三人乱斗（标准牌堆）和本地国战自第 22 个自身回合起进入疲劳，每两个自身回合加 1，至多 5 点。"]], ["复盘清单和练习路线", ["刚输掉第一局｜先看最后一次直接扣血，再顺着记录往前找最后一次能改变结果的选择。是先花了破阵，还是多出一张牌没留闪？重新进入自由试招选一个相似的预设，只改一件事，看直扣值如何变化。", "不会用低品质武将｜按职业搜「伏刃」「拓路」或「折冲」，先用标准木人完成职业条件，再切重甲对手。比较主招与变招哪个能保手牌，哪个能留谋略。强招有费用和休整，第二个自身回合通常要靠装备、战术或职业接力。", "四段练习｜第 1 至 8 题先练体力、战术、护甲和伤害。第 9 至 16 题练观星、留灯、宏学和授业。第 17 至 20 题练等待对方行动的变招。第 21 至 28 题实操双骑、首装、反制、转移和判定。可以任意跳题，失败时重开，完成记录只保存在本机。", "怎样查更多细节｜查武将能搜个人技能和职业，规则长卷能搜关键字，实战手册保留各模式和判定细节，万象牌谱用于核对牌名与数量。实战遇到未理解的伤害，先打开出牌记录中的伤害复盘。"]]];
 
 // 练习只在执行单个动作时装入对局。退出后还原界面所在的原对局，不走帐号结算。
+chapters112.push(...fieldRules138.map(([,title,lines])=>[title,lines.map((s,i)=>'第'+(i+1)+'条｜'+s)]));
 chapters112.find(c=>c[0]==='让每个职业上场')[1].push(...Object.entries(SCHOOL_BOOK).map(([a,[n,r,h]])=>ARCH_NAMES[a]+' · '+n+'｜'+r+h));
 const Academy112=(()=>{
  const esc=Review112.esc,grades={universe:'寰宇绝品',prestige:'至臻典藏',mythic:'无双神将',legendary:'传世名宿',epic:'绝代史诗',rare:'九州名将',fine:'百战良将'};
@@ -20562,7 +20892,7 @@ const Academy112=(()=>{
  lesson(star,'空城两种防法',204,'以两张手牌承受一次 3 点来袭，保住全部体力。','暂时别过牌。先点来袭，观察空城绝阵。','两张及以下触发免伤。若先补牌到三张以上，首笔重击只减 1 并补 1 牌，两档共用刷新。',a=>a.hand=hand('draw_two','slash'),'draw_two 受3',(a,t,g)=>a.hp===a.maxHp&&a._zhugeUsed&&g.history112?.[0]?.loss===0);
  lesson(star,'留灯还是点灯',204,'保留充满的七星灯，扛过一次致命来袭并清掉灼烧。','手里没有救命牌。承受来袭后，在濒死提示中选择发动七星续命。','满充能时，主动点灯与濒死自救共用一次机会。自救后本局不能再靠这盏灯反攻。',a=>{a.hand=[];a.hp=1;a._zhugeUsed=true;ready(a);a.marks.burn=2},'灯 受3',(a,t,g)=>g.history112?.some(r=>r.loss>0)&&a.hp===2&&!a.marks.burn&&a.limitUsed.wolong_lamps);
  lesson(star,'借灯再出一杀',204,'已经用过杀。主动点灯，重置次数，再打出一张杀穿过护甲。','先点七星续命，再出杀。','主动路线能在同一回合重新出杀，后两笔伤害强化。代价是失去留灯自救。',(a,t)=>{a.slashesUsed=1;a.hand=hand('slash');t.shield=3;ready(a)},'灯 slash',(a,t)=>a.limitUsed.wolong_lamps&&t.hp<=10&&t.shield===3);
- lesson(sun,'同类只记一次',1174,'连续打出两张无中生有。牌类仍为 1，手牌要增到 5 张。','两张牌都点一次。第一次对比手牌多了几张。','宏学只奖励首张普通锦囊或奇谋。重复使用同类牌能过牌，却不能多算授业类别。',a=>a.hand=hand('draw_two','draw_two'),'draw_two',(a,t)=>sunCount110(a)===1&&a.hand.length===5&&a.cardsPlayedThisTurn===2);
+ lesson(sun,'同类只记一次',1174,'连续打出两张无中生有。牌类仍为 1，手牌要增到 7 张。','首张触发宏学后剩2张，无中生有再补3张。第二张触发连携补1张，再补2张。','宏学只奖励首张普通锦囊或奇谋。重复使用同类牌能过牌，却不能多算授业类别。',a=>a.hand=hand('draw_two','draw_two'),'draw_two',(a,t)=>sunCount110(a)===1&&a.hand.length===7&&a.cardsPlayedThisTurn===2);
  lesson(sun,'两类授业',1174,'出两类牌再授业。回 1 血并穿过木人 3 甲。','盾是基本牌，无中生有是锦囊。先打这两张，再授业。','授业按已经使用的类别计算。手里握着不同类的牌并不能触发。',(a,t)=>{a.hp=3;a.hand=hand('shield','draw_two');t.shield=3},'授 shield draw_two',(a,t)=>a.hp===4&&t.hp===11&&t.shield===3);
  lesson(sun,'三类融会',1174,'不出杀，完成三类授业，穿甲扣 2 血并弃去木人的 1 张手牌。','打出基本牌、锦囊和装备各一张。最后再点授业。','多出的第三类让授业同时压血和拆牌。若对手快要出局，别为了凑齐而错过时机。',(a,t)=>{a.hp=3;a.hand=hand('shield','draw_two','crossbow');t.shield=3;t.hand=hand('slash','slash')},'授 crossbow draw_two shield',(a,t)=>a.hp>=4&&t.hp===10&&t.hand.length===1&&t.shield===3);
 
@@ -20571,6 +20901,16 @@ const Academy112=(()=>{
  lesson(art,'借令出杀',findPlan('spur'),'让木人感电，并额外取得一次出杀机会。','先发动变招，再点战术疾行。','能提前储备谋略的角色，可以用疾行一边调整距离，一边兑现变招。',a=>a.strat=6,'主 支 令疾',(a,t)=>t.marks.shock&&a.slashesUsed<0);
  lesson(art,'诱出军令',findPlan('warrant'),'等木人下令，触发变招，让它带上冰霜。','先点变招，再点木人疾行。','看清楚“对手用战术”和“自己用战术”的区别。对方不下令，待发动效果会在你的下次准备时结清。',a=>a.strat=6,'支 令疾 敌疾',(a,t)=>t.marks.frost&&t._rushed&&!a._plans112?.length);
  lesson(art,'给护甲留活路',findPlan('moat'),'用护甲接住一次攻击，触发变招给木人冰霜。','先点变招，再点普通来袭。用穿甲来袭做对照。', '只有真正挡下伤害的甲才能触发这次效果。对方可以用穿甲绕开。',a=>{a.shield=2;a.strat=6},'支 受穿 受1',(a,t,g)=>t.marks.frost&&g.history112?.some(r=>r.armor));
+ const field138='V138 · 双骑与锦囊';
+ lesson(field138,'双骑分栏首装',0,'同时装备赤兔名驹与大宛汗血马。观察两栏各加2谋。','两张坐骑分别打出，顺序不限。','两栏分开记首装。再拿到第三匹时，可选替换其中一匹，也能取消留在手里。换同一栏不再领首装奖励。',a=>{a.strat=0;a.hand=hand('red_hare','ferghana')},'red_hare ferghana',a=>Saddle137.all(a).length===2&&a.strat>=4);
+ lesson(field138,'半血也能回得动',0,'你有4/8血。先拿首装护甲，再在下一次准备回到6血。','打出狂徒铠甲，然后刷新行动。','狂徒铠甲准备时受伤就能回1，体力不高于一半回2。有护甲也能回复。',a=>{a.hp=4;a.hand=hand('warmog')},'warmog 回合',a=>a.hp===6&&a.shield>=1&&a.equips.armor?.id==='warmog');
+ lesson(field138,'先补坐骑再索骥',0,'你已经有一匹坐骑。用按图索骥同时拿到武器和防具。','先装备飞剪船填满两栏，再出锦囊。','两栏没满时只取坐骑。满骑后改找武器、防具各1件。进入手牌不触发首装。',a=>{a.equips.mount=card('red_hare');a.hand=hand('map138','clipper');G.deck.push(...hand('plate_armor','crossbow','dilu'))},'map138 clipper',a=>a.hand.some(c=>c.id==='plate_armor')&&a.hand.some(c=>c.id==='crossbow'));
+ lesson(field138,'借对方的判定区',0,'把自己判定区的草木皆兵转给木人。','选移花接木。若用甘霖洗尘，延时牌会被直接弃掉。','移花接木只移动最新的一张。同名不叠加，目标已有同名就弃掉移来的那张。',(a,t)=>{a.delayed=hand('straw138');a.hand=hand('rain138','graft138')},'rain138 graft138',(a,t)=>!a.delayed.length&&t.delayed[0]?.id==='straw138');
+ lesson(field138,'留住两种元素',0,'清掉身上的火和霜，并让木人同时带上它们。','以彼之道能把原来每种元素各施加1层。','改用甘霖洗尘能多摸牌，却会失去转移元素的机会。先判断是缺手牌，还是更想压制对手。',a=>{a.marks.burn=2;a.marks.frost=1;a.hand=hand('rain138','reflect138')},'rain138 reflect138',(a,t)=>!a.marks.burn&&!a.marks.frost&&t.marks.burn===1&&t.marks.frost===1);
+ lesson(field138,'为无懈留后手',0,'抵消木人的偷营劫寨，并获得返还的1甲。','先出锦囊护身，再点木人劫寨。演习会自动打出无懈。','正式局请在响应框确认无懈。护身只奖励下次准备前的首次无懈，单有护身不会自动抵消。',(a,t)=>{a.hand=hand('ward138');t.hand=hand('raid138');G.deck.push(card('nullify'))},'敌劫 ward138',(a,t)=>!t.hand.length&&!a.atlasWard138&&a.shield>=1&&a.hand.length>0&&a.strat>=4);
+ lesson(field138,'让木人少出一杀',0,'用草木皆兵限制木人的出杀次数。演习固定翻出黑桃6。','先出草木皆兵，再点木人判定。','这张牌看点数。8或以下减少本回合出杀次数，9至K改为失2甲。正式局在判定阶段自动翻牌。',(a,t)=>{a.hand=hand('straw138');G.deck.push(card('slash','♠'))},'straw138 敌判',(a,t)=>!t.delayed.length&&t.atlasCuts===-1);
+ lesson(field138,'把补给留到下回合',0,'本回合打出计日程功，下次准备时用少手牌分支，再正常摸牌，手里共有5张。','点计日程功，再刷新行动。','先摸1，下一次准备时手里不超过3张就再摸2，随后刷新行动摸2。若准备时已有4张，改得2甲和2谋。',a=>a.hand=hand('hour138'),'hour138 回合',a=>!a.atlasHour138&&a.hand.length===5);
+
  const challenge=()=>state.index<0?null:steps[state.index];
  const storageKey=()=> 'wss_lessons112_'+(window.__WSS_CURRENT_USER?'user:'+encodeURIComponent(window.__WSS_CURRENT_USER):'local');
  let state={hero:204,index:-1,preset:0,tab:0,term:'',grade:'',page:0,rule:0},g=null,dialog,working=false,done=new Set(),hint=false;
@@ -20610,7 +20950,7 @@ const Academy112=(()=>{
   hint=false
  }
  const orders={'令疾':'rush','令盾':'shield','令破':'power','令摸':'draw','令袭':'snipe'};
- const actions={'受1':'来袭 1','受3':'来袭 3','受穿':'穿甲来袭 1','令疾':'疾行 · 2','令破':'破阵 · 2','令袭':'奇袭破敌 · 4','令盾':'固若金汤 · 4','令摸':'运筹帷幄 · 3','敌摸':'木人过牌','敌疾':'木人疾行','回合':'刷新行动'};
+ const actions={'受1':'来袭 1','受3':'来袭 3','受穿':'穿甲来袭 1','令疾':'疾行 · 2','令破':'破阵 · 2','令袭':'奇袭破敌 · 4','令盾':'固若金汤 · 4','令摸':'运筹帷幄 · 3','敌劫':'木人劫寨','敌判':'木人判定','敌摸':'木人过牌','敌疾':'木人疾行','回合':'刷新行动'};
  const which=(x,a)=>x==='支'?a.hero.s.find(k=>k.shared112):x==='主'?a.hero.s.find(k=>k.owner110&&!k.shared112):byTag(a,x.startsWith('星')?'wolong_stars':x==='灯'?'wolong_lamps':x==='授'?'sun_teach':x.slice(1));
  const isSkill=x=>x.startsWith('@')||['主','支','星1','星2','星3','授','灯'].includes(x);
  const starcard=x=>g.deck.at(-Number(x[1]));
@@ -20633,6 +20973,8 @@ const Academy112=(()=>{
    return ''
   }
   if(orders[x])return a.strat<({'令疾':2,'令盾':4,'令破':2,'令摸':3,'令袭':4}[x])?'谋略不足':x==='令破'&&a.stratBoostNext?'已有破阵':'';
+  if(x==='敌劫'&&!t.hand.some(c=>c.id==='raid138'))return '已行动';
+  if(x==='敌判'&&!t.delayed.length)return '尚无延时牌';
   if(x==='敌摸'&&!t.hand.some(c=>c.id==='draw_two')||x==='敌疾'&&t.strat<2)return '已行动';
   if(actions[x])return '';
   const c=getcard(x,a);return c?blocked96(a,CARD_MAP[c.id]):'没有此牌'
@@ -20657,14 +20999,20 @@ const Academy112=(()=>{
      await executeActiveSkill(a,sk,doesSkillNeedTarget(sk,a)||PRIMITIVES[sk.e].target?t:null)
    }else if(orders[x])await executeTacticalCommand(a,orders[x],x==='令袭'?t:null);
    else if(x.startsWith('受'))await dealDamage(t,a,x==='受3'?3:1,x==='受穿'?'pierce':'normal');
-   else if(x==='敌摸'||x==='敌疾'){
+   else if(x==='敌劫'){
+     m.turnIdx=1;
+     try{await executePlayCard(t,t.hand.find(c=>c.id==='raid138'),a)}finally{m.turnIdx=0}
+   }else if(x==='敌判'){
+     const dc=t.delayed.pop(),jc=m.deck.pop();m.discard.push(dc,jc);
+     await CARD_MAP[dc.id].judge(t,jc,dc);addLog('木人判定 · '+jc.suit+jc.rank+'，剩余出杀次数 '+getMaxSlashes(t));
+   }else if(x==='敌摸'||x==='敌疾'){
     m.turnIdx=1;
     try{if(x==='敌摸')await executePlayCard(t,t.hand.find(k=>k.id==='draw_two'),null);
      else await executeTacticalCommand(t,'rush',null)}finally{m.turnIdx=0}
    }else if(x==='回合'){
      m.round++;a.turnsTaken++;a.caitTrapUsed=false;a.jinxDrawCount=0;a.jinxMidDrawUsed=false;a.garenWUsed=false;a.samiraLastCat=null;a.samiraLastSuit=null;a.samiraRankUpsTurn=0;a.samiraShieldConvTurn=0;a.samiraDeflectActive=false;a.meleeBonusUsed=false;a.lastSuitPlayed=null;a.suitDiffTriggered=a.suitSameTriggered=a.transferDmgUsed=a.counterNullifyUsed=false;a.tempOffDistBonus=0;Ruse112.event('start',a);
      Object.assign(a,{skillUsed:{},_artWindow:{},_lastSchoolCard:null,_slashPlayed:false,_rushed:false,_recastArt:false,_orderPlayed:false,slashesUsed:0,firstDmgDoneThisTurn:false,wineUsed:false,wineActive:false,nextSlashUnblockable:false,recastUsed:false,cardsPlayedThisTurn:0,dmgDealtThisTurn:0,_tricksThisTurn:0,tempRangeBonus:0,tempOffDistBonus:0,aoeCooldown:Math.max(0,a.aoeCooldown-1)});
-     a.uState.playedCats.clear();a.uState.tacticUsed=false;a.slashSuitsThisTurn.clear();a.trickIdsThisTurn.clear();drawCards(a,2);addStrat(a,1);cadence110(a);if(hasSkill(a,"origin_dream")){tickUltCooldowns(a);Dream134.prepare(a)}
+     a.uState.playedCats.clear();a.uState.tacticUsed=false;a.slashSuitsThisTurn.clear();a.trickIdsThisTurn.clear();Atlas.prepare(a);drawCards(a,2);addStrat(a,1);cadence110(a);if(hasSkill(a,"origin_dream")){tickUltCooldowns(a);Dream134.prepare(a)}
    }else{
     const k=getcard(x,a);await executePlayCard(a,k,CARD_MAP[k.id].target==='enemy'?t:null)
    }
@@ -20683,6 +21031,15 @@ const Academy112=(()=>{
  function stat(p){
   let marks=score(p).slice(4).map((n,i)=>n?tags[i+4]+'×'+n:'').filter(Boolean);
   if(hasSkill(p,'origin_dream'))marks.push('梦羽 '+Dream134.petals(p)+'/8',...(Dream134.tierTag(p)?[Dream134.tierTag(p)]:[]),p.limitUsed.origin_dawn?'花开如初已用':'花开如初可用');if(p.stratBoostNext)marks.push('破阵');if(p.nextSlashUnblockable)marks.push('必中');if(p.wineActive)marks.push('已饮酒');
+  if(challenge()?.group===field138){
+    for(const [key,slot] of Object.entries({weapon:'武',armor:'防',mount:'骑一',mount2:'骑二',treasure:'宝'})){
+      if(p.equips[key])marks.push(slot+' '+esc(CARD_MAP[p.equips[key].id].name))
+    }
+    for(const c of p.delayed)marks.push('待判 '+esc(CARD_MAP[c.id].name));
+    if(p.atlasWard138)marks.push('护身待响应');
+    if(p.atlasHour138)marks.push('计日待准备');
+    if(p.atlasCuts)marks.push('出杀上限 '+getMaxSlashes(p));
+  }
   return '<section><h4>'+esc(p.hero.n)+'</h4><div class="lm-hp112"><i style="width:'+Math.max(0,p.hp/p.maxHp*100)+'%"></i></div><div>血 '+Math.max(0,p.hp)+'/'+p.maxHp+'　甲 '+p.shield+'　牌 '+p.hand.length+'　谋 '+p.strat+'</div>'+(marks.length?'<em>'+marks.join(' · ')+'</em>':'')+'</section>'
  }
  function play(){
@@ -20797,13 +21154,13 @@ const Academy112=(()=>{
   render();
   if(k==='hero'||k==='reset'||k==='clear')dialog.querySelector('aside').scrollTop=k==='clear'?0:y;
  }
- function open(id=204,tab=0){
+ function open(id=204,tab=0,lessonIndex=0){
   if(!dialog){
    dialog=document.createElement('dialog');dialog.id='academy112';dialog.className='academy112';dialog.setAttribute('aria-label','武将研习');
    document.body.appendChild(dialog);dialog.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!working)dialog.close()}},true);dialog.addEventListener('click',click);dialog.addEventListener('input',change);dialog.addEventListener('cancel',e=>{if(working)e.preventDefault()});
    dialog.addEventListener('close',()=>{g=null});
   }
-  read();state.hero=byID.has(+id)?+id:204;state.tab=tab;state.index=tab===1?0:-1;
+  read();state.hero=byID.has(+id)?+id:204;state.tab=tab;state.index=tab===1&&steps[lessonIndex]?lessonIndex:tab===1?0:-1;
   if(tab===1||tab===3)init();
   if(!dialog.open)dialog.showModal();render()
  }
@@ -21402,10 +21759,6 @@ function flyCardToTable(actor, card, target = null, badgeText = '') {
 
 /* === COMBAT_OVERHAUL_PHASE_3_ENGINES === */
 // 1. DISTANCE & ATTACK RANGE ENGINE (Balanced Range-Body-Mobility Triangle)
-const OFF_MOUNT_IDS = new Set(['red_hare','jueying','zhuahuang','ferghana','wuzhui','mongol_steed','arabian','pegasus','trojan_horse']);
-const DEF_MOUNT_IDS = new Set(['dilu','jade_lion','war_elephant','wooden_ox','warship','treasure_ship']);
-const LONG_WEAPON_2 = new Set(['qilin_bow','longinus','achilles_spear','trident']);
-const LONG_WEAPON_1 = new Set(['serpent_spear','halberd','overlord_spear','dragon_spear','three_blade','green_blade','feather_fan']);
 
 function getHeroBaseRange(hero, p = null) {
   if (!hero) return 2;
@@ -21436,10 +21789,7 @@ function getHeroBaseRange(hero, p = null) {
 
 function getWeaponRangeBonus(p) {
   if (!p || !p.equips || !p.equips.weapon) return 0;
-  const wid = p.equips.weapon.id;
-  if (LONG_WEAPON_2.has(wid)) return 2;
-  if (LONG_WEAPON_1.has(wid)) return 1;
-  return 0;
+  return CARD_MAP[p.equips.weapon.id]?.rangeBonus||0;
 }
 
 function getAttackRange(p) {
@@ -21461,12 +21811,8 @@ function calcSeatDistance(fromIdx, toIdx) {
   const target = G.players[toIdx];
   const actor = G.players[fromIdx];
   let defMod = 0, offMod = 0;
-  if (target && target.equips && target.equips.mount) {
-    if (DEF_MOUNT_IDS.has(target.equips.mount.id) || getEquipEff(target, 'mount') === 'def_mount') defMod += 1;
-  }
-  if (actor && actor.equips && actor.equips.mount) {
-    if (OFF_MOUNT_IDS.has(actor.equips.mount.id) || getEquipEff(actor, 'mount') === 'off_mount') offMod += 1;
-  }
+  for(const m of Saddle137.all(target))if(DEF_MOUNT_IDS.has(m.id)||CARD_MAP[m.id].eff==='def_mount')defMod++;
+  for(const m of Saddle137.all(actor))if(OFF_MOUNT_IDS.has(m.id)||CARD_MAP[m.id].eff==='off_mount')offMod++;
   if (actor) {
     offMod += (actor.tempOffDistBonus || 0);
     if (actor.knockbackPenalty > 0) offMod -= 1;
@@ -21762,7 +22108,7 @@ function openOpponentDetail(playerIdx) {
   const f = FACTION_MAP[p.hero.f] || { name: '群雄', color: '#b45309' };
   const qm = getHeroQuality(p.hero);
   const dist = calcSeatDistance(getHumanViewIdx(), playerIdx);
-  const slotLabels = { weapon: '武器', armor: '防具', mount: '坐骑', treasure: '宝物' };
+  const slotLabels = { weapon: '武器', armor: '防具', mount: '坐骑一', mount2: '坐骑二', treasure: '宝物' };
   const equipsHtml = Object.entries(slotLabels).map(([k, lbl]) => {
     const c = p.equips[k];
     if (!c) return `<div class="px-2.5 py-1.5 rounded-lg bg-slate-900/85 border border-slate-800 text-slate-500 text-xs flex items-center justify-between"><span class="text-[10px] text-slate-400">${lbl}</span><span class="font-bold">空</span></div>`;
@@ -22239,7 +22585,7 @@ function makePlayerObj(idx, isHuman, hero, role, roleRevealed, subHero, maxHp) {
     get shield() { return this._shield; },
     set shield(v) { const cap = getShieldCap(this); this._shield = Math.max(0, Math.min(cap, Math.round(v || 0))); },
     alive: true, hand: [],
-    equips: { weapon: null, armor: null, mount: null, treasure: null },
+    equips: { weapon: null, armor: null, mount: null, mount2: null, treasure: null },
     delayed: [], slashesUsed: 0, wineActive: false, wineUsed: false,
     skillUsed: {}, aoeCooldown: 0, firstDmgDoneThisTurn: false,
     dmgDealt: 0, dmgDealtThisTurn: 0, cardsPlayed: 0, cardsPlayedThisTurn: 0,
@@ -22930,7 +23276,7 @@ function startMatch(heroId, mode, extraOpts = {}) {
   }
   setCenterCard(null, '', `已按模式动态构筑 ${G.deckInitSize} 张牌堆！每回合获+2💠谋略值，支持战术指令与重铸！`);
   document.getElementById('tutorial-coach-bar').classList.add('hidden');
-  if(['1v1','hotseat'].includes(mode)&&!extraOpts.trial&&!festival&&!chapter&&!extraOpts.tutorial&&!extraOpts.isOnlineMatch)addLog('【单挑】后手多摸 1 张并获得潜渊。第 10 个自身回合结束起产生疲劳，可在手册查看。','text-teal-300');
+  if(['1v1','hotseat'].includes(mode)&&!extraOpts.trial&&!festival&&!chapter&&!extraOpts.tutorial&&!extraOpts.isOnlineMatch)addLog('【单挑】后手多摸 1 张并获得潜渊。标准牌堆起手仍无装备时，再从牌堆取 1 件。第 10 个自身回合结束起产生疲劳，可在手册查看。','text-teal-300');
   if(G.isTutorial)document.getElementById('match-mode-badge').textContent='教学 · 借将体验';
   clearTablePlayedCards();
   hideResponseBanner();
@@ -23422,8 +23768,8 @@ function recastSelectedCard(actor) {
 
 const WSS_TUT_STEPS=[
  ['先看对手的盾','上面是对手，下面是你的手牌。红心是体力，蓝色是护甲。对手带 1 甲。这回合的目标是让对手留着盾，掉 3 点体力。','这是孙宏祥的借将教学，不消耗元宝。点下一步。','#opponents-row'],
- ['找出无中生有','点手牌里的【无中生有】。它属于锦囊，能补两张手牌。选中时牌会抬起，还没有消耗。','误选可再点一次取消。找不到牌可跳步，或退出后重进教学。','[data-card-uid="990000"]'],
- ['确认自用牌','点击【打出选中牌】，再看手牌数量。打出 1 张，摸 2 张，通常净增 1 张。','孙宏祥还有宏学通贯，首张普通锦囊或奇谋多摸 1 张。本步共净增 2 张。','#btn-play-selected'],
+ ['找出无中生有','点手牌里的【无中生有】。它属于锦囊，本次能补两张手牌。结算时若手中最多两张，改补三张。选中时牌会抬起，还没有消耗。','误选可再点一次取消。找不到牌可跳步，或退出后重进教学。','[data-card-uid="990000"]'],
+ ['确认自用牌','点击【打出选中牌】，再看手牌数量。结算时手牌多于2张，摸2张。本次还有宏学的额外摸牌。','孙宏祥还有宏学通贯，首张普通锦囊或奇谋多摸 1 张。本步共净增 2 张。','#btn-play-selected'],
  ['用 2 谋略准备穿甲','横屏先开「谋略」。点【蓄势破阵】。它使下一次伤害 +1 且穿过护甲。不要先用其他伤害技能消耗它。','看谋略菱形减少。破阵不能重复购买，穿甲也可能被闪。','[data-tactic="power"]'],
  ['借用曹刿的史传技','横屏先开「技能」。点击【一鼓作气】。本课借将免史传费用。你还没有打过杀，因此本次会摸牌，并让下一张杀不可闪。','长按看说明。即使没满足加成条件，仍能用主效果。','[data-skill-eff="chronicle_59"]'],
  ['点对手，确认史传条件','点击上面的对手。看“加成生效”或“仅基础效果”。条件比较在发动前进行。','基础效果已足够。对手手牌更多时，还可获得额外充能。','#opponents-row'],
@@ -23433,9 +23779,9 @@ const WSS_TUT_STEPS=[
  ['重铸，补回一点谋略','选中【无懈可击】或其他闲牌，再点【重铸】。重铸会把它放入弃牌堆，补 1 牌并加 1 谋略。','正式对局要留意防守。闪可以躲杀，桃可以救命，别把最后一张全换掉。','#player-hand'],
  ["拖动手牌，亲手换位", "拖到另一张手牌上松开换位。平时也能拖向对手或桌面出牌。换位成功进入下一课。", "拖到手牌区边缘稍停可以翻组。只想看说明就长按不动。", "#player-hand"],
  ["分清闪避和减伤", "回想刚才那一击。必中封住对方出闪的机会，穿甲则让伤害直接扣体力。看对手的盾和血量。", "灼烧会延后结算。遇到连招，先查看目标身上的标记。", "#opponents-row"],
- ["给防守留一手", "对方出杀时，等响应框弹出再选闪。濒死时看还差多少体力，普通桃回 1，蟠桃回 2。", "酒能在你自己濒死时自救。留意响应框里的目标。", "#player-hand"],
- ["决定弃掉哪些牌", "先看手牌上限。结束出牌后若需要弃牌，手选后确认就能精确控制弃掉哪几张。", "智能弃牌会先弃你选中的牌，自动补足并立即确认。点之前先检查。", "#player-hand"],
- ["下一局，换个打法", "长按技能读条件。史传技要先满足条件才能拿加成。换一个职业，重新考虑第一张牌该怎么出。", "去实战手册查职业和史传，去万象牌谱查牌数。找好友切磋可到联机大厅。", "#player-skills-bar"],
+ ["给防守留一手", "对方出杀时，等响应框弹出再选闪。濒死时看还差多少体力，普通桃回 1，蟠桃回 2。", "酒能在你自己濒死时自救。锦囊护身取到无懈后，还要在响应框使用。", "#player-hand"],
+ ["决定弃掉哪些牌", "宝物在场时手牌上限加1。结束出牌后若需要弃牌，手选后确认就能精确控制弃掉哪几张。", "智能弃牌会先弃你选中的牌，自动补足并立即确认。点之前先检查。", "#player-hand"],
+ ["试试双骑与按图索骥", "依次打出赤兔名驹和大宛汗血马。两栏首装各得2谋，满谋改摸1。再打按图索骥找武器和防具。", "手牌可翻组。第三匹可选替换或取消。若已重铸这些牌，到规则页的双骑与锦囊实练重试。", "#player-hand"],
  ["出师，接着打完这局", "点出师，再点结束出牌。若手牌超限，试试手选一张，再用智能弃牌补足。", "出师原礼照发，首次另赠 68,888 元宝、688 声望、5 钻与道具。", "#btn-end-phase"]
 ].map(([title,desc,tip,sel],i)=>({title,desc,tip,sel,showAwake:i===8,isFinal:i===15}));
 function studyEvent(event,arg){
@@ -23449,7 +23795,7 @@ function studyEvent(event,arg){
  else if(event==='select'&&step===9)Motion136.frame(positionTutSpotlight);
 }
 function startStudyHand(a){
- const ids=['draw_two','fire_slash','dodge','peach','nullify','slash'];
+ const ids=['draw_two','fire_slash','dodge','peach','nullify','slash','red_hare','ferghana','map138'];
  const suits=['♠','♥','♣','♦'];
  G.deck.unshift(...a.hand.splice(0));
  a.hand=ids.map((id,i)=>({uid:990000+i,id,suit:suits[i%4],rank:String(i+5),color:i%2?'red':'black'}));
@@ -23689,7 +24035,7 @@ async function beginTurnSteps() {
   }
   if(hasSkill(p,"origin_dream"))Dream134.prepare(p);
   Atlas.prepare(p);
-  if (getEquipEff(p, 'armor') === 'plate_armor') { p.shield += 1; spawnFloat(p.idx, '+1护甲', 'text-sky-300'); }
+
   if (hasSkill(p, 'era_resonance')) {
     if (G.eraEvent) { drawCards(p, 1); p.shield += 1; spawnFloat(p.idx, '顺势+1牌+1甲', 'text-amber-300'); }
     else { addStrat(p, 1); p.stratBoostNext = true; spawnFloat(p.idx, '蓄势+1谋+1伤', 'text-indigo-300'); }
@@ -23895,6 +24241,7 @@ function getHandLimit(p) {
   if (hasSkill(p, 'hand_limit')) lim += 3;
   if (hasSkill(p, 'hongxue')||Ink137.isDark(p)) lim += 1;
   if (hasSkill(p, 'powder_crystal')) lim += 1;
+  if (p.equips.treasure) lim += 1;
   if (getEquipEff(p, 'treasure') === 'imperial_seal') lim += 1;
   if (G.eraEvent && G.eraEvent.eff === 'era_silkroad') lim += 2;
   if (hasSkill(p, 'neg_handcap')) lim = Math.max(1, lim - 4);
@@ -23919,6 +24266,7 @@ function getMaxSlashes(p) {
   if (p.isDragon && p.dragonEntryBurst) m += 2;
   if (p.dragonSlayer) m += p.dragonSlayer;
   if (getEquipEff(p, 'weapon') === 'serpent_spear') m += 1;
+  m+=Saddle137.all(p).filter(c=>c.id==='ferghana').length;
   return Math.max(0,m+(p.atlasCuts||0));
 }
 
@@ -23975,7 +24323,7 @@ async function finishTurnSteps() {
       else if (p.dmgDealtThisTurn >= 2) { drawCards(p, 1); addStrat(p, 1); spawnFloat(p.idx, '追击+1牌+1谋', 'text-amber-300'); addLog(`🔥 【${getHeroDisplayName(p)}】本回合造成${p.dmgDealtThisTurn}点伤害，乘胜追击摸1牌并获1谋略！`, 'text-amber-300'); }
     }
     Atlas.finish(p);
-    if (getEquipEff(p, 'mount') === 'red_hare') drawCards(p, 1);
+
     if (hasSkill(p, 'neg_burn') && p.dmgDealtThisTurn === 0) { addLog(`☠️ 【${getHeroDisplayName(p)}】触发反噬【暴虐】：本回合未造成伤害，流失2点体力！`, "text-rose-400"); await dealDamage(null, p, 2, "pierce"); }
     if (p.alive && hasSkillType(p, 'u01') && !p._slashPlayed) { p.uState.charge = Math.min(2, p.uState.charge + 1); spawnFloat(p.idx, `蓄势+${p.uState.charge}`, "text-red-300"); }
     if (p.alive && hasSkillType(p, 'u20') && !p._slashPlayed) { p.uState.stealth = true; spawnFloat(p.idx, "潜渊隐匿", "text-sky-300"); }
@@ -24380,7 +24728,7 @@ async function _dealDamageInner(src, target, amount, dmgType = 'normal',read112,
   if(read112)Review112.stage(read112,'变招抵御',dmg);
     if(dmg<=0){renderAllBattle();return}
   }
-  dmg=Atlas.resistDamage(target,src,dmg,dmgType);
+  dmg=Atlas.resistDamage(target,src,dmg,dmgType,cause134);
   if(read112)Review112.stage(read112,'卡牌减免',dmg);
   if(dmg<=0){renderAllBattle();return}
   if(!target.hand.length&&dmg>0){
@@ -24436,6 +24784,8 @@ async function _dealDamageInner(src, target, amount, dmgType = 'normal',read112,
   }
   if(dmg>=target.hp){
     const fatal={src,dmg,type:dmgType};Atlas.fire(target,'lethal',fatal);
+    if(fatal.dmg>0&&fatal.dmg!==dmg&&read112)Review112.stage(read112,'救赎留命',fatal.dmg);
+    dmg=fatal.dmg;
     if(fatal.dmg<=0){if(read112)Review112.stage(read112,'免死',0);renderAllBattle();return}
   }
   if(dmg>0&&window.WarSeal96){dmg=WarSeal96.guard(target,dmg);if(read112)Review112.stage(read112,'军印',dmg);if(!dmg){renderAllBattle();return}}
@@ -25130,6 +25480,7 @@ async function requestCardFromPlayer(target, neededType, promptTitle, promptDesc
       target.counterNullifyUsed=true;
       addLog('【空城绝阵】'+getHeroDisplayName(target)+' 以黑桃牌打出无懈可击。','text-cyan-200');
     }
+    if(neededType==='nullify'&&chosen.id==='nullify')addStrat(target,1);
     Atlas.respond(target,neededType);
     if (neededType === 'dodge' && chosen.id === 'spirit_dodge') target.shield += 1;
     if (neededType === 'dodge' && hasSkill(target, 'dodge_convert') && chosen.suit === '♠') {
@@ -25166,6 +25517,12 @@ async function playCard67(actor, card, target = null) {
   const unavailable=cardTargetBlockReason(actor,def,target);
   if(unavailable){if(actor.isHuman)showToast(unavailable+'，可重铸此牌');return}
   if(transformation137(eff)){if(Blessing891.invoke(actor,card)&&actor.examPapers137){Ink137.answer(actor,def);renderAllBattle()}return}
+  let gearSlot=def.slot;
+  if(gearSlot==='mount'){
+    const scene=G;
+    gearSlot=await Saddle137.choose(actor,def);
+    if(!gearSlot||G!==scene||G.over||!actor.alive||!actor.hand.includes(card))return;
+  }
   if (!BattleAI.allowed(actor,eff,target,true)) return;
   removeCardFromHand(actor, card.uid);
   if(actor.examPapers137)Ink137.answer(actor,def);
@@ -25220,7 +25577,7 @@ async function playCard67(actor, card, target = null) {
     const _ten = G.players.filter(x => x.alive && x.idx !== actor.idx).sort((a, b) => b.hp - a.hp)[0];
     if (_ten) { actor._teslaUsed = true; applyMark(_ten, 'shock', '', actor); spawnFloat(_ten.idx, '⚡特斯拉线圈!', 'text-cyan-300'); }
   }
-  Atlas.onCard(actor,def,card);
+  Atlas.onCard(actor,def,card,gearSlot);
   actor._lastPoetSuit = card.suit;
   if(hasSkill(actor,'leblanc_mimic')&&['trick','tactic'].includes(def.cat)&&!['dragon_descent','nullify'].includes(eff))actor._lbReplay={card,target,name:def.name};
   actor.cardsPlayed++;
@@ -25256,12 +25613,13 @@ async function playCard67(actor, card, target = null) {
     spawnFloat(actor.idx,frozen?'诱捕 · 摸 1 牌 · 谋略 +1':'诱捕 · 摸 1 牌','text-sky-300');
   }
   triggerUniqueOnCardPlay(actor, def, target); playSfx('card');
-  flyCardToTable(actor, card, target, def.cat === 'equip' ? '装备' : (def.cat === 'delayed' ? '延时' : ''));
+  flyCardToTable(actor, gearSlot==='mount2'?{...card,displaySlot:'mount2'}:card, target, def.cat === 'equip' ? '装备' : (def.cat === 'delayed' ? '延时' : ''));
 
   if (def.cat === 'equip') {
-    const replacedOld = !!actor.equips[def.slot];
-    if (replacedOld) G.discard.push(actor.equips[def.slot]);
-    actor.equips[def.slot] = card;
+    const old=actor.equips[gearSlot],replacedOld=!!old;
+    if(old)G.discard.push(old);
+    actor.equips[gearSlot]=card;
+    Atlas.fit(actor,def,gearSlot);
     setCenterCard(card, getHeroDisplayName(actor), `装备了【${def.name}】`);
     addLog(`🛡️ 【${getHeroDisplayName(actor)}】装备了【${def.name}】！`, 'text-sky-300');
     if (hasSkill(actor, 'equip_draw')&&!actor.skillUsed._equip110) {
@@ -25296,9 +25654,14 @@ async function playCard67(actor, card, target = null) {
   if (def.cat === 'trick' || def.cat === 'tactic') {
     // 锦囊计数在准备阶段清零。
     actor._tricksThisTurn++;
-    if (actor._tricksThisTurn > 4 && target && target !== actor && target.alive) {
+    // 补给不计入对同一目标的连策压力；更换目标时分别累计。
+    if(target&&target!==actor&&target.alive&&def.target==='enemy'){
+      const pressure=actor.skillUsed._trickPressure??={};
+      pressure[target.idx]=(pressure[target.idx]||0)+1;
+      if(pressure[target.idx]>4){
       target.shield += 1;
       addLog(`⚖️ 【连策平衡】单回合锦囊连发，【${getHeroDisplayName(target)}】警觉获得 1 点护甲。`, 'text-sky-300');
+    }
     }
     if (actor.nextTrickDrawBonus) { actor.nextTrickDrawBonus = false; drawCards(actor, 1); spawnFloat(actor.idx, '顺势连策+1牌', 'text-amber-300'); }
     if (!actor.trickIdsThisTurn) actor.trickIdsThisTurn = new Set();
@@ -25373,7 +25736,7 @@ async function resolvePlayedEffect(actor,card,target,stab=false){
     if (actor.nextSlashUnblockable) { unblockable = true; actor.nextSlashUnblockable = false; spawnFloat(actor.idx, '破绽必中!', 'text-rose-300'); }
     if (actor.wineActive) { dmg++; actor.wineActive = false; }
     if (getEquipEff(actor, 'weapon') === 'halberd') dmg++;
-    if (getEquipEff(actor, 'weapon') === 'ancient_blade' && target.hand.length === 0) dmg++;
+    if (getEquipEff(actor, 'weapon') === 'ancient_blade' && target.hand.length <= 2) dmg++;
     if (G.eraEvent && G.eraEvent.eff === 'era_voyage') dmg++;
     if (eff === 'fire_slash' && target.shield > 0) dmg++;
     if (eff === 'shadow_slash' && target.hand.length < actor.hand.length) dmg++;
@@ -25416,7 +25779,7 @@ async function resolvePlayedEffect(actor,card,target,stab=false){
       if (hasSkill(target, 'dodge_convert')) {
       battleVariant(target,'dodge_convert',actor); addStrat(target, 1); drawCards(target, 1); spawnFloat(target.idx, '幻步+1牌💠', 'text-sky-300'); }
       Atlas.missed(actor,target,card);
-      if (getEquipEff(actor, 'weapon') === 'green_blade') drawCards(actor, 1);
+
     } else {
       if(def.mark)applyMark(target,def.mark,def.name,actor);
       const shredBefore110=target.shield,shred=Number(eff==='thunder_slash')+Number(hasSkill(actor,'pierce_master'));
@@ -25457,10 +25820,18 @@ async function resolvePlayedEffect(actor,card,target,stab=false){
     actor.shield += 2; playSfx('shield'); spawnFloat(actor.idx, '+2护甲', 'text-sky-300'); setCenterCard(card, getHeroDisplayName(actor), '获得2点护甲');
   } else if (eff === 'break_armor' && target) {
     target.shield = 0; setCenterCard(card, getHeroDisplayName(actor), `破甲重创【${getHeroDisplayName(target)}】`); await dealDamage(actor, target, 1, 'pierce',card);
-  } else if (eff === 'draw2') { drawCards(actor, 2); setCenterCard(card, getHeroDisplayName(actor), '摸2张牌'); }
-  else if (eff === 'draw3') { drawCards(actor, 3); setCenterCard(card, getHeroDisplayName(actor), '摸3张牌'); }
-  else if (eff === 'draw2_shield') { drawCards(actor, 2); actor.shield += 1; playSfx('shield'); setCenterCard(card, getHeroDisplayName(actor), '摸2牌+1护甲'); }
-  else if (eff === 'bitter_draw') { if (actor.hp > 1) actor.hp--; drawCards(actor, 3); setCenterCard(card, getHeroDisplayName(actor), '苦肉摸3牌'); }
+  } else if (eff === 'draw2') {
+    const n=actor.hand.length<=2?3:2;
+    drawCards(actor,n);setCenterCard(card,getHeroDisplayName(actor),'摸'+n+'张牌');
+  } else if (eff === 'draw3') { drawCards(actor, 3); setCenterCard(card, getHeroDisplayName(actor), '摸3张牌'); }
+  else if (eff === 'draw2_shield') { drawCards(actor,2);actor.shield+=2;playSfx('shield');setCenterCard(card,getHeroDisplayName(actor),'摸2牌，得2甲'); }
+  else if (eff === 'bitter_draw'||eff==='last_stand') {
+    const n=actor.hp>1?4:3;
+    if(n===4)actor.hp--;
+    drawCards(actor,n);
+    if(eff==='last_stand')grantSlashQuota(actor,2);
+    setCenterCard(card,getHeroDisplayName(actor),(n===4?'失1血，':'')+'摸'+n+'牌'+(eff==='last_stand'?'，出杀+2':''));
+  }
   else if (eff === 'dismantle' && target) {
     const nul = await requestCardFromPlayer(target, 'nullify', '🚫 无懈可击？', `是否抵消【${def.name}】？`, { actor, triggerCard: card, target });
     if (G !== match || G.over || !actor.alive || !target.alive) return;
@@ -25472,10 +25843,11 @@ async function resolvePlayedEffect(actor,card,target,stab=false){
     if (G !== match || G.over) return;
     if (picked) {
       G.discard.push(picked.card);
+      if(target.shield)target.shield--;else addStrat(target,-1);
       flyCardToTable(target, picked.card, null, `拆${picked.zoneName.slice(0,2)}`);
       addLog(`🗑️ 【${getHeroDisplayName(actor)}】从【${getHeroDisplayName(target)}】${picked.zoneName}拆除了【${CARD_MAP[picked.card.id].name}】！`, 'text-amber-200');
     }
-    setCenterCard(card, getHeroDisplayName(actor), `拆毁【${getHeroDisplayName(target)}】牌`);
+    setCenterCard(card, getHeroDisplayName(actor), `拆牌并削甲或减谋 · 【${getHeroDisplayName(target)}】牌`);
   } else if (eff === 'snatch' && target) {
     const nul = await requestCardFromPlayer(target, 'nullify', '🚫 无懈可击？', `是否抵消【${def.name}】？`, { actor, triggerCard: card, target });
     if (G !== match || G.over || !actor.alive || !target.alive) return;
@@ -25486,7 +25858,7 @@ async function resolvePlayedEffect(actor,card,target,stab=false){
     const picked = await pickCardFromTarget(actor, target, '获得', true);
     if (G !== match || G.over) return;
     if (picked) {
-      actor.hand.push(picked.card);
+      actor.hand.push(picked.card);if(picked.zone==='equip')actor.shield++;
       addLog(`🤏 【${getHeroDisplayName(actor)}】从【${getHeroDisplayName(target)}】${picked.zoneName}获得了 1 张牌！`, 'text-amber-200');
     }
     setCenterCard(card, getHeroDisplayName(actor), `夺取【${getHeroDisplayName(target)}】牌`);
@@ -25511,17 +25883,21 @@ async function resolvePlayedEffect(actor,card,target,stab=false){
     }
   } else if (eff === 'peach_garden') {
     playSfx('heal');
-    for (const p of clockwisePlayers(actor, true)) if (p.hp < p.maxHp) { p.hp++; spawnFloat(p.idx, '+1 HP', 'text-emerald-400'); }
-    setCenterCard(card, getHeroDisplayName(actor), '全场回复体力');
+    for(const p of clockwisePlayers(actor,true)){
+      if(p===actor&&p.hp===p.maxHp){p.shield++;continue}
+      const n=Math.min(p.maxHp-p.hp,p===actor?2:1);
+      if(n>0){p.hp+=n;spawnFloat(p.idx,'+'+n+' HP','text-emerald-400')}
+    }
+    setCenterCard(card,getHeroDisplayName(actor),def.desc);
   } else if (eff === 'harvest') {
-    for (const p of clockwisePlayers(actor, true)) drawCards(p, p.idx === actor.idx ? 2 : 1);
+    for (const p of clockwisePlayers(actor, true)) drawCards(p, p.idx === actor.idx ? 3 : 1);
     setCenterCard(card, getHeroDisplayName(actor), '全员摸牌');
   } else if (eff === 'borrow_sword' && target) {
     if (target.equips.weapon) {
       const wp = target.equips.weapon;
-      G.discard.push(wp); target.equips.weapon = null;
-      setCenterCard(card, getHeroDisplayName(actor), `卸除【${getHeroDisplayName(target)}】武器【${CARD_MAP[wp.id]?.name||''}】`);
-      addLog(`⚔️ 【${getHeroDisplayName(actor)}】发动【${def.name}】，弃置了【${getHeroDisplayName(target)}】的【${CARD_MAP[wp.id]?.name||'武器'}】！`, 'text-amber-200');
+      actor.hand.push(wp); target.equips.weapon = null;
+      setCenterCard(card, getHeroDisplayName(actor), `缴获【${getHeroDisplayName(target)}】武器【${CARD_MAP[wp.id]?.name||''}】`);
+      addLog(`⚔️ 【${getHeroDisplayName(actor)}】发动【${def.name}】，缴获了【${getHeroDisplayName(target)}】的【${CARD_MAP[wp.id]?.name||'武器'}】！`, 'text-amber-200');
     } else {
       setCenterCard(card, getHeroDisplayName(actor), `【${getHeroDisplayName(target)}】无武器，承受1伤`);
       await dealDamage(actor, target, 1, 'trick',card);
@@ -25537,42 +25913,44 @@ async function resolvePlayedEffect(actor,card,target,stab=false){
     if (target.alive && !G.over) await dealDamage(actor, target, 1, 'fire',card);
   } else if (eff === 'iron_chain') {
     drawCards(actor, 1);
-    for (const p of clockwisePlayers(actor, false)) if (isIronChainTarget(actor, p) && p.shield > 0) p.shield--;
-    setCenterCard(card, getHeroDisplayName(actor), '摸1牌并削减敌方护甲');
+    for (const p of clockwisePlayers(actor, false)) if (isIronChainTarget(actor, p) && p.shield > 0) p.shield-=2;
+    setCenterCard(card, getHeroDisplayName(actor), '摸1牌并削减敌方各2甲');
   } else if (eff === 'direct_dmg' && target) {
+    if(target.shield)target.shield--;
     setCenterCard(card, getHeroDisplayName(actor), `奇袭【${getHeroDisplayName(target)}】`);
     await dealDamage(actor, target, 1, 'trick',card);
   } else if (eff === 'discard2' && target) {
-    for (let i = 0; i < 2 && target.alive && target.hand.length > 0; i++) {
-      const picked = await pickCardFromTarget(actor, target, `弃置(第${i + 1}/2张)`, false);
+    const count=target.hand.length>=5?3:Math.min(2,target.hand.length);
+    for (let i = 0; i < count && target.alive && target.hand.length > 0; i++) {
+      const picked = await pickCardFromTarget(actor, target, `弃置(第${i + 1}/${count}张)`, false);
       if (G !== match || G.over || !picked) break;
       G.discard.push(picked.card);
       flyCardToTable(target, picked.card, null, '弃置');
     }
-    if (G === match && !G.over) setCenterCard(card, getHeroDisplayName(actor), `令【${getHeroDisplayName(target)}】弃2牌`);
+    if (G === match && !G.over) setCenterCard(card, getHeroDisplayName(actor), `令【${getHeroDisplayName(target)}】弃${count}牌`);
   } else if (eff === 'feint' && target) {
     if (target.hand.length > 0) {
       const picked = await pickCardFromTarget(actor, target, '声东击西获得', false);
       if (G !== match || G.over) return;
-      if (picked && actor.alive) { actor.hand.push(picked.card); if (target.alive) drawCards(target, 1); }
+      if (picked && actor.alive) { actor.hand.push(picked.card);drawCards(actor,1); if (target.alive) drawCards(target, 1); }
     }
     if (G === match && !G.over) setCenterCard(card, getHeroDisplayName(actor), `声东击西扰乱【${getHeroDisplayName(target)}】`);
-  } else if (eff === 'eight_arrays') { actor.shield += 2; drawCards(actor, 1); playSfx('shield'); setCenterCard(card, getHeroDisplayName(actor), '八阵图：+2护甲并摸1牌'); }
-  else if (eff === 'last_stand') { if (actor.hp > 1) actor.hp--; drawCards(actor, 3); grantSlashQuota(actor, 2); setCenterCard(card, getHeroDisplayName(actor), '背水一战：摸3牌且出杀+2'); }
+  } else if (eff==='eight_arrays') {actor.shield+=3;drawCards(actor,2);playSfx('shield');setCenterCard(card,getHeroDisplayName(actor),'八阵图 · 得3甲，摸2牌')}
   else if (eff === 'empty_fort') {
+    let bonus=0;
     for (let i = 0; i < 2 && actor.hand.length > 0; i++) {
-      let disc = await pickCardForSkill(actor, actor.hand, `🏯 【空城计】弃牌 (${i + 1}/2)`, '请选择 1 张手牌弃置以获得 3 点护甲（放弃则自动弃置最低价值手牌）：');
+      let disc = await pickCardForSkill(actor, actor.hand, `🏯 【空城计】弃牌 (${i + 1}/2)`, '基础获得3甲，每弃1张额外得1甲（放弃则自动弃置最低价值手牌）：');
       if (G !== match || G.over || !actor.alive) return;
       if (!disc && actor.hand.length > 0) {
         const autoPick = BattleAI.spare(actor);
         if (autoPick) disc = removeCardFromHand(actor, autoPick.uid);
       }
       if (!disc) break;
-      G.discard.push(disc);
+      G.discard.push(disc);bonus++;
       flyCardToTable(actor, disc, actor, '弃置');
     }
     if (G !== match || G.over || !actor.alive) return;
-    actor.shield += 3; playSfx('shield'); setCenterCard(card, getHeroDisplayName(actor), '空城计：弃至多2牌，获得3点护甲');
+    actor.shield+=3+bonus;playSfx('shield');setCenterCard(card,getHeroDisplayName(actor),'空城计 · 弃'+bonus+'牌，获'+(3+bonus)+'甲');
   }
   else if (eff === 'ten_ambush' && target) {
     setCenterCard(card, getHeroDisplayName(actor), `十面埋伏碎甲重创【${getHeroDisplayName(target)}】`);
@@ -25691,8 +26069,8 @@ function pickCardFromTarget(actor, target, actionLabel = '弃置', includeAllZon
   // 先拆公开装备，不替对手解除延时锦囊。暗手只随机抽取。
   if (!actor.isHuman) {
     if (equips.length) {
-      const priority={armor:4,weapon:3,treasure:2,mount:1};
-      const [slot,card]=equips.sort(([x],[y])=>priority[y]-priority[x])[0];
+      const priority={armor:4,weapon:3,treasure:2,mount:1,mount2:1};
+      const [slot,card]=equips.sort(([x],[y])=>BattleAI.gearValue(target,target.equips[y])-BattleAI.gearValue(target,target.equips[x])||priority[y]-priority[x])[0];
       target.equips[slot]=null;
       return Promise.resolve({card,zone:'equip',zoneName:'装备区'});
     }
@@ -25738,7 +26116,7 @@ function pickCardFromTarget(actor, target, actionLabel = '弃置', includeAllZon
     }
 
     if (equips.length > 0) {
-      const slotNames = { weapon:'武器', armor:'防具', mount:'坐骑', treasure:'宝物' };
+      const slotNames = { weapon:'武器', armor:'防具', mount:'坐骑一', mount2:'坐骑二', treasure:'宝物' };
       const sec = document.createElement('div');
       sec.className = 'space-y-1.5';
       sec.innerHTML = `<div class="text-xs font-extrabold text-sky-300">🛡️ 装备区（${equips.length} 件）</div>`;
@@ -27067,7 +27445,7 @@ const BattleAI = (() => {
     const n=t.hand.length, sh=t.shield, weapon=getEquipEff(a,'weapon'), armor=getEquipEff(t,'armor');
     const rule=card&&CARD_MAP[card.id];
     if(rule&&Atlas.reason(a,rule,t))return -Infinity;
-    if(rule?.value&&!rule.value(a,t))return -Infinity;
+    if(rule?.value&&e!=='steal_beams'&&!rule.value(a,t)||e==='steal_beams'&&!t.equips.weapon)return -Infinity;
     if(rule?.cat==='delayed'&&t.isDragon&&t.dragonSpec?.eff==='dragon_primordial')return -Infinity;
     if (strip.has(e) && !n && !equipped(t)) return -Infinity;
     if (['discard2','swap_hand','feint'].includes(e) && !n) return -Infinity;
@@ -27088,16 +27466,25 @@ const BattleAI = (() => {
     if (opening(t)) score-=t.aiPlayCount===2 ? 1 : 2;
     score-=Math.min(4,t.aiPressure||0)*1.4;
     if (strip.has(e) || ['discard2','feint','swap_hand','simayi_guicai','thresh_lantern'].includes(e)) {
-      return score + (strip.has(e) && equipped(t) ? 5 : 0) + Math.min(2,n)*1.6 + (t.strat>=4 ? 1 : 0);
+      return score + (strip.has(e)&&equipped(t)?5+Math.max(0,...Object.values(t.equips).filter(Boolean).map(c=>gearValue(t,c)-4)):0) + Math.min(2,n)*1.6+(e==='discard2'&&n>=5?5:0)+(e==='snatch'&&equipped(t)?2:0) + (t.strat>=4 ? 1 : 0);
+    }
+    if(e==='steal_beams'&&t.equips.weapon&&a.equips.weapon){
+      const diff=gearValue(a,t.equips.weapon)-gearValue(a,a.equips.weapon);
+      return diff>0?score+diff+7:-Infinity;
     }
     if(rule?.action)return score+(rule.value?rule.value(a,t):6)+(t.hp<=2?1:0);
-    if(rule?.cat==='delayed')return score+(t.delayed.length?-2:2);
+    if(rule?.cat==='delayed'){
+      if(e==='locusts'&&n<3||e==='low_morale'&&t.strat<2)return -Infinity;
+      return score+(t.delayed.length?-2:2)+(['indulgence','supply_short'].includes(e)?6:0)
+        +(e==='internal_strife'&&t.equips.weapon||e==='drought'&&Saddle137.any(t)?4:0)
+        +(['scorch','rumors'].includes(e)?Math.min(4,sh):0);
+    }
     const exposedYan=getCustomMark(t,'yan_impeach')>0;
     const ignoresArmor=exposedYan||pierce.has(e)||(a.skillUsed._garenStrike&&slash.has(e))||a.stratBoostNext||weapon==='damascus'||hasSkill(a,'vi_denting')&&!a.skillUsed._dent112;
     let damage=1;
     if (slash.has(e)) {
       if (a.wineActive) damage++;
-      if (weapon==='halberd'||(weapon==='ancient_blade'&&!n)) damage++;
+      if (weapon==='halberd'||(weapon==='ancient_blade'&&n<=2)) damage++;
       if ((e==='fire_slash'&&sh) || (e==='shadow_slash'&&n<a.hand.length-1)) damage++;
       if(a.skillUsed._garenStrike)damage++;
       if (!a.nextSlashUnblockable&&!a.skillUsed._garenStrike) score-=(armor==='eight_diagram'?2:0)+Math.min(4,n)*0.35;
@@ -27111,7 +27498,7 @@ const BattleAI = (() => {
     if (armor==='silver_lion'||hasSkill(t,'iron_wall')) damage=1;
     if (['break_armor','ten_ambush','guanyu_wusheng','lvbu_wushuang','limit_soul_swap'].includes(e)) score+=Math.min(sh,4)*2;
     if (e==='fire_attack' && n) score+=2;
-    if (e==='borrow_sword' && t.equips.weapon) return score+3;
+    if (e==='borrow_sword' && t.equips.weapon) return score+5+gearValue(a,t.equips.weapon)*.6;
     if ((move==='ice' && t.marks.frost) || (move==='pulse' && chronicleReady(a,t,'marked'))) score+=5;
     if (getCustomMark(t,'lb_sigil') || getCustomMark(t,'fuse_bomb')) score+=3;
     if (['drain','mirror','raid'].includes(move)) score+=Math.min(sh,3);
@@ -27126,7 +27513,7 @@ const BattleAI = (() => {
       if(a.hero.a==='assassin'&&!a.skillUsed._school&&n<=3)score+=Math.min(3,sh);
     }
     if (t.samiraDeflectActive || (hasSkill(t,'leblanc_mirror')&&!t._lbMirrorUsed)) score-=3;
-    const life=t.hp+(ignoresArmor ? 0 : sh);
+    const life=t.hp+(ignoresArmor?0:Math.max(0,sh-Number(e==='direct_dmg')));
     score+=Math.max(0,5-life)+Math.min(2,t.dmgDealt||0)*0.5;
     if (life<=damage && !opening(t) && !['indulgence','supply_short','plague','skyfire','delay_bomb'].includes(e)) score+=10;
     if (ignoresArmor && sh) score+=2;
@@ -27150,11 +27537,14 @@ const BattleAI = (() => {
     if (e==='dragon_descent') return 15;
     if (['peach','heal_shield','big_peach'].includes(e)) return a.hp<=2 ? 14 : 11;
     if (e==='dodge'||e==='nullify') return duplicate ? 6 : e==='dodge' ? 10 : 9;
-    if (d.cat==='equip') return a.equips[d.slot] ? 1 : 6;
+    if (d.cat==='equip') {
+      const old=a.equips[Saddle137.preferred(a,d)];
+      return old&&gearValue(a,c)<=gearValue(a,old)?1:Math.min(10,5+Math.floor(gearValue(a,c)/2));
+    }
     if (slash.has(e)) return (duplicate?2:4)+(e==='slash'?0:1);
     if (['draw3','draw2','draw2_shield','eight_arrays'].includes(e)) return 8;
     if (e==='wine') return a.hand.some(x => slash.has(eff(x))) ? 5 : 2;
-    if (e==='lightning'||e==='plague'||e==='harvest') return 1;
+    if (e==='lightning') return 1;
     return duplicate ? 3 : 5;
   }
   function spare(a,cards=a.hand) {
@@ -27165,23 +27555,67 @@ const BattleAI = (() => {
     }
     return best;
   }
+  function gearValue(a,c){
+    const d=CARD_MAP[c.id],id=d.id,h=a.hp,low=h*2<=a.maxHp;
+    let power=d.ai137||3;
+    if(d.slot==='weapon'){
+      const cuts=a.hand.filter(k=>slash.has(eff(k))).length;
+      if(id==='crossbow')power=cuts>=2||cuts&&a.slashesUsed?10:4;
+      if(id==='serpent_spear'&&cuts>=2)power=7;
+      if(id==='halberd')power=8;
+      if(id==='damascus')power=enemies(a).some(t=>t.shield>=2)?9:5;
+      if(id==='achilles_spear')power=enemies(a).some(t=>t.hp*3<=t.maxHp*2)?8:5;
+      if(id==='bloodthirster'&&h<a.maxHp)power=7;
+      if(id==='bamboo_bow'&&a.hand.length<=4)power=7;
+      if(['trinity_force','excalibur','overlord_spear','seven_star','dragon_spear','ganjiang','three_blade'].includes(id))power=6;
+      power+=(d.rangeBonus||0)*Number(G.players.filter(x=>x.alive).length>3);
+    }else if(d.slot==='armor'){
+      if(['silver_lion','zhonya','eight_diagram','randuin'].includes(id))power=8;
+      if(id==='zhonya'&&low)power=10;
+      if(id==='warmog')power=low?10:h<a.maxHp?8:5;
+      if(id==='plate_armor'||id==='mingguang'&&a.marks.burn)power=7;
+      if(id==='xuanwu'&&a.hand.length<=3||id==='scale_armor'&&a.shield||id==='aegis')power=6;
+    }else if(d.slot==='mount'){
+      if(id==='han_rider'&&Saddle137.any(a))power=7;
+      if(id==='zhao_rider'&&a.equips.weapon)power=7;
+      if(id==='mercury_boots'&&Object.values(a.marks).some(Boolean))power=8;
+      if(id==='ferghana')power=low||a.hand.filter(k=>slash.has(eff(k))).length>=2?9:5;
+      if(id==='dilu'&&a.delayed.length||id==='warship'&&a.marks.frost||id==='jade_lion'&&a.marks.shock)power=9;
+      if(id==='wooden_ox')power=a.hand.length<Math.max(4,a.hp)?8:6;
+      if(id==='jueying'&&a.hand.length<=4)power=7;
+      if(['red_hare','camel','pegasus','treasure_ship','zhuahuang'].includes(id))power=6;
+    }else{
+      if(id==='imperial_seal'||id==='armillary')power=8;
+      if(id==='redemption'&&low)power=10;
+      if(id==='art_of_war'||id==='movable_type'||id==='jade_die')power=6;
+      if(id==='taiping_scroll'&&Object.values(a.marks).some(Boolean))power=9;
+      if(['holy_grail','heshi_jade'].includes(id)&&h<a.maxHp)power=low?9:7;
+      if(id==='solomon_ring'&&a.strat>=3)power=7;
+    }
+    return power;
+  }
   function equipScore(a,c) {
-    const d=CARD_MAP[c.id], old=a.equips[d.slot];
-    if (!old) return d.slot==='armor' && a.hp<=2 ? 24 : 14;
-    if (hasSkill(a,'equip_draw') && a.hp<a.maxHp) return 15;
-    if (d.slot!=='weapon') return 0;
-    const power=x => {
-      const e=eff(x);
-      if (e==='crossbow' && a.hand.filter(k => slash.has(eff(k))).length>=2) return 6;
-      return (e==='halberd'||e==='damascus'?3:1)+(LONG_WEAPON_2.has(x.id)?2:LONG_WEAPON_1.has(x.id)?1:0);
-    };
-    return power(c)>power(old) ? 12 : 0;
+    const d=CARD_MAP[c.id],slot=Saddle137.preferred(a,d),old=a.equips[slot],power=gearValue(a,c);
+    const boost=Atlas.fitReady(a,slot)?(slot==='weapon'&&!a.hand.some(k=>slash.has(eff(k)))?4:2):0;
+    const urgent=slot==='armor'&&a.hp*2<=a.maxHp;
+    if(!old)return (urgent?21:12)+power*.65+boost;
+    // 同栏首装也不能诱使 AI 为了眼前的补给丢掉救命装备。
+    const delta=power-gearValue(a,old);
+    if(delta<0)return 0;
+    if(!delta)return hasSkill(a,'equip_draw')&&!a.skillUsed._equip110&&a.hp<a.maxHp?13:0;
+    return (urgent?17:9)+delta+boost;
   }
   function plan(a,stepsLeft) {
     let best=null;
     const wounded=a.hp<a.maxHp, space=Math.max(0,getShieldCap(a)-a.shield);
     const offer=(card,score,target=null)=>{
       if (score<=0 || !Number.isFinite(score)) return;
+      // 手牌充足时优先处理已成形的装备与进攻窗口，避免六次行动都在补给。
+      if(a.hand.length>=6&&stepsLeft<=4){
+        const d=CARD_MAP[card.id];
+        if(target&&d.target==='enemy')score+=slash.has(d.eff)&&stepsLeft<=2?9:4;
+        else if(d.target==='self'&&['draw2','draw2_shield','bitter_draw','harvest','bloom_tree','deceive_sky','ally_far','cast_brick','three_talents','wild_goose','fish_hook'].includes(d.eff))score*=.48;
+      }
       if(G.saga129)score+=Saga129.bonus(a,card);
       if (G.trial67?.id==='suit' && !G.trial67.suits[a.idx]?.has(card.suit)) score+=8;
       if (!best || score>best.score) best={card,score,target};
@@ -27191,6 +27625,12 @@ const BattleAI = (() => {
       if(Atlas.reason(a,d))continue;
       if (d.target==='none' || e==='wine') continue;
       if (d.cat==='equip') {offer(card,equipScore(a,card));continue;}
+      if(e==='relic_hunt'){
+        const old=G.discard.findLast(x=>CARD_MAP[x.id].slot);
+        const worn=old&&a.equips[Saddle137.preferred(a,CARD_MAP[old.id])];
+        if(!worn||gearValue(a,old)>=gearValue(a,worn))offer(card,old?16:12);
+        continue;
+      }
       if (d.cat==='era') {if(!G.eraEvent) offer(card,3);continue;}
       if(d.cat==='delayed'&&d.target==='self'){
         if(!a.delayed.some(x=>x.id===d.id)&&((e==='earthquake'&&!a.shield)||(e==='meteor'&&a.hp>=4)))offer(card,6);
@@ -27228,7 +27668,7 @@ const BattleAI = (() => {
           if (!a.isDragon && !G.players.some(x=>x.alive && (x.isDragon||opening(x)))) offer(card,23);
           break;
         case 'bitter_draw': case 'last_stand':
-          if (a.hp>=4 && a.hand.length<=3) offer(card,12);break;
+          if ((a.hp>=4||a.hp===1) && a.hand.length<=4) offer(card,12);break;
         case 'archery': case 'barbarians': case 'aoe_top2': {
           const hits=affected(a,e,null);
           const value=hits.reduce((v,x)=>v+(isDyingAlly(a,x)?-2:x.hp<=2?2:1),0);
@@ -27236,11 +27676,11 @@ const BattleAI = (() => {
           break;
         }
         case 'peach_garden': {
-          const net=G.players.reduce((n,x)=>!x.alive||x.hp>=x.maxHp?n:n+(x===a||isDyingAlly(a,x)?1:-1),0);
+          const net=G.players.reduce((n,x)=>!x.alive?n:x===a?n+(wounded?Math.min(2,a.maxHp-a.hp):Number(space>0)):n+(x.hp<x.maxHp?(isDyingAlly(a,x)?1:-1):0),0);
           if (net>0) offer(card,15);break;
         }
-        case 'iron_chain': if (enemies(a).some(t=>t.shield)) offer(card,12);break;
-        case 'harvest': if (a.hand.length<=2) offer(card,6);break;
+        case 'iron_chain': offer(card,enemies(a).some(t=>t.shield)?16:5);break;
+        case 'harvest': if (a.hand.length<=3&&enemies(a).length<=2) offer(card,11);break;
       }
     }
     if (best && slash.has(eff(best.card)) && !a.wineUsed && !a.wineActive && stepsLeft>=2 &&
@@ -27263,7 +27703,7 @@ const BattleAI = (() => {
   function firstCycle(t) {
     return G.round<=1 || !t.turnsTaken || (opening(t) && (t.aiPlayCount||0)<2);
   }
-  return {beginPlay,firstCycle,allowed,secondary,rank,spare,keep,plan,canRush};
+  return {gearValue,beginPlay,firstCycle,allowed,secondary,rank,spare,keep,plan,canRush};
 })();
 function pickAiTarget(ai,opts={}) {
   return BattleAI.rank(ai,opts).target;
@@ -27704,14 +28144,14 @@ function renderAllBattle() {
     </div>
   `)
 
-  const slotLabels = { weapon:'武器', armor:'防具', mount:'坐骑', treasure:'宝物' };
-  const slotIcons = { weapon:'⚔️', armor:'🛡️', mount:'🐎', treasure:'💎' };
+  const slotLabels = { weapon:'武器', armor:'防具', mount:'坐骑一', mount2:'坐骑二', treasure:'宝物' };
+  const slotIcons = { weapon:'⚔️', armor:'🛡️', mount:'🐎', mount2:'🐎', treasure:'💎' };
   panel100(document.getElementById('player-equips'), Object.entries(slotLabels).map(([k, lbl]) => {
     const c = human.equips[k];
     if (!c) return `<span class="wss-equip-pill wss-equip-empty text-[11px]">${slotIcons[k]} ${lbl}:空</span>`;
     const def = CARD_MAP[c.id];
     const esc = s => String(s || '').replace(/"/g, '&quot;');
-    return `<span data-wss-tip-kind="equip" data-wss-tip-title="${esc((def.icon || slotIcons[k]) + ' ' + def.name)}" data-wss-tip-badge="${esc(lbl + '装备')}" data-wss-tip-meta="${esc('花色 ' + (c.suit || '') + (c.rank || '') + ' · 装备区生效中')}" data-wss-tip-body="${esc(def.desc)}" data-wss-tip-foot="✨ 手机端轻点或长按均可查看装备详情" class="wss-equip-pill wss-equip-${k}"><i class="print110 gear110" style="${CardShow.faceArt(c.id)}" aria-hidden="true"></i> ${def.name}</span>`;
+    return `<span data-wss-tip-kind="equip" data-wss-tip-title="${esc((def.icon || slotIcons[k]) + ' ' + def.name)}" data-wss-tip-badge="${esc(lbl + '装备')}" data-wss-tip-meta="${esc('花色 ' + (c.suit || '') + (c.rank || '') + ' · 装备生效中 · '+(Atlas.fitReady(human,k)?'本回合可首装':'本回合已首装'))}" data-wss-tip-body="${esc(def.desc)}" data-wss-tip-foot="✨ 手机端轻点或长按均可查看装备详情" class="wss-equip-pill wss-equip-${k}"><i class="print110 gear110" style="${CardShow.faceArt(c.id)}" aria-hidden="true"></i> ${def.name}</span>`;
   }).join('') + human.delayed.map(c => {
     const def = CARD_MAP[c.id];
     const esc = s => String(s || '').replace(/"/g, '&quot;');
@@ -27824,7 +28264,7 @@ function renderAllBattle() {
     const playable=isHumanDiscard||isHumanPlay&&!blocked96(human,def)
     const recast96=isHumanPlay&&!playable&&canRecast96(human)
     return `
-      <div data-card-uid="${c.uid}" style="${CardShow.faceArt(c.id)}" data-wss-tip-kind="card" data-wss-tip-title="${def.icon} ${def.name}" data-wss-tip-badge="${cat.name}" data-wss-tip-meta="花色 ${c.suit}${c.rank} · ${def.target==='enemy'?'敌方目标':def.target==='self'?'自身生效':def.target==='all'?'群体生效':'被动/响应'}" data-wss-tip-body="${def.desc.replace(/"/g,'&quot;')}" data-wss-tip-foot="${recast96?'可选中重铸':playable ? '✨ 当前可打出' : (isHumanDiscard ? '🗑️ 点击选择弃置' : '🔒 当前时机暂不可打出')}" class="wss-card card-item cat-${def.cat} ${def.id==='nine_yin'?'exam-card137':def.id==='sun_blessing'?'blessing891':def.id === 'dragon_descent' ? 'wss-dragon-card' : ''} ${playable?'playable':recast96?'recast96':'unplayable'}">
+      <div data-card-uid="${c.uid}" style="${CardShow.faceArt(c.id)}" data-wss-tip-kind="card" data-wss-tip-title="${def.icon} ${def.name}" data-wss-tip-badge="${cat.name}" data-wss-tip-meta="花色 ${c.suit}${c.rank} · ${def.target==='enemy'?'敌方目标':def.target==='self'?'自身生效':def.target==='all'?'群体生效':'被动/响应'}" data-wss-tip-body="${(def.cat==='equip'&&!Atlas.fitReady(human,Saddle137.preferred(human,def))?def.desc.replace(Atlas.fitText[def.slot],'本回合该栏已首装。'):def.desc).replace(/"/g,'&quot;')}" data-wss-tip-foot="${recast96?'可选中重铸':playable ? '✨ 当前可打出' : (isHumanDiscard ? '🗑️ 点击选择弃置' : '🔒 当前时机暂不可打出')}" class="wss-card card-item cat-${def.cat} ${def.id==='nine_yin'?'exam-card137':def.id==='sun_blessing'?'blessing891':def.id === 'dragon_descent' ? 'wss-dragon-card' : ''} ${playable?'playable':recast96?'recast96':'unplayable'}">
         ${G.saga129?SagaView129.prompt(human,c,playable):''}
         <div class="wss-card-top">
           <span class="text-xs font-extrabold leading-none ${c.color==='red'?'text-red-400':'text-slate-100'}">${c.suit}${c.rank}</span>
@@ -27832,7 +28272,7 @@ function renderAllBattle() {
         </div>
         <div class="wss-card-emblem print110" aria-hidden="true"></div>
         <div class="wss-card-title">${def.name}</div>
-        <div class="wss-card-desc">${def.desc}</div>
+        <div class="wss-card-desc">${def.cat==='equip'&&!Atlas.fitReady(human,Saddle137.preferred(human,def))?def.desc.replace(Atlas.fitText[def.slot],'本回合该栏已首装。'):def.desc}</div>
       </div>
     `;
   }), `<div class="text-xs text-slate-500 py-8 mx-auto">暂无手牌</div>`)
@@ -28397,7 +28837,7 @@ function renderCardCodex() {
   document.getElementById('atlas-count137').textContent=CARD_DEFS.length;
   const onlyNew=document.getElementById('atlas-fresh').checked;
   const mode=document.getElementById('atlas-mode').value,custom=W81.counts(mode),slots=DeckPlan.counts(mode);
-  const pool=CARD_DEFS.filter(d=>!onlyNew||d.fresh);
+  const pool=CARD_DEFS.filter(d=>!onlyNew||d.series137);
   const copies=d=>{
     if(transformation137(d.id))return '唯一 · 1 张';
     if(custom)return custom[CARD_DEFS.indexOf(d)]+' 张';
@@ -28406,17 +28846,17 @@ function renderCardCodex() {
   };
   document.getElementById('atlas-summary').textContent=custom?'自定义 · '+(custom.filter(Boolean).length+2)+' 种 · '+custom.reduce((a,b)=>a+b,2)+' 张 · 下一局生效':slots.map((n,i)=>DeckPlan.names[i]+' '+n).join(' · ')+' · 巨龙 2 · 赐福 1 · 祥经 1';
   const q = document.getElementById('card-search').value.trim().toLowerCase();
-  if(onlyNew&&cardFilterCat==='era')cardFilterCat='all';
+  if(onlyNew&&!pool.some(d=>d.cat===cardFilterCat))cardFilterCat='all';
   const filtersEl = document.getElementById('card-cat-filters');
   const cats = [{id:'all', name:`全部 (${pool.length})`}, ...CARD_CATEGORIES.map(c => ({id:c.id, name:`${c.name} (${pool.filter(d=>d.cat===c.id).length})`}))];
-  filtersEl.innerHTML = cats.filter(c=>!onlyNew||c.id!=='era').map(c => `<button data-ccat="${c.id}" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${cardFilterCat===c.id?'bg-amber-500 text-slate-950':'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${c.name}</button>`).join('');
+  filtersEl.innerHTML = cats.filter(c=>!onlyNew||c.id==='all'||pool.some(d=>d.cat===c.id)).map(c => `<button data-ccat="${c.id}" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${cardFilterCat===c.id?'bg-amber-500 text-slate-950':'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${c.name}</button>`).join('');
   filtersEl.querySelectorAll('[data-ccat]').forEach(btn => btn.addEventListener('click', () => { cardFilterCat = btn.dataset.ccat; renderCardCodex(); }));
 
-  const list = pool.filter(d => (cardFilterCat === 'all' || d.cat === cardFilterCat) && (!q || d.name.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q)));
+  const list = pool.filter(d => (cardFilterCat === 'all' || d.cat === cardFilterCat) && (!q || d.name.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q) || d.series137?.includes(q)));
   PaintSalon110.setPool(list);
   document.getElementById('card-codex-grid').innerHTML = Desk92.page('cards','card-codex-grid',list,renderCardCodex).map(d => {
     const cat = CAT_MAP[d.cat];
-    return `<div class="hero-art-card rounded-xl imperial-panel p-3 flex items-start gap-3 hover:border-amber-400/70"><button type="button" class="codexBtn110" data-illustration110="${d.id}" aria-label="试演${d.name}"><span class="wss-card-emblem shrink-0 !m-0 print110 codex110" style="${CardShow.faceArt(d.id)}" aria-hidden="true"></span></button><div class="min-w-0 flex-1"><div class="flex items-center justify-between gap-1.5"><span class="text-xs sm:text-sm font-extrabold text-amber-200 truncate" style="font-family:var(--font-serif-imp)">${d.name}</span><span class="text-[9px] px-1.5 py-0.5 rounded font-bold ${cat.badge} shrink-0">${cat.name}</span></div><p class="text-[11px] text-slate-300 mt-1.5 leading-relaxed">${d.desc}</p><p style="color:#c8aa71;font-size:10px;margin-top:5px">${d.fresh?'新 · ':''}${d.slot?({weapon:'武器',mount:'坐骑',armor:'防具',treasure:'宝物'})[d.slot]:DeckPlan.names[d.pool]||'传说'} · ${copies(d)}</p></div></div>`;
+    return `<div class="hero-art-card rounded-xl imperial-panel p-3 flex items-start gap-3 hover:border-amber-400/70"><button type="button" class="codexBtn110" data-illustration110="${d.id}" aria-label="试演${d.name}"><span class="wss-card-emblem shrink-0 !m-0 print110 codex110" style="${CardShow.faceArt(d.id)}" aria-hidden="true"></span></button><div class="min-w-0 flex-1"><div class="flex items-center justify-between gap-1.5"><span class="text-xs sm:text-sm font-extrabold text-amber-200 truncate" style="font-family:var(--font-serif-imp)">${d.name}</span><span class="text-[9px] px-1.5 py-0.5 rounded font-bold ${cat.badge} shrink-0">${cat.name}</span></div><p class="text-[11px] text-slate-300 mt-1.5 leading-relaxed">${d.desc}</p><p style="color:#c8aa71;font-size:10px;margin-top:5px">${d.series137?'新 · '+d.series137+' · ':''}${d.slot?({weapon:'武器',mount:'坐骑',armor:'防具',treasure:'宝物'})[d.slot]:DeckPlan.names[d.pool]||'传说'} · ${copies(d)}</p></div></div>`;
   }).join('');
 }
 
@@ -28637,6 +29077,7 @@ const WssRoom = (() => {
       if(i!==1)p.hand=p.hand.map((_,j)=>({uid:'hidden'+j,id:'slash'}));
       else if(p.hand.some(c=>!c||!Object.hasOwn(CARD_MAP,c.id)))return;
       p.uState.playedCats=new Set(p.uState.playedCats||[]);
+      p.atlasUsed=new Set(Array.isArray(p.atlasUsed)?p.atlasUsed:[]);
     }
     if(fresh){
       window.dispatchEvent(new Event('wss-match'));
@@ -28688,7 +29129,7 @@ const WssRoom = (() => {
   async function pick(target,label,all){
     const items=target.hand.map((c,i)=>({label:'暗牌 '+(i+1),value:()=>({card:removeCardFromHand(target,c.uid),zone:'hand',zoneName:'手牌区'})}));
     if(all){
-      for(const [slot,c] of Object.entries(target.equips))if(c)items.push({label:'装备 · '+CARD_MAP[c.id].name,value:()=>{
+      for(const [slot,c] of Object.entries(target.equips))if(c)items.push({label:(slot==='mount'?'坐骑一':slot==='mount2'?'坐骑二':'装备')+' · '+CARD_MAP[c.id].name,value:()=>{
         target.equips[slot]=null;return {card:c,zone:'equip',zoneName:'装备区'};
       }});
       target.delayed.forEach((c,i)=>items.push({label:'判定 · '+CARD_MAP[c.id].name,value:()=>({card:target.delayed.splice(i,1)[0],zone:'delayed',zoneName:'判定区'})}));
@@ -29985,9 +30426,9 @@ window.addEventListener('DOMContentLoaded', () => {
   "入门",
   "查牌谱与组合牌",
   [
-   "牌谱收录 250 种常规牌。标准规则按模式切换牌堆，单挑与同屏共 302 张，三人和斗地主 462 张，五人、国战和首领 682 张，八人和无尽 962 张。总数含 2 张巨龙降临。每局会轮换牌名。牌堆工坊支持按张数或权重配置，权重按最大余数法取整，0 表示禁用。自定义仅影响对应常规单机或同屏模式，教学、联机、剧情和特殊挑战仍按标准构筑。",
+   "牌谱共305种，包含302种常规牌、巨龙降临和两张化身牌。标准规则按模式切换牌堆，单挑与同屏共 304 张，三人和斗地主 464 张，五人、国战和首领 684 张，八人和无尽 964 张。总数含 2 张巨龙降临、1 张祥学赐福和 1 张九阴祥经。每局会轮换牌名。牌堆工坊支持按张数或权重配置，权重按最大余数法取整，0 表示禁用。自定义仅影响对应常规单机或同屏模式，教学、联机、剧情和特殊挑战仍按标准构筑。",
    "A 算 1 点，J、Q、K 分别算 11、12、13 点。查找指定牌时，要分清从剩余牌堆取牌和从弃牌堆回收。若需要再交一张手牌，放弃选择时可能自动代选。先把必留的牌和能舍掉的牌分清楚。",
-   "想打元素连招，先用桐油挂灼烧，再用焚风引爆。担心关键一杀遇闪，可先布回锋阵。相同阵法不叠加。时代事件持续两轮，新事件会覆盖旧事件，出牌前先看当前事件。装备限次通常在持有者准备时重置。"
+   "想打元素连招，先用桐油挂灼烧，再用焚风引爆。担心关键一杀遇闪，可先布回锋阵。相同阵法不叠加。时代事件持续两轮，新事件会覆盖旧事件，出牌前先看当前事件。每次准备时刷新五个装备栏的首装。两匹坐骑的效果和距离同时生效。指定卸下一匹而未选择栏位时，按先一后二的顺序处理。每栏第一次主动打出装备才有奖励，交换、夺取和直接穿戴不计。所有宝物在场时手牌上限加1。"
   ]
  ],
  [
@@ -30048,7 +30489,7 @@ window.addEventListener('DOMContentLoaded', () => {
   "模式",
   "单挑、同屏与久战疲劳",
   [
-   "普通单挑和双人同屏的后手入场多 1 牌，并获得一次潜渊减伤（抵 1 点）。后手可用这份资源保留闪与桃。先手适合先试探防具和手牌，再决定是否用掉破阵。以最后存活者为胜。同屏换手时先把设备交给对方再揭开遮罩。",
+   "普通单挑和双人同屏的后手入场多 1 牌，并获得一次潜渊减伤（抵 1 点）。使用标准牌堆时，若此时手里没有装备，再从牌堆取 1 件。后手可用这份资源保留闪与桃。先手适合先试探防具和手牌，再决定是否用掉破阵。以最后存活者为胜。同屏换手时先把设备交给对方再揭开遮罩。",
    "第 9 个自身回合会提示疲劳。第 10、11 个自身回合结束时各流失 1 体力，第 12、13 个各流失 2，以后每两个自身回合再加 1。按每人的实际行动计数，额外回合也计。疲劳绕过护甲，不算对方造成伤害，降至 0 仍可求救。",
    "教学、在线、十境、千关行、鹤引三境、多人身份、乱斗、国战、斗地主、讨伐和血战不套用这项单挑规则。遇到特殊胜负条件先看模式说明。扑克馆用自己的桌规，公平桌不发动这里的职业或史传技。"
   ]
@@ -30075,7 +30516,7 @@ window.addEventListener('DOMContentLoaded', () => {
   "模式",
   "其他模式与开场保护",
   [
-   "三人乱斗与普通国战双将以最后存活为目标。双将体力取两人平均向上取整，同势力有起始护甲。斗地主是两名农民对地主。讨伐由联军击倒首领，联军全灭则战败。十境护送还要保证使节存活。",
+   "三人乱斗与普通国战双将以最后存活为目标。普通本地三人乱斗（标准牌堆）与本地国战在第22个自身回合结束起流失1体力，每两个自身回合递增1，至多5点。双将体力取两人平均向上取整，同势力有起始护甲。斗地主是两名农民对地主。讨伐由联军击倒首领，联军全灭则战败。十境护送还要保证使节存活。",
    "多人局开场，AI 会按你实际进入出牌阶段的次数调节集火。反击、延迟效果和巨龙技能仍可能造成威胁。不要把保护当成无敌。群攻写明所有其他角色时也会波及同伴，队友残血时尤其要谨慎。"
   ]
  ],
@@ -30208,6 +30649,7 @@ window.addEventListener('DOMContentLoaded', () => {
   ['操作','鹤影潮生 · 战技、闪身与进阶',['移动躲避弹幕，必要时闪身。闪身冷却 11 秒，风行流派为 8 秒，叠加踏风也不低于 8 秒。手机点按右下角四个按钮。','战技冷却 6 至 8 秒，需主武器再命中 3 次。绝技间隔至少 9 秒，需主武器命中 5 次并充满能量。暂停可查看英雄招式。','升到 2、3、4、5 级分别需要 20、34、51、130 点经验。升级至少间隔 4 秒，超出门槛的经验会保留。','升到尾数为 5 的等级时额外提高门槛，整十级进一步提高并自选进阶。50 级后每级常规增量为 142 点，关口另计。进阶不占副武器栏。','相邻的同阶等值光玉自动四合一。蓝、紫、橙、红四阶分别相当于 1、4、16、64 枚，经验、回血和拾玉进度全部保留。']],
   ['玩法','九州钱庄 · 日昇昌票号',['活期平时年化 0.80%，危机期减半。定存按实际时长和单利计息。未满一小时年化 1.20%，满小时 2%，满天 3.50%，满 30 天 6%，满 365 天 15%。','一年按 365 天，存 10,000 元宝一年到期领取 11,500 元宝。每月按 30 天计算。旧存单按开立时利率结算。提前支取不计息并扣除 2% 手续费。']]
  );
+ sections.push(...fieldRules138);
  for(const li of document.querySelectorAll('#rchap-deck li')){
    const name=li.querySelector('strong')?.textContent;
    if(name)sections.push(['模式',name,[li.textContent.slice(name.length).trim()]]);
@@ -31487,7 +31929,7 @@ const tutBtn1 = document.getElementById('btn-start-tutorial');
 
 
 <script src="companion119.js?v=1"></script>
-<script src="scholar119.js?v=1"></script>
+<script src="scholar119.js?v=1&field=138b"></script>
 <script src="union119.js?v=gates131"></script>
 <script src="sync-view119.js?v=1"></script>
 <script>
@@ -41793,7 +42235,7 @@ const HandTools = (() => {
 <script src="weapons89.js?v=91"></script>
 <link rel="stylesheet" href="market99.css?v=river110&exam=137"><script src="market99.js?v=river110&exam=137"></script>
 <script src="twins83.js?v=125&tips=brocade487a7e31b3&m=136b"></script>
-<script src="guide89.js?v=119&stones=1&tide=120.1&double=128.1&tips=brocade487a7e31b3&exam=137"></script>
+<script src="guide89.js?v=119&stones=1&tide=120.1&double=128.1&tips=brocade487a7e31b3&exam=137&field=138b"></script>
 <link rel="stylesheet" href="scenery89.css?v=92">
 <script src="celbook89.js?v=891"></script>
 <script src="relay93.js?v=lantern1"></script>
@@ -41969,7 +42411,7 @@ window.League95=(()=>{
 <script src="lantern-garden.js?v=1-quill1181&ops=120&tips=brocade487a7e31b3&m=136"></script>
 <script src="lantern-foyer.js?v=125&tips=brocade487a7e31b3"></script>
 <link rel="stylesheet" href="bag-ui113.css?v=1&fx=flow135">
-<link rel="stylesheet" href="shanhai/gate.css?fx=flow135"><script src="shanhai/cards.js?v=qfa9c78cd782"></script><script src="shanhai/atlas.js?v=qfa9c78cd782"></script><script src="shanhai/world.js?v=qfa9c78cd782"></script><script src="shanhai/realms.js?v=qfa9c78cd782"></script><script src="shanhai/lore.js?v=qfa9c78cd782"></script><script src="shanhai/chart.js?v=qfa9c78cd782"></script><script src="shanhai/omens.js?v=qfa9c78cd782"></script><script src="shanhai/omen-roll.js?v=qfa9c78cd782"></script><script src="shanhai/battle.js?v=qfa9c78cd782"></script><script src="shanhai/marshal.js?v=qfa9c78cd782"></script><script src="shanhai/oracle.js?v=qfa9c78cd782"></script><script src="shanhai/council.js?v=qfa9c78cd782"></script><script src="shanhai/run.js?v=qfa9c78cd782"></script><script src="shanhai/trade.js?v=qfa9c78cd782"></script><script src="shanhai/harbor.js?v=qfa9c78cd782"></script><script src="shanhai/fleet.js?v=qfa9c78cd782"></script><script src="shanhai/pursuit.js?v=qfa9c78cd782"></script><script src="shanhai/chronicle.js?v=qfa9c78cd782"></script><script src="shanhai/retake.js?v=qfa9c78cd782"></script><script src="shanhai/cases.js?v=qfa9c78cd782"></script><script src="shanhai/riddles.js?v=qfa9c78cd782"></script><script src="shanhai/bridge.js?v=qfa9c78cd782"></script><script src="shanhai/port.js?v=qfa9c78cd782"></script><script src="shanhai/garrison.js?v=qfa9c78cd782"></script><script src="shanhai/outpost.js?v=qfa9c78cd782"></script><script src="shanhai/watch.js?v=qfa9c78cd782"></script><script src="shanhai/motion.js?v=qfa9c78cd782&m=136"></script><script src="shanhai/trade-ui.js?v=qfa9c78cd782"></script><script src="shanhai/pursuit-ui.js?v=qfa9c78cd782"></script><script src="shanhai/ink-tips.js?v=qfa9c78cd782"></script><script src="shanhai/ink-guides.js?v=qfa9c78cd782"></script><script src="shanhai/ink-voyage.js?v=qfa9c78cd782"></script><script src="shanhai/ui.js?v=qfa9c78cd782"></script>
+<link rel="stylesheet" href="shanhai/gate.css?fx=flow135"><script src="shanhai/cards.js?v=qfdbe451a74b"></script><script src="shanhai/atlas.js?v=qfdbe451a74b"></script><script src="shanhai/world.js?v=qfdbe451a74b"></script><script src="shanhai/realms.js?v=qfdbe451a74b"></script><script src="shanhai/lore.js?v=qfdbe451a74b"></script><script src="shanhai/chart.js?v=qfdbe451a74b"></script><script src="shanhai/omens.js?v=qfdbe451a74b"></script><script src="shanhai/omen-roll.js?v=qfdbe451a74b"></script><script src="shanhai/sorcery.js?v=qfdbe451a74b"></script><script src="shanhai/battle.js?v=qfdbe451a74b"></script><script src="shanhai/marshal.js?v=qfdbe451a74b"></script><script src="shanhai/oracle.js?v=qfdbe451a74b"></script><script src="shanhai/council.js?v=qfdbe451a74b"></script><script src="shanhai/run.js?v=qfdbe451a74b"></script><script src="shanhai/trade.js?v=qfdbe451a74b"></script><script src="shanhai/harbor.js?v=qfdbe451a74b"></script><script src="shanhai/fleet.js?v=qfdbe451a74b"></script><script src="shanhai/pursuit.js?v=qfdbe451a74b"></script><script src="shanhai/chronicle.js?v=qfdbe451a74b"></script><script src="shanhai/retake.js?v=qfdbe451a74b"></script><script src="shanhai/cases.js?v=qfdbe451a74b"></script><script src="shanhai/riddles.js?v=qfdbe451a74b"></script><script src="shanhai/bridge.js?v=qfdbe451a74b"></script><script src="shanhai/port.js?v=qfdbe451a74b"></script><script src="shanhai/garrison.js?v=qfdbe451a74b"></script><script src="shanhai/outpost.js?v=qfdbe451a74b"></script><script src="shanhai/watch.js?v=qfdbe451a74b"></script><script src="shanhai/motion.js?v=qfdbe451a74b&m=136"></script><script src="shanhai/trade-ui.js?v=qfdbe451a74b"></script><script src="shanhai/pursuit-ui.js?v=qfdbe451a74b"></script><script src="shanhai/ink-tips.js?v=qfdbe451a74b"></script><script src="shanhai/ink-guides.js?v=qfdbe451a74b"></script><script src="shanhai/ink-voyage.js?v=qfdbe451a74b"></script><script src="shanhai/ui.js?v=qfdbe451a74b"></script>
 <link rel="stylesheet" href="crane-entry.css?fx=flow135">
 <!-- The mobile updater reads link targets before installing a version. Warm the game sheets at low priority. -->
 <link rel="prefetch" as="style" href="crane-edge.css?v=river27">
@@ -42150,8 +42592,8 @@ window.League95=(()=>{
 #title-splash-screen #btn-title-announcements{--banner:#172856;--shine:#ffe2a575;--symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20stroke%3D%22%23ffe2a5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.9%22%3E%3Cpath%20d%3D%22M3%2012h6L23%205v22L9%2020H3zM9%2012v8l3%209H7l-2-9m22-4h4m-4-5%203-3m-3%2013%203%203%22%2F%3E%3C%2Fsvg%3E")}
 </style>
 <link rel="stylesheet" href="sync-view119.css?v=1">
-<script src="school-data119.js?v=meridian1&chapter=129&tips=brocade487a7e31b3"></script>
-<script src="school119.js?v=120&chapter=129"></script>
+<script src="school-data119.js?v=meridian1&chapter=129&tips=brocade487a7e31b3&field=138b"></script>
+<script src="school119.js?v=120&chapter=129&field=138b"></script>
 <link rel="stylesheet" href="school119.css?v=120">
 <link rel="stylesheet" href="mobile119.css?v=1">
 <script src="connect119.js?v=1"></script>
@@ -42268,7 +42710,7 @@ html.portable121 body #view-rules>.imperial-panel{order:-1;display:grid;gap:5px}
 html.portable121 body #view-rules>.imperial-panel>div:first-child{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 html.portable121 body #view-rules>.imperial-panel>div:first-child>div{display:none}
 html.portable121 body #view-rules>.imperial-panel button:is(.lab-entry112,#btn-rules-launch-tut){min-height:34px;white-space:normal;min-width:0;box-sizing:border-box;line-height:1.22;font:600 12px/1.35 system-ui;padding:5px 2px!important;letter-spacing:0}
-html.portable121 body #view-rules #btn-rules-launch-tut{grid-column:1/-1}
+html.portable121 body #view-rules #btn-rules-launch-tut{grid-column:2}
 html.portable121 body #view-rules>details:not(.current121),html.portable121 body #view-rules.extra121>.rchap-panel,html.portable121 body #view-rules>details.current121>summary{display:none!important}
 html.portable121 body>main>#view-rules>details.current121{padding:12px!important}
 html.portable121 #view-rules .rchap-panel>*,html.portable121 #view-rules #atlas{min-width:0!important;max-width:100%;overflow-wrap:anywhere}
@@ -42283,6 +42725,7 @@ html.portable121 body #view-online #duel :is(.duel-tools,.duel-head) {min-width:
  html.portable121 body #view-rules>.imperial-panel{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px}
  html.portable121 body #view-rules>.imperial-panel>div:first-child{display:contents}
  html.portable121 body #view-rules #btn-rules-launch-tut{grid-area:2/1}
+ html.portable121 body #view-rules #field-lab138{grid-area:3/1/4/3}
  html.portable121 body #view-rules #chapter121{grid-area:2/2}
  html.portable121 body #view-online>.grid>.imperial-panel>:not(:first-child){margin-top:6px!important}
  html.portable121 body #view-online>.grid>.imperial-panel:not(#duel)>.space-y-3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}

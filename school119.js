@@ -113,7 +113,7 @@ function ledger(note=''){
  section('master','全课毕业',data.docs.filter(c=>done.has(c.id)).length,all.size)+
  '<h4>实战与研习</h4><p>新手学堂、武将研习、实战手册和收银台演练每题也享有首通礼。旧档已通关的内容，进入模式学堂时自动补发。</p>'+
  section('special:tutorial','16 步实战',+!!PROFILE.tutorialClearedV51,1)+section('special:edge','鹤刃行 · 试刃',+!!(PROFILE.modes119?.edge?.lesson||PROFILE.guestEdge119),1)+
- section('book:新手学堂','新手学堂 · 全章',n('guide'),17)+section('book:武将研习','武将研习 · 全题',n('lab'),20)+
+ section('book:新手学堂','新手学堂 · 全章',n('guide'),17)+section('book:武将研习','武将研习 · 前20题',[...paid].filter(k=>/^lab:(?:[0-9]|1[0-9])$/.test(k)).length,20)+'<p>双骑与锦囊 · 另有8份首通礼，已领 '+[...paid].filter(k=>/^lab:2[0-7]$/.test(k)).length+' / 8</p>'+
  section('book:实战手册','实战手册 · 规则题',n('quiz'),16)+section('book:收银演练','收银演练 · 第 7、8 章',n('demo'),2)+
  '<div class="s119old">'+[['quiz','手册练习'],['checkout','收银演练'],['tutorial','实战教学'],['edge','试刃教学'],['guide','新手学堂'],['academy','武将研习']].map(([k,v])=>'<button data-old="'+k+'">'+v+' ›</button>').join('')+'</div>'+
  '<h4>分类通关</h4>'+group+'</div>';

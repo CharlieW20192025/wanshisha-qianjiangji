@@ -333,7 +333,7 @@ function say(c,o,full=false,r){
  if(full&&comboHits[key])return hitWords(value(c,o,r),comboHits[key],key==='pair');
  return words[key].replace('#',value(c,o,r))
 }
-const desc=(c,full=false,r)=>parts(c).map(v=>cards[v.id].ops.map(o=>say(v,o,full,r)).join(' · ')+(glyphs[v.g]?' · '+glyphs[v.g][1]:'')+(v.held?' · 留手':'')).join(' → ')+(c.memory?' · 焚去':'');
+const desc=(c,full=false,r)=>cards[c.id].bane?(full?S.sorcery.info(c):S.sorcery.bans[cards[c.id].bane-1].desc):parts(c).map(v=>cards[v.id].ops.map(o=>say(v,o,full,r)).join(' · ')+(glyphs[v.g]?' · '+glyphs[v.g][1]:'')+(v.held?' · 留手':'')).join(' → ')+(c.memory?' · 焚去':'');
 function label(c){return parts(c).map(v=>cards[v.id].name+(v.up?'⁺':'')).join('·')}
 Object.assign(S,{cards,heroes,words,glyphs,chants,chant,flag,value,cost,desc,label,pools,parts,limits,keywords,conditions,triggers,addSet,collectable,coreCards,paths,starterID,say,hitWords});
 })(globalThis.ShanhaiLib=globalThis.ShanhaiLib||{});
