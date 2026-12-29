@@ -30703,7 +30703,7 @@ window.addEventListener('DOMContentLoaded', () => {
   });
   // 从这次更新的分享链接进入时，保留正常的登录和选档流程。
   if(new URLSearchParams(location.search).get('front')==='6'){
-    window.addEventListener('wss-entered',()=>{
+    window.addEventListener('wss-hall-ready',function showFrontSix(){
       if(G&&!G.over&&!document.getElementById('battle-screen').classList.contains('hidden'))return;
       document.getElementById('hero-search').value='';
       document.getElementById('front-six-jump').click();
