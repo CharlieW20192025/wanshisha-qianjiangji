@@ -163,15 +163,20 @@ function upgradeBook(obj){
  }
  return bk
 }
-function newRun(o={},replayDate,modern=true){
+// 这些百劫令在新敌谱下重新选过图，保留原目标、海域、规则及旧航迹的种子。
+const trialCharts={15:4286438,24:1356098,54:2588331,55:38596180,56:2603813,58:2619295,66:2681223,74:1743148,
+ 79:2781856,80:1789594,81:12797368,85:1828299,86:4836049,87:2843784,
+ 90:50867151,91:31874835,92:19882540,93:16890272,94:5897980,95:15905751,96:46913585,97:9921215,98:1928932,99:33936769};
+S.trialSeed=(id,gale=true)=>gale&&trialCharts[id]||S.trials[id].seed;
+function newRun(o={},replayDate,modern=true,gale=true){
  const mode=modes[o.mode]?o.mode:0,trial=trials[o.trial]?o.trial:0,t=trials[trial];
- const seed=mode===3?(replayDate||today()):mode===4?t.seed:(Number(o.seed)>>>0)||1;
+ const seed=mode===3?(replayDate||today()):mode===4?S.trialSeed(trial,modern&&gale):(Number(o.seed)>>>0)||1;
  const hero=mode===3?seed%heroes.length:heroes[o.hero]?o.hero:0,diff=mode===3?3:mode===4?t.diff:Number.isInteger(o.diff)&&S.winds[o.diff]?o.diff:4;
  const hp=heroes[hero].hp,school=mode===3||mode===4||![0,1,2,3].includes(o.school)?-1:o.school,seen=emptySeen();
  const deck=starters(hero,school);
  const memory=mode!==3&&mode!==4&&o.memory?.length===3&&o.memory.every(validCard)?structuredClone(o.memory):null;
  const r={v:3,school,seed,rng:seed,hero,diff,mode,trial,sail:mode===3||mode===4?0:(o.sail||0),act:0,depth:0,sea:0,screen:'gift',deck,equip:[],stowed:[],bag:!modern&&diff===0?[0,1]:[1],relics:[],talents:[],max:hp,hp,gold:85,compass:!modern&&diff===1?3:2,b:null,log:[],seen,memory,memoryMode:memory?o.memoryMode:0,memories:[],rules:mode===4?t.rules.slice():mode===3?[seed%16]:[],letters:[],steps:0,path:[],stat:{damage:0,kills:0,plays:0,turns:0,chants:0,parried:0,future:0,shift:0,help:0,joint:0,elites:0,bosses:0,battles:0,fused:0,perfect:0,potions:0,burned:0,variety:0,vows:0,rifts:0,lines:0,thread:0,snared:0,outread:0,decoded:0,imitated:0}};
- if(modern)r.storm=1;
+ if(modern){r.storm=1;if(gale)r.gale=1}
  if(mode===4){add(r,{id:t.card});relic(r,t.relic);if(trial%10===7)r.bag.push(0)}
  if(hazard(r,11))r.hp=Math.round(r.hp*.6);
  for(const c of deck)track(seen.cards,c.id);

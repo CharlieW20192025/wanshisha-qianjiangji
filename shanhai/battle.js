@@ -163,12 +163,16 @@ function phase(r,e){
 function damage(r,e,n,pierce=false,hit=null){
  if(!e||e.hp<=0||n<=0||r.hp<=0)return 0;
  n=Math.floor(n);
+ if(e.veil&&!pierce){e.veil=false;n=Math.max(0,n-6);fx(r,'word',e.i,'蜃壁')}
  const stop=pierce?0:Math.min(n,e.armor);e.armor-=stop;
  const loss=Math.min(e.hp,n-stop);e.hp-=loss;r.stat.damage+=loss;
  if(r.b.strikes)(r.b.strikes[e.i]??=[]).push({n,stop,loss,hit});
  if(e.trait===5&&!e.reacted&&e.hp&&!pierce&&(loss||stop)){e.reacted=true;e.armor++}
  fx(r,loss?'hit':'block',e.i,loss||stop);
  phase(r,e);
+ if(e.hp<=0&&e.soul===1){
+  e.soul=2;e.hp=Math.min(8,e.max);fx(r,'word',e.i,'还魂');note(r,foes[e.id].name+' · 还魂，以 '+e.hp+' 生命复苏。')
+ }
  if(e.hp<=0){
   r.b.kills++;r.stat.kills++;
   r.gold+=e.stolen||0;if(e.trait===9)r.b.gift+=8;
@@ -716,7 +720,7 @@ function mirrorCast(r,queue){
  note(r,'镜咒 · '+a.name+' · '+a.text)
 }
 
-function cast(r,c,delayed=false){
+function cast(r,c,delayed=false,paid=0){
  const b=r.b,p=b.p,t=cardType(c),e=target(r);
  b.hits={};b.delayed=delayed;b.playing=t;
  delete c.light;delete c.held;
@@ -726,7 +730,19 @@ function cast(r,c,delayed=false){
  recordStep(r,t,delayed);
  if(r.fleet&&!delayed)S.fleet.resonate(r,t,op);
  if(blade)b.blades=(b.blades||0)+1;
- b.played++;if(c.link&&!delayed)b.fusions=(b.fusions||0)+1;r.stat.plays++;b.link=Math.min(6,b.link+1);
+ b.played++;if(c.link&&!delayed)b.fusions=(b.fusions||0)+1;r.stat.plays++;
+ if(!r.gale)b.link=Math.min(6,b.link+1);
+ else{
+  // 实付气力才计入自然默契。每类只记一次，牌面、船令和反读独立结算。
+  const bit={锋:1,御:2,术:4}[t];
+  if(bit&&paid>0&&!delayed&&!b.help&&!(b.paired&bit)&&b.pairedCount<2){
+   b.paired|=bit;b.pairedCount++;b.link=Math.min(6,b.link+1)
+  }
+  if(!delayed){
+   b.sequence+=t;
+   if(paid>=2)b.heavyCast=true
+  }
+ }
  b.last3.push({...c});if(b.last3.length>3)b.last3.shift();
  if(!c.memory&&b.last3.length===3&&!b.last3.some(x=>x.memory)){
   const list=b.last3.map(x=>{const {castAt,visits,held,light,...card}=x;return card});
@@ -793,7 +809,7 @@ function pressOrder(r){
  delete b.press;
  if(b.turn<3||b.turn%2!==1||b.mirror||b.ambush)return;
  const team=S.admiral.order(r);
- if(r.diff<3&&b.kind!=='boss'||r.diff<5&&!b.hard||r.diff<7&&!b.hard&&team.length<2)return;
+ if(!r.gale&&(r.diff<3&&b.kind!=='boss'||r.diff<5&&!b.hard||r.diff<7&&!b.hard&&team.length<2))return;
  const source=team.find(e=>!e.summoned&&!e.skip&&foes[e.id].moves[e.step%foes[e.id].moves.length].attack);
  if(!source)return;
  const kind=b.brief?.dominant??0;
@@ -817,7 +833,7 @@ function lineUp(r){
  if(team.length>=2){
   const lead=b.turn===1?team.reduce((a,c)=>a.hp>=c.hp?a:c):team.find(e=>e.i===b.read?.marked);
   if(lead){
-   const n=4+Math.floor(r.diff/3);
+   const n=r.gale?7+Math.floor(r.diff/4):4+Math.floor(r.diff/3);
    lead.armor+=n;b.lineGuard={i:lead.i,n};
    note(r,foes[lead.id].name+' · 护阵，获得 '+n+' 甲。')
   }
@@ -829,7 +845,7 @@ function pursue(r){
  const priority=e=>foes[e.id].moves[e.step%foes[e.id].moves.length].hits*2+Number(e.i!==b.lineGuard?.i)*10;
  const list=alive(r).filter(e=>!e.skip&&!e.summoned&&foes[e.id].moves[e.step%foes[e.id].moves.length].attack).sort((a,c)=>priority(c)-priority(a));
  if(!list.length)return;
- const a=list[0],n=2+Number(r.diff>=6);
+ const a=list[0],n=r.gale?3+Math.floor(r.diff/5):2+Number(r.diff>=6);
  b.pounce={i:a.i,turn:b.turn,step:a.step,n};
  S.admiral.lock(r);
  note(r,foes[a.id].name+'乘隙追击，每击多 '+n+'，出一张御牌可破。')
@@ -863,7 +879,7 @@ function intent(r,e,offset=0){
 }
 function summon(r,e){
  if(alive(r).length>=3||r.b.enemies.length>=7)return;
- const list=S.regional(foes[e.id].area,'寻常');
+ const list=S.regional(foes[e.id].area,'寻常',r);
  const a=enemy(r,list[int(r,list.length)],.53,.64,true);
  fx(r,'word',a.i,'入阵')
 }
@@ -880,7 +896,7 @@ function foeAct(r,e,a,queue,hitLog){
  if(a.hits)fire(r,'impact',e);
  for(let i=0;i<a.hits&&e.hp&&r.hp;i++){
   const v=Math.max(0,a.dmg-(!b.deflected?3*owns(r,20):0));
-  const covered=v<=p.armor||p.vanish;
+  const dodged=p.vanish>0,covered=v<=p.armor||p.vanish;
   const lost=hitLog?b.loss:0;
   if(hitLog){
    hitLog.hits++;hitLog.reduced+=a.dmg-v;
@@ -889,10 +905,16 @@ function foeAct(r,e,a,queue,hitLog){
   }
   b.deflected=true;receive(r,v);
   if(hitLog)hitLog.lost+=b.loss-lost;
-  if(covered&&r.hp){if(r.hero===1&&v>0&&!p.vanish)thread(r);fire(r,'block',e)}
+  if(b.counter&&e.hp&&r.hp&&v>0&&covered&&!dodged){
+    const back=Math.min(v,b.counter);b.counter-=back;
+    note(r,'借力 · 完全抵挡，反击 '+back+' 点穿甲伤害。');damage(r,e,back,true)
+   }
+   if(covered&&r.hp){if(r.hero===1&&v>0&&!p.vanish)thread(r);fire(r,'block',e)}
   if(p.thorns+p.parry+(covered?e.riposte||0:0))damage(r,e,p.thorns+p.parry+(covered?e.riposte||0:0))
  }
- if(a.hits){e.chill=0;e.spark=0}
+ if(a.hits){e.chill=0;e.spark=0;
+  if(e.feast&&e.hp){e.feast=false;mendSeal(e,Math.min(10,Math.max(0,hp-r.hp)))}
+ }
  if(!e.hp||!r.hp)return;
  const n=a.n;
  if(!a.sealed)switch(a.effect){
@@ -946,6 +968,7 @@ function finish(r){
 function advance(r){
  const b=r.b,p=b.p;
  b.turn++;r.stat.turns++;b.volley=false;
+ if(r.gale){b.paired=0;b.pairedCount=0;b.sequence='';b.heavyCast=false}
  const first=b.turn===1;
  Object.assign(b,{fusions:0,mixes:0,freeCount:0,spent:0,tossed:0,paid:0,awoke:0,surged:0,changes:0,signals:0,kills:0,retained:b.hand.length>0,wasHit:false,aim:null,shed:false,fixed:false,trail:false,hits:{}});
  p.vanish=0;p.turret=0;p.brace=0;p.feint=p.harden;p.harden=0;
@@ -994,6 +1017,7 @@ function advance(r){
  b.carryArmor=p.armor;b.damageAtStart=r.stat.damage;
  lineUp(r);S.commander.plan(r);S.commander.prepare(r);mirrored(r);pressOrder(r);
  if(r.storm===1)pursue(r);
+ if(r.gale)openSigils(r);
  if(r.storm===1)S.omens.open(r);
  const ready=b.pending.filter(v=>v.turn<=b.turn);
  b.pending=b.pending.filter(v=>v.turn>b.turn);
@@ -1005,9 +1029,99 @@ function advance(r){
  }
  note(r,'第 '+b.turn+' 回合 · '+b.qi+' 气')
 }
+// 破印在玩家收势时锁定。先一次性判断所有敌人，再发奖励，防止群战连锁误判。
+// 读取的全是公开战况，战前预览、战报、回放与真实战斗共用同一套函数。
+const sealTests=[
+ s=>/锋.*御/.test(s),s=>/御.*锋/.test(s),s=>/术.*锋/.test(s),s=>/锋.*术/.test(s),
+ s=>/锋.*锋/.test(s),s=>/御.*御/.test(s),
+ s=>s.length>=3&&new Set(s).size>=2,s=>s.length>=3&&!/(.)\1/.test(s),
+ (s,b)=>b.p.armor>=6,s=>s.length===2&&s[0]!==s[1],
+ (s,b)=>b.heavyCast||b.spent>=3&&!b.qi,(s,b)=>s.length>0&&b.qi>=1,
+ (s,b)=>!b.help&&new Set(s).size>=2,(s,b)=>b.types.术||b.queued,
+ (s,b,e)=>e.startLife-e.hp>=10,(s,b,e)=>e.poison||e.weak||e.mark||e.open||e.startLife-e.hp>=15,
+ s=>/^锋.*[御术]$/.test(s),s=>/^御.*[锋术]$/.test(s),
+ s=>s.length>=2&&/[御术]$/.test(s),s=>s.length>=2&&s.endsWith('锋'),
+ (s,b,e)=>new Set(s).size>=3||e.startLife-e.hp>=18,s=>/(锋锋[术御]|御御[锋术]|术术[锋御])/.test(s)
+];
+const mendSeal=(e,n)=>e.hp=Math.min(e.max,e.hp+n);
+const chargeSeal=(e,n)=>e.spark=Math.max(e.spark||0,n);
+const sealPenalties=[
+ (e,b)=>{e.armor+=8;b.link=Math.max(0,b.link-1)},
+ e=>mendSeal(e,Math.min(12,Math.ceil((e.max-e.hp)/4))),
+ (e,b,r)=>{junk(r,194,1);e.armor+=3},
+ e=>{e.armor+=8;e.str++},
+ (e,b)=>b.p.ice=Math.min(2,b.p.ice+1),
+ (e,b,r)=>{debuff(r,'poison',2);e.poison=0},
+ e=>{e.armor+=Math.max(5,e.mark*3);e.mark=0},
+ e=>chargeSeal(e,3),
+ e=>{e.ward++;e.open=e.weak=0},
+ (e,b,r)=>{debuff(r,'open',1);e.open++},
+ (e,b)=>b.draw.push({id:193}),
+ (e,b)=>{if(b.combo.length<2)e.armor+=6;b.combo.splice(-2)},
+ (e,b,r)=>{flip(r,!b.high,false);if(b.high)e.armor+=9;else mendSeal(e,7)},
+ (e,b,r)=>{const n=Math.min(8,r.gold);e.stolen=(e.stolen||0)+n;r.gold-=n;e.armor+=6},
+ (e,b,r)=>{for(const x of alive(r)){x.str++;x.armor+=4}},
+ (e,b,r)=>{debuff(r,'strain',1);mendSeal(e,4)},
+ e=>{if(e.soul)e.armor+=6;else e.soul=1},
+ e=>e.veil=true,
+ e=>e.thorns=Math.max(e.thorns,Math.min(3,e.thorns+1)),
+ (e,b,r)=>{junk(r,193,1);debuff(r,'weak',1)},
+ e=>e.feast=true,
+ (e,b,r)=>{const others=alive(r).filter(x=>x!==e);if(!others.length)chargeSeal(e,2);for(const x of others)x.armor+=7},
+ (e,b,r)=>{debuff(r,'air',1);e.open++},
+ e=>{e.weak=e.open=e.poison=e.mark=0;e.armor+=5}
+];
+function openSigils(r){
+ for(const e of alive(r))if(foes[e.id].sigil)e.sealStep=e.step
+}
+function sealState(r,e){
+ const d=foes[e.id].sigil,b=r.b;
+ if(!d||!r.gale)return null;
+ const due=b.turn%2===0,halted=!!(e.seal||e.skip||e.summoned||e.sealStep!==e.step);
+ const met=due&&!!sealTests[d.slot](b.sequence,b,e);
+ const state=!due?'下轮起印':met?'已破印':halted?'已阻止':'待破印';
+ const n=Math.min(36,Math.ceil(e.max*.10));
+ return {state,met,due,halted,n,rule:d.rule,desc:d.desc,title:d.title}
+}
+function closeSigils(r){
+ const b=r.b;
+ b.counter=0;
+ if(braceReady(b)){
+  guard(r,6);b.counter=18;note(r,'借力 · 获得 6 甲，本轮由护甲完全挡下的攻击逐击反弹，合计最多 18 点。')
+ }
+ const plan=alive(r).map(e=>[e,sealState(r,e)]);
+ const press=pressure(r);
+ if(press?.done===2&&press.source?.hp){
+  const n=Math.min(48,Math.ceil(press.source.max*.14));
+  guard(r,9);damage(r,press.source,n,true);fx(r,'word',press.i,'逆击');
+  note(r,'逆击「'+press.name+'」 · 获得 9 甲，反击 '+n+' 点穿甲伤害。')
+ }
+ for(const [e,z] of plan){
+  if(!z||!z.due||!e.hp)continue;
+  e.sealDue=!z.met&&!z.halted;
+  if(z.met){
+   note(r,'破印「'+z.title+'」 · 获得 7 甲，反击 '+z.n+' 点穿甲伤害。');
+   fx(r,'word',e.i,'破印');guard(r,7);damage(r,e,z.n,true)
+  }
+ }
+}
+function settleSigils(r){
+ for(const e of alive(r)){
+  if(e.veil)e.veil=false;
+  if(!e.sealDue)continue;
+  e.sealDue=false;
+  const d=foes[e.id];
+  sealPenalties[d.area](e,r.b,r);
+  fx(r,'word',e.i,d.sigil.title);note(r,d.name+' · '+d.sigil.title+'，'+d.sigil.desc+'。')
+ }
+}
+function braceReady(b){return b.pairedCount===2&&b.sequence.endsWith('御')&&!b.help}
+Object.assign(S,{sealState,braceReady});
+
 function endRound(r,onUnit){
  const b=r.b,p=b.p,queue=[],shade=ghost(r);
  const oldHp=r.hp;
+ if(r.gale)closeSigils(r);
  if(r.storm===1)S.omens.close(r);
  S.admiral?.settle(r);
  S.commander.observe(r);S.commander.monitor(r);
@@ -1055,13 +1169,14 @@ function endRound(r,onUnit){
  p.weak=Math.max(0,p.weak-1);p.open=Math.max(0,p.open-1);
  if(b.turn===1)p.str-=2*owns(r,29);
  for(const [key,n] of queue)debuff(r,key,n);
+ if(r.gale&&r.hp>0)settleSigils(r);
  if(r.storm===1&&r.hp>0)S.omens.resolve(r,omenOps);
  b.lastLoss=oldHp-r.hp;
  if(!finish(r))advance(r)
 }
 function combat(r,ids,kind){
  const hard=+(kind!=='battle'),p={str:owns(r,1)+2*owns(r,29)+1*(r.sea===9)+(r.sail===0),dex:owns(r,2),weak:0,open:0,poison:0,armor:9*owns(r,0)+7*(r.sail===1)+4*(r.hero===1)+7*hard*owns(r,40),thorns:3*owns(r,10),regen:3*owns(r,21),forge:2*owns(r,12)+2*(r.hero===5)+(r.sea===3),ward:2*owns(r,57),charge:0,reserve:0,keep:false,echo:0,barrier:0,flow:owns(r,62),storm:0,blood:0,discount:0,parry:0,focus:0,clamp:999};
- const b=r.b={kind,hard,p,fx:[],enemies:[],turn:0,qi:0,target:0,hand:[],draw:shuffle(r,structuredClone(r.deck)).sort((a,c)=>+flag(a,'first')-flag(c,'first')),dis:[],ashes:[],loss:0,scars:0,hurt:0,shuffles:0,link:r.talents.includes(3)?2:0,pending:[],combo:owns(r,58)?['锋']:[],last3:[],gift:0,boost:0,itemsUsed:0,parried:0};
+ const b=r.b={kind,hard,p,fx:[],enemies:[],turn:0,qi:0,target:0,hand:[],draw:shuffle(r,structuredClone(r.deck)).sort((a,c)=>+flag(a,'first')-flag(c,'first')),dis:[],ashes:[],loss:0,scars:0,hurt:0,shuffles:0,link:r.talents.includes(3)?(r.gale?1:2):0,pending:[],combo:owns(r,58)?['锋']:[],last3:[],gift:0,boost:0,itemsUsed:0,parried:0};
  r.screen='fight';
  const group=b.size=ids.length;
  b.sky=r.node?.sky??-1;b.torch=!!r.torch;r.torch=0;modernize(b);
@@ -1090,18 +1205,26 @@ function combat(r,ids,kind){
  note(r,b.enemies.map(e=>foes[e.id].name).join('、')+' 来袭。');
  advance(r)
 }
-const talents=[['焰火连珠','火铳追加一次 3 点群攻。'],['听弦辨位','护卫多给 3 甲，并净除负面。'],['双璧','合击额外抽 2 张，回 1 气。'],['并肩','开战自带 2 点默契。'],['潮生','打出寄潮牌时额外回 1 气。'],['万象','拨针改招后抽 2 张并获得 4 甲。']];
-const duo=[['岚雀','花火','群攻 4，目标再受 3 伤害。'],['白鹭','掩护','获得 5 甲，目标星痕 +1。'],['双星','合击','群攻 9，护甲 +6，目标破绽 +1。']];
+const stormTalents=[['焰火连珠','火铳追加一次 3 点群攻。'],['听弦辨位','护卫多给 3 甲，并净除负面。'],['双璧','合击额外抽 2 张，回 1 气。'],['并肩','开战自带 2 点默契。'],['潮生','打出寄潮牌时额外回 1 气。'],['万象','拨针改招后抽 2 张并获得 4 甲。']];
+const stormDuo=[['岚雀','花火','群攻 4，目标再受 3 伤害。'],['白鹭','掩护','获得 5 甲，目标星痕 +1。'],['双星','合击','群攻 9，护甲 +6，目标破绽 +1。']];
+const duo=[['岚雀','花火','全敌各受 2 点伤害，目标再受 2 点。'],['白鹭','掩护','获得 3 甲，目标星痕 +1。'],['双星','合击','全敌各受 6 点伤害，获得 4 甲，目标破绽 +1。']];
+const talents=[['焰火连珠','花火追加 2 点群攻。'],['听弦辨位','掩护多给 2 甲，并净除负面。'],['双璧','合击额外抽 1 张。'],['并肩','开战自带 1 点默契。'],...stormTalents.slice(4)];
+const partners=r=>r&&!r.gale?stormDuo:duo;
+const training=r=>r&&!r.gale?stormTalents:talents;
+function linkRule(r){
+ return r&&!r.gale?'每打出一张牌获得 1 点默契。':'每轮手动花气打出锋、御、术，同类只加 1 点默契，合计最多 2 点。零费、寄潮和支援后的出牌不再自然积累。牌面与船令额外加成照常。'
+}
+Object.assign(S,{partners,training,linkRule});
 function assist(r,i){
  const b=r.b,e=target(r);
  b.link-=i===2?6:3;b.help=true;r.stat.help++;
  if(i===0){
-  wave(r,4);damage(r,e,3);if(r.talents.includes(0))wave(r,3)
+  wave(r,r.gale?2:4);damage(r,e,r.gale?2:3);if(r.talents.includes(0))wave(r,r.gale?2:3)
  }else if(i===1){
-  guard(r,5);applyEnemy(r,e,'mark',1);if(r.talents.includes(1)){guard(r,3);op(r,'repair',1)}
+  guard(r,r.gale?3:5);applyEnemy(r,e,'mark',1);if(r.talents.includes(1)){guard(r,r.gale?2:3);op(r,'repair',1)}
  }else{
-  wave(r,9);guard(r,6);applyEnemy(r,e,'open',1);r.stat.joint++;
-  if(r.talents.includes(2)){draw(r,2);b.qi++}
+  wave(r,r.gale?6:9);guard(r,r.gale?4:6);applyEnemy(r,e,'open',1);r.stat.joint++;
+  if(r.talents.includes(2)){draw(r,r.gale?1:2);if(!r.gale)b.qi++}
  }
  fire(r,'ally',e);fx(r,'duo',i,duo[i][1]);note(r,duo[i][0]+' · '+duo[i][1])
 }
@@ -1152,7 +1275,7 @@ function fightAction(r,action,i,j,onUnit){
   if(wait){
    b.queued=true;b.pending.push({turn:b.turn+wait,c,target:b.target});r.stat.future++;
    note(r,'寄潮 · '+label(c)+' 将在第 '+(b.turn+wait)+' 回合打出')
-  }else cast(r,c)
+  }else cast(r,c,false,amount)
  }else if(action==='signal'){
   if(!S.fleet?.signal(r,i,j,op))return rejectAction(b,previousFX)
  }else if(action==='wager'){

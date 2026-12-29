@@ -115,14 +115,16 @@ const replies=[
 ];
 const effects=gifts.concat(replies);
 const names=['守','险','凶','劫','绝'];
-const range=[
+const stormRange=[
  [35,100,100],[52,100,116],[70,115,132],[86,130,152],[100,150,180],
  [119,170,200],[140,193,228],[165,219,260],[200,250,302],[230,300,360]
 ];
-const pressure=[1,1,1,2,2,2,3,3,4,4];
-const chance=(d,k)=>range[d][k==='boss'?2:k==='elite'?1:0];
-function explain(d){
- const odds=k=>{const q=chance(d,k),n=Math.floor(q/100),p=q%100;return (n?n+' 种':'')+(p?(n?'，另有 ':'')+p+'% 概率'+(n?'再得':'获得')+' 1 种':'')};
+const range=[[230,300,360],[245,318,380],[260,335,400],[280,354,420],[300,375,440],
+ [320,397,465],[340,420,490],[360,445,515],[380,470,540],[400,500,575]];
+const stormPressure=[1,1,1,2,2,2,3,3,4,4],pressure=range.map(()=>4);
+const chance=(d,k,legacy=false)=>(legacy?stormRange:range)[d][k==='boss'?2:k==='elite'?1:0];
+function explain(d,legacy=false){
+ const odds=k=>{const q=chance(d,k,legacy),n=Math.floor(q/100),p=q%100;return (n?n+' 种':'')+(p?(n?'，另有 ':'')+p+'% 概率'+(n?'再得':'获得')+' 1 种':'')};
  return '普通敌人'+odds('battle')+'。精英'+odds('elite')+'。首领'+odds('boss')+'。'
 }
 // 图号、地点、阶数和席位相同即得相同结果；阶数影响池子上限及名额。
@@ -132,16 +134,16 @@ function load(rows){
   const words=i=>i<gifts.length?effects[i][2]:'下轮出牌后，限一次，'+effects[i][2];
   return {id,name,t,a,c,grade,rank:names[grade],when:test[0],hint:test[1],first:words(a),second:words(c)}
  });
- const pools=pressure.map(limit=>catalog.filter(x=>x.grade<=limit));
+ const pools=stormPressure.map(limit=>catalog.filter(x=>x.grade<=limit));
  function roll(r,id,i=0,node=r.node){
   if(r.storm!==1)return [];
   const d=r.diff,rank=S.foes[id].rank,k=rank==='首领'?'boss':rank==='精英'?'elite':'battle';
   const cr=S.branch(node?.seed??r.seed,1613+id,31*i+503*r.act+17*r.sea);
-  const pct=chance(d,k),n=Math.floor(pct/100)+ +(S.int(cr,100)<pct%100);
+  const pct=chance(d,k,!r.gale),n=Math.floor(pct/100)+ +(S.int(cr,100)<pct%100);
   const out=[],used=new Set();
   for(let j=0;j<n;j++){
    // 先抽一项，若与该怪已有触发条件或招式重复，再从下一项起顺序找。
-   const pool=pools[d],start=S.int(cr,pool.length);
+   const pool=pools[r.gale?9:d],start=S.int(cr,pool.length);
    for(let k=0;k<pool.length;k++){
     const v=pool[(start+k)%pool.length];
     if(used.has(100+v.t)||used.has(v.a)||used.has(v.c))continue;

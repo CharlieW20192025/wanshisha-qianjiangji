@@ -2,8 +2,8 @@
  * 不接收远端的页面、存档对象、脚本、成绩、奖励或人物立绘。 */
 'use strict';
 (function(S){
- const version='QH5',maxLength=96000,cap=24000;
- const compatible=v=>v===version||v==='QH4';
+ const version='QH6',maxLength=96000,cap=24000;
+ const compatible=v=>v===version||v==='QH5'||v==='QH4';
  const codes='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
  const groups=[
   ['quit','leave','pass','forecast','heal','bless','bottle','reflection','end','wager','clock','echo','draftBack','draftDone'],
@@ -78,7 +78,7 @@
   const d=new Date(Date.UTC(a,b-1,c));
   return d.getUTCMonth()+1===b&&d.getUTCDate()===c
  }
- function start(q={},custom=false,dailyDate){
+ function start(q={},custom=false,dailyDate,rules=version){
   if(custom)return {...S.harbor.config(q),custom:true};
   const mode=index(q.mode,S.modes.length);
   const char={mode,hero:index(q.hero,12),sail:index(q.sail,6),school:index(q.school,4,-1),seed:(Number(q.seed)>>>0)||1,diff:index(q.diff,10,4),trial:index(q.trial,S.trials.length),memoryMode:0};
@@ -86,7 +86,7 @@
    if(dailyDate!=null)check(dateOK(dailyDate),'每日航线日期无效');
    char.seed=dailyDate||S.today();char.hero=char.seed%S.heroes.length;char.diff=3;char.sail=0;char.school=-1;char.trial=0
   }else if(mode===4){
-   char.seed=S.trials[char.trial].seed;char.sail=0;char.school=-1;char.diff=S.trials[char.trial].diff
+   char.seed=S.trialSeed(char.trial,rules===version);char.sail=0;char.school=-1;char.diff=S.trials[char.trial].diff
   }else if([1,2].includes(q.memoryMode)&&Array.isArray(q.memory)&&q.memory.length===3){
    char.memory=q.memory.map(c=>safeCard(c));char.memoryMode=q.memoryMode
   }
@@ -94,7 +94,7 @@
   return char
  }
  function fresh(setup,track=true,rules=version){
-  const r=S.newRun(setup,setup.mode===3?setup.seed:undefined,rules===version);
+  const r=S.newRun(setup,setup.mode===3?setup.seed:undefined,rules!=='QH4',rules===version);
   if(setup.custom)S.harbor.init(r,setup);
   if(track)r.tape={version:rules,start:structuredClone(setup),data:'',count:0};
   return r
@@ -102,7 +102,7 @@
  const begin=(q,custom=false)=>fresh(start(q,custom));
  function resume(tape,withRecord=false,events){
   check(compatible(tape?.version)&&!tape.full,'航迹版本不兼容或记录已截断');
-  const init=start(tape.start,!!tape.start.custom,tape.start.mode===3?tape.start.seed:null);
+  const init=start(tape.start,!!tape.start.custom,tape.start.mode===3?tape.start.seed:null,tape.version);
   const r=fresh(init,false,tape.version);
   const list=events||parse(tape.data);
   for(const step of list)check(tryAct(r,step),'当前规则无法还原这份航迹');
@@ -130,7 +130,7 @@
   check(parts.length===3&&compatible(parts[0])&&parts[1].length<4096,'请输入本版的航迹码');
   const raw=JSON.parse(atob(parts[1]));
   check(raw&&typeof raw==='object'&&!Array.isArray(raw));
-  const setup=start(raw,raw.custom===true,raw.mode===3?raw.seed:null);
+  const setup=start(raw,raw.custom===true,raw.mode===3?raw.seed:null,parts[0]);
   check(JSON.stringify(raw)===JSON.stringify(setup),'起点配置不合规');
   const actions=parse(parts[2]);
   return {version:parts[0],start:setup,data:parts[2],count:actions.length}
@@ -166,7 +166,7 @@
  }
  // Replays keep only a few in-memory checkpoints. Seeking or branching never touches the active voyage.
  function player(tape){
-  const init=start(tape.start,!!tape.start.custom,tape.start.mode===3?tape.start.seed:null);
+  const init=start(tape.start,!!tape.start.custom,tape.start.mode===3?tape.start.seed:null,tape.version);
   check(compatible(tape.version)&&!tape.full);
   const steps=parse(tape.data),checkpoints=new Map(),marks=[];
   let current=fresh(init,false,tape.version),at=0;
@@ -203,6 +203,7 @@
  }
  function finish(book,r,info){
   if(r.storm===1)info.storm=1;
+  if(r.gale===1)info.gale=1;
   info.relics=r.relics.slice();info.reason=r.reason||'';info.reflection=r.reflection;
   info.path=r.path.slice();info.life=r.hp;info.max=r.max;info.title=S.harbor.title(r);
   if(r.tape&&!r.tape.full)info.tape=structuredClone(r.tape);

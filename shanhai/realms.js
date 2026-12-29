@@ -223,5 +223,80 @@ foes.push({id:240,secret:true,name:'鉴渊天子',hp:105,rank:'首领',area:0,
  moves:['6x2/逆4','9/断2+5','4x3/破4','净疗5+9','12/噤1','4x4/迷1','15/惧1'].map(parse),
  transform:[['净',1],['力',1],['护',9],['逆',1]],phase:'净除自身负面、力量 +1、护甲 +9，翻转潮汐。镜中连招此后逆序出现。'});
 for(const f of foes)if(f.rank==='首领'&&!f.phase)f.phase=seas[f.area].phase;
+// 每片海域保有独立的咒印效果。门派决定如何拆招和进攻招式，海域决定失手的代价。
+// 招式顺序由门派固定，换位、封招和军师读取的始终是同一份招式表。
+const schools=`
+裂潮 手动先打锋牌，再打御牌 8/破3 5x2 6+6
+回澜 手动先打御牌，再打锋牌 6+6 9/饮4 4x2
+照夜 手动先打术牌，再打锋牌 7/耀2 逆6 10
+迷津 手动先打锋牌，再打术牌 5x2 迷1+4 9
+斩虹 手动打出两张锋 8 4x3/破2 5/噤1
+镇岳 手动打出两张御 5+8 群甲5 11
+悬钟 手动出至少三张牌，含至少两种牌型 7/逆3 8+4 5x2
+逐电 手动出至少三张牌，全程相邻牌型不同 3x3 弱1+5 10/破3
+蔽日 结束时有至少6甲 9/破3 4x2 6/隐1
+踏雪 只出两张手动牌，两张牌型不同 6/冰1 9+4 5x2
+天秤 单次手动出牌花至少2气，或共花至少3气且不剩气 8/掠5 5x2 6/破4
+藏锋 手动出牌后至少留1气 7/噤1 10+3 4x2/断1
+断弦 不支援，且手动打出两种牌型 4x2/断1 8/逆4 9
+翻云 打出术牌或安排一次寄潮 7/逆5 5x2 群疗4+5
+燃灯 让它本轮净损失至少10生命 8/烧1 6+3 3x3
+流萤 让它带有毒、虚弱、星痕或破绽，或本轮净损失至少15生命 6/蚀2 9/饮3 4x2
+龙门 首张手动牌为锋，最后为其他类型 9/破4 6x2 14/隐1 8+9
+锁江 首张手动牌为御，最后为其他类型 7x2 8+9 破6+6 15
+吞星 至少两张手动牌，最后为术或御 10/耀2 5x3 7/迷1 13
+惊弓 至少两张手动牌，最后为锋 9/弱1 7x2/破3 5x3 10+7
+归墟 手动打出三种牌型，或让它本轮净损失至少18生命 10/断1 7x2 强1+10 15/逆6 5x3
+无相 连续手动打出三张牌，前两张同类，第三张不同 11+5 6x2/耀2 迷1+8 4x4 16/破5
+`.trim().split('\n').map(row=>{const [name,rule,...script]=row.split(' ');return {name,rule,moves:script.map(parse)}});
+const domains=`
+潮狱 得8甲，夺取你1点默契 断1 护12 散2
+竹生 回复已损生命的四分之一，最多12点 群疗5 净1 疗12
+落灯 在弃牌堆留下1张烧痕并得3甲 烧1 灼1 力1
+熔甲 下轮额外得8甲，力量永久加1 强1 护15 力1
+霜禁 使下一张锋牌多耗1气，额外费用上限2 冰1 冰1 障1
+蛊潮 令你中毒2层并净除自己的毒 毒2 毒3 净1
+斗转 移除自身星痕，每层换3甲，至少得5甲 耀2 净1 护12
+雷蓄 下一次攻击每击加3，出招后消耗 群强1 力2 护6
+镜遁 获得1层净障并清除破绽和虚弱 隐1 净1 障2
+劫火 令你下轮有破绽，自身也暴露破绽1轮 惧1 惧1 灼1
+沉舟 在你的抽牌堆顶压1张朽锚 锚1 锚1 护10
+失墨 抹去最近2枚船印，若不足2枚则额外得6甲 噤2 噤3 迷1
+悬河 翻转潮向，涨潮时得9甲，落潮时回复7生命 逆5 逆1 力2
+金契 暂扣你8钱并得6甲，击破时归还 掠8 障2 护8
+血旗 全体存活敌人获得4甲，力量加1 群甲7 援1 力1
+残梦 使你下轮少抽1张牌并回复自身4生命 迷1 迷1 护10
+还魂 本战首次失手让它获得一次复苏，致死时以8生命回场，之后失手改为得6甲 饮5 疗16 障1
+蜃壁 下轮首次非穿甲伤害减少6点，最多挡1次 隐1 护12 净1
+剑棘 获得1点反刺，反刺最多增至3点 刺1 刺1 护9
+寒邮 在弃牌堆放1张朽锚，令你下轮虚弱 弱1 弱1 冰1
+血宴 下次攻击按该招造成的实际失血回复生命，最多10点 饮6 疗12 力1
+牵丝 其他敌人各得7甲，若只有它则下次攻击每击加2 援1 援1 障1
+枯井 使你下轮少1气，自身下轮有破绽 阻1 护12 逆1
+长昼 净除自身虚弱、毒、破绽和星痕，并获得5甲 净疗6 净1 护12
+`.trim().split('\n').map(row=>{const [name,desc,move,...phase]=row.split(' ');return {name,desc,move:parse(move),phase}});
+const elders=foes.filter(x=>!x.secret);
+for(const [area,domain] of domains.entries()){
+ const local=elders.filter(x=>x.area===area);
+ for(let slot=0;slot<schools.length;slot++){
+  const school=schools[slot],rank=slot<16?'寻常':slot<20?'精英':'首领';
+  const family=local.filter(x=>x.rank===rank),base=family[(slot+area)%family.length];
+  const moves=school.moves.slice(),at=1+(area+slot)%(moves.length-1);
+  // 保留每海的特征招。招式本身与隔轮咒印分别判断，封招均可应对。
+  const attack=rank==='寻常'?5:rank==='精英'?8:10;
+  const extra={...domain.move,attack,hits:1};
+  if(['援','阻','群强','刺','惧','迷'].includes(extra.effect))Object.assign(extra,{attack:0,hits:0,guard:rank==='寻常'?4:7});
+  moves.splice(at,0,extra);
+  const m={id:foes.length,name:school.name+'·'+base.name,area,rank,moves,
+   hp:Math.max(base.hp,rank==='寻常'?31:rank==='精英'?64:103)+slot%4,
+   sigil:{slot,art:base.id,title:domain.name+'·'+school.name,rule:school.rule,desc:domain.desc}};
+  if(rank==='首领'){
+   m.transform=domain.phase.map(v=>[v[0],Number(v.slice(1))]);
+   m.phase='半血变招 · '+m.transform.map(([k,n])=>phaseWords[k].replace('#',n)).join('，')+'。'
+  }
+  foes.push(m)
+ }
+}
+
 Object.assign(S.nodes,{rift:['潮隙','预见另一种未来。可以取一张已镶嵌的异派牌，或倒转下一站的海况。'],contract:['悬赏','接受一场有条件的讨伐。下次交锋按目标结算赏金。']});
 })(globalThis.ShanhaiLib);

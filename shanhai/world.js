@@ -168,7 +168,7 @@ const classic=[
  ['天劫',1.52,1.40,7,12,6,7,1]
 ].map(([name,hp,atk,heal,shop,elite,guard,junk],id)=>({name,hp,atk,heal,shop,elite,guard,junk,id}));
 // 航次创建时锁定规则。已保存的旧航次及 QH4 回放仍从原表读数。
-const difficulty=[
+const stormLevels=[
  // 身份、生命、攻击、章末回复、行商涨价、强敌额外攻血、初甲、朽锚、战术档、每击施压值
  ['惊涛',1.40,1.32,10,7,5,2,0,6,0],
  ['暗礁',1.42,1.33,10,7,5,2,0,6,1],
@@ -181,10 +181,18 @@ const difficulty=[
  ['天劫',1.57,1.43,8,11,6,6,0,8,2],
  ['无归',1.59,1.46,7,12,6,7,1,9,3]
 ].map(([name,hp,atk,heal,shop,elite,guard,junk,rank,press],id)=>({name,hp,atk,heal,shop,elite,guard,junk,rank,press,id}));
-const level=r=>(r.storm===1?difficulty:classic)[r.diff];
+// QH6 海况。第一阶沿用上一季顶阶的战术、强敌护甲和朽锚。
+const difficulty=[
+ [165,150, 7,12, 6, 7,3],[169,153, 7,13, 6, 7,3],
+ [174,156, 7,14, 7, 8,3],[179,159, 6,15, 7, 8,4],
+ [184,162, 6,16, 8, 9,4],[189,165, 6,17, 8, 9,4],
+ [195,169, 5,18, 9,10,5],[201,173, 5,19, 9,10,5],
+ [207,177, 5,20,10,11,5],[214,181, 4,22,10,12,6]
+].map(([hp,atk,heal,shop,elite,guard,press],id)=>({...stormLevels[9],id,name:stormLevels[id].name,hp:hp/100,atk:atk/100,heal,shop,elite,guard,press}));
+const level=r=>(r.gale===1?difficulty:r.storm===1?stormLevels:classic)[r.diff];
 const rank=r=>level(r).rank??r.diff;
-const windName=r=>(r.storm===1?'':'旧航 · ')+level(r).name;
-const winds=difficulty.map(({name,hp,atk,heal,shop,elite,guard,junk,id,rank,press})=>{
+const windName=r=>(r.gale===1?'':'旧航 · ')+level(r).name;
+const stormWinds=stormLevels.map(({name,hp,atk,heal,shop,elite,guard,junk,id,rank,press})=>{
  const tactic=rank<8?'首领偶数轮、精英第二轮可设伏':'精英与首领每逢偶数轮可设伏';
  const who=id<3?'首领':id<5?'精英与首领':id<7?'强敌及敌群':'所有敌人';
  const desc=[id?'':'以原第 7 阶战术起步，敌人攻血均加强','基础生命 '+Math.round(hp*100)+'% · 攻击 '+Math.round(atk*100)+'% · 章间回复 '+heal+'%',tactic,
@@ -192,7 +200,13 @@ const winds=difficulty.map(({name,hp,atk,heal,shop,elite,guard,junk,id,rank,pres
  '店价 +'+shop+'% · 强敌攻血另加 '+elite+'% · 初甲 '+guard,junk?'每战添一张朽锚':''].filter(Boolean).join('。')+'。';
  return [name,desc,hp,atk]
 });
-Object.assign(S,{legacyTier,difficulty,classic,level,rank,windName});
+const winds=difficulty.map(({name,hp,atk,heal,shop,elite,guard,id,press})=>[name,[
+ '基础生命 '+Math.round(hp*100)+'% · 攻击 '+Math.round(atk*100)+'% · 章间回复 '+heal+'%',
+ id?'精英与首领偶数轮设伏':'起步已超旧版无归，精英与首领偶数轮设伏',
+ '全敌可施压，每击加 '+press+' 点，照提示出牌破招',
+ '行商加价 '+shop+'% · 强敌攻血另加 '+elite+'% · 初甲 '+guard+' · 每战一张朽锚'
+].join('。')+'。',hp,atk]);
+Object.assign(S,{stormWinds,legacyTier,difficulty,classic,level,rank,windName});
 const flags=[
  ['破浪','开战获得 1 力量。'],['守望','开战获得 7 甲。'],['千帆','首回合多抽 1 张并回复 1 气。'],
  ['春生','每次胜战后回复 2 生命。'],['鸣金','每次胜利获得 12 钱。'],['奇策','开战给全敌施加 1 回合虚弱。']

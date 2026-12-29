@@ -28,10 +28,10 @@ function branch(seed,channel=0,salt=0){
 }
 const roll=(r,min,max)=>min+S.int(r,max-min+1);
 const pick=(r,list)=>list[S.int(r,list.length)];
-const regional=(area,rank)=>S.foes.filter(e=>!e.secret&&e.area===area&&e.rank===rank).map(e=>e.id);
+const regional=(area,rank,r)=>S.foes.filter(e=>(!e.sigil||r?.gale===1)&&!e.secret&&e.area===area&&e.rank===rank).map(e=>e.id);
 function forecast(r,area){
  const c=branch(r.seed,101+r.act,area);
- const form=S.int(c,forms.length),boss=pick(c,regional(area,'首领'));
+ const form=S.int(c,forms.length),boss=pick(c,regional(area,'首领',r));
  const count=r.mode===4?7:roll(c,7,10)+(r.mode===5?1:0);
  return {form,boss,count,style:c.rng}
 }
@@ -184,7 +184,7 @@ function makeChart(r,sea){
   if(activities.length)return activities.pop();
   return rest.pop()??S.int(book,S.events.length)
  }
- const normals=regional(sea,'寻常'),elites=regional(sea,'精英'),lineup=S.shuffle(c,normals),commanders=S.shuffle(c,elites);
+ const normals=regional(sea,'寻常',r),elites=regional(sea,'精英',r),lineup=S.shuffle(c,normals),commanders=S.shuffle(c,elites);
  const flows=S.shuffle(c,weather.map((_,i)=>i)),map=[];
  for(let j=0;j<n;j++){
   const line=contents(c,j,w[j],n,r.mode===4);

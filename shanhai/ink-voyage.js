@@ -24,7 +24,7 @@ startDeck|起始牌组|检查起手卡的费用和效果。换一个流派，开
 begin|启航|从赠礼中挑选第一件奇珍，随后选择第一片海。开局后本航难度固定。
 launch|另启新航|确认后替换尚未结束的航程。已收集的图鉴和历史记录会保留。
 memory|前尘|继承上一次的三张连招，也可以选择挑战旧我，或空手启航。
-partners|同行谱|每出一张牌获得 1 点默契。用 3 点请求一名搭档支援，或攒满 6 点发动合击。
+partners|同行谱|每轮自然积累最多 2 点。用 3 点请求一名搭档支援，或攒满 6 点发动合击。
 deck|航程牌组|查看长期持有的牌。战斗临时生成的牌通常不会随航程保留。
 bag|行囊|查看药品和奇珍。需要上架的战斗奇珍只有装备后才会生效。
 log|战报|回看出牌、伤害、敌方计策和奖励，追查刚才发生了什么。
@@ -82,6 +82,12 @@ abandon|放弃航程|结束当前航程。放弃后不能从此处续航。`.spl
    const h=S.heroes[id];
    return tip(h.name,h.skill+' · '+h.passive,[h.tip],{meta:meta||h.title+' · 生命 '+h.hp,seal:'领航',art:'sea'+(id*2)})
   };
+  if(cmd==='partners')return tip('双星同行',S.linkRule(ui.view==='run'?r:null),[b&&r.gale?'本轮已计 '+b.pairedCount+' 类。':'','3 点支援，6 点合击，每轮限一次。','借力需两类付费牌、手动以御收尾，且不支援。'],{art:'duet'});
+  if(cmd==='arch'&&x==='foes')return tip('敌谱','共 '+S.foes.length+' 名敌人，其中 528 名印兽。',['可搜海域、破印条件、效果，点敌人查看招式。'],{art:'horizon'});
+  if((cmd==='beast'||cmd==='labFoe')&&S.foes[i]){
+   const m=S.foes[i],z=m.sigil;
+   return tip(m.name,z?z.title+' · 偶数轮收势时判断':m.rank+' · 基础生命 '+m.hp,z?['破印　'+z.rule+'。','失手　'+z.desc+'。']:[m.phase||'共 '+m.moves.length+' 式'],{seal:'敌谱',art:'sea'+m.area})
+  }
   if(cmd==='arch'&&x==='omens')return tip('千相异禀','收录 1000 种敌人随机加成。',S.omens.caveat,{seal:'图鉴',art:'horizon'});
   if(cmd==='omen'||el.dataset.inkOmen!=null){
    const d=S.omens.catalog[cmd==='omen'?i:Number(el.dataset.inkOmen)];
@@ -114,7 +120,8 @@ abandon|放弃航程|结束当前航程。放弃后不能从此处续航。`.spl
    const detail=press?.i===e.i?ui.pressLine(press):trap?.source===e&&!trap.cancelled?'设伏 · '+trap.cond+'后，'+trap.effect+'。':move.effect&&!move.skip?S.moveExplain(move,e):'';
    const omens=S.omens.states(r,e),now=omens.find(z=>z.active)||omens.find(z=>!z.done);
    const warn=now?tone('异禀　'+now.d.name+' · '+now.state+'（'+now.d.when+'）',now.active?'bad':'good'):'';
-   return tip(m.name,move.text,[tone(ui.strikeLine(e),move.dmg?'bad':'good'),tone('增益　'+list(false),'good'),tone('减益　'+list(true),'bad'),warn,now?now.d.first+'。'+now.d.second+'。':'',detail],
+   const seal=S.sealState(r,e);
+   return tip(m.name,move.text,[...(seal?[tone(seal.state+' · '+seal.rule,seal.due&&!seal.met&&!seal.halted?'bad':'good'),'失手　'+seal.desc+'。']:[]),tone(ui.strikeLine(e),move.dmg?'bad':'good'),tone('增益　'+list(false),'good'),tone('减益　'+list(true),'bad'),warn,now?now.d.first+'。'+now.d.second+'。':'',detail],
    {id:'seaScout',wait:ui.quiet()-performance.now(),meta:m.rank+' · '+numbers(e.hp,e.max)+' · 甲 '+e.armor,seal:'敌情',art:m.secret?'mirrorsea':'sea'+m.area,foot:now?now.d.hint+' 点敌情看全部。':ui.adviceFor(e,move)+' 点头像看详情。'})
   }
   if(cmd==='status'&&b){
@@ -142,8 +149,8 @@ abandon|放弃航程|结束当前航程。放弃后不能从此处续航。`.spl
    return tip('罗盘拨针','换招后　'+next.text,[next.effect?S.moveExplain(next,e):'',el.disabled?'本轮无法拨针。':'消耗 1 枚罗盘。每回合最多使用一次。'],{meta:S.foes[e.id].name+' · 罗盘 '+r.compass,seal:'改招'})
   }
   if(key==='do:assist'&&b){
-   const [n,s,d]=S.duo[j],fee=j===2?6:3;
-   return tip(s,d,[b.help?'本轮已经支援过了。':b.link<fee?'还差 '+(fee-b.link)+' 点默契。':'本轮可以发动。每回合限支援一次。'],{meta:n+' · 消耗 '+fee+' 默契',seal:'支援',art:'duet'})
+   const [n,s,d]=S.partners(r)[j],fee=j===2?6:3;
+   return tip(s,d,[r.gale?(S.braceReady(b)?'支援会放弃本轮借力。':'本轮自然积累 '+b.pairedCount+' / 2，支援后停止自然积累。'):'',b.help?'本轮已经支援过了。':b.link<fee?'还差 '+(fee-b.link)+' 点默契。':'本轮可以发动。每回合限支援一次。'],{meta:n+' · 消耗 '+fee+' 默契',seal:'支援',art:'duet'})
   }
   if(key==='do:delay'&&b){
    const order=b.pending.find(it=>it.turn===b.turn+k),c=b.hand[j],lead=order?S.label(order.c)+' 将在第 '+order.turn+' 回合自动打出。':c?S.label(c)+' · 现在支付 '+S.playCost(r,c,k)+' 气。':'先选一张手牌，或直接拖到此处。';
