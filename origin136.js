@@ -167,7 +167,7 @@ globalThis.Origin136=(()=>{
  function blit(k,x,y,w,h=w,r=0,a=1){
    if(a<=.002||!w||!h)return;
    if(!r){const opacity=c.globalAlpha;c.globalAlpha*=min(1,a);c.drawImage(atlas[k],x-w/2,y-h/2,w,h);c.globalAlpha=opacity;return}
-   c.save();c.globalAlpha*=min(1,a);c.translate(x,y);c.rotate(r);
+   const co=cos(r),si=sin(r);c.save();c.globalAlpha*=min(1,a);c.transform(co,si,-si,co,x,y);
    c.drawImage(atlas[k],-w/2,-h/2,w,h);c.restore()
  }
  function glow(k,x,y,w,v,h=w){
@@ -481,14 +481,18 @@ globalThis.Origin136=(()=>{
      v.restore()
    }
  }
+ const medusaStrands137=[[0,4,8],[2,6],[1,3,5,7,9]];
  function medusa(x,y,r,t,alpha){
    const f=sin(t);
    c.save();c.translate(x,y-14*f);c.scale(r/60,r/60);c.rotate(-.21+sin(.7*t)*.14);
    c.globalAlpha*=alpha;glow('cold',0,0,206,.4);
-   for(let i=0;i<10;i++){
-     const q=i*7-30,h=93+seed(i+82)*109,z=23*sin(t+q);
-     c.beginPath();c.moveTo(q,6);c.bezierCurveTo(q-z,78,q+z*2,h*.66,q+z*.6-14,h);
-     c.strokeStyle=i%2?'#9df2ffb0':'#d5a9ffb0';c.lineWidth=i%4?.8:2.4;c.stroke()
+   for(const seq of medusaStrands137){
+     const first=seq[0];c.beginPath();
+     for(let j=0;j<seq.length;j++){
+       const i=seq[j],q=i*7-30,h=93+seed(i+82)*109,z=23*sin(t+q);
+       c.moveTo(q,6);c.bezierCurveTo(q-z,78,q+z*2,h*.66,q+z*.6-14,h)
+     }
+     c.strokeStyle=first%2?'#9df2ffb0':'#d5a9ffb0';c.lineWidth=first%4?.8:2.4;c.stroke()
    }
    blit('medusa',0,0,126+10*f,124-12*f);c.restore()
  }
@@ -594,7 +598,8 @@ globalThis.Origin136=(()=>{
  }
  function lotus(name,x,y,r,bloom,tilt,turn,flat=false){
    const dark=name==='abyss',cold=name==='frost';
-   c.save();c.translate(x,y);c.rotate(tilt);c.scale(r/320,r/320);
+   const dx=cos(tilt)*r/320,dy=sin(tilt)*r/320;
+   c.save();c.transform(dx,dy,-dy,dx,x,y);
    if(!flat)glow(dark?'rose':cold?'cold':'sun',0,0,930,.38,673);
    const rot=turn*.16+.09*sin(turn*2),levels=flat?3:4;
    for(let layer=0;layer<levels;layer++){
@@ -608,10 +613,9 @@ globalThis.Origin136=(()=>{
        const h=cos(a),wind=sin(11*i+turn*3+layer);
        const angle=a*(.218+.782*open)+.03*wind;
        const width=w*(.92+.15*sin(i+layer)+.09*wind),stretch=len*(.94+.074*wind);
-       c.save();c.translate(0,-5*layer);
-       c.scale(1,.83+.034*layer);
-       c.rotate(angle);c.transform(1,0,.054*wind,1,0,0);
-       c.scale(width,stretch*(1+.078*h));
+       // Compose the petal's scale, shear, rotation and foreshortening before one canvas call.
+       const ca=cos(angle),sa=sin(angle),bend=.054*wind,fy=.83+.034*layer,sy=stretch*(1+.078*h);
+       c.save();c.transform(width*ca,width*sa*fy,sy*(ca*bend-sa),sy*(sa*bend+ca)*fy,0,-5*layer);
        c.drawImage(petal,-114,-333);c.restore()
      }
    }
@@ -947,7 +951,7 @@ globalThis.Origin136=(()=>{
      blit('halo',fx,fy,z*2.1,z*2.1,-t*.35);
      orbit(fx,fy,z*1.29,t,ice,-.67);orbit(fx,fy,z*1.14,t*.9,gold,.64)
    }
-   if(blue){
+   if(blue&&phase>0){
      const z=min(size*.35,H*.34);
      c.save();c.globalAlpha*=phase;comet(x,y,z*1.16,-t);
      garden(x,y,z,'frost',t,12);lotus('frost',x,y,z*.82,phase,-.18,t);c.restore()
@@ -1119,13 +1123,15 @@ globalThis.Origin136=(()=>{
    pending136=null;
    M.cancel(ticket);ticket=0;clearTimeout(finishTimer);
    if(!running)return;
+   const paused=running.paused137;
    stage.remove();running=null;bar.hidden=true;
+   if(paused)for(const a of paused)if(a.playState==='paused'&&a.effect?.target?.isConnected)a.play();
    if(c){c.resetTransform();c.clearRect(0,0,canvas.width,canvas.height)}
    if(restore&&returnTo?.isConnected)returnTo.focus({preventScroll:true});returnTo=null
  }
  function paint(u,hold=false){
    const j=running;if(!j)return;
-   if(j.demo&&(hold||!j.lastRail||Math.abs(u-j.lastRail)>.012||u===0)){j.lastRail=u;rail.value=String(Math.round(u*1000))}
+   if(j.demo&&(hold||!j.lastRail||Math.abs(u-j.lastRail)*j.len>55||u===0)){j.lastRail=u;rail.value=String(Math.round(u*1000))}
    const alpha=(j.enter+(1-j.enter)*unit(u*12))*unit((1-u)*7);
    const opacity=hold?1:alpha;
    if(opacity!==j.alpha){stage.firstElementChild.style.opacity=String(opacity);j.alpha=opacity}
@@ -1148,6 +1154,12 @@ globalThis.Origin136=(()=>{
    if(j.still&&j.frozen===!!atlas&&j.fixed===!!rig){ticket=M.frame(tick);return}
    j.frozen=!!atlas;j.fixed=!!rig;
    if(j.painted&&t-j.painted<9.5){ticket=M.frame(tick);return}
+   // Under sustained stalls reduce secondary particles. Keep the portrait, flower, suit and timeline intact.
+   if(j.painted&&!j.still){
+     const dt=t-j.painted;
+     j.lag137=dt>32.5?Math.min(5,(j.lag137||0)+1):Math.max(0,(j.lag137||0)-1);
+     if(j.lag137>=3)j.level=0
+   }
    j.painted=t;
    try{paint(j.still?.63:j.demo?.875*u:u+.078*Math.sin(2*Math.PI*u),j.still)}catch(e){stop(false);throw e}
    ticket=M.frame(tick)
@@ -1175,7 +1187,7 @@ globalThis.Origin136=(()=>{
    warm();
    const w=innerWidth,h=innerHeight,portraitMode=w/h<.89;
    const cw=demo?w:min(w,Math.round(h*2.22)),ch=demo?h:Math.round(h*(portraitMode?.726:weight>=3?.788:.704));
-   const pixels=still?354000:M.mode==='full'?1340000:M.tier()>=2?1036800:806400;
+   const pixels=still?354000:M.tier()>=3?1340000:M.tier()>=2?1036800:806400;
    const ratio=min(devicePixelRatio||1,sqrt(pixels/max(1,cw*ch)),1.6);
    W=portraitMode?670:1200;H=W*ch/cw;
    M.fit(canvas,Math.round(cw*ratio),Math.round(ch*ratio));
@@ -1194,6 +1206,14 @@ globalThis.Origin136=(()=>{
    if(stage.parentNode!==parent)parent.append(stage);
    if(demo){
      returnTo=opts.button;bar.firstElementChild.focus({preventScroll:true});
+     // Only suspend infinite cosmetic loops hidden behind a full-screen preview.
+     const behind=opts.button?.closest('#hero-modal-body');
+     if(behind?.getAnimations&&!behind.contains(stage)){
+       const list=job.paused137=[];
+       for(const a of behind.getAnimations({subtree:true})){
+         if(a.playState==='running'&&a.animationName?.startsWith('uni')&&a.effect?.getTiming().iterations===Infinity){list.push(a);a.pause()}
+       }
+     }
      if(M.still()){paint(key==='blue'?.87:.64,true);return}
    }else finishTimer=setTimeout(()=>{if(running===job)finish136(job)},len+55);
    ticket=M.frame(tick)
@@ -1309,5 +1329,5 @@ globalThis.Origin136=(()=>{
  D.addEventListener('keydown',e=>{if(running?.demo&&e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();stop()}},true);
  addEventListener('resize',()=>stop(false));M.onClear(reset);
  D.addEventListener('visibilitychange',()=>{if(!D.hidden){const art=D.querySelector('#hero-modal-body[data-hero136="2177"] .wss-detail-portrait[data-rest136],figure[data-rest136]');if(by('dream136')||art)warm();if(art?.clientWidth)rest136(art)}});
- return Object.freeze({arrive,details,rest136,decorateLimit,gallery,play,warm,hud,stop,stats:()=>({face:faceMode,skill:running?.key||'',suits:running?.key==='blue'?[running.card,running.judge,verdict(running)]:null,rig:!!rig,waiting:pending136?.key||'',duration:running?.len||0,ready:!!rig&&!!atlas,sea:!!atlas,entering:!!entry,worker:!!atlas?.deep?.close,frame:!!ticket,paths:paths.size})})
+ return Object.freeze({covers137:()=>!!running?.demo&&stage.isConnected,arrive,details,rest136,decorateLimit,gallery,play,warm,hud,stop,stats:()=>({face:faceMode,skill:running?.key||'',suits:running?.key==='blue'?[running.card,running.judge,verdict(running)]:null,rig:!!rig,waiting:pending136?.key||'',duration:running?.len||0,ready:!!rig&&!!atlas,sea:!!atlas,entering:!!entry,worker:!!atlas?.deep?.close,frame:!!ticket,paths:paths.size})})
 })();

@@ -653,6 +653,7 @@ function cascade(t,fall,id){
  let budget92=0,paintCost92=0;
  function paint(ms){
   frame=(globalThis.Motion136?.frame||requestAnimationFrame)(paint);
+  if(window.Origin136?.covers137?.()){last=ms;budget92=0;return}
   const gap=ms-last;
   // Carry fractional refresh time on 90/144/165Hz displays. Never catch up missed frames.
   const step92=lite?50:intense||overlay||w<760?1000/30:1000/60;

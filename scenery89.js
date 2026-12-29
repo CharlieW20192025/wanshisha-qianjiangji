@@ -32,14 +32,25 @@
   attach($('#gameover-icon'),'result891',$('#gameover-icon')?.textContent.includes('🏆')?23:31);
   schedule()
  }
+ const dialogs137=document.getElementsByTagName('dialog');
  function draw(now){
-  running=0;if(document.hidden||$('#show89[open],#album891[open]'))return;
+  running=0;if(document.hidden||document.getElementById('show89')?.hasAttribute('open')||document.getElementById('album891')?.hasAttribute('open'))return;
+  if(window.Origin136?.covers137?.()){schedule();return}
   if(now-lastDraw<(window.__WSS_PERF_ECO?64:16)){schedule();return}lastDraw=now;
-  let again=false;
+  // Resolve screen visibility once, without querying every node for each actor.
+  let again=false,covered137=null,battle137=false;
   for(const [node,state] of entries){
    if(!state.visible||!node.isConnected)continue;
    const dialog=node.closest('dialog');
-   if(!dialog&&($('dialog[open]')||$('#title-splash-screen:not(.title-hidden)')||$('#battle-screen:not(.hidden)')&&!node.closest('#gameover-icon')))continue;
+   if(!dialog){
+    if(covered137===null){
+     const title=document.getElementById('title-splash-screen'),battle=document.getElementById('battle-screen');
+     covered137=!!title&&!title.classList.contains('title-hidden');
+     battle137=!!battle&&!battle.classList.contains('hidden');
+     for(let i=0;!covered137&&i<dialogs137.length;i++)covered137=dialogs137[i].open;
+    }
+    if(covered137||battle137&&!node.closest('#gameover-icon'))continue
+   }
    if(dialog&&!dialog.open)continue;
    const still=reduced.matches||window.__WSS_PERF_ECO;
    if(still&&state.prev>=0)continue;
