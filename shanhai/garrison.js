@@ -199,7 +199,7 @@
    const label=a.skip?a.text:(altered?'改招 · ':'')+a.text;
    const hit=origin.hp-v.hp,blocked=max(0,origin.armor-b.p.armor);
    response.push({id:e.id,i,text:label,hit,blocked,stop:a.skip});
-   if(frames)beats.push({kind:'guard',actor:i,who:e.id,text:label,hit,blocked,stop:a.skip,state:roster(v,b)})
+   if(frames)beats.push({kind:'guard',actor:i,who:e.id,hits:a.hits,guard:a.guard,effect:a.sealed?'':a.effect,text:label,hit,blocked,stop:a.skip,state:roster(v,b)})
   }
   // 每个让出点恰好是一张牌或一次战斗动作，界面可逐步播放或直接跳到战报。
   for(let k=0;k<=24&&v.b&&b.turn===m.turn;k++){

@@ -708,7 +708,7 @@ function cascade(t,fall,id){
   theme=themeOf(twins?modal.className:modal?.id||surface?.id||'');
   // 实时战斗已有逐帧绘制，进入战场时释放整块装饰画布，弹出升级面板时再启用。
   // Both surfaces already paint the available screen. A second animated full-screen layer burns mobile GPU time.
-  const selfPainted=modal?.matches('#show89.lampArcade,#seaGate')&&(matchMedia('(pointer: coarse)').matches||!matchMedia('(pointer: fine)').matches&&navigator.maxTouchPoints>0&&Math.min(innerWidth,innerHeight)<=800);
+  const selfPainted=modal?.matches('#seaGate,#lampGarden,#shan113')||modal?.matches('#show89.lampArcade')&&(matchMedia('(pointer: coarse)').matches||!matchMedia('(pointer: fine)').matches&&navigator.maxTouchPoints>0&&Math.min(innerWidth,innerHeight)<=800);
   const stop=by('crane-edge')?.open||selfPainted||(!modal&&activeTab==='view-finance'&&!coverOn)||(modal?.matches('#show89.cinema89,#ritual90,#star93,#wss-calendar-modal,#arc104,#ferry110')||!modal&&battle&&!coverOn)||document.hidden||!surface||WssMotion.reduced()||fight||coverOn&&cover.classList.contains('chase-paused')||!titleUp&&!title.classList.contains('title-hidden')&&!modal;
   const wash=!stop&&!modal&&overlay&&!battle&&!WssMotion.eco();
   if(wash&&stage.dataset.glow88!==theme){
@@ -739,6 +739,16 @@ function cascade(t,fall,id){
   let changed=false;
   for(const m of records){
    const el=m.target;
+   // Late-loaded games mount after the lobby. Stop weather behind their full-screen dialog.
+   if(m.type==='childList'&&el===document.body){
+    for(const node of m.removedNodes)if(node.tagName==='DIALOG'){
+     const at=stack.indexOf(node);if(at>=0){stack.splice(at,1);changed=true}
+    }
+    for(const node of m.addedNodes)if(node.tagName==='DIALOG'){
+     observer.observe(node,{attributeFilter:['open','class','hidden'],childList:true});
+     if(node.open&&!stack.includes(node)){stack.push(node);changed=true}
+    }
+   }
    if(m.type==='attributes'&&m.attributeName==='open'&&el.tagName==='DIALOG'){
     const i=stack.indexOf(el);if(i>=0)stack.splice(i,1);
     if(el.open)stack.push(el);changed=true

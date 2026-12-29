@@ -205,7 +205,7 @@
     const prev=past?.hp??e.hp,delta=prev-e.hp;
     const pose=!ship?'':attack?'guard':back?'':a.type==='锋'?'strike':a.type==='御'?'guard':'spell';
     const moving=ship?!back&&!attack:attack&&e.i===a.actor&&!a.stop;
-    return '<div class="watchFigure fighting '+(ship?'ship':'ally')+(moving?' acting':'')+(delta>0?' tookHit':'')+(e.hp?'':' gone')+'">'+
+    return '<div class="watchFigure fighting u'+(ship?-1:e.i)+' '+(ship?'ship':'ally')+(moving?' acting':'')+(delta>0?' tookHit':'')+(e.hp?'':' gone')+'">'+
      (delta?'<strong class="lossFloat '+(delta<0?'aqua':'warn')+'">'+signed(delta)+'</strong>':'')+
      portrait(e,ship,pose)+'<b>'+(ship?S.heroes[e.id].name:name(e.id))+'</b>'+health(e)+'</div>'
    };
@@ -346,6 +346,7 @@
    show()
   }
   return {handle,render,panel,reset,back,
+   get beat(){return mode==='film'&&movie&&frame>=0?{action:movie.list[frame],prev:frame?movie.list[frame-1].state:movie.start}:null},
    get scene(){return mode==='map'||!t?'garrison':'sea'+t.sea},
    get key(){return mode+'-'+pane+'-'+sheet+'-'+(m?.turn||0)+'-'+(pane==='log'?index:'')}
   }

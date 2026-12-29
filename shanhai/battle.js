@@ -896,7 +896,9 @@ function foeAct(r,e,a,queue,hitLog){
  if(e.skip){e.skip--;e.step++;return}
  const spells=r.surge&&magic.current(r,e)?.off===false;
  if(spells)b.ritual={...b.ritual,cast:true};
- if(a.hits||spells)fx(r,'swing',e.i,a.hits);
+ if((a.hits||spells||a.guard||a.effect&&!a.sealed)&&b.fx.length<48){
+  b.fx.push({type:'swing',index:e.i,n:a.hits,guard:a.guard,effect:a.sealed?'':a.effect,spell:spells?b.ritual.id:null})
+ }
  e.step++;e.armor+=a.guard;
  const hp=r.hp;
   if(hitLog&&!a.sealed&&a.effect==='破')hitLog.cut=Math.min(a.n,p.armor);

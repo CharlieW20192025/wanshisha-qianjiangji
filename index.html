@@ -7279,14 +7279,44 @@ const WssMotion=(()=>{
   })
  }
 
+ // 起手沿实际目标方向亮出兵锋。多人齐攻保留合批命中，省去重复起手。
+ const strokes138={
+   thunder:'M2 31L39 7 35 18 62 14 23 42 30 28Z',
+   burn:'M4 32Q18 34 19 8L29 20 34 2Q72 25 35 40Q44 25 35 21L27 38Z',
+   venom:'M7 40Q12 6 58 6Q52 36 17 36L46 16Z',
+   pierce:'M0 24L26 20 24 13 62 24 24 34 26 27Z',
+   volley:'M0 9L41 6 60 11 40 14ZM2 24L40 20 64 24 39 28ZM0 39L40 35 60 39 41 42Z',
+   guard:'M12 11L32 2 52 11 47 33 32 46 17 33Z M21 16L24 30 32 36 40 30 43 16 32 11Z',
+   water:'M0 34Q15 40 23 20Q38 -4 61 18Q45 12 47 26Q35 19 40 35Q52 43 60 33Q29 53 0 34',
+   frost:'M32 0L38 17 58 7 47 24 58 40 38 30 32 48 26 30 6 40 17 24 6 7 26 17Z',
+   shade:'M2 20Q31 -6 61 20Q32 58 2 20M18 19Q29 37 45 20Q31 8 18 19',
+   dragon:'M0 43Q26 39 14 20Q11 4 37 12L56 2 48 16 63 24 46 34 30 23Q37 43 0 43',
+   strike:'M0 41Q38 29 61 2Q50 38 0 41 M20 43L53 28Q42 42 20 43'
+ };
+ function flourish138(a,b,kind){
+  const low=eco()||Motion136.tier()<=1;
+  if(crowd136||a.edge)return;
+  const dir=Math.atan2(b.y-a.y,b.x-a.x),col=inks[kind]||gold;
+  const name=({shock:'thunder',bloom:'burn',void:'shade',counter:'pierce'})[kind]||kind;
+  const r=clamp(a.w*.42,18,low?26:44),mark=mount(document.createElement('i'),{x:a.x-r,y:a.y-r*.75},22);
+  mark.dataset.arc138=name;
+  mark.style.cssText+=';width:'+2*r+'px;height:'+1.5*r+'px;color:'+col;
+  mark.innerHTML='<svg viewBox="0 0 64 48" width="100%" height="100%" fill="currentColor" stroke="#fff3cb" stroke-linejoin="round" stroke-width="1.2" style="pointer-events:none"><path fill-rule="evenodd" d="'+(strokes138[name]||strokes138.strike)+'"/><path fill="none" d="M5 16Q21 0 39 4 M19 43Q47 52 59 29"/></svg>';
+  const phase=(q,rot,s,opacity)=>({transform:'rotate('+dir+'rad) translateX('+r*q+'px) rotate('+rot+'deg) scale('+s+')',opacity});
+  const slash=name==='strike'||name==='dragon';
+  play(mark,[phase(.3,slash?-112:-25,.35,0),{...phase(.87,slash?-61:0,1,.95),offset:.28},phase(1.54,10,1.09,.87),phase(2,slash?43:14,.63,0)],low?182:257,0,'linear',true)
+ }
  function trail(src,target,kind){
-  if(!active()||reduced()||eco()||!src||src===target)return;
+  if(!active()||reduced()||!src||src===target)return;
   onceFrame('trail:'+src.idx+':'+target.idx+':'+kind,(a,b)=>{
    if(!a||!b||b.edge)return;
    const d=Math.hypot(b.y-a.y,b.x-a.x);if(d<65)return;
+   flourish138(a,b,kind);
+   if(eco()&&(crowd136||!Motion136.tier()))return;
    if(particles()&&TablePaint110.trail(src,target,kind,a,b,clamp(flyUntil-performance.now()-150,0,125)))return;
    const ray=mount(document.createElement('i'),a,21);
    ray.classList.add('w66-ray');ray.style.color=inks[kind]||gold;
+   if(eco())ray.style.boxShadow='none';
    const angle=Math.atan2(b.y-a.y,b.x-a.x);
    const k=(x,w,opacity)=>({opacity,transform:'rotate('+angle+'rad) translateX('+d*x+'px) scaleX('+w*d/100+')'});
    play(ray,[k(0,.02,0),{...k(.08,.58,.92),offset:.39},{...k(.65,.35,1),offset:.74},k(1,.01,0)],232,clamp(flyUntil-performance.now()-145,0,65),'linear',true)
@@ -42259,8 +42289,8 @@ const HandTools = (() => {
 <script src="saga129.js"></script>
 <script src="saga-view129.js?m=136"></script>
 <script src="orders86.js?m=137ink"></script>
-<script src="silk88.js?v=crisp134&lp=lp54aa5df6dd&m=136&draw=137b"></script>
-<script src="folio89.js?v=923"></script>
+<script src="silk88.js?v=crisp134&lp=lp54aa5df6dd&m=136&draw=137b&flow=138a"></script>
+<script src="folio89.js?v=flow138a"></script>
 <script src="scenery89.js?v=92&m=136&draw=137b"></script>
 <style>
 #star93[open]{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;background:#060c19;overflow:hidden;transform:none!important}
@@ -42411,7 +42441,7 @@ window.League95=(()=>{
 <script src="lantern-garden.js?v=1-quill1181&ops=120&tips=brocade487a7e31b3&m=136"></script>
 <script src="lantern-foyer.js?v=125&tips=brocade487a7e31b3"></script>
 <link rel="stylesheet" href="bag-ui113.css?v=1&fx=flow135">
-<link rel="stylesheet" href="shanhai/gate.css?fx=flow135"><script src="shanhai/cards.js?v=qfd91cd0500d"></script><script src="shanhai/atlas.js?v=qfd91cd0500d"></script><script src="shanhai/world.js?v=qfd91cd0500d"></script><script src="shanhai/realms.js?v=qfd91cd0500d"></script><script src="shanhai/lore.js?v=qfd91cd0500d"></script><script src="shanhai/chart.js?v=qfd91cd0500d"></script><script src="shanhai/omens.js?v=qfd91cd0500d"></script><script src="shanhai/omen-roll.js?v=qfd91cd0500d"></script><script src="shanhai/sorcery.js?v=qfd91cd0500d"></script><script src="shanhai/battle.js?v=qfd91cd0500d"></script><script src="shanhai/marshal.js?v=qfd91cd0500d"></script><script src="shanhai/oracle.js?v=qfd91cd0500d"></script><script src="shanhai/council.js?v=qfd91cd0500d"></script><script src="shanhai/run.js?v=qfd91cd0500d"></script><script src="shanhai/trade.js?v=qfd91cd0500d"></script><script src="shanhai/harbor.js?v=qfd91cd0500d"></script><script src="shanhai/fleet.js?v=qfd91cd0500d"></script><script src="shanhai/pursuit.js?v=qfd91cd0500d"></script><script src="shanhai/chronicle.js?v=qfd91cd0500d"></script><script src="shanhai/retake.js?v=qfd91cd0500d"></script><script src="shanhai/cases.js?v=qfd91cd0500d"></script><script src="shanhai/riddles.js?v=qfd91cd0500d"></script><script src="shanhai/bridge.js?v=qfd91cd0500d"></script><script src="shanhai/port.js?v=qfd91cd0500d"></script><script src="shanhai/garrison.js?v=qfd91cd0500d"></script><script src="shanhai/outpost.js?v=qfd91cd0500d"></script><script src="shanhai/watch.js?v=qfd91cd0500d"></script><script src="shanhai/motion.js?v=qfd91cd0500d&m=136"></script><script src="shanhai/trade-ui.js?v=qfd91cd0500d"></script><script src="shanhai/pursuit-ui.js?v=qfd91cd0500d"></script><script src="shanhai/ink-tips.js?v=qfd91cd0500d"></script><script src="shanhai/ink-guides.js?v=qfd91cd0500d"></script><script src="shanhai/ink-voyage.js?v=qfd91cd0500d"></script><script src="shanhai/ui.js?v=qfd91cd0500d"></script>
+<link rel="stylesheet" href="shanhai/gate.css?fx=flow135"><script src="shanhai/cards.js?v=qfe4809c68ac"></script><script src="shanhai/atlas.js?v=qfe4809c68ac"></script><script src="shanhai/world.js?v=qfe4809c68ac"></script><script src="shanhai/realms.js?v=qfe4809c68ac"></script><script src="shanhai/lore.js?v=qfe4809c68ac"></script><script src="shanhai/chart.js?v=qfe4809c68ac"></script><script src="shanhai/omens.js?v=qfe4809c68ac"></script><script src="shanhai/omen-roll.js?v=qfe4809c68ac"></script><script src="shanhai/sorcery.js?v=qfe4809c68ac"></script><script src="shanhai/battle.js?v=qfe4809c68ac"></script><script src="shanhai/marshal.js?v=qfe4809c68ac"></script><script src="shanhai/oracle.js?v=qfe4809c68ac"></script><script src="shanhai/council.js?v=qfe4809c68ac"></script><script src="shanhai/run.js?v=qfe4809c68ac"></script><script src="shanhai/trade.js?v=qfe4809c68ac"></script><script src="shanhai/harbor.js?v=qfe4809c68ac"></script><script src="shanhai/fleet.js?v=qfe4809c68ac"></script><script src="shanhai/pursuit.js?v=qfe4809c68ac"></script><script src="shanhai/chronicle.js?v=qfe4809c68ac"></script><script src="shanhai/retake.js?v=qfe4809c68ac"></script><script src="shanhai/cases.js?v=qfe4809c68ac"></script><script src="shanhai/riddles.js?v=qfe4809c68ac"></script><script src="shanhai/bridge.js?v=qfe4809c68ac"></script><script src="shanhai/port.js?v=qfe4809c68ac"></script><script src="shanhai/garrison.js?v=qfe4809c68ac"></script><script src="shanhai/outpost.js?v=qfe4809c68ac"></script><script src="shanhai/watch.js?v=qfe4809c68ac"></script><script src="shanhai/motion.js?v=qfe4809c68ac&m=136"></script><script src="shanhai/trade-ui.js?v=qfe4809c68ac"></script><script src="shanhai/pursuit-ui.js?v=qfe4809c68ac"></script><script src="shanhai/ink-tips.js?v=qfe4809c68ac"></script><script src="shanhai/ink-guides.js?v=qfe4809c68ac"></script><script src="shanhai/ink-voyage.js?v=qfe4809c68ac"></script><script src="shanhai/ui.js?v=qfe4809c68ac"></script>
 <link rel="stylesheet" href="crane-entry.css?fx=flow135">
 <!-- The mobile updater reads link targets before installing a version. Warm the game sheets at low priority. -->
 <link rel="prefetch" as="style" href="crane-edge.css?v=river27">
@@ -42427,7 +42457,7 @@ window.League95=(()=>{
 <script src="crane-vault.js?v=gates131"></script>
 <script src="crane-armory.js?v=gates131"></script>
 <script src="crane-horizon.js?v=ink133"></script>
-<script src="crane-edge.js?v=crisp134&m=136"></script>
+<script src="crane-edge.js?v=crisp134&m=136&flow=138a"></script>
 <style id="sky-controls1125">
 /* 万界同庆。保留现有按钮节点与手势，入口按主玩法和常用操作分组。 */
 #title-splash-screen #chase-shot1125{display:none}

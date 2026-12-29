@@ -160,6 +160,7 @@ function page(name,markup,backFn=null,over=false){
   // Menus with their own artwork should keep it when the host decorates generic controls.
   layer.toggleAttribute('data-crane-panel',['pick','loadout','hrBrief','hrMap','hrPage','pause','spar','forge127','vault','dojo','armory','settings','confirm','help','records','cut','transfer'].includes(name));
   layer.innerHTML=markup;layer.scrollTop=0;
+  window.Folio89?.route(dlg,name,layer,'crane',false,data.still);
   $('#badge').hidden=true;
   const first=$('[data-focus]')||$('#page button:not(:disabled)');
   first?.focus({preventScroll:true});
@@ -563,7 +564,7 @@ function countdown128(now){
 }
 function fight(newRoom=false,resuming=false){
   stopInput();preview=null;screen='fight';subBack=null;layer.hidden=true;layer.replaceChildren();arena.hidden=false;
-  $('#world').dataset.screen='fight';notice.hidden=!vault.warning;queue=[];nextAlert=0;
+  $('#world').dataset.screen='fight';window.Folio89?.route(dlg,'fight',arena,'crane',true,data.still);notice.hidden=!vault.warning;queue=[];nextAlert=0;
   if(newRoom){
     painter.fx=[];painter.bits=[];
     if(s.spar121?.roadSkin!=null){

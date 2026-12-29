@@ -191,7 +191,12 @@ function open(){
   const h=ALL_HEROES.find(x=>x.id===owner.showcaseHeroId&&owner.unlockedIds.includes(x.id));
   if(h){cfg.sail=Math.abs(+h.id||0)%6;cfg.flagName=h.n}
  }
- dlg.showModal();render();booted=true
+ dlg.showModal();render();booted=true;
+ // WebView may synchronously start the audio device. Keep that off the first attack.
+ (window.Motion136?.until||setTimeout)(()=>{
+  if(!dlg.open||voice||!bk?.options.sound||window.__WSS_MUTE===true)return;
+  try{voice=typeof audioCtx!=='undefined'&&audioCtx?.state==='running'?audioCtx:new AudioContext()}catch{}
+ })
 }
 function launch(){
  if(!writable())return tell('账号状态有变化，请退出并重进。');
@@ -205,7 +210,7 @@ function launch(){
 function tone(kind){
  if(!bk.options.sound||window.__WSS_MUTE===true)return;
  try{
-  voice=voice||new AudioContext();if(voice.state==='suspended')voice.resume();
+  if(!voice||voice.state==='closed')voice=new AudioContext();if(voice.state==='suspended')voice.resume();
   const t=voice.currentTime,o=voice.createOscillator(),g=voice.createGain(),h=kind==='attack',big=kind==='win';
   o.type=h?'triangle':'sine';o.frequency.setValueAtTime(h?350:big?390:490,t);o.frequency.exponentialRampToValueAtTime(h?55:big?840:350,t+(big?.26:.08));
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(h?.08:.035,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+(big?.45:.14));o.connect(g).connect(voice.destination);o.start(t);o.stop(t+.5)
@@ -549,7 +554,7 @@ function enemyEffects(e,battle=r.b){
  const a=[],add=(bad,name,duration,desc)=>a.push({bad,name,duration,desc});
  const count=(n,end='轮')=>n+end+(e.lock?' · 冻结一次':'');
  if(battle.lineGuard?.i===e.i)add(false,'护阵','本轮','开战护卫或上轮损血最多且至少 10 点，本轮起手额外获得 '+battle.lineGuard.n+' 甲，已计入护甲。');
- if(battle===r.b&&battle.pounce?.i===e.i){const z=S.pursuitHit(r);if(z)add(false,z.broken?'追击已破':'追击 +'+z.n,'本轮','上轮连打至少两张锋而没有御。出一张御牌、封招或拨针可化解追击。')}
+ if(battle===r?.b&&battle.pounce?.i===e.i){const z=S.pursuitHit(r);if(z)add(false,z.broken?'追击已破':'追击 +'+z.n,'本轮','上轮连打至少两张锋而没有御。出一张御牌、封招或拨针可化解追击。')}
  if(e.soul===1)add(false,'还魂','本战一次','受到致死伤害，以 8 生命复苏。');
  if(e.feast)add(false,'血宴','下次攻击','按这一招造成的实际失血治疗自己，最多 10 点。');
  if(e.veil)add(false,'蜃壁','本轮一次','首次非穿甲伤害减 6 点。');
@@ -1060,6 +1065,12 @@ function render(){
    if(c){const a=c.getBoundingClientRect(),b=h.getBoundingClientRect();if(a.left<b.left)h.scrollLeft+=a.left-b.left-4;else if(a.right>b.right)h.scrollLeft+=a.right-b.right+4}
   }
  }
+ // Selecting another card, opening a tooltip or refreshing counters is not navigation.
+ if(bk.options.fx&&(view==='setup'||modal==='lab'))S.motion?.warm(A,modal==='lab'?bk.lab.hero:cfg.hero);
+ const sceneKey=[view,view==='run'?r.screen:'',modal,modal==='archive'?tab:modal==='trade'?exchange.page:modal==='dock'?dock.activePane:view==='fort'?watch.key:''].join('/');
+ const pageEl=modal?$('.modal'):combat?$('.fight'):main.querySelector('section')||main;
+ window.Folio89?.route(dlg,sceneKey,pageEl,'sea',combat&&!modal||view==='fort'&&!!watch.beat,!bk.options.fx);
+ if(view==='fort'&&bk.options.fx&&watch.beat)S.motion?.replay(main,A,watch.beat);
  if(saveWarning)tell(saveWarning)
  if(view==='run'&&r.screen==='map'){
   if(r.pin)pointRoute(...r.pin);
@@ -1280,7 +1291,7 @@ dlg.addEventListener('keydown',e=>{
  else if(e.key===' '){e.preventDefault();command('end')}
  else if(e.key==='Enter'&&selected>=0){e.preventDefault();command('play',selected)}
 });
-dlg.addEventListener('close',()=>{if(dlg.open)return;dock.reset();watch.reset();exchange.reset();account=null;owner=null});
+dlg.addEventListener('close',()=>{if(dlg.open)return;S.motion?.stop();dock.reset();watch.reset();exchange.reset();account=null;owner=null});
 const gate=document.getElementById('gate-shanhai');
 gate?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();open()});
 window.Shanhai={open};
