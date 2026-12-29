@@ -172,7 +172,7 @@ async function download951(url){
      const tactical=tacticRevision[url.slice(base.length)];
      if(tactical&&!code.includes(tactical))throw Error('战术更新尚未就绪 '+url);
      if(url.endsWith('/school-data119.js')&&!code.includes('天书乱斗|mode:tome'))throw Error('天书守岁课程尚未就绪');
-    if(url.endsWith('/index.html')&&(!code.includes('id="win-cover130"')||!code.includes('storage130.js?v=130a')||!code.includes('crane-tactics.js?v=steps27-22808413a')||!code.includes('V138 整军备战')||!code.includes('V138.1 山海劫 · 咒潮')||!code.includes('surge1381')||!code.includes('fieldRules138')))throw Error('玄卷判官尚未就绪');
+    if(url.endsWith('/index.html')&&(!code.includes('id="win-cover130"')||!code.includes('storage130.js?v=130a')||!code.includes('crane-tactics.js?v=voyage1383')||!code.includes('V138 整军备战')||!code.includes('V138.1 山海劫 · 咒潮')||!code.includes('surge1381')||!code.includes('fieldRules138')))throw Error('玄卷判官尚未就绪');
      const mark131={'index.html':'每十连另赠 7 件','mobile89.css':'target132','celadon120.css':'V132.1 · 万境星途','keys90.js':'#btn-gacha-draw640','ritual90.js':'race131a','scroll821.js':'goto131','super104.js':'arc132','draw89.js':'selectTarget','loot822.js':'provisions132','locale120.js':'V137 玄卷判官'}[url.slice(base.length)];
      if(mark131&&!code.includes(mark131))throw Error('天机阁资源尚未同步');
      if(url.endsWith('/index.html')&&(!code.includes('saga129.js')||!code.includes('saga-view129.js')||!code.includes('saga129.css')))throw Error('天书守岁入口尚未就绪');
