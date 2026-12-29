@@ -636,16 +636,17 @@ const CardShow = (() => {
     }
   });
   function faceArt(id){
+    if(id==='nine_yin')return '--print110:url(ink/jiuyin137.webp);--pos110:50% 50%;--size137:100% 100%;';
     const n=artIndex.get(id);
     if(n==null)return '';
     return '--print110:url(ink/print110-'+(n>>4)+'.webp);--pos110:'+(n%4*100/3)+'% '+((n>>2)%4*100/3)+'%;'
   }
   function ensureArt(id){
-    const n=artIndex.get(id);
-    if(n==null)return false;
-    const k=n>>4;
+    const n=artIndex.get(id),book=id==='nine_yin';
+    if(!book&&n==null)return false;
+    const k=book?32:n>>4;
     if(!artSheets[k]){
-      const a=artSheets[k]=new Image();a.decoding='async';TablePaint110.prepare(a,'ink/print110-'+k+'.webp')
+      const a=artSheets[k]=new Image();a.decoding='async';TablePaint110.prepare(a,book?'ink/jiuyin137.webp':'ink/print110-'+k+'.webp')
     }
     artOrder.delete(k);artOrder.add(k);
     while(artOrder.size>(innerWidth<930?6:12)){
@@ -654,6 +655,7 @@ const CardShow = (() => {
     return artSheets[k]
   }
   function art(c,id,x,y,d,img){
+    if(id==='nine_yin'){c.drawImage(img,x,y,d,d);return true}
     const n=artIndex.get(id);
     const w=img.width/4,h=img.height/4;
     c.drawImage(img,w*(n%4),h*((n>>2)%4),w,h,x,y,d,d);return true

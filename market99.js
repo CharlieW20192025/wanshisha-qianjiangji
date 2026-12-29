@@ -51,7 +51,7 @@ function supply(){
  return [[Seals86.id(0),10],[Seals86.id(1),5],[Relics891.base()-1,12],...[0,1,2].map((n)=>[Draw89.item(n).id,[5,9,15][n]]),[Club82.id,30],...Array.from({length:16},(_,i)=>[Relics891.base()+i,i===15?60:i>=8?16:10])]
 }
 function cards(){
- return hand??=Object.values(CARD_MAP).filter(c=>['basic','trick','equip','delayed'].includes(c.cat)&&!['sun_blessing','dragon_descent'].includes(c.id)&&!c.name.includes('祥学'))
+ return hand??=Object.values(CARD_MAP).filter(c=>['basic','trick','equip','delayed'].includes(c.cat)&&!['sun_blessing','nine_yin','dragon_descent'].includes(c.id)&&!c.name.includes('祥学'))
 }
 let sizeMemo;
 const sizes=()=>sizeMemo??=({hand:cards().length,lens:15,art:5000,port:20736,bag:WSS_ITEMS.BASE,badge:supply().length+1});

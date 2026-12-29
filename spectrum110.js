@@ -116,6 +116,7 @@ const TablePaint110=(()=>{
      case 'nullify':case 'mirror_wall':return 'counter';
      case 'charge_talisman':case 'draw_two':case 'forge_scroll':return 'charge';
      case 'dragon_descent':case 'twin_dragon':return 'dragon';
+     case 'nine_yin':return 'mirror';
      case 'sun_blessing':return 'blessing';
      case 'pierce_arrow':case 'charge':return 'pierce';
      case 'armor_breaker':case 'dismantle':case 'shatter':case 'earthquake':return 'break';
