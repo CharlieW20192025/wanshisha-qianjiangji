@@ -72,7 +72,7 @@
     '<p class="featureCopy">指定精英会在各章一条分支拦截。你可以绕行，或击退它获取额外报酬。它会记住这趟航程里的打法，换招、换特性，败退两次后有机会带随从再来。</p>'+
     '<p class="featureCopy">猎航战绩 · 已胜过 '+cleared+' / '+H.rivals.length+' 名宿敌'+(foe?'　'+foe.name+' · 夺旗 '+(marks?.flags||0)+' · 反伏 '+(marks?.tricks||0)+' · '+(marks?.best?'最高第 '+marks.best+' 阶':'尚未持令通关'):'')+'</p>'+
     (foe?'<div class="rivalPoster">'+monster(foe.id)+'<div><b>'+foe.name+'</b>'+foe.moves.map((a,i)=>'<small>招式 '+(i+1)+'　'+(a.attack?S.hitWords(a.attack,a.hits)+'　':'')+(a.guard?'甲 '+a.guard+'　':'')+S.moveExplain(a)+'</small>').join('')+'</div></div>':'');
-   const partyContent=party?'<div class="roleList">'+q.crew.map((id,i)=>'<div class="roleSelect">'+crew(id)+select((i+1)+' 席'+(i===0?' · 旗舰':''),'crew'+i,names,id)+'<small>'+F.list.slice(id*3,id*3+3).map(x=>x.name).join(' · ')+'</small></div>').join('')+'</div>':'';
+   const partyContent=party?'<div class="roleList">'+q.crew.map((id,i)=>'<div class="roleSelect">'+crew(id)+select((i+1)+' 席'+(i===0?' · 旗舰':''),'crew'+i,names,id)+'<small>'+F.list.slice(id*3+(id>=12?12:0),id*3+(id>=12?15:3)).map(x=>x.name).join(' · ')+'</small></div>').join('')+'</div>':'';
    const crewControls=party?radio('size',[[2,'两人'],[3,'三人'],[4,'四人']],q.crew.length)+partyContent+
     '<p class="featureCopy">每回合轮换舵手，其他人各出一张号令支援或留守。共享生命与旗舰牌组，按席位各有一套号令。可以同屏轮流操作，也可开航后邀请同一局域网的伙伴。</p>'+row(B('join','我有邀请码 ›')):'';
    const tabs=[['base','配置'],['rules','逆风 '+q.rules.length+'/6'],['perks','助力 '+q.perks.length+'/4'],['rival','宿敌 · 猎航']];
@@ -84,7 +84,7 @@
   }
   function configure(party,from){
    q=H.config(from||{...ui.cfg,mode:1,seed:ui.seed(),diff:4,open:party?0:1});
-   if(party&&!q.crew.length)q.crew=[q.hero,(q.hero+1)%12];
+   if(party&&!q.crew.length)q.crew=[q.hero,(q.hero+1)%S.heroes.length];
    if(!party)q.crew=[];
    section=party?'crew':'base';show('setup')
   }
@@ -114,7 +114,7 @@
     '<div class="dockBottom">'+row(btn('do:draftBack','撤回一张','',!picks.length),btn('do:draftDone','带上这副牌　›','prime',picks.length!==8))+'</div></section>'
   }
   function resizeCrew(n){
-   q.crew=Array.from({length:n},(_,i)=>q.crew[i]??(q.hero+i)%12)
+   q.crew=Array.from({length:n},(_,i)=>q.crew[i]??(q.hero+i)%S.heroes.length)
   }
   function crewButton(r){
    if(!r?.fleet)return '';

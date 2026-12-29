@@ -35,8 +35,28 @@ const head=(small,title,sub='')=>'<div class="heading"><small>'+small+'</small><
 const image=id=>'url("'+A+'art/'+id+'.webp")';
 const art=(id,n,k,cl='')=>'<i aria-hidden="true" class="art '+cl+'" style="background-image:url(&quot;'+A+'art/'+id+'.webp&quot;);background-size:'+(100*k)+'% '+(100*k)+'%;background-position:'+(n%k/(k-1)*100)+'% '+(Math.floor(n/k)/(k-1)*100)+'%"></i>';
 const obj=(id,cl='')=>art('treasure'+Math.floor(id/16),id%16,4,'obj '+cl);
-const pic=id=>{const k=cards[id].core||cards[id].bane?cards[id].art:1000+id-192;return art((k<192?'card':'leaf')+Math.floor(k/16),k%16,4,'pic')};
-const crew=id=>art('crew'+(1+Math.floor(id/4)),id%4,2,'sprite');
+const tile=id=>cards[id].core||cards[id].bane?cards[id].art:1000+id-192;
+const sheet=k=>(k<192?'card':'leaf')+Math.floor(k/16);
+const pic=id=>{const k=tile(id);return art(sheet(k),k%16,4,'pic')};
+let waitingFor=null;
+function warmHand(b){
+ const host=window.Motion136;
+ if(!host?.until||!host.texture||waitingFor===b||document.hidden)return;
+ waitingFor=b;
+ host.until(()=>{
+  if(waitingFor!==b)return;
+  waitingFor=null;
+  if(r?.b!==b||view!=='run'||modal||document.hidden)return;
+  const used=new Set(b.hand.map(c=>sheet(tile(c.id))));
+  const limit=used.size+2;
+  for(const c of b.draw.slice(-5).reverse()){
+   const name=sheet(tile(c.id));if(used.has(name))continue;
+   host.texture(A+'art/'+name+'.webp');used.add(name);if(used.size>=limit)break
+  }
+ },460)
+}
+const face=id=>art('face'+Math.floor(id/4),id%4,2,'cameo');
+const crew=id=>id>=12?art('lady'+(id-12),0,2,'sprite'):art('crew'+(1+Math.floor(id/4)),id%4,2,'sprite');
 // 沿用各海原有角色立绘，叠加门派轮廓、海域珠环和当前破印状态。
 const crests=[
  'M0 -45 Q-12 -32 -7 -21 L0 -28 L7 -21 Q12 -32 0 -45',
@@ -146,11 +166,21 @@ function sealWords(d,z){
   '<small>收势前　'+a.rule+'。</small><small>失手时　'+a.desc+'。</small>'+
   '<small>破印得 7 甲，并造成 '+(z?z.n+' 点':'其生命上限 10%（最多 36 点）的')+'穿甲伤害。封招、眩晕或改招也可阻止咒印。</small></div>'
 }
+function audition(hero,id,pilot){
+ const foe=foes[id],picture=foe.sigil?.art??id;
+ const family=pilot?[]:foes.filter(f=>(f.sigil?.art??f.id)===picture);
+ const other=family.length>1?family[(1+family.indexOf(foe))%family.length]:null;
+ const style=pilot?heroes[hero].skill:foe.sigil?.title||foe.rank;
+ const action=(n,name)=>btn('take:'+n,name,'',!bk.options.fx||S.motion.reduced());
+ return '<div class="practiceDeck" data-hero="'+hero+'" data-foe="'+id+'" style="--view:url(&quot;'+A+'art/sea'+foe.area+'.webp&quot;)"><div class="u-1">'+crew(hero)+'</div><div class="u0">'+monster(id)+'</div></div>'+
+ '<div class="takeButtons">'+(pilot?action(2,'攻击')+action(3,'格挡')+action(4,'施法 · '+style):action(0,'看攻击')+action(1,'看招式')+(other?btn('compare:'+other.id,'同源 · '+other.name+' ›'):''))+'</div>'+
+ (!bk.options.fx||S.motion.reduced()?'<small>动效已关闭，开启游戏动画并关闭系统减少动态效果后可观招。</small>':'')
+}
 function beastPage(d){
  const moves=d.moves.map((a,i)=>'<p><b>第 '+(i+1)+' 式</b>　'+[a.attack?S.hitWords(a.attack,a.hits):'',a.guard?'获得 '+a.guard+' 甲':'',S.moveExplain(a)].filter(Boolean).join('　')+'</p>').join('');
- return box(d.name,'<div class="omenPage"><div class="omenHero" style="--land:url(&quot;'+A+'art/sea'+d.area+'.webp&quot;)">'+monster(d.id)+
+ return box(d.name,'<div class="omenPage previewPage"><div class="omenHero" style="--land:url(&quot;'+A+'art/sea'+d.area+'.webp&quot;)">'+monster(d.id)+
   '<div><small>'+(d.secret?'镜海':seas[d.area].name)+' · '+d.rank+' · 基础生命 '+d.hp+'</small><h3>'+d.name+'</h3></div></div>'+
-  sealWords(d)+artNote(magic.arts[d.artId])+(d.phase?'<p>'+d.phase+'</p>':'')+'<small>这里列出基础招式。实战会计入难度、航程和临时状态。</small>'+moves+'</div>'+row(btn('close','‹ 返回敌谱','prime')),'smallbox')
+  audition(cfg.hero,d.id,false)+sealWords(d)+artNote(magic.arts[d.artId])+(d.phase?'<p>'+d.phase+'</p>':'')+'<small>这里列出基础招式。实战会计入难度、航程和临时状态。</small>'+moves+'</div>'+row(btn('close','‹ 返回敌谱','prime')),'smallbox practiceModal')
 }
 const monster=(id,pose=0,seal)=>foes[id]?.sigil?sigilPortrait(id,seal):id===240?'<i class="art sprite regent" style="background-image:url(&quot;'+A+'art/regent'+pose+'.webp&quot;)"></i>':art('foe'+Math.floor(id/4),id%4,2,'sprite');
 const customs=[null,null];
@@ -294,9 +324,9 @@ function home(){
 }
 function setup(){
  const daily=cfg.mode===3,trial=cfg.mode===4?trials[cfg.trial]:null;
- const hero=daily?S.today()%heroes.length:cfg.hero,h=heroes[hero],diff=daily?3:trial?.diff??cfg.diff,ladder=trial?S.galeWinds:winds;
- return '<section class="setup scroll"><div class="leader"><div class="heroart">'+crew(hero)+'</div><div>'+head(h.title+'　·　生命 '+h.hp,h.name,'「'+h.line+'」')+'<p><b>'+h.skill+'　</b>'+h.passive+'</p><small>'+h.tip+'</small><div class="heroThread"><b>家书 · '+S.stories[hero][0]+'</b><small>'+S.hint[6+hero]+'</small></div></div></div><div class="panel helm">'+
- '<div class="choices">'+heroes.map((v,i)=>btn('hero:'+i,crew(i)+'<span>'+v.name+'</span>',hero===i?'on':'',daily)).join('')+'</div>'+
+ const hero=daily?S.pilotDay(S.today()):cfg.hero,h=heroes[hero],diff=daily?3:trial?.diff??cfg.diff,ladder=trial?S.galeWinds:winds;
+ return '<section class="setup scroll"><div class="leader"><div class="heroart">'+btn('perform:'+hero,face(hero)+'<span>观招 ›</span>','sitting')+'</div><div>'+head(h.title+'　·　生命 '+h.hp,h.name,'「'+h.line+'」')+'<p><b>'+h.skill+'　</b>'+h.passive+'</p><small>'+h.tip+'</small><div class="heroThread"><b>家书 · '+S.stories[hero][0]+'</b><small>'+S.hint[S.letterId(hero)]+'</small></div></div></div><div class="panel helm">'+
+ '<div class="choices">'+heroes.map((v,i)=>btn('hero:'+i,face(i)+'<span>'+v.name+'</span>',hero===i?'on':'',daily)).join('')+'</div>'+
  '<div class="tabs">'+modes.map((v,i)=>btn('mode:'+i,v[0],cfg.mode===i?'on':'')).join('')+'</div><p>'+modes[cfg.mode][2]+'</p>'+
  (trial?btn('trials','第 '+(trial.id+1)+' 令 · '+trial.name+'　更换 ›')+'<p>'+trial.goal+'并击败首领。'+trial.rules.map(k=>S.rules[k][1]).join('')+'</p>':'')+
  (daily?'<p>'+S.today()+'　海况 · '+S.rules[S.today()%16][1]+`</p>`+btn('dock:journal:board','查看同图榜 ›'):'')+
@@ -458,7 +488,7 @@ const titleList=[
 ];
 function milestones(){
  const seen=bk.seen;
- return box('远航功簿',row(tag('通关 '+bk.clears),tag('镇海 '+seen.bosses.length+'/'+foes.filter(d=>d.rank==='首领').length),tag('流派 '+seen.styles.length+'/48'),tag('功名 '+seen.titles.length+'/12'),tag('难度印 '+seen.seals.length+'/120'),tag('星路 '+seen.beacons.length+'/10'),tag('偷师 '+seen.lessons.length+'/12'))+
+ return box('远航功簿',row(tag('通关 '+bk.clears),tag('镇海 '+seen.bosses.length+'/'+foes.filter(d=>d.rank==='首领').length),tag('流派 '+seen.styles.length+'/'+heroes.length*4),tag('功名 '+seen.titles.length+'/12'),tag('难度印 '+seen.seals.length+'/'+heroes.length*10),tag('星路 '+seen.beacons.length+'/10'),tag('偷师 '+seen.lessons.length+'/12'))+
  '<p>每位领航人有四枚流派印和十枚难度印。用指定起手或难度通关即可点亮。功名也需通关，同一航次可以取得多项。</p><div class="honors">'+
  heroes.map((v,i)=>'<div>'+crew(i)+'<b>'+v.name+'</b><div>'+S.paths[i].map((name,j)=>tag(name,seen.styles.includes(i*4+j)?'lit':'')).join('')+'<br>'+winds.map(([name],j)=>tag(name,seen.seals.includes(i*10+j)?'lit':'')).join('')+'</div></div>').join('')+
  '</div><h3>十二式 · 拆招后偷师点亮</h3><div class="collection">'+S.techniques.map(([n,d],i)=>'<div class="entry">'+tag(seen.lessons.includes(i)?'已习得':'未习得',seen.lessons.includes(i)?'lit':'')+'<div><b>'+n+'</b><small>'+d+'</small></div></div>').join('')+'</div><h3>十二功名</h3><div class="collection">'+titleList.map(([n,d],i)=>'<div class="entry">'+tag(seen.titles.includes(i)?'已达成':'未达成',seen.titles.includes(i)?'lit':'')+'<div><b>'+n+'</b><small>'+d+'</small></div></div>').join('')+'</div>')
@@ -482,6 +512,11 @@ function inventory(){
 function badgeLine(b){
  const p=b.p,h=r.hero;
  let tags=[h===8||b.surged||b.fixed?(b.high?'涨潮':'退潮')+(b.fixed?' · 定潮':''):'',p.chip||h===9?'筹码 '+p.chip:'',p.debt?'欠据 '+p.debt:'',p.soldier||h===10?(b.front?'锋阵 ':'守阵 ')+p.soldier:'',h===11||p.butterfly?'梦蝶 '+p.butterfly:'',b.powers.length?'阵法 '+b.powers.length:''];
+ if(h>=12){
+  const current=b.songTurn===b.turn,seq=current?b.songChain:'',last=seq.slice(-1);
+  const cue=h===12?(last==='御'?'接锋':'御 → 锋'):h===13?(last==='锋'?'再出锋':'锋 → 锋'):h===14?'缺 '+[...'锋御术'].filter(k=>!seq.includes(k)).join(''):(last==='术'?'接锋或御':'术起手');
+  tags.unshift(heroes[h].skill+' · '+(current&&b.sung?'已触发':cue))
+ }
  return tags.filter(Boolean).map(v=>tag(v,'special')).join('')
 }
 function playerInfo(){
@@ -851,8 +886,7 @@ function animate(events,a){
   v.style.animationDelay=a==='end'||a==='play'||a==='reserve'?'.28s':'.05s';v.style.animationFillMode='both';
   v.style.top=(31+13*(offset[e.index]||0))+'%';offset[e.index]=(offset[e.index]||0)+1;
   el.append(v);setTimeout(()=>v.remove(),1050);
-  if(hit){
-
+  if(hit&&!['play','reserve','end'].includes(a)){
    const slash=document.createElement('i');slash.className='slash';slash.style.animationDelay='.28s';el.append(slash);setTimeout(()=>slash.remove(),610)
   }
  }
@@ -981,6 +1015,10 @@ function pop(){
  if(modal==='scheme')return scheme(b);
  if(modal==='pressure')return pressBox();
  if(modal==='lab')return labHub();
+ if(modal==='perform'){
+  const h=heroes[focused];
+  return box(h.name+'　·　'+h.title,audition(h.id,0,true)+'<h3>'+h.skill+'</h3><p>'+h.passive+'</p>'+row(btn('close','返回选人','prime')),'smallbox practiceModal')
+ }
  if(modal==='archive')return archive();
  if(modal==='beast')return beastPage(foes[focused]);
  if(modal==='omen')return omenPage();
@@ -1058,6 +1096,7 @@ function render(){
  if(dialogTop&&$('.modal .inside'))$('.modal .inside').scrollTop=dialogTop;
  if(combat){
   if(bk.options.fx)S.motion?.warm(A,r.hero);
+  if(!modal)warmHand(r.b);
   const h=$('.hand');
   if(h){
    if(handX)h.scrollLeft=handX;
@@ -1066,7 +1105,7 @@ function render(){
   }
  }
  // Selecting another card, opening a tooltip or refreshing counters is not navigation.
- if(bk.options.fx&&(view==='setup'||modal==='lab'))S.motion?.warm(A,modal==='lab'?bk.lab.hero:cfg.hero);
+ if(bk.options.fx&&(view==='setup'||modal==='lab'||modal==='beast'))S.motion?.warm(A,modal==='lab'?bk.lab.hero:modal==='perform'?focused:cfg.hero);
  const sceneKey=[view,view==='run'?r.screen:'',modal,modal==='archive'?tab:modal==='trade'?exchange.page:modal==='dock'?dock.activePane:view==='fort'?watch.key:''].join('/');
  const pageEl=modal?$('.modal'):combat?$('.fight'):main.querySelector('section')||main;
  window.Folio89?.route(dlg,sceneKey,pageEl,'sea',combat&&!modal||view==='fort'&&!!watch.beat,!bk.options.fx);
@@ -1091,6 +1130,10 @@ function handle(s){
   return command(k,j,Number(s.split(':')[3]))
  }
  switch(a){
+ case 'take':{
+  const el=$('.practiceDeck');if(el&&bk.options.fx)S.motion.preview(main,A,+el.dataset.hero,+el.dataset.foe,i);return
+ }
+ case 'compare':S.motion.stop();focused=i;render();return;
  case 'close':return close();
  case 'lock':modal='';return command('target',i);
  case 'inspect':focused=Number.isInteger(i)?i:r.b.target;modal='inspect';break;

@@ -1,18 +1,19 @@
 /* 山海交锋 · 分解姿态、关节和兵器轨迹。动效没有写入权限，不读写战斗随机序列。 */
 'use strict';
 (function(S){
- const palette=['#ff945a','#7dd6ff','#89ffb8','#86e8ff','#ffa844','#ffd795','#cca5ff','#eed799','#6ee1ff','#ffe786','#ff8b6b','#e4b3ff'];
+ const palette=['#ff945a','#7dd6ff','#89ffb8','#86e8ff','#ffa844','#ffd795','#cca5ff','#eed799','#6ee1ff','#ffe786','#ff8b6b','#e4b3ff','#b8f4ff','#ffa356','#9af6d3','#d4adff'];
  const reduced=()=>document.hidden||window.Motion136?.still()||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const assets=new Map();
- const url=(base,key,hero)=>base+'art/'+key+(1+Math.floor(hero/4))+'.webp';
+ const url=(base,key,hero)=>base+'art/'+(hero>=12?'lady'+(hero-12):key+(1+Math.floor(hero/4)))+'.webp';
  function warm(base,hero){
   if(reduced())return;
+  prime();
   for(const act of ['guard','strike','spell']){
    const src=url(base,act,hero);if(assets.has(src))continue;
    const im=new Image();assets.set(src,im);im.decoding='async';im.src=src;
    im.decode().catch(()=>assets.delete(src))
   }
-  if(assets.size>6)for(const [key] of assets){if(assets.size<=6)break;if(!key.endsWith((1+Math.floor(hero/4))+'.webp'))assets.delete(key)}
+  if(assets.size>6)for(const [key] of assets){if(assets.size<=6)break;if(!['guard','strike','spell'].some(m=>key===url(base,m,hero)))assets.delete(key)}
  }
  // Each plate stores the striking limb, its pivot and tip in a 100-unit tile.
  // 0–59 near seas, 60–119 outer fleets, 120–239 deep seas, 240 mirror.
@@ -43,21 +44,324 @@
  L47300541 G48336703 Q42311259 O44321914 O44322170 L46311313 K45330638 P46310667 O46281038 Z48321033
  X48320731`.trim().split(/\s+/);
  const keel=['#6ce1fe','#8ce678','#ff9873','#ffbf65','#a5eaff','#b6ed61','#cbb0ff','#ffe978','#ffa2dd','#ff7441','#68ffdf','#acbaff','#8addff','#ffda78','#ff815c','#d6a1ff','#84e4da','#f6a6cf','#b2d7ff','#c4eeff','#ff787f','#ebbe81','#71ffdb','#ffdb7a'];
- const hands=Array.from('SHTJLBEKD$Pb');
- // Lead from the shoulder, then follow the weapon through contact. In order:
- // step cut, shield rush, herb toss, flute, uppercut, crossbow, longbow, brush,
- // crescent turn, golden fan, low spear and suspended butterfly cast.
- const forms=[
-  [1,.94,1.3,.18,-10],[.55,.36,.38,.92,0],[.48,.72,.55,.23,6],
-  [.27,.96,.38,.46,-4],[1.17,1.34,1.21,.32,14],[.38,.25,.47,.88,7],
-  [1.31,1.06,.42,.95,10],[.79,.61,1.56,.54,-13],[.85,1.27,1.78,.42,22],
-  [.33,.68,.81,.17,7],[1.44,.6,.62,.28,-8],[.54,1.62,-.67,.65,6]
- ];
- const tips=[[97,42],[95,51],[81,32],[91,31],[94,31],[96,30],[95,27],[86,63],[83,32],[89,33],[96,39],[86,25]];
+ const hands=Array.from('SHTJLBEKD$PbMQVG');
+ const tips=[[97,42],[95,51],[81,32],[91,31],[94,31],[96,30],[95,27],[86,63],[83,32],[89,33],[96,39],[86,25],[94,31],[88,33],[92,35],[93,39]];
+ // A score has two independent voices. Body letters describe poses, not whole
+ // moves. Brush letters describe individual, spatially staged weapon strokes.
+ const readScore=text=>text.replace(/\/\/.*/g,'').trim().split(/\s+/).map(pair=>{
+  const [steps,ink]=pair.split('.');return {steps,ink}
+ });
+ const foesById=readScore(`
+// Individual choreography, aligned with permanent foe IDs (not atlas cells).
+// Lowercase = body / attacking limb, uppercase = ordered brush strokes.
+// The third last body cue makes contact. The last two catch and recover.
+// 0–47 coastal encounters
+cbglmr.CSW rihtez.VFB cfojvxr.FZD brhqkcm.YAH nrbuwx.MDS
+dcgtpy.BGV qyiszea.VTG cdrajkmh.HQR inyqzrh.LJU ebrfwgc.NLW
+hyosuxn.DVM mrjvkcf.RJN qnxptgd.YPQ yribtex.GEB ncdhklb.LHP
+mbryuplc.HPR cdyjlfb.WNI rhagpmd.RFI qxihtzy.IJO nchoakgr.QIW
+mciotnd.TFJ ibywvxi.GTU cnhyzhd.TCV oibflua.ZPY
+ncbjslmh.DSI ixoayzr.OXM rkyitbx.KOE mricoakb.OHQ
+ndgfuwr.ESW yxjaveh.GEO bniuqzm.JXE mraukln.JHA
+riyhswx.XGD cryiotx.XUY dwbhlgn.WXS bnrgupcm.PMI
+xryjvfb.GLO nbdlfkm.LNW chbztix.LVY rmcbgkwd.RHQ
+qeihpzr.QFN nhbytdi.BFA rgioavny.ZAG dmbfluh.YPS
+nbjfgwh.NWK oqyrzte.UKD dthizyn.KYT qmyroukh.JUX
+// 48–59 lords
+cxrysavgn.ZFRP mhijuxco.RTGJ rbsychzai.LVGX qmbohgkcr.HCLQ
+nbxarjvfi.IRGO imuoyzdb.TZCV cfixahkny.FOAH bdhqjpkw.JEHR
+mrxiozch.XUDM hdbsyvxa.GVLO crmogkby.HAFY qybojwux.ZKUS
+// 60–119 outer fleet
+imcdtpr.FQP cbrmzed.HFY xiyqohtn.YFJ cbqfukmr.PFD rhyxoutm.FZV
+nbxguwf.WTM mbrgepl.QPH rbiytvx.VTJ ndchyszm.TYR mbyjwvgr.GWS
+yiqoszxb.DYG cnrgteb.LPJ dxiovyr.GJL brnfluk.QSL ocqihzme.JVX
+ncrfpdm.YQC mdcgrkpn.HRQ brfojswy.MQD cmrbyklh.APS iqxyavgb.OGE
+iydbvtg.GIN bcojupn.IGJ bmerykfo.QHI qhbiyzxt.IYO ncraflwmd.NFI
+omdnhtc.TYF iyxrwtg.GTZ creizhq.UYT yqmsito.JTV crmhyukbd.THN
+hyriwvb.GXB omrhptz.OKY cedfngo.QOY xyrizhn.OJG bmchouwi.ZOX
+cebhutg.JEV mcbgufx.EWN nryizht.GKE cbrjvlm.RWE myxhotqz.EJP
+yrqizbx.XJV iedjwfy.GEX dbguwpn.WUX rnyhots.VJX cqiawsry.XOG
+hibyvrg.GLW dbcfgun.WLF rimsozg.LDJ mqhcokpb.LHQ drcgyvuk.LRN
+mcbnqzi.HKU nbgrlwh.PSC ydhouwr.RFT qrcbikme.HAY nrxasvuy.ZTF
+cofidpt.TKU nhrixwy.KFZ mbqotzr.UXK dyrnklt.AKS xiohqyzm.KUG
+// 120–169 falls, dunes, war, dream, wreck
+nchrjkmf.FHQ yhigvbx.GFD rcmtznu.FJV dcfplog.NFQ mbrhkgd.QPA
+yxnijva.GPS brfyukmo.AYA cbiyrzta.VFJ nrjgavwh.RGP hbiqoszm.OFZ
+cdenlpb.WQY nmbfpkx.CQF rbihwtm.PVB coqfluh.ZYD mbyerkt.JHQ
+ixybvge.GMB nrdhoty.XJK efcglwu.MJB cbmyuvnk.RHC brhioqzap.FVA
+mcblpfr.SQH dnrglwx.PWG ribgtyn.LBA ydjvowb.GPQ mrqhtzm.JPY
+bcmhklp.NSY nybjulmf.MSD rcmfgkpa.RQW iqrhyvub.LSP mbythzgr.GHR
+cmqyozi.YIX rhcdgup.NUO ihoqzmy.JUT deiytcr.UVY xhyswbi.GXU
+byqirozt.YKV niyjawx.GYD mncbrpk.HUN qrdohzma.UOJ ixbayswr.TGX
+nofgjwb.NFZ bmcnitu.CFY dcrgulm.PKA cbyhkfn.YNC ndfetir.TQZ
+hybavdx.GNA mcrogklh.CHA dqihozbr.JFU cnibqvkm.NAH ybozihtr.YJK
+// 170–219 lost city, sword, winter, crimson sea, shadow play
+yjhegwr.GXS rdoibzx.XYK bixenpv.GPB mnrcptg.QXG fhbyiuw.FXO
+brdxplo.WXV cmhbaykg.HUX oxryjswh.DGX iqybhuvl.ZXJ mhqoxzri.XVO
+byrculg.SMP ncfdplr.MWB mrbpqtn.HSB iydjvwh.GSM crmplkd.NCQ
+drbjukn.MFA yboigwpx.SVB rxdclfgu.PDS mhyasvlb.OSQ nrcbyuwh.MKS
+dbcjufx.IGK ibrytwg.JIW nrmpglc.PHI myoqhzt.LIJ cedfwub.FIN
+rhcbjvkm.RIQ mndfgpl.HIS ryqhtmn.JIP xbyiqzrn.VIO crjahkmb.HIR
+nobfpdg.CLQ rchiduw.NPF iqryzbh.YFL cmdnqtl.TLY xhfjvwa.GNY
+bmyrkfn.RLQ nyrbpgt.BAL iqochzy.LTF edcjoumw.FLM myhcukga.ZLP
+nbrfgwx.PKG qidohtv.KFX dmcbjln.WNK rhyzotp.YTB cnxdglw.NKU
+yqnijvr.YGA rbyoswh.XVD mbcugkl.HCW dihyxzqr.UYG ohbyjwsr.VKX
+// 220–240 ancient wells and dawn
+dcnhjut.FTB crmfosy.HFD efdcpgn.NBQ bmyguwk.ZHQ byriqzt.JFO
+noicful.ZFT rcnypgt.YAP mdcrajkf.QHF cohyagur.ZRF qibsozym.FVJ
+iqncztb.LJK hyrdjvx.GOJ cmboepl.HXO riyhzqo.OVL ncgdwux.WXE
+dihyozt.XKL rbmyukg.KDS mcxeulp.POY qbriavuh.ZOXM imyxoqzn.OJL
+qdxajwukm.XZYOG
+// 241 潮生湾
+dcrfwlm.FCS xbofijwr.FVG ycrjath.OFI ibohqzr.YFZ mcwfulp.SDH rhmykcn.AQY
+qmrjakpb.JHC nxeigwp.EBV dyihzvf.GFO cnjufrx.IQM bnrhotc.XHY xycifpg.YMP
+brmnepl.YCS cyohjswt.GVF rncfhuv.LFO imeqptd.OQB
+dmcrjuwa.RAS rbmfykln.YFP qxiohkgm.OAN dngbrtux.BPG
+crdoxajwuf.ZFMA mqbyigszh.XVFR
+// 263 青筠渡
+dcbrufl.WFF iqxrgot.TFV mcxfuyd.OGW bmzhwxi.YPH nryjgwm.MVQ brmfcuk.HMS
+xnbhotr.JVB ryicpwg.EGT cbmyilg.GTW ehdfgux.IHP mynbitq.XVT qdbsulg.MYS
+mrinhpg.YBS hyndovw.VGZ qrciewu.LTW nyisvga.OMT
+cobifyur.RTZ rmdhfgkl.YHJ ibrhznqx.OTY dbnryukp.BHR
+xyonagwmi.GRWY rqmbyisua.XRTF
+// 285 万灯津
+oyrjflb.FVD hibfoag.DFG cnymjtr.LOJ xrydiwt.GJY brmntwu.MJL dcyeukg.HNL
+rybohzx.JDM ndsgviw.EDK qihctmn.GJLX bocyrwu.IGT inqxmht.XLJ cndbgpl.NSW
+myxrotf.YVD ciysahw.VDZ drbchzk.LVJ eihqrzt.OLG
+mdcyjkup.RHN ybfgcvl.YSP qrcmaxkb.OJR dbenrhlw.BMS
+iocndhyswt.ZDVL qbmrxhoui.XJVH
+// 307 赤铜关
+nfcgbyr.FYC mrbuknf.FRQ dcwefol.SQO crybhxi.YTZ ibqyapt.MBG mrcykop.HAQ
+dnmqhtr.JYC bdcngkw.ERH cimorhw.GDQ mygdunx.IYC rqbtimi.XBE dcnplkq.PHS
+bmrpfyn.YQS nrjcauml.GRH irfldwq.LDM bqiytog.OGY
+mrcbdjuk.RPA bmcuqhkn.YAHJ qmibkhgw.OAP xcmbrypu.BRJ
+dryhsawiu.GEQK cmrbahkuq.XHCJ
+// 329 霜照川
+nyduflg.FIS myrfkgu.FHA brcdjwx.ION cbjyihx.YRV irhgptd.MIO yxmdawv.HGI
+dncbhtu.JIG rcmeukp.EHQ irxbgrw.GNW oferjun.IRN mbqhzin.XIJ iydcgux.GIM
+ebuygro.YIK dcnharl.GHQ ndrbpfw.LNI crjyfwg.ORG
+mdcgroku.RIQY ybqixzhe.YIJ qnbdjukr.OHW irymbtx.BIV
+mryxgiavub.RIGN dcnoajswh.XFNQ
+// 351 百毒泽
+cmyfuzt.FTY erojhpn.FJT yibnqow.OGT qxchimz.YVT mxrpdnu.MFT irvyfck.HTG
+dmocqht.JTY qrbchut.ETJ xiybroz.GTV nyrteld.ITD oimbrzt.XJT dexifgp.GMS
+mrcxpuz.YTM iycnofh.GFT drbmtlo.LGT syincuw.OGF
+bqcnriuh.RJV rmcfbguw.YZN oxiryzht.OJT dycbrept.BZT
+mnrchijka.HNTF cqibrsyvm.XZTV
+// 373 星陨台
+nbxrfgw.FDS iobcryh.OFX drhtiuq.OXK hciyrwa.GYV rmnbglx.MPO demfruk.HQO
+cnjoyth.JSD brioqzt.EOX qdyhoxu.GOK nxibwjf.IGP mtyrnzh.XOJ rdcflwp.QMS
+bmnpego.YDM cioahzry.GOX iqrmbth.LKJ yeixwpd.OGB
+cbmryaklp.RQH bhiqxuot.YOJ mcqbdkju.OHO xrbymtp.BOJ
+idfhjoakmr.FORQ cyqnxbiwz.XONZ
+// 395 雷音寺
+xrdifvw.FEG qicmrot.JFE nrbyiwg.OEV bdfgcpl.YNW rimbohu.MEK cmrbjfku.HWN
+ibyquth.JEG xrchyip.ERJ iychnzt.GEJ dcfewru.IWE qmhrojt.XEJ crndbglp.WME
+myndetp.YGE cbryosjt.GJE inyrhpt.LEV bxhjiwf.OEW
+rmcdhyul.RJE mrbuofkn.YJQ qixbrakw.ORN dmcrhypg.BJH
+oymqirhazu.EJRP mcbjhrykv.XEHO
+// 417 镜花宫
+rbcdlwu.FMS iomhrty.FXJ yiwcgob.OXG nxiebfq.YWK hyriwsb.MGD mybicuk.HXX
+cenyhpg.JSM nqiyrzbo.EXU obxihvw.GXG edfngcw.IWK mxythzo.XGV ncibfyw.XSM
+qbmdelr.YSW yqbihux.GXQ cihoaqt.LXG nirxgvo.OGK
+brmchjup.RXP rnbyhmto.YJV qrdigwka.OXP ibxrotp.BYX
+cirdyohswv.XVMG yboxijwur.XGTD
+// 439 焚天阙
+dyxfbvg.FGL hrncjou.FNL nqymhtr.OLD ixcbyva.YLG dbrcugf.MNL qmcyhnk.HLT
+irbynwt.JGL dcnbgeu.ELW iycrshx.GDL xbfcjwv.ILG mcorybp.XLW erchbdt.LSPY
+mybchwp.YGL dchajlf.GNL oqrihgz.LJD iymxevg.OLW
+cmrybjuk.RHL rbmfdgkl.YQR iqmcylkh.OHL dcmbrgnp.BRQ
+cbmyxojkua.RLHQ ryxiabshv.XGLD
+// 461 龙眠渊
+mnbgulf.FPS octyjwi.FTR mcneyrp.OQF ibxrhwt.YBG qimcwgl.MZG cnomrbk.HKF
+rbmcuht.JPS eifcwbx.ERT nribyzt.GQF dcbhpte.IBF mcrhyoz.XAZ cxnifpo.HMK
+dcbrpug.YPSB yhijowr.GRT iymcztq.LQF ornyitx.OBF
+ncrdgjlu.RSP bmyikzto.YAK qdfywhkr.OPS xdbmhtpl.BKA
+cmyrahukgf.AFHZ oicdyzjwa.XZRF
+// 483 归墟海
+bmiczpg.FKU ofcnbgw.FKW iyrqoht.OKU cdxhyir.YKVU nrbefpu.MKT cmorduk.HFK
+qyxmbth.JUK rcnjulf.EKW bihxozq.GUK dcreptw.IKX mihrqzt.XKU cdgynwp.KMF
+nrmbylp.YKS yicjawf.GKW qiocxth.LUK oifhryz.OUK
+drmyublk.RSK mcqihzbo.YJU byrnxahk.OKS mdbrypgu.BJK
+hyxobriqsz.KOVU cqmrjaufw.XZKU
+// 505 千尺瀑
+rbcnjfl.FQH yiobfwx.FGF qmrhtyn.OFJ dxbigwf.YNF mrcglbu.MQA hrxyvak.HGS
+mnchryt.JFQ ricywvp.EFG yihobxt.GFJ dcngolf.INF mbhyprq.XQH xncriwu.GPSM
+bmdferp.YQH hyiqjav.GFDX cnrobzt.LFJ ycxmiev.OGN
+bymcfjuk.RAY ocqihxzt.YFV mdryckga.OAQ ixbrputm.BFV
+rychjaguwf.RFGP ioydxhzqm.XFVA
+// 527 金砂埠
+cfembgw.FCC ryofhgv.FVP iqydorz.OYZ oxcnhgt.YJH byxavgw.MGB cfrbgnk.HWQ
+mbrycot.JCQ rmdbtpg.EVP cyiqhox.GYZ dcmfoyu.IJH yqirbtm.XGB necbpgu.WQM
+drmcpfo.YCM oixyjwg.GVP qbniyht.LYZ dyjhert.OGJ
+bxcgfjou.RMB qmyrhtpz.YJX cqxorwki.OMB dnribptg.BXJ
+ybiqarzhwc.FVGP mcdrhjakl.XRCH
+// 549 断戟原
+dncyfpt.FLB yricvaj.FGP mqbntho.OJH xrcibgw.YSPK cmbruwg.MSH ndmcfgk.HGP
+cbrmhtl.JBL bxngwip.EGP iymrqhz.GJH drbcpul.ISY mnyegtr.XMS dbnfrgp.PMG
+mycproj.YLB yriajfx.GPBO qrbiozt.LJH inecrhl.OSY
+drbycjul.RMS cmndrgkl.YRH iqxobukw.OMS rbmcedlp.BHRQ
+rxbyagjwuo.LPVS mqiybrhzp.XPHK
+// 571 栖蝶乡
+hbycwtf.FUY siryofw.FDG qihmxob.OYT ycriohz.YIU brcnlfu.MNU miqrhzn.HJU
+qrxibth.JUY doiajwg.EDG ichybvz.GYT dncufio.IUY mxchrqt.XUN efniryw.JMU
+bmnqetx.YUS hxrbojw.GDV ryqohit.LYK ioceymz.OGU
+mcdbrjuw.RNH qyhixzot.YGU nmykbahr.OUN ibrytdxq.BGU
+doyihrswxa.GTUV mqxobchzi.XUNJ
+// 593 白骨礁
+ncmofgw.FTN hiyfrwb.FGA cnryhqt.ONF brxygvi.YFC dcmguwl.MPK ncmbjfk.HYN
+obricth.JTN fyxjgwp.EGA mcynirz.GNF dmecfpn.ICF bnrygpt.XPK cbdfolp.YMN
+rncegup.YTQ ioyahwv.GAF qrybnht.LNF iencyrh.OCF
+dmcbgyuk.RCA xbyimhzo.YJF iqnbhckr.OCH rdynoptg.BFU
+mcobrfajku.NQAF qrxiyohzp.XKJY
+// 615 蜃楼城
+bdeufgx.FWV ryijofw.FXG imrhqby.OYX cihdxwg.YPG mbcyglt.MXQ coyfruk.HOF
+ymbrotp.JWV ixbnyga.EGX ryxhioq.GXY dcxwepl.IGB mnbyrth.XXQ ebnofwu.FMO
+cndbrpw.YWV yhcojaw.GSX dqihrzt.LXY hiynegp.OBG
+cyroxjwu.RDG mbqxhktu.YXQ qxbhiwza.ODG dcrmbypl.BQX
+xioybhaswq.XGVO nrcoijaul.FXZR
+// 637 葬剑峡
+cnbdfwl.FSM ryoijgw.FWM mqrytpn.OHB bxichyva.YGS crdmugl.MNQ mcrfbgk.HAM
+drcohjt.JMS ibcdlpg.EWM bniqhyz.GHB exrjufw.ISG mycbrpt.XNQ dnbfglp.AMQ
+brmnulp.YMS ibhjoaw.GMW qcmroht.LHB yixdrvh.OGS
+cbdryjwu.RSV rmxdogul.YPSK imrbcakh.OSV dbncmepg.BPS
+ryhaxojvlw.SOGM ocmygbusr.XMKS
+// 659 听雪驿
+rcdfuwg.FJI mryofgn.FHP ioycrzt.OIL xbidhwf.YIF mycbglu.MRI dcnbfgk.HIG
+brconyh.JIWG cnmxpgw.EHI yiqbroh.GIL dmnfoug.IFN mcryptd.XRI cdxfjpl.IMG
+brnempf.YIW ycnhajg.GHP ricmyth.LIL ineoyhx.OGI
+mcqrbhut.RIJ cmdbngkl.YSH qxiyroch.OIJ bmrcedpg.BHS
+dmcrhjaulk.HRGI qiyohrzmx.XIRV
+// 681 赤鲸腹
+iyfncwp.FYL oribfyw.FLT hixrjqz.ONG mnxcyrh.YLR cmdgulw.MCL rncfbgk.HNP
+ybcihtm.JYL cdngbpw.ELT rixyhow.GYN cmebrlp.ILR mnybcqt.XCL bdcfepg.NMP
+qbnrput.YLS ohyxjaw.GLT cniryhz.LGN hoiefwy.ORL
+drmbgcul.RBA cyqirhzt.YLT inmbykha.OBA rmydxpgt.BTL
+dyhcrjoawv.FMLQ ibqymuhrk.XLZF
+// 703 傀儡坊
+bxciufw.FYK rofjayw.FNK byriqoh.OYG ixnbcgw.YKP cmdbuwg.MKV micfrjk.HWK
+qbnrcyt.JYK rdcjplg.ENK xiohywr.GKY bdnfgue.IPK mcyrqth.XKV ceobfpl.WMK
+mbncper.YKT hioryjf.GNK qiocryn.LGY ynibevg.OKP
+mcrdbjuk.RHCW qriybzht.YVK mnxcyukh.OHC dxryiptg.BVK
+obrhyjwsix.VKDG mqirbyzho.XYUG
+// 725 九龙井
+qbrncfw.FJO icorbyu.FTZ mbynjht.OTF dycorwg.YHD bcrmgul.MNQH mcfrbjk.HZQ
+rncybht.JOF cxgdwip.EZT ibynqro.GTF dmnocuf.IHD mchrqtp.XNB cbnfepw.ZMQ
+mbycnpu.YOF cyhibow.GZT qrcnoht.LFT einydrg.OGH
+rybmcjul.RYP cmrndgkl.YHF qmchnkba.OYP brdcmelp.BFH
+ocbrifjuwa.ZFRH qmyiorhzp.XJFO
+// 747 长明界
+ydrcfgw.FXL qycoirz.FJL ybhrivt.OGJO xbidcmg.YHO dcbmuwt.MOL mcnrfjk.HEX
+rmbqcyt.JXL iyrnbpt.EJL bixhoaw.GJO edcflnu.IHO mbyrcqt.XOL ndbcegp.WMX
+bmrnytp.YXL iyqojwa.GJLZ rqcinht.LGO oerimhy.OHQG
+cmrbdjug.RPO mbqriylk.YKD iqxmrakh.OPO dbrcmupg.BKS
+coyhirajvw.ZOXL qmbxrahzt.XJOL
+ `);
+ const captains=readScore(`
+// Captains — attack, guard, spell; no hero shares a score.
+dbcluwr.SGD rnmhqr.HGSR rhboytx.GSP
+mcbrgkpn.HAP brmcnqd.HYJ qrmhuot.RHQJ
+rychitb.TZP cmnyhro.THV yirbozq.TYFT
+inybotr.JFB crihyzm.FJG yxbqiut.JVO
+dcfbjux.LWS mcyrgin.LHR rbcoahkt.LQP
+mnrbgpt.BEP qbmnpte.PJH xrihpty.GBE
+xyqrbta.EGO rnyxoli.GHX iqyratu.OEB
+hxbguwr.KSM bmcozyd.KVH rnohyzti.UKV
+croyjuwf.DFS nirfoym.FHD oxybijza.FJGK
+nrbhtwg.VBX dmyrzoq.XHV qhrixot.JVOX
+dcmrgpln.PQS rbmcphu.HPRG ybrhzgt.GJP
+iyxdbtw.GUT cbirqhy.TUX hyoqswzi.GTY
+drbfjulx.MSDI bceyrhn.DIH rqyjotx.IBM
+cohywtg.DLV mrycozi.LHV hyqrszib.OLDV
+mxroptb.JVBT cniyorm.VTH byqhiuzm.TJF
+edcqgbpt.PZY mxbryzn.YHX nyriqzut.GYO
+ `);
+ // reach, height (in actor widths), torso angle, size, forelimb, time weight
+ const poses={
+  a:[.59,.37,17,.94,-.75,10], // airborne crest
+  b:[-.15,.045,-23,1.04,1.23,15], // pull behind shoulder
+  c:[-.05,-.142,-9,.81,.84,13], // coil
+  d:[-.24,-.016,-13,.96,-.66,11], // withdraw
+  e:[.13,-.057,20,.96,-.92,7], // feint
+  f:[.62,-.12,16,.86,.41,9], // sweep under
+  g:[.71,.025,12,1,-.27,6], // burst
+  h:[.04,.26,-12,1.05,.74,15], // lift
+  i:[-.09,.16,5,.96,-.35,13], // hover
+  j:[.36,.34,-24,.92,1.19,12], // launch
+  k:[.92,-.139,21,1.13,-1.24,7], // ground break
+  l:[1,.01,21,1.05,-.78,8], // extend
+  m:[-.012,-.067,6,1.07,-.23,14], // brace
+  n:[.07,-.112,-18,.94,-1.04,11], // gather below
+  o:[.19,.06,-29,.96,1.38,14], // wind around
+  p:[.86,.094,7,1.075,-1.28,5], // thrust
+  q:[-.025,.1,-3,1.14,.34,18], // focus
+  r:[-.045,.042,-16,1.03,1.06,12], // draw
+  s:[.39,.17,34,.9,-1.32,11], // pivot
+  t:[.34,.102,18,1.12,-1.01,7], // loose
+  u:[.84,.226,-12,1.06,1.12,8], // rising cut
+  v:[.96,-.04,29,.99,-.87,7], // dive
+  w:[1.13,.17,3,.9,-.67,6], // pass
+  x:[-.2,.224,13,.89,1.16,12], // backflip
+  y:[.13,.177,-8,1.12,1.35,12], // wings
+  z:[.023,.073,3,1.18,-1.33,9] // radiate
+ };
+ function conduct(score,A,B,rect,side,cast,self,count){
+  const keys=score.steps,contact=keys.length-3;
+  const distance=B.x-A.x,room=abs(distance),size=A.s;
+  const cap=side>0||self?1:min(1,.99*B.s/max(1,size)+.23),gap=.414*(size*cap+B.s);
+  const reach=max(0,room-gap),strike=poses[keys[contact]][0];
+  const close=!cast&&!self&&strike>=.55;
+  const forward=close?reach:min(reach*(cast?.12:.23),size*.56);
+  const rise=min(size,rect.height*.68,A.y*1.45),seq=[pose(0)],wrist=[pose(0)];
+  const beats=min(3,max(0,count-1)),relax=.445+beats*.075;
+  const push=(key,offset,strength=1)=>{
+   const [dx,h,turn,k,arm]=poses[key],edge=dx<0?size:forward;
+   const f=offset<=.445?offset/.445:1-(offset-.445)/.555;
+   // Lift from the back foot. Don't cross the arena and snap back for
+   // each accent. Follow-through carries the weight through the impact.
+   const landing=offset>.445&&offset<=relax;
+   const takeoff=clamp(offset/.445);
+   let step=dx*edge*strength;
+   if(close){
+    const peak=forward*min(1.045,strike);
+    if(offset<.445){
+     const q=takeoff*takeoff;
+     step=peak*q*q*.57+min(size*.35,max(-size*.22,step))*(1-q)
+    }else if(offset===.445||landing){
+     step=peak-(strength<1?size*.105:0)
+    }else{
+     const q=(offset-relax)/(1-relax);
+     step=peak*(1-q*q*(3-2*q))+max(-size*.12,min(size*.12,step))
+    }
+   }
+   const x=max(-A.x+size*.34,min(rect.width-A.x-size*.34,step*side));
+   const head=min(rect.height*.485,size*.48*k),foot=min(rect.height*.46,size*.44*k);
+   const y=max(-A.y+head,min(rect.height-A.y-foot,(close?clamp(step/max(1,forward))*(B.y-A.y):0)-rise*h*(cast?1.15:1)*strength));
+   seq.push(pose(offset,x,y,side*turn*strength*(cast?.82:1),mix(1,k,strength)*mix(1,cap,f)));
+   wrist.push(pose(offset,0,0,arm*strength))
+  };
+  let units=0;
+  for(let i=0;i<=contact;i++)units+=poses[keys[i]][5];
+  for(let i=0,passed=0;i<=contact;i++){
+   const key=keys[i];passed+=poses[key][5];
+   push(key,i===contact?.445:.445*passed/units)
+  }
+  for(let j=0;j<beats;j++){
+   const start=.445+.075*j;
+   push(keys[contact-j-1]||keys[1],start+.034,.84);
+   push(keys[contact],start+.075)
+  }
+  const catchPose=keys[contact+1],returnPose=keys[contact+2];
+  const tail=(1-relax)/(poses[catchPose][5]+poses[returnPose][5]+10);
+  push(catchPose,relax+poses[catchPose][5]*tail,.78);
+  push(returnPose,1-tail*10,.56);
+  seq.push(pose(1));wrist.push(pose(1));
+  return {seq,wrist,close,beats}
+ }
  function rig(i){
   const d=S.foes[i],j=d.sigil?.art??i;
   const row=mounts[j],num=k=>+row.slice(k,k+2);
-  return {key:row[0],joint:[num(1),num(3)],tip:[num(5),num(7)],plate:j,ink:keel[d.area],slot:d.sigil?.slot,chief:d.rank==='首领'}
+  return {score:foesById[i],key:row[0],joint:[num(1),num(3)],tip:[num(5),num(7)],plate:j,ink:keel[d.area],slot:d.sigil?.slot,chief:d.rank==='首领'}
  }
 
  const {min,max,sin,cos,PI,abs}=Math,tau=PI*2,white='#fff9dc',shade='#112035';
@@ -108,9 +412,9 @@
  addEventListener('resize',stop,{passive:true});
  function sync(main){
   if(!active)return;
-  if(active.replay?!main.querySelector('.watchFilm'):!main.querySelector('.fight')){stop();return}
+  if(active.demo?!active.demo.isConnected:active.replay?!main.querySelector('.watchFilm'):!main.querySelector('.fight')){stop();return}
   for(const id of active.ids){
-   const el=main.querySelector((active.replay?'.watchField .u':'.stage .u')+id+' .sprite');
+   const el=(active.demo||main).querySelector((active.demo?'.u':active.replay?'.watchField .u':'.stage .u')+id+' .sprite');
    if(el&&!active.hidden.has(el)){active.hidden.add(el);el.style.visibility='hidden'}
   }
  }
@@ -126,7 +430,7 @@
   return a
  }
  // Disjoint forelimb and torso. The overlapping socket stays under the shoulder.
- function articulate(node,model,move,t,attack){
+ function articulate(node,model,move,t,wrist){
   const frame=node.firstElementChild,body=frame.querySelector('.runeBody')||frame;
   if(!CSS.supports('clip-path','polygon(0 0,100% 0,0 100%)'))return;
   const arm=body.cloneNode(false),[x,y]=model.joint,[u,v]=model.tip,key=model.key;
@@ -140,15 +444,14 @@
   arm.style.transformOrigin=x+'% '+y+'%';arm.dataset.joint=key;
   body.after(arm);
   const wind=(v<y-12&&u>x?-1:1)*(broad?16:'HSMAC'.includes(key)?27:19);
-  const angles=attack?[0,wind,-wind*.52,wind*.22,0]:[0,wind*.5,wind*.87,-wind*.13,0];
-  const seq=angles.map((r,i)=>pose([0,.23,.445,.72,1][i],0,0,r));
+  const seq=wrist.map(f=>pose(f.offset,0,0,f.angle*wind));
   move(arm,seq,660,t);
   return seq
  }
 
  function actors(main,base,z,events){
   stop();if(!z.actor[-1])return;
-  const arena=main.querySelector(z.replay?'.watchField':'.stage'),rect=arena?.getBoundingClientRect()||z.rect;
+  const arena=z.demo||main.querySelector(z.replay?'.watchField':'.stage'),rect=arena?.getBoundingClientRect()||z.rect;
   if(rect.width<20||rect.height<20||!main.isConnected)return;
   const light=short(),speed=light?.59:z.replay?(z.a==='end'?.89:.67):1,root=main.getRootNode();
   const panel=document.createElement('div');panel.className='clash1381';panel.setAttribute('aria-hidden','true');
@@ -165,8 +468,9 @@
    f.appendChild(el);panel.appendChild(f);fig[id]=f;
    at[id]={x:x+w*.5,y:y+h*.5,s:min(w,h)}
   }
+  if(z.demo)panel.style.zIndex=80;
   root.appendChild(panel);
-  const scene=active={panel,ids,hidden:new Set(),replay:z.replay};sync(main);
+  const scene=active={panel,ids,hidden:new Set(),replay:z.replay,demo:z.demo};sync(main);
   let end=660,clock;
   function move(el,frames,duration,delay=0){
    if(!el)return;
@@ -178,26 +482,9 @@
   }
   function swing(id,to,t,model,count,cast,self,effects){
    const node=fig[id],A=at[id],B=at[to]||A,side=id<0?1:-1;
-   const key=model.key,close=!cast&&!self&&'SCHAWMPNRDZ'.includes(key);
-   const air='GbEFOD'.includes(key),heavy='HARQC'.includes(key),spring='ZWNM'.includes(key);
-   const distance=B.x-A.x,room=abs(distance);
-   // Keep both faces visible even beside a giant seal in portrait.
-   const size=A.s,cap=id<0?1:min(1,.99*B.s/max(1,size)+.23);
-   const gap=.46*(size*cap+B.s);
-   const stride=close?max(0,room-gap):min(max(0,room-gap)*.22,size*(self?.04:.13));
-   const dx=Math.sign(distance)*stride,dy=close?(B.y-A.y)*min(1,stride/max(1,room-gap)):0;
-   const [brace,height,twist,release,follow]=id<0?forms[z.hero]:[1,1,1,heavy?.46:.68,0];
-   const lift=min(size*height*(air?.26:heavy?.095:spring?.23:.15),rect.height*.15,A.y*.29);
-   const lean=side*twist*(air?10:heavy?6:cast?5:12),draw=side*brace*size*(key==='E'||key==='B'?.16:.085);
-   const seq=[pose(0),pose(.15,-draw,lift*(spring?.52:.25),-lean,.94),pose(.235,dx*.06-draw*.7,-lift*.33,-lean*.64,cap),
-    pose(.35,dx*release,dy*.55-lift,lean*.42-follow*.48,cap*1.018),
-    pose(.445,dx,dy+(close?0:-lift*.38),lean,cap*(heavy?1.075:1.032))];
-   const repeats=min(3,max(0,count-1));
-   for(let k=0;k<repeats;k++){
-    const beat=.445+k*.075;
-    seq.push(pose(beat+.034,dx-side*size*.11,dy-lift*.58,-lean*.77,cap),pose(beat+.075,dx,dy,lean*.75,cap*1.02))
-   }
-   seq.push(pose(.71,dx*.85,dy*.83-lift*.23,lean*.35+follow,cap),pose(.86,dx*.19,-lift*.6,-lean*.38,1),pose(.95,-draw*.19,2,lean*.15,.99),pose(1));
+   const {key,score}=model;
+   const {seq,wrist,close,beats:repeats}=conduct(score,A,B,rect,side,cast,self,count);
+   node.dataset.steps=score.steps;node.dataset.ink=score.ink;
    node.style.zIndex=3;
    node.dataset.move=self?'ward':cast?'spell':key;
    node.dataset.style=key;node.dataset.effect=effects.join('');
@@ -206,7 +493,7 @@
    if(wheel)move(wheel,[pose(0),pose(.23,0,0,16,.9,.82),pose(.46,0,0,cast?-58:-24,cast?.86:.52,.38),pose(.78,0,0,-7,.83,.74),pose(1)],660,t);
    const foot=node.querySelector('.runeBase');
    if(foot)move(foot,[pose(0),pose(.28,0,0,0,.8,0),pose(.68,0,0,0,.8,0),pose(1)],660,t);
-   const joint=id>=0&&model.plate!==240&&!light?articulate(node,model,move,t,!cast):null;
+   const joint=id>=0&&model.joint?articulate(node,model,move,t,wrist):null;
    jobs.push({A,B,seq,key,model,effects,joint,t,side,self,cast,close,count,beats:repeats});
   }
   function recoil(id,t,blocked,down,dodge=false){
@@ -221,13 +508,14 @@
   const A=at[-1],hero=fig[-1].firstElementChild,card=z.card,foe=(targets.includes(z.aim)||!targets.length)?z.aim:targets[0];
   const type=card?.type,ward=type==='御'&&!targets.length;
   const heroAct=incoming||ward?'guard':type==='锋'?'strike':'spell';
-  let lastPose='',prior=hero.style.backgroundImage;
+  let lastPose='',prior=hero.style.backgroundImage,origin=hero.style.backgroundPosition;
   function change(ms){
    if(z.a==='assist')return;
    const key=ms>(incoming?end-106:526)?'idle':heroAct==='strike'&&ms<121?'guard':heroAct;
    if(lastPose===key)return;
-   if(key==='idle'){hero.style.backgroundImage=prior;lastPose=key;return}
+   if(key==='idle'){hero.style.backgroundImage=prior;hero.style.backgroundPosition=origin;lastPose=key;return}
    const src=url(base,key,z.hero);if(!assets.get(src)?.naturalWidth)return;
+    if(z.hero>=12)hero.style.backgroundPosition=key==='guard'?'100% 0%':key==='strike'?'0% 100%':'100% 100%';
    hero.style.backgroundImage='url("'+src+'")';lastPose=key
   }
   if(incoming){
@@ -240,14 +528,14 @@
     const local=!m.n&&!/[弱惧毒锚烧阻迷掠溺篡蚀摧蝶散断噤冰焦破藏裂箭迟锁丧钝扰税剥缄没怯禁耗溃埋压拆a-x]/.test((m.effect||'')+cast);
     if(m.guard)keys.push('H');
     swing(m.index,local?m.index:-1,t,model,m.n,!m.n,local,[...new Set(keys)]);
-    const job=jobs.at(-1);job.block=m.n&&!wounds&&!dodge;job.dodge=dodge;
+    const job=jobs.at(-1);job.magic=!!cast;job.block=m.n&&!wounds&&!dodge;job.dodge=dodge;
     if(m.n)recoil(-1,t+(dodge?164:294),!wounds,!arena&&j===marks.length-1,dodge);
     if(targets.includes(m.index))job.counter=true
    }
    if(!marks.length)move(fig[-1],[pose(0),pose(.4,0,A.s*.035,-5,.95),pose(1)],375);
   }else{
    const action=z.a,attack=targets.length||['interrupt','clock','steal'].includes(action);
-   const key=hands[z.hero],ink=palette[z.hero],model={key,tip:tips[z.hero],ink};
+   const key=hands[z.hero],ink=palette[z.hero],model={key,pilot:z.hero,tip:tips[z.hero],ink,score:captains[3*z.hero+(heroAct==='strike'?0:ward?1:2)]};
    const mods=card?.ops?.map(o=>o[0]).join(' ')||'';
    const keys=[action==='interrupt'?'X':action==='clock'?'O':action==='delay'?'K':action==='steal'?'$':action==='potion'?'+':glyph(motifs,mods)];
    if(events.some(e=>e.type==='heal'))keys.push('+');
@@ -261,7 +549,8 @@
    }else{
     swing(-1,attack?foe:-1,0,model,hit.filter(e=>e.index===foe).length,type!=='锋',!attack,[...new Set(keys.filter(Boolean))]);
     for(const id of targets)if(id!==foe)jobs.push({...jobs[0],B:at[id],secondary:true,close:false});
-    if(action==='interrupt')jobs[0].shatter=true
+    if(action==='interrupt')jobs[0].shatter=true;
+    jobs[0].magic=events.some(e=>e.type==='word'&&e.index===-1&&e.n===S.heroes[z.hero].skill)
    }
    for(const id of targets)recoil(id,294,!hit.some(e=>e.index===id&&e.type==='hit'),!arena?.querySelector('.u'+id));
   }
@@ -271,7 +560,7 @@
   let lastDraw=-100;
   function tick(now){
    if(active!==scene)return;
-   if(reduced()||!panel.isConnected||!main.isConnected){stop();return}
+   if(reduced()||z.demo&&!z.demo.isConnected||!panel.isConnected||!main.isConnected){stop();return}
    const ms=(clock?.currentTime??max(0,now-start))/speed;
    if(ms>=end){stop();return}
    change(ms);
@@ -385,7 +674,7 @@
   function strike(key,x,y,r,u,tint,side){
    ctx.save();ctx.translate(x,y);ctx.scale(side,1);ctx.globalAlpha=clamp(1.42-u*1.45);
    const q=1-(1-u)**3;
-   if(!quick){
+   if(!quick&&!lean){
     const halo=ctx.createRadialGradient(0,0,0,0,0,r*(.51+q));
     halo.addColorStop(0,'#fffdecbd');halo.addColorStop(.25,tint+'88');halo.addColorStop(1,tint+'00');
     ctx.fillStyle=halo;ctx.fillRect(-r*1.52,-r*1.52,r*3.04,r*3.04)
@@ -420,6 +709,308 @@
     line(x+v*cos(a)*q,y+v*sin(a)*q+r*u*u*.51,x+v*cos(a)*s,y+v*sin(a)*s+r*u*u*.43,(i%3)*.6+1.15,i%2?tint:white)
    }
   }
+  // Each brush has its own path through the field and its own drawing
+  // operation. A raise, a travelling cut and the finishing strokes overlap.
+  // Control points are fractions along the weapon line and offsets in radii.
+  const curves={
+   A:[.75,-2.1,1,-1.8], B:[.27,.04,.74,-.08], C:[.56,.54,.93,.61],
+   D:[.01,-1.98,.84,.87], E:[.25,-.8,.84,.37], F:[.17,1.41,.68,.12],
+   G:[.05,.84,.72,-1.81], H:[.08,.58,.59,.63], I:[.91,-.17,.82,-1.71],
+   J:[.39,-1.43,.63,-1.21], K:[.5,-1.92,.46,.57], L:[.38,.02,.91,1.13],
+   M:[.84,.69,.56,-.73], N:[.68,-.47,1.17,-.03], O:[.32,-2.18,.97,-2.25],
+   P:[.06,.17,.61,.14], Q:[.34,.99,.96,.81], R:[.56,-.93,.67,.71],
+   S:[.15,-.29,.65,-.55], T:[.44,1.46,.7,-1.22], U:[-.12,-1.45,1.14,-.91],
+   V:[.36,-1.57,.69,-.11], W:[.62,.41,.56,-1.18], X:[.8,-1.6,.31,1.65],
+   Y:[.11,.89,.9,.66], Z:[.21,-1.14,.91,1.44]
+  };
+  function brush(mark,x,y,r,u,tint,dir,rotation){
+   const p=1-(1-u)**2,a=PI*p,c=white;
+   ctx.save();ctx.translate(x,y);ctx.rotate(rotation);ctx.scale(r*dir,r);
+   const stroke=(x,y,b,d,w=.07,t=tint)=>line(x,y,b,d,w,t);
+   const ring=(x,y,k,a,l,w=.077,t=tint,h=1,d=0)=>arc(x,y,k,a,l,w,t,h,d);
+   const seal=(key,x,y,n,angle=0,color=tint)=>stamp(key,x,y,n,angle,color);
+   function ribbon(x,y,b,d,m,n,w,color=tint){
+    ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(b,d,m,n);
+    ctx.quadraticCurveTo(b,d+w,x,y);ctx.fillStyle=color;ctx.fill();
+    ctx.strokeStyle=c;ctx.lineWidth=.031;ctx.stroke()
+   }
+   switch(mark){
+   case 'A': // chain paying out and grapnel
+    for(let j=1;j<=4;j++)ring(0,-j*p*.29,.12,.1,6.28,.049,j%2?c:tint,.57,j%2);
+    seal('A',0,.5*p-.19,.63,-.36+.56*p);break;
+   case 'B':
+    stroke(-1,-.27,-.4+p*.5,0,.068,c);stroke(-1,.27,-.4+p*.5,0,.068,c);
+    seal('B',p*.59-.28,0,.81);break;
+   case 'C':
+    for(let d of [-1,1]){
+     ctx.save();ctx.scale(1,d);ctx.rotate((p-1)*.96);
+     ribbon(-.77,.06,.28,-1.14,.9,-.08,.5);stroke(.24,-.47,.52,-.21,.084,c);ctx.restore()
+    }break;
+   case 'D':
+    ctx.rotate(a*1.55);
+    ribbon(-1,0,-.08,-1.49,1,0,.7);ribbon(-.63,.08,.05,-.82,.74,.27,.29,c);break;
+   case 'E':
+    for(let d of [-1,1]){
+     let jx=-.86,jy=0;
+     for(let j=1;j<=6;j++){
+      const xx=j*.312-.86,yy=d*(j===6?0:.29*sin(j*4+u*19));
+      stroke(jx,jy,xx,yy,.092,tint);stroke(jx,jy,xx,yy,.033,c);jx=xx;jy=yy
+     }
+    }break;
+   case 'F':
+    ring(-.1,.17,.68,-2.95+a*.35,4.6,.17,tint,.8);seal('F',.1,-p*.27,.72,p*.35);
+    ribbon(-1,.45,-.06,.94,1,.23,-.24,c);break;
+   case 'G':
+    for(let j=-1;j<=1;j++)seal('G',.28-abs(j)*.55,j*(.21+.4*p),.54,.37+j*.49);
+    break;
+   case 'H':
+    for(let d of [-1,1])ring(0,.14,.81,p*d*PI,2.47,.058,c,1.1);
+    seal('H',0,.23-p*.26,.63);break;
+   case 'I':
+    ctx.rotate(-a*.36);
+    for(let j=0;j<6;j++){
+     ctx.rotate(PI/3);stroke(.12,0,p,0,.084);stroke(.41,0,.52,.21,.044,c);stroke(.41,0,.52,-.21,.044,c)
+    }seal('I',0,0,.43);break;
+   case 'J':
+    for(let j=0;j<3;j++)ring(0,.07+j*.18,.35+p*(.31+j*.19),.1,3,.068-j*.012,j===0?c:tint,.35);
+    seal('J',0,-.34,.58,sin(a*2)*.57);break;
+   case 'K':
+    ctx.rotate(-.45+p*.98);
+    for(let j=-1;j<=1;j++)seal('K',j*.48,.29*cos(j*2+.91*a),.49,.38*j);break;
+   case 'L':
+    for(let j=-1;j<=1;j++)seal('L',j*.39,.2+abs(j)*.24-.53*p,.73-.28*abs(j),j*.34);
+    break;
+   case 'M':
+    ctx.rotate(a*1.49);stroke(-.8,.33,.8,-.47,.074,c);
+    ribbon(-1,-.25,.28,-1.36,.81,.5,-.47);break;
+   case 'N':
+    for(let d of [-1,1])for(let j=-1;j<=1;j++){
+     const x=.52*j,y=d*(1.02-.58*p);
+     ribbon(x-.26,y,x+.15,y-.2*d,x+.14,y-d*.66,.79*d)
+    }break;
+   case 'O':
+    ribbon(-1.25,-1.16,-.5,-.33,0,0,-.54);seal('O',0,0,.79,.34*a);
+    seal('O',-.17,-.71,.21,-a,c);break;
+   case 'P':
+    stroke(-1.51,0,.24,0,.111);stroke(-1.35,0,.38,0,.036,c);seal('P',p-.43,0,.72);
+    ribbon(-.27,0,-.91,-.6,-1.36,.29,.32);break;
+   case 'Q':
+    for(let j=-1;j<=1;j++){
+     const x=j*.49;
+     ribbon(x-.32,.57,x,.3,x+.24*j,-p*(1.17-abs(j)*.58),.66)
+    }break;
+   case 'R':
+    for(let d of [-1,1]){
+     ribbon(0,.61,d*.55,-.13,d*.54,-p,.35);
+     stroke(d*.34,0,d*.92,-.38*p,.1);stroke(d*.5,-.42,d*.83,-p,.05,c)
+    }break;
+   case 'S':
+    ctx.rotate(-1.22+p*1.84);
+    ribbon(-1.27,.35,.34,-.91,1.2,-.18,.34);stroke(-.98,.39,.42,-.21,.029,c);break;
+   case 'T':
+    for(let d of [-1,1]){
+     ribbon(-.64,.88,d*1.22,-.55,.62,-p*.94,.23);seal('T',d*.52,.21-p*.46,.43,d*p)
+    }break;
+   case 'U':
+    ctx.rotate(-.54+a*.4);
+    for(let j=-1;j<=1;j++)seal('U',j*(1-.48*p),.2*abs(j),.58,j*.46);
+    break;
+   case 'V':
+    for(let j=-2;j<=2;j++){
+     const b=j*(.08+p*.48);
+     stroke(0,.4,sin(b),.4-cos(b),.054,c);seal('G',sin(b)*.92,.4-cos(b)*.94,.38,b-.83)
+    }break;
+   case 'W':
+    ctx.rotate(.36-p*1.26);
+    for(let j=-1;j<=1;j++)ribbon(-1,.4*j+.27,.21,.38*j-.4,1,.41*j-.19,.22);
+    break;
+   case 'X':
+    for(let j=-1;j<=1;j++)seal('X',j*(.85-p*.38),0,.84-.38*abs(j),j*(1.5-p),j?tint:c);
+    break;
+   case 'Y':
+    for(let j=-3;j<=3;j++)ring(j*.3,.48*sin(j*.84+a),.217,0,6.28,.071,j%2?c:tint,.51,cos(j*.84+a));
+    break;
+   case 'Z':
+    ribbon(-1,.08,.05,-1.08,.02,0,.38);
+    ribbon(0,0,.31,.94,.9,-.29,-.38);seal('Z',.37,0,.61,-p*.91);break
+   }
+   ctx.restore()
+  }
+  function phrases(job,f,a,b,cx,cy,x,y,r,ink){
+   const {side,self,model,secondary,dodge}=job;
+   const [wind,shot,hit,echo,finale]=model.score.ink;
+   const color=tints[shot]||ink;
+   const facing=side<0?-1:1;
+   if(!secondary&&f<.5){
+    const u=clamp(f/.49);
+    ctx.globalAlpha=sin(u*PI);
+    brush(wind,a,b,r*(.32+.63*u),u,ink,facing,0)
+   }
+   if(self){x=cx;y=cy}
+   const at=clamp((f-.145)/.3);
+   if(f>.145&&f<.593){
+    const [u,v,w,z]=curves[shot],[,pre,,post]=curves[wind];
+    const ax=self?cx-side*r:a,ay=self?cy:b;
+    const bx=self?cx+side*r:x,by=y;
+    const X=ax+(bx-ax)*u,Y=ay+(by-ay)*u+r*(v+pre*.29);
+    const U=ax+(bx-ax)*w,V=ay+(by-ay)*w+r*(z+post*.32);
+    const path=t=>{
+     const d=1-t,k=3*t*d;
+     const zig=shot==='E'?sin(t*31)*r*.24:shot==='Z'||shot==='F'?sin(t*14)*r*d*.6:0;
+     return [d*d*d*ax+k*(d*X+t*U)+t*t*t*bx,d*d*d*ay+k*(d*Y+t*V)+t*t*t*by+zig]
+    };
+    const tail=max(0,at-.74+(f>.445?(f-.445)*4.5:0)),n=lean?7:11;
+    let [px,py]=path(tail),angle=0;
+    ctx.globalAlpha=clamp((.59-f)*7);
+    ctx.beginPath();ctx.moveTo(px,py);
+    for(let j=1;j<=n;j++){
+     const [gx,gy]=path(mix(tail,at,j/n));ctx.lineTo(gx,gy);
+     if(j===n)angle=Math.atan2(gy-py,(gx-px)*side);
+     px=gx;py=gy
+    }
+    ctx.lineWidth=max(2.5,r*.114);ctx.strokeStyle=ink;ctx.stroke();
+    ctx.lineWidth=max(.84,r*.037);ctx.strokeStyle=white;ctx.stroke();
+    const rotating='BPGES'.includes(shot);
+    brush(shot,px,py,r*(self?.51:.66),at,color,side,rotating?angle:0)
+   }
+   if(dodge||f<.36)return;
+   for(let j=2;j<model.score.ink.length;j++){
+    const mark=j===2?hit:j===3?echo:finale;
+    const u=(f-.36-(j-2)*.098)/.432;
+    if(u<=0||u>=1)continue;
+    const ally=self||mark==='H'||(j===3&&'DVGY'.includes(mark));
+    const mx=ally?cx:x,my=ally?cy:y;
+    const delta=j===2?0:(j===3?1:-1)*r*.53;
+    ctx.globalAlpha=sin(u*PI)*(j===2?.97:.86);
+    brush(mark,mx+delta*side,my-delta*.71,r*(.46+sin(u*PI)*.74)*(j===2?1:.79),u,tints[mark]||ink,side,0)
+   }
+   if(job.magic&&f>.4&&f<.96){
+    // An unsealed technique returns its own sign along the reverse arc.
+    const u=(f-.4)/.56,rr=r*(1.47-.43*u);
+    ctx.globalAlpha=sin(u*PI);
+    arc(x,y,rr,u*6,4.75,1.65,ink,.51,.38);
+    for(let j=0;j<3;j++){
+     const e=j*tau/3+u*4;
+     crest(job.effects[0]||wind,x+rr*cos(e),y+rr*.59*sin(e),r*.28,e,ink,f)
+    }
+   }
+  }
+  function solo(id,f,a,b,x,y,r,ink){
+   const t=clamp((f-.16)/.32),wave=sin(PI*t);
+   if(f<.13||f>.91)return;
+   ctx.globalAlpha=min(1,(f-.13)*6,(.91-f)*5);
+   switch(id){
+    case 0:{ // 雁回
+     const q=clamp((f-.17)/.68),d=sin(q*PI),u=mix(a,x,d),v=mix(b,y,d)-r*sin(q*tau);
+     for(const w of [-1,1]){arc(u,v,r*.42,w>0?.32:3.42,2.2,2,'#ffd594',.4,w*.47);stamp('G',u+w*r*.25,v,r*.28,q*8,ink)}break
+    }
+    case 1:{ // 不动
+     for(const d of [-1,1])stamp('H',mix(a,x,t)+d*r*(1-t)*.67,mix(b,y,t),r*.58,d*(1-t)*.9,'#f2c47d');
+     if(f>.39)arc(x,y+r*.35,r*(.46+f),0,6.26,2,ink,.18);break
+    }
+    case 2:{ // 引蛊
+     const u=mix(a,x,t),v=mix(b,y,t);
+     for(let j=0;j<4;j++){
+      const k=j*PI/2+t*8;
+      stamp('T',u+cos(k)*r*.53,v+sin(k)*r*.53,r*.34,k,ink)
+     }
+     if(f>.39)stamp('T',x,y-r*(f-.39),r*.29,0,'#daffae');break
+    }
+    case 3:{ // 余音
+     for(let j=0;j<4;j++){
+      const q=clamp(t-j*.125);
+      arc(mix(a,x,q),mix(b,y,q),r*(.39+.64*q),-.44*PI,.88*PI,1.9,j%2?ink:white,.69,-.27)
+     }break
+    }
+    case 4:{ // 炼心
+     for(const d of [-1,1]){
+      const u=mix(a,x,t),v=mix(b,y,t)+d*r*.83*wave;
+      stamp('L',u,v,r*.56,PI*.5+d*wave,'#fa502d');
+      arc(u,v,r*.51,d*3+f*10,3.4,3.3,'#ffce4c',.78,d*.66)
+     }break
+    }
+    case 5:{ // 百工
+     for(let j=0;j<6;j++){
+      const q=t*5+j*PI/3;
+      line(a+cos(q)*r*.36,b+sin(q)*r*.36,a+cos(q)*r*.57,b+sin(q)*r*.57,3,ink)
+     }
+     for(let j=-1;j<=1;j++){
+      const k=clamp((f-.17-.05*j)/.26);
+      stamp('B',mix(a,x,k),mix(b,y,k)+j*r*.34,r*.48,-j*.08,white)
+     }break
+    }
+    case 6:{ // 落星
+     let px=a,py=b;
+     for(let j=0;j<5;j++){
+      const q=(j+1)*.2,u=mix(a,x,q*t),v=mix(b,y,q*t)-sin(q*PI)*r*(j%2?.49:1);
+      line(px,py,u,v,1.25,ink);stamp('O',u,v,r*.21,q+f*4,white);px=u;py=v
+     }break
+    }
+    case 7:{ // 点睛
+     for(let j=0;j<3;j++){
+      const q=clamp((f-.17-.042*j)/.28);
+      stamp('K',mix(a,x,q)+r*.52*(j-1),mix(b,y,q)-sin(q*PI)*r*(1+j*.18),r*.45,1-q,ink)
+     }
+     if(f>.41)stamp('X',x,y,r*.51,.16,'#d33f31');break
+    }
+    case 8:{ // 弦月
+     for(const d of [-1,1]){
+      const q=t*PI+(d>0?PI:0);
+      stamp('D',mix(a,x,t)+cos(q)*r*.6,mix(b,y,t)+sin(q)*r,r*.63,q,ink)
+     }break
+    }
+    case 9:{ // 开市
+     for(let j=0;j<4;j++){
+      const q=clamp((f-.16-.044*j)/.24);
+      stamp('$',mix(a,x,q),mix(b,y,q)-sin(q*PI)*r*(.45+j*.35)+r*(j-1.5)*.3,r*.35,f*5,ink,cos(f*23+j))
+     }break
+    }
+    case 10:{ // 旗鼓
+     for(const j of [-1,0,1]){
+      const u=mix(a,x,t)+r*(j?-.37:0),v=mix(b,y,t)+j*r*.42;
+      line(u-r*1.3,v+.18*r,u,v,2.33,'#fec68a');stamp('P',u,v,r*.58,-.11,ink)
+     }break
+    }
+    case 11:{ // 化生
+     for(let j=0;j<3;j++){
+      const q=j*tau/3+f*9;
+      crest('b',mix(a,x,t)+cos(q)*r*.7,mix(b,y,t)+sin(q)*r*.74,r*.45,q*.18,'#e092ff',f)
+     }break
+    }
+    case 12:{ // two independent cutting edges cross and pull apart
+     for(let i of [-1,1]){
+      const dx=mix(a,x,t),dy=mix(b,y,t)+i*r*(.68-1.39*t);
+      ctx.save();ctx.translate(dx,dy);ctx.rotate(i*(t*2.27-1.29));
+      ctx.beginPath();ctx.moveTo(-r,.18*r);ctx.quadraticCurveTo(r,-r,r*1.46,-r*.28);
+      ctx.quadraticCurveTo(r,-r*.61,-r,.18*r);ctx.fillStyle=i>0?'#e1fdff':'#81ccff';ctx.fill();ctx.restore()
+     }break
+    }
+    case 13:{ // chakram flies home below the launch line
+     const q=clamp((f-.135)/.744),s=sin(PI*q),cx=mix(a,x,s),cy=mix(b,y,s)-sin(q*tau)*r*.75;
+     arc(cx,cy,r*.47,q*tau,6.26,r*.135,'#ffac32',.65,q*3);arc(cx,cy,r*.4,q*tau,6.26,1.46,white,.65,q*3);
+     for(let j=0;j<7;j++){const k=j*tau/7+q*14;stamp('O',cx+r*.46*cos(k),cy+r*.46*sin(k),r*.123,k,white)}break
+    }
+    case 14:{ // the pipa glissando travels along four plucked strings
+     for(let j=0;j<4;j++){
+      const h=(j-1.5)*r*.23,w=r*.94*sin(f*24+j*.64)*(1-f);
+      ctx.beginPath();ctx.moveTo(a,b+h*.48);ctx.bezierCurveTo(mix(a,x,.29),b+h+w,mix(a,x,.75),y+h-w,x,y+h);
+      ctx.strokeStyle=j%2?'#ffe7af':ink;ctx.lineWidth=1.42;ctx.stroke();
+      stamp('T',mix(a,x,t),mix(b,y,t)+h+w*wave,r*.23,j+f*8,'#ffbab6')
+     }break
+    }
+    case 15:{ // the shadow raven folds its wings into the flame
+     const dx=mix(a,x,t),dy=mix(b,y,t)-wave*r*.85;
+     ctx.save();ctx.translate(dx,dy);ctx.scale(r,r);ctx.rotate(-.28+.66*t);
+     for(let j of [-1,1]){
+      ctx.save();ctx.scale(1,j);const k=.42+.62*abs(cos(f*17));
+      ctx.beginPath();ctx.moveTo(.38,0);ctx.lineTo(.02,-k*.67);ctx.lineTo(-1,-k);
+      ctx.lineTo(-.6,-k*.64);ctx.lineTo(-.86,-k*.58);ctx.lineTo(-.48,-k*.39);ctx.lineTo(-.64,-k*.31);ctx.lineTo(0,0);
+      ctx.fillStyle='#553b92';ctx.strokeStyle='#fbdeff';ctx.lineWidth=.035;ctx.fill();ctx.stroke();ctx.restore()
+     }
+     stamp('G',.13,0,.58,.67,ink);ctx.restore();break
+    }
+   }
+  }
   function draw(job,ms){
    const {A,B,model,seq,joint,side,key:k,close,self,cast,beats,effects,block}=job;
    const f=(ms-job.t)/660;if(f<=0||f>=1)return;
@@ -435,7 +1026,7 @@
    const a=cx+((tx-50)*cos(angle)-(ty-50)*sin(angle))*unit,b=cy+((tx-50)*sin(angle)+(ty-50)*cos(angle))*unit;
    const end=B.x-side*B.s*.13,ey=B.y-B.s*.035;
    ctx.globalAlpha=alpha;
-   if(!job.secondary){
+   if(!job.secondary&&(!model.score||f<.35)){
     // Back swing, bow string, shield brace, rotating sigil and conductor rings.
     const pull=sin(PI*clamp(f/.44));
     if('BE'.includes(k)&&f<.49){
@@ -454,40 +1045,20 @@
      for(let i=0;i<2;i++)arc(a,b,r*(.32+.25*pull),i*PI+f*8,2.65,1.65,i?white:ink,k==='J'?.62:1);
      crest(k,a,b,r*(.16+.23*grow),k==='K'?f*3:0,ink,f)
     }
-    if(model.slot!==undefined&&!quick&&f<.6){
-     const n=3+model.slot%4;
-     for(let i=0;i<n;i++){
-      const a=tau*i/n+f*(model.slot%2?-3:3),s=A.s*p.k*(.44-.135*grow);
-      stamp('X',cx+s*cos(a),cy+s*sin(a),r*.16,a,ink)
-     }
-    }
    }
    const first=job.shatter?'X':k;
-   if(!self){
-    const lift=r*(close?.2:'KEGPb'.includes(k)?.84:.53);
-    const at=clamp((f-(close?.29:.176))/(close?.155:.269));
-    if(at>0&&f<.58){
-     ctx.globalAlpha=alpha*clamp((.58-f)*7.5);
-     let x=a,y=b;
-     for(let j=1;j<=(lean?6:10);j++){
-      const q=at*j/(lean?6:10);
-      const xx=mix(a,end,q),yy=mix(b,ey,q)-4*lift*q*(1-q)+('YFZb'.includes(k)?sin(q*12)*lift*.5:k==='E'?sin(j*2.7)*r*.24:0);
-      const w=max(1.4,(q+.2)*r*.123);
-      line(x,y,xx,yy,w*1.55,ink);line(x,y,xx,yy,w*.42,white);
-      if(k==='A'||k==='Y')arc(xx,yy,r*.126,q,6.24,1.4,ink,.5,j);
-      if('GT$Lb'.includes(k)&&j%3===1)crest(k,xx,yy+r*.29*sin(j),r*.22,j+f*5,ink,f);
-      if(k==='J'&&j%3===0)arc(xx,yy,r*(.16+.72*q),q,5.7,2,ink,.38,1.48);
-      x=xx;y=yy
-     }
-     const angle=Math.atan2(ey-b-4*lift*(1-at*2),end-a);
-     if(!close)crest(k,x,y,r*('BP'.includes(k)?.55:.42),'BPG'.includes(k)?angle:f*2,ink,f)
-    }
+   if(model.score){
+    phrases(job,f,a,b,cx,cy,end,ey,r,ink);
+    if(model.pilot!=null&&!self&&!job.secondary)solo(model.pilot,f,a,b,end,ey,r,ink)
+   }else if(!self&&f<.51){
+    const q=clamp((f-.14)/.305);
+    crest(k,mix(a,end,q),mix(b,ey,q)-sin(q*PI)*r*.44,r*.53,0,ink,f)
    }
    if(!self&&!job.dodge){
     for(let i=0;i<=beats;i++){
      const u=(f-.445-i*.075)/(beats?.23:.42);
      if(u<0||u>1)continue;
-     strike(block?'H':first,end,ey+(i%2)*r*.32,r,u,block?'#8bedff':ink,side)
+     strike(block?'H':first,end,ey+(i%2)*r*.32,r*(block||!model.score?1:.68),u,block?'#8bedff':ink,side)
     }
    }
    if(job.counter&&f>.54){
@@ -515,5 +1086,45 @@
    for(const job of jobs)draw(job,ms)
   }
  }
- S.motion={warm,before,run,replay,reduced,sync,stop}
+ // Demonstration uses the same actor paths and visible weapon joints as a
+ // fight. It deliberately has no battle, save data, RNG or turn progression.
+ function preview(main,base,hero,enemy,mode){
+  if(reduced())return;
+  const area=main.querySelector('.practiceDeck');if(!area)return;
+  const actor={},d=S.foes[enemy];
+  for(const id of [-1,0]){
+   const el=area.querySelector('.u'+id+' .sprite');if(!el)return;
+   const copy=el.cloneNode(true);copy.style.removeProperty('visibility');
+   actor[id]={el:copy,box:el.getBoundingClientRect(),id:id===0?enemy:hero}
+  }
+  const z={a:mode<2?'end':'play',demo:area,actor,aim:0,hero};
+  const events=[];
+  if(mode<2){
+   const move=d.moves.find(m=>mode?m.effect:m.attack)||d.moves[0],art=mode&&S.sorcery.arts[d.artId];
+   events.push({type:'swing',index:0,n:mode?0:move.hits||1,guard:move.guard,effect:move.effect,spell:art?art.id:null});
+   if(art)events.push({type:'word',index:0,n:art.name});
+   if(!mode)events.push({type:'hit',index:-1})
+  }else{
+   z.card={type:['锋','御','术'][mode-2]};
+   events.push(mode===3?{type:'shield',index:-1}:{type:'hit',index:0});
+   if(mode===4)events.push({type:'word',index:-1,n:S.heroes[hero].skill})
+  }
+  actors(main,base,z,events)
+ }
+ let warmed=false;
+ function prime(){
+  if(warmed||!sheets||!window.Path2D||!anim()?.until)return;
+  warmed=true;
+  anim().until(()=>{
+   if(active||reduced()){warmed=false;return}
+   const scene={panel:document.createElement('div')};
+   const model=rig(0),A={x:300,y:54,s:92},B={x:65,y:54,s:98},rect={width:340,height:112};
+   try{
+    const plan=conduct(model.score,A,B,rect,-1,false,false,1);
+    const paint=illustrate(scene,rect,[{A,B,model,...plan,side:-1,t:0,key:model.key,effects:['U']}]);
+    paint?.(199);paint?.(348)
+   }finally{if(scene.canvas)sheets.give(scene.canvas)}
+  },700)
+ }
+ S.motion={warm,preview,before,run,replay,reduced,sync,stop}
 })(globalThis.ShanhaiLib);

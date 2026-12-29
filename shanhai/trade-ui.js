@@ -104,7 +104,7 @@
     if(!tx){bad=true;notice='交易未完成，没有扣款。'+ui.reason}
     else notice=request.type==='plan'?'已'+request.title+'。选择携带后，下次普通启程生效。':request.title+'，已存入主账号。'
    }else if(a==='donor'&&m.unlocked.includes(4)){
-    donor=ui.cfg.supply>=4?ui.cfg.supply-4:(ui.cfg.hero+1)%12
+    donor=ui.cfg.supply>=4?ui.cfg.supply-4:(ui.cfg.hero+1)%S.heroes.length
    }else if(a==='show'&&donor!=null&&Number.isInteger(n)&&S.heroes[n])donor=n;
    else if(a==='load'&&(n===0||m.unlocked.includes(E.planId(n)))){
     ui.cfg.supply=n;donor=null;notice=n?'已选择「'+E.name(n)+'」，下次普通启程生效。':'已恢复常规补给。';

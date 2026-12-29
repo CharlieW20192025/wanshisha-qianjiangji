@@ -81,10 +81,10 @@
  function start(q={},custom=false,dailyDate,rules=version){
   if(custom)return {...S.harbor.config(q),custom:true};
   const mode=index(q.mode,S.modes.length);
-  const char={mode,hero:index(q.hero,12),sail:index(q.sail,6),school:index(q.school,4,-1),seed:(Number(q.seed)>>>0)||1,diff:index(q.diff,10,4),trial:index(q.trial,S.trials.length),memoryMode:0};
+  const char={mode,hero:index(q.hero,S.heroes.length),sail:index(q.sail,6),school:index(q.school,4,-1),seed:(Number(q.seed)>>>0)||1,diff:index(q.diff,10,4),trial:index(q.trial,S.trials.length),memoryMode:0};
   if(mode===3){
    if(dailyDate!=null)check(dateOK(dailyDate),'每日航线日期无效');
-   char.seed=dailyDate||S.today();char.hero=char.seed%S.heroes.length;char.diff=3;char.sail=0;char.school=-1;char.trial=0
+   char.seed=dailyDate||S.today();char.hero=S.pilotDay(char.seed);char.diff=3;char.sail=0;char.school=-1;char.trial=0
   }else if(mode===4){
    char.seed=S.trialSeed(char.trial,rules===version||rules==='QH6');char.sail=0;char.school=-1;char.diff=S.trials[char.trial].diff
   }else if([1,2].includes(q.memoryMode)&&Array.isArray(q.memory)&&q.memory.length===3){
@@ -220,8 +220,8 @@
    bytes+=x.tape.data.length;
    if(bytes>320000)delete x.tape
   }
-  const stats=book.sailing??={count:0,wins:0,cards:0,elites:0,bosses:0,feints:0,aid:0,fleet:0,duels:0,daily:0,heroes:Array.from({length:12},()=>[0,0,0,0]),points:0};
-  const h=stats.heroes[r.hero];
+  const stats=book.sailing??={count:0,wins:0,cards:0,elites:0,bosses:0,feints:0,aid:0,fleet:0,duels:0,daily:0,heroes:Array.from({length:S.heroes.length},()=>[0,0,0,0]),points:0};
+  const h=stats.heroes[r.hero]??=[0,0,0,0];
   if(!r.charter){
    stats.count++;stats.wins+=Number(r.won);stats.cards+=r.stat.plays;
    stats.elites+=r.stat.elites;stats.bosses+=r.stat.bosses;

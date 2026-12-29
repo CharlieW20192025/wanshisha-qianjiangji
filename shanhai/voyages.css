@@ -364,3 +364,30 @@ main:not(.still) .enemy .runelit>.runeWheel{animation:sealBreath 2.8s ease-in-ou
 .impact1381::after{transform:rotate(18deg)}
 .impact1381.ward1381{border-color:#aaeaff;box-shadow:inset 0 0 25px #71bedcbb;filter:drop-shadow(0 0 6px #4baddd)}
 .ward1381::after,.ward1381::before{display:none}
+
+/* 千帆照影 */
+.practiceModal .bar{display:flex;flex-wrap:nowrap;align-items:center}
+.practiceModal .bar h2{flex:1 1 auto;min-width:0;font-size:clamp(19px,5.35vw,31px);letter-spacing:.03em;line-height:1.15}
+.practiceModal .bar .x{flex:none}
+@media(orientation:portrait){.practiceModal .practiceDeck{height:clamp(156px,53vw,242px)}}
+section.setup.scroll .choices{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(3px,.46vw,7px)}
+section.setup.scroll .choices button[data-a^="hero:"]{position:relative;display:block;aspect-ratio:1;align-self:center;min-width:0;min-height:0;padding:0;width:100%;overflow:hidden;isolation:isolate;border:1px solid #a6875a;border-radius:3px 10px 3px 10px}
+section.setup.scroll .choices button.on[data-a^="hero:"]{border-color:#ffe6a2;box-shadow:0 0 0 1px #fdcb70,0 0 11px #ffbd4d77;z-index:1}
+section.setup.scroll .choices button .cameo,.sitting .cameo{display:block;position:absolute;inset:0;width:100%;height:100%;max-height:none;border-radius:inherit;pointer-events:none}
+section.setup.scroll .choices button[data-a^="hero:"] span,.sitting span{position:absolute;display:block;inset:auto 0 0;z-index:1;background:linear-gradient(transparent,rgba(4,12,23,.8) 50%,#06121de6);padding:13% 0 4%;font-size:clamp(11px,1.1vw,15px);font-weight:650;letter-spacing:.04em;color:#fff3d1;line-height:1.1;text-shadow:0 1px 3px #000}
+section.setup.scroll .choices button.on[data-a^="hero:"] span{color:#ffe59d;background:linear-gradient(transparent,#5c2314ed 55%)}
+section.setup.scroll .choices button.on[data-a^="hero:"]:after{content:'';display:block;position:absolute;right:5px;top:5px;width:7px;height:7px;transform:rotate(45deg);background:#ffe5a0;border:1px solid #763509;box-shadow:0 0 5px #ffdf62}
+section.setup.scroll .leader .heroart{max-width:min(100%,340px)}
+section.setup.scroll .leader .heroart .sitting{position:relative;display:block;width:100%;min-height:0;aspect-ratio:1;border:1px solid #edcb8d;border-radius:3px 18% 3px 18%;overflow:hidden;box-shadow:0 6px 18px #0006;padding:0;margin:0 auto}
+section.setup.scroll .sitting span{text-align:right;padding:17% 8% 5%;letter-spacing:.14em}
+.previewPage .omenHero{background:none;border:none;padding:0;margin:0}
+.previewPage .omenHero>.sprite,.previewPage .omenHero h3{display:none}
+.previewPage .omenHero small{display:block;line-height:1.25;margin:0}
+.practiceDeck{display:flex;align-items:center;justify-content:space-between;position:relative;isolation:isolate;overflow:hidden;padding:0 8%;height:clamp(115px,29dvh,266px);border-radius:3px 15px;margin:8px 0;background:linear-gradient(#0b1a2b38,#0921320d 55%,#06172681),var(--view) 50% 65%/cover;box-shadow:inset 0 0 0 1px #f5c27673}
+.practiceDeck>div{flex:none;display:grid;place-items:center;height:70%;max-width:42%;aspect-ratio:1}
+.practiceDeck>div>.sprite{display:block;margin:0;width:100%;height:auto;aspect-ratio:1;max-height:100%;pointer-events:none}
+.takeButtons{display:flex;justify-content:center;gap:6px;margin:5px 0 11px;flex-wrap:wrap}
+.takeButtons button{flex:auto;min-height:36px;padding:5px 6px;font-size:clamp(12px,1.35vw,16px)}
+@media(max-width:560px) and (orientation:portrait){section.setup.scroll .choices{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}section.setup.scroll .leader .heroart{max-width:35%}}
+@media(max-height:510px) and (orientation:landscape){section.setup.scroll .leader .heroart{max-width:41%;margin-right:3px}section.setup.scroll .choices button[data-a^="hero:"] span{font-size:clamp(10px,1.45vw,13px)}}
+@media(max-width:680px) and (orientation:landscape){section.setup.scroll .choices{grid-template-columns:repeat(6,minmax(0,1fr))}}

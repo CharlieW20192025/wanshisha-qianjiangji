@@ -62,6 +62,7 @@
   const all=S.coreCards().filter(d=>d.id>1);
   const used=new Set();
   function take(owner,goal,rare){
+   if(owner>=12)owner=S.sisters[owner-12].masters[used.size%4];
    const list=all.filter(d=>!used.has(d.id)&&(owner==='other'?d.owner!==-1&&d.owner!==r.hero:d.owner===owner));
    const pool=list.filter(d=>d.type===goal&&d.rarity===rare);
    const byType=list.filter(d=>d.type===goal);

@@ -51,7 +51,8 @@ function draft(r,n,kind='normal'){
   const roll=int(r,100),high=kind==='boss'||kind==='rare'||roll<(kind==='elite'?26:7),mid=!high&&roll<42;
   const rarity=high?'传说':mid?'珍奇':'寻常';
   let owner=j===0||int(r,100)<52?r.hero:-1;
-  if(kind==='fleet')owner=(r.hero+1+int(r,heroes.length-1))%heroes.length;
+  if(kind==='fleet')owner=(r.hero+1+int(r,11))%12;
+  if(owner>=12)owner=S.sisters[owner-12].masters[r.school>=0?r.school:j%4];
   const unique=c=>!result.some(x=>x.id===c.id);
   let list=buckets[rarity+'_'+owner].filter(unique);
   if(!list.length)list=S.coreCards().filter(v=>v.rarity===rarity&&unique(v));
@@ -77,9 +78,10 @@ function options(r){
 }
 function starters(hero,school){
  const start=S.starterID(hero);
- const deck=[0,0,0,0,1,1,1,start,start+1,start+2];
+ const deck=[0,0,0,0,1,1,1,...(hero<12?[start,start+1,start+2]:S.sisters[hero-12].pack)];
  if(school>=0){
-  const list=cards.filter(c=>c.owner===hero&&c.branch===school&&c.rarity==='寻常'&&c.id!==start);
+  const owner=hero>=12?S.sisters[hero-12].masters[school]:hero;
+  const list=cards.filter(c=>c.owner===owner&&c.branch===school&&c.rarity==='寻常'&&c.id!==start);
   const pick=(type,skip)=>list.find(v=>v.type===type&&v.cost<=1&&v.id!==skip)?.id??list.find(v=>v.id!==skip).id;
   deck[8]=pick('御');deck[9]=pick(school%2?'术':'锋',deck[8])
  }
@@ -171,7 +173,7 @@ S.trialSeed=(id,gale=true)=>gale&&trialCharts[id]||S.trials[id].seed;
 function newRun(o={},replayDate,modern=true,gale=true,surge=true){
  const mode=modes[o.mode]?o.mode:0,trial=trials[o.trial]?o.trial:0,t=trials[trial];
  const seed=mode===3?(replayDate||today()):mode===4?S.trialSeed(trial,modern&&gale):(Number(o.seed)>>>0)||1;
- const hero=mode===3?seed%heroes.length:heroes[o.hero]?o.hero:0,diff=mode===3?3:mode===4?t.diff:Number.isInteger(o.diff)&&S.winds[o.diff]?o.diff:4;
+ const hero=mode===3?S.pilotDay(seed):heroes[o.hero]?o.hero:0,diff=mode===3?3:mode===4?t.diff:Number.isInteger(o.diff)&&S.winds[o.diff]?o.diff:4;
  const hp=heroes[hero].hp,school=mode===3||mode===4||![0,1,2,3].includes(o.school)?-1:o.school,seen=emptySeen();
  const deck=starters(hero,school);
  const memory=mode!==3&&mode!==4&&o.memory?.length===3&&o.memory.every(validCard)?structuredClone(o.memory):null;
@@ -303,7 +305,7 @@ function afterTreasure(r){
   if(r.stat.bosses>=4&&r.seen.events.length>=3)r.ends.push(3);
   if(r.stat.joint>=5)r.ends.push(4);
   if(r.stat.parried>=6)r.ends.push(5);
-  if(r.stat.thread>=S.stories[r.hero][2])r.ends.push(6+r.hero);
+  if(r.stat.thread>=S.stories[r.hero][2])r.ends.push(S.letterId(r.hero));
   if(r.stat.lines>=3)r.ends.push(18);
   if(r.stat.outread>=5)r.ends.push(19);
   if(r.mode===5)r.ends.push(20);

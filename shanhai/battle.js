@@ -782,6 +782,27 @@ function cast(r,c,delayed=false,paid=0){
  }
  b.boost=0;
  if(!c.reserveForm){if(c.memory||flag(c,'exhaust'))burn(r,c);else b.dis.push(c)}
+ if(r.hero>=12&&!delayed&&r.hp>0&&['锋','御','术'].includes(t)){
+  if(b.songTurn!==b.turn){b.songTurn=b.turn;b.songChain='';b.sung=false}
+  if(!b.sung){
+   const last=b.songChain.slice(-1);b.songChain+=t;
+   let sing=false;
+   if(r.hero===12&&last==='御'&&blade&&e?.hp>0){
+    damage(r,e,3,true);op(r,'cut',1,e);sing=true
+   }else if(r.hero===13&&last==='锋'&&blade){
+    wave(r,2);guard(r,2);sing=true
+   }else if(r.hero===14&&['锋','御','术'].every(v=>b.songChain.includes(v))){
+    guard(r,4);adjust(p,'charge',1);sing=true
+   }else if(r.hero===15&&last==='术'&&(def||blade&&e?.hp>0)){
+    if(def){draw(r,1);guard(r,2)}else venom(r,e,3);
+    sing=true
+   }
+   if(sing){
+    b.sung=true;thread(r);fx(r,'word',-1,S.heroes[r.hero].skill);
+    note(r,S.heroes[r.hero].skill+' · '+(r.hero===12?'穿甲 3，每段减伤 1':r.hero===13?'全敌各 2，得 2 甲':r.hero===14?'得 4 甲，下轮多 1 气':def?'抽 1 张，得 2 甲':'施毒 3'))
+   }
+  }
+ }
  if(r.hero===0&&blade&&v===3){thread(r);damage(r,target(r),2);if(b.played===3)draw(r,1)}
  if(b.played===1&&hazard(r,6))lose(r,1);
  if(b.played===3&&owns(r,18))wave(r,5);

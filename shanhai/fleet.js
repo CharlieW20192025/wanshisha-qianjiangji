@@ -51,13 +51,25 @@
   ['放锚','锋',1,'埋下 5 点穿甲，下轮触发。','pike5'],
   ['冲角','锋',2,'破坏至多 6 甲并造成等量穿甲伤害，再打 3。','break6 bolt3'],
   ['警钟','御',1,'下轮获得 5 甲，多抽 1。','shield5 reserve1'],
-  ['启封','术',2,'抽 2，第一张可构筑手牌临时精炼。','draw2 polish1']
+  ['启封','术',2,'抽 2，第一张可构筑手牌临时精炼。','draw2 polish1'],
+  ['霜痕','锋',1,'穿甲 3，目标本轮每段少打 1。','pierce3 cut1'],
+  ['抱雪','御',1,'得 3 甲，蓄锋 1。','armor3 focus1'],
+  ['双月','锋',2,'连续两次各造成 4 点攻击。','bolt4 bolt4'],
+  ['逐光','锋',1,'全体各打 2 点。','all2'],
+  ['轮回','御',1,'得 2 甲，下轮多抽 1。','armor2 reserve1'],
+  ['日冕','术',2,'全体各打 3 点，获得 2 甲。','all3 armor2'],
+  ['拢弦','御',1,'得 2 甲，净障 1。','armor2 ward1'],
+  ['急雨','锋',1,'造成 3 伤害，下轮获得 2 甲。','bolt3 shield2'],
+  ['弦外','术',2,'抽 1 张，下轮多 1 气。','draw1 charge1'],
+  ['过隙','术',1,'施毒 1，目标本轮每段少打 1。','poison1 cut1'],
+  ['鸦羽','锋',2,'穿甲 4，施毒 2。','pierce4 poison2'],
+  ['留灯','御',1,'得 1 甲，抽 1 张。','armor1 draw1']
  ].map(([name,type,cost,desc,ops],id)=>({id,name,type,cost,desc,ops:ops.split(' ').map(s=>[s.replace(/\d+$/,''),Number(s.match(/\d+$/)[0])])}));
- const common=list.slice(36).map(v=>v.id);
+ const common=list.slice(36,48).map(v=>v.id);
  const valid=(x,n)=>Number.isSafeInteger(x)&&x>=0&&x<n;
  function init(r,heroes){
   const seats=heroes.map((hero,i)=>{
-   const start=hero*3;
+   const start=hero*3+(hero>=12?12:0);
    const reserve=S.shuffle(S.branch(r.seed,hero,726+i),common);
    return {hero,deck:[start,start+1,start+2,...reserve.slice(0,3)],reserve:reserve.slice(3),voice:0,orders:0,saved:0,resonated:0,upgrades:0}
   });
