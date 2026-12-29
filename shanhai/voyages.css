@@ -353,3 +353,14 @@ main:not(.still) .enemy .runelit>.runeWheel{animation:sealBreath 2.8s ease-in-ou
 :host .reserveCast .pic{flex:none;width:62px;height:64px;position:relative;border-radius:5px}
 :host .reserveCast small{display:block;color:#d4e2e8;margin:4px 0;line-height:1.24}
 :host .fight .reserveBtn{border-color:#a2d6f7;color:#dffbff;background:linear-gradient(110deg,#0b2240ec,#123c68a8),url(art/sea4.webp) center/cover}
+
+/* 战斗表演层只接收战报。交互和血条留在原位置，玩家可连续出牌。 */
+.clash1381{position:fixed;z-index:14;pointer-events:none;overflow:visible;isolation:isolate}
+.fighter1381{position:absolute;pointer-events:none;transform-origin:50% 78%;will-change:transform}
+.fighter1381>.sprite{position:absolute!important;display:block!important;inset:0;width:100%!important;height:100%!important;max-height:none!important;margin:0!important;animation:none!important;visibility:visible!important}
+.fighter1381.wake1381{filter:sepia(.9) saturate(2);z-index:0!important}
+.impact1381{position:absolute;inset:3%;border:3px solid #ffdda4;border-color:#ffbb74 transparent #fff7d8;border-radius:50%;filter:drop-shadow(0 0 4px #ff613d)}
+.impact1381::after,.impact1381::before{content:"";position:absolute;inset:46% -16%;transform:rotate(-54deg);background:linear-gradient(90deg,transparent,#fffdd1 36%,#fff 58%,transparent);clip-path:polygon(0 59%,55% 5%,100% 61%,52% 96%)}
+.impact1381::after{transform:rotate(18deg)}
+.impact1381.ward1381{border-color:#aaeaff;box-shadow:inset 0 0 25px #71bedcbb;filter:drop-shadow(0 0 6px #4baddd)}
+.ward1381::after,.ward1381::before{display:none}

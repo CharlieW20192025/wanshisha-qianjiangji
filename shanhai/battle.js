@@ -894,7 +894,9 @@ function foeAct(r,e,a,queue,hitLog){
  if(e.summoned){e.summoned=false;return}
  S.commander.remember(e,e.step);
  if(e.skip){e.skip--;e.step++;return}
- if(r.surge&&magic.current(r,e)?.off===false)b.ritual={...b.ritual,cast:true};
+ const spells=r.surge&&magic.current(r,e)?.off===false;
+ if(spells)b.ritual={...b.ritual,cast:true};
+ if(a.hits||spells)fx(r,'swing',e.i,a.hits);
  e.step++;e.armor+=a.guard;
  const hp=r.hp;
   if(hitLog&&!a.sealed&&a.effect==='破')hitLog.cut=Math.min(a.n,p.armor);
