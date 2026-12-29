@@ -63,7 +63,19 @@
   ['弦外','术',2,'抽 1 张，下轮多 1 气。','draw1 charge1'],
   ['过隙','术',1,'施毒 1，目标本轮每段少打 1。','poison1 cut1'],
   ['鸦羽','锋',2,'穿甲 4，施毒 2。','pierce4 poison2'],
-  ['留灯','御',1,'得 1 甲，抽 1 张。','armor1 draw1']
+  ['留灯','御',1,'得 1 甲，抽 1 张。','armor1 draw1'],
+  ['鸣鼓','御',1,'得 2 甲，蓄锋 2。','armor2 focus2'],
+  ['两响','锋',1,'连续两次各打 2 点。','bolt2 bolt2'],
+  ['震海','术',2,'全敌各打 2 点，目标本轮每段少打 1。','all2 cut1'],
+  ['提线','术',1,'加 1 星痕，下轮多抽 1 张。','mark1 reserve1'],
+  ['红偶','御',1,'得 3 甲，本轮反击 1。','armor3 parry1'],
+  ['断线','锋',2,'穿甲 5，抽 1 张。','pierce5 draw1'],
+  ['鹤唳','锋',1,'打 3 点，蓄锋 1。','bolt3 focus1'],
+  ['青霄','御',2,'得 4 甲，下轮获得 4 甲。','armor4 shield4'],
+  ['羽阵','术',1,'下轮多抽 1 张，蓄锋 2。','reserve1 focus2'],
+  ['齐发','锋',2,'先打 4 点，再穿甲 3 点。','bolt4 pierce3'],
+  ['铸炮','术',1,'埋下 4 点穿甲，下轮触发。蓄锋 1。','pike4 focus1'],
+  ['船舷','御',1,'得 2 甲，下轮获得 3 甲。','armor2 shield3']
  ].map(([name,type,cost,desc,ops],id)=>({id,name,type,cost,desc,ops:ops.split(' ').map(s=>[s.replace(/\d+$/,''),Number(s.match(/\d+$/)[0])])}));
  const common=list.slice(36,48).map(v=>v.id);
  const valid=(x,n)=>Number.isSafeInteger(x)&&x>=0&&x<n;

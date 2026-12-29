@@ -1,17 +1,43 @@
 /* 山海交锋 · 分解姿态、关节和兵器轨迹。动效没有写入权限，不读写战斗随机序列。 */
 'use strict';
 (function(S){
- const palette=['#ff945a','#7dd6ff','#89ffb8','#86e8ff','#ffa844','#ffd795','#cca5ff','#eed799','#6ee1ff','#ffe786','#ff8b6b','#e4b3ff','#b8f4ff','#ffa356','#9af6d3','#d4adff'];
+ const palette=['#ff945a','#7dd6ff','#89ffb8','#86e8ff','#ffa844','#ffd795','#cca5ff','#eed799','#6ee1ff','#ffe786','#ff8b6b','#e4b3ff','#b8f4ff','#ffa356','#9af6d3','#d4adff','#89ceff','#ff637d','#67ffd0','#ff9945'];
  const reduced=()=>document.hidden||window.Motion136?.still()||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const assets=new Map();
  const url=(base,key,hero)=>base+'art/'+(hero>=12?'lady'+(hero-12):key+(1+Math.floor(hero/4)))+'.webp';
- function warm(base,hero){
+ // Prepare the active captain at presentation size while the hand is idle.
+ // A CSS background can trigger another full atlas decode on its first GPU layer.
+ let warmedPilot=null;
+ function cachePose(base,hero,act,im){
+  const bank=warmedPilot;
+  if(!bank||bank.hero!==hero||bank.base!==base||bank[act])return;
+  bank[act]=true;
+  const queue=window.Motion136?.until||((fn)=>setTimeout(fn,20));
+  const prepare=()=>queue(()=>{
+   if(warmedPilot!==bank||reduced()||!im.naturalWidth){delete bank[act];return}
+   const n=hero<12?hero%4:1+['guard','strike','spell'].indexOf(act);
+   const width=im.naturalWidth/2,height=im.naturalHeight;
+   const cut=(n%2===1&&[600,606,593][hero-16]||627)*height/1254;
+   const w=Math.min(width,devicePixelRatio>1.5?384:304);
+   const c=document.createElement('canvas');
+   c.width=c.height=w;c.style.cssText='display:block;width:100%;height:100%;pointer-events:none';
+   const ctx=c.getContext('2d');
+   if(!ctx){delete bank[act];return}
+   ctx.drawImage(im,width*(n%2),n>=2?cut:0,width,n>=2?height-cut:cut,0,0,w,w);
+   bank[act]=c
+  },480);
+  if(im.complete&&im.naturalWidth)prepare();
+  else im.addEventListener('load',prepare,{once:true})
+ }
+ function warm(base,hero,battle){
   if(reduced())return;
-  prime();
+  prime();warmFoes(base,battle);
+  if(!warmedPilot||hero!==warmedPilot.hero||base!==warmedPilot.base)warmedPilot={hero,base};
   for(const act of ['guard','strike','spell']){
-   const src=url(base,act,hero);if(assets.has(src))continue;
+   const src=url(base,act,hero);if(assets.has(src)){cachePose(base,hero,act,assets.get(src));continue}
    const im=new Image();assets.set(src,im);im.decoding='async';im.src=src;
-   im.decode().catch(()=>assets.delete(src))
+   cachePose(base,hero,act,im);
+   im.decode().catch(()=>{assets.delete(src);if(warmedPilot?.hero===hero)delete warmedPilot[act]})
   }
   if(assets.size>6)for(const [key] of assets){if(assets.size<=6)break;if(!['guard','strike','spell'].some(m=>key===url(base,m,hero)))assets.delete(key)}
  }
@@ -44,8 +70,8 @@
  L47300541 G48336703 Q42311259 O44321914 O44322170 L46311313 K45330638 P46310667 O46281038 Z48321033
  X48320731`.trim().split(/\s+/);
  const keel=['#6ce1fe','#8ce678','#ff9873','#ffbf65','#a5eaff','#b6ed61','#cbb0ff','#ffe978','#ffa2dd','#ff7441','#68ffdf','#acbaff','#8addff','#ffda78','#ff815c','#d6a1ff','#84e4da','#f6a6cf','#b2d7ff','#c4eeff','#ff787f','#ebbe81','#71ffdb','#ffdb7a'];
- const hands=Array.from('SHTJLBEKD$PbMQVG');
- const tips=[[97,42],[95,51],[81,32],[91,31],[94,31],[96,30],[95,27],[86,63],[83,32],[89,33],[96,39],[86,25],[94,31],[88,33],[92,35],[93,39]];
+ const hands=Array.from('SHTJLBEKD$PbMQVGRYNF');
+ const tips=[[97,42],[95,51],[81,32],[91,31],[94,31],[96,30],[95,27],[86,63],[83,32],[89,33],[96,39],[86,25],[94,31],[88,33],[92,35],[93,39],[83,62],[88,30],[93,35],[90,25]];
  // A score has two independent voices. Body letters describe poses, not whole
  // moves. Brush letters describe individual, spatially staged weapon strokes.
  const readScore=text=>text.replace(/\/\/.*/g,'').trim().split(/\s+/).map(pair=>{
@@ -275,6 +301,18 @@ drbfjulx.MSDI bceyrhn.DIH rqyjotx.IBM
 cohywtg.DLV mrycozi.LHV hyqrszib.OLDV
 mxroptb.JVBT cniyorm.VTH byqhiuzm.TJF
 edcqgbpt.PZY mxbryzn.YHX nyriqzut.GYO
+cnhmkzrb.RJEH rbmciqzy.HJR hbroyozq.JERE
+iqobpfyr.YBKT cxhyqorz.KYH bjixyoqt.KYUV
+rdcjfplem.PWGX omcrhnyb.WPH yrjaosut.GWPI
+dmoctpry.BLRQ nyqbmcrh.QHL bnohyztr.LBZE
+ `);
+ // Special finishers in crew order. The recovery often steps off the line of attack.
+ const novas=readScore(`
+crjduwsex.SGMWS mnborzkuq.HARPH idybqiuoz.TJYTF rhioqzyui.FJOVK
+cmbyajvlz.LVRLT rbybhtpgn.BEBQP ioyijzhtx.OEGIX mxcoqhury.KULHJ
+bhjfosuxn.FDSWO coyrbwtzm.XBLVO bnmrdgjkl.PQHBR xoyidqwtu.GYUTO
+dbjcwusvr.MDWSI yoirbfwsx.DLVMO qbrohyizt.JVTBG icodyjglx.PZYGS
+ncmhjbkzq.JERHO xbryoptyw.YKBMU cyujawlem.GWPSI mcbqrptoz.LBEQA
  `);
  // reach, height (in actor widths), torso angle, size, forelimb, time weight
  const poses={
@@ -356,14 +394,157 @@ edcqgbpt.PZY mxbryzn.YHX nyriqzut.GYO
   push(catchPose,relax+poses[catchPose][5]*tail,.78);
   push(returnPose,1-tail*10,.56);
   seq.push(pose(1));wrist.push(pose(1));
-  return {seq,wrist,close,beats}
+  // Let the authored hold and release decide the tempo, including multihits.
+  const duration=max(556,min(836,382+units*3+poses[keys[contact]][5]*4+beats*31+(cast?41:0)));
+  return {seq,wrist,close,beats,duration}
  }
- function rig(i){
-  const d=S.foes[i],j=d.sigil?.art??i;
-  const row=mounts[j],num=k=>+row.slice(k,k+2);
-  return {score:foesById[i],key:row[0],joint:[num(1),num(3)],tip:[num(5),num(7)],plate:j,ink:keel[d.area],slot:d.sigil?.slot,chief:d.rank==='首领'}
+ // 24 coasts each have a plate of 16. Groups of six elites per coast share
+ // nine other sheets. Chart, gallery, replay and battle use the same index.
+ function plate(id){
+  const n=id-241,sea=Math.floor(n/22),slot=n%22,t=sea*6+slot-16;
+  return slot<16?{atlas:sea,cell:slot}:{atlas:24+Math.floor(t/16),cell:t%16}
  }
-
+ const marked=`
+C41401378 S47401052 O48251154 W45321246 S43490686 F46320431 J45554316 E42430334 W47260654 I42351752 A47291638 P43322282 B48400968 N47361443 L55351060 T47441252
+B42400266 V45240742 N52370852 H47421854 L45271140 M41350781 J49388323 V46440951 N44441773 I45320851 A47391562 P54311023 K37413276 B47430658 L44331074 T43341249
+S45350660 M43410759 L48381032 b36262073 B44220665 V45311850 G48350642 E48301767 T46451068 I41371628 A47341062 N47280847 P46310754 Y42321935 L47401546 L48361753
+C48490778 N47471033 M57470865 N47341186 B53220450 H58421468 J55555718 E43480923 R53481473 I42370677 P47450458 L47410783 C48411765 N45340742 L51250932 E49361374
+M42350961 H48372119 N43441468 E45312520 I47230924 H43311853 J46320564 E46310827 C47440668 G43401145 A47311362 P44350871 B45270748 W47381012 O48441168 T45241838
+M44330649 H48372777 b42241144 N43410761 Z42301047 T41371152 J44380965 E47360541 K45311754 I47360948 A45341361 P45300857 B45330728 V49262564 L45391668 T47390519
+M46411436 O51353212 L49321525 W47440742 X47391148 E46491754 J41341456 E47294321 R48351326 G53310654 A47311858 N46300952 S40450775 F45371123 L45321031 E44450547
+E49311773 H53401038 M43360681 E45311163 R50271625 N43230814 J44330973 Y48401229 B47381756 I43340870 A47320944 S47460881 B43270445 O43331788 L43411462 E44361343
+F43370960 L45320953 U47380643 K41310545 b43391669 H50424673 J49321645 I43321751 N42310863 B45320745 A44291673 X53342068 P47210557 V46351740 L46341659 K47451728
+L45340761 C46430672 L44201147 G50440944 N42390874 L45381858 J43311679 I44320868 R45410937 G45270646 A51311912 V43361432 B45480736 W45450759 L38351727 T42331147
+M47440528 T47400961 N39210442 B47201136 Z45301050 N46431037 J44331417 E46320629 R51290949 I45340849 A43281066 M44230468 B42360943 Y45320932 L43390745 P43281041
+H48311836 F42301442 W45440521 K46320941 N43330977 E48430847 J49302461 E45290957 K47470853 V47341634 A45321562 S44410739 K43371216 N47400633 L47391038 G49372025
+F43380963 F43310826 L44270645 Z48350862 M44371816 A42391781 J48331155 E52300847 W44371129 I45390943 A45291054 P44310466 B43321252 F45230763 L45301056 T43361044
+C39341182 S47370835 N41400746 J41310941 G43371148 $47271626 J49371655 S44450866 N44241421 R43340726 A45331571 P43320758 B46430653 Y44341038 L45356641 T47310927
+L46370944 G46420946 H47271354 S43480677 S46490587 B44390937 J43351769 E45350663 H47371861 I46400868 A47300859 C40311052 B40340648 G46300661 L45411370 T44230849
+F47300534 b41341358 K47350839 O43311567 N44440659 J45421227 M47370819 E47321460 D44420764 I45340555 A51260962 W42331039 B47321025 G45450554 L46341282 T43230649
+N47330762 G45460746 N43440651 O47353852 P48311626 C46421379 J51312374 E47300845 R53322055 I44351263 A47291271 P46311147 B44361244 G42330736 L43480556 T49323369
+V48410841 G48350828 O41371242 Y47480846 N48401242 F45340446 J47360941 E43260848 S47350437 G44291213 A43321461 C41440676 B47330646 W43380945 L47241565 T46370918
+S49390682 S53380833 K45350747 W47300621 N47340544 M46410742 S47341593 E44380563 H47311045 G43310957 A44341058 M52378408 S47300782 S46331032 L43281258 G44270641
+N46360961 P47420572 L49432857 G47300773 W43400525 N42400748 J43321259 B46300738 R43351864 I47410689 G42311342 P45330682 F47321746 W43421045 L44341516 T44310637
+F47320963 N46310648 W51241179 T43350664 C48431066 N43310555 J47313662 E47310537 N43370674 I41300934 A48321360 P45340669 B40391132 F42330745 L47302222 T45400751
+B46301136 N45290744 K44310643 P46300724 F45320658 N44320866 J46301261 E45351053 R42301732 P45380616 A45320544 C44320679 B43420636 N45330641 L42321358 T46290757
+P46310451 Z41300435 O47310747 C44350665 B45340554 M46300632 J48327632 E43310647 N44320745 I43331736 A45341062 P40320631 B43370952 W46420828 L43364246 T44380544
+H47321054 L47332911 W43420642 Z45300849 X45361239 N44320853 J47302352 E43320841 W44310743 I42340649 A47291252 P43360766 B46311449 F47350858 L43371462 T43350656
+A52401679 M45401018 O40313322 B48310737 Z42380828 P52301222 Z46420925 T43350835 O39331116 B47320743 R43311441 G45321331 L47350847 J44311269 L42340844 B44300941
+L42360967 $47281026 H47451963 A43200663 L50392122 B43241125 G43290635 N42350631 I46341631 I45310929 X48321447 B44350433 E44300633 N43250457 J43491215 M46360646
+H46362257 B45341036 T43341162 Z46301237 L45301648 J43301457 O44310942 B43300731 F43270726 N43331334 E45393677 J47341047 O44280758 B45360535 E46370831 J44270654
+P44310532 Y42331148 I45311239 B42340633 X44301039 b46320863 L43341514 M45301257 O43391720 B44320331 N43300839 L45360929 P42300724 A44432182 E41320524 P43260945
+N46340841 P43310832 K47381025 K49361135 R44341625 B45310627 G43411252 K49360653 A51440962 F47311529 H47391234 B45320836 W43330733 F43401889 S44370424 $47341862
+K44311151 B45330639 P45300623 G46341664 M47351218 H48321375 M44311835 B44320533 L46381071 P46320833 R40311211 b39310736 E44331217 B44310731 V45330634 O45310932
+C47340529 J43321066 O47332362 B43340637 N49350659 R44281624 V43330848 H44340763 O45291919 B44320742 A42300834 O43381336 S46300981 M47330678 O43321038 B43300639
+S45330686 S45300767 H45322349 M45312378 J48352163 B47302024 G46440618 O45231721 P45480542 T46300828 P46381054 B43330531 I46421418 P43350526 Z47310518 K42360931
+O47321241 B42320835 K44321033 K48321837 P44340543 C45301563 T47330556 P43320814 Z46260927 F44320828 P45380621 J46351458 O45371927 B44300334 L44375065 P43320533`.trim().split(/\s+/);
+ // Separate forward-kinematic poses for the invocation, then two ink gestures.
+ // 0..240 in catalogue order, then one line per sea (16 creatures & 6 chiefs).
+ const rituals=`
+mnbkCQ rdoySY cyazGO qhbkAF enfsMT cnhiKY gyxtVW bmdzHR yqotLJ nihwLZ roytVI mrnkRN
+miczQT robpBG nhbkLH qmbzPH dncrNI rhyjIW yqotIG cohkZH qmykTL yxjiFG ciztTN noqvNZ
+cjurDM xyoqOE byotOO qmbkRH ricuER ihypEG rqyzOX dmbzJE youhGV qrihXY ohfwSK mrhzQH
+ijvfGL ncfpNL ryzkLY cbrkHQ hqyzQF hritFB nqiuDZ ombkAP dnvyNC bqitKU rohtUK mqrzHK
+coazZR ijytGT oxhzLO mrbkRQ hjquIG qoiwTZ myazOF qnhkEJ ryizXV ixwlGL nimzHA xoytKZ
+qnizQX mhyfFH rhyiYF cgswPS roxzDF nnylTK mrupPT hiqtVT dmykJT dgbvWR jbhoYK qczlOL
+yotxLG bprvSL mqyzOX ndckCL cmfpHN iyosDR mrhkXA yajtGR xjtiIG hcijJL nmfkIH rqyzIJ
+nhjzIW mncgTZ hyurTG qbrsNT rxyhTJ cohzUZ hyjtOG mriyKO ciswQF ybqtLO crwhZN nmicEZ
+nduzET bgyzER bmnkNH hrozJE qyozXI ihvwGW crutPK qoytVU xhziGV uivrLG dcujLZ rysoLD
+nhokLH mlfzRL bmqhKX dgnlPC qnztQF mqhuKA rojzFO cngwUK dxguWF brhzUK rihkKU xbzyYO
+bmzkFR ioypFD nqytLF fcizTY qbrkHM hyxoGA rmcwAP rjyiIF hxitWF mcdyAF ngyrTK drnfCQ
+riwvMS hyotYZ mcorOJ iohwGW mrixOK rciwDJ bqhkRN mrhoYG tfubPS bnphPL hoykLJ jyfpBG
+qzpkJH ncruQS dbfsMD dmvwHR icywLO qrhtHK chyoYO mnqiTJ bhyzJO cxwoJU jofyVG rozyYB
+xyitGY qkrtKH riqzUX yixzGV dqfwNF ngrlCZ dgujPL nvgtQT cmhrNT hiwvWG nqkcCL rmitFJ
+mrfzRQ ibyqKU ybjuGW hyqoXD jhutKV mrhgAH xfyiFT oqwiXV qbokPH roisVY uoyzZO iqryXK
+yovtSM nbfzMS mbqpKP hyisWT cnmkNS qrbvMH roywSQ iuftPS biutSO rdysSM ydcwIG yoqtJI
+ndrjFP yqihJL cfwvIN jhboWG ncgfQF iqnzJL horyIO mrhzEH cnvzCL rdhnNL imgzFL cyhiTZ
+ijuoWL rbpgPQ myhpBP zchyVT niqzLO rdorZJ ybgfKU nrhiTI dykpNH hroaYB dmfjNK qnyiYV
+rbzsVK cmhkHP yoqzKX yhotVP cnyzTF dqrfDM ngvyNI mxzrHZ yihkJO ncrwZF bmrlPA mcizHF
+qyuqZF irogFX yqorLO xjhiGW mjloQL qrzyUO duihIN hzrqXK orbhUO bvxsJP oqyzRO myxzZY
+yrixOX
+rnckUF yhioFY joqtOK bnizAQ hmpwKF ryohFP hobhFJ bcwpEG xmjyWF nixtIU qhydOH yxbiAJ byplBX oixjXF yrqtJL yxvzFT cmriAF fcbzQS rqymFH mgbzHP eywkRF iyoxAQ
+dcbpMT hbyxVK mwkfRN myqzHP qroiLT rbogTM nqiuTJ yxawGP omnrNL bdufIG hyqxAV rmcgPV oylpBI qgyrXT cdhvLJ jysoGT nkxyUF rhgtPK mnyjWT qmfzHQ brekJT ozyxYG
+royvSL jxybDG niqwLO yjiuGB hqfzJL cbwjLV yxptGI hyksEL byofJU rqoiIK yqrxAJ iuftXS biykLP sxryYV oytpLC hmqzLO rchvJU qorxXP flziLV yegbFR qovwXL yjoxGH
+mzigCU dcfvHN oystML ncbrAQ bretKB mcbhJR hmutJZ nclwEN rgyoLH mbyvIM jqopAB chopLP fiwoCQ xnybWH hspyAD qmryLX bmphCE hgbzHZ njyzRU brqkQL gyuvLZ yjorHR
+irejMF rcmkIH ciyfNF yqjuWI qbhzIZ rmjiIG mhztCJ phzxEW bgdnQY hfxvFQ ryohAX xbylPG bhiqIX iyhkWG ciuvJL rqyiTF qhxyIW ndozUQ ixqmFH bfydXP hqtyIM miqoIF
+chbtTR qmckJP uizxGT cfyhNZ rdhuTZ hrypTK hmqyJO xmuvQE jylfYU hnsyIF qixmAJ inrfPB rigtBU cyrhTN xiulLJ qoybZF mnjuTY rczpUC yxotET nbjhZH yijwGT mruvZN
+nbwrMW rqoyOR byxhOK yuqfWG cqhtVP icrgMQ yhnkJD hrvzEO yoxsKY yuxwGI hybzAO xgvpNQ cyijDL yxvqFO hriqLO oyuzEG iqxzMU ynhzHQ rhyuOP rcxkOX jmzyOF hyvzYK
+yipwGA qmorER nefvMA dczlNE ryoxUE ngrwER hbywGJ ymjfEP rqypBU cihvQI myrzAH inwyMV jupqBG ohunXO dqovJL ibupET cmgzET yhxtBR hmvqRO nmohJU oqzeJH hiyzEZ
+oxgwKS riyzXR jxawUG rhijPK xvioGV cmhyXI rqhtAJ xyniFX hsyuKY rqbfKI hyroAO cyakMX qhrtUB yjvxVM nyoqJL xypfKU rohbUM ijykBX mjzoKI ymchXQ yzhxVK ibzyYD
+ywjxLG ngpfML rqhuLO vxjtLG cmizNL rohkLL ryctJG icgpIE qmyhKR hcjiGL xnumAO rbtwVO oqbpBL rjgoXF mbrzLH hqsyTL dmwjLY ruykHM osriLI gbywGV yovrFD jxyzLR
+bgdkMQ xhroKT yqzoQU rboiFB iclhZA nyshKW hmbuJE yqxfET noqzNA rbqtIB xoyrAO bmhrPH bsyvPB ixufFX fyjrJL qhtwTB mhytQV inukPA cyiqFK nmygNZ ibwyHF xroyUF
+nbylKH cipuNG ixujWK cqrbPK joxkQU oyrgFK hmziJB qotjGS rvyqYK yovxIV hbntAK mfrwPK rgbtUX nyfwFX rijvLH hxugGT ymxzUI qbdyUK niyhHX qymkFP rhvyXU yiozKY
+cbmkFR yijrWF mhqgLB fnyoTZ hwovQM gxytGW rbhzAJ xquyFI myhjWR qnhyIG crbzAH jhipXP bthyBF oysuFG cjitLH qjizTG hmazWP dcoxKI rcizOH iqykSA ybwtFH mozyFP
+ndclCT rbwvMS oihiNZ mqchAJ hjojGV rbopKU himqJO dgljEM yroyNW inugFG mqthAB cbspQP bhmqBC cyioVX hjoyLZ nrltTJ hbxzWM yriuSZ ncyqDU nhszQP vbqzMO rqyzZK
+mrhpLB xjuySG qhmsOH drwcPS hbfjMS cmjlWP rqhwJH mvygEP mcybHN yufjIS bmgqAK cnhuZS rbopBP jlywWG royqLL xhopTJ gmkzQH nirmHN myoxOK rhktMH ohwtPS yrbhJR
+nqyjXF xjyvYG rqotYB znrhUY ndgfNW myqtJL yhfrJD xqjuGY xixoUD mhyzUF cmitAJ boiyPB rhyfBU ixygWV yrhjLO rmozTY cmrhUL royiBP cmzyOH bptzJQ hytxKY qyioGV
+rnygUZ yjxgWQ cfbkNU bmyrHQ ynjwPS chgpCZ xotyZJ jvruWG mywkQN rcbhIU nryoAM oyhkCP ofybBK yxyuFG chymLO cnrfTX cohuGW qmrxZN hnipFK mcwjQA iqyhFU njoyQZ
+ybgwVD hguxWR rqjyOU yixwPX mytpFG rjoyFL yqhuJR xgijGE nmklPF iqyxIG qjhwAY nbwfUM boipBY yvxfWV hqoxJL rywbTF hrixMV cnmyGB yqkuOK qgiuPH oxjrFZ yiuhXV
+orjtSM qchgMP yroxPK ijhwWG ncvrNZ hmscMQ rmwhJQ yisjEP qrmyHK xbozIG nyhqAH ocyvSP rwvpBQ cjuwMG oqotJL xigjTG nbjrMS yomsGK nizyPO yrufPM roxsSQ ihoyMK
+jclyIF gbmtPF ytqmJL dvfwIQ rjxhWG cixlNI myrjJL hqgpBE yroxKU nbwsIF yvhlAG qmdvPK ogyrXB xincFG hnupLN byiqTH gkhtIG nhryEJ yqxfOI cmgiAQ irybGF xbzoZI
+yqfiUL ocnhZG yujwGW hroaTI ndsfCQ chulNF hjybFJ xopjEP igozWF rhnwIQ mftrAC nwjuPK oluxBY yjgsFZ rqykLO cmhwTF oiyiWV nmywPX rbmiOF qjgkLH hqoyLJ ihuzRF
+byfkUB cmuwNK ruyjYJ hcnwPQ yrfwKT qnsmTH hrixJM whrvGE irpoKU jnsyIM ryhbAK bctfPS ruktBY ycluFG yqhjLK cmutTN yjotKR hqvuBX oqwyXG mrgvUH ryoxYK ijtzPV
+qhtyJF nuyfZF cnklTL ojosDM cmfzFN cthuZK iyzgJO xqnyZE yqrtKT cqhiIW byqvAF cnsiPV hfopBT rjovFZ jyqhLR nfrjTQ mnuyWO ndqiPF yqoyZH nrkmAZ riuwQF yxyrFX
+xrojXK qnizJL yjwoWG cbnkQK iqrtPO jyfhNY mhzyJR xifhEL yoqpKU rngyIM rzhqAO ibwjPX oybrBK yrisFG jvylLG xfrqTO ihxwGW rqioPK yimhOH nrfoTZ mtyoRD qyozZO`.trim().split(/\s+/);
+ // Tail or loose cloth: longitudinal pivot, height and span, read from each
+ // painted silhouette at build time. No pixel readback in the animation loop.
+ const hems=`
+687222 717422 711922 712722 725822 716422 723022 668122 672322 698122 724122 718122 716422 696922 716322 713322
+698122 668122 681922 688122 717822 716322 718122 698122 726022 712822 728122 723722 697022 661922 693222 691922
+668122 697422 714022 691922 711922 727322 723122 717022 694122 722222 732322 711922 698122 711922 722022 718122
+697822 722722 717822 718122 713422 687022 721922 717822 718122 728022 718122 717822 673922 715022 735622 688122
+725822 722622 718122 716122 726822 728122 726322 691922 691922 685822 712722 715422 717022 673722 694722 681922
+712022 678122 698122 698122 722622 717222 711922 716722 715022 718122 698122 696422 698122 724922 722222 691922
+725819 711922 738022 727122 678122 712222 732922 728122 717822 641922 712422 711922 733922 727722 714922 718122
+717022 688122 724222 723322 696022 718122 717422 691922 681919 697822 682722 712722 698122 712320 732722 723122
+721919 727122 718122 717822 726222 668122 737922 691920 698122 713222 717822 688122 698122 648122 693222 712920
+682122 716922 691922 717822 712822 723922 694622 724822 737522 675322 735722 688122 611922 724322 731922 722122
+682222 714821 591922 716422 698122 722217 727422 728122 695822 648122 641922 691922 718122 728122 711922 724622
+726422 712322 717422 723822 723422 727222 638122 541918 734722 697322 726222 721922 735622 717022 738122 727222
+688122 696222 725822 718122 727822 696122 718122 728122 697422 725019 728022 713122 725322 668122 718122 723622
+736322 726422 725222 718122 727422 698122 717822 725822 722122 728122 691922 726722 717022 717822 717222 697922
+697122 698122 678122 717722 678122 728022 675722 728122 698122 717922 726722 717322 735922 723722 728122 692322
+635822 718122 713422 712922 694222 718122 718122 727522 712822 691922 694022 698122 723222 711922 713422 711922
+683122 698122 713022 688122 717822 716822 717922 715122 727422 698122 728122 722922 726422 716722 713622 728022
+715722 715922 698122 737222 723322 711922 721922 727922 712122 718122 717722 718122 658122 711922 687922 696822
+711922 723922 721922 717922 691922 721922 671922 727422 723322 711922 724322 723322 726022 692122 712322 698122
+711922 695122 696022 691922 717822 696722 726022 661922 698122 718122 717922 694922 716022 691922 728122 695322
+681922 727322 681922 718122 712322 661922 718122 711922 727422 717122 717322 712822 727020 718122 698122 726522
+715422 726922 728122 727422 711922 716522 721922 728022 725922 696322 718122 726022 718122 717522 717322 688122
+717722 691922 728122 717722 723022 698122 716322 722222 718122 728122 661922 692022 724222 661922 718122 726722
+727922 717922 712022 716822 718122 688122 715722 728122 698122 712422 717722 714822 681922 718122 735322 718122
+726422 668122 718122 725722 711922 692222 711922 723222 718122 712022 733722 711922 713922 697122 685322 711922
+696822 651922 711922 677922 685722 717722 718122 711922 712322 718122 691922 712022 711922 688122 717322 723022
+724122 718022 688122 681922 713222 691922 687122 724022 727922 681922 712922 711922 716322 716522 711922 691922
+688122 712822 688122 717122 718122 717922 681922 711922 696922 713622 713922 691922 726922 711922 722922 698122
+671922 726222 718122 691922 712422 726322 721922 717022 727822 717922 692922 713122 651922 726322 697422 683622
+715822 697722 717822 718122 688122 686422 712922 692922 717222 723122 691922 714422 712622 681922 698122 661922
+711922 716522 718122 717722 726922 714022 718122 716122 697522 716322 726522 711922 718122 691922 621922 712722
+691922 725022 717222 726922 717722 718122 718122 721922 714222 712822 712122 681922 687222 718122 681922 736222
+712311 727922 735822 712622 721922 718122 714622 717022 711922 698122 688122 728122 718122 711922 728122 697522
+712422 698022 718122 717822 714722 696322 688122 717916 718122 711922 718122 697922 713722 717922 698122 712822
+727222 693422 717522 711922 711922 678122 718122 681922 718022 712722 711922 722722 691922 697422 717822 711922
+711922 668122 711922 681922 621922 711922 711922 718022 728122 722422 671922 718122 692222 718122 697822 725922
+698122 717222 571922 728122 717322 697522 698122 727822 711922 698122 724922 718122 681922 691922 718122 698122
+718122 688122 681922 686522 696022 691922 696522 685622 691922 687422 676022 697322 696722 734122 681922 691922
+687922 712322 712022 726422 722822 711922 718122 716722 696122 717522 718122 718122 691922 712622 717522 734222
+737222 713222 711922 698122 691922 717722 712022 711922 718122 691922 713922 698122 711922 717222 716122 696322
+692122 718122 714022 718122 698122 691922 736822 726822 678122 717522 726122 723822 711922 737522 691922 698122
+711922 713722 728122 682722 714222 694422 717022 688122 737722 725722 717222 711922 682422 698122 688122 712422
+725722 692222 716522 722722 717922 717422 716422 712022 712722 718122 688122 713022 698122 728122 723922 628122
+722222 698122 698122 688122 712922 726522 737222 713422 718122 718122 728122 727522 715322 718122 722822 723122
+718122 727022 711922 727422 711922 722422 697522 718122 698122 726022 691922 718022 722622 725022 712622 717822
+718122 718022 697222 691922 717422 716122 688122 688122 718122 715722 697922 727122 713222 713822 718122 724122
+718122 712222 712222 728122 717922 723822 727422 716922 671922 718122 711922 714222 698119 687922 728122 717022
+698122 698122 725722 718122 714322 698122 726522 727922 712222 698122 681922 711922 698122 713122 713022 724122
+698122`.trim().split(/\s+/);
+ function rig(i,spell=false){
+  const d=S.foes[i],j=d.sigil?.art??i,slot=plate(i);
+  const row=i>=241?marked[slot.atlas*16+slot.cell]:mounts[i],num=k=>+row.slice(k,k+2);
+  const strike=foesById[i],call=rituals[i],hem=hems[i];
+  const score=spell?{steps:call.slice(0,4)+strike.steps.slice(-2),ink:call.slice(4)+strike.ink.slice(0,3)}:strike;
+  return {score,key:row[0],joint:[num(1),num(3)],tip:[num(5),num(7)],tail:[+hem.slice(0,2),+hem.slice(2,4),+hem.slice(4)],plate:j,id:i,ink:keel[d.area],slot:d.sigil?.slot,chief:d.rank==='首领'}
+ }
  const {min,max,sin,cos,PI,abs}=Math,tau=PI*2,white='#fff9dc',shade='#112035';
  const clamp=t=>max(0,min(1,t)),mix=(a,b,t)=>a+(b-a)*t;
  const anim=()=>window.Motion136;
@@ -386,7 +567,7 @@ edcqgbpt.PZY mxbryzn.YHX nyriqzut.GYO
  const glyph=(table,s)=>table.find(([p])=>p.test(s))?.[1];
  function before(main,r,a,k,aim){
   const focus=a==='aim'?aim:r.b?.target;if(a==='aim')a='play';
-  if(reduced()||!r.b||!['end','play','reserve','interrupt','assist','potion','clock','delay','steal'].includes(a))return null;
+  if(reduced()||!r.b||!['end','play','reserve','interrupt','assist','potion','clock','delay','steal','surpass'].includes(a))return null;
   const arena=main.querySelector('.stage');if(!arena)return null;
   const rect=arena.getBoundingClientRect(),b=r.b,c=a==='reserve'?S.sorcery.forms[k]:a==='play'||a==='delay'?b.hand[k]:null;
   const actor={},live=S.alive(r),target=live.find(e=>e.i===focus)||live[0];
@@ -404,11 +585,11 @@ edcqgbpt.PZY mxbryzn.YHX nyriqzut.GYO
   if(!active)return;
   const z=active;active=null;clearTimeout(z.end);
   if(z.raf)(anim()?.cancel||cancelAnimationFrame)(z.raf);
-  z.panel.remove();
+  z.held?.remove();for(const c of z.layers)c.remove();z.panel.remove();
   if(z.canvas)sheets?.give(z.canvas);
   for(const el of z.hidden)el.style.removeProperty('visibility')
  }
- anim()?.onClear(stop);
+ anim()?.onClear(cause=>{stop();if(cause==='page'||cause==='hide'){assets.clear();tiles.clear();warmedPilot=null}});
  addEventListener('resize',stop,{passive:true});
  function sync(main){
   if(!active)return;
@@ -430,22 +611,89 @@ edcqgbpt.PZY mxbryzn.YHX nyriqzut.GYO
   return a
  }
  // Disjoint forelimb and torso. The overlapping socket stays under the shoulder.
- function articulate(node,model,move,t,wrist){
-  const frame=node.firstElementChild,body=frame.querySelector('.runeBody')||frame;
-  if(!CSS.supports('clip-path','polygon(0 0,100% 0,0 100%)'))return;
-  const arm=body.cloneNode(false),[x,y]=model.joint,[u,v]=model.tip,key=model.key;
+ // Rasterize only the visible opponent's moving parts at rest, never the whole
+ // bestiary. Tiles are released together on combat exit or a visibility change.
+ const tiles=new Map();
+ function warmFoes(base,battle){
+  if(!battle||short()){tiles.clear();return}
+  if(!window.Motion136?.texture||!window.Motion136?.until)return;
+  const ids=battle.enemies.filter(e=>e.hp>0&&e.id!==240).map(e=>e.id).slice(0,4);
+  for(const id of tiles.keys())if(!ids.includes(id))tiles.delete(id);
+  for(const id of ids){
+   if(tiles.has(id))continue;
+   const {atlas,cell}=plate(id),slot=id>=241?cell:id%4,cols=id>=241?4:2;
+   const src=base+'art/'+(id>=241?'shoal'+atlas:'foe'+Math.floor(id/4))+'.webp';
+   const entry={};tiles.set(id,entry);
+   window.Motion136.texture(src,im=>{
+    if(tiles.get(id)!==entry)return;
+    if(!im){tiles.delete(id);return}
+    window.Motion136.until(()=>{
+     if(tiles.get(id)!==entry||reduced()||short()){if(tiles.get(id)===entry)tiles.delete(id);return}
+     const masks=sockets(rig(id)),w=im.naturalWidth/cols,h=im.naturalHeight/cols;
+     const size=min(288,Math.floor(w)),pieces=[];
+     for(const shape of [masks.path,masks.hand,masks.fold]){
+      if(!shape)continue;
+      const c=document.createElement('canvas');c.width=c.height=size;
+      c.style.cssText='display:block;width:100%;height:100%;pointer-events:none';
+      const g=c.getContext('2d',{willReadFrequently:true});
+      if(!g)return;
+      g.beginPath();for(const [x,y]of shape)g.lineTo(size*x*.01,size*y*.01);
+      g.closePath();g.clip('evenodd');
+      g.drawImage(im,w*(slot%cols),h*Math.floor(slot/cols),w,h,0,0,size,size);
+      pieces.push(c)
+     }
+     entry.pieces=pieces
+    },740)
+   })
+  }
+ }
+ const polygon=points=>'polygon(evenodd,'+points.map(([x,y])=>x+'% '+y+'%').join(',')+')';
+ function sockets(model){
+  const [x,y]=model.joint,[u,v]=model.tip,key=model.key;
   const dx=u-x,dy=v-y,d=Math.hypot(dx,dy),a=dx/d,b=dy/d;
   const broad='GFWNRZb'.includes(key),width=broad?23:'CSBPHM'.includes(key)?13:16;
-  const pt=(i,j)=>+(x+i*a-j*b).toFixed(2)+'% '+(+(y+i*b+j*a).toFixed(2))+'%';
-  // Transparent areas of the atlas remain transparent. Only the limb moves.
+  const pt=(i,j)=>[+(x+i*a-j*b).toFixed(2),+(y+i*b+j*a).toFixed(2)];
   const cut=(h,w)=>[pt(h,-w*.5),pt(12,-w),pt(84,-w*1.32),pt(84,w*1.32),pt(12,w),pt(h,w*.5),pt(h-3,0),pt(h,-w*.5)];
-  arm.style.clipPath='polygon('+cut(-5,width+1)+')';
-  body.style.clipPath='polygon(evenodd,'+[pt(-160,-160),pt(-160,160),pt(160,160),pt(160,-160),pt(-160,-160),...cut(3,width-2)].join(',')+')';
+  const [px,py,sw]=model.tail;
+  const hinged=px>=54&&u<x+4&&x<px-6&&!short();
+  const flap=n=>[[px-n,py],[px+7-n,py-sw*.61-n],[103,py-sw-n],[103,py+sw+n],[px+7-n,py+sw*.61+n],[px-n,py]];
+  const corner=pt(-160,-160);
+  const path=[corner,pt(-160,160),pt(160,160),pt(160,-160),corner,...cut(3,width-2)];
+  if(hinged)path.push(corner,...flap(-2),corner);
+  return {path,hand:cut(-5,width+1),fold:hinged?flap(2):null,broad}
+ }
+ function articulate(node,model,move,t,wrist,duration){
+  const frame=node.firstElementChild,body=frame.querySelector('.runeBody')||frame;
+  const arm=body.cloneNode(false),[x,y]=model.joint,[u,v]=model.tip,key=model.key;
+  const [px,py]=model.tail;
+  const {path,hand,fold,broad}=sockets(model),follow=fold?body.cloneNode(false):null;
+  const pieces=tiles.get(model.id)?.pieces;
+  if(pieces&&pieces.length===(follow?3:2)&&!pieces[0].isConnected){
+   for(const [i,el] of [body,arm,follow].entries())if(el){
+    el.style.backgroundImage='none';el.append(pieces[i]);active.layers.push(pieces[i])
+   }
+  }else{
+   if(!CSS.supports('clip-path','polygon(0 0,100% 0,0 100%)'))return;
+   body.style.clipPath=polygon(path);arm.style.clipPath=polygon(hand);
+   if(follow)follow.style.clipPath=polygon(fold)
+  }
+  if(follow){
+   follow.style.transformOrigin=px+'% '+py+'%';follow.dataset.joint='hem';
+   const rate=(py<46?-1:1)*(broad?16:10);
+   let inertia=0;
+   const trail=wrist.map((v,i)=>{
+    const last=wrist[i-1]||v;
+    inertia=inertia*.31+last.angle*.6-v.angle*.28;
+    return pose(v.offset,0,0,i===wrist.length-1?0:rate*inertia)
+   });
+   body.after(follow);move(follow,trail,duration,t)
+  }
+
   arm.style.transformOrigin=x+'% '+y+'%';arm.dataset.joint=key;
   body.after(arm);
   const wind=(v<y-12&&u>x?-1:1)*(broad?16:'HSMAC'.includes(key)?27:19);
   const seq=wrist.map(f=>pose(f.offset,0,0,f.angle*wind));
-  move(arm,seq,660,t);
+  move(arm,seq,duration,t);
   return seq
  }
 
@@ -470,8 +718,8 @@ edcqgbpt.PZY mxbryzn.YHX nyriqzut.GYO
   }
   if(z.demo)panel.style.zIndex=80;
   root.appendChild(panel);
-  const scene=active={panel,ids,hidden:new Set(),replay:z.replay,demo:z.demo};sync(main);
-  let end=660,clock;
+  const scene=active={panel,ids,layers:[],hidden:new Set(),replay:z.replay,demo:z.demo};sync(main);
+  let end=0,clock;
   function move(el,frames,duration,delay=0){
    if(!el)return;
    end=max(end,delay+duration);
@@ -483,18 +731,21 @@ edcqgbpt.PZY mxbryzn.YHX nyriqzut.GYO
   function swing(id,to,t,model,count,cast,self,effects){
    const node=fig[id],A=at[id],B=at[to]||A,side=id<0?1:-1;
    const {key,score}=model;
-   const {seq,wrist,close,beats:repeats}=conduct(score,A,B,rect,side,cast,self,count);
+   const {seq,wrist,close,beats:repeats,duration:span}=conduct(score,A,B,rect,side,cast,self,count);
    node.dataset.steps=score.steps;node.dataset.ink=score.ink;
    node.style.zIndex=3;
    node.dataset.move=self?'ward':cast?'spell':key;
    node.dataset.style=key;node.dataset.effect=effects.join('');
-   move(node,seq,660,t);
-   const wheel=node.querySelector('.runeWheel');
-   if(wheel)move(wheel,[pose(0),pose(.23,0,0,16,.9,.82),pose(.46,0,0,cast?-58:-24,cast?.86:.52,.38),pose(.78,0,0,-7,.83,.74),pose(1)],660,t);
-   const foot=node.querySelector('.runeBase');
-   if(foot)move(foot,[pose(0),pose(.28,0,0,0,.8,0),pose(.68,0,0,0,.8,0),pose(1)],660,t);
-   const joint=id>=0&&model.joint?articulate(node,model,move,t,wrist):null;
-   jobs.push({A,B,seq,key,model,effects,joint,t,side,self,cast,close,count,beats:repeats});
+   const duration=model.nova?942:span;
+   node.dataset.tempo=duration;
+   move(node,seq,duration,t);
+   const joint=id>=0&&model.joint?articulate(node,model,move,t,wrist,duration):null;
+   jobs.push({A,B,seq,key,model,effects,joint,t,side,self,cast,close,count,duration,beats:repeats});
+   if(model.nova){
+    const flag=document.createElement('div');flag.className='artFlag';flag.style.cssText='--hue:'+model.ink;
+    flag.textContent=S.ultimates[z.hero].name;panel.appendChild(flag);
+    move(flag,[pose(0,-64,0,-5,.82,0),pose(.13,6,0,0,1.05),pose(.26),pose(.74),pose(1,42,0,0,1,0)],duration,t)
+   }
   }
   function recoil(id,t,blocked,down,dodge=false){
    const node=fig[id];if(!node)return;
@@ -506,36 +757,52 @@ edcqgbpt.PZY mxbryzn.YHX nyriqzut.GYO
    move(node.firstElementChild,seq,down?317:205,t);
   }
   const A=at[-1],hero=fig[-1].firstElementChild,card=z.card,foe=(targets.includes(z.aim)||!targets.length)?z.aim:targets[0];
-  const type=card?.type,ward=type==='御'&&!targets.length;
+  const nova=z.a==='surpass',type=card?.type,ward=type==='御'&&!targets.length;
   const heroAct=incoming||ward?'guard':type==='锋'?'strike':'spell';
-  let lastPose='',prior=hero.style.backgroundImage,origin=hero.style.backgroundPosition;
+  let lastPose='',prior=hero.style.backgroundImage,origin=hero.style.backgroundPosition,scale=hero.style.backgroundSize;
   function change(ms){
    if(z.a==='assist')return;
-   const key=ms>(incoming?end-106:526)?'idle':heroAct==='strike'&&ms<121?'guard':heroAct;
+   const local=ms/(jobs[0]?.duration||660);
+   const key=(incoming?ms>end-106:local>.83)?'idle':nova?(local<.18?'guard':local<.4||local>.61?'spell':targets.length?'strike':'spell'):heroAct==='strike'&&local<.17?'guard':heroAct;
    if(lastPose===key)return;
-   if(key==='idle'){hero.style.backgroundImage=prior;hero.style.backgroundPosition=origin;lastPose=key;return}
+   const art=warmedPilot?.base===base&&warmedPilot.hero===z.hero&&warmedPilot[key];
+   if(scene.held){scene.held.remove();scene.held=null}
+   if(art&&art!==true){
+    hero.style.backgroundImage='none';hero.append(art);scene.held=art;lastPose=key;return
+   }
+   if(key==='idle'){hero.style.backgroundImage=prior;hero.style.backgroundPosition=origin;hero.style.backgroundSize=scale;lastPose=key;return}
    const src=url(base,key,z.hero);if(!assets.get(src)?.naturalWidth)return;
-    if(z.hero>=12)hero.style.backgroundPosition=key==='guard'?'100% 0%':key==='strike'?'0% 100%':'100% 100%';
+   if(z.hero>=12){
+    // The tips of the raised spears and sticks sit just above the geometric midpoint.
+    const cut=[600,606,593][z.hero-16]||627;
+    hero.style.backgroundSize=key==='strike'?scale:'200% '+125400/(key==='guard'?cut:1254-cut)+'%';
+    hero.style.backgroundPosition=key==='guard'?'100% 0%':key==='strike'?'0% 100%':'100% 100%'
+   }
    hero.style.backgroundImage='url("'+src+'")';lastPose=key
   }
   if(incoming){
    for(const [j,m] of marks.entries()){
-    const t=202*j,model=rig(z.actor[m.index].id),index=events.indexOf(m);
+    const t=202*j,model=rig(z.actor[m.index].id,!m.n),index=events.indexOf(m);
     const effects=events.slice(index+1,j+1<marks.length?events.indexOf(marks[j+1]):undefined).filter(e=>e.index===-1);
     const wounds=effects.some(e=>e.type==='hit'),dodge=!wounds&&effects.some(e=>e.n==='闪避');
     const spell=m.spell==null?null:S.sorcery.arts[m.spell],cast=spell&&events.some(e=>e.index===m.index&&e.n===spell.name)?spell.code:'';
     const keys=[m.effect,...cast].filter(Boolean).map(s=>glyph(arcane,s)).filter(Boolean);
     const local=!m.n&&!/[弱惧毒锚烧阻迷掠溺篡蚀摧蝶散断噤冰焦破藏裂箭迟锁丧钝扰税剥缄没怯禁耗溃埋压拆a-x]/.test((m.effect||'')+cast);
     if(m.guard)keys.push('H');
+    if(m.n&&cast){
+     // A damaging attack that also casts carries its invocation on release.
+     const spellScore=rig(model.id,true).score;
+     model.score={steps:model.score.steps,ink:model.score.ink.slice(0,3)+spellScore.ink.slice(0,2)}
+    }
     swing(m.index,local?m.index:-1,t,model,m.n,!m.n,local,[...new Set(keys)]);
     const job=jobs.at(-1);job.magic=!!cast;job.block=m.n&&!wounds&&!dodge;job.dodge=dodge;
-    if(m.n)recoil(-1,t+(dodge?164:294),!wounds,!arena&&j===marks.length-1,dodge);
+    if(m.n)recoil(-1,t+job.duration*(dodge?.25:.445),!wounds,!arena&&j===marks.length-1,dodge);
     if(targets.includes(m.index))job.counter=true
    }
    if(!marks.length)move(fig[-1],[pose(0),pose(.4,0,A.s*.035,-5,.95),pose(1)],375);
   }else{
    const action=z.a,attack=targets.length||['interrupt','clock','steal'].includes(action);
-   const key=hands[z.hero],ink=palette[z.hero],model={key,pilot:z.hero,tip:tips[z.hero],ink,score:captains[3*z.hero+(heroAct==='strike'?0:ward?1:2)]};
+   const key=hands[z.hero],ink=palette[z.hero],model={key,pilot:z.hero,tip:tips[z.hero],ink,nova,score:nova?novas[z.hero]:captains[3*z.hero+(heroAct==='strike'?0:ward?1:2)]};
    const mods=card?.ops?.map(o=>o[0]).join(' ')||'';
    const keys=[action==='interrupt'?'X':action==='clock'?'O':action==='delay'?'K':action==='steal'?'$':action==='potion'?'+':glyph(motifs,mods)];
    if(events.some(e=>e.type==='heal'))keys.push('+');
@@ -552,8 +819,9 @@ edcqgbpt.PZY mxbryzn.YHX nyriqzut.GYO
     if(action==='interrupt')jobs[0].shatter=true;
     jobs[0].magic=events.some(e=>e.type==='word'&&e.index===-1&&e.n===S.heroes[z.hero].skill)
    }
-   for(const id of targets)recoil(id,294,!hit.some(e=>e.index===id&&e.type==='hit'),!arena?.querySelector('.u'+id));
+   for(const id of targets)recoil(id,(jobs[0]?.duration||660)*.445,!hit.some(e=>e.index===id&&e.type==='hit'),!arena?.querySelector('.u'+id));
   }
+  if(!end)end=660;
   const paint=jobs.length?illustrate(scene,rect,jobs):null;
   const start=performance.now(),frame=anim()?.frame||requestAnimationFrame;
   const mobile=window.matchMedia?.('(pointer:coarse)').matches;
@@ -561,7 +829,8 @@ edcqgbpt.PZY mxbryzn.YHX nyriqzut.GYO
   function tick(now){
    if(active!==scene)return;
    if(reduced()||z.demo&&!z.demo.isConnected||!panel.isConnected||!main.isConnected){stop();return}
-   const ms=(clock?.currentTime??max(0,now-start))/speed;
+   // A finished Web Animation freezes currentTime while the next actor is moving.
+   const ms=(clock?.playState==='finished'?max(0,now-start):clock?.currentTime??max(0,now-start))/speed;
    if(ms>=end){stop();return}
    change(ms);
    // Keep native body motion at panel refresh. Bound only the translucent paint pass.
@@ -998,6 +1267,51 @@ edcqgbpt.PZY mxbryzn.YHX nyriqzut.GYO
       stamp('T',mix(a,x,t),mix(b,y,t)+h+w*wave,r*.23,j+f*8,'#ffbab6')
      }break
     }
+    case 16:{ // marching drum: two beats travel with staggered arcs of lightning
+     for(let j=0;j<2;j++){
+      const u=clamp((f-.15-j*.13)/.34),px=mix(a,x,u),py=mix(b,y,u);
+      if(!u)continue;
+      const s=r*(.35+.65*u);
+      arc(px,py,s,0,tau-.01,3,ink,.4+j*.35,.87);
+      arc(px,py,s*.76,0,tau-.01,1.4,white,.4+j*.35,.87);
+      let last=[px,py-s];
+      for(let k=1;k<=7;k++){
+       const to=[px+sin(k*11+u*9)*r*.24,py+s*(2*k/7-1)];
+       line(...last,...to,1.8,'#fff6b7');last=to
+      }
+     }break
+    }
+    case 17:{ // red silks reel a wooden puppet back across the target
+     const u=sin(clamp((f-.14)/.75)*PI),X=mix(a,x,u),Y=mix(b,y,u)+r*.28*sin(f*19);
+     for(const dir of [-1,1]){
+      const l=X+dir*r*.36,ey=Y+dir*.26*r*sin(f*21);
+      ctx.beginPath();ctx.moveTo(a,b+dir*r*.1);ctx.quadraticCurveTo(mix(a,X,.41),b+r*dir*(1-u),l,ey);
+      ctx.strokeStyle='#ff5161';ctx.lineWidth=1.8;ctx.stroke();
+      line(l,ey,X,Y,2.5,'#fed484');line(X,Y,l,Y+r*.55,3,'#de4c43')
+     }
+     stamp('X',X,Y-r*.21,r*.22,f*7,white);break
+    }
+    case 18:{ // spear pierces a fan of white feathers
+     const X=mix(a,x,t),Y=mix(b,y,t)-wave*r*.46;
+     for(const s of [-1,1])for(let j=0;j<3;j++){
+      const q=f*5-j*.55,w=(1+j*.3)*sin(q)*r;
+      stamp('G',X-r*(j*.32+.17),Y+s*w*.62,r*(.4-.06*j),s*sin(q)*1.63,'#defcf4',s)
+     }
+     line(X-1.6*r,Y,X,Y,3,'#edce89');stamp('P',X,Y,r*.64,0,'#76ffe3');break
+    }
+    case 19:{ // a hot brass shell skips off the water, then fragments
+     for(let i=0;i<2;i++){
+      const u=clamp((f-.12-.15*i)/.32),X=mix(a,x,u),Y=mix(b,y,u)-abs(sin(u*PI*1.8))*r*.64;
+      if(!u)continue;
+      if(u<1){
+       stamp('L',X-r*.32,Y,r*.42,-PI*.58,ink);arc(X,Y,r*.23,0,6.27,r*.25,'#4d3647');
+       arc(X,Y,r*.33,0,6.27,1.8,'#ffdf84')
+      }else for(let j=0;j<6;j++){
+       const q=j*tau/6+i,v=r*clamp((f-.45-.15*i)*3.5);
+       line(X+.36*v*cos(q),Y+.36*v*sin(q),X+v*cos(q),Y+v*sin(q),2.5,j%2?'#ffc356':'#ffece2')
+      }
+     }break
+    }
     case 15:{ // the shadow raven folds its wings into the flame
      const dx=mix(a,x,t),dy=mix(b,y,t)-wave*r*.85;
      ctx.save();ctx.translate(dx,dy);ctx.scale(r,r);ctx.rotate(-.28+.66*t);
@@ -1013,7 +1327,7 @@ edcqgbpt.PZY mxbryzn.YHX nyriqzut.GYO
   }
   function draw(job,ms){
    const {A,B,model,seq,joint,side,key:k,close,self,cast,beats,effects,block}=job;
-   const f=(ms-job.t)/660;if(f<=0||f>=1)return;
+   const f=(ms-job.t)/(job.duration||660);if(f<=0||f>=1)return;
    const p=sample(seq,f),cx=A.x+p.x,cy=A.y+p.y;
    const r=max(16,min((model.chief?.53:.43)*min(A.s,B.s),h*.31,94)),unit=A.s*p.k/100;
    const angle=p.angle*PI/180,grow=clamp(f*5),alpha=min(grow,clamp((1-f)*4));
@@ -1049,7 +1363,16 @@ edcqgbpt.PZY mxbryzn.YHX nyriqzut.GYO
    const first=job.shatter?'X':k;
    if(model.score){
     phrases(job,f,a,b,cx,cy,end,ey,r,ink);
-    if(model.pilot!=null&&!self&&!job.secondary)solo(model.pilot,f,a,b,end,ey,r,ink)
+    if(model.pilot!=null&&(!self||model.nova)&&!job.secondary)solo(model.pilot,f,a,b,self?cx:end,self?cy:ey,r*(model.nova?1.19:1),ink);
+    if(model.nova&&f>.14&&f<.82){
+     const t=(f-.14)/.68;
+     ctx.globalAlpha=.77*sin(t*PI);
+     const nx=self?cx:end,ny=self?cy:ey;
+     for(let j=0;j<5;j++){
+      const q=j*tau/5+t*PI*.73,R=r*(1.58-.47*sin(t*PI));
+      stamp(model.score.ink[j],nx+cos(q)*R,ny+sin(q)*R*.71,r*.29,q+.16,ink)
+     }
+    }
    }else if(!self&&f<.51){
     const q=clamp((f-.14)/.305);
     crest(k,mix(a,end,q),mix(b,ey,q)-sin(q*PI)*r*.44,r*.53,0,ink,f)
@@ -1097,7 +1420,7 @@ edcqgbpt.PZY mxbryzn.YHX nyriqzut.GYO
    const copy=el.cloneNode(true);copy.style.removeProperty('visibility');
    actor[id]={el:copy,box:el.getBoundingClientRect(),id:id===0?enemy:hero}
   }
-  const z={a:mode<2?'end':'play',demo:area,actor,aim:0,hero};
+  const z={a:mode<2?'end':mode===5?'surpass':'play',demo:area,actor,aim:0,hero};
   const events=[];
   if(mode<2){
    const move=d.moves.find(m=>mode?m.effect:m.attack)||d.moves[0],art=mode&&S.sorcery.arts[d.artId];
@@ -1106,8 +1429,8 @@ edcqgbpt.PZY mxbryzn.YHX nyriqzut.GYO
    if(!mode)events.push({type:'hit',index:-1})
   }else{
    z.card={type:['锋','御','术'][mode-2]};
-   events.push(mode===3?{type:'shield',index:-1}:{type:'hit',index:0});
-   if(mode===4)events.push({type:'word',index:-1,n:S.heroes[hero].skill})
+   events.push(mode===3||mode===5&&[3,7].includes(hero)?{type:'shield',index:-1}:{type:'hit',index:0});
+   if(mode===4||mode===5)events.push({type:'word',index:-1,n:S.heroes[hero].skill})
   }
   actors(main,base,z,events)
  }
@@ -1126,5 +1449,5 @@ edcqgbpt.PZY mxbryzn.YHX nyriqzut.GYO
    }finally{if(scene.canvas)sheets.give(scene.canvas)}
   },700)
  }
- S.motion={warm,preview,before,run,replay,reduced,sync,stop}
+ S.motion={warm,plate,preview,before,run,replay,reduced,sync,stop}
 })(globalThis.ShanhaiLib);

@@ -57,39 +57,10 @@ function warmHand(b){
 }
 const face=id=>art('face'+Math.floor(id/4),id%4,2,'cameo');
 const crew=id=>id>=12?art('lady'+(id-12),0,2,'sprite'):art('crew'+(1+Math.floor(id/4)),id%4,2,'sprite');
-// 沿用各海原有角色立绘，叠加门派轮廓、海域珠环和当前破印状态。
-const crests=[
- 'M0 -45 Q-12 -32 -7 -21 L0 -28 L7 -21 Q12 -32 0 -45',
- 'M0 -27 Q-23 -39 -3 -46 Q-11 -39 0 -36 Q11 -39 3 -46 Q23 -39 0 -27',
- 'M-10 -26 Q-21 -40 0 -46 Q-10 -40 0 -30 Q10 -40 0 -46 Q21 -40 10 -26',
- 'M0 -47 L4 -38 L14 -36 L5 -32 L0 -24 L-5 -32 L-14 -36 L-4 -38Z',
- 'M-8 -22 L-6 -39 L0 -48 L6 -39 L8 -22 L0 -35Z',
- 'M-12 -30 L-6 -44 L0 -36 L6 -44 L12 -30 L0 -25Z',
- 'M-13 -30 Q-5 -32 -5 -43 L0 -47 L5 -43 Q5 -32 13 -30 L0 -32Z',
- 'M-6 -22 L3 -36 L-6 -36 L9 -47 L2 -38 L10 -38Z',
- 'M-15 -34 Q0 -52 15 -34 Q0 -40 -15 -34 M-5 -33 L0 -39 L5 -33 L0 -26Z',
- 'M0 -46 L3 -37 L11 -40 L4 -33 L7 -25 L0 -30 L-7 -25 L-4 -33 L-11 -40 L-3 -37Z',
- 'M0 -44 L14 -33 L4 -36 L0 -26 L-4 -36 L-14 -33Z'
-];
-const heraldry=new Map();
+// 印兽拥有独立画面。同源关系只用于图鉴跳转。
 function sigilPortrait(id,seal){
- const d=foes[id],{slot,art:source}=d.sigil;
- if(!heraldry.has(id)){
-  const hue=[190,150,15,31,202,98,251,46,310,9,175,224,193,36,4,284,219,343,202,185,355,29,159,44][d.area];
-  const count=[5,6,8,4,7,9,5,6,4,8,7,9,6,5,7,8,4,6,8,9,10,12][slot];
-  const points=Array.from({length:count},(_,i)=>'<g transform="rotate('+(360*i/count)+')"><path fill="var(--deep)" stroke="var(--light)" stroke-width=".75" d="'+crests[slot%11]+'"/><path fill="#fff3b5" d="M0 -44 L1.8 -39 L0 -36 L-1.8 -39Z"/></g>').join('');
-  const color='--deep:hsl('+hue+',76%,33%);--light:hsl('+((hue+slot%4*13)%360)+',92%,78%);';
-  const arms=['M-26 -16Q-32 -41 -50 -41Q-42 -37 -43 -26L-48 -29Q-42 -6 -23 -2',
-    'M-23 -11L-49 -36L-44 -14L-50 -16L-38 -4L-47 -3L-28 7',
-    'M-28 15Q-55 -5 -38 -36Q-43 -21 -31 -14L-31 -24Q-17 -8 -28 15',
-    'M-24 -15L-48 1L-40 -1L-47 12L-36 8L-41 24L-20 6',
-    'M-22 -16Q-55 -41 -46 -9Q-43 0 -33 3Q-48 14 -28 23L-21 3'][slot%5];
-  const side='<path d="'+arms+'" fill="var(--deep)" stroke="var(--light)" stroke-width="1.2"/><path transform="translate(-4,0) scale(.85)" d="'+arms+'" stroke="#f5de9b" stroke-width=".8" fill="#081e37" fill-opacity=".56"/><path transform="translate(-7,1) scale(.72)" d="'+arms+'" stroke="var(--light)" stroke-width=".6" fill="none"/><path d="M-26 36Q-49 22 -46 -8 Q-42 16 -26 23L-32 22Z" fill="var(--light)" stroke="#ffdfa0" stroke-width=".6"/>';
-  heraldry.set(id,'<svg aria-hidden="true" class="runeWheel" viewBox="-50 -50 100 100" style="'+color+'"><circle r="37" fill="var(--deep)" fill-opacity=".57" stroke="#f3d18b"/><circle r="32" fill="none" stroke="var(--light)" stroke-width="2" stroke-dasharray="'+(2+d.area%5)+' 3"/>'+points+side+'<g transform="scale(-1 1)">'+side+'</g></svg>'+
-   art('foe'+Math.floor(source/4),source%4,2,'runeBody')+
-   '<svg class="runeBase" viewBox="-50 -50 100 100" style="'+color+'"><path d="M-42 25 Q-22 47 0 33 Q22 47 42 25 Q28 45 9 41 L0 49 L-9 41 Q-28 45 -42 25" fill="var(--deep)" stroke="#fdde9d"/><path fill="var(--light)" stroke="#fff5d1" d="M0 31 L5 38 L0 46 L-5 38Z"/></svg>')
- }
- return '<i aria-hidden="true" class="art sprite runeborn '+(seal?.due?seal.met||seal.halted?'runebroken':'runelit':'')+'">'+heraldry.get(id)+'</i>'
+ const {atlas,cell}=S.motion.plate(id);
+ return '<i aria-hidden="true" class="art sprite runeborn vessel '+(seal?.due?seal.met||seal.halted?'runebroken':'runelit':'')+'">'+art('shoal'+atlas,cell,4,'runeBody'+(atlas===20&&cell===13?' outerFins':''))+'</i>'
 }
 // 收势前始终显示本轮威胁。详情、长按和试招台共用同一份术谱。
 const magic=S.sorcery;
@@ -137,17 +108,45 @@ function ritualPage(b){
  }).join('')+'</div>':'')+waters(b)+artRule()+
  '<p>污染只在这场战斗生效。收势时仍在手牌中才会判定。避开条件会自动消散，也可花 1 气净除并补抽。</p>'+row(btn('close','返回战场','prime')),'smallbox ritualPage')
 }
+function novaNotes(hero){
+ const {name,goal,desc,cost,need}=S.ultimates[hero];
+ return '<div class="novaNotes"><b>绝技 · '+name+'　'+cost+' 气</b><small>'+goal+' '+need+' 次后可用 · 每战一次 · 占本轮备式</small>'+desc+'</div>'
+}
+function novaButton(b){
+ const state=S.technique(r);if(!state)return '';
+ const {d,why,count}=state;
+ const reason=why||(dock.tasks.limits()?.moves===0?'行动次数用尽':'');
+ const q=!reason&&S.preview(r,'surpass');
+ const pieces=[];
+ if(q){
+  if(q.hp<=0)pieces.push('此招将阵亡');
+  else if(q.won)pieces.push('可取胜');
+  q.damage.forEach((v,i)=>{if(v>0)pieces.push(foes[b.enemies[i].id].name+' −'+v+' 生命')});
+  if(q.shield)pieces.push('护甲 '+(q.shield>0?'+':'')+q.shield);
+  if(q.loss<0)pieces.push('回复 '+(-q.loss)+' 生命');
+  if(q.loss>0)pieces.push('损失 '+q.loss+' 生命');
+  if(q.battle.hand.length>b.hand.length)pieces.push('手牌 +'+(q.battle.hand.length-b.hand.length))
+ }
+ const hint=reason||(pieces.length?'预计 '+pieces.join(' · ')+'　':'')+'点击施展 ›';
+ return btn('do:surpass',face(r.hero)+'<span><b>绝技 · '+d.name+'　'+d.cost+' 气</b><small>'+d.goal+' '+count+' / '+d.need+' 次　每战限一次</small>'+
+  '<span class="notes">'+Array.from({length:d.need},(_,j)=>'<i class="'+(j<count?'on':'')+'"></i>').join('')+'</span>'+
+  '<small>'+d.desc+'</small><small>'+hint+'</small></span>','reserveCast surpass',!q)
+}
+function reserveButton(b){
+ const nova=S.technique(r),ready=nova&&!nova.why;
+ return btn('forms',b.formUsed!=null?'已备':ready?'绝技':'备式','spellAction reserveBtn'+(ready?' burning':''),false,nova?nova.d.name+' · '+(nova.why||'可施展')+'　查看绝技与三式':'查看备式')
+}
 function reservePage(b){
  const used=b.formUsed!=null;
- return box('预备三式 · 每轮限用一式','<p>每轮可选一式。连续两轮出同一备式，后一次多花 1 气。照常花气，计入出牌顺序、破印和船令。备式不会进入牌堆，也不能留到下轮。</p>'+
- '<p>当前目标　'+foes[S.target(r).id].name+'　·　余 '+b.qi+' 气'+(used?'　·　本轮已用'+S.label(magic.forms[b.formUsed]):'')+'</p>'+
- '<div class="formList">'+magic.forms.map((c,i)=>{
+ return box('绝技与备式','<p>每轮选一。绝技不计为出牌。三式计入牌序、破印和船令，连用同一式多花 1 气。</p>'+
+ '<p>当前目标　'+foes[S.target(r).id].name+'　·　余 '+b.qi+' 气'+(used?'　·　本轮已用'+(b.formUsed===3?S.ultimates[r.hero].name:S.label(magic.forms[b.formUsed])):'')+'</p>'+
+ '<div class="formList">'+novaButton(b)+magic.forms.map((c,i)=>{
   const ok=magic.canForm(r,i)&&dock.tasks.limits()?.moves!==0;
   const price=S.playCost(r,c),d=cards[c.id];
   const q=ok?S.preview(r,'reserve',i):null;
   const forecast=q?(q.won?'可取胜':q.hp<=0?'此招将阵亡':q.damage.some(n=>n>0)?'预计造成 '+q.damage.reduce((s,n)=>s+Math.max(0,n),0)+' 点生命伤害':'预计护甲 +'+q.shield):used?'本轮已用':b.played>=S.handLimit(r)?'本轮已达上限':'气力不足';
   return btn('do:reserve:'+i,pic(c.id)+'<span><b>'+d.type+' · '+d.name+'　'+price+' 气'+(b.lastForm===i?'（连用 +1）':'')+'</b><small>'+cardWords(c,true)+'</small><small>'+forecast+'</small></span>','reserveCast',!ok)
- }).join('')+'</div>'+artRule()+row(btn('close','返回战场','prime')),'smallbox')
+ }).join('')+'</div>'+artRule()+row(btn('close','返回战场','prime')),'smallbox reserveMenu')
 }
 function maneuver(b,c,budget){
  if(!r.surge)return '';
@@ -173,7 +172,7 @@ function audition(hero,id,pilot){
  const style=pilot?heroes[hero].skill:foe.sigil?.title||foe.rank;
  const action=(n,name)=>btn('take:'+n,name,'',!bk.options.fx||S.motion.reduced());
  return '<div class="practiceDeck" data-hero="'+hero+'" data-foe="'+id+'" style="--view:url(&quot;'+A+'art/sea'+foe.area+'.webp&quot;)"><div class="u-1">'+crew(hero)+'</div><div class="u0">'+monster(id)+'</div></div>'+
- '<div class="takeButtons">'+(pilot?action(2,'攻击')+action(3,'格挡')+action(4,'施法 · '+style):action(0,'看攻击')+action(1,'看招式')+(other?btn('compare:'+other.id,'同源 · '+other.name+' ›'):''))+'</div>'+
+ '<div class="takeButtons">'+(pilot?action(2,'攻击')+action(3,'格挡')+action(4,'施法 · '+style)+action(5,'绝技 · '+S.ultimates[hero].name):action(0,'看攻击')+action(1,'看招式')+(other?btn('compare:'+other.id,'同源 · '+other.name+' ›'):''))+'</div>'+
  (!bk.options.fx||S.motion.reduced()?'<small>动效已关闭，开启游戏动画并关闭系统减少动态效果后可观招。</small>':'')
 }
 function beastPage(d){
@@ -512,7 +511,13 @@ function inventory(){
 function badgeLine(b){
  const p=b.p,h=r.hero;
  let tags=[h===8||b.surged||b.fixed?(b.high?'涨潮':'退潮')+(b.fixed?' · 定潮':''):'',p.chip||h===9?'筹码 '+p.chip:'',p.debt?'欠据 '+p.debt:'',p.soldier||h===10?(b.front?'锋阵 ':'守阵 ')+p.soldier:'',h===11||p.butterfly?'梦蝶 '+p.butterfly:'',b.powers.length?'阵法 '+b.powers.length:''];
- if(h>=12){
+ if(h>=16){
+  const tied=b.threadRound===b.turn&&b.enemies[b.threadMark];
+  const cue=h===16?b.beatDone===b.turn?'已合拍':b.beatTurn===b.turn&&b.beatCost?'再付 '+b.beatCost+' 气':'同费连拍':
+   h===17?!tied?'出术系线':!tied.hp?'线已断':(b.pulled?'已牵':'出御牵')+' · '+foes[tied.id].name:
+   h===18?b.spearTurn===b.turn?'已穿云':p.armor?'重锋横扫':'重锋得甲':'炮弹 '+(b.powder||0)+' / 2';
+  tags.unshift(cue)
+ }else if(h>=12){
   const current=b.songTurn===b.turn,seq=current?b.songChain:'',last=seq.slice(-1);
   const cue=h===12?(last==='御'?'接锋':'御 → 锋'):h===13?(last==='锋'?'再出锋':'锋 → 锋'):h===14?'缺 '+[...'锋御术'].filter(k=>!seq.includes(k)).join(''):(last==='术'?'接锋或御':'术起手');
   tags.unshift(heroes[h].skill+' · '+(current&&b.sung?'已触发':cue))
@@ -523,7 +528,7 @@ function playerInfo(){
  const b=r.b,p=b.p,h=heroes[r.hero];
  const active=Object.entries(statusWords).filter(([key])=>p[key]>0);
  return box(h.name+' · '+h.title,'<p>'+h.passive+'</p>'+meter(r.hp,r.max,p.armor)+row(badgeLine(b))+waters(b)+
- threadText()+'<p>当前'+(b.high?'涨潮':'退潮')+'，下轮'+(!!b.fixed===b.high?'涨潮':'退潮')+'。'+(b.front?'锋阵':'守阵')+'收势提供 '+p.soldier+(b.front?' 直伤。':' 甲。')+'</p>'+
+ threadText()+(r.surge?novaNotes(r.hero):'')+'<p>当前'+(b.high?'涨潮':'退潮')+'，下轮'+(!!b.fixed===b.high?'涨潮':'退潮')+'。'+(b.front?'锋阵':'守阵')+'收势提供 '+p.soldier+(b.front?' 直伤。':' 甲。')+'</p>'+
  '<p>筹码 '+p.chip+'/7　欠据 '+p.debt+'　军卒 '+p.soldier+'/5　梦蝶 '+p.butterfly+'/6</p>'+
  '<div class="gloss">'+active.map(([key,name])=>'<p><b>'+name+' '+p[key]+'</b>　'+(S.keywords[name]||statusTips[key]||'')+'</p>').join('')+'</div>'+
  (b.powers.length?'<h3>已布阵法</h3>'+b.powers.map(z=>'<p><b>'+z.name+'</b>　'+z.desc+(z.ready>b.turn?'　· 本轮已触发':'')+'</p>').join(''):'')+
@@ -861,7 +866,7 @@ function fight(){
  '</div><div class="foes count'+foe.length+'">'+enemies+'</div></div>'+
  '<div class="tools">'+btn('chants','船令　'+[0,1,2].map(j=>'<i class="dot t'+(b.combo[j]||'')+'">'+(b.combo[j]||'◇')+'</i>').join(''),'seal')+
  '<div class="support"><b>默契 '+b.link+'/6</b>'+S.partners(r).map(([n,s,d],i)=>btn('do:assist:'+i,s+' '+(i===2?6:3),'aid',budget?.moves===0||b.hexes?.alone||b.help||b.link<(i===2?6:3),n+' · '+d)).join('')+'</div>'+
- slots+'</div><div class="advice"><div>'+tips(b)+'</div>'+(r.surge&&!selectedCard?btn('forms',b.formUsed!=null?'已备':'备式','spellAction reserveBtn'):'')+maneuver(b,selectedCard,budget)+(selectedCard?btn('handInfo','详解')+btn('cancel','收起')+btn('do:play:'+selected,(cards[selectedCard.id].bane?'净除 ':'打出　')+S.playCost(r,selectedCard)+' 气','prime play',!ready):'')+'</div>'+
+ slots+'</div><div class="advice"><div>'+tips(b)+'</div>'+(r.surge&&!selectedCard?reserveButton(b):'')+maneuver(b,selectedCard,budget)+(selectedCard?btn('handInfo','详解')+btn('cancel','收起')+btn('do:play:'+selected,(cards[selectedCard.id].bane?'净除 ':'打出　')+S.playCost(r,selectedCard)+' 气','prime play',!ready):'')+'</div>'+
  '<div class="deckline"><div class="gauge"><div class="energy">'+b.qi+'<small>气 / '+b.cap+'</small></div>'+btn('pile:draw','抽 '+b.draw.length)+'</div>'+
  '<div class="hand" style="--n:'+Math.max(b.hand.length,5)+'">'+b.hand.map((c,i)=>card(c,'hand:'+i,(selected===i?'active ':'')+(r.surge&&magic.payment(r,i)?.exact?'counterKey ':'')+(S.blocked(r,i)?'tired':''),S.playCost(r,c))).join('')+'</div>'+
  '<div class="turn">'+btn('pile:dis','弃 '+b.dis.length)+btn('pile:ashes','焚 '+b.ashes.length)+btn('do:end',budget?.moves===0?'收势结算':'结束回合','prime end')+'</div></div></section>'
@@ -876,17 +881,17 @@ function animate(events,a){
    const k=e.index+e.type,old=list.get(k);
    list.set(k,{...e,n:e.n+(old?.n||0)})
   }
-  if(['duo','word','chant'].includes(e.type))tell(e.n)
+  if(['duo','word','chant'].includes(e.type)&&!(a==='surpass'&&e.n===S.ultimates[r.hero].name))tell(e.n)
  }
 
  let offset={};
  for(const e of list.values()){
   const el=$('.u'+e.index);if(!el)continue;
   const hit=e.type==='hit',v=document.createElement('strong');v.className='floater '+e.type;v.textContent=(hit?'−':e.type==='block'?'挡':'+')+e.n;
-  v.style.animationDelay=a==='end'||a==='play'||a==='reserve'?'.28s':'.05s';v.style.animationFillMode='both';
+  v.style.animationDelay=a==='surpass'?'.4s':a==='end'||a==='play'||a==='reserve'?'.28s':'.05s';v.style.animationFillMode='both';
   v.style.top=(31+13*(offset[e.index]||0))+'%';offset[e.index]=(offset[e.index]||0)+1;
   el.append(v);setTimeout(()=>v.remove(),1050);
-  if(hit&&!['play','reserve','end'].includes(a)){
+  if(hit&&!['play','reserve','end','surpass'].includes(a)){
    const slash=document.createElement('i');slash.className='slash';slash.style.animationDelay='.28s';el.append(slash);setTimeout(()=>slash.remove(),610)
   }
  }
@@ -1017,7 +1022,7 @@ function pop(){
  if(modal==='lab')return labHub();
  if(modal==='perform'){
   const h=heroes[focused];
-  return box(h.name+'　·　'+h.title,audition(h.id,0,true)+'<h3>'+h.skill+'</h3><p>'+h.passive+'</p>'+row(btn('close','返回选人','prime')),'smallbox practiceModal')
+  return box(h.name+'　·　'+h.title,'<div class="pilotPreview"><div>'+audition(h.id,0,true)+'</div><div class="pilotWords"><p><b>'+h.skill+'</b>　'+h.passive+'</p>'+novaNotes(h.id)+row(btn('close','返回选人','prime'))+'</div></div>','smallbox practiceModal pilotModal')
  }
  if(modal==='archive')return archive();
  if(modal==='beast')return beastPage(foes[focused]);
@@ -1070,8 +1075,9 @@ function pop(){
  if(modal==='inspect')return inspectModal()
  if(modal==='chants')return box('十式船令','<p>每三张牌发动一次，顺序不限，跨回合积累。</p>'+Object.entries(chants).map(([k,[n,d]])=>'<p><b>'+k+' · '+n+'</b>　'+d+'</p>').join(''));
  if(modal==='settings')return box('设置',row(...Object.entries({sound:'音效',fx:'特效',guide:'提示'}).map(([k,n])=>btn('toggle:'+k,n+(bk.options[k]?' 开':' 关'),bk.options[k]?'on':'')))+'<p>出牌和选路后自动保存。'+(standalone?'独立试玩档。':'随当前游戏账号保存。')+'</p>'+row(!standalone&&view==='run'&&!r?.charter&&!r?.practice&&!dock.spectator()?btn('trade:orders','今日商单','tradeBtn'):'',btn('partners','搭档立绘'),r?.tape&&!r.tape.full&&!r.testBranch&&view==='run'?btn('dock:current','分享航迹'):'',view==='run'&&r&&!r.practice&&r.screen!=='result'?btn('abandon','放弃本局'):'',btn('exit','保存并返回')),'smallbox');
- return box('行舟指南',(standalone?'<p>独立试玩档与万史杀主账号分开。需要通商时，从万史杀大厅进入山海劫。</p>':'<h3>通商行</h3><p>从首页或开航设置进入。正规通关获得元宝、声望、经验和航印，首胜军令直接放进主账号的行囊。补给永久解锁，可自由装卸。今日同航与百劫令禁用补给。</p>')+'<h3>咒潮 · 528 式</h3><p>开新航时生效。每轮可从备式中主动打一张锋、御或术，补足牌型。敌方会吟唱或在原招后附术。点战场上的法术名，或选一张手牌截咒。看清哪种牌免费，再决定是封存它、拿来防守还是留气净除污染。污染只影响当前战斗，收势时仍在手中才会发作。详情可在敌谱搜索招名或污染牌名。旧航迹和百劫令保留原规则。</p><h3>猎航</h3><p>自定航程和同舟可开启。每海前三个岔口，宿敌会预判你的路线并派兵。点军情可以探旗或反伏。夺旗更多的一方能改变首领的第一招。</p><h3>镇海司</h3><p>在首页反过来指挥怪物，挑战 24 海的 72 关。在试招台选「守关」可以自选阵容。选招、换序、设伏后点下令，战报会对照军师在同一局面的选择。</p><h3>同舟与自定航程</h3><p>首页可选择同舟或自定航程，独立保存。两至四席共用一副旗舰牌组与生命，按回合轮流掌舵。其他席位先发号令，舵手打出同类牌可呼应。打开「航海志」可回看和接手新航程。</p><h3>逆潮残局</h3><p>首页可直接练习 144 道一回合挑战。在战绩详情或单人航程结算后选择「逆转一回合」，将已发生的战局变为个人挑战。关卡沿用原局牌序，可撤步、看提示或换个解法。</p><h3>反读敌阵</h3><p>第二回合起，从敌情手册进入反读。敌人结合这趟航程里的公开战况，预判你的应对。可以支付 2 默契立约，达成条件后收回，并在下一回合多得 1 气。</p><h3>破印与借力</h3><p>24 片海域新增 528 名印兽。每逢偶数轮，点敌人看破印条件。收势时达成可获 7 甲，并造成其生命上限 10% 的穿甲伤害，最多 36 点。失手时，仍存活的印兽在行动后发动咒印。若本轮花气打过两类牌，最后一张手动牌为御且没用支援，收势得 6 甲，用甲完全挡下的攻击会反弹，合计最多 18 点。</p><h3>从第一战开始</h3><p>初航可选一叶舟 · 惊涛。第一阶的攻血已超过旧版无归。每阶都有施压与设伏。按施压提示依次出牌，收势时可获得 9 甲并反击。悬停或长按敌人查看本轮伤害、护甲抵挡与增减益，点敌人可展开敌情并锁定目标。点手牌看结算，再点一次出牌。也可拖到敌人身上。每回合通常 3 气，抽 5 张，手牌上限 10。结束后丢弃非留手牌，抽空时重洗弃牌。焚牌本战不再洗回。</p><p>敌人头顶显示本轮行动。甲挡伤，通常下轮清空。每张牌对同一敌人首击完整享受力量、星痕、蓄锋。后续段获得力量与星痕之和的一半，最多 2 点。坚守提高牌给的甲。虚弱降低攻击 25%，破绽使受击提高 35%。毒在轮末穿甲扣血，回春回复生命，二者与星痕每轮减一。机巧每点在轮末贡献 1 伤，打向一个随机敌人。反刺按攻击段反击。</p><h3>逆鳞与镜海</h3><p>精英和首领会亮出招谱。按顺序连续打出对应牌型，跨回合有效，寄潮兑现时可代替任意一格。点招谱，选择花一枚罗盘让首敌停手，或偷师存入招匣。每场可免费施展一次已存的招，用后消失。四章以上通关后可以额外挑战镜海，失败仍然保留本局结局。</p><h3>改写下一轮</h3><p>选牌后点寄潮，提前支付减免后的费用。延后一或两轮会减少一或两气，开局自动打出，原目标死亡会改打存活敌人。每轮限寄一张。拨针花一个罗盘迫使敌人换下一招，与海图转向共用。同一张实体牌反复回手，从本轮第三次打出起，每次多花 1 气，最多多花 4 气。不同副本分别计算，寄潮和复刻免加费。每轮最多出 24 张。</p><p>每三张触发船令。'+S.linkRule(view==='run'?r:null)+'点花火打群体、掩护挡伤，或攒满六点合击。通过营火、铸坊、行商合并两张牌，按先后顺序生效。</p><p>点手牌的「详解」可读术语和移牌，把目标放在最左端。战斗奇珍需要在行囊中装备，最多同时 6 至 8 件。生命上限最高比初始多 36。首领之后可选传承，失败重组牌组。每轮首张合契牌减 1 气，后续合契牌按原价，最高 4 气。完成家书、星路或悬赏，可以解锁不同结局，共 22 种。数字键选牌，回车打出，空格结束，Esc 返回。</p>'+row(btn('chants','船令列表'),btn('partners','双星同行')))
+ return box('行舟指南',(standalone?'<p>独立试玩档与万史杀主账号分开。需要通商时，从万史杀大厅进入山海劫。</p>':'<h3>通商行</h3><p>从首页或开航设置进入。正规通关获得元宝、声望、经验和航印，首胜军令直接放进主账号的行囊。补给永久解锁，可自由装卸。今日同航与百劫令禁用补给。</p>')+'<h3>船长绝技</h3><p>出航前在试招中查看蓄势条件。战斗时点「备式」查看进度和实际效果预估。蓄满后，花气施展或留到下轮。绝技与备式每轮只能选一，每战限用一次绝技。</p><h3>咒潮 · 528 式</h3><p>开新航时生效。每轮可从备式中主动打一张锋、御或术，补足牌型。敌方会吟唱或在原招后附术。点战场上的法术名，或选一张手牌截咒。看清哪种牌免费，再决定是封存它、拿来防守还是留气净除污染。污染只影响当前战斗，收势时仍在手中才会发作。详情可在敌谱搜索招名或污染牌名。旧航迹和百劫令保留原规则。</p><h3>猎航</h3><p>自定航程和同舟可开启。每海前三个岔口，宿敌会预判你的路线并派兵。点军情可以探旗或反伏。夺旗更多的一方能改变首领的第一招。</p><h3>镇海司</h3><p>在首页反过来指挥怪物，挑战 24 海的 72 关。在试招台选「守关」可以自选阵容。选招、换序、设伏后点下令，战报会对照军师在同一局面的选择。</p><h3>同舟与自定航程</h3><p>首页可选择同舟或自定航程，独立保存。两至四席共用一副旗舰牌组与生命，按回合轮流掌舵。其他席位先发号令，舵手打出同类牌可呼应。打开「航海志」可回看和接手新航程。</p><h3>逆潮残局</h3><p>首页可直接练习 144 道一回合挑战。在战绩详情或单人航程结算后选择「逆转一回合」，将已发生的战局变为个人挑战。关卡沿用原局牌序，可撤步、看提示或换个解法。</p><h3>反读敌阵</h3><p>第二回合起，从敌情手册进入反读。敌人结合这趟航程里的公开战况，预判你的应对。可以支付 2 默契立约，达成条件后收回，并在下一回合多得 1 气。</p><h3>破印与借力</h3><p>24 片海域新增 528 名印兽。每逢偶数轮，点敌人看破印条件。收势时达成可获 7 甲，并造成其生命上限 10% 的穿甲伤害，最多 36 点。失手时，仍存活的印兽在行动后发动咒印。若本轮花气打过两类牌，最后一张手动牌为御且没用支援，收势得 6 甲，用甲完全挡下的攻击会反弹，合计最多 18 点。</p><h3>从第一战开始</h3><p>初航可选一叶舟 · 惊涛。第一阶的攻血已超过旧版无归。每阶都有施压与设伏。按施压提示依次出牌，收势时可获得 9 甲并反击。悬停或长按敌人查看本轮伤害、护甲抵挡与增减益，点敌人可展开敌情并锁定目标。点手牌看结算，再点一次出牌。也可拖到敌人身上。每回合通常 3 气，抽 5 张，手牌上限 10。结束后丢弃非留手牌，抽空时重洗弃牌。焚牌本战不再洗回。</p><p>敌人头顶显示本轮行动。甲挡伤，通常下轮清空。每张牌对同一敌人首击完整享受力量、星痕、蓄锋。后续段获得力量与星痕之和的一半，最多 2 点。坚守提高牌给的甲。虚弱降低攻击 25%，破绽使受击提高 35%。毒在轮末穿甲扣血，回春回复生命，二者与星痕每轮减一。机巧每点在轮末贡献 1 伤，打向一个随机敌人。反刺按攻击段反击。</p><h3>逆鳞与镜海</h3><p>精英和首领会亮出招谱。按顺序连续打出对应牌型，跨回合有效，寄潮兑现时可代替任意一格。点招谱，选择花一枚罗盘让首敌停手，或偷师存入招匣。每场可免费施展一次已存的招，用后消失。四章以上通关后可以额外挑战镜海，失败仍然保留本局结局。</p><h3>改写下一轮</h3><p>选牌后点寄潮，提前支付减免后的费用。延后一或两轮会减少一或两气，开局自动打出，原目标死亡会改打存活敌人。每轮限寄一张。拨针花一个罗盘迫使敌人换下一招，与海图转向共用。同一张实体牌反复回手，从本轮第三次打出起，每次多花 1 气，最多多花 4 气。不同副本分别计算，寄潮和复刻免加费。每轮最多出 24 张。</p><p>每三张触发船令。'+S.linkRule(view==='run'?r:null)+'点花火打群体、掩护挡伤，或攒满六点合击。通过营火、铸坊、行商合并两张牌，按先后顺序生效。</p><p>点手牌的「详解」可读术语和移牌，把目标放在最左端。战斗奇珍需要在行囊中装备，最多同时 6 至 8 件。生命上限最高比初始多 36。首领之后可选传承，失败重组牌组。每轮首张合契牌减 1 气，后续合契牌按原价，最高 4 气。完成家书、星路或悬赏，可以解锁不同结局，共 22 种。数字键选牌，回车打出，空格结束，Esc 返回。</p>'+row(btn('chants','船令列表'),btn('partners','双星同行')))
 }
+let paintedFight;
 function render(){
  hideScout();endReading=null;clearTimeout(toastTimer);$('#toast').classList.remove('shown');
  const setupTop=view==='setup'?$('.setup')?.scrollTop||0:0;
@@ -1088,14 +1094,21 @@ function render(){
  main.className=view+(dock.film?' viewing':'')+(view==='run'&&r?.fleet?' modeCrew':'')+(combat?' combat'+(r.sea>=12?' far':''):'')+(!bk.options.fx?' still':'');
  main.style.setProperty('--bg',image(bg));
  const content=view==='fort'?watch.render():view==='home'?home():nav()+(view==='setup'?setup():combat?fight():other());
- main.innerHTML=content+pop();
+ const overlay=pop();
+ // Opening, paging and dismissing enemy / reserve details must leave the
+ // underlying hand, decoded monsters and any running movement in place.
+ if(combat&&content===paintedFight&&main.querySelector('.fight')){
+  main.querySelector(':scope > .veil')?.remove();
+  if(overlay)main.insertAdjacentHTML('beforeend',overlay)
+ }else main.innerHTML=content+overlay;
+ paintedFight=combat?content:null;
  S.motion?.sync(main);
  if(setupTop&&$('.setup'))$('.setup').scrollTop=setupTop;
  if(helmTop&&$('.setup .helm'))$('.setup .helm').scrollTop=helmTop;
  if(fortScroll){const el=$('.watchPlan,.watchMap,.watchPaper');if(el)el.scrollTop=fortScroll}
  if(dialogTop&&$('.modal .inside'))$('.modal .inside').scrollTop=dialogTop;
  if(combat){
-  if(bk.options.fx)S.motion?.warm(A,r.hero);
+  if(bk.options.fx)S.motion?.warm(A,r.hero,r.b);
   if(!modal)warmHand(r.b);
   const h=$('.hand');
   if(h){

@@ -11,7 +11,7 @@
   ['signal','ballot','rig','delay','pin','equip']
  ];
  const specials=['remove','up','copy','gem','fuse'];
- const ops=[...groups.flat(),'craft','aim','hunt','interrupt','reserve'];
+ const ops=[...groups.flat(),'craft','aim','hunt','interrupt','reserve','surpass'];
  const check=(ok,msg='航迹中的操作不适用')=>{if(!ok)throw Error(msg)};
  const valid=S.harbor.valid;
  const index=(i,n,otherwise=0)=>valid(i,n)?i:otherwise;
@@ -25,7 +25,7 @@
   const key=ops.indexOf(a);check(key!==-1,'无法记录的操作 '+a);
   const id=codes[key];
   if(a==='craft'){check(specials.includes(i)&&Array.isArray(j));return id+integer(specials.indexOf(i))+integer(j[0])+integer(j[1])}
-  if(groups[0].includes(a))return id;
+  if(a==='surpass'||groups[0].includes(a))return id;
   check(Number.isSafeInteger(i));
   if(a==='hunt'||a==='interrupt'||a==='reserve'||groups[1].includes(a))return id+integer(i);
   if(a!=='equip'&&!(a==='pin'&&i===-1))check(Number.isSafeInteger(j));
@@ -50,7 +50,7 @@
     check(type&&valid(x,4093)&&(type!=='fuse'&&type!=='gem'||valid(y,4093)));
     out.push([a,type,[x,y]]);continue
    }
-   if(groups[0].includes(a)){out.push([a]);continue}
+   if(a==='surpass'||groups[0].includes(a)){out.push([a]);continue}
    const i=integer();check(i!=null);
    if(a==='hunt'||a==='interrupt'||a==='reserve'||groups[1].includes(a)){out.push([a,i]);continue}
    const j=integer();check(j!=null||a==='equip'||a==='pin'&&i===-1);
@@ -136,7 +136,7 @@
   return {version:parts[0],start:setup,data:parts[2],count:actions.length}
  }
  const label={
-  reserve:'备式',interrupt:'截咒',hunt:'猎航',quit:'返港',leave:'离开',pass:'放弃悬赏',forecast:'重绘海图',heal:'休整',bless:'祈福',bottle:'收药',reflection:'进入镜海',
+  surpass:'绝技',reserve:'备式',interrupt:'截咒',hunt:'猎航',quit:'返港',leave:'离开',pass:'放弃悬赏',forecast:'重绘海图',heal:'休整',bless:'祈福',bottle:'收药',reflection:'进入镜海',
   end:'结束回合',wager:'反读立约',clock:'拨针',echo:'继承',draftBack:'撤回选牌',draftDone:'确定起手',take:'取珍',area:'选海',rotate:'换位',go:'靠岸',vow:'立誓',mirror:'取影',option:'事件抉择',blood:'换牌',buy:'交易',pick:'战利品',train:'过章',ending:'选择结局',target:'锁定',left:'移到最左',play:'出牌',aim:'出牌',steal:'拆招',assist:'搭档',potion:'用药',discard:'弃药',draft:'轮选',signal:'号令',ballot:'议航',rig:'换令',delay:'寄潮',pin:'标记',equip:'换装',craft:'锻造'
  };
  function explain(r,step){
@@ -150,6 +150,7 @@
    if(e?.[aim])x+=' → '+S.foes[e[aim].id].name
   }else if(a==='go')x=S.nodes[r.map[r.row][i].kind][0];
   else if(a==='area')x=S.seas[i].name;
+  else if(a==='surpass')x=S.ultimates[r.hero].name;
   else if(a==='reserve')x=S.label(S.sorcery.forms[i]);
   else if(a==='interrupt')x=b?.hand[i]?S.label(b.hand[i]):'';
   else if(a==='hunt')x=i===0?'探旗':i===1?r.hunt?.lock?.reverse?'收回反伏':'布置反伏':'首领起手 · '+(r.hunt?.final?.moves?.[i-2]||'调令');

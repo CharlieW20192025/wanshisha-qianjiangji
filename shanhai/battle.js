@@ -20,6 +20,7 @@ function track(a,id){if(!a.includes(id))a.push(id)}
 function note(r,s){r.log.push(s);if(r.log.length>36)r.log.shift()}
 function fx(r,type,index,n){if(r.b.fx.length<48)r.b.fx.push({type,index,n})}
 function thread(r,n=1){
+ if(r.surge&&r.b&&!r.b.unleashed)r.b.renown=Math.min(ultimates[r.hero].need,(r.b.renown||0)+n);
  const s=r.stat;s.thread=(s.thread||0)+n;
  if(s.thread>=S.stories[r.hero][2]&&s.thread-n<S.stories[r.hero][2]){
   const title=S.stories[r.hero][0];fx(r,'word',-1,'家书 · '+title);note(r,'家书「'+title+'」已写完，通关后可选择专属结局。')
@@ -723,6 +724,7 @@ function mirrorCast(r,queue){
 
 function cast(r,c,delayed=false,paid=0){
  const b=r.b,p=b.p,t=cardType(c),e=target(r);
+ const armored=p.armor>0;
  b.hits={};b.delayed=delayed;b.playing=t;
  delete c.light;delete c.held;
  c.visits=(c.castAt===b.turn?c.visits||0:0)+1;c.castAt=b.turn;
@@ -782,7 +784,7 @@ function cast(r,c,delayed=false,paid=0){
  }
  b.boost=0;
  if(!c.reserveForm){if(c.memory||flag(c,'exhaust'))burn(r,c);else b.dis.push(c)}
- if(r.hero>=12&&!delayed&&r.hp>0&&['锋','御','术'].includes(t)){
+ if(r.hero>=12&&r.hero<16&&!delayed&&r.hp>0&&['锋','御','术'].includes(t)){
   if(b.songTurn!==b.turn){b.songTurn=b.turn;b.songChain='';b.sung=false}
   if(!b.sung){
    const last=b.songChain.slice(-1);b.songChain+=t;
@@ -801,6 +803,37 @@ function cast(r,c,delayed=false,paid=0){
     b.sung=true;thread(r);fx(r,'word',-1,S.heroes[r.hero].skill);
     note(r,S.heroes[r.hero].skill+' · '+(r.hero===12?'穿甲 3，每段减伤 1':r.hero===13?'全敌各 2，得 2 甲':r.hero===14?'得 4 甲，下轮多 1 气':def?'抽 1 张，得 2 甲':'施毒 3'))
    }
+  }
+ }
+ // 每轮以实际支付、出牌前护甲与原锁定目标判定。延迟兑现不重复计数。
+ if(r.hero>=16&&!delayed&&r.hp>0&&['锋','御','术'].includes(t)){
+  let triggered=false,word='';
+  if(r.hero===16){
+   if(b.beatTurn===b.turn&&b.beatCost===paid&&paid>0&&b.beatDone!==b.turn){
+    b.beatDone=b.turn;guard(r,3);op(r,'cut',1,e);triggered=true;word='得 3 甲'+(e?.hp?'，目标每段减伤 1':'')
+   }
+   b.beatCost=paid;b.beatTurn=b.turn
+  }else if(r.hero===17){
+   if(flair&&b.threadRound!==b.turn){b.threadRound=b.turn;b.threadMark=e?.i;b.pulled=false}
+   if(def&&b.threadRound===b.turn&&!b.pulled){
+    const tied=b.enemies[b.threadMark];
+    if(tied?.hp>0){b.pulled=true;damage(r,tied,4,true);word='牵动'+foes[tied.id].name+'，穿甲 4';triggered=true}
+   }
+  }else if(r.hero===18&&blade&&paid>=2&&b.spearTurn!==b.turn){
+   b.spearTurn=b.turn;
+   if(armored){wave(r,3);word='横扫全敌各 3 点'}else{guard(r,5);word='得 5 甲'}
+   triggered=true
+  }else if(r.hero===19){
+   if(def)b.powder=Math.min(2,(b.powder||0)+1);
+   if(blade&&b.powder&&e?.hp>0){
+    const n=b.powder;b.powder=0;let hitCount=0;
+    while(hitCount<n&&e.hp>0){damage(r,e,2,true);hitCount++}
+    triggered=true;word='发射 '+hitCount+' 发，每发穿甲 2'
+   }
+  }
+  if(triggered){
+   thread(r);fx(r,'word',-1,S.heroes[r.hero].skill);
+   note(r,S.heroes[r.hero].skill+' · '+word)
   }
  }
  if(r.hero===0&&blade&&v===3){thread(r);damage(r,target(r),2);if(b.played===3)draw(r,1)}
@@ -989,6 +1022,68 @@ function foeAct(r,e,a,queue,hitLog){
 function tideHit(r){
  return (r.b.sky===6&&r.b.turn%3===0?3:0)+(r.sea===7&&r.b.turn%3===0?6:0)+(hazard(r,8)&&r.b.turn%2===0?5:0)
 }
+// 绝技由家书进度蓄势。只读取当前战斗的进度，不改变出牌序列或影响旧局的随机流。
+// 伤害走 damage / status 结算，所有额外消耗和收益都在 preview 的副本中同步演算。
+const ultimates=[
+ ['燕分沧浪',1,1,'同一轮出第 3 张锋','向目标打 3 次，每次 3 点。目标提前倒下时，余下的刀会追击下一名敌人。',
+  r=>{for(let i=0;i<3;i++)damage(r,target(r),3)}],
+ ['海上长城',1,2,'完全挡下攻击','先获 6 甲，再令目标受到现有护甲一半的伤害，向下取整，最多 9 点。',
+  (r,e,p)=>{guard(r,6);damage(r,e,Math.min(9,Math.floor(p.armor/2)))}],
+ ['百蕊回春',1,2,'每轮首次施毒','取目标现有毒层数，至多 6 层，造成等量穿甲伤害并回复等量生命。毒层不消耗。',
+  (r,e)=>{const v=Math.min(6,e.poison||0);damage(r,e,v,true);heal(r,v)},(r,e)=>!e.poison?'目标尚未中毒':''],
+ ['潮声入梦',1,1,'同轮额外抽到第 2 张牌','抽 2 张。下一轮额外获得 1 气和 4 甲。',
+  (r,e,p)=>{draw(r,2);adjust(p,'charge',1);adjust(p,'shield',4)}],
+ ['浴火金莲',1,2,'每轮首次失血','每损失 5 生命提升 1 点火势，至多 4 点。对全体造成 4 点加火势的伤害。回复 3 生命。',
+  r=>{wave(r,4+Math.min(4,Math.floor((r.max-r.hp)/5)));heal(r,3)}],
+ ['弩雨归巢',1,2,'机巧齐射','以机巧值加 1 为每箭威力，最多 5 点，瞄准目标连射 3 箭。目标倒下时停射。',
+  (r,e,p)=>{const n=Math.min(5,p.forge+1);for(let i=0;i<3;i++)damage(r,e,n)}],
+ ['星垂四野',1,2,'对带星痕的敌人首击','全敌各添 1 星痕，再按各自星痕层数的 3 倍受到穿甲伤害，每名最多 9 点。',
+  r=>{for(const e of alive(r)){applyEnemy(r,e,'mark',1);damage(r,e,Math.min(9,3*e.mark),true)}}],
+ ['焚字成城',1,2,'焚去牌','每有一张焚牌便获得 2 甲，最多 10 甲。把焚牌堆顶的 1 张牌取回手中。',
+  (r,e,p,b)=>{guard(r,Math.min(10,b.ashes.length*2));fillHand(r,b.ashes.pop())},
+  (r,e,p,b)=>!b.ashes.length?'焚牌堆为空':b.hand.length>=10?'手牌已满':''],
+ ['望舒照海',1,1,'主动换潮','依当前潮位出招。涨潮时造成 10 点穿甲伤害，退潮时获得 9 甲。随后自动翻转潮位。',
+  (r,e,p,b)=>{if(b.high)damage(r,e,10,true);else guard(r,9);flip(r,!b.high,false)}],
+ ['千金一掷',1,2,'花费筹码','清除至多 3 点欠据。获得 2 筹码，再对目标造成 5 点伤害。每消去 1 点欠据，追加 2 点。',
+  (r,e,p)=>{const paid=Math.min(3,p.debt||0);p.debt-=paid;adjust(p,'chip',2);damage(r,e,5+paid*2)}],
+ ['雁门合围',1,1,'改变军阵','锋阵时每名军卒对全敌造成 2 点伤害。守阵时每人提供 2 甲，再补充 1 名军卒。',
+  (r,e,p,b)=>{if(b.front)wave(r,2*p.soldier);else{guard(r,2*p.soldier);op(r,'soldier',1,e)}}],
+ ['蝶渡三更',1,2,'唤醒梦蝶','获得 2 梦蝶，随即唤醒至多 3 只。每只穿甲 3 点，最后抽 1 张。',
+  (r,e,p)=>{adjust(p,'butterfly',2);op(r,'awaken',3,e);draw(r,1)}],
+ ['霜刃照夜',1,1,'御后紧接锋','双刀各穿甲 4 点。若目标本轮已有减攻，再使其每段少打 2。',
+  (r,e)=>{if(e.cut>0)adjust(e,'cut',2);damage(r,e,4,true);damage(r,e,4,true)}],
+ ['日轮西返',1,2,'连打两张锋','飞轮去回各打全体 3 点。若只剩一个敌人，回收时再得 4 甲。',
+  r=>{wave(r,3);wave(r,3);if(alive(r).length===1)guard(r,4)}],
+ ['一曲江南',1,1,'打齐锋、御、术','按本轮已打出的牌型结算。出过锋，穿甲 4 点。出过御，得 4 甲。出过术，抽 1 张。',
+  (r,e,p,b)=>{if(b.types.锋)damage(r,e,4,true);if(b.types.御)guard(r,4);if(b.types.术)draw(r,1)},
+  (r,e,p,b)=>!b.played?'本轮还没出牌':''],
+ ['鸦引归途',1,1,'术后接锋或御','目标有毒时，传播最多 3 层毒给其余敌人，对目标穿甲 6 点。无毒时获得 6 甲与 1 净障。',
+  (r,e,p)=>{if(e.poison){for(const other of alive(r))if(e!==other)venom(r,other,Math.min(3,e.poison));damage(r,e,6,true)}else{guard(r,6);adjust(p,'ward',1)}}],
+ ['九霄擂阵',1,2,'打出同费连拍','为全敌敲下震雷，各打 4 点。接着将每个敌人本轮的每段伤害减少 2。',
+  r=>{wave(r,4);for(const e of alive(r))adjust(e,'cut',2)}],
+ ['红线换命',1,1,'牵动丝线','令目标与本轮系线者各受 5 点穿甲伤害。若为同一名敌人则打两次。线已断时只命中目标。',
+  (r,e,p,b)=>{const tied=b.enemies[b.threadMark];damage(r,e,5,true);if(b.threadRound===b.turn)damage(r,tied,5,true)}],
+ ['鹤过孤峰',2,1,'实付至少 2 气出锋','对目标穿甲 11 点。若击破，获得 8 甲。若目标仍存活，施加 2 层破绽。',
+  (r,e)=>{damage(r,e,11,true);if(e.hp>0)applyEnemy(r,e,'open',2);else guard(r,8)}],
+ ['绯帆齐射',1,2,'用锋牌点炮','消耗全部炮弹，每发对全敌造成 4 点伤害。若空膛，则装满 2 发并获得 4 甲。',
+  (r,e,p,b)=>{if(!b.powder){b.powder=2;guard(r,4)}else{const n=b.powder;b.powder=0;for(let i=0;i<n;i++)wave(r,4)}}]
+].map(([name,cost,need,goal,desc,execute,lock])=>({name,cost,need,goal,desc,execute,lock}));
+function technique(r){
+ const b=r.b,d=ultimates[r.hero],e=b&&target(r);
+ if(!d||!r.surge||!b||r.screen!=='fight'||!e||r.hp<=0)return null;
+ const count=Math.min(d.need,b.renown||0);
+ const why=b.unleashed?'本战已用':count<d.need?'蓄势 '+count+' / '+d.need:b.formUsed!=null?'本轮已用备式':b.qi<d.cost?'气力不足':d.lock?.(r,e,b.p,b)||'';
+ return {d,count,why}
+}
+function releaseArt(r){
+ const state=technique(r);
+ if(!state||state.why)return false;
+ const {d}=state,b=r.b,e=target(r);
+ b.unleashed=true;b.formUsed=3;b.qi-=d.cost;b.spent+=d.cost;
+ fx(r,'word',-1,d.name);note(r,S.heroes[r.hero].name+' · '+d.name+'　消耗 '+d.cost+' 气');
+ d.execute(r,e,b.p,b);return true
+}
+S.ultimates=ultimates;S.technique=technique;
 function finish(r){
  const b=r.b;
  if(r.hp<=0){S.gameOver(r,false,foes[alive(r)[0]?.id]?.name||'潮劫');return true}
@@ -1324,6 +1419,8 @@ function fightAction(r,action,i,j,onUnit){
   if(!S.admiral?.commit(r))return rejectAction(b,previousFX)
  }else if(action==='steal'){
   if(!steal(r,i))return rejectAction(b,previousFX)
+ }else if(action==='surpass'){
+  if(!releaseArt(r))return rejectAction(b,previousFX)
  }else if(action==='reserve'){
   if(!r.surge||!Number.isSafeInteger(i)||!magic.canForm(r,i))return rejectAction(b,previousFX);
   const c={...magic.forms[i]},amount=playCost(r,c);

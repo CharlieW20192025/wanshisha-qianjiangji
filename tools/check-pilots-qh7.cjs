@@ -5,7 +5,61 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 for(const file of ['cards','atlas','world','realms','lore','chart','omens','omen-roll','sorcery','battle','marshal','oracle','council','run','trade','harbor','fleet','pursuit','chronicle','retake','cases','riddles','garrison','outpost','watch','trade-ui','pursuit-ui','ink-tips','ink-guides','ink-voyage'])require('../shanhai/'+file+'.js');
 const S=globalThis.ShanhaiLib;
 const C=S.chronicle;
-for(const [hero,list] of [[12,[1,0]],[13,[0,0]],[14,[0,4,1]],[15,[4,1]],[15,[4,0]]]){
+const id=k=>S.drill({hero:k,diff:0,team:[48,1],seed:42569});
+function play(r,k,arg={}){
+ r.b.hand=[{id:k,...arg}];r.b.qi=20;assert(S.act(r,'play',0),'cannot play '+k)
+}
+assert.deepEqual(C.parse(C.action('surpass')),[['surpass']]);
+for(let i=0;i<S.heroes.length;i++){
+ const r=id(i),b=r.b,t=S.technique(r);assert(t&&t.why);
+ assert.equal(S.act(r,'surpass'),false);
+ b.enemies[0].poison=5;b.ashes=[{id:0}];b.types.锋=1;b.played=1;b.qi=4;b.renown=3;
+ assert.equal(S.technique(r).why,'');
+ const snapshot=structuredClone(r),p=S.preview(r,'surpass');
+ assert.deepEqual(snapshot,r);
+ assert(S.act(r,'surpass'));
+ assert.equal(b.unleashed,true);assert.equal(b.formUsed,3);assert.equal(b.played,1);
+ assert.equal(p.hp,r.hp);assert.equal(p.battle.p.armor,b.p.armor);
+ assert.deepEqual(p.battle.enemies,b.enemies);
+ assert.equal(S.act(r,'surpass'),false);
+ for(let n=0;n<3;n++)assert.equal(S.act(r,'reserve',n),false);
+ assert(S.act(r,'end'));assert.equal(S.act(r,'surpass'),false);
+ const s=id(i);s.b.renown=3;s.b.qi=0;assert.equal(S.act(s,'surpass'),false);
+ s.b.qi=6;assert(S.act(s,'reserve',0));assert.equal(S.act(s,'surpass'),false)
+}
+{
+ const r=id(16);play(r,0);play(r,1,{light:true});
+ assert(!r.b.renown);play(r,1);assert(!r.b.renown);play(r,0);
+ assert.equal(r.b.renown,1);play(r,0);assert.equal(r.b.renown,1);
+ assert.equal(S.act(r,'surpass'),false);assert(S.act(r,'end'));play(r,1);play(r,0);
+ assert.equal(r.b.renown,2);assert(S.act(r,'surpass'));
+ assert(r.b.enemies.every(e=>e.cut>=2))
+}
+{
+ const r=id(17),[a,b]=r.b.enemies;
+ assert(S.act(r,'target',1));play(r,4);assert.equal(r.b.threadMark,1);
+ assert(S.act(r,'target',0));const hp=b.hp;play(r,1);
+ assert.equal(b.hp,hp-4);const hp0=a.hp;
+ assert(S.act(r,'surpass'));assert.equal(a.hp,hp0-5);assert.equal(b.hp,hp-9);
+ const s=id(17);play(s,4);s.b.enemies[0].hp=0;
+ play(s,1);assert(!s.b.renown)
+}
+{
+ const r=id(18);r.b.p.armor=0;play(r,22);
+ assert.equal(r.b.p.armor,5);assert.equal(r.b.renown,1);
+ const s=id(18);s.b.p.armor=1;play(s,22);assert.equal(s.b.p.armor,1);
+ s.b.enemies[0].hp=1;s.b.enemies[0].soul=0;
+ assert(S.act(s,'surpass'));assert.equal(s.b.p.armor,9)
+}
+{
+ const r=id(19);play(r,1);play(r,1);play(r,1);assert.equal(r.b.powder,2);
+ assert(S.act(r,'end'));assert.equal(r.b.powder,2);
+ const e=r.b.enemies[0];e.hp=1;e.soul=0;e.armor=0;e.veil=false;play(r,0);assert.equal(e.hp,0);assert.equal(r.b.powder,2);
+ play(r,0);assert.equal(r.b.powder,0);assert.equal(r.b.renown,1);play(r,1);play(r,0);
+ assert.equal(r.b.renown,2);assert(S.act(r,'surpass'));assert.equal(r.b.powder,2)
+}
+console.log('PASS all optional finishers, predictions and locks, charge conditions, redirects, dead targets, ammo carry');
+for(const [hero,list] of [[12,[1,0]],[13,[0,0]],[14,[0,4,1]],[15,[4,1]],[15,[4,0]],[16,[1,0]],[17,[4,1]],[18,[1,22]]]){
  const r=S.drill({hero,diff:0,seed:2357,team:[48]});
  assert.equal(r.hero,hero);
  const b=r.b,e=b.enemies[0];b.qi=31;
@@ -25,7 +79,7 @@ for(const [hero,list] of [[12,[1,0]],[13,[0,0]],[14,[0,4,1]],[15,[4,1]],[15,[4,0
  assert.equal(r.stat.thread,2);
  console.log(S.heroes[hero].name,'twice over two rounds',hp,r.hp)
 }
-for(let hero=0;hero<16;hero++){
+for(let hero=0;hero<20;hero++){
  assert.equal(S.endings[S.letterId(hero)][0],S.stories[hero][0]);
  for(let school=-1;school<=3;school++)for(let seed=1;seed<=25;seed++){
   const opts={hero,school,seed,diff:seed%10,mode:1,crew:[hero,12,13,15],open:seed%3};
@@ -45,4 +99,4 @@ for(let hero=0;hero<16;hero++){
   }
  }
 }
-console.log('PASS 2000 seeded starters, fleets, drafts, replay and 8000 offers');
+console.log('PASS 2500 seeded starters, fleets, drafts, replay and 10000 offers');
