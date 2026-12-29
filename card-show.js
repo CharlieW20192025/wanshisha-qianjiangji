@@ -564,6 +564,7 @@ const CardShow = (() => {
       y-=unit*9*h;s+=spread;z=mix(z,t**1.23,.32)
     }
     const x=clamp(u.x+dx*z-dy/len*s,11,job.w-11);
+    if(job.preview139)return {x,y:u.y+dy*z+42*Math.tanh((dx/len*s+y)/73),angle};
     return {x,y:clamp(u.y+dy*z+dx/len*s+y,11,job.h-11),angle};
   }
   function tail(c,j,t,lite,head,area){
@@ -600,6 +601,7 @@ const CardShow = (() => {
       pen(c,grad,line?2.2*unit:ww);
       if(!line)pen(c,ivory+'b8',1.12*unit)
     }
+    if(j.foil)wake139(c,j,trail,count,t,lite);
     if(lite)return;
     if(skin.id===46||skin.id===38)lightning(c,base.x,base.y,h.x,h.y,t,1,S);
     for(let i=1;i<count;i+=2){
@@ -725,7 +727,10 @@ const CardShow = (() => {
     const tilt=(drop?-.6:.21)*pop*(j.seed%2?1:-1);
     const x=-width/2,y=-height/2;
     c.save();c.globalAlpha*=Math.min(1,.65+5*t,1-.44*smooth((t-.92)/.08));
-    if(!lite)halo(c,P.x,P.y,height*.95,F,.47);
+    if(!lite)halo(c,P.x,P.y,height*.95,glazes139[j.foil]?.[0]||F,.47);
+    if(j.foil&&!lite&&!j.secondary&&t<.82){
+      c.save();c.translate(P.x,P.y);orbit139(c,j.foil,t,height*.76,Motion136.tier()<2);c.restore()
+    }
     c.translate(P.x,P.y);c.rotate(P.angle);c.transform(sx,.04*pop,tilt*.37,1,0,0);
     rect(c,x+2,y+4,width,height,5*unit);c.fillStyle='#030817c0';c.fill();
     rect(c,x,y,width,height,5*unit);c.save();c.clip();
@@ -742,6 +747,7 @@ const CardShow = (() => {
         c.strokeStyle=F;c.lineWidth=unit;c.strokeRect(x+3,y+3,width-6,height-6);
         floral(c,4+skin.form,width*.36,F,S,false,t)
       }
+      if(glazes139[j.foil])back139(c,j.foil,width,height,t,lite||j.secondary);
       if(!lite&&t<.78){
         c.save();c.translate(width*(2.7*t-.95),0);c.rotate(.46);
         const l=c.createLinearGradient(x*.7,0,width*.32,0);
@@ -752,16 +758,210 @@ const CardShow = (() => {
     c.restore();rect(c,x,y,width,height,5*unit);pen(c,drop?'#ffb892':F,Math.max(1.2,unit*1.6));
     c.restore()
   }
-  function foil(c,j,t){
-    if(!j.foil)return;
-    const r=21+t*45;
-    if(j.foil===1)rays(c,7,r,t,i=>{disc(c,2+8*sin(i),-t*14,2.7,'#91fff1');star(c,0,2,5,'#85f5dc')});
-    if(j.foil===2)seal(c,18,-23,-.19,1.1,'#dd335d','#fff1b0');
-    if(j.foil===3)for(let i=-1;i<2;i+=2){
-      ring(c,0,0,r*1.2,r*.41,'#c894ff',2,t+i*.69);
-      star(c,cos(t*TAU+i)*r,sin(t*TAU+i)*r*.8,12,'#ffd984',t*PI)
+  // Each foil owns an engraved plate and a moving foreground. Cache the linework,
+  // not a full-screen animation or a separate timer for each card.
+  const glazes139=[null,['#4dffdd','#e5ffd3','#007e86'],['#ff5736','#ffec91','#ba1230'],['#b882ff','#ffd990','#5224b5']];
+  const engravings139=new Map();
+  function engraving139(n){
+    if(engravings139.has(n))return engravings139.get(n);
+    const tile=document.createElement('canvas');tile.width=tile.height=384;
+    const c=tile.getContext('2d');if(!c)return null;
+    c.translate(192,192);c.scale(3,3);c.lineJoin=c.lineCap='round';
+    const [a,b,d]=glazes139[n],gold='#ffda88',milk='#fff9dd';
+    const gradient=(x,y,u,v,...stops)=>{
+      const g=c.createLinearGradient(x,y,u,v);
+      stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));return g
+    };
+    if(n===1){
+      // Swallowtail, with two different cell patterns on the upper and lower wings.
+      for(const k of [-1,1])at(c,0,0,0,k,()=>{
+        const g=gradient(5,12,42,-37,'#052e57','#15acaa','#8ffff1','#00c6bd','#183764');
+        mark(c,'M2 -2 C10 -26 34 -35 55 -39 Q52 -23 43 -15 Q38 -4 23 3 L5 6Z',g,'#a8fff0',1.6);
+        mark(c,'M3 4 Q26 -7 43 3 Q47 12 34 19 L29 22 Q32 31 39 42 Q22 39 17 27 Q9 29 3 9Z',gradient(15,1,36,41,'#035971','#16c3b2','#156371','#beffbb'),a,1.1);
+        mark(c,'M4 2 Q27 -13 53 -37 M20 -9 L22 -23 M29 -15 L31 -29 M38 -22 L41 -33 M24 -10 L38 -10 M11 -3 Q26 3 42 3 M5 5 Q31 12 35 18 M15 8 L21 25 M7 6 Q20 9 35 38',null,'#023856',1);
+        mark(c,'M4 -2 Q12 -20 49 -35 Q23 -24 4 -2M8 7 L38 5 Q30 10 8 7Z',milk);
+        for(let j=0;j<5;j++)disc(c,20+j*6,-22-j*3.1,1.3,j%2?b:milk);
+        for(let j=0;j<4;j++)disc(c,18+5*j,22-2.2*j,1.3,gold);
+        disc(c,29,12,4.1,b);disc(c,29,12,3,d);disc(c,30,11,1.7,'#cefffb');
+        mark(c,'M2 -5 Q5 -19 15 -23',null,b,.9);disc(c,15,-23,1.6,b)
+      },1);
+      mark(c,'M0 -11 Q7 -4 0 25 Q-7 -4 0 -11Z',gold,milk,.9);star(c,0,-4,7,milk);
+    }
+    if(n===2){
+      // Phoenix in repoussé, with individually swept primaries and a square vermilion seal.
+      const flame=gradient(0,-45,0,37,'#fffbc2','#ff9a1d','#d11f19','#ffba3b','#fff4bc');
+      disc(c,0,-6,27,'#be1626');ring(c,0,-6,27,27,gold,1.2);
+      for(const side of [-1,1])at(c,0,0,0,side,()=>{
+        for(let i=0;i<7;i++)at(c,2,0,.15*i,1-.065*i,()=>{
+          mark(c,'M0 5 C24 -7 37 -5 52 -43 Q58 -14 36 -4 Q18 5 0 10Z',flame,'#ffcf65',.8);
+          mark(c,'M6 5 Q42 -7 51 -34 Q42 -9 6 5Z',milk)
+        });
+        mark(c,'M2 6 Q29 19 19 36 Q17 24 6 27 Q24 42 5 56 Q13 38 0 32Z',flame,gold,.8);
+        mark(c,'M1 10 Q28 -12 45 -26 Q27 -4 25 10 L19 6 L18 14 L13 12 L8 18Z',flame,milk,.9);
+      },1);
+      mark(c,'M-2 14 C-16 -3 13 -11 1 -20 Q-7 -26 -18 -19 L-9 -26 L-21 -37 L-4 -31 L-8 -46 L2 -34 L10 -44 L6 -31 C30 -15 -1 -5 6 12 L0 25Z',flame,milk,1.3);
+      disc(c,-4,-25,1.8,'#400723');
+      at(c,0,16,-.11,1,()=>{
+        rect(c,-11,-11,22,22,2);c.fillStyle='#bd0d27';c.fill();pen(c,gold,2);
+        mark(c,'M-8 7 L-8 -7 L7 -7 L7 8 L4 6 M-5 -4 L4 -4 M-5 -1 L4 -1 L4 2 L-4 2 L-4 6 L3 6 M0 -7 L0 1',null,'#fff2ad',1.5)
+      });
+    }
+    if(n===3){
+      // A rotating celestial instrument, with a faceted eight-point compass.
+      disc(c,0,0,38,'#170c48dc');
+      for(const r of [21,33,39,44,53])ring(c,0,0,r,r,r===39?b:'#bd9eff',r===39?1.5:.65);
+      rays(c,72,49,0,i=>{mark(c,i%6?'M0 0 H3':'M-4 0 H5',null,i%6?a:b,i%6?.65:1.35)});
+      rays(c,12,41,0,i=>{mark(c,'M-6 0 L0 -3 L5 0 L0 3Z',i%3?'#7027cd':b,milk,.6)});
+      for(let i=0;i<2;i++)rays(c,4,0,i?0:PI/4,()=>at(c,0,0,0,i?1:.65,()=>{
+        mark(c,'M-9 0 L0 -54 L10 0Z',gradient(0,-52,0,6,milk,b,'#7045fa'),milk,.8);
+        mark(c,'M0 -54 L10 0 L0 8Z',gradient(0,-54,0,5,'#ffdb86','#b567ff','#220969'),gold,.6)
+      }));
+      disc(c,0,0,12,'#21104e');ring(c,0,0,12,12,b,1.6);
+      mark(c,'M0 -11 L8 0 L0 11 L-8 0Z',gradient(-8,6,8,-4,'#3b1799','#f4cdff','#a77aff'),milk);
+      star(c,-2,-1,8,'white')
+    }
+    engravings139.set(n,tile);return tile
+  }
+  function crest139(c,n,x,y,r,angle=0,flap=1){
+    const image=engraving139(n);
+    if(image)at(c,x,y,angle,flap,()=>c.drawImage(image,-r,-r,2*r,2*r),1)
+  }
+  function back139(c,n,w,h,t,quiet=false){
+    const [a,b,d]=glazes139[n];
+    c.save();
+    const rad=w*.48;
+    c.fillStyle=d+'59';c.fillRect(-w/2,-h/2,w,h);
+    disc(c,0,0,rad*.84,'#090d2cbe');
+    ring(c,0,0,rad*.84,rad*.84,b,w*.01);
+    halo(c,0,0,rad*1.6,a,.43);
+    crest139(c,n,0,0,rad,n===3?t*.56:0,n===1?.93+.07*cos(15*t):1);
+    for(let side of [1,-1])at(c,0,0,side===1?0:PI,w/100,()=>{
+      mark(c,'M-47 7 V-65 H47 V7 M-47 -43 L-25 -65 M47 -43 L25 -65 M-31 -64 L0 -54 L31 -64',null,b,1.35);
+      mark(c,'M-40 -44 V-57 H-27 M40 -44 V-57 H27 M-12 -53 L0 -60 L12 -53 L0 -49Z',null,a,1.35);
+      star(c,0,-55,6,b);
+      if(!quiet){const x=42*sin(t*5);halo(c,x,-65,23,a,.9);star(c,x,-65,7,ivory)}
+    });
+    c.restore()
+  }
+  function orbit139(c,n,t,r,quick){
+    const [a,b]=glazes139[n];
+    const k=t*TAU;
+    if(n===1){
+      for(let i=0;i<(quick?3:8);i++){
+        const p=i*2.399+k*.39,z=.5+.5*sin(k*2+i*4);
+        const x=r*.91*cos(p),y=r*.82*sin(p);
+        halo(c,x,y,10+z*9,a,.9);disc(c,x,y,1.5+1.8*z,b);
+        if(quick?i!==1:i%3===0)crest139(c,n,x,y,r*.22,p+1.6,.42+.58*abs(cos(k*2+i)))
+      }
+    }else if(n===2){
+      for(let i=0;i<(quick?3:7);i++){
+        const p=i*2.399+k*.68;
+        ring(c,0,0,r,r,a,2.4,0,p,p+.38);
+        ring(c,0,0,r*.94,r*.94,b,.95,0,p-.24,p+.36);
+        at(c,r*cos(p),r*sin(p),p,r/100,()=>mark(c,'M-2 4 Q-20 -6 9 -40 Q-2 -12 9 -14 Q9 -4 -2 4Z','#ff6833cf',b,1))
+      }
+    }else{
+      for(let i of [-1,1])at(c,0,0,.57*i+.19*sin(k),1,()=>{
+        const p=i*k+(i>0?1:0),col=i>0?a:b;
+        ring(c,0,0,r,r*.42,col+'ae',1.35);
+        ring(c,0,0,r,r*.42,col,2.5,0,p-.78,p);
+        const x=r*cos(p),y=r*.42*sin(p);
+        halo(c,x,y,22,col);disc(c,x,y,4,col);star(c,x,y,11,ivory,.28*k)
+      });
     }
   }
+  function foil(c,j,t,lite=false){
+    const n=j.foil;if(!glazes139[n])return;
+    const [a,b,d]=glazes139[n],u=ease(t*3.5),scale=.35+.65*u;
+    c.save();c.scale(scale,scale);
+    const r=n===3?120:n===2?99:100;
+    halo(c,0,0,r*1.32,d,.94);halo(c,0,0,r*.76,a,.6);
+    if(!lite){
+      const radius=48+ease(t)*77;
+      ring(c,0,0,radius,radius*(n===1?.42:1),a+'88',1.4,n===1?-.2:0);
+      const count=n===3?24:17;
+      for(let i=0;i<count;i++){
+        const angle=2.399*i+t*(n===2?1.1:.42),dist=(54+73*ease(t))*(.72+.28*sin(i*42));
+        const x=cos(angle)*dist,y=sin(angle)*dist;
+        if(n===2)lance(c,x,y,(1-t)*25,3,angle,i%2?a:b);
+        else star(c,x,y,(2+5*abs(sin(7*i+t*8)))*(1-t*.56),i%2?b:a,angle);
+      }
+    }
+    const theta=n===3?-.53*(1-u)+.28*t:n===2?-.3*(1-u):sin(6*t)*.13;
+    const ascent=n===1?18-58*t:n===2?-28*(1-u)-10*t:0;
+    halo(c,0,ascent,65,d,.76);
+    crest139(c,n,0,ascent,n===2?90:78,theta,n===1?.67+.33*abs(cos(10*t)):1);
+    orbit139(c,n,t,r,lite);
+    if(t<.32)halo(c,0,0,154,b,.88*(1-t/.32),9);
+    c.restore()
+  }
+  function wake139(c,j,trail,count,t,lite){
+    const n=j.foil;if(!glazes139[n]||j.secondary)return;
+    const [a,b]=glazes139[n];
+    for(let i=1;i<count;i+=lite?2:1){
+      const pt=trail[i],r=i/count,amp=(1-r)*j.unit;
+      const x=pt.x+sin(7*r-6*t)*23*amp,y=pt.y+cos(8*r+8*t)*26*amp;
+      halo(c,x,y,18*j.unit,a,.73);star(c,x,y,(3+4*r)*j.unit,b,t*4+i);
+      if(i%4===1&&!lite)crest139(c,n,x,y,12*j.unit,1.2*r-t);
+    }
+  }
+
+
+  const stamps139=[];
+  function stamp139(n){
+    if(!stamps139[n]){
+      const canvas=document.createElement('canvas');canvas.width=canvas.height=96;
+      badge139(canvas,n);stamps139[n]=canvas.toDataURL()
+    }
+    return stamps139[n]
+  }
+  function badge139(canvas,n){
+    if(!glazes139[n])return;
+    const c=canvas.getContext('2d');if(!c)return;
+    c.clearRect(0,0,canvas.width,canvas.height);
+    halo(c,48,48,48,glazes139[n][0],.66);
+    crest139(c,n,48,48,47)
+  }
+  // Reuse the battle card, glint, path, and finishing stroke in the inspection window.
+  function sample139(canvas,skin,n,phase,quiet=false){
+    const c=canvas.getContext('2d');if(!c)return;
+    const a=glazes139[n]?.[0]||skin.ink,b=glazes139[n]?.[1]||skin.foil;
+    let job=canvas._sample139;
+    if(!job||job.skin!==skin||job.foil!==n){
+      job=canvas._sample139={preview139:true,skin,foil:n,kind:'play',features:inks[skin.id],unit:1.63,seed:skin.id,big:true,
+        from:{x:121,y:162},to:{x:339,y:168},w:560,h:336,distance:218,bend:0,spellSheet:TablePaint110.warm(skin.id)};
+      sprite(skin.id);
+    }
+    c.setTransform(canvas.width/560,0,0,canvas.height/336,0,0);c.lineCap='round';c.lineJoin='round';
+    c.fillStyle='#040a19';c.fillRect(0,0,560,336);
+    halo(c,280,160,355,a,.28,238);
+    halo(c,280,293,260,b,.22,26);
+    for(let i=0;i<75;i++){
+      const x=(i*173.15)%556,y=(i*197.83)%331;
+      disc(c,x,y,.55+.47*cos(i*12+phase*TAU),i%3?a+'70':b+'99')
+    }
+    for(let r of [1,.86,.67])ring(c,280,290,213*r,34*r,a+'4a',.85);
+    c.save();
+    if(phase<.44||quiet){
+      const t=quiet?.12:phase/.44;
+      const x=280-159*smooth((t-.70)/.30);
+      if(n)at(c,x,163,0,1,()=>orbit139(c,n,phase,148,false));
+      const s=1.23-.23*smooth((t-.73)/.27);
+      at(c,x,162,0,s,()=>movingCard(c,job,{x:0,y:0,angle:quiet?0:sin(t*TAU)*.068},.18+.13*sin(t*TAU),quiet));
+    }else if(phase<.66){
+      const t=(phase-.44)/.22;
+      job.unit=1.63-.48*smooth(t/.37);
+      const p=position(job,t);
+      tail(c,job,t,false,p,{x:560,y:336,r:0,b:0});movingCard(c,job,p,t,false);job.unit=1.63
+    }else{
+      const q=(phase-.66)/.34;
+      c.translate(-59*smooth(q*3),0);
+      c.scale(1,1);job.unit=1.12;arrival(c,job,q,false);job.unit=1.63
+    }
+    c.restore()
+  }
+
+
   const verbs={deal:'发牌',play:'出牌',draw:'摸牌',drop:'弃牌',return:'回收',transfer:'移牌',equip:'装备',judge:'判定'};
   function caption(c,j,P,t,area){
     if(!j.caption||t<.13||t>1.38)return;
@@ -821,6 +1021,9 @@ const CardShow = (() => {
       }
     }
     if(!j.secondary||j.celebrate){
+      if(j.foil&&j.big&&j.spell==null&&!j.celebrate){
+        foil(c,j,t,lite||(!j.preview139&&Motion136.tier()<2));c.restore();return
+      }
       c.save();
       const z=kind==='drop'?.71-.37*t:.45+.55*ease(t*4);
       if(!lite&&kind==='drop'){c.rotate(.35*smooth(t));c.scale(1.5-.52*t,1.5-.72*t)}
@@ -828,7 +1031,7 @@ const CardShow = (() => {
         TablePaint110.frame(c,j.spell??skin.id,t,j.celebrate?146:kind==='drop'?122:kind==='play'?205:146,0,-10,1,j.spellSheet);
       if(!real){c.scale(z,z);vignette(c,skin.id,t,F,S,lite)}
       c.restore();
-      if(!lite)foil(c,j,t)
+      if(j.foil){c.scale(.69,.69);foil(c,j,t,true)}
     }
     c.restore()
   }
@@ -946,7 +1149,7 @@ const CardShow = (() => {
       if(!m.from||!m.to||![m.from.x,m.from.y,m.to.x,m.to.y].every(Number.isFinite))continue;
       const play=m.kind==='play',deal=m.kind==='deal',drop=m.kind==='drop';
       const duration=m.duration||(m.celebrate?100:Math.round(features.duration*(play?1.1:drop?.95:deal?.84:.98)*(eco?.83:1)));
-      const after=m.after||Math.round((play?746:deal?355:drop?478:588)*(eco?.62:1));
+      const after=m.after||Math.round((play?((m.foil??window.W81?.foil?.())?890:746):deal?355:drop?478:588)*(eco?.62:1));
       const start=s.clock+(m.delay??Math.min(315,(deal?44:62)*i));
       const job={...m,features,skin,pixels136:s.ratio,seed:skin.id+i,unit,w:s.w,h:s.h,duration,after,start,
         distance:Math.hypot(m.to.x-m.from.x,m.to.y-m.from.y)||1,
@@ -1274,7 +1477,10 @@ const CardShow = (() => {
       c.save();
       vignette(c,id,landing?clamp(landing+.08):pulse,F,S,lite);
       c.restore();
-      if(finish&&!lite)foil(c,{foil:finish},pulse);
+      if(finish){
+        c.scale(.68,.68);orbit139(c,finish,phase,100,lite||Motion136.tier()<2);
+        if(landing)crest139(c,finish,0,0,54*ease(landing*5),landing*.3)
+      }
       c.restore();
     }
     // Only the dedicated drag overlay calls this. Shared game canvases manage their own clears.
@@ -1355,6 +1561,20 @@ const CardShow = (() => {
       animate(b.root,b.skin,list);
     })
   }
+  const measured138=new WeakSet();
+  function beforePlay138(game,uid){
+    if(!game||lastBattle?.game!==game||!lastBattle.points||document.hidden)return;
+    const root=battleRoot();
+    if(!root||root.classList.contains('hidden'))return;
+    const key=String(uid),el=root.querySelector('#player-hand [data-card-uid="'+CSS.escape(key)+'"]');
+    if(!el)return;
+    // The drag endpoint has its own origin. Taps use the card's current scrolled position.
+    if(released.get(game)?.uid!==key){
+      const pt=center(el,root);
+      if(pt)lastBattle.points.set(key,pt)
+    }
+    measured138.add(el)
+  }
   function capture(game){
     if(!game||lastBattle?.game!==game||!lastBattle?.points||!lastBattle.points.size||document.hidden)return;
     const root=battleRoot(),hand=root?.querySelector('#player-hand');
@@ -1366,7 +1586,7 @@ const CardShow = (() => {
     let box;
     for(const el of hand.querySelectorAll('[data-card-uid]')){
       const uid=el.dataset.cardUid;
-      if(live.has(uid)&&!el.classList.contains('selected'))continue;
+      if(live.has(uid)||measured138.has(el))continue;
       const pt=center(el,root,box||(box=root.getBoundingClientRect()));
       if(pt)lastBattle.points.set(uid,pt)
     }
@@ -1378,6 +1598,6 @@ const CardShow = (() => {
   addEventListener('resize',()=>{for(const root of [...roots]){
     const s=active.get(root);if(s){Motion136.cancel(s.frame);detach(s)}
   }});
-  return {dragBrush,releasePoint,animate,description,disabled,snapshot,open,afterAction,showcase,battle,battlePlay,chosen,stop,faceArt,capture,judge};
+  return {stamp139,badge139,sample139,dragBrush,releasePoint,animate,description,disabled,snapshot,open,afterAction,showcase,battle,battlePlay,chosen,stop,faceArt,capture,beforePlay138,judge};
 })();
 

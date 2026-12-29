@@ -678,10 +678,15 @@ function cascade(t,fall,id){
    const b=surface.getBoundingClientRect();
    const left=Math.max(0,b.left),top=Math.max(0,b.top);
    const width=Math.max(1,Math.min(innerWidth,b.right)-left),height=Math.max(1,Math.min(innerHeight,b.bottom)-top);
-   for(const [k,v] of Object.entries({top,left,width,height}))panel.style.setProperty(k,v+'px','important');
-   panel.style.setProperty('border-radius',getComputedStyle(surface).borderRadius,'important')
-  }
-  w=canvas.clientWidth;h=canvas.clientHeight;
+   const radius=getComputedStyle(surface).borderRadius;
+   for(const [k,v] of Object.entries({top,left,width,height})){
+    if(panel.style[k]!==v+'px')panel.style.setProperty(k,v+'px','important')
+   }
+   if(panel.style.borderRadius!==radius)panel.style.setProperty('border-radius',radius,'important');
+   // This is a borderless fixed panel. Reuse the measured content size instead of
+   // flushing layout a second time after setting its bounds.
+   w=Math.round(width);h=Math.round(height)
+  }else{w=canvas.clientWidth;h=canvas.clientHeight}
   scale=Math.min(devicePixelRatio||1,1.28,Math.sqrt((lite?210000:overlay?380000:800000)/Math.max(1,w*h)));
   const pw=Math.round(w*scale),ph=Math.round(h*scale);
   if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}
@@ -692,6 +697,7 @@ function cascade(t,fall,id){
  function sync(){
   pending=0;
   const modal=current(),tab=tabs.find(visible),prev=surface;
+  window.StellarMotion?.cover(!!modal);
   const titleUp=title.matches('.classic-open:not(.title-hidden):not(.title-exiting)');
   coverOn=!modal&&titleUp;
   activeTab=tab?.id||'';
@@ -708,8 +714,9 @@ function cascade(t,fall,id){
   theme=themeOf(twins?modal.className:modal?.id||surface?.id||'');
   // 实时战斗已有逐帧绘制，进入战场时释放整块装饰画布，弹出升级面板时再启用。
   // Both surfaces already paint the available screen. A second animated full-screen layer burns mobile GPU time.
-  const selfPainted=modal?.matches('#seaGate,#lampGarden,#shan113')||modal?.matches('#show89.lampArcade')&&(matchMedia('(pointer: coarse)').matches||!matchMedia('(pointer: fine)').matches&&navigator.maxTouchPoints>0&&Math.min(innerWidth,innerHeight)<=800);
-  const stop=by('crane-edge')?.open||selfPainted||(!modal&&activeTab==='view-finance'&&!coverOn)||(modal?.matches('#show89.cinema89,#ritual90,#star93,#wss-calendar-modal,#arc104,#ferry110')||!modal&&battle&&!coverOn)||document.hidden||!surface||WssMotion.reduced()||fight||coverOn&&cover.classList.contains('chase-paused')||!titleUp&&!title.classList.contains('title-hidden')&&!modal;
+  const selfPainted=modal?.matches('#seaGate,#lampGarden,#shan113,#ww2-player')||modal?.matches('#show89.lampArcade')&&(matchMedia('(pointer: coarse)').matches||!matchMedia('(pointer: fine)').matches&&navigator.maxTouchPoints>0&&Math.min(innerWidth,innerHeight)<=800);
+  const painting=(lobby&&window.StellarMotion?.managed)||(modal?.id==='wss-bg-gallery-modal'&&by('waPeek')?.hidden===false);
+  const stop=painting||by('crane-edge')?.open||selfPainted||(!modal&&activeTab==='view-finance'&&!coverOn)||(modal?.matches('#show89.cinema89,#ritual90,#star93,#wss-calendar-modal,#arc104,#ferry110')||!modal&&battle&&!coverOn)||document.hidden||!surface||WssMotion.reduced()||fight||coverOn&&cover.classList.contains('chase-paused')||!titleUp&&!title.classList.contains('title-hidden')&&!modal;
   const wash=!stop&&!modal&&overlay&&!battle&&!WssMotion.eco();
   if(wash&&stage.dataset.glow88!==theme){
    stage.dataset.glow88=theme;
@@ -728,7 +735,9 @@ function cascade(t,fall,id){
   if(overlay){
    if(canvas.parentNode!==shadow)shadow.append(canvas);
    if(panel.parentElement!==host)host.append(panel);
-   panel.dataset.scene=modal?.id||surface.id;panel.dataset.theme=theme
+   const scene=modal?.id||surface.id;
+   if(panel.dataset.scene!==scene)panel.dataset.scene=scene;
+   if(panel.dataset.theme!==theme)panel.dataset.theme=theme
   }else{
    panel.remove();if(canvas.parentElement!==host)host.append(canvas)
   }
@@ -766,7 +775,13 @@ function cascade(t,fall,id){
  document.addEventListener('wss-crane-visibility',queue);
  stage.addEventListener('wssweather',queue);window.addEventListener('resize',queue);
  window.addEventListener('w66prefs',()=>{lite=WssMotion.eco();slow=0;queue()});
- window.addEventListener('scroll',()=>{if(overlay&&surface&&surface.matches('section[id^="view-"],#battle-screen'))queue()},{passive:true});
+ let positionFrame=0;
+ window.addEventListener('scroll',()=>{
+  if(positionFrame||!overlay||!surface?.matches('section[id^="view-"],#battle-screen'))return;
+  positionFrame=(globalThis.Motion136?.frame||requestAnimationFrame)(()=>{
+   positionFrame=0;if(overlay&&surface?.isConnected&&frame&&!pending)resize()
+  })
+ },{passive:true});
  matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',queue);
  document.addEventListener('visibilitychange',()=>{if(document.hidden){(globalThis.Motion136?.cancel||cancelAnimationFrame)(frame);frame=last=0;delete stage.dataset.glow88}else queue()});
  sync()

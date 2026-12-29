@@ -81,25 +81,24 @@ function sub(main){
  return list.find(h=>h.f===main.f)||list[0]
 }
 function refresh(kind){
+ if(working||dlg.open)return;
  const w=wallet(),isSub=kind==='sub',main=byID.get(selectedLobbyHeroId);
- if(!isSub&&!same(round))return message('请重新打开选将台');
- if(!w.swap)return supply();
+ if(isSub){
+  if(lobbyMode!=='guozhan'||!main||!HeroPrison.eligible(main.id))return message('请先选择可出战的主将');
+ }else if(!same(round)||!shown.length||$('prematch-draft-modal').classList.contains('hidden'))return message('请重新打开选将台');
+ if(w.swap<1)return supply();
  const banned=new Set(isSub?[main.id,sub(main)?.id]:shown);
  const others=shuffle(pool().filter(h=>!banned.has(h.id)));
  if(!others.length)return message('已无其他可换武将，不消耗换将卡');
- const next=others[0];
- const info=isSub?'更换当前副将【'+sub(main).n+'】':'保留本局身份，替换当前 '+shown.length+' 位候选。武将池较小时，部分候选会保留';
- view('swap','确认换将',`<div class="receive86">${icon('swap')}<div><h3>换将卡 × ${w.swap}</h3><p>${info}。本次消耗 1 张，换将后剩余 ${w.swap-1} 张。</p></div></div><footer><button data-o="close">取消</button><button class="prime86" data-o="swap">消耗 1 张 · 换将</button></footer>`);
- back=()=>{
-  if(!same(owner)||w.rev!==wallet().rev||!HeroPrison.eligible(next.id))return message('候选已变化，请返回重试');
-  if(isSub)w.sub=next.id;
+ working=true;
+ try{
+  if(isSub)w.sub=others[0].id;
   else w.batch=others.slice(0,shown.length).map(h=>h.id).concat(shuffle(shown.slice()).slice(0,Math.max(0,shown.length-others.length)));
   w.swap--;if(!save(w))return;
-  dlg.close();
-  if(isSub){selectedSubHeroId=next.id;updateSelectedSummary()}
+  if(isSub){selectedSubHeroId=w.sub;updateSelectedSummary()}
   else window.redraw86();
-  showToast('换将成功 · 换将卡 −1')
- }
+  showToast('换将成功 · 换将卡 −1 · 剩余 '+w.swap+' 张')
+ }finally{working=false}
 }
 function view(k,title,body){
  screen=k;owner=owns();back=null;
@@ -114,7 +113,7 @@ function supply(){
 function picker(id=lobbyInk137&&selectedLobbyHeroId===1174?Ink137.pick.id:selectedLobbyHeroId){
  const w=wallet(),a=forms137();if(!a.length)return message('暂无可出战武将');
  chosen=a.some(h=>h.id===id)?id:a[0].id;
- view('pick','点将出征',`<div class="search86"><input id="text86" placeholder="姓名、称号、技能或编号" aria-label="搜索可出战武将"><select id="faction86" aria-label="筛选阵营"><option value="">全部阵营</option>${FACTIONS.filter(f=>a.some(h=>h.f===f.id)).map(f=>'<option value="'+f.id+'">'+f.name+'</option>').join('')}</select></div>
+ view('pick','点将出征',`<div class="search86"><input id="text86" placeholder="姓名、称号、技能、性别或编号" aria-label="搜索可出战武将"><select id="faction86" aria-label="筛选阵营"><option value="">全部阵营</option>${FACTIONS.filter(f=>a.some(h=>h.f===f.id)).map(f=>'<option value="'+f.id+'">'+f.name+'</option>').join('')}</select></div>
  <div class="page86"><button class="short86" data-o="close">返回</button><small id="count86"></small><button data-o="prev">上一页</button><button data-o="next">下一页</button></div>
  <div id="list86"></div><div id="chosen86"></div><footer><button data-o="supply">${icon('pick')} 点将卡 × ${w.pick}　补给</button><button class="prime86" data-o="play">${w.pick?'消耗 1 张 · 出战':'前往补给'}</button></footer>`);
  $('text86').oninput=$('faction86').onchange=()=>{page=0;list()};
@@ -123,7 +122,7 @@ function picker(id=lobbyInk137&&selectedLobbyHeroId===1174?Ink137.pick.id:select
 }
 function list(){
  const q=$('text86').value.trim().toLowerCase(),f=$('faction86').value;
- const a=forms137().filter(h=>(!f||h.f===f)&&(!q||[h.n,h.t,...h.s.map(sk=>sk.n),String(h.id)].some(t=>String(t).toLowerCase().includes(q))||findStyle(h,q)));
+ const a=forms137().filter(h=>(!f||h.f===f)&&(!q||WssHeroQuery.match(h,q,q=>([h.n,h.t,...h.s.map(sk=>sk.n),String(h.id)].some(t=>String(t).toLowerCase().includes(q))||findStyle(h,q)))));
  const pages=Math.max(1,Math.ceil(a.length/12));
  page=Math.max(0,Math.min(pages-1,page));
  $('count86').textContent=a.length+' 位可选 · '+(page+1)+' / '+pages;
@@ -149,7 +148,7 @@ dlg.addEventListener('click',e=>{
  if(a==='close'||!same(owner))return dlg.close();
  if(a==='supply')return supply();
  if(a==='play'&&screen==='pick')return launch(chosen,true);
- if(a==='swap'||a==='return')return back?.();
+ if(a==='return')return back?.();
  if(a==='buy'){
   const k=b.dataset.key,w=wallet(),cash=Number(PROFILE.yuanbao);
   const fee=Thursday86.price(price[k]);if(fee!==+b.dataset.quote){supply();return message('价格已变更，请重新确认')}

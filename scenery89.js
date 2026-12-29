@@ -15,7 +15,12 @@
   let tile=el.querySelector('canvas.'+slot);
   if(!tile){
    tile=document.createElement('canvas');tile.className='cameo891 '+slot;
-   tile.width=280;tile.height=200;tile.setAttribute('aria-hidden','true');el.append(tile);
+   const small=slot==='teller891'||slot==='spark891';
+   // The two lobby portraits occupy 28–40 CSS px. Keep at least 2x their display
+   // size on a normal desktop, and leave all larger scene/settlement cels intact.
+   const height=small?Math.max(100,Math.min(200,Math.ceil((devicePixelRatio||1)*10)*5)):200;
+   tile.width=Math.round(height*1.4);tile.height=height;tile.setAttribute('aria-hidden','true');el.append(tile);
+   if(small)tile.getContext('2d').setTransform(tile.width/280,0,0,height/200,0,0)
    entries.set(tile,{visible:false});visible.observe(tile)
   }
   const state=entries.get(tile);
@@ -36,11 +41,18 @@
  function draw(now){
   running=0;if(document.hidden||document.getElementById('show89')?.hasAttribute('open')||document.getElementById('album891')?.hasAttribute('open'))return;
   if(window.Origin136?.covers137?.()){schedule();return}
-  if(now-lastDraw<(window.__WSS_PERF_ECO?64:16)){schedule();return}lastDraw=now;
+  // Lobby miniatures use 76 ms cels. Keep the contact motion interpolated and
+  // preserve the original full cadence for victory and game actors.
+  const front=window.StellarMotion?.front;
+  const step=window.__WSS_PERF_ECO?64:front?1000/30:16;
+  const elapsed=now-lastDraw;
+  if(elapsed<step-.6){schedule();return}
+  lastDraw=now-(elapsed<step*2?Math.max(0,elapsed-step):0);
   // Resolve screen visibility once, without querying every node for each actor.
   let again=false,covered137=null,battle137=false;
   for(const [node,state] of entries){
    if(!state.visible||!node.isConnected)continue;
+   if(front===false&&node.classList.contains('cameo891')&&(node.classList.contains('teller891')||node.classList.contains('spark891')))continue;
    const dialog=node.closest('dialog');
    if(!dialog){
     if(covered137===null){
@@ -95,6 +107,9 @@
   const el=document.getElementById(id);
   if(el)watch.observe(el,{childList:true,attributes:true,attributeFilter:['class','open']})
  }
+ window.addEventListener('wss-hall-visibility',schedule);
+ window.addEventListener('w66prefs',schedule);
+ reduced.addEventListener?.('change',schedule);
  document.addEventListener('close',queue,true);document.addEventListener('visibilitychange',schedule);
  document.addEventListener('click',e=>{
   if(e.target.closest('#twins83 [data-do],#open-poker67,#open-trial67,#gate-ink,#gate-tide,#pavilion67 button'))queue()

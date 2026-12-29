@@ -44,7 +44,27 @@ function deposits(p){
  const positive=n=>Number.isSafeInteger(n)&&n>0?n:0;
  return (p.finance?.fixedDeposits||[]).reduce((n,d)=>n+positive(d?.principal),positive(p.deposit))
 }
-const limit=p=>Math.floor(deposits(p)*3/5);
+// 借款时只保留原先可授信的本金。活期和全部定存共用一个基数，避免拆单、续存或再次借款重复增信。
+function depositCredit(p){
+ const gross=deposits(p),loan=p.finance?.loan;
+ const debt=Math.max(0,Math.ceil(Number(loan?.principal)||0));
+ // 旧贷款没有借款前快照，保守按存款减未还本金计算，不改存款、利息或负债。
+ const base=debt&&Number.isSafeInteger(loan?.depositBase)?Math.max(0,loan.depositBase):0;
+ const excluded=Math.min(debt,Math.max(0,gross-base)),eligible=gross-excluded;
+ return {gross,base,debt,excluded,eligible,legacy:debt>0&&!Number.isSafeInteger(loan.depositBase),limit:Math.floor(eligible*3/5)}
+}
+const limit=p=>depositCredit(p).limit;
+function borrow(p,amount,now=Date.now()){
+ const {eligible,debt}=depositCredit(p);
+ p.finance.loan={...p.finance.loan,principal:debt+amount,borrowedAt:now,depositBase:eligible}
+}
+// 补存先填满不计授信的部分，再凑足缺口。若原有存款曾被取出，恢复到借前基数即按原比例计算。
+function topUp(p,gap){
+ if(gap<=0)return 0;
+ const {gross,base,debt,limit}=depositCredit(p);
+ const target=Math.ceil((limit+gap)*5/3);
+ return target+(target>base?debt:0)-gross
+}
 const ui=new Map();
 function reset(){
  for(const kind of ui.keys()){
@@ -131,5 +151,5 @@ function page(kind,items,p,market,sectors,styles,render,sector='all'){
  host.querySelector('[data-next]').disabled=f.page===pages-1;
  return arr.slice(f.page*size,(f.page+1)*size)
 }
-return {expand,page,limit,deposits,basket,reset,ports}
+return {expand,page,limit,deposits,depositCredit,borrow,topUp,basket,reset,ports}
 })();

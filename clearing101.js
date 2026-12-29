@@ -44,7 +44,7 @@ function lookup(){
 }
 function metrics(c){
  lookup();
- const {f,p,s,macro:m}=c, debt=ceil(num(f.loan?.principal)), gross=Exchange91.deposits(p);
+ const {f,p,s,macro:m}=c, savingsBase=Exchange91.depositCredit(p),debt=savingsBase.debt;
  let bonds=0,funds=0,shares=0,property=0,value=0,notes=0,shorts=0;
  for(const [id,pos] of Object.entries(f.funds||{})){
   const fund=fundMap.get(id),units=num(pos?.shares);
@@ -66,7 +66,7 @@ function metrics(c){
  }
  const guild=f.guild97||{},gain=min(3000,num(guild.profit)*.3,num(guild.wins)*100);
  const bear=m.crisis||['crash','bear'].includes(m.regime);
- const parts={deposit:floor(gross*.6),bond:floor(bonds*.55),fund:floor(funds*(bear?.15:.25)),stock:floor(shares*(bear?.08:.16)),estate:floor(property),guild:floor(gain),notes:floor(notes)};
+ const parts={deposit:savingsBase.limit,bond:floor(bonds*.55),fund:floor(funds*(bear?.15:.25)),stock:floor(shares*(bear?.08:.16)),estate:floor(property),guild:floor(gain),notes:floor(notes)};
  const credit=Object.values(parts).reduce((v,n)=>v+n,0);
  const diversity=Object.values(parts).filter(v=>v>=50).length;
  const risk=min(1.5,debt/max(1,credit));
@@ -82,7 +82,7 @@ function metrics(c){
  }
  const apr=debt?floatApr-delta/debt:floatApr;
  const savings=clamp(m.rates*.2+(score>=690?.002:0),.004,.018)*(m.crisis?.5:1);
- return {value,credit,apr,savings,score,grade,limitParts:parts,floatApr,protectedDebt};
+ return {value,credit,apr,savings,score,grade,limitParts:parts,savingsBase,floatApr,protectedDebt};
 }
 function choice(c){
  const {ui}=c,k=opt(ui,'paper',kinds),days=terms[opt(ui,'term',terms,2)],cost=amountList[opt(ui,'billSize',amountList,1)];
@@ -187,7 +187,7 @@ function act(c,key){
  if(key==='draw'){
   const loan=amountList[opt(c.ui,'size',amountList,1)];
   if(loan<100||debt+loan>limit)throw Error('最低 100，不能超出当前授信');
-  f.loan={...f.loan,principal:debt+loan,borrowedAt:now};p.yuanbao+=loan;
+  Exchange91.borrow(p,loan,now);p.yuanbao+=loan;
   c.impact('finance',.006);return '借入 '+fmt(loan)+' · 新贷款余额 '+fmt(debt+loan);
  }
  if(key==='repay'||key==='redeposit'){
@@ -197,7 +197,7 @@ function act(c,key){
   c.impact('finance',-.004);return (dep?'活期冲贷 ':'现金还贷 ')+fmt(due)+' · 剩余 '+fmt(debt-due);
  }
  if(key==='stabilize'){
-  const amt=ceil(max(0,debt-limit)*5/3);
+  const amt=Exchange91.topUp(p,debt-limit);
   if(!amt||p.yuanbao<amt)throw Error('现银不足或没有缺口');
   p.yuanbao-=amt;p.deposit=(p.deposit||0)+amt;
   return '追加活期 '+fmt(amt)+' 补足当前授信缺口';
@@ -208,9 +208,12 @@ function render(c){
  const {s,p,f,ui,now}=c,r=metrics(c),{debt,limit,cut,capRate,fee,due}=termsFor(c,r);
  const t=choice(c),part=r.limitParts,margin=limit-debt,loan=amountList[opt(ui,'size',amountList,1)];
  const score=stats(['信用等级',r.grade+' · '+r.score],['可用额度',fmt(max(0,margin))],['贷款年化',pct(r.apr)],['活期年化',pct(r.savings)]);
- const warning=margin<0?'<p>授信缺口 '+fmt(-margin)+'，暂停新增借款。可先还贷，或把现银转入活期。</p>'+btn('stabilize','补存 '+fmt(ceil(-margin*5/3)),p.yuanbao<ceil(-margin*5/3)):'';
+ const topUp=Exchange91.topUp(p,-margin),base=r.savingsBase;
+ const warning=margin<0?'<p>授信缺口 '+fmt(-margin)+'，暂停新增借款。可先还贷，或补存足够的自有资金。</p>'+btn('stabilize','补存 '+fmt(topUp),p.yuanbao<topUp):'';
  const profile=box('授信构成',line('负债 / 授信上限',fmt(debt)+' / '+fmt(limit))+bar(debt,max(1,limit))+warning+
- line('活期与定存 · 60%',fmt(part.deposit))+line('国债 · 55%',fmt(part.bond))+line('基金 · 弱市 15%，平时 25%',fmt(part.fund))+line('商股 · 弱市 8%，平时 16%',fmt(part.stock))+
+ line('活期与定存本金',fmt(base.gross))+(base.excluded?line('其中不计授信',fmt(base.excluded)):'')+
+ (base.legacy?'<p>旧贷款缺少借款前记录，按存款减去未还本金计算授信，最低为零。</p>':'')+
+ line('计入授信的本金 '+fmt(base.eligible)+' × 60%',fmt(part.deposit))+line('国债 · 55%',fmt(part.bond))+line('基金 · 弱市 15%，平时 25%',fmt(part.fund))+line('商股 · 弱市 8%，平时 16%',fmt(part.stock))+
  line('经济账户增信',fmt(num(c.other?.cycle?.credit)))+line('持有产业与产业增信',fmt(part.estate+floor(num(c.other?.industry?.credit))))+line('商会盈利与业绩',fmt(part.guild))+line('票据折算',fmt(part.notes))+
  '<p>持仓分散、商会盈利和按期兑付可加分。高负债、空单和危机会扣分。评级决定贷款加点，AA 以上活期加息。</p>');
  const loans=box('借款与冲抵',
@@ -219,7 +222,7 @@ function render(c){
  line('还款比例',radio('repayPct',['25%','50%','100%'],opt(ui,'repayPct',[25,50,100],2)))+
  line('活期余额',fmt(p.deposit||0))+line('计划还款',fmt(due))+line('冲抵后活期',fmt(max(0,p.deposit-due)))+
  list([btn('repay','现银还贷',!due||p.yuanbao<due),btn('redeposit','活期冲贷',!due||p.deposit<due)])+
- '<p>活期冲贷直接扣存款，存款授信会随本金下降。现银还贷保留原存款。</p>');
+ '<p>借款后新增的活期和定存，先扣除未还本金再计算授信。存款照常计息。活期冲贷同时减少存款和负债。</p>');
  const hedging=box('贷款利率保护 · 90 天',
  line('浮动年化 / 已保护本金',pct(r.floatApr)+' / '+fmt(r.protectedDebt))+
  line('新增保护上限',select('capSize',amountList.map((v,i)=>[String(i),fmt(v)]),String(opt(ui,'capSize',amountList,2))))+

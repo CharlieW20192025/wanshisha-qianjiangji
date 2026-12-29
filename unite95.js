@@ -120,6 +120,7 @@ function carryIncome(bundle,now){
 function combine(first,second,now=Date.now()){
  const a=copy(first),b=copy(second),p=a.profile,q=b.profile,day=getTodayKey(),d=Club82.today();
  carryIncome(a,now);carryIncome(b,now);
+ const depositBase=positive(Exchange91.depositCredit(p).eligible,Exchange91.depositCredit(q).eligible);
  const h=p.stats||{},j=q.stats||{};
  p.gemWins81=positive(p.gemWins81??h.wins,q.gemWins81??j.wins);
  for(const k of ['yuanbao','diamonds','reputation','reputationTotalEarned','deposit','gachaTotal','gachaHeroHits'])p[k]=positive(p[k],q[k]);
@@ -183,6 +184,8 @@ function combine(first,second,now=Date.now()){
  const u=p.twins83||{},v=q.twins83||{};
  if(p.twins83||q.twins83){
   const t=p.twins83={...v,...u};
+  if(u.growth139&&v.growth139)t.growth139=window.TideGrowth139.merge(u.growth139,v.growth139,true);
+  if(u.road139&&v.road139)t.road139=window.TideGrowth139.mergeRoad(u.road139,v.road139);
   if(u.book109||v.book109){
    const a=u.book109||{},b=v.book109||{};
    const j=t.book109={...b,...a,found:unique(a.found,b.found),masters:unique(a.masters,b.masters),
@@ -207,7 +210,7 @@ function combine(first,second,now=Date.now()){
  p.holdings=positions(p.holdings,q.holdings,'qty','avgCost');
  const l=p.finance||{},m=q.finance||{};
  p.finance={...l,network101:Fin101.merge(l.network101,m.network101),guild97:Guild97.merge(l.guild97,m.guild97),shorts:positions(l.shorts,m.shorts,'qty','avgPrice'),funds:positions(l.funds,m.funds,'shares','avgNav'),
-  loan:{principal:positive(l.loan?.principal,m.loan?.principal),borrowedAt:Math.max(l.loan?.borrowedAt||0,m.loan?.borrowedAt||0)},
+  loan:{principal:positive(l.loan?.principal,m.loan?.principal),depositBase,borrowedAt:Math.max(l.loan?.borrowedAt||0,m.loan?.borrowedAt||0)},
   fixedDeposits:[...list(l.fixedDeposits),...list(m.fixedDeposits)],limitOrders:[...list(l.limitOrders),...list(m.limitOrders)],
   totalRealizedPnl:add(l.totalRealizedPnl,m.totalRealizedPnl),accruedFrac:add(l.accruedFrac,m.accruedFrac)};
  p.lastFinanceSettleTs=now;

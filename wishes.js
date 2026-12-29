@@ -264,7 +264,7 @@ function lookup(id,set){
   return {id,type,i,h,name:h.n,gems,price:status.offer?.exclusive||only||status.offer?.gems===1?0:t?.wish||0,taken,free,only,terms:t,status,
    sub:(h.q==='universe'?'寰宇绝品':grades[q])+' · '+(FACTION_MAP[h.f]?.name||'群英')+' · '+h.hp+' 体力',desc:(h.s||[]).map(s=>s.n).join(' · ')}
  }
- if(type==='foil'&&foils[i])return {id,type,i,name:foils[i],gems:DiamondShop.foil(i).gems,wins:Math.ceil(DiamondShop.foil(i).wins/2),price:120+60*i,taken:!!PROFILE.foils81?.[i],sub:'永久 · 卡背流光',desc:['','青碧萤火沿着牌迹浮起','朱红印纹在落点绽开','金紫双星沿椭圆轨道交汇'][i]+'。心愿可将所需胜场减半，向上取整。买后在钻石阁启用。'};
+ if(type==='foil'&&foils[i])return {id,type,i,name:foils[i],gems:DiamondShop.foil(i).gems,wins:Math.ceil(DiamondShop.foil(i).wins/2),price:120+60*i,taken:!!PROFILE.foils81?.[i],sub:'永久 · 卡背流光',desc:['','玉蝶振翅，萤火沿牌迹汇成蝶群','凤羽镶金，落牌时火凤衔印破焰而出','金紫双星交轨，落牌时展开八芒星盘'][i]+'。心愿可将所需胜场减半，向上取整。买后在钻石阁启用。'};
  if(type==='seal'){
   const h=roster.get(i);
   if(!h||!(set?set.has(i):PROFILE.unlockedIds.includes(i)))return;

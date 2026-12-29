@@ -198,6 +198,237 @@
  const logs={scroll821:80,'wishes.history':24,'twins83.book109.runs':12,'odd891.history':60,'shanhai.history':24,'market99.log':40};
  const highest=new Set(['yuanbao','diamonds','deposit','reputation','reputationTotalEarned','gachaPity','gachaHeroHits','gachaTotal','matchesPlayedToday','gachaUsedToday','gemWins81','tickets813','daily82','lastFinanceSettleTs','orders86.rev']);
  const rich=/^(?:bag\.(items|buffs)|estates|holdings|honor85|repProjects|achievements|stats|mail81|pvGifts90|stars81|foils81|victory821|events|pavilion67\.stats|pavilion67\.wardrobeRecord|court70\.stats|draw89|club82|journey67|wishes|twins83|arc104|tales110|market99\.(stock|bin|earned)|seals96|shan113\.medals|shanhai\.seen|shanhai\.best|shanhai\.clears|bag\.totalOpened|voyage110)(\.|$)/;
+ const tide139=(()=>{
+  'use strict';
+  const ids = [1055,1021,1161,1048,1026,1130,1002,1011,1062,1078,1151,1030,1168,1003,1039,1071,1112,1054,1070,1089];
+  const prices = [0,0,120,180,480,360,480,180,240,360,240,180,480,240,360,480,180,240,480,240];
+  const cap = 101, treeCap = 40, masterCap = 20, specAt = 3;
+  const branches = [
+    {name:'破军',desc:'提高威力。每升 5 阶，对首领的伤害再加 2%。'},
+    {name:'固垒',desc:'增加生命和减伤，每 25 杀回血，间隔 1.5 秒。'},
+    {name:'灵枢',desc:'强化技能伤害，缩短闪身冷却，每 25 杀充能，间隔 1.5 秒。'}
+  ];
+  const specs = [
+    {name:'追猎',desc:'基础威力加成提高 10 个百分点，首领伤害加成提高 12 个百分点。'},
+    {name:'回春',desc:'基础生命加成提高 10 个百分点，每 25 杀额外回复 2% 生命，间隔 1.5 秒。'}
+  ];
+  const valid = i => Number.isInteger(i) && i >= 0 && i < ids.length;
+  const branch = j => Number.isInteger(j) && j >= 0 && j < branches.length;
+  const nat = (x,max=Number.MAX_SAFE_INTEGER) => Number.isFinite(x) ? Math.min(max,Math.max(0,Math.floor(x))) : 0;
+  const array = value => Array.isArray(value) ? value : [];
+  const price = i => valid(i) ? prices[i] : 0;
+  // 第一级起每级需要 40、50、60……经验。满级后保留累计熟练和经验的上限。
+  const threshold = level => (level-1)*(40+5*(level-2));
+  function progress(xp,limit) {
+    const level = Math.min(limit,1+Math.floor((Math.sqrt(1225+20*xp)-35)/10));
+    return {level,into:xp-threshold(level),need:level===limit?0:40+10*(level-1)};
+  }
+  function normalize(raw) {
+    const xp = nat(raw?.xp,threshold(cap));
+    let available = progress(xp,cap).level-1;
+    const tree = branches.map((_,j)=>{
+      const n = nat(raw?.tree?.[j],Math.min(treeCap,available));
+      available -= n;
+      return n;
+    });
+    const heroes = ids.map((_,i)=>{
+      const h = raw?.heroes?.[i];
+      const owned = i < 2 || h?.owned === true;
+      const xp = owned ? nat(h?.xp,threshold(masterCap)) : 0;
+      const spec = xp >= threshold(specAt) && (h?.spec===1 || h?.spec===2) ? h.spec : 0;
+      return {owned,xp,spec,partner:owned&&valid(h?.partner)&&h.partner!==i&&(h.partner<2||raw?.heroes?.[h.partner]?.owned===true)&&raw.xp>=40?h.partner:-1,paid:owned&&h?.paid===prices[i]?prices[i]:0};
+    });
+    const receipts = array(raw?.receipts).slice(-256).filter(x=>Number.isSafeInteger(x)&&x>0);
+    return {v:1,rev:nat(raw?.rev),xp,coins:nat(raw?.coins),tree,heroes,receipts};
+  }
+  function read(profile,starterIds=[]) {
+    const tide = profile?.twins83;
+    const raw = tide?.growth139;
+    const g = normalize(raw);
+    if(raw && typeof raw==='object' && Array.isArray(raw.heroes))return g;
+    // 仅首迁保留老档。主模式初始名单中，二十人只有 1161 属于赠将。
+    const starter = new Set([1161,...array(starterIds).map(Number)]);
+    const main = new Set(array(profile?.unlockedIds).map(Number));
+    const unlock = i => {if(valid(i))g.heroes[i].owned=true};
+    ids.forEach((id,i)=>{if(main.has(id) && !starter.has(id))unlock(i)});
+    for(const p of array(tide?.relay100?.pages))unlock(p?.fighter);
+    for(const i of array(tide?.book109?.masters))unlock(i);
+    for(const record of array(tide?.book109?.runs))unlock(record?.hero);
+    for(const [key,value] of Object.entries(profile?.honor85||{})){
+      const hit = /^v85_tide[012]_(\d{1,2})_(\d{1,2})$/.exec(key);
+      if(hit && +value>0)unlock(+hit[1]);
+    }
+    return g;
+  }
+  const cost = (g,j) => !branch(j)||g.tree[j]>=treeCap ? 0 : 20+4*g.tree[j];
+  const refund = g => g.tree.reduce((total,ranks)=>total+ranks*(20+2*(ranks-1)),0);
+  function stats(g,i) {
+    const h = g.heroes[i] || {xp:0,spec:0,owned:false};
+    const {level,into,need} = progress(g.xp,cap);
+    const m = progress(h.xp,masterCap);
+    const [a,d,s] = g.tree;
+    const spent = a+d+s;
+    const l = level-1, skill = m.level-1;
+    const hunt = h.spec===1, spring = h.spec===2;
+    // 整数千分位计算。开局几级的收益更高，首败即可感到下一局的差别。
+    const power = (1000+14*l+20*Math.min(10,l)+20*a+30*Math.min(5,a)+20*skill+(hunt?100:0))/1000;
+    const hp = (1000+9*l+11*Math.min(10,l)+9*d+21*Math.min(5,d)+5*skill+(spring?100:0))/1000;
+    return {
+      level,into,need,mastery:m.level,mInto:m.into,mNeed:m.need,
+      points:l-spent,spent,hp,power,armor:(1000-4*d)/1000,
+      skill:(1000+8*s)/1000,boss:(100+2*Math.floor(a/5)+(hunt?12:0))/100,
+      heal:((d>0?10+5*Math.floor(d/10):0)+(spring?20:0))/1000,
+      charge:s ? 4+Math.floor(s/5) : 0,dash:(1000-5*s)/1000,
+      price:price(i),owned:h.owned,spec:h.spec
+    };
+  }
+  const fail = (g,error) => ({ok:false,error,g});
+  function commit(g,extra={}) {
+    g.rev++;
+    return {ok:true,error:'',g,...extra};
+  }
+  function buy(g,i,yuanbao) {
+    if(!valid(i))return fail(g,'未知武将');
+    if(g.heroes[i].owned)return fail(g,'已永久解锁，无需重复购买');
+    if(!Number.isFinite(yuanbao)||yuanbao<prices[i])return fail(g,'元宝不足');
+    const next = normalize(g);
+    next.heroes[i].owned=true;
+    next.heroes[i].paid=prices[i];
+    return commit(next,{price:prices[i],yuanbao:yuanbao-prices[i]});
+  }
+  function plan(g,j,count=1) {
+    const available=stats(g,0).points;
+    const max=branch(j)?Math.min(available,treeCap-g.tree[j],nat(count,treeCap)):0;
+    let ranks=0,price=0;
+    for(;ranks<max;ranks++){
+      const next=20+4*(g.tree[j]+ranks);
+      if(price+next>g.coins)break;
+      price+=next
+    }
+    return {ranks,price};
+  }
+  function train(g,j,count=1) {
+    if(!branch(j))return fail(g,'未知天赋');
+    if(!cost(g,j))return fail(g,'该天赋已满阶');
+    if(stats(g,0).points<1)return fail(g,'历练升级后可获得天赋点');
+    const {price,ranks}=plan(g,j,count);
+    if(!ranks)return fail(g,'潮币不足，再战一局可获得潮币');
+    const next = normalize(g);
+    next.tree[j]+=ranks;
+    next.coins-=price;
+    return commit(next,{price,ranks});
+  }
+  function reset(g) {
+    const coins = refund(g);
+    if(!coins)return fail(g,'暂未分配天赋');
+    const next = normalize(g);
+    next.tree.fill(0);
+    next.coins=nat(next.coins+coins);
+    return commit(next,{coins});
+  }
+  function specialize(g,i,spec) {
+    if(!valid(i)||!g.heroes[i].owned)return fail(g,'请先解锁这位武将');
+    if(spec!==1&&spec!==2)return fail(g,'未知专长');
+    if(stats(g,i).mastery<specAt)return fail(g,'熟练达到 3 级可选专长');
+    if(g.heroes[i].spec===spec)return fail(g,'已选用此专长');
+    const next = normalize(g);
+    next.heroes[i].spec=spec;
+    return commit(next);
+  }
+  function partner(g,i,j){
+    if(!valid(i)||!g.heroes[i].owned)return fail(g,'请先招募出战武将');
+    if(stats(g,i).level<2)return fail(g,'队伍历练 2 级开放合招');
+    if(j!==-1&&(!valid(j)||i===j||!g.heroes[j].owned))return fail(g,'请选择另一位已招募的武将');
+    if(g.heroes[i].partner===j)return fail(g,'援将未改变');
+    const next=normalize(g);
+    next.heroes[i].partner=j;
+    return commit(next)
+  }
+  function settle(g,i,run,options={}) {
+    if(!run||run.lab89)return fail(g,'掌印试炼不计入历练');
+    if(!valid(i)||!g.heroes[i].owned)return fail(g,'尚未解锁此武将');
+    const stamp = run.stamp89;
+    if(!Number.isSafeInteger(stamp)||stamp<1)return fail(g,'缺少战局编号');
+    if(g.receipts.includes(stamp))return fail(g,'本局历练已结算');
+    const seconds = nat(run.t,900), kills = nat(run.kills,2400), bosses = nat(run.bosses,30);
+    const win = options.win===true && !options.exit;
+    const endless = options.mode===2 && bosses>=1;
+    if(options.exit&&!endless)return fail(g,'主动撤退不计历练，无尽击败首领后可撤离结算');
+    const active = run.moveSeconds>=1 || [run.dashes,run.casts88,run.usage99,run.ult].some(x=>x>0);
+    if(!win&&!endless&&!(active && ((seconds>=8&&kills>=3)||(seconds>=15&&kills>=1)))){
+      return fail(g,'移动至少 1 秒或操作招式，生存 8 秒击败 3 敌，或生存 15 秒击败 1 敌即可获历练');
+    }
+    const first = win&&options.first===true, bonus = win&&options.bonus===true;
+    const volume = nat(options.volume,19);
+    const effort = Math.floor(Math.min(kills,600,seconds*10)/6)+Math.floor(seconds/5)+bosses*12;
+    const base = win?90:endless?65:40;
+    const gain = Math.floor((base+effort)*(100+volume*4)/100);
+    const next = normalize(g);
+    const h = next.heroes[i];
+    next.xp = Math.min(threshold(cap),next.xp+gain+(first?50:0)+(bonus?35:0));
+    next.coins = nat(next.coins+Math.floor(gain*.6)+(first?30:0)+(bonus?22:0));
+    h.xp = Math.min(threshold(masterCap),h.xp+Math.floor(gain*.38)+(first?14:0)+(bonus?10:0));
+    let assistXp=0;
+    const partner=run.partner139;
+    if(valid(partner)&&partner!==i&&next.heroes[partner].owned&&run.pairCount139>0){
+      const helper=next.heroes[partner];
+      assistXp=Math.min(threshold(masterCap)-helper.xp,60,Math.floor(gain*.06)+nat(run.pairCount139,20)*3);
+      helper.xp+=assistXp
+    }
+    // 每次存盘都会换 token，跨刷新用同一场战局不变的开局时间去重。
+    next.receipts.push(stamp);
+    if(next.receipts.length>256)next.receipts.shift();
+    return commit(next,{xp:next.xp-g.xp,coins:next.coins-g.coins,mastery:h.xp-g.heroes[i].xp,
+      assistXp,before:stats(g,i),after:stats(next,i),first,bonus});
+  }
+  // 同账号不同设备可能携带两套天赋。先还原历史获得的潮币，再减去保留的配置，只计算一次。
+  function merge(a,b,preferLeft=true) {
+    const l=normalize(a), r=normalize(b), keep=preferLeft?l:r, other=preferLeft?r:l;
+    const xp=Math.max(l.xp,r.xp);
+    const coins=Math.max(l.coins+refund(l),r.coins+refund(r))-refund(keep);
+    const heroes=keep.heroes.map((h,i)=>{
+      const q=other.heroes[i];
+      return {owned:h.owned||q.owned,partner:h.owned?h.partner:q.partner,paid:h.paid||q.paid||0,xp:Math.max(h.xp,q.xp),spec:h.spec||q.spec};
+    });
+    const receipts=Array.from(new Set([...l.receipts,...r.receipts])).sort((x,y)=>x-y);
+    return normalize({...keep,xp,coins,heroes,receipts,rev:Math.max(l.rev,r.rev)});
+  }
+  function mergeRoad(l,r) {
+    const road={};
+    for(let c=0;c<20;c++){
+      if(!l?.[c]&&!r?.[c])continue;
+      const a=l?.[c]||{}, b=r?.[c]||{}, times={}, seals={}, stars={};
+      for(const item of [a,b]){
+        for(const [k,x] of Object.entries(item.times||{}))if(/^(0|[1-9]\d{0,2})$/.test(k)&&+k<540&&Number.isFinite(x)&&x>0)times[k]=Math.min(x,times[k]??Infinity);
+        for(const [k,x] of Object.entries(item.seals||{}))if(/^(0|[1-9]\d?)$/.test(k)&&+k<30)seals[k]=(seals[k]||0)|(nat(x)&15);
+        for(const k of Object.keys(item.stars||{}))if(item.stars[k]&&/^(q([0-9]|[1-9]\d|[1-4]\d\d|5[0-3]\d)|s([0-9]|[12]\d)-[0-3])$/.test(k))stars[k]=true;
+      }
+      road[c]={stage:Math.max(nat(a.stage,30),nat(b.stage,30)),times,seals,stars};
+    }
+    return road;
+  }
+  // 共同存档后的两份副本都改变元宝时，扣回各自缺少的新增招募费用。同一角色只计一次。
+  function syncBalance(base,l,r,normal) {
+    if(!base||![base.yuanbao,l.yuanbao,r.yuanbao,normal].every(Number.isSafeInteger))return normal;
+    const p=base.twins83?.growth139, a=l.twins83?.growth139, b=r.twins83?.growth139;
+    if(!p||!a||!b)return normal;
+    let x=0,y=0;
+    for(let i=2;i<ids.length;i++){
+      if(p.heroes?.[i]?.owned)continue;
+      const left=a.heroes?.[i],right=b.heroes?.[i];
+      if(left?.owned&&!right?.owned&&left.paid===prices[i])y+=prices[i];
+      if(right?.owned&&!left?.owned&&right.paid===prices[i])x+=prices[i];
+    }
+    if(!x&&!y)return normal;
+    const adjusted=Math.min(normal,Math.max(l.yuanbao-x,r.yuanbao-y));
+    if(adjusted<0)throw Error('两端分别招募的角色超出元宝余额，请保留其中一个存档');
+    return adjusted;
+  }
+  const api = {plan,partner,merge,mergeRoad,syncBalance,ids,cap,treeCap,masterCap,specAt,branches,specs,price,cost,refund,read,stats,buy,train,reset,specialize,settle};
+
+  return api
+ })();
+ if(typeof window!=='undefined')root.TideGrowth139=tide139;
  function progress(o,l,r,path,hasBase,preferLocal){
   if(eq(l,r))return r;
   if(hasBase){
@@ -219,6 +450,9 @@
   if(path==='modes119.edge')return edge(l,r);
   if(path==='modes119.lantern')return lantern(l,r);
   if(path==='modes119.chase')return map(l,r,(x,y)=>obj(x)&&obj(y)?{...rank(x,y,['score']),score:max(x.score,y.score),won:!!(x.won||y.won)}:y);
+  if(path==='twins83.growth139')return tide139.merge(l,r,preferLocal);
+  if(path==='twins83.road139')return tide139.mergeRoad(l,r);
+  if(path==='twins83.last139'||path==='twins83.seal139')return pick;
   if(path==='twins83.relay100.pages')return relay(l,r);
   if(path==='twins83.seals84'||path==='arc104.flags'||path==='tales110.choices')return mask(l,r);
   if(path==='twins83.records84'||path==='twins83.records89'||path==='events.arcade91.wins'||path==='tales110.best')return map(l,r,bestTime);
@@ -286,6 +520,7 @@
   const advanced=num(l.level)===num(r.level)?num(l.exp)>num(r.exp)?l:r:num(l.level)>num(r.level)?l:r;
   const result={...cloud,profile:{...p,level:advanced.level??1,exp:advanced.exp??0},ts:Math.max(n(cloud.ts),n(local.ts))};
   const q=result.profile;
+  if(base&&l.twins83?.growth139&&r.twins83?.growth139)q.yuanbao=tide139.syncBalance(base.profile,l,r,q.yuanbao);
   if(l.saga129||r.saga129)q.saga129=map(l.saga129,r.saga129,max);
   q.unlockedIds=unique(r.unlockedIds,l.unlockedIds,String);
   if(l.prestigePass||r.prestigePass)q.prestigePass=unique(r.prestigePass,l.prestigePass).filter(Number.isSafeInteger);

@@ -268,7 +268,14 @@ wss-whisper[data-ink-ui][data-tight] ink-tail:before{top:9px}`;
   if(over&&o?.el===over&&o?.key===candidate?.key)return;
   arm(o,'mouse')
  }
- W.addEventListener('pointerover',hover,true);
+ // Under a stationary mouse a newly revealed screen also fires pointerover.
+ // Arm its hint on actual movement, keeping touch holds and keyboard focus independent.
+ let needsMove=false;
+ W.addEventListener('pointerover',e=>{
+  if(e.pointerType!=='mouse')return;
+  needsMove=true;
+  if(e.target.closest?.('.enemy[data-a^="do:target:"]'))hover(e)
+ },true);
  function leave(e){
   if(e.pointerType==='mouse'&&over&&(!e.relatedTarget?.nodeType||!over.contains(e.relatedTarget))&&live?.kind!=='touch')hide()
  }
@@ -289,7 +296,9 @@ wss-whisper[data-ink-ui][data-tight] ink-tail:before{top:9px}`;
  },true);
  W.addEventListener('pointermove',e=>{
   if(e.pointerType==='mouse'&&!e.buttons){
-   if(canvas.has(e.target)||e.target.shadowRoot&&canvas.has(e.composedPath()[0]))hover(e);
+   if(needsMove||canvas.has(e.target)||e.target.shadowRoot&&canvas.has(e.composedPath()[0])){
+    needsMove=false;hover(e)
+   }
    return
   }
   if(!isTouch(e)||!candidate?.xy||candidate.id!==e.pointerId)return;

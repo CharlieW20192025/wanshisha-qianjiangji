@@ -122,6 +122,8 @@ function refresh(){
  else if(sort==='name')rows.sort((a,b)=>(a-1)%320-(b-1)%320||a-b);
  paint()
 }
+// Selection is updated separately. Reuse the current cells until their actual item data changes.
+let shownGrid,shownDetail;
 function paint(){
  const pages=Math.max(1,Math.ceil(rows.length/per)),s=T.read();
  page=Math.min(pages-1,page);
@@ -130,19 +132,19 @@ function paint(){
  $('btn-bag-prev').disabled=page===0;$('btn-bag-next').disabled=page+1===pages;
  $('bg-page').value=page+1;$('bg-page').max=pages;$('bag-page-info').textContent=num(rows.length)+' 种 · '+(page+1)+' / '+pages+' 页';
  const pins=new Set(s.pinned),gear=new Set(s.gear),guards=new Set(s.kept);
- grid.innerHTML=ids.map(i=>{
+ const cells=ids.map(i=>{
   const t=item(i),x=t.bg113,q=qty(i),state=gear.has(i)?'行装':s.charms.includes(i)?'已配':guards.has(i)?'保护':pins.has(i)?'★':'';
   const label=x?x.c===5?['商股交易','卖出','任意两胜','定存','盈利','活期','到期补息','开空补贴','两次盈利','三笔交易','合造','行旅','委托','两笔买入','亏损补贴','两笔卖出','两笔定存','平空','定存到期','解机关','守星门','潮生','三境','常规','扑克','两笔到期','入藏','两段行旅','申购','盈利平空','两次合造','买入补贴','盈利分红','全程行旅','招募','十次招募','开启三箱','双展品','三次胜局','三次机关'][x.n]:x.label:t.catName;
   return '<button type="button" data-bg="select:'+i+'" data-item-id="'+i+'" data-q="'+t.q+'" aria-pressed="'+(selected===i)+'" title="'+esc(t.name+' · '+t.qName+' · '+t.desc)+'" style="--q:'+t.qColor+'" class="bg-card '+active(selected===i)+'">'+
    '<span class="bg-badges"><em>'+state+'</em><b>'+(q?'×'+num(q):'')+'</b></span><span class="bg-icon wss-item-art-wrap">'+art(i)+'</span><strong>'+esc(t.name)+'</strong><small>'+esc(x?B.cat[x.c]+' · '+label:label)+'</small></button>'
  }).join('')||'<div class="bg-none"><h3>'+(view==='pin'?'还没有收藏符合条件的道具':'没有符合条件的道具')+'</h3>'+line('试试搜索「护甲」「聚魂」或某个编号。')+btn('reset','查看全部库存')+btn('view:codex','去图鉴寻找')+'</div>';
+ if(shownGrid!==cells||!grid.firstElementChild){grid.innerHTML=cells;shownGrid=cells}
  inspect()
 }
 function inspect(){
  const i=selected;
- if(!i){detail.innerHTML='<div class="bg-none">选择道具查看用途与搭配</div>';return}
+ if(!i){shownDetail=null;detail.innerHTML='<div class="bg-none">选择道具查看用途与搭配</div>';return}
  const t=item(i),x=t.bg113,s=T.read(),q=qty(i),inGear=s.gear.includes(i),kept=s.kept.includes(i),star=s.pinned.includes(i);
- if(detailId!==i){detail.scrollTop=0;detailId=i}
  const name=x?B.modes[x.c]:t.catName;
  let action='';
  const classic=btn('quick:'+i,x?B.quick[x.c]:t.verb,'soft',kept,'btn-item-use-1');
@@ -158,7 +160,7 @@ function inspect(){
  else if((t.ranges||t.contents1125)&&q)action=classic;
  else if(t.cat==='social')action=line('牌局中点玩家头像，选择互动。');
  const desc=x?'<section class="bg-desc"><h4>'+name+'</h4><p>'+esc(t.desc)+'</p></section>':'<section class="bg-desc"><p>'+esc(t.desc)+'</p></section>';
- detail.innerHTML='<div class="bg-tags">'+btn('back','‹ 返回列表','',false,'bag-back')+'<span>#'+i+'　'+esc(t.catName)+'</span>'+btn('pin:'+i,star?'★ 已收藏':'☆ 收藏',active(star))+(t.id<Club82.id?btn('keep:'+i,kept?'已保护':'保护',active(kept)):'')+'</div>'+
+ const content='<div class="bg-tags">'+btn('back','‹ 返回列表','',false,'bag-back')+'<span>#'+i+'　'+esc(t.catName)+'</span>'+btn('pin:'+i,star?'★ 已收藏':'☆ 收藏',active(star))+(t.id<Club82.id?btn('keep:'+i,kept?'已保护':'保护',active(kept)):'')+'</div>'+
  '<section class="bg-show" style="--q:'+t.qColor+'"><div class="bg-large wss-item-art-wrap">'+art(i)+'</div><div><h2>'+esc(t.name)+'</h2><small style="color:'+t.qColor+'">'+t.qName+'　·　持有 '+num(q)+'</small></div></section>'+
  desc+(kept?line('已保护。取消保护后才可消耗、售卖或分解。'):'')+
  '<div class="bg-actions">'+action+'</div>'+
@@ -167,6 +169,8 @@ function inspect(){
  '<div class="bg-sources">'+line(esc(t.source))+
  (x?btn('find:'+i,'定向制备')+btn('related:'+i,'看同名异代'):'')+
  (q&&i<Club82.id?btn('swap:'+i,'工坊易物','',kept,'bagMarket99')+btn('seal:'+i,'武将战印','',kept,'bagSeal96')+btn('melt:'+i,'熔铸奇物','',kept,'recast891')+btn('sell:'+i,'出售 · '+num(t.sell)+'/件','',kept,'btn-item-sell-1'):'')+'</div>'
+ if(shownDetail!==content||!detail.firstElementChild){detail.innerHTML=content;shownDetail=content}
+ if(detailId!==i){if(detailId)detail.scrollTop=0;detailId=i}
 }
 function sheet(title,html,foot='',mode=''){
  const old=panel.open;
@@ -379,8 +383,11 @@ function click(e){
    case 'jump':closePanel();reset();cat=B.types[i];return filter();
    case 'view':view=v;return filter();
    case 'prev':case 'next':page+=key==='prev'?-1:1;grid.scrollTop=0;return paint();
-   case 'select':selected=i;modal.classList.toggle('viewing',matchMedia('(max-width:710px)').matches);
-    for(const b of grid.querySelectorAll('[data-item-id]')){b.classList.toggle('on',+b.dataset.itemId===i);b.setAttribute('aria-pressed',+b.dataset.itemId===i)}
+   case 'select':if(selected!==i)shownGrid=null;selected=i;modal.classList.toggle('viewing',matchMedia('(max-width:710px)').matches);
+    for(const b of grid.querySelectorAll('[data-item-id]')){
+     const on=+b.dataset.itemId===i;if(b.getAttribute('aria-pressed')===String(on))continue;
+     b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)
+    }
     return inspect();
    case 'related':case 'collect':{
     closePanel();const q=key==='related'?sname(i):sname(B.idOf(0,6,i));reset();view='codex';term=q.toLowerCase();$('bag-search-input').value=q;sort='count';return filter()
