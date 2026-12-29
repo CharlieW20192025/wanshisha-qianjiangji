@@ -1496,13 +1496,14 @@ function fightAction(r,action,i,j,onUnit){
  finish(r);return true
 }
 // 演算永远在副本上进行，包括随机序列、半血变招、牌堆和奖励。
-function preview(r,action,i,j){
+function preview(r,action,i,j,closing=false){
  const q=structuredClone(r),b=q.b;
  if(action==='play'||action==='aim')b.strikes=[];
  if(!fightAction(q,action,i,j))return null;
  const strikes=b.strikes;delete b.strikes;
  const hp=b.endLife??q.hp;
- return {battle:b,strikes,hp,round:b.turn,screen:q.screen,won:q.screen!=='fight'&&hp>0&&q.reflection!=='lost',damage:b.enemies.map((x,k)=>(r.b.enemies[k]?.hp||0)-x.hp),loss:r.hp-hp,shield:b.p.armor-r.b.p.armor,energy:b.qi-r.b.qi,charge:b.link,combo:b.combo}
+ const ending=closing&&q.screen==='fight'?incomingForecast(q):null;
+ return {battle:b,strikes,hp,ending,round:b.turn,screen:q.screen,won:q.screen!=='fight'&&hp>0&&q.reflection!=='lost',damage:b.enemies.map((x,k)=>(r.b.enemies[k]?.hp||0)-x.hp),loss:r.hp-hp,shield:b.p.armor-r.b.p.armor,energy:b.qi-r.b.qi,charge:b.link,combo:b.combo}
 }
 // 使用结算本身读取护甲、闪避、减伤与反刺造成的中断。绝不推进原局的随机数或记录。
 function incomingForecast(r){
@@ -1521,6 +1522,46 @@ function incomingForecast(r){
  }
  return {units,awake,hp,loss:r.hp-hp,round:b.turn,won:q.screen!=='fight'&&hp>0&&q.reflection!=='lost'}
 }
+// 可反复试排本轮已经看见的牌。索引来自玩家手中那一份；中途新抽的牌不会出现在候选或结果里。
+// 战况、破印、附术与首领变招都走实战结算，预演绝不调用存档、发奖和航迹记录。
+function rehearse(r,line=[]){
+ if(!r?.b||r.screen!=='fight'||!Array.isArray(line)||line.length>6)return null;
+ const q=structuredClone(r),b=q.b,start=b.hand.slice(),spent=new Set(),summary=[];
+ const index=i=>Number.isInteger(i)&&i>=0&&i<start.length&&!spent.has(i)?b.hand.indexOf(start[i]):-1;
+ const closed=()=>q.screen!=='fight'||!q.b;
+ for(const op of line){
+  if(!op||closed()||!Number.isSafeInteger(op.i))return null;
+  const {kind,i,to}=op,form=kind==='reserve',at=form?i:index(i);
+  if(at<0||!['aim','interrupt','reserve'].includes(kind))return null;
+  if(form&&(!q.surge||!magic.forms[at]||!magic.canForm(q,at)))return null;
+  if(kind==='interrupt'&&!q.surge)return null;
+  const card=form?magic.forms[i]:start[i],name=label(card),id=card.id;
+  const targetId=kind==='aim'?b.enemies[to]?.id:kind==='interrupt'?b.enemies[b.ritual?.i]?.id:target(q)?.id;
+  const beforeHP=b.enemies.map(e=>e.hp),armor=b.p.armor,qi=b.qi;
+  if(!fightAction(q,kind,at,to))return null;
+  if(!form)spent.add(i);
+  const damage=beforeHP.reduce((sum,n,k)=>sum+Math.max(0,n-(b.enemies[k]?.hp??0)),0);
+  summary.push({kind,name,id,targetId,damage,shield:b.p.armor-armor,paid:qi-b.qi})
+ }
+ const hp=b.endLife??q.hp,active=!closed(),after=active?incomingForecast(q):{hp,won:hp>0&&q.reflection!=='lost'};
+ const seen=[];
+ if(active&&line.length<6){
+  for(let i=0;i<start.length;i++){
+   const at=index(i);if(at<0)continue;
+   const c=start[i],payment=q.surge?magic.payment(q,at):null;
+   seen.push({i,id:c.id,name:label(c),text:S.desc(c,true,q),cost:playCost(q,c),why:blocked(q,at),payment})
+  }
+ }
+ const ritual=active&&q.surge?magic.current(q):null;
+ const forms=active&&q.surge&&b.formUsed==null&&line.length<6?magic.forms.map((c,i)=>({
+  i,id:c.id,name:label(c),text:S.desc(c,true,q),cost:playCost(q,c),ok:magic.canForm(q,i)
+ })):[];
+ return {summary,hand:seen,forms,qi:b.qi,armor:b.p.armor,hp,after:after.hp,won:!!after.won,
+  active,ritual:ritual&&!ritual.off?{name:ritual.art.name,key:ritual.art.key}:null,
+  target:active?target(q)?.i:null,foes:b.enemies.map(e=>({id:e.id,i:e.i,hp:e.hp,armor:e.armor})),
+  damage:r.b.enemies.reduce((sum,e,i)=>sum+Math.max(0,e.hp-(b.enemies[i]?.hp??0)),0)}
+}
+
 const magic=S.sorcery=S.bindSorcery({guard,note,fx,lose,damage,receive,alive,flip,summon,debuff,burn,shuffle,draw});
-Object.assign(S,{pursuitHit,physique,bodyFactor,pressure,incomingForecast,techniques,syllabus,pattern,steal,modernize,condition,specimen,moveExplain,clip,owns,hazard,random,int,shuffle,track,note,heal,alive,target,intent,tideHit,ghost,combat,fightAction,handLimit,blocked,fatigue,playCost,preview,talents,duo});
+Object.assign(S,{rehearse,pursuitHit,physique,bodyFactor,pressure,incomingForecast,techniques,syllabus,pattern,steal,modernize,condition,specimen,moveExplain,clip,owns,hazard,random,int,shuffle,track,note,heal,alive,target,intent,tideHit,ghost,combat,fightAction,handLimit,blocked,fatigue,playCost,preview,talents,duo});
 })(globalThis.ShanhaiLib);

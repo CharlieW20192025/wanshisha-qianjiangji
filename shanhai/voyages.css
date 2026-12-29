@@ -391,7 +391,7 @@ section.setup.scroll .sitting span{text-align:right;padding:17% 8% 5%;letter-spa
 @media(max-width:560px) and (orientation:portrait){section.setup.scroll .choices{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}section.setup.scroll .leader .heroart{max-width:35%}}
 @media(max-height:510px) and (orientation:landscape){section.setup.scroll .leader .heroart{max-width:41%;margin-right:3px}section.setup.scroll .choices button[data-a^="hero:"] span{font-size:clamp(10px,1.45vw,13px)}}
 @media(max-width:680px) and (orientation:landscape){section.setup.scroll .choices{grid-template-columns:repeat(6,minmax(0,1fr))}}
-/* 船长绝技与印兽。战斗状态独立于肖像，未交锋时不做逐帧重绘。 */
+/* 船长绝技与印兽。战斗状态独立于肖像，待机在独立画层按需重绘。 */
 .art.sprite.runeborn.vessel>.runeBody{inset:0;width:100%;height:100%;z-index:1}
 .art.vessel:is(.runelit,.runebroken)::before{content:"";position:absolute;bottom:0;left:13%;width:74%;height:14%;border:1px solid #f2d989;border-radius:50%;box-shadow:0 0 5px #fc8329, inset 0 0 6px #e67847;background:radial-gradient(#fab04880,transparent 72%)}
 .art.vessel.runebroken::before{opacity:.65;box-shadow:none;border-style:dashed;border-color:#94ffdc;background:#3afbd829}
@@ -556,4 +556,210 @@ main section.home .topright [data-plate].filmEnter,main .takeButtons button.ente
  :host .home .topright{gap:3px}
  :host .home .topright button[data-plate]{font-size:12px;padding:3px 5px;min-width:0}
  .seaReel .filmWord{display:none}
+}
+
+/* 驻阵。画面在原图准备好后接手，切换页面仍由 Folio89 管理。 */
+:host .sprite[data-living],:host .mate[data-living]{background-image:none!important}
+:host .sprite[data-living]>.runeBody{opacity:0}
+:host .livingCel{position:relative;display:block;z-index:1;width:100%;height:100%;pointer-events:none;margin:0;padding:0;user-select:none}
+:host .unit .livingCel{z-index:auto}
+:host .practiceDeck .livingCel{z-index:1}
+:host .sitting>.sprite{display:none}
+:host .sitting>.sprite[data-living]{display:block;position:absolute;margin:0;bottom:0;left:0;width:57%;height:57%;max-height:none;pointer-events:none;z-index:2;filter:drop-shadow(0 2px 1px #020a16bd)}
+:host .sitting .livingCel{background:radial-gradient(ellipse at center 97%,#04162de6 0,#13213980 35%,transparent 68%)}
+:host .sitting:has([data-living]) span{padding:20% 5% 5%;background:linear-gradient(0deg,#071121da,transparent)}
+:host .seaReel .filmActions button[data-a="filmAct:7"]{--wash:linear-gradient(115deg,#1a5463c2,#24273bb0);color:#bff2f9;border-color:#84b9c9}
+:host .seaReel .filmActions button[data-a="filmAct:7"].on{--wash:linear-gradient(115deg,#963927c2,#764534b0);color:#fff4cd;border-color:#ffdc8c}
+@media(orientation:portrait) and (max-width:440px){
+ .seaReel .filmActions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ :host .seaReel .filmBar{gap:4px}
+}
+@media(min-width:670px) and (orientation:landscape) and (max-height:536px){
+ section.setup.scroll .leader>.heroart{margin-left:6px;max-width:min(37%,31dvh)}
+ section.setup.scroll .leader>div:not(.heroart)>small{display:block;clear:both;margin-top:3px}
+}
+
+/* 船长的资源占独立一行。小横屏有左右两列，在立像上方留出一行。 */
+.fight .stage .allies .player .resources{
+ position:static;flex:none;margin-bottom:2px;line-height:1.25;gap:2px;align-items:center
+}
+.fight .stage .allies .player .resources:empty{display:none}
+.fight .stage .allies .player .resources .tag{padding-block:1px}
+@container (min-width:470px) and (min-height:184px){
+ .fight .stage .allies .player:has(>.resources:not(:empty))>.sprite{
+  width:min(100%,64cqh,max(40px,100cqh - 105px))
+ }
+}
+@container (min-width:470px) and (max-height:183px){
+ .fight .stage .allies .player .resources{position:absolute;top:1px;right:0;margin:0}
+ .fight .stage .allies .player:has(>.resources:not(:empty)){padding-top:18px}
+ .fight .stage .allies .player:has(>.resources:not(:empty))>.sprite{
+  width:min(100%,max(24px,100cqh - 21px))
+ }
+}
+@container (max-width:469px){
+ .fight .stage .allies .player .resources{margin-bottom:4px}
+}
+
+/* 观势。结算预演只遮住将失去的那一段血条。 */
+.fight .stage .unit .meter .ebbLine{display:block;position:absolute;bottom:0;top:0;border-radius:0;pointer-events:none;background:repeating-linear-gradient(120deg,#ffc784a1 0 3px,#490518af 3px 6px);box-shadow:inset 1px 0 #fff2b1}
+.fight .stage .unit .meter .riseLine{background:repeating-linear-gradient(120deg,#baffeecc 0 3px,#33abbd96 3px 6px)}
+.fight .stage .unit .meter.planned b{color:#fff9cd;text-shadow:0 1px 2px #112337,0 -1px 1px #10253e}
+.fight .battleTop .lineLens{display:flex;gap:8px;align-items:center;justify-content:center;min-height:31px;padding:5px 12px;white-space:nowrap;border-color:#dfc384c4;--wash:linear-gradient(90deg,#052431bf,#133a4dd9);font-size:clamp(12px,1.45vmin,17px)}
+.fight .battleTop .lineLens b{letter-spacing:.12em;color:#ffeaba}
+.fight .battleTop .lineLens span{color:#b1f0e9;font-size:.94em}
+.fight .battleTop .lineLens.redAlert :is(b,span){color:#ffd1bf}
+.fight .battleTop .lineLens.redAlert{--wash:linear-gradient(90deg,#651b29cb,#4d2228df);border-color:#ff967c}
+:host .modal.planStudio{width:min(1100px,96vw);padding:12px 18px 14px;max-height:95dvh;display:flex;flex-direction:column;align-items:stretch;background:linear-gradient(#091b29eb,#051623f7),var(--bg) center/cover;color:#fff2d5}
+.planStudio>.bar{flex:none;padding:0;margin:0 0 6px}
+.planStudio>.bar h2{font-size:clamp(20px,3.8vmin,30px);margin:0}
+.planStudio>.inside{max-height:none;min-height:0;overflow:auto;padding:0 2px}
+.planStudio .trialPaper{display:flex;flex-direction:column;gap:8px}
+.planStudio .trialPaper :is(b,small,span,strong,i,em){line-height:1.3}
+.planStudio :is(.trialTabs,.trialDelta,.trialHead,.trialFoot,.trialTargets,.trialSteps li){display:flex;align-items:center;gap:6px}
+.planStudio .trialTabs button{display:flex;justify-content:center;align-items:center;gap:9px;flex:auto;font-size:clamp(13px,1.85vmin,17px);min-height:36px}
+.planStudio .trialTabs button strong{color:#b3eee5;font-weight:500}
+.planStudio .trialTabs .selectedLine{border-color:#ffda89;box-shadow:inset 0 0 16px #efa7555c;--wash:linear-gradient(90deg,#743321d6,#703627a9);color:#ffe7b4}
+.planStudio .trialTabs .copyLine{flex:none;font-size:13px}
+.planStudio .trialDelta{flex-wrap:wrap;justify-content:center;gap:3px 24px;background:linear-gradient(90deg,#ffffff00,#528e9e26,#ffffff00);padding:7px;border-block:1px solid #c1bc935e;font-size:clamp(12px,1.8vmin,16px)}
+.planStudio .trialDelta strong{font-size:1.12em}
+.planStudio .trialBoards{display:grid;grid-template-columns:minmax(217px,.95fr) minmax(0,1.75fr);gap:12px}
+.planStudio .trialBoards section{min-width:0;text-align:left}
+.planStudio .trialBoards section:first-child{background:#03121f9e;border:1px solid #c7af7457;border-radius:5px 14px;padding:8px;display:flex;flex-direction:column;gap:9px}
+.planStudio .trialHead{justify-content:end}
+.planStudio .trialHead b{margin-right:auto;font-size:15px;color:#ffd898;white-space:nowrap}
+.planStudio .trialHead button{padding:4px 10px;min-height:30px}
+.planStudio .trialSteps{margin:0;padding:0;list-style:none}
+.planStudio .trialSteps li{border-bottom:1px solid #edce9745;padding-block:5px;font-size:clamp(12px,1.74vmin,16px)}
+.planStudio .trialSteps li i{font:16px Georgia,serif;color:#ffc273}
+.planStudio .trialSteps li span{flex:1}
+.planStudio .trialSteps li em{font-style:normal;color:#91e0e6;font-size:.88em}
+.planStudio .trialSteps .emptyLine{display:block;border:1px dashed #bbd3c559;padding:10% 3%;line-height:1.8;color:#d4e4e7;text-align:center}
+.planStudio .trialSteps .jump{font:16px Arial;width:30px;height:30px;min-height:0;padding:0;flex:none}
+.planStudio .trialTargets button{flex:1;min-width:0;font-size:clamp(12px,1.8vmin,16px);padding:6px 2px}
+.planStudio .trialTargets button.aimed{border-color:#ffc48a;box-shadow:inset 0 0 12px #e46f478a;--wash:linear-gradient(95deg,#712024c9,#361e28c9)}
+.planStudio .trialPaper small{display:block;color:#c1d8db;font-size:clamp(11.5px,1.55vmin,14px);margin-top:3px}
+.planStudio .trialPaper .ritualLine,.planStudio .trialPaper .formHint{color:#ffd59e;margin:8px 0 5px;letter-spacing:.04em}
+.planStudio .trialHand{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+.planStudio .trialHand>div{display:flex;gap:4px;flex-direction:column}
+.planStudio .trialHand .lineCard{flex:1;display:flex;align-items:center;text-align:left;gap:8px;width:100%;padding:5px 8px;min-height:60px;line-height:1.35}
+.planStudio .trialHand .lineCard b{color:#ffe4af;font-size:clamp(13px,1.75vmin,17px)}
+.planStudio .lineCard .pic{display:block;width:clamp(35px,5.1vmin,56px);border-radius:8px 2px;flex:none;margin:0;border:1px solid #fcd4939c}
+.planStudio .lineCard>span{min-width:0;flex:1}
+.planStudio .lineCard em{display:grid;place-items:center;flex:none;width:23px;height:23px;background:#103d54;border:1px solid #94daca;border-radius:100%;color:#c4efec;font-style:normal}
+.planStudio .trialHand .lineBreak{padding:4px 2px;min-height:28px;font-size:13px;--wash:linear-gradient(103deg,#3b254de0,#273464bf)}
+.planStudio .trialHand .lineBreak.exactBreak{--wash:linear-gradient(103deg,#a93922d7,#604426cd);color:#fff3ce;border-color:#e6b86d}
+.planStudio .trialFoot{position:sticky;bottom:0;z-index:3;justify-content:end;padding:8px 0 2px;background:linear-gradient(#061728ab,#071624 26%);box-shadow:0 -4px 6px #0618275e}
+.planStudio .trialFoot button{min-height:36px}
+@media(orientation:portrait),(max-width:660px){
+ .fight .battleTop .lineLens{padding:3px 6px;min-height:26px;gap:1px;font-size:12px}
+ .fight .battleTop .lineLens span{display:none}
+ .planStudio .trialBoards{grid-template-columns:1fr;gap:6px}
+ :host .modal.planStudio{padding:8px 7px;width:97vw;max-width:100vw}
+ .planStudio .trialBoards section:first-child{gap:5px;padding:5px 7px}
+ .planStudio .trialSteps .emptyLine{padding:6px;line-height:1.4}
+ .planStudio .trialTabs button{padding:6px 2px;gap:3px;flex-wrap:wrap}
+ .planStudio .trialTabs button small{display:none}
+ .planStudio .trialSteps li{padding-block:3px}
+ .planStudio .trialSteps li small{display:inline;margin-left:5px}
+ .planStudio .trialDelta{gap:1px 14px;font-size:12px;padding:4px}
+ .planStudio .trialHand .lineCard{align-items:start;gap:4px;min-height:0;padding:6px 4px}
+ .planStudio .lineCard .pic{width:27px}
+ .planStudio .lineCard em{width:17px;height:17px;font-size:11px}
+ .planStudio .trialFoot{justify-content:center;flex-wrap:wrap;gap:4px}
+ .planStudio .trialFoot button{font-size:13px;padding:5px 7px}
+}
+@media(orientation:landscape) and (max-height:515px){
+ .fight .battleTop .lineLens{min-height:0;height:24px;font-size:11px;padding:2px 5px;gap:4px}
+ :host .modal.planStudio{padding:5px 8px;max-height:98dvh;width:98vw}
+ .planStudio>.bar{min-height:29px;margin:0 0 3px}
+ .planStudio>.bar h2{font-size:18px}
+ .planStudio .trialPaper{gap:4px}
+ .planStudio .trialTabs button,.planStudio .trialHead button,.planStudio .trialFoot button{min-height:28px;padding:3px 8px;font-size:12px}
+ .planStudio .trialBoards{grid-template-columns:minmax(210px,.9fr) minmax(0,1.8fr);gap:7px}
+ .planStudio .trialBoards section:first-child{padding:4px}
+ .planStudio .trialHand .lineCard{min-height:0;padding:5px;gap:4px}
+ .planStudio .lineCard .pic{width:26px}
+ .planStudio .lineCard em{width:17px;height:17px;font-size:11px}
+ .planStudio .trialTabs button small,.planStudio .trialTargets button small{display:inline;margin:0 0 0 3px}
+ .planStudio .trialTargets button{padding:3px}
+ .planStudio .trialDelta,.planStudio .trialSteps li{padding-block:3px}
+ .planStudio .trialSteps .emptyLine{padding:4% 2%}
+}
+@media(max-width:360px){.planStudio .lineCard .pic{display:none}.planStudio .trialHand .lineCard{padding:4px}.fight .battleTop .lineLens i{display:none}}
+
+/* 横屏战场用同幅海域画的天际线与甲板。人物和光效仍使用原战场坐标。 */
+.fight .stage{position:relative;isolation:isolate}
+.stage .horizonLayers,.practiceDeck .horizonLayers{position:absolute;inset:0;display:block;pointer-events:none;user-select:none;contain:strict;overflow:hidden;z-index:-1}
+.horizonLayers .windTea{display:block;width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+.stage .horizonLayers{--veil:61%;background:var(--bg) 50% var(--distance)/cover no-repeat}
+.stage .horizonLayers:before,.stage .horizonLayers:after{content:"";position:absolute;inset:0;pointer-events:none}
+.stage .horizonLayers:before{
+ background:var(--bg) 50% var(--tread)/cover no-repeat;
+ -webkit-mask-image:linear-gradient(transparent calc(var(--veil) - 8%),#000 var(--veil));
+ mask-image:linear-gradient(transparent calc(var(--veil) - 8%),#000 var(--veil))
+}
+.stage .horizonLayers:after{
+ background:linear-gradient(#0916295e,#0d19312e 17%,#15203428 43%,#13304339 calc(var(--veil) - 9%),#07122752 var(--veil),#07132743 75%,#04172ad9),
+ linear-gradient(90deg,#0215255e,transparent 34%,transparent 66%,#04162556)
+}
+@container (min-width:470px) and (max-height:183px){
+ .stage .horizonLayers{--veil:70%}
+ .stage .horizonLayers:after{background:linear-gradient(#04152a91,transparent 37%,#18344830 50%,#09192c66 68%,#040e20a8)}
+}
+@container (max-width:469px){
+ .stage .horizonLayers{--veil:72%;background-position:center;background-size:cover}
+ .stage .horizonLayers:before{background-position:center 95%}
+ .stage .horizonLayers .windTea{width:165%;left:-31%}
+}
+:host main.still .windTea{display:none}
+@media(prefers-reduced-motion:reduce){.windTea{display:none!important}}
+/* 海图盘。手牌区独立滚动，确认键和两案始终可见。 */
+.planStudio .trialBoards section:first-child{background:linear-gradient(#03182699 18%,#04101d73),url(art/seaDesk.webp) 50% 80%/cover}
+.planStudio .trialSteps li:not(.emptyLine),.planStudio .trialSteps .emptyLine,.planStudio .paperHint{background:#031626a6;text-shadow:0 1px 3px #000}
+.planStudio .trialSteps li{padding-inline:6px}
+.planStudio .trialSteps li>span{padding-left:5px}
+.planStudio .trialSteps .pic{width:34px;display:block;border-radius:4px;border:1px solid #cfa97577}
+.planStudio .trialPaper .paperHint{color:#dfddcf;padding:6px;border-radius:3px;line-height:1.45}
+.planStudio .trialTargets .aimed b:before{content:"◆ ";color:#ffcb73;font-size:.78em}
+.planStudio .trialTabs .selectedLine strong{font-weight:bold;color:#fff6cd}
+.planStudio .trialTabs .selectedLine b{color:#ffe7aa}
+.planStudio .trialDelta strong{padding-inline:4px}
+.planStudio .trialTabs button{letter-spacing:0}
+@media(orientation:landscape) and (max-height:515px){
+ .planStudio .trialPaper{max-height:calc(96dvh - 45px)}
+ .planStudio .trialBoards{min-height:0;flex:1;align-items:stretch}
+ .planStudio .trialBoards>section{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px}
+ .planStudio .trialBoards section:first-child{display:block}
+ .planStudio .trialSteps .pic{width:24px}
+ .planStudio .trialSteps .jump{width:26px;height:28px}
+ .planStudio .trialSteps li>span{padding-left:0}
+ .planStudio .trialFoot{display:flex;position:static;padding:1px 0 2px}
+ .planStudio .trialHand{gap:4px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .planStudio .trialHand .lineCard small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:0;line-height:1.2;font-size:11px}
+ .planStudio .trialHand .lineCard{padding:4px}
+ .planStudio .trialHand .lineBreak{min-height:25px}
+ .planStudio .trialPaper .ritualLine,.planStudio .trialPaper .formHint{margin:5px 0 3px}
+}
+@media(orientation:landscape) and (max-height:340px) and (max-width:650px){
+ .planStudio .trialSteps .pic{display:none}
+ .planStudio .trialTargets button small{display:block;white-space:nowrap;font-size:10px}
+ .planStudio .trialTargets button b{font-size:11px}
+ .planStudio .trialHand .lineCard{padding:3px}
+}
+@media(max-width:460px){
+ .fight .battleTop .clockCmd span{display:none}
+ .fight .battleTop .lineLens{flex:none}
+ .planStudio .trialSteps .pic{width:24px}
+}
+@media(orientation:portrait) and (min-height:700px) and (max-width:460px){
+ .fight .battleTop .lineLens span{display:block;max-width:none}
+ .fight .battleTop .lineLens span{font-size:11px}
+ .fight .battleTop .lineLens b{margin-right:4px}
+ .fight .battleTop .lineLens i{display:none}
+ .fight .battleTop .lineLens .lensMode{display:none}
+}
+@media(max-width:344px){
+ .fight .battleTop .lineLens span{display:none}
+ .fight .battleTop .lineLens b{margin:0}
 }

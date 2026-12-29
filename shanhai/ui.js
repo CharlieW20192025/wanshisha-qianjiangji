@@ -56,7 +56,7 @@ function warmHand(b){
  },460)
 }
 const face=id=>art('face'+Math.floor(id/4),id%4,2,'cameo');
-const crew=id=>id>=12?art('lady'+(id-12),0,2,'sprite'):art('crew'+(1+Math.floor(id/4)),id%4,2,'sprite');
+const crew=id=>(id>=12?art('lady'+(id-12),0,2,'sprite'):art('crew'+(1+Math.floor(id/4)),id%4,2,'sprite')).replace('<i ','<i data-cast="h'+id+'" ');
 // 印兽拥有独立画面。同源关系只用于图鉴跳转。
 function sigilPortrait(id,seal){
  const {atlas,cell}=S.motion.plate(id);
@@ -172,12 +172,12 @@ function stagePanel(){
  const options=(list,current)=>list.map((v,i)=>'<option value="'+i+'"'+(i===current?' selected':'')+'>'+(i+1)+'　'+esc(v.name)+'</option>').join('');
  const choose=(k,who,copy,art,inner)=>'<div class="choiceFilm '+k+'">'+btn('browse:'+k+':-1','‹','stepFilm',false,'上一位')+
   '<label>'+art+'<span><small>'+copy+'</small><b>'+esc(who.name)+' ﹀</b></span><select data-film="'+k+'" aria-label="选择'+(k==='hero'?'船长':'敌人')+'">'+inner+'</select></label>'+btn('browse:'+k+':1','›','stepFilm',false,'下一位')+'</div>';
- const group=['敌袭','敌术','出锋','架御','施术','绝技','反击'];
+ const group=['敌袭','敌术','出锋','架御','施术','绝技','反击','待机'];
  return '<div class="veil"><article class="modal seaReel" style="--silk:'+h.color+';--view:url(&quot;'+A+'art/'+(d.secret?'mirrorsea':'sea'+d.area)+'.webp&quot;)">'+
   '<div class="reelTitle"><strong>观潮台</strong><small>第 '+(d.area+1)+' 境　 ·　 '+(d.secret?'镜海':seas[d.area].name)+'</small>'+btn('close','返回　×','filmClose')+'</div>'+
   '<div class="bill">'+choose('hero',h,h.title,face(hero),options(heroes,hero))+ '<span class="crossFilm">交锋</span>'+choose('foe',d,d.rank,monster(foe),options(foes,foe))+'</div>'+
-  '<div class="practiceDeck" data-hero="'+hero+'" data-foe="'+foe+'"><div class="u-1">'+crew(hero)+'</div><div class="u0">'+monster(foe)+'</div></div>'+
-  '<div class="reelBottom"><div class="filmActions">'+[2,3,4,5,6,0,1].map(i=>btn('filmAct:'+i,group[i],i===mode?'on':'',false,i===5?S.ultimates[hero].name:i===4?h.skill:group[i])).join('')+'</div>'+
+  '<div class="practiceDeck" data-hero="'+hero+'" data-foe="'+foe+'">'+backdrop(d.secret?24:d.area)+'<div class="u-1">'+crew(hero)+'</div><div class="u0">'+monster(foe)+'</div></div>'+
+  '<div class="reelBottom"><div class="filmActions">'+[2,3,4,5,6,0,1,7].map(i=>btn('filmAct:'+i,group[i],i===mode?'on':'',false,i===5?S.ultimates[hero].name:i===4?h.skill:group[i])).join('')+'</div>'+
   '<div class="filmBar">'+btn('filmPlay','暂停','filmPlay')+'<input class="filmTime" type="range" min="0" max="1000" step="1" value="0" aria-label="拖动查看招式动作"><output class="filmWord">入场</output>'+
   btn('filmRate',rate===1?'常速':'慢放','filmRate')+btn('filmLoop',cycle?'连演':'单招','filmLoop')+'</div></div></article></div>'
 }
@@ -185,7 +185,7 @@ const filmModes=[2,0,3,1,4,6,5];
 function launchReel(position=0,paused=false){
  const el=$('.seaReel'),state=reel;
  if(!state||modal!=='seaShow'||!el)return;
- clearTimeout(state.wait);S.motion.stop();state.player=null;
+ clearTimeout(state.wait);S.motion.stop();S.motion.breathing.leave();state.player=null;
  const key=++state.key,valid=()=>state===reel&&state.key===key&&el.isConnected&&modal==='seaShow'&&dlg.open;
  const play=$('.filmPlay'),label=$('.filmWord'),bar=$('.filmTime');
  const tag=()=>{if(valid())play.textContent=state.paused?'播放':'暂停'};
@@ -197,16 +197,21 @@ function launchReel(position=0,paused=false){
   if(!state.cycle){state.paused=true;tag();return}
   state.wait=setTimeout(()=>{
    if(!valid()||state.paused)return;
-   state.mode=filmModes[(filmModes.indexOf(state.mode)+1)%filmModes.length];launchReel()
+   if(state.mode!==7)state.mode=filmModes[(filmModes.indexOf(state.mode)+1)%filmModes.length];launchReel()
   },260)
  }
  const update=(t,finished)=>{
   if(!valid())return;
   state.position=t;bar.value=Math.round(t*1000);
-  const phase=t<.13?'起势':t<.39?'蓄力':t<.57?state.mode===3?'格挡':state.mode===6?'招架':'出手':t<.77?state.mode===6?'反击':'余势':'收招';
+  const phase=state.mode===7?(t<.38?'起势':t<.68?'回身':'调息'):t<.13?'起势':t<.39?'蓄力':t<.57?state.mode===3?'格挡':state.mode===6?'招架':'出手':t<.77?state.mode===6?'反击':'余势':'收招';
   if(label.textContent!==phase)label.textContent=phase;
   if(finished)next()
  };
+ if(state.mode===7){
+  state.player=S.motion.breathing.theater({update,rate:state.rate,paused:state.paused,position});
+  if(!state.player){label.textContent='已停止';state.paused=true;tag()}
+  return
+ }
  const loading=S.motion.warmFilm(A,state.hero,[{id:state.foe,hp:1}]);
  Promise.race([Promise.all(loading),new Promise(resolve=>setTimeout(resolve,1350))]).then(()=>{
   if(!valid())return;
@@ -222,7 +227,7 @@ function reelCommand(a,i,k,j){
   const el=$('.practiceDeck');
   if(!bk.options.fx||S.motion.reduced()){tell('请先开启动效，并检查系统的减少动态效果选项');return}
   reel={from:modal,hero:el?+el.dataset.hero:20,foe:modal==='beast'&&el?+el.dataset.foe:240,
-   rate:.55,cycle:true,mode:modal==='beast'?0:2,position:0,key:0,paused:false};
+   rate:1,cycle:true,mode:7,position:0,key:0,paused:false};
   modal='seaShow';render();return
  }
  if(!reel||modal!=='seaShow')return;
@@ -283,9 +288,9 @@ function beastPage(d){
   '<div><small>'+(d.secret?'镜海':seas[d.area].name)+' · '+d.rank+' · 基础生命 '+d.hp+'</small><h3>'+d.name+'</h3></div></div>'+
   audition(cfg.hero,d.id,false)+sealWords(d)+artNote(magic.arts[d.artId])+(d.phase?'<p>'+d.phase+'</p>':'')+'<small>这里列出基础招式。实战会计入难度、航程和临时状态。</small>'+moves+'</div>'+row(btn('close','‹ 返回敌谱','prime')),'smallbox practiceModal')
 }
-const monster=(id,pose=0,seal)=>foes[id]?.sigil?sigilPortrait(id,seal):id===240?'<i class="art sprite regent" style="background-image:url(&quot;'+A+'art/regent'+pose+'.webp&quot;)"></i>':art('foe'+Math.floor(id/4),id%4,2,'sprite');
+const monster=(id,pose=0,seal)=>(foes[id]?.sigil?sigilPortrait(id,seal):id===240?'<i class="art sprite regent" style="background-image:url(&quot;'+A+'art/regent'+pose+'.webp&quot;)"></i>':art('foe'+Math.floor(id/4),id%4,2,'sprite')).replace('<i ','<i data-cast="e'+id+'" ');
 const customs=[null,null];
-const companion=(i,attack=false)=>customs[i]?'<i class="mate custom" style="background-image:url('+customs[i]+')"></i>':'<i class="mate m'+i+(attack?' shot':'')+'" aria-hidden="true"></i>';
+const companion=(i,attack=false)=>customs[i]?'<i class="mate custom" style="background-image:url('+customs[i]+')"></i>':'<i data-cast="m'+i+'" class="mate m'+i+(attack?' shot':'')+'" aria-hidden="true"></i>';
 const pair=(i,active=false)=>'<span class="mateBox">'+companion(i,active)+'</span>';
 let owner,bk,r,view='home',modal='',tab='cards',query='',page=0,filter=-1,focused=null,selected=-1,craft='',ix=-1,iy=-1,chartPage=0,toastTimer,lock=false,voice,booted=false;
 const cfg={supply:0,school:-1,mode:0,diff:0,hero:0,sail:0,trial:0,memoryMode:0,memoryId:0,seed:0};
@@ -426,7 +431,7 @@ function home(){
 function setup(){
  const daily=cfg.mode===3,trial=cfg.mode===4?trials[cfg.trial]:null;
  const hero=daily?S.pilotDay(S.today()):cfg.hero,h=heroes[hero],diff=daily?3:trial?.diff??cfg.diff,ladder=trial?S.galeWinds:winds;
- return '<section class="setup scroll"><div class="leader"><div class="heroart">'+btn('perform:'+hero,face(hero)+'<span>观招 ›</span>','sitting')+'</div><div>'+head(h.title+'　·　生命 '+h.hp,h.name,'「'+h.line+'」')+'<p><b>'+h.skill+'　</b>'+h.passive+'</p><small>'+h.tip+'</small><div class="heroThread"><b>家书 · '+S.stories[hero][0]+'</b><small>'+S.hint[S.letterId(hero)]+'</small></div></div></div><div class="panel helm">'+
+ return '<section class="setup scroll"><div class="leader"><div class="heroart">'+btn('perform:'+hero,face(hero)+crew(hero)+'<span>观招 ›</span>','sitting')+'</div><div>'+head(h.title+'　·　生命 '+h.hp,h.name,'「'+h.line+'」')+'<p><b>'+h.skill+'　</b>'+h.passive+'</p><small>'+h.tip+'</small><div class="heroThread"><b>家书 · '+S.stories[hero][0]+'</b><small>'+S.hint[S.letterId(hero)]+'</small></div></div></div><div class="panel helm">'+
  '<div class="choices">'+heroes.map((v,i)=>btn('hero:'+i,face(i)+'<span>'+v.name+'</span>',hero===i?'on':'',daily)).join('')+'</div>'+
  '<div class="tabs">'+modes.map((v,i)=>btn('mode:'+i,v[0],cfg.mode===i?'on':'')).join('')+'</div><p>'+modes[cfg.mode][2]+'</p>'+
  (trial?btn('trials','第 '+(trial.id+1)+' 令 · '+trial.name+'　更换 ›')+'<p>'+trial.goal+'并击败首领。'+trial.rules.map(k=>S.rules[k][1]).join('')+'</p>':'')+
@@ -886,13 +891,111 @@ function statuses(x){
  }
  return Object.entries(statusWords).filter(([k])=>x[k]>0).map(([k,name])=>tag(name+x[k],['weak','open','poison','ice','air','strain','fade'].includes(k)?'bad':'')).join('')
 }
-function meter(hp,max,shield){
- return '<span class="meter"><i style="width:'+Math.max(0,100*hp/max)+'%"></i><b>'+hp+' / '+max+'</b>'+(shield?'<em>甲 '+shield+'</em>':'')+'</span>'
+// 两条方案仅活在当前弹窗里，不能跨回合或账号复用。
+let rehearsal=null;
+const planHP=x=>x.won?'可取胜':x.after<=0?'会倒下':'余 '+x.after+' 血';
+function lens(future){
+ if(dock.tasks.active)return '';
+ const hp=future?future.ending?.hp??future.hp:reading()?.hp??r.hp;
+ const won=future?future.won||future.ending?.won:reading()?.won;
+ const word=won?'可取胜':hp<=0?'会倒下':'余 '+hp+' 血';
+ return btn('weigh','<b>推演</b><span><em class="lensMode">'+(future?'打出再收势':'现在收势')+' · </em>'+word+'</span><i>›</i>','lineLens'+(!won&&hp<=0?' redAlert':''),false,
+ '试排手牌顺序 · '+(future?'打出这张再结束回合':'现在结束回合')+'，'+word)
 }
-function tips(b){
+function trialPanel(){
+ const state=rehearsal,index=state.active,lines=state.lines;
+ const plan=lines.map(m=>S.rehearse(r,m)),now=plan[index],actions=lines[index];
+ if(!now)return box('战况已更新',btn('close','回到战场'),'smallbox');
+ const current=now.foes.find(x=>x.i===state.to&&x.hp>0)||now.foes.find(x=>x.i===now.target);
+ const full=actions.length>=6,empty=!actions.length;
+ const health=reading(),change=now.after-health.hp;
+ const direction=now.won?'击破敌阵':now.after<=0?'本轮将倒下':!change?'生命不变':change>0?'多留 '+change+' 生命':'多失 '+-change+' 生命';
+ const sheet=(i,c)=>btn('sketch:choose:'+i,'<b>'+['甲','乙'][i]+' 案</b><small>'+c.summary.length+' 步</small><strong>'+planHP(c)+'</strong>',i===index?'selectedLine':'',false,'切换到'+['甲','乙'][i]+'案，比较不同牌序');
+ const targets=now.foes.map(e=>btn('sketch:aim:'+e.i,
+  '<b>'+esc(foes[e.id].name)+'</b><small>'+(e.hp>0?e.hp+' 血'+(e.armor?' · '+e.armor+' 甲':''):'已击破')+'</small>',
+  e.i===current?.i?'aimed':'',!e.hp,'试排下一张手牌时锁定'+foes[e.id].name)).join('');
+ const move=(m,i)=>{
+  const aimed=m.kind==='aim'&&m.targetId!=null?esc(foes[m.targetId].name):m.kind==='interrupt'?'截咒':'备式';
+  const gain=[m.damage?'伤 '+m.damage:'',m.shield?'甲 '+(m.shield>0?'+':'')+m.shield:''].filter(Boolean).join('　');
+  return '<li><i>'+(i+1)+'</i>'+pic(m.id)+'<span><b>'+(m.kind==='interrupt'?'封存 ':'')+esc(m.name)+'</b><small>'+aimed+'</small></span><em>'+(gain||'气 '+(m.paid>0?'−':m.paid<0?'+':'')+Math.abs(m.paid))+'</em>'+
+  (i?btn('sketch:up:'+i,'↑','jump',false,'与上一步交换顺序'):'')+btn('sketch:cut:'+i,'×','jump',false,'撤去这一步')+'</li>'
+ };
+ const tile=(c,form=false)=>{
+  const cost=c.cost,hand=now.active&&!full;
+  const effect=form?'备式 · ':cards[c.id].bane?'净除 · ':'';
+  const why=form?c.ok?'':'本轮无法使用':c.why;
+  const play=btn('sketch:'+(form?'reserve':'add')+':'+c.i,pic(c.id)+'<span><b>'+effect+esc(c.name)+'</b><small>'+(why||esc(c.text))+'</small></span><em>'+cost+'</em>','lineCard',!hand||!!why,c.name+' · '+cost+' 气。'+(why||c.text));
+  const stop=c.payment;
+  return '<div>'+play+(stop?btn('sketch:counter:'+c.i,stop.exact?'截咒 +'+stop.armor+' 甲':'截咒 1 气','lineBreak'+(stop.exact?' exactBreak':''),!hand||stop.cost>now.qi,'封存这张牌两轮以阻止附术。'+(stop.exact?'免费并获得 '+stop.armor+' 护甲。':'花 1 气。')):'')+'</div>'
+ };
+ const lock=now.ritual;
+ const label=now.won?'此方案可以击破敌阵。':!now.active?'战斗在这一步结束。':full?'已排满六步，可交换顺序或撤步。':'只使用当前可见手牌。新抽的牌留到实战查看。';
+ const first=now.summary[0],verb=first?.kind==='interrupt'?'截咒':'打出';
+ return box('观势 · 推演','<div class="trialPaper"><div class="trialTabs">'+sheet(0,plan[0])+sheet(1,plan[1])+
+  btn('sketch:copy','复制到'+(index?'甲':'乙')+'案','copyLine',empty,'把当前牌序复制到另一案，并切换过去调整')+'</div>'+
+  '<div class="trialDelta"><span>直接收势　'+(health.won?'可取胜':'余 '+Math.max(0,health.hp)+' 血')+'</span><strong class="'+(now.won||change>=0&&now.after>0?'aqua':'warn')+'">'+direction+'</strong><span>伤敌 '+now.damage+'　余 '+now.qi+' 气　甲 '+now.armor+'</span></div>'+
+  '<div class="trialBoards"><section><div class="trialHead"><b>出牌顺序</b>'+btn('sketch:undo','撤步','',empty)+btn('sketch:clear','清空','',empty)+'</div>'+
+  '<ol class="trialSteps">'+(empty?'<li class="emptyLine">点选手牌或备式，试排最多六步。<br>推演不会消耗气力和卡牌。</li>':now.summary.map(move).join(''))+'</ol>'+
+  '<small class="paperHint">'+label+'</small></section>'+
+  '<section><div class="trialTargets">'+targets+'</div>'+
+  (lock?'<small class="ritualLine">'+esc(lock.name)+' · 封存「'+lock.key+'」免费截咒</small>':'')+
+  (now.hand.length?'<div class="trialHand">'+now.hand.map(c=>tile(c)).join('')+'</div>':'')+
+  (now.forms.length?'<small class="formHint">备式随当前锁定目标，三式选一</small><div class="trialHand">'+now.forms.map(c=>tile(c,true)).join('')+'</div>':'')+
+  (!now.hand.length&&!now.forms.length?'<p>'+label+'</p>':'')+'</section></div>'+
+  '<div class="trialFoot">'+btn('close','返回战场')+btn('sketch:commit',first?'仅执行第一步 · '+verb+'「'+esc(first.name)+'」':'仅执行第一步','prime',!first)+'</div></div>','planStudio')
+}
+function sketch(a,k,i){
+ if(!r?.b||r.screen!=='fight'||dock.tasks.active)return;
+ if(a==='weigh'){
+  const line=selected>=0&&!S.blocked(r,selected)?[{kind:'aim',i:selected,to:S.target(r).i}]:[];
+  rehearsal={b:r.b,turn:r.b.turn,active:0,lines:[line,[]],to:S.target(r).i,first:r.b.hand.slice()};
+  modal='planStudio';render();return
+ }
+ const v=rehearsal;
+ if(!v||modal!=='planStudio')return;
+ if(v.b!==r.b||v.turn!==r.b.turn||v.first.length!==r.b.hand.length||v.first.some((c,n)=>r.b.hand[n]!==c)){
+  modal='';rehearsal=null;render();return tell('战况已改变，请重新推演')
+ }
+ const line=v.lines[v.active].slice(),now=S.rehearse(r,line);
+ if(!now)return;
+ if(k==='commit'){
+  const first=line[0];if(!first)return;
+  return command(first.kind,first.i,first.to)
+ }
+ if(k==='choose'||k==='copy'){
+  if(k==='copy'){v.lines[1-v.active]=line;v.active=1-v.active}
+  else if(i===0||i===1)v.active=i;
+  v.to=S.rehearse(r,v.lines[v.active]).target
+ }else if(k==='aim'){
+  if(now.foes.some(e=>e.i===i&&e.hp>0))v.to=i
+ }else{
+  const to=now.foes.some(e=>e.i===v.to&&e.hp>0)?v.to:now.target;
+  if(k==='clear')line.length=0;
+  else if(k==='undo')line.pop();
+  else if(k==='cut'&&line[i])line.splice(i,1);
+  else if(k==='up'&&i>0&&line[i])[line[i-1],line[i]]=[line[i],line[i-1]];
+  else if(k==='add')line.push({kind:'aim',i,to});
+  else if(k==='counter')line.push({kind:'interrupt',i});
+  else if(k==='reserve')line.push({kind:'reserve',i});
+  else return;
+  const next=S.rehearse(r,line);
+  if(!next)return tell('后续步骤的气力或目标已不符合条件，请先撤回后续步骤。');
+  v.lines[v.active]=line;
+  if(!next.foes.some(e=>e.i===v.to&&e.hp>0))v.to=next.target
+ }
+ render()
+}
+
+function meter(hp,max,shield,to=hp){
+ const lo=Math.max(0,Math.min(hp,to)),hi=Math.min(max,Math.max(hp,to)),changed=hp!==to;
+ const projected=changed?'<i class="ebbLine'+(hp<to?' riseLine':'')+'" style="left:'+100*lo/max+'%;width:'+100*(hi-lo)/max+'%"></i>':'';
+ const value=changed?hp+' → '+Math.max(0,to):hp+' / '+max;
+ return '<span class="meter'+(changed?' planned':'')+'"><i style="width:'+Math.max(0,100*hp/max)+'%"></i>'+projected+'<b>'+value+'</b>'+(shield?'<em>甲 '+shield+'</em>':'')+'</span>'
+}
+function tips(b,preview){
  if(selected>=0&&b.hand[selected]){
   const c=b.hand[selected],k=S.chant(b.combo.concat(cards[c.id].type));
-  const p=S.blocked(r,selected)?null:S.preview(r,'play',selected);
+  const p=preview;
   if(cards[c.id].bane)return '<span><b>污染 · '+S.label(c)+'</b>　'+cardWords(c)+'</span><span class="pred">'+(p?'净除后补抽 1 张。':'净除需要 1 气。')+'</span>';
   const z=p&&S.commander.trapInfo(p.battle),on=z?.active&&!S.commander.trapInfo(b)?.active&&!p.won;
   return '<span><b>'+esc(S.label(c))+'　</b>'+(S.fatigue(r,c)?'〔回收加费 '+S.fatigue(r,c)+'〕':'')+cardWords(c)+'</span><span class="pred">'+(p?(p.won?'此牌可结束战斗':p.hp===0?'警告 · 打出后阵亡':[...p.damage.map((d,i)=>d>0?foes[b.enemies[i].id].name+' −'+d:''),p.charge>b.link?'默契 +'+(p.charge-b.link):'',p.shield?'护甲 '+(p.shield>=0?'+':'')+p.shield:'',p.loss?'生命 '+(p.loss>0?'−':'+')+Math.abs(p.loss):''].filter(Boolean).join('　')):S.blocked(r,selected))+(chants[k]?'　触发 '+chants[k][0]:'')+(p?.battle.ready&&!b.ready?'　拆招成功':'')+(p?.battle.answered&&!b.answered?'　照破镜咒':'')+(on?'　将中「'+z.name+'」':'')+'</span>'
@@ -951,11 +1054,18 @@ function mirrorInvitation(){
  return '<div class="mirrorDoor">'+monster(240)+'<div><small>可选终战 · 仅一次</small><h3>鉴渊天子</h3><p>它会映照你这一趟打出的连招。满血入镜，战败保留原有结局。</p></div>'+btn('reflected','探入镜海　›','prime')+'</div>'
 }
 
+function backdrop(i) {
+ // Anchors are fractions of the original painting with no extra downloads.
+ const distance=[36,40,36,38,39,39,29,31,35,30,41,38,40,40,36,35,35,35,41,40,45,41,40,31,40][i]??40;
+ const tread=[73,79,76,81,81,79,76,80,74,77,81,78,80,72,77,79,76,81,80,78,76,79,82,81,77][i]??80;
+ return '<i aria-hidden="true" class="horizonLayers" data-sky="'+i+'" style="--distance:'+distance+'%;--tread:'+tread+'%"><canvas class="windTea" width="1" height="1"></canvas></i>'
+}
 function fight(){
  const b=r.b,p=b.p,t=S.target(r),foe=S.alive(r),hero=heroes[r.hero],selectedCard=b.hand[selected],shade=S.ghost(r);
+ const peek=selectedCard&&!S.blocked(r,selected)?S.preview(r,'play',selected,undefined,true):null;
  const enemies=foe.map(e=>{
   const a=S.intent(r,e),data=foes[e.id],z=S.sealState(r,e);
-  return btn('do:target:'+e.i,'<span class="intention '+(a.dmg?'danger':'')+'">'+(b.turn>1&&e.thought&&!a.skip?'<small class="aiMark">'+(b.brief&&foe.length>1?(S.admiral.order(r).findIndex(u=>u.i===e.i)+1)+' · ':'')+e.thought.label+'</small>':'')+a.short+'</span>'+monster(e.id,e.phase?3:a.dmg?1:2,z)+'<span class="unitName">'+(t===e?'◆ ':'')+data.name+(z?.due?'<i class="sealDot '+(z.met||z.halted?'cleared':'')+'">'+(z.met?'破':z.halted?'封':'印')+'</i>':'')+omenMark(e)+'<i class="eye">ⓘ</i></span>'+meter(e.hp,e.max,e.armor)+'<span class="statuses">'+statuses(e)+'</span>','unit enemy u'+e.i+(t===e?' target':'')+(data.rank==='首领'?' giant':''),false).replace('<button ','<button aria-haspopup="dialog" aria-label="'+data.name+'，'+(z?z.state+'，'+z.rule+'。':'')+a.text+(e.omens?'，异禀'+e.omens.length+'种':'')+'，查看属性与增减益" ')
+  return btn('do:target:'+e.i,'<span class="intention '+(a.dmg?'danger':'')+'">'+(b.turn>1&&e.thought&&!a.skip?'<small class="aiMark">'+(b.brief&&foe.length>1?(S.admiral.order(r).findIndex(u=>u.i===e.i)+1)+' · ':'')+e.thought.label+'</small>':'')+a.short+'</span>'+monster(e.id,e.phase?3:a.dmg?1:2,z)+'<span class="unitName">'+(t===e?'◆ ':'')+data.name+(z?.due?'<i class="sealDot '+(z.met||z.halted?'cleared':'')+'">'+(z.met?'破':z.halted?'封':'印')+'</i>':'')+omenMark(e)+'<i class="eye">ⓘ</i></span>'+meter(e.hp,e.max,e.armor,peek?.battle.enemies[e.i]?.hp)+'<span class="statuses">'+statuses(e)+'</span>','unit enemy u'+e.i+(t===e?' target':'')+(data.rank==='首领'?' giant':''),false).replace('<button ','<button aria-haspopup="dialog" aria-label="'+data.name+'，'+(z?z.state+'，'+z.rule+'。':'')+a.text+(e.omens?'，异禀'+e.omens.length+'种':'')+'，查看属性与增减益" ')
  }).join('');
  const slots=[1,2].map(wait=>{
   const pending=b.pending.find(x=>x.turn===b.turn+wait);
@@ -966,14 +1076,14 @@ function fight(){
  btn('inspect:'+t.i,b.brief&&!b.bet&&b.link>=2&&!b.played?'敌情·反读':'敌情　›')+btn('do:clock','拨针 <span>→ '+S.intent(r,t,1).short+'</span>','clockCmd',!r.compass||budget?.moves===0||budget?.compass===0||b.shift||!!t.skip||t.summoned,'花 1 罗盘让目标跳到下一招')+
  (r.memoryMode===1?btn('do:echo','继承连招','',b.inherited||b.hand.length>7):shade?tag('旧我 · '+(shade.broken?'已化解':'打'+shade.type+'挡 '+shade.n+' 伤'),'warn'):'')+
  (S.tideHit(r)?tag('雷击 '+S.tideHit(r),'warn'):'')+
- '<span class="spacer"></span>'+r.bag.map((id,i)=>btn('medicine:'+i,obj(64+id),'potion',false,items[id].name+' · '+items[id].desc)).join('')+
+ lens(peek)+'<span class="spacer"></span>'+r.bag.map((id,i)=>btn('medicine:'+i,obj(64+id),'potion',false,items[id].name+' · '+items[id].desc)).join('')+
  (r.bag.length?btn('bag','药 '+r.bag.length,'pharmacy'):'')+
- '</div>'+tacticsLine(b)+'<div class="stage"><div class="allies">'+(r.fleet?dock.combatLink(r):btn('partners',pair(0)+pair(1),'partners'))+
- btn('status','<span class="resources">'+badgeLine(b)+'</span>'+crew(r.hero)+'<span class="unitName">'+hero.name+'</span>'+meter(r.hp,r.max,p.armor)+'<span class="statuses">'+statuses(p)+'</span>','unit player u-1')+
+ '</div>'+tacticsLine(b)+'<div class="stage">'+backdrop(r.berth||r.practice&&r.reflected?24:r.sea)+'<div class="allies">'+(r.fleet?dock.combatLink(r):btn('partners',pair(0)+pair(1),'partners'))+
+ btn('status','<span class="resources">'+badgeLine(b)+'</span>'+crew(r.hero)+'<span class="unitName">'+hero.name+'</span>'+meter(r.hp,r.max,p.armor,peek?.hp)+'<span class="statuses">'+statuses(p)+'</span>','unit player u-1')+
  '</div><div class="foes count'+foe.length+'">'+enemies+'</div></div>'+
  '<div class="tools">'+btn('chants','船令　'+[0,1,2].map(j=>'<i class="dot t'+(b.combo[j]||'')+'">'+(b.combo[j]||'◇')+'</i>').join(''),'seal')+
  '<div class="support"><b>默契 '+b.link+'/6</b>'+S.partners(r).map(([n,s,d],i)=>btn('do:assist:'+i,s+' '+(i===2?6:3),'aid',budget?.moves===0||b.hexes?.alone||b.help||b.link<(i===2?6:3),n+' · '+d)).join('')+'</div>'+
- slots+'</div><div class="advice"><div>'+tips(b)+'</div>'+(r.surge&&!selectedCard?reserveButton(b):'')+maneuver(b,selectedCard,budget)+(selectedCard?btn('handInfo','详解')+btn('cancel','收起')+btn('do:play:'+selected,(cards[selectedCard.id].bane?'净除 ':'打出　')+S.playCost(r,selectedCard)+' 气','prime play',!ready):'')+'</div>'+
+ slots+'</div><div class="advice"><div>'+tips(b,peek)+'</div>'+(r.surge&&!selectedCard?reserveButton(b):'')+maneuver(b,selectedCard,budget)+(selectedCard?btn('handInfo','详解')+btn('cancel','收起')+btn('do:play:'+selected,(cards[selectedCard.id].bane?'净除 ':'打出　')+S.playCost(r,selectedCard)+' 气','prime play',!ready):'')+'</div>'+
  '<div class="deckline"><div class="gauge"><div class="energy">'+b.qi+'<small>气 / '+b.cap+'</small></div>'+btn('pile:draw','抽 '+b.draw.length)+'</div>'+
  '<div class="hand" style="--n:'+Math.max(b.hand.length,5)+'">'+b.hand.map((c,i)=>card(c,'hand:'+i,(selected===i?'active ':'')+(r.surge&&magic.payment(r,i)?.exact?'counterKey ':'')+(S.blocked(r,i)?'tired':''),S.playCost(r,c))).join('')+'</div>'+
  '<div class="turn">'+btn('pile:dis','弃 '+b.dis.length)+btn('pile:ashes','焚 '+b.ashes.length)+btn('do:end',budget?.moves===0?'收势结算':'结束回合','prime end')+'</div></div></section>'
@@ -1117,6 +1227,7 @@ function partners(){
 }
 function pop(){
  if(!modal)return '';
+ if(modal==='planStudio')return trialPanel();
  if(modal==='seaShow')return stagePanel();
  if(modal==='fort')return watch.panel();
  if(modal==='trade')return exchange.panel();
@@ -1187,6 +1298,7 @@ function pop(){
 }
 let paintedFight;
 function render(){
+ if(modal!=='planStudio')rehearsal=null;
  hideScout();endReading=null;clearTimeout(toastTimer);$('#toast').classList.remove('shown');
  const setupTop=view==='setup'?$('.setup')?.scrollTop||0:0;
  const helmTop=view==='setup'?$('.setup .helm')?.scrollTop||0:0;
@@ -1211,6 +1323,7 @@ function render(){
  }else main.innerHTML=content+overlay;
  paintedFight=combat?content:null;
  S.motion?.sync(main);
+ S.motion?.breathing?.bind(main,A,combat?r:null,bk.options.fx,modal);
  if(setupTop&&$('.setup'))$('.setup').scrollTop=setupTop;
  if(helmTop&&$('.setup .helm'))$('.setup .helm').scrollTop=helmTop;
  if(fortScroll){const el=$('.watchPlan,.watchMap,.watchPaper');if(el)el.scrollTop=fortScroll}
@@ -1254,6 +1367,7 @@ function handle(s){
   return command(k,j,Number(s.split(':')[3]))
  }
  switch(a){
+ case 'weigh':case 'sketch':return sketch(a,k,j);
  case 'onDeck':case 'browse':case 'filmPlay':case 'filmAct':case 'filmLoop':case 'filmRate':return reelCommand(a,i,k,j);
  case 'take':{
   const el=$('.practiceDeck');if(el&&bk.options.fx)S.motion.preview(main,A,+el.dataset.hero,+el.dataset.foe,i);return
@@ -1459,7 +1573,7 @@ dlg.addEventListener('keydown',e=>{
  else if(e.key===' '){e.preventDefault();command('end')}
  else if(e.key==='Enter'&&selected>=0){e.preventDefault();command('play',selected)}
 });
-dlg.addEventListener('close',()=>{if(dlg.open)return;clearReel();S.motion?.stop();dock.reset();watch.reset();exchange.reset();account=null;owner=null});
+dlg.addEventListener('close',()=>{if(dlg.open)return;clearReel();rehearsal=null;S.motion?.stop();S.motion?.breathing?.clear();dock.reset();watch.reset();exchange.reset();account=null;owner=null});
 const gate=document.getElementById('gate-shanhai');
 gate?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();open()});
 window.Shanhai={open};

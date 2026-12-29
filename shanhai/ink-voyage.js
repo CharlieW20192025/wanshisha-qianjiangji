@@ -80,8 +80,10 @@ abandon|放弃航程|结束当前航程。放弃后不能从此处续航。`.spl
   const tip=(title,lead,body=[],more={})=>({...base,title,lead,body,foot,...more});
   const hero=(id,meta)=>{
    const h=S.heroes[id];
-   return tip(h.name,h.skill+' · '+h.passive,[h.tip],{meta:meta||h.title+' · 生命 '+h.hp,seal:'领航',art:'sea'+(id*2)})
+   return tip(h.name,h.skill+' · '+h.passive,[h.tip],{meta:meta||h.title+' · 生命 '+h.hp,seal:'领航',art:'sea'+((id*2)%S.seas.length)})
   };
+  if(cmd==='weigh')return tip('观势 · 推演',note,['比较两套出牌顺序，最多六步。可加备式、截咒或指定手牌的目标。','只会执行你亲自确认的第一步。'],{seal:'推演'});
+  if(cmd==='sketch'&&x==='commit')return tip('只执行第一步','按预演时选定的目标执行第一步。','后续出牌仍由你决定。',{seal:'推演'});
   if(cmd==='partners')return tip('双星同行',S.linkRule(ui.view==='run'?r:null),[b&&r.gale?'本轮已计 '+b.pairedCount+' 类。':'','3 点支援，6 点合击，每轮限一次。','借力需两类付费牌、手动以御收尾，且不支援。'],{art:'duet'});
   if(cmd==='arch'&&x==='foes')return tip('敌谱','共 '+S.foes.length+' 名敌人，其中 528 名印兽。',['可搜海域、破印条件、528 套法术和污染牌，点敌人查看招式。'],{art:'horizon'});
   if((cmd==='beast'||cmd==='labFoe')&&S.foes[i]){

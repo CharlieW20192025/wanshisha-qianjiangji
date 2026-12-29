@@ -159,7 +159,8 @@ wss-whisper[data-ink-ui][data-tight] ink-tail:before{top:9px}`;
    line.style.overflow='hidden'
   }
   const q=point||el.getBoundingClientRect(),w=panel.offsetWidth,h=panel.offsetHeight;
-  const side=q.right+w+15<=r||q.left-w-15>=l;
+  const hand=el.matches('.fight .hand [data-a^="hand:"]')&&q.top-h-12>=t;
+  const side=!hand&&(q.right+w+15<=r||q.left-w-15>=l);
   let x=side?(q.left-w-15>=l?q.left-w-15:q.right+15):(q.left+q.right-w)/2;
   let y=side?(q.top+q.bottom-h)/2:q.top-t>b-q.bottom?q.top-h-13:q.bottom+13;
   if(!side&&q.top-h-13<t&&q.bottom+h+13>b&&item.xy){

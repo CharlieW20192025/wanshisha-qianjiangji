@@ -155,7 +155,7 @@
     '<div class="watchIndex">'+[0,1,2,3].map(i=>tab('page:'+i,(6*i+1)+' — '+(6*i+6)+' 海',i===sheet)).join('')+'</div>'+
     '<div class="posts">'+Array.from({length:6},(_,i)=>line(i+sheet*6)).join('')+'</div></section>'
   }
-  const portrait=(e,hero=false,pose='')=>hero?(e.id>=12?art('lady'+(e.id-12),Math.max(0,['crew','guard','strike','spell'].indexOf(pose)),2,'sprite'):pose?art(pose+(1+Math.floor(e.id/4)),e.id%4,2,'sprite'):crew(e.id)):monster(e.id,e.phase?3:0);
+  const portrait=(e,hero=false,pose='')=>hero?((e.id>=12?art('lady'+(e.id-12),Math.max(0,['crew','guard','strike','spell'].indexOf(pose)),2,'sprite'):pose?art(pose+(1+Math.floor(e.id/4)),e.id%4,2,'sprite'):crew(e.id))).replace(/^<i (?!data-cast)/,'<i data-cast="h'+e.id+'" '):monster(e.id,e.phase?3:0);
   const health=e=>meter(e.hp,e.max,e.armor);
   const tokenList=(a,cl='')=>'<div class="watchMarks '+cl+'">'+a.join('')+'</div>';
   const signed=n=>n<0?'+'+(-n):n>0?'−'+n:'0';
