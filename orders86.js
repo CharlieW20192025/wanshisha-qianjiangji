@@ -2,6 +2,7 @@
 window.Orders86=(()=>{
 'use strict';
 const $=id=>document.getElementById(id),dlg=$('orders86'),byID=new Map(ALL_HEROES.map(h=>[h.id,h]));
+const forms137=()=>Ink137.forms(pool());
 const pool=()=>ALL_HEROES.filter(h=>HeroPrison.eligible(h.id));
 const names={pick:'点将卡',swap:'换将卡'},price={pick:8800,swap:3800};
 const wallet=()=>({rev:0,...PROFILE.orders86,pick:Seals86.qty(0),swap:Seals86.qty(1)});
@@ -50,6 +51,7 @@ function random(list,n){
  return {heroes:shown.map(id=>byID.get(id)),identity}
 }
 function launch(id,paid){
+ const dark=paid&&id===Ink137.pick.id;if(dark)id=1174;
  if(working||!same(paid?owner:round)||!HeroPrison.eligible(id)||(!paid&&!shown.includes(id)))return message('候选已变化，请重新选将');
  if(G&&!G.over&&!$('battle-screen').classList.contains('hidden'))return message('请先结束当前战局');
  const w=wallet();
@@ -61,13 +63,13 @@ function launch(id,paid){
   const prev=G;
   const oldSub=selectedSubHeroId;
   if(lobbyMode==='guozhan')selectedSubHeroId=sub(byID.get(id)).id;
-  startMatch(id,lobbyMode,{forcedRole,order86:()=>{
+  startMatch(id,lobbyMode,{inkStart137:dark,forcedRole,order86:()=>{
    if(paid)w.pick--;
    delete w.batch;delete w.rule;delete w.role;delete w.sub;
    return save(w)
   }});
   if(prev===G){selectedSubHeroId=oldSub;return}
-  selectedLobbyHeroId=id;round=null;shown=[];selectedSubHeroId=null;
+  lobbyInk137=dark;selectedLobbyHeroId=id;round=null;shown=[];selectedSubHeroId=null;
   $('prematch-draft-modal').classList.add('hidden');window.closeWssBattleDrawer?.();
   if(dlg.open)dlg.close();
  }finally{working=false}
@@ -109,8 +111,8 @@ function supply(){
  view('supply','军令补给',`<p><b>${Thursday86.tag()}</b>　余额 ${PROFILE.yuanbao.toLocaleString()} 元宝</p><div class="stock86">${['pick','swap'].map(k=>`<article>${icon(k)}<h3>${names[k]} × ${w[k]}</h3><p>${k==='pick'?'指定已拥有的可出战主将':'重抽一批候选或更换国战副将'}</p><button class="prime86" data-o="buy" data-key="${k}" data-quote="${Thursday86.price(price[k])}" ${PROFILE.yuanbao<Thursday86.price(price[k])?'disabled':''}>${Thursday86.show(price[k],'元宝')} · 1 张</button></article>`).join('')}</div><footer><small>邮箱、抽奖、签到、任务、开箱和活动均可得。</small>${prior?'<button data-o="return">返回点将</button>':''}</footer>`);
  back=()=>picker(prior)
 }
-function picker(id=selectedLobbyHeroId){
- const w=wallet(),a=pool();if(!a.length)return message('暂无可出战武将');
+function picker(id=lobbyInk137&&selectedLobbyHeroId===1174?Ink137.pick.id:selectedLobbyHeroId){
+ const w=wallet(),a=forms137();if(!a.length)return message('暂无可出战武将');
  chosen=a.some(h=>h.id===id)?id:a[0].id;
  view('pick','点将出征',`<div class="search86"><input id="text86" placeholder="姓名、称号、技能或编号" aria-label="搜索可出战武将"><select id="faction86" aria-label="筛选阵营"><option value="">全部阵营</option>${FACTIONS.filter(f=>a.some(h=>h.f===f.id)).map(f=>'<option value="'+f.id+'">'+f.name+'</option>').join('')}</select></div>
  <div class="page86"><button class="short86" data-o="close">返回</button><small id="count86"></small><button data-o="prev">上一页</button><button data-o="next">下一页</button></div>
@@ -121,7 +123,7 @@ function picker(id=selectedLobbyHeroId){
 }
 function list(){
  const q=$('text86').value.trim().toLowerCase(),f=$('faction86').value;
- const a=pool().filter(h=>(!f||h.f===f)&&(!q||[h.n,h.t,...h.s.map(sk=>sk.n),String(h.id)].some(t=>String(t).toLowerCase().includes(q))||findStyle(h,q)));
+ const a=forms137().filter(h=>(!f||h.f===f)&&(!q||[h.n,h.t,...h.s.map(sk=>sk.n),String(h.id)].some(t=>String(t).toLowerCase().includes(q))||findStyle(h,q)));
  const pages=Math.max(1,Math.ceil(a.length/12));
  page=Math.max(0,Math.min(pages-1,page));
  $('count86').textContent=a.length+' 位可选 · '+(page+1)+' / '+pages;
@@ -134,10 +136,10 @@ function list(){
  summary()
 }
 function summary(){
- const h=byID.get(chosen),detail=$('chosen86');
+ const h=chosen===Ink137.pick.id?Ink137.pick:byID.get(chosen),detail=$('chosen86');
  dlg.querySelector('[data-o=play]').disabled=!h;
  if(!h){detail.textContent='请选择一名武将，确认出战才会扣卡。';return}
- const mate=lobbyMode==='guozhan'?sub(h):null;
+ const mate=lobbyMode==='guozhan'?sub(h.inkForm137?Ink137.master:h):null;
  detail.innerHTML='<strong>'+h.n+' · '+h.t+'</strong>　'+h.hp+' 体力　'+h.s.map(s=>s.n).join(' / ')+(mate?'　副将 '+mate.n:'')+(lobbyMode==='doudizhu'?'　'+Honor85.mainRate()+' 倍 · 负扣 '+8*Honor85.mainRate()+' 元宝':'')
 }
 dlg.addEventListener('keydown',e=>e.stopPropagation());
