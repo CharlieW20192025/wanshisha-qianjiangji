@@ -333,10 +333,10 @@ function reward(f,s){
  const win=s.phase==='won',trial=s.road?.kind===2,duel=s.road?.kind===3;
  const t=s.smith?.env.t||0,region=regionOf(s),diff=s.diff;
  const rng=roller(f,s.seed^Math.imul(s.cleared,2957));
- const normal=!trial&&(win||(s.mode===3||s.mode===6)&&s.cleared>=6);
+ const normal=!trial&&(win||(s.mode===3||s.mode===6)&&s.cleared>=6||s.mode===7&&s.cleared>=8);
  const early=trial||!normal,front=early?Math.min(18,t):t;
  const band=Math.floor(t/10)-1,first=normal&&band>=0&&!f.bands[band];
- const count=win?(trial?2:3+Math.min(4,Math.floor(s.cleared/3))+Number(diff>=2)+Number(t>=31)+2*Number(duel||s.mode===5)):
+ const count=s.mode===7?Math.min(16,Math.floor(s.cleared/4)+1+Number(win)*3):win?(trial?2:3+Math.min(4,Math.floor(s.cleared/3))+Number(diff>=2)+Number(t>=31)+2*Number(duel||s.mode===5)):
     s.mode===6?Math.min(10,Math.ceil(s.cleared/3)+Math.floor(s.cleared/6)):Math.min(4,Math.ceil(s.cleared/3));
  const spec=forecast(diff,front,early?0:region),before=f.mats.slice();
  const out={ids:[],auto:0,stones:[],glyph:-1,band:first?band:-1,peak:normal&&t>f.floor,at:t,region};
@@ -359,7 +359,7 @@ function reward(f,s){
   let q=h<64+bias*.55?4:h<245+bias?3:h<610+bias*.78?2:h<913+bias*.23?1:0;
   if(!i&&normal)q=Math.max(q,front>=21||first?4:3);
   let relic=-1;
-  if(!i&&normal&&(first||f.fortune>=6||rng(1000)<spec.chance)){
+  if(!i&&normal&&(first||s.mode===7&&s.cleared>=24||f.fortune>=6||rng(1000)<spec.chance)){
    const myth=front>=51&&(first&&t>=100||rng(1000)<spec.myth);
    const pool=arr(5,k=>region*6+k),unseen=pool.filter(i=>!f.seen[i]),set=unseen.length?unseen:pool;
    relic=myth?region*6+5:set[rng(set.length)];
@@ -773,7 +773,7 @@ function bind(E){
    if(!e.tempered)enemy(s,e);
    if(e.smithOpen>0)e.smithOpen--
   }
-  if(!b.env.t)return;
+  if(!b.env.t||s.road?.room?.current||s.road?.room?.edict)return;
   if(b.env.t>=31)seal(s,b);
   if(s.roomTime%22===0){b.prev2=b.prev;b.prev=pos(s.p)}
   if(s.road?.room?.plan||s.road?.room?.call||s.roomTime<b.next||s.zones.some(z=>(z.surge||z.residue)&&!z.cancelled))return;

@@ -606,7 +606,7 @@ function bind(E){
  }
  function tick(s){
    const r=s.road,q=r.room,a=r.area;
-   if(r.kind===1||s.practice||s.spar121?.focus>=0&&!practice(s))return;
+   if(q.current||q.edict||r.kind===1||s.practice||s.spar121?.focus>=0&&!practice(s))return;
    if(q.call){
      const commander=get(s,q.boss);
      if(commander&&!commander.shift)call(s,q,a,commander);

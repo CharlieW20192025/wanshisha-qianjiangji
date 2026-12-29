@@ -127,9 +127,13 @@
   for(const k of ['setList','pages'])e[k]=unique(b[k],a[k]);
   e.tally=map(a.tally,b.tally,max);e.wins=vector(a.wins,b.wins);
   e.best=map(a.best,b.best,(x,y)=>rank(x,y,['stage','score']));
+  if(a.tidal||b.tidal){
+   e.tidal={};
+   for(const k of ['rescue','raid','flawless'])e.tidal[k]=((a.tidal?.[k]||0)|(b.tidal?.[k]||0))&4095;
+  }
   if(a.journeys||b.journeys){
    e.journeys={};
-   for(const mode of [4,5,6]){
+   for(const mode of [4,5,6,7]){
     const x=a.journeys?.[mode],y=b.journeys?.[mode];
     if(!x&&!y)continue;
     // Never merge two combat snapshots field by field. A newer empty

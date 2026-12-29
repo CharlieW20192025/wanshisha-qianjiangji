@@ -92,10 +92,11 @@ const Forge={quality,rates,tier,roll133,goals:goals127,level:level127,stats:stat
 function blank(){
   return {smith:M.fresh(),journal:C.Road.journal(),growth:growth127({pts:[1,1,1,1,1,1]}),version:1,tick:0,weapon:0,diff:1,simple:true,mode:4,seal:0,sound:true,hints:true,still:false,lesson:false,
     tally:{},best:{},recent:[],wins:C.WEAPONS.map(()=>0),visits:0,tower:0,peak:0,library:[],deck:[],rival:0,nextId:1,
-    run:null,journeys:{},endless:0,last:null,daily:null,setList:[],pages:[],conquests:0,wonHard:false};
+    run:null,journeys:{},endless:0,tidal:{rescue:0,raid:0,flawless:0},last:null,daily:null,setList:[],pages:[],conquests:0,wonHard:false};
 }
 const seals=d=>[true,d.tally.links>=5,d.tally.swaps>=5,d.conquests>0];
 const total=a=>a.reduce((v,n)=>v+n,0);
+const popcount=v=>v.toString(2).split('1').length-1;
 const TITLES=[
   ['初露锋芒','通过试刃教学',d=>d.lesson?1:0,1],
   ['三招成卷','在影谱阁收录 3 份连招',d=>d.library.length,3],
@@ -115,7 +116,10 @@ const TITLES=[
   ['千山踏遍','逐关闯关打通六关十八阵',d=>Object.values(d.best).some(r=>r.mode===4&&r.win)?1:0,1],
   ['六将归寂','连战六将击败司夜人',d=>Object.values(d.best).some(r=>r.mode===5&&r.win)?1:0,1],
   ['再渡烟汀','无尽模式突破第十九层',d=>d.endless,19],
-  ['不动如山','在无尽模式中以招架化解十次余威',d=>d.tally.dispelled||0,10]
+  ['不动如山','在无尽模式中以招架化解十次余威',d=>d.tally.dispelled||0,10],
+  ['十二渡','逆潮远征中踏过十二章',d=>popcount(d.tidal.rescue|d.tidal.raid),12],
+  ['两岸俱明','集齐十二章的救渡和断援印记',d=>popcount(d.tidal.rescue)+popcount(d.tidal.raid),24],
+  ['潮头行者','远征中无伤击败不同章节的守将',d=>popcount(d.tidal.flawless),12]
 ];
 function medals(d){return TITLES.map(([name,desc,fn,goal])=>{
   const n=count(fn(d));return {name,desc,goal,n,won:n>=goal};
@@ -124,7 +128,7 @@ function current(d){return d.deck.map(id=>d.library.find(c=>c.id===id)?.clip).fi
 function cleanStamp(a){
   if(!a||!C.WEAPONS[a.w]||!C.MODES[a.mode]||!C.DIFFICULTY[a.d])return null;
   return {mode:select(C.MODES,a.mode),w:select(C.WEAPONS,a.w),d:select(C.DIFFICULTY,a.d),
-    stage:count(a.stage),score:count(a.score),time:count(a.time),seed:count(a.seed),win:a.win===true,retired:a.mode===6&&a.retired===true,
+    stage:count(a.stage),score:count(a.score),time:count(a.time),seed:count(a.seed),win:a.win===true,retired:(a.mode===6||a.mode===7)&&a.retired===true,
     date:/^\d{8}$/.test(a.date)?a.date:''};
 }
 function normalize(x){
@@ -140,8 +144,9 @@ function normalize(x){
   d.setList=C.SETS.flatMap((_,k)=>x.setList?.includes(k)?[k]:[]);
   d.seal=seals(d)[x.seal]?select(C.SEALS,x.seal):0;
   d.recent=(Array.isArray(x.recent)?x.recent:[]).slice(0,10).map(cleanStamp).filter(Boolean);
-  for(const [k,b] of Object.entries(x.best||{}))if(/^[0-6]-(?:[0-9]|1[01])-[0-3]$/.test(k)&&cleanStamp(b))d.best[k]=cleanStamp(b);
+  for(const [k,b] of Object.entries(x.best||{}))if(/^[0-7]-(?:[0-9]|1[01])-[0-3]$/.test(k)&&cleanStamp(b))d.best[k]=cleanStamp(b);
   d.daily=cleanStamp(x.daily);
+  for(const k of Object.keys(d.tidal))d.tidal[k]=count(x.tidal?.[k])&4095;
   if(Array.isArray(x.library))for(const c of x.library.slice(0,12)){
     if(c&&count(c.id)&&C.validClip(c.clip)&&!d.library.some(r=>r.id===c.id)){
       d.library.push({id:c.id,clip:cleanClip(c.clip),external:!!c.external});
@@ -155,7 +160,7 @@ function normalize(x){
   if(!x.run?.road&&C.validRun(x.run))d.run=x.run;
   // Keep the pre-existing short-run and campaign saves in place. A cleared
   // journey retains a dated null so an older device cannot resurrect it.
-  for(const mode of [4,5,6]){
+  for(const mode of [4,5,6,7]){
     const slot=x.journeys?.[mode];
     if(!slot)continue;
     const run=slot.run?.mode===mode&&C.validRun(slot.run)?slot.run:null;
@@ -168,6 +173,11 @@ function normalize(x){
 }
 function tally(d,s){
   if(s.practice||s.spar121||s.build127?.mask)return;
+  if(s.mode===7){
+    const v=s.road.voyage;
+    for(let i=0;i<12;i++)if(v.clears&(1<<i))d.tidal[v.routes[i]?'raid':'rescue']|=1<<i;
+    d.tidal.flawless|=v.flawless;
+  }
   const marks=s.savedStats||(s.savedStats={});
   for(const k of numbers){
     d.tally[k]=count(d.tally[k])+Math.max(0,count(s.stats[k])-count(marks[k]));

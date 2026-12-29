@@ -50,6 +50,102 @@ const OBJECTIVES={
  k:['决战','守将会两度变招。拉灯线穿过守将再收线，能重创架势。','将']
 };
 const TASKS=Object.keys(OBJECTIVES).filter(k=>k!=='k');
+// A chapter always contains four encounters. The two middle encounters are
+// decided at the first camp. Keep the objective alphabet of old share codes
+// frozen; the new rules require the campaign's own checkpoint structure.
+Object.assign(OBJECTIVES,{
+ h:['引雷','走进铜柱旁的金圈引雷，看到紫圈就撤。雷落时也会重创附近的敌人。','雷'],
+ y:['诱弩','站到盾靶背后，让弩台、盾靶和自己连成一线。射线变紫后横移。','弩'],
+ z:['穿门','靠近亮起的石门，向门心闪身。穿门可补回一次闪身并震开敌人。','门'],
+ j:['听潮','退潮时进入青圈。钟响那一刻留在圈内才算守住，下一处落点会提前出现。','潮'],
+ n:['夺烽','依次抢在守军前踩灭火台。守军靠近会重新点燃，先清敌或留灯压住。','烽'],
+ u:['截骑','在驿使冲出对岸前截杀。迎面拦路、在路上留灯或打破架势都能令其停步。','骑']
+});
+// chapter, scene, first room, rescue / raid route, companion, seal attack,
+// narrative, visual accent. The return journey traverses the same river in
+// reverse, but has its own patrols, command patterns and objectives.
+const TIDES=[
+ ['断缆津',0,'b','hl','qz',2,'截江索','逆水漂回的空船上，十二盏灯还亮着。第一根缆绳系在水下。','#75e2db'],
+ ['风过廊',1,'z','an','yt',5,'竹叶扇','风里夹着半截哨声。有人在竹桥另一头，替你引开巡夜的弓手。','#b6e098'],
+ ['沉沙驿',2,'u','og','hd',4,'沙埋关','错投的急信写着同一个时辰，昨夜三更。驿马却从明日而来。','#ffd084'],
+ ['寒灯屿',3,'j','px','uy',1,'重镜照','冰下那排倒影晚了一拍。镜中人敲响的，是沉船的求救钟。','#a9daff'],
+ ['铸潮坊',4,'n','ah','zt',0,'风箱火','炉工把自己的名牌熔成船钉。风箱再开一次，渡船就能下水。','#ff9972'],
+ ['坠星桥',5,'y','cj','nu',3,'星盘错','云桥断了。你数清灯下的人，船上比出发时多出六道影子。','#fbd7a0'],
+ ['望夜阶',5,'t','zu','yj',2,'断宿','天阙的守将交出名册。纸背站着曾代人赴死的夜巡，执黑印拦住归路。','#e4c2ff'],
+ ['逆火渠',4,'h','xn','ug',5,'熔城','江心的灰烬重新燃起。水匠敲开废炉，想从铜水下救出最后一只船。','#ff9269'],
+ ['沉镜庭',3,'z','jo','ny',0,'月蚀','水镜只肯送走一半旅人。你带两队人分头过桥，在薄冰上交换灯火。','#a5eaff'],
+ ['埋骨城',2,'n','au','zh',3,'千骑合围','驿卒仍在等那封信。城外响起马蹄声，四座门闩正一根根落下。','#ffc96b'],
+ ['无声涧',1,'j','hg','ut',4,'回风谷','林中再没有哨声。每走七步，绑在桅杆上的旧铃会自己响起。','#a2eac5'],
+ ['归舟口',0,'u','yn','jz',1,'万川归海','岸边的人点起一长排灯。最后一道黑影立在舟头，手里的篙和你的一模一样。','#ffdfa3']
+].map(([name,area,entry,rescue,raid,rival,art,text,color],rank)=>({
+ name,area,entry,rescue,raid,rival,art,text,color,rank,
+ lord:rank<6?LORDS[area][0]:['无昼使','焚渠监','折月姬','埋骨将','哑笛客','渡夜人'][rank-6],
+ hint:['横穿水道，再避开旧落点','穿过扇间空隙，提防回箭','向缺口移动，再躲落沙','先离开旧脚印，再折回冰心','贴近炉心躲外环，随后撤离','从交叉的星轨之间穿过',
+       '沿星轨斜切，离开第二次落点','穿过交替火门，再回到中线','离开外环，沿月缺突入','从骑阵间隙穿过，再横移避追兵','离开风眼，再逆着回旋方向走','先看水道，再依次躲开旧脚印和回潮'][rank]
+}));
+// Three decisions that survive the rest of this voyage. The default seal
+// in each pair is usable without an extra tap. Only the route mask persists.
+// One specialist per squad. The badge, counter and attack come from the
+// same role, even when the escort changes from one shore to the other.
+const PATROLS=[
+ ['击鼓使','鼓','#ffbb76','鼓震覆盖外环。贴近出手或用灯线断鼓，放任鼓响会催动同伴。'],
+ ['穿鳞弩','弩','#b2e7fd','横移躲第一轮，随后从两侧斜射。退到双线交点外再反击。'],
+ ['剪烛客','烛','#f5b5fe','优先扑向你留下的灯。架住扑击，或避开它折返的紫线。'],
+ ['照潮卫','镜','#99f3d5','举镜时回敬远击。绕到背后、贴近打碎镜面，或以灯线穿镜。']
+];
+const patrolAt=rank=>[0,1,2,3,2,1,3,0,2,1,0,3][rank%12];
+
+const SIGILS=[
+ [['归雁','极闪留羽','离开再拾羽，补一闪','极限闪身时留下羽印，离开后在三秒内折返拾取，补一次闪身。'],
+  ['破浪','架招生刃','踏入刃印，斩周围','架住敌招后在前方留下刃印，两秒半内踏入，斩击周围敌人并重创架势。']],
+ [['长明','灯熄留影','余光能抢滩、镇烽','收灯后余光留守三秒，可替你抢滩、守住火台，附近敌兵也会减速。'],
+  ['回澜','灯线折返','沿原路再斩一击','收灯后半秒，灯线沿原路再斩一击。可引敌穿过旧灯线。']],
+ [['生息','不漏一印','抢滩全中，回气血','一轮抢滩全部成功，回复 12% 气血，补满闪身次数。'],
+  ['惊涛','截断潮令','反击守将，返飞矢','踩破或用灯线截断潮令，向守将追加一击，周围敌矢也会折返。']]
+];
+const isTideSeal=s=>s.mode===7&&s.phase==='pick'&&s.cleared>0&&s.cleared<48&&s.cleared%12===0;
+function chooseSeal(s,side){
+ if(!isTideSeal(s)||!integer(side,1))return false;
+ const v=s.road.voyage,bit=1<<(s.cleared/12-1);
+ v.signs=side?v.signs|bit:v.signs&~bit;
+ return true;
+}
+function sealAt(s,index){
+ return s.mode===7&&s.cleared>=(index+1)*12?(s.road.voyage.signs>>index)&1:-1;
+}
+
+const tideKey='hyzjnu';
+const tidePath=b=>TIDES.map((c,i)=>c.entry+(b?.[i]===1?c.raid:c.rescue)+'k').join('');
+const tideLeg=index=>{
+ const rank=Math.floor(index/4),turn=index%4,chapter=TIDES[rank],boss=turn===3;
+ return {rank,turn,depth:index,part:boss?2:turn===0?0:1,area:chapter.area,rival:chapter.rival,boss,
+   cycle:Math.floor(rank/6),echo:rank>=6?TIDES[rank-1].area:-1,
+   hp:1.14+index*.037,guard:1.08+index*.026,damage:1.02+index*.022,
+   pace:1.04+Math.min(.5,index*.015),speed:1.03+Math.min(.23,index*.0065),
+   lordHP:2510+rank*491+Math.max(0,rank-5)*213,lordGuard:279+rank*39};
+};
+const isTideFork=s=>s.mode===7&&s.phase==='pick'&&s.cleared%4===1;
+function chooseTide(s,path){
+ if(!isTideFork(s)||!integer(path,1))return false;
+ s.road.voyage.routes[Math.floor(s.cleared/4)]=path;
+ s.road.steps=tidePath(s.road.voyage.routes);
+ return true;
+}
+function orderName(r){
+ const L=r.room.leg;
+ return L?.turn!=null?TIDES[L.rank].lord:LORDS[r.area][0]
+}
+function tideText(s){
+ const q=s.road.room,o=q.objs[q.n];
+ if(q.m==='h')return q.armed?'离开落雷':'靠近铜柱';
+ if(q.m==='y')return q.armed?'横移避弩':'站到盾后';
+ if(q.m==='z')return '闪入金门';
+ if(q.m==='j')return '钟响守青圈';
+ if(q.m==='n')return '扑灭火台';
+ if(q.m==='u')return q.runner?'截住驿使':s.enemies.some(e=>e.hp>0)?'清除护卫':'准备截骑';
+ return '';
+}
+
 const RUNES=[
  ['流萤','收线命中敌人，回复 5 点气血。','回春'],
  ['折柳','收线沿途的敌人减速 3 秒，站在灯边的敌人也会减速。','留客'],
@@ -267,7 +363,7 @@ function bind(E){
   const along=(a,b,t)=>at(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t);
   // Classic journeys use the six regions and combat skills, without requiring
   // campaign unlocks. Only scenery and the fixed room pattern wrap in endless.
-  const sequence=mode=>mode===5?'kkkkkk':'bbk'.repeat(6);
+  const sequence=(mode,branches)=>mode===7?tidePath(branches):mode===5?'kkkkkk':'bbk'.repeat(6);
   function baseLeg(mode,index){
     const rush=mode===5,rank=rush?index:Math.floor(index/3);
     const part=rush?2:index%3,depth=3*rank+part,area=rank%6;
@@ -280,6 +376,7 @@ function bind(E){
       echo:mode===6&&rank?(rank-1)%6:-1};
   }
   function leg(mode,index){
+    if(mode===7)return tideLeg(index);
     const L=baseLeg(mode,index);
     if(mode!==6)return L;
     // Floor 1 is the baseline. The fifth fight adds six normal increments.
@@ -294,11 +391,13 @@ function bind(E){
   }
   function expedition(s){
     return {v:1,kind:4,mode:s.mode,id:-1,week:0,law:0,rune:0,steps:sequence(s.mode),
+      ...(s.mode===7?{voyage:{signs:0,routes:Array(12).fill(0),clears:0,flawless:0,flames:s.diff>=2?1:2,spent:0}}:{}),
       area:0,rival:1,diff:s.diff,bonus:0,gifts:[],lines:0,lineHits:0,returnShots:0,hits:0,used:0,seen:0};
   }
   function validLeg(s,index){
     const r=s.road,q=r.room,L=q?.leg;
-    if(!L||index<0||![4,5,6].includes(s.mode)||r.mode!==s.mode||r.steps!==sequence(s.mode)||
+    if(!L||index<0||![4,5,6,7].includes(s.mode)||r.mode!==s.mode||
+      (s.mode===7?!validTide(s,index):r.voyage!=null)||r.steps!==sequence(s.mode,r.voyage?.routes)||
       r.id!==-1||r.law!==0||r.rune!==0||r.bonus!==0||r.used!==0||q.guardian)return false;
     // Finish an in-progress V131 room at its original strength. setup() uses
     // the new curve when the next fight starts, even after saving at a pick.
@@ -324,6 +423,173 @@ function bind(E){
       s.waves.push(row);
     }
   }
+  // Traversal rooms use world-space centres. Damage and warnings are created
+  // from the same zone objects, and both clocks advance only on combat ticks.
+  function tideSetup(s,q,path,points){
+    const L=q.leg,r=s.road,m=q.m,k=Number(L.rank>=4)+Number(L.rank>=8);
+    const map=points([[309,204],[797,421],[694,184],[324,471],[554,322],[858,255]]);
+    q.goal=3+k;q.objs=path(q.goal);q.armed=0;
+    if(m==='h')q.objs=map.slice(0,q.goal);
+    if(m==='y'){
+      q.objs=points([[440,251],[694,395],[625,214],[413,394],[577,326]]).slice(0,q.goal);
+      q.towers=q.objs.map((o,i)=>at(o.x<560?112:1008,clamp(o.y+(i%2?91:-89),161,489)));
+    }
+    if(m==='j'){
+      q.goal=4+k;q.objs=map.slice(0,q.goal);
+      q.duration=173-5*s.diff-3*k;q.timer=q.duration+24;
+      bell(s,q);
+    }
+    if(m==='n'){
+      q.objs=points([[292,220],[812,242],[738,453],[361,432],[553,324]]).slice(0,q.goal);
+      for(const v of q.objs){v.heat=52;v.cold=0}
+    }
+    if(m==='u'){
+      q.goal=3+Number(L.rank>=7);q.objs=[];q.runner=0;
+      for(let i=0;i<q.goal;i++)s.waves.push([5,i%2?r.area:r.rival,(L.rank+i+2)%5]);
+    }else{
+      const size=2+Number(s.diff>1||L.rank>=4);
+      for(let i=0;i<2+k+Number(s.diff===3);i++){
+        const row=make(size+(i%2),j=>!j?(i%2?r.rival:r.area):(i*2+j*3+L.rank)%6);
+        s.waves.push(row);
+      }
+    }
+    if(s.bounty)s.waves[0].push((r.rival+1)%6);
+    // Interaction points take priority over decorative breakable props.
+    s.objects=s.objects.filter(o=>!q.objs.some(t=>distance(t,o)<96));
+  }
+  function bell(s,q){
+    const o=q.objs[q.n];
+    if(o)hostile(s,ring(o,101,1250),q.timer,18,null,false,'离岸潮',{dodgeOnly:true,tideBell:true});
+  }
+  function leaveSigil(s,kind){
+    const q=s.road.room,p=s.p;
+    if(sealAt(s,0)!==kind||q.sigilWait>0||q.sigil||s.phase!=='fight')return;
+    const spot=kind?bound({...offset(p,p.dir,116),r:31}):p;
+    if(kind&&distance(p,spot)<63)Object.assign(spot,offset(p,angle(p,center),112));
+    q.sigil={...pos(spot),kind,left:kind?150:180,ready:!!kind};
+    q.sigilWait=273;
+    pop(s,spot,kind?'踏刃':'留羽',kind?'#ffd08b':'#8df2ee');
+  }
+  function stepSigil(s,q){
+    if(q.sigilWait>0)q.sigilWait--;
+    const p=s.p,o=q.sigil,b=q.afterglow;
+    if(o){
+      const d=distance(p,o);
+      if(d>78)o.ready=true;
+      if(o.ready&&d<57){
+        q.sigil=null;effect(s,'link',o);
+        if(o.kind){
+          friendly(s,disc(o,198),122,157,'echo');pop(s,o,'破浪','#ffd08b');
+        }else{
+          p.dash=Math.min(maxDash(s),p.dash+1);pop(s,p,'归雁','#8df2ee');
+        }
+        s.stats.sigilUses=(s.stats.sigilUses||0)+1;
+      }else if(--o.left<=0)q.sigil=null;
+    }
+    if(b){
+      if(b.to){
+        if(--b.left<=0){
+          const z=lane(b,b.to,36);
+          friendly(s,z,132,81,'echo');effect(s,'area',b,{zone:z,source:'echo'});q.afterglow=null;
+        }
+      }else{
+        for(const e of s.enemies)if(e.hp>0&&distance(e,b)<119)e.slow=Math.max(e.slow||0,4);
+        if(--b.left<=0)q.afterglow=null;
+      }
+    }
+  }
+
+  function tideProgress(s,o){
+    const q=s.road.room;q.n++;q.timer=q.armed=0;
+    qi(s,10);ink(s,9);s.stats.score+=96;
+    effect(s,'link',o);pop(s,o,OBJECTIVES[q.m][0]+' '+q.n+'/'+q.goal,'#acffe3');
+  }
+  function tideTick(s,q){
+    const m=q.m,p=s.p,o=q.objs[q.n];
+    if(!o&&m!=='n')return;
+    if(m==='h'||m==='y'){
+      const rod=m==='h',a=rod?null:q.towers[q.n];
+      if(q.armed){
+        if(--q.armed===0){
+          const z=q.fireLine;
+          if(rod)friendly(s,z,136,96,'echo');
+          else friendly(s,z,178,122,'echo');
+          tideProgress(s,o);q.fireLine=null;
+        }
+      }else{
+        const lock=rod?distance(o,p)<=61:lineDist(a,p,o)<36&&distance(o,p)>44&&distance(a,p)>distance(a,o);
+        q.timer=lock?q.timer+1:Math.max(0,q.timer-2);
+        if(q.timer>=14){
+          const t=rod?60:51,qz=rod?disc(p,137):lane(a,offset(a,angle(a,p),1230),50);
+          q.armed=t;q.fireLine=qz;
+          // Keep the last hazard alive for its final frame when the objective
+          // completes; finishCheck runs after hit testing.
+          hostile(s,qz,t+1,rod?27:24,null,false,rod?'引雷落':'穿云弩',{dodgeOnly:true,device:true});
+          pop(s,p,rod?'撤出雷圈':'横移避弩','#ffc3fc');
+        }
+      }
+    }else if(m==='z'){
+      if((p.evading||q.wasDash)&&distance(o,p)<61){
+        tideProgress(s,o);p.dash=Math.min(maxDash(s),p.dash+1);
+        friendly(s,disc(o,164),123,93,'echo');
+      }
+      q.wasDash=p.evading>0;
+    }else if(m==='j'){
+      // ring.life and timer reach zero together. Start the next warning on
+      // the next tick so it isn't decremented twice on its first frame.
+      if(!q.timer){q.timer=q.duration;bell(s,q)}
+      if(--q.timer===0&&distance(o,p)<101)tideProgress(s,o);
+    }else if(m==='n'){
+      let total=0;
+      for(const fire of q.objs){
+        const hand=distance(p,fire)<71,trail=q.lamp&&distance(q.lamp,fire)<71||
+          q.afterglow&&!q.afterglow.to&&distance(q.afterglow,fire)<71;
+        if(hand||trail){
+          if(fire.heat>0){
+            fire.heat=Math.max(0,fire.heat-(hand?2:1));
+            if(!fire.heat){effect(s,'link',fire);pop(s,fire,'已熄','#8effd6')}
+          }
+          fire.cold=242;
+        }else if(fire.cold>0)fire.cold--;
+        else if(fire.heat<52&&s.enemies.some(e=>e.hp>0&&!e.spawn&&!e.stun&&distance(fire,e)<85))fire.heat++;
+        if(!fire.heat)total++;
+      }
+      if(total===q.goal&&q.n<total)s.stats.score+=total*96;
+      q.n=total;
+    }
+  }
+  function riderSpawn(s,e){
+    const q=s.road.room,i=s.wave,dir=(i+q.leg.rank)%2?1:-1;
+    const y=[206,444,315,237][i];
+    Object.assign(e,at(dir===1?117:1003,y));
+    e.rider={dir,delay:70,blocks:0};e.hp=e.max=Math.round(e.max*1.28);
+    q.runner=s.mark=e.id;e.elite=true;
+    e.roadSkin=5;e.attackIndex=0;
+  }
+  function ride(s,e){
+    const q=s.road.room,a=e.rider,p=s.p;
+    if(a.delay){a.delay--;return}
+    const intercept=o=>o&&(o.x-e.x)*a.dir>=-8&&(o.x-e.x)*a.dir<91&&Math.abs(o.y-e.y)<59;
+    if(!a.blocks&&(intercept(p)||intercept(q.lamp))){
+      a.blocks=1;e.stun=106;e.move=null;effect(s,'clash',e);pop(s,e,'截停','#a5fff2');
+      hostile(s,disc(e,107),88,19,e,true,'脱身斩',{placed:true});
+      return
+    }
+    e.dir=a.dir>0?0:pi;e.face=a.dir;
+    const speed=(2.12+.18*s.diff+.033*q.leg.rank)*(e.slow?.65:1);
+    e.x+=a.dir*speed;e.walk+=speed*.3;e.speed=speed;
+    if(e.x<78||e.x>1042){
+      e.hp=0;s.mark=null;q.runner=0;
+      // An escape cannot grant a kill, clear the objective or silently lock
+      // the run. The same rider retries after the marked reprisal.
+      s.wave--;s.next=79;
+      s.enemies.forEach(b=>{if(b.id!==e.id)b.hp=0});
+      s.order121=null;E.Tactics.reset(s);
+      hostile(s,disc(p,164),57,31,null,false,'驿使逃脱',{dodgeOnly:true,device:true});
+      events(s,'warning',{text:'驿使逃脱 · 拦下下一骑'});
+    }
+  }
+
   function start(options={},j=journal()){
     const kind=options.kind||0,id=options.id??0;
     const m=!kind?MISSIONS[id]:kind===1?weekly(options.week):kind===2?decode(options.code):kind===3?trial():null;
@@ -385,10 +651,12 @@ function bind(E){
     if(m==='k'){
       s.waves=[[[6,7,6,7,8,8][a]]];
       s.next=15;
-      if(s.bounty)s.waves[0].push(r.rival);
+      if(r.voyage&&r.voyage.routes[L.rank]===0)s.waves[0].push(r.rival);
+      if(s.bounty)s.waves[0].push((r.rival+(r.voyage?3:0))%6);
       return;
     }
-    if(L){column(s,room);return}
+    if(r.voyage&&tideKey.includes(m)){tideSetup(s,room,path,points);return}
+    if(L&&!r.voyage){column(s,room);return}
     if(m==='l'||m==='w'){
       room.goal=(m==='l'?4:5)+k;
       room.objs=path(room.goal);
@@ -468,6 +736,65 @@ function bind(E){
       }
     }
   }
+  function patrol(s,e,i){
+    const q=s.road.room,L=q.leg;
+    if(!L||s.tideRules!==1||e.type>=6||e.rider)return;
+    const far=s.mode===7;
+    if(!far&&(![4,6].includes(s.mode)||q.m!=='b'||s.diff<1&&s.cleared<10||L.rank<2))return;
+    if(far&&('hyjp'.includes(q.m)||L.rank===0&&s.wave<1||L.turn===3&&L.rank<3))return;
+    if(i!==Number(q.m==='u'||L.boss)||s.enemies.some(o=>o.hp>0&&o.patrol!=null))return;
+    if((s.wave&1)&&(!far||L.rank>0&&L.rank<5))return;
+    e.patrol=patrolAt(L.rank);
+    e.roadSkin=e.type;e.attackIndex=0;
+    e.cd=Math.min(e.cd,22);
+    pop(s,e,PATROLS[e.patrol][0],PATROLS[e.patrol][2]);
+  }
+  function patrolStrike(s,e,source,impact){
+    const z=e.move;
+    if(!z||!z.station||e.stun||e.break)return false;
+    const from=impact.origin||s.p,near=distance(e,from)<145;
+    if(source==='thread'||source==='counter'||near&&['basic','art','wave','echo'].includes(source)){
+      e.stun=Math.max(e.stun,61);e.move=null;e.recover=0;
+      e.poise=Math.min(e.poise,e.posture*.46);
+      effect(s,'clash',e);pop(s,e,e.patrol===0?'断鼓':'碎镜','#b3ffe3');
+      s.stats.stationBreaks=(s.stats.stationBreaks||0)+1;qi(s,12);
+      return false;
+    }
+    if(e.patrol!==3||!['basic','wave'].includes(source)||E.delta(e.dir,angle(e,from))>=1.16)return false;
+    if(!z.mirrored){
+      z.mirrored=true;
+      hostile(s,lane(pos(e),offset(e,angle(e,from),995),33),51,17,e,true,'镜光还射',
+        {roadStrike:true,placed:true});pop(s,e,'还射','#97faed');
+    }
+    return true;
+  }
+  function patrolMove(s,e,n,cast,target){
+    if(e.patrol==null||n%3===1||!s.road)return false;
+    const q=s.road.room;
+    if(q.plan||q.call||q.current||q.edict||s.smith?.sig)return false;
+    switch(e.patrol){
+      case 0:
+        if(s.zones.some(z=>z.dodgeOnly&&!z.cancelled))return false;
+        cast(ring(e,120,419),'催阵鼓',79,17,'slam',true,{after:'drum',dodgeOnly:true,station:true});
+        break;
+      case 1:{
+        const a=angle(e,target);
+        cast({...pos(e),shape:'rays',a,count:3,spread:.18,speed:7.15},'穿鳞三矢',53,15,'shoot',false,{after:'pincer'});
+        break;
+      }
+      case 2:{
+        const atLamp=q.lamp&&distance(q.lamp,e)>72;
+        cast(disc(atLamp?q.lamp:target,114),atLamp?'剪灯':'扑烛',54,20,'leap',false,{after:'snuff'});
+        break;
+      }
+      case 3:
+        cast(lane(e,offset(e,angle(e,target),987),54),'举镜照潮',72,19,'hit',false,{station:true});
+        break;
+    }
+    s.stats.patrols=(s.stats.patrols||0)+1;
+    return true;
+  }
+
   function tag(s,e,i){
     const r=s.road,q=r.room,a=r.area;
     if(e.type>=6){
@@ -476,6 +803,7 @@ function bind(E){
       e.hp=e.max=Math.round((L?L.lordHP:baseHP[a]*(s.bounty?1.1:1))*DIFFICULTY[s.diff].hp);
       e.posture=e.poise=Math.round((L?L.lordGuard:246+a*30)*(1+s.diff*.1));
       q.boss=e.id;
+      if(r.voyage&&r.voyage.routes[L.rank])e.poise=Math.round(e.posture*.44);
     }else if(q.leg){
       if(!i||e.type===a||q.leg.rank>=2&&i===1||q.leg.cycle){
         e.roadSkin=e.type;e.attackIndex=0;
@@ -488,6 +816,7 @@ function bind(E){
       Object.assign(e,at(s.spar121.far?835:580,330));
       e.dir=angle(e,s.p);e.face=e.x<s.p.x?1:-1;
     }
+    if(q.m==='u'&&!i)riderSpawn(s,e);
     if(q.m==='t'&&i<2){
       e.roadSkin=e.type;e.attackIndex=0;
       e.hp=e.max=Math.round(e.hp*1.42);
@@ -500,6 +829,7 @@ function bind(E){
       const v=route(q,Math.min(1,q.timer/q.duration+.10));
       if(distance(v,s.p)>116)Object.assign(e,v);
     }
+    if(q.leg)patrol(s,e,i);
     if(e.roadSkin!=null)r.seen|=1<<e.roadSkin;
   }
   function route(q,t){
@@ -564,6 +894,10 @@ function bind(E){
     q.cut=19;q.beam=z;r.lines++;if(s.smith)E.Smith.proc(s,7);
     effect(s,'clash',p,{r:32});effect(s,'area',L,{zone:z,source:'echo'});
     E.Tactics.cut(s,z);hitObj(s,z,true);
+    if(sealAt(s,1)===0)q.afterglow={...pos(L),left:180};
+    else if(sealAt(s,1)===1)q.afterglow={...pos(L),to:pos(p),left:30};
+    if(q.edict&&through(L,p,q.edict.node))cutDecree(s,q);
+    if(q.current&&through(L,p,q.current.pts[q.current.id]))nextCurrent(s,q,true);
     for(const v of s.zones)if(v.peg&&!v.cancelled&&through(L,p,v.peg))
       unpin(s,v,s.enemies.find(e=>e.id===v.owner));
     let hit=0,arrows=0;
@@ -624,6 +958,7 @@ function bind(E){
   }
   function perfect(s){
     const r=s.road;if(has(r,6))r.room.cd=0;
+    if(r.voyage)leaveSigil(s,0);
     if(r.law===6)qi(s,18);
   }
 
@@ -695,6 +1030,7 @@ function bind(E){
   }
   function defeated(s,e){
     const q=s.road.room;
+    if(q.m==='u'&&q.runner===e.id){q.runner=0;tideProgress(s,e)}
     if(q.m!=='t'||!q.tethers.includes(e.id))return;
     if(!q.broken&&!q.remedy&&s.enemies.some(b=>b.hp>0&&q.tethers.includes(b.id))){
       q.remedy={...pos(e),hp:e.max,type:e.type,life:420};
@@ -764,15 +1100,21 @@ function bind(E){
         q.still=0;hazard(s,disc(p,96),48,17,'流火');effect(s,'warn',p,{kind:'fire'});
       }
     }
-    if(q.leg)inheritance(s,q);
+    if(r.voyage)stepSigil(s,q);
+    if(q.current){currentTick(s,q);if(s.phase!=='fight')return}
+    if(r.voyage){
+      if(m==='k'&&!q.current)tideDuel(s,q);
+      else if(tideKey.includes(m))tideTick(s,q);
+    }
+    if(q.leg&&!q.edict&&!q.current)inheritance(s,q);
     if(q.snow>0&&--q.snow%26===0)hazard(s,disc(p,94),50,17,'落霜',{inherited:!!q.snowEcho});
     const dense=m==='w',intro=r.kind===0&&r.id===0;
-    if(!intro&&(!s.spar121||q.guardian)&&m!=='k'&&(dense||s.bounty||r.area>=2||r.kind===1||q.leg?.cycle)){
+    if(!intro&&(!s.spar121||q.guardian)&&!['j','h','y'].includes(m)&&m!=='k'&&(dense||s.bounty||r.area>=2||r.kind===1||q.leg?.cycle)){
       const interval=dense?136-s.diff*7:Math.max(210,386-s.diff*25-(q.leg?.rank??r.area)*10);
       if(t%interval===(dense?40:178)&&(!q.leg||!q.plan&&!s.smith?.sig&&!s.zones.some(z=>z.weather&&!z.cancelled)))
         climate(s,r.area,q.weather++);
     }
-    if(m==='b'||m==='k'||m==='q'||m==='d'||m==='f')return;
+    if(m==='b'||m==='k'||m==='q'||m==='d'||m==='f'||tideKey.includes(m))return;
     const shadow=s.echo&&ghostAt(s.echo);
     const on=(o,d=53)=>distance(o,p)<d||!!(q.lamp&&distance(o,q.lamp)<d||shadow&&distance(o,shadow)<d);
     const light=o=>{effect(s,'link',o);qi(s,8);ink(s,7);s.stats.score+=45};
@@ -830,6 +1172,9 @@ function bind(E){
   }
   function status(s){
     const r=s.road,q=r.room,m=q.m,f=q.n+' / '+q.goal;
+    if(q.current)return '抢滩 '+(q.current.id+1)+'/'+q.current.pts.length;
+    if(q.edict)return TIDES[q.leg.rank].art+' · 踩青印';
+    if(tideKey.includes(m))return tideText(s)+' '+f;
     if(q.call)return E.Tactics.GUARD[r.area-2][1]+'将至 · 踩旗或近击';
     if(q.plan)return E.Tactics.title(q.plan)+' · '+E.Tactics.hint(q.plan);
     if(s.spar121&&!q.guardian){
@@ -843,7 +1188,7 @@ function bind(E){
       case 'q':return '猎旗 '+f;
       case 'k':{
         const boss=s.enemies.find(e=>e.id===q.boss);
-        return LORDS[r.area][0]+(boss?' · 第'+SIGN[1+boss.fury]+'式':'');
+        return orderName(r)+(boss?' · 第'+SIGN[1+boss.fury]+'式':'');
       }
       case 'o':return (q.carry>=0?'送回灯台':'拾火种')+' '+f;
       case 'p':return (q.lamp?'踏另一圈':'圈内留灯')+' '+f;
@@ -875,6 +1220,7 @@ function bind(E){
     if(q.n>=q.goal){
       if(q.guardian){returnLord(s);return}
       if(q.leg)E.Tactics.reset(s);
+      if(r.voyage)tideClear(s);
       bookmark(s);s.enemies=[];s.mark=null;s.order121=null;s.echo=null;s.mirror=null;
       s.stats.score+=150+60*r.area+(r.law?155:0);
       clearRoom(s);
@@ -886,7 +1232,7 @@ function bind(E){
     if(timed){
       if(s.enemies.length<=2&&since>=Math.floor(q.duration/s.waves.length)-33)s.next=30;
     }else if(!s.enemies.length)s.next=46-s.diff*5;
-    else if(m!=='q'&&m!=='t'&&s.enemies.length===1&&since>240-20*s.diff){
+    else if(m!=='q'&&m!=='t'&&m!=='u'&&s.enemies.length===1&&since>240-20*s.diff){
       s.next=52;events(s,'warning',{text:'援军将至 · 第 '+(s.wave+2)+' 波'});
     }
   }
@@ -914,6 +1260,7 @@ function bind(E){
     const moving=s.observe121?.still<15;
     e.step++;
     if(!boss){
+      if(patrolMove(s,e,n,cast,target))return;
       // The primary cadence is deterministic. Proximity and the previous
       // approach decide whether the fighter commits to a chase or a feint.
       const alt=n%3;
@@ -1004,6 +1351,216 @@ function bind(E){
   const seals=[
     ['d','l'],['x','v'],['t','c'],['p','f'],['d','t'],['v','p']
   ];
+  // A branch in a live duel. The player can follow the markers, thread a
+  // lamp through them, or spend a shadow to touch them while still fighting.
+  // Keep all targets reachable at normal walking speed from the last target.
+  function drawCurrent(s,e,q){
+    if(s.tideRules!==1||!q.leg)return;
+    const {rank,area}=q.leg,far=s.mode===7,hard=s.diff>=2;
+    if(!far&&(s.diff===0&&s.mode!==6||s.diff===0&&rank<3||s.diff===1&&rank<2))return;
+    if(far&&s.diff===0&&rank<2)return;
+    // Learn one seal in the final phase first. Earlier transitions and
+    // multi-seal routes unlock gradually as the journey advances.
+    if(e.fury===1&&(rank===0||!hard&&(!far||rank<5)))return;
+    const second=rank>=((hard||far)?2:4),third=rank>=4&&s.diff===3||far&&rank>=7;
+    const count=1+Number(second)+Number(third&&e.fury===2);
+    const p=s.p,pts=[],side=p.x<560?1:-1,up=p.y<334?1:-1;
+    // zigzag, cross-river, hook, mirror return, corners, and a final fold.
+    const pattern=[
+      [[222,109],[256,-133],[-151,199]],
+      [[198,146],[291,0],[191,-174]],
+      [[285,10],[56,206],[-298,-52]],
+      [[146,194],[169,-215],[-292,109]],
+      [[274,0],[15,235],[293,-65]],
+      [[221,155],[228,-164],[-273,-131]]
+    ][area];
+    let from=p;
+    for(let i=0;i<count;i++){
+      let [dx,dy]=pattern[i];
+      if(rank>=6&&far&&i>0){dy=-dy;dx=-dx}
+      const x=from.x+side*dx,y=from.y+up*dy;
+      const o=at(clamp(x<159||x>961?from.x-side*dx:x,154,966),
+        clamp(y<175||y>477?from.y-up*dy:y,172,488));
+      pts.push(o);from=o;
+    }
+    const span=(far?142:144)-s.diff*10-Math.min(14,rank*2);
+    q.current={pts,id:0,age:0,span,lit:0,miss:0,first:true};
+    s.stats.crossings=(s.stats.crossings||0)+1;
+    events(s,'warning',{text:'抢滩 · 站稳青印，或用灯线穿印'});
+  }
+  function nextCurrent(s,q,ok){
+    const f=q.current,o=f.pts[f.id];
+    if(ok){
+      effect(s,'link',o);pop(s,o,'踏浪','#8effea');
+      s.p.dash=Math.min(maxDash(s),s.p.dash+1);s.stats.score+=74;ink(s,12);qi(s,12);
+    }else{
+      f.miss++;s.stats.flooded=(s.stats.flooded||0)+1;
+      const e=s.enemies.find(e=>e.id===q.boss);
+      // A failed objective is a floor penalty. It doesn't consume an active
+      // guard or dodge, and never delivers a second hit during hit recovery.
+      if(!s.p.immune&&!s.p.evading&&s.phase==='fight')
+        E.suffer(s,14+s.diff*3,e,false,'失守 · 涨潮',{floor:true,shape:'disc'});
+      pop(s,o,'失守','#ffab87');
+    }
+    f.lit=f.age=0;f.first=false;
+    if(++f.id===f.pts.length){
+      q.current=null;
+      const e=s.enemies.find(e=>e.id===q.boss);
+      if(e&&!f.miss){
+        e.stun=Math.max(e.stun,49);e.move=null;e.poise=Math.min(e.poise,e.posture*.31);
+        if(sealAt(s,2)===0){heal(s,Math.ceil(s.p.max*.12));s.p.dash=maxDash(s);pop(s,s.p,'生息','#8df2ee')}
+      }
+      q.planWait=49;
+    }
+  }
+  function currentTick(s,q){
+    const f=q.current,p=s.p,o=f.pts[f.id],near=who=>who&&distance(o,who)<76;
+    const active=near(p)||near(q.lamp)||q.afterglow&&!q.afterglow.to&&near(q.afterglow)||s.echo&&near(ghostAt(s.echo));
+    f.lit=active?f.lit+1:0;
+    if(f.lit>=12){nextCurrent(s,q,true);return}
+    if(++f.age>=f.span)nextCurrent(s,q,false);
+  }
+
+  // Twelve authored command patterns. Each beat locks the geometry when
+  // previewed. Only an explicitly violet field ignores a guard. A lamp line
+  // can cut the command, and walking onto its seal works for every weapon.
+  function proclamation(s,e,q){
+    const L=q.leg,rank=L.rank,t=TIDES[rank],a=angle(e,s.p),p=pos(s.p);
+    const direction=(e.fury+rank)%2?1:-1;
+    const x=clamp(p.x,248,872),y=clamp(p.y,178,482);
+    const node=bound({...offset(e,a+direction*1.05,114),r:41});
+    if(distance(node,e)<78)Object.assign(node,offset(e,angle(e,center),114));
+    const order=q.edict={node:pos(node),life:0,act:e.fury,age:0,beats:[]};
+    const art=(z,life,parry=false,damage=22)=>{
+      const time=life+(s.diff===0?14:s.diff===1?6:0);
+      const delay=Math.max(0,time-58);
+      if(!delay)hostile(s,z,time,damage,e,parry,t.art,{decree:true,placed:true,dodgeOnly:!parry});
+      else order.beats.push({z,damage,parry,delay});
+      order.life=Math.max(order.life,time);
+    };
+    const across=(y,n,w=53,parry=false)=>art(lane(at(20,y),at(1100,y),w),n,parry);
+    const down=(x,n,w=63,parry=false)=>art(lane(at(x,83),at(x,586),w),n,parry);
+    const slice=(o,dir,n,parry=false,w=55)=>art(lane(o,offset(o,dir,1060),w),n,parry);
+    const cross=(o,n)=>{slice(at(o.x-399,o.y-252),.563,n);slice(at(o.x+399,o.y-252),pi-.563,n+35,true)};
+    const drop=(o,n,size=111)=>art(disc(o,size),n);
+    const bend=(n,inside,outside,origin=p)=>art(ring(origin,inside,outside),n);
+    switch(rank){
+      case 0:across(y,64,59,true);drop(p,105,132);break;
+      case 1:
+        for(let i=-1;i<=1;i++)slice(e,a+i*.49,63,i!==0,37);
+        slice(bound(offset(p,a,238)),a+pi,113,true,47);break;
+      case 2:
+        down(x-137,68,79);down(x+137,68,79);drop(p,119,137);break;
+      case 3:
+        drop(p,58,104);bend(106,102,302);drop(at(1120-p.x,660-p.y),140,120);break;
+      case 4:
+        bend(66,140,510,e);art(disc(e,177),118,true);down(x,164,68);break;
+      case 5:
+        cross(p,58);art(sector(e,a,533,.55),138);break;
+      case 6:
+        cross(p,51);drop(p,134,145);bend(181,139,374);break;
+      case 7:
+        for(const u of [-1,1])down(x+u*137,61,76);
+        down(x,104,92);across(y,149,99,true);bend(199,135,444);break;
+      case 8:
+        bend(61,93,396);drop(p,100);art(sector(e,a,655,.91),151,true);
+        art(disc(e,206),195);break;
+      case 9:
+        for(const u of [-1,1])across(y+u*128,51,69);
+        across(y,96,75,true);slice(at(1120-p.x,660-p.y),angle(at(1120-p.x,660-p.y),p),144);
+        down(x,190,92);break;
+      case 10:
+        drop(p,54,139);for(const u of [-1,1])slice(e,a+u*.55,102,false,62);
+        slice(e,a,149,true,71);bend(197,105,480,e);break;
+      case 11:
+        across(y,53,75);drop(p,102,166);bend(149,158,445);
+        cross(p,193);art(disc(e,179),273,true);break;
+    }
+    q.planWait=order.life+25;e.recover=Math.max(e.recover,Math.min(60,order.life));
+    events(s,'warning',{text:t.art+' · 踩破青印或收灯截断'});
+    s.stats.decrees=(s.stats.decrees||0)+1;
+  }
+  function cutDecree(s,q){
+    const boss=s.enemies.find(e=>e.id===q.boss);
+    if(!q.edict||!boss||boss.hp<=0||boss.shift)return;
+    for(const z of s.zones)if(z.decree)z.cancelled=true;
+    effect(s,'link',q.edict.node);q.edict=null;
+    boss.stun=Math.max(boss.stun,46);boss.move=null;boss.poise=Math.min(boss.poise,boss.posture*.44);
+    s.stats.sealsCut=(s.stats.sealsCut||0)+1;s.stats.score+=140;
+    qi(s,17);ink(s,12);pop(s,boss,'潮令已破','#9affdc');
+    if(sealAt(s,2)===1){
+      for(const b of s.shots)if(!b.friendly&&distance(b,s.p)<321)reflect(s,b);
+      friendly(s,disc(boss,145),214,133,'echo');pop(s,boss,'惊涛','#ffd08b');
+    }
+  }
+  function tideDuel(s,q){
+    const e=s.enemies.find(v=>v.id===q.boss);
+    if(!e||e.hp<=0||e.spawn||e.shift)return;
+    if(q.edict){
+      if(distance(q.edict.node,s.p)<52){cutDecree(s,q);return}
+      const d=q.edict;
+      d.age++;
+      for(const beat of d.beats)if(beat.delay===d.age){
+        hostile(s,beat.z,58,beat.damage,e,beat.parry,TIDES[q.leg.rank].art,
+           {decree:true,placed:true,dodgeOnly:!beat.parry});
+      }
+      if(--d.life<=0)q.edict=null;
+    }else if(q.turnCast!==e.fury&&!q.plan&&!q.call&&!s.smith?.sig){
+      q.turnCast=e.fury;
+      proclamation(s,e,q);
+    }
+  }
+  function tideClear(s){
+    const q=s.road.room,L=q.leg,v=s.road.voyage;
+    if(L.turn===2){
+      if(v.routes[L.rank]){
+        // Ambush branch. No retainer and a burst of stagger damage on
+        // entering the duel, without changing its telegraph schedule.
+        s.p.qi=100;s.p.ink=100;
+      }else{
+        if(v.flames<3)v.flames++;else s.rolls++;
+        heal(s,Math.ceil(s.p.max*.25));
+      }
+    }
+    if(L.boss){
+      v.clears|=1<<L.rank;
+      if(!s.roomHits)v.flawless|=1<<L.rank;
+      s.rolls++;
+    }
+  }
+  function tideRetry(s){
+    if(s?.mode!==7||s.phase!=='lost'||s.retired||s.recorded||!s.road.voyage.flames)return false;
+    const r=s.road,v=r.voyage,c=r.room.checkpoint;
+    v.flames--;v.spent++;
+    s.stats={...c.stats};s.books=[...c.books];s.rolls=c.rolls;s.revived=c.revived;
+    s.p.hp=s.p.max;s.p.qi=Math.max(45,c.qi);s.p.ink=100;s.cause='';s.used=null;
+    enter(s);return true;
+  }
+  function validTide(s,index){
+    const r=s.road,v=r.voyage,q=r.room,L=q?.leg;
+    if(!v||!L||!integer(v.signs,(1<<Math.floor(s.cleared/12))-1)||!Array.isArray(v.routes)||v.routes.length!==12||v.routes.some(x=>!integer(x,1))||
+      v.routes.some((x,i)=>i*4>=s.cleared&&x)||!integer(v.flames,3)||!integer(v.spent,15)||
+      v.clears!==(1<<Math.floor(s.cleared/4))-1||!integer(v.flawless,v.clears)||
+      v.flames+v.spent>(s.diff>=2?1:2)+v.routes.filter((path,i)=>!path&&i*4+3<=s.cleared).length||index>47)return false;
+    const m=q.m,o=q.sigil,b=q.afterglow;
+    if(q.sigilWait!=null&&!integer(q.sigilWait,273)||
+       o&&(!point(o)||!integer(o.kind,1)||o.kind!==sealAt(s,0)||typeof o.ready!=='boolean'||!integer(o.left,180)||!o.left)||
+       b&&(!point(b)||sealAt(s,1)!==Number(!!b.to)||b.to&&!point(b.to)||!integer(b.left,b.to?30:180)||!b.left))return false;
+    if(q.edict&&(!integer(q.edict.age,320)||!Array.isArray(q.edict.beats)||q.edict.beats.length>9||
+       !q.edict.beats.every(v=>v&&point(v.z)&&integer(v.delay,300)&&integer(v.damage,32)&&
+        (v.z.shape!=='lane'||point(v.z.to)))))return false;
+    if(q.edict&&(!L.boss||q.current||!point(q.edict.node)||!integer(q.edict.life,320)||!q.edict.life||!integer(q.edict.act,2)))return false;
+    if(tideKey.includes(m)){
+      if(!Array.isArray(q.objs)||m!=='u'&&q.objs.length!==q.goal||!integer(q.armed,62))return false;
+      if(m==='y'&&(!Array.isArray(q.towers)||q.towers.length!==q.goal||!q.towers.every(point)))return false;
+      if(q.armed&&(!point(q.fireLine)||m==='y'&&!point(q.fireLine.to)))return false;
+      if(m==='j'&&(!integer(q.duration,200)||!integer(q.timer,220)))return false;
+      if(m==='n'&&!q.objs.every(o=>o&&integer(o.heat,52)&&integer(o.cold,242)))return false;
+      if(m==='u'&&(!integer(q.runner,1e9)||q.runner&&!s.enemies.some(e=>e.id===q.runner&&e.rider&&Math.abs(e.rider.dir)===1&&integer(e.rider.delay,70))))return false;
+    }
+    return true;
+  }
+
   function woundLimit(e,n){
     if(e.roadSkin>=6&&e.fury<2){
       const floor=Math.ceil(e.max*(e.fury?.34:.68));
@@ -1024,11 +1581,13 @@ function bind(E){
     e.poise=e.posture;e.recover=18;e.duel=null;
     q.planWait=55;q.echoAt=Math.max(q.echoAt,s.roomTime+156);
     if(s.smith)E.Smith.interrupt(s,e);
-    if(L.rank>=2||L.rank===1&&e.fury===2)climate(s,L.area,e.fury);
-    if((L.rank>=5||L.rank===4&&e.fury===2)&&!s.mirror)
+    q.current=null;drawCurrent(s,e,q);
+    if(s.road.voyage)q.edict=null;
+    else if(!q.current&&(L.rank>=2||L.rank===1&&e.fury===2))climate(s,L.area,e.fury);
+    if(!q.current&&(L.rank>=5||L.rank===4&&e.fury===2)&&(!s.road.voyage||L.rank>=8&&e.fury===2)&&!s.mirror)
       enemyGhost(s,s.used||s.highlight||cut(s)||drillClip(s.weapon));
     effect(s,'rage',e);qi(s,10);ink(s,15);
-    events(s,'warning',{text:LORDS[L.area][0]+' · 第'+SIGN[1+e.fury]+'式'});
+    if(!q.current)events(s,'warning',{text:orderName(s.road)+' · 第'+SIGN[1+e.fury]+'式'});
   }
   function withdraw(s,e){
     const r=s.road,q=r.room,a=r.area,seq=seals[a],m=seq[e.fury];
@@ -1101,6 +1660,22 @@ function bind(E){
     const ray=(u,v,r,h,name)=>mark(lane(u,v,r),h,name);
     const far=(dir,d=363)=>bound(offset(p,dir,d));
     switch(z.after){
+      case 'drum':{
+        const ally=s.enemies.find(v=>v!==e&&v.type<6&&!v.move&&!v.stun&&!v.break&&v.hp>0&&!v.rider&&distance(v,e)<419);
+        if(ally){ally.cd=0;pop(s,ally,'催阵','#ffd69b');effect(s,'link',ally)}
+        break;
+      }
+      case 'pincer':{
+        for(const side of [-1,1]){
+          const start=bound(offset(t,a+side*1.14,338));
+          ray(start,offset(start,angle(start,t),704),30,side<0?55:71,'侧弩');
+        }
+        break;
+      }
+      case 'snuff':
+        if(!s.zones.some(v=>v.dodgeOnly&&!v.cancelled))
+          hostile(s,lane(p,o,51),52,20,e,false,'回剪',{roadStrike:true,dodgeOnly:true,placed:true});
+        break;
       case 'hook':mark(sector(e,a+pi,b?256:158,1.92),41,'回钩');break;
       case 'wake':mark(disc(o,97),47,'浪尾',true);break;
       case 'leaf':{
@@ -1206,7 +1781,7 @@ function bind(E){
     }
   }
   function challenge(s,e){
-    if(s.practice||s.spar121?.focus===7||s.spar121?.form===2||e.spawn>0||e.hp<=0)return;
+    if(s.practice||s.spar121?.focus===7||s.spar121?.form===2||e.spawn>0||e.hp<=0||s.road?.room?.current||s.road?.room?.edict)return;
     const p=s.p,d=distance(e,p),obs=s.observe121;
     const f=e.duel||(e.duel={wait:0,pressure:0,casts:0,last:s.stats.attacks,
       screen:0,mirror:0,window:0,side:0,kind:-1,open:0,resets:0});
@@ -1373,6 +1948,9 @@ function bind(E){
       !Array.isArray(q.objs)||q.objs.length>12||!q.objs.every(point)||!point(q.foot)||q.lamp&&!point(q.lamp)||
       q.cut&&!point(q.beam)||!q.checkpoint?.stats||!Array.isArray(q.checkpoint.books)||
       !q.checkpoint.books.every(x=>integer(x,23)))return false;
+    const f=q.current;
+    if(f&&(!q.leg?.boss||!Array.isArray(f.pts)||f.pts.length<1||f.pts.length>3||!f.pts.every(point)||
+      !integer(f.id,f.pts.length-1)||!integer(f.age,160)||!integer(f.lit,12)||!integer(f.span,160)||f.span<85||!integer(f.miss,3)))return false;
     if(q.guardian&&(q.guardian.id!==q.boss||r.steps[s.cleared]!=='k'||!integer(q.guardian.roadSkin,11)||!ALL.includes(q.m)))return false;
     if(q.m==='v'&&(!Array.isArray(q.towers)||q.towers.length!==4||!q.towers.every(point)||
         q.volley&&(!point(q.volley)||!integer(q.volley.index,3)||!Number.isFinite(q.volley.life))))return false;
@@ -1384,9 +1962,10 @@ function bind(E){
     if('lwofdpcx'.includes(q.m)&&q.objs.length!==q.goal*(q.m==='p'?2:1))return false;
     if(q.m==='o'&&q.carry!==-1&&!integer(q.carry,q.goal-1))return false;
     return s.choices.every(x=>integer(x,23)||integer(-x-2,9))&&s.waves.length<=9&&s.waves.every(w=>Array.isArray(w)&&w.length<=8&&w.every(t=>integer(t,8)))&&
-      s.enemies.every(e=>e.roadSkin==null||integer(e.roadSkin,11));
+      s.enemies.every(e=>(e.roadSkin==null||integer(e.roadSkin,11))&&
+        (e.patrol==null||journey&&e.type<6&&e.patrol===patrolAt(q.leg.rank)));
   }
-  return {REGIONS,MISSIONS,OBJECTIVES,WEATHERS,CAPTAINS,LORDS,LAWS,TASKS,RUNES,GIFTS,SIGN,COUNTERS,
+  return {TIDES,PATROLS,patrolAt,patrolStrike,SIGILS,isTideSeal,chooseSeal,sealAt,leaveSigil,chooseTide,isTideFork,tideRetry,tideText,orderName,ride,REGIONS,MISSIONS,OBJECTIVES,WEATHERS,CAPTAINS,LORDS,LAWS,TASKS,RUNES,GIFTS,SIGN,COUNTERS,
     journal,beaten,rank,flags,count,lights,chapterStars,bosses,week,weekly,trial,through,reflected,defeated,code,decode,open,next,title:r=>r.kind===4?E.MODES[r.mode].name:title(r),bonus,leg,expedition,dispel,
     allowance,hitLimit,merit,award,start,spar,setup,tag,choices,take,repairs,retries,retry,hitObj,perfect,tick,status,
     finishCheck,prepare,seals,woundLimit,interrupt,after,flight,validity,challenge,resolveCounter,screen,standards,has};

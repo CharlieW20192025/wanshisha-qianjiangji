@@ -94,6 +94,52 @@ function pilot(C,s,strategy='smart'){
       }
     }
   }
+  // Hold a course for every leg, then react to the visible glyphs.
+  // No future random events or direct writes to the combat state.
+  if(s.mode===7&&strategy==='smart'){
+    const o=q.objs[q.n];
+    if(q.edict)moveTo(q.edict.node,12);
+    if(m==='h'||m==='y'){
+      const a=q.towers?.[q.n];
+      const marker=a?C.offset(o,ang(a,o),119):o;
+      c.x=c.y=0;
+      if(q.armed){
+        if(m==='h')moveTo(point(p.x<560?970:155,330));
+        else moveTo(C.offset(marker,ang(a,o)+(marker.y<330?1:-1)*Math.sign(o.x-a.x)*Math.PI/2,147));
+      }else moveTo(marker,14);
+    }else if(m==='z'){
+      moveTo(o,0);
+      if(o&&p.dash&&!p.evading&&dist(o,p)<167)c.dash=true;
+    }else if(m==='j'){
+      c.x=c.y=0;moveTo(o,21);
+      if(o&&dist(o,p)>218&&p.dash&&q.timer<60)c.dash=true;
+    }else if(m==='n'){
+      const v=q.objs.filter(e=>e.heat).sort(by)[0];c.x=c.y=0;
+      if(v){moveTo(v,34);c.lamp=dist(v,p)<60&&!q.lamp&&!q.cd}
+    }else if(m==='u'){
+      const v=near.find(e=>e.rider);
+      if(v){
+        const d=dist(p,v);
+        moveTo(point(v.x+55*v.rider.dir,v.y),18);
+        c.lamp=!q.lamp&&d<85&&!q.cd;
+        if(d>257&&p.dash>=2)c.dash=true;
+      }
+    }
+  }
+  if(q?.current&&strategy==='smart'){
+    const f=q.current,o=f.pts[f.id];c.x=c.y=0;moveTo(o,31);
+    if(dist(p,o)>205&&p.dash&&f.age>=9)c.dash=true;
+    if(dist(p,o)>84){c.attack=c.held=c.art=false}
+    c.lamp=!!(q.lamp&&C.Road.through(q.lamp,p,o));
+  }
+  if((strategy==='smart'||strategy==='melee')&&!s.freeze&&!p.evading){
+    const hit=[...s.zones,...s.enemies.map(e=>e.move)].find(z=>z&&z.dodgeOnly&&!z.cancelled&&z.life<=10&&z.life>0&&C.inside(z,p));
+    if(hit&&p.dash&&p.immune<3){
+      c.guard=false;c.held=c.attack=c.art=false;c.dash=true;
+      if(!c.x&&!c.y)moveTo(point(560,330),3);
+    }
+  }
+
   return c;
 }
 function play(C,R,S,opts={},d=S.blank(),extra={}){

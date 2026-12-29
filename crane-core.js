@@ -79,7 +79,8 @@ const MODES=[
   {name:'问影塔',note:'层数无尽。敌影会复演你的招式，金色轨迹可招架。'},
   {name:'逐关闯关',note:'六关十八阵。每关先破两阵，再战一位首领。击败第六将司夜人才能通关。'},
   {name:'连战六将',note:'跳过小怪，连续挑战六位越来越强的首领。每胜一将，连选两次武诀或灯诀。'},
-  {name:'无尽模式',note:'逐层变强，每五层大幅强化，每三层迎战一将。六将轮换，难度继续累计。'}
+  {name:'无尽模式',note:'逐层变强，每五层大幅强化，每三层迎战一将。六将轮换，难度继续累计。'},
+  {name:'逆潮远征',note:'十二章四十八战。每章首战后选救渡或断援。紫纹亮「避」须走开或闪身，踏入青印可打断潮令。'}
 ];
 const SETS=[
   {name:'丹凤',effect:'普攻和绝技伤害提高 18%',ink:'#ff9c71'},
@@ -166,6 +167,11 @@ function parryCue(s,e){
   return cueState(s,z,eta,span);
 }
 function cueState(s,z,eta,span){
+  if(z.dodgeOnly){
+    const ready=eta<=14;
+    return {z,eta,fill:ready?1:clamp((span-eta)/Math.max(1,span-14),0,.985),
+      ready,available:false,held:false,shot:false,dodgeOnly:true};
+  }
   const p=s.p,win=guardWindow(s);
   const queued=Math.max(p.guardCd,p.evading);
   const held=p.guard>eta||p.immune>eta&&p.volley133>eta&&z.projectile;
@@ -176,36 +182,48 @@ function cueState(s,z,eta,span){
 }
 // The upper bar belongs to each opponent. The action button is a local
 // prompt, so an attacker in another lane must not spend the player's guard.
-function guardPrompt(s){
+function guardPrompt(s,avoid=dodgePrompt(s)){
   const p=s.p;
-  if(p.guard||p.guardQueue||!canBuffer(p)||s.practice===true&&s.step<2)return false;
+  // If a violet area overlaps a strike, standing still to block also
+  // takes the area hit. Give the player one unambiguous local prompt.
+  if(avoid||p.guard||p.guardQueue||!canBuffer(p)||s.practice===true&&s.step<2)return false;
   const within=guardWindow(s);
+  // A later parryable attack mustn't light the button while an earlier one
+  // will land before a queued guard can take effect.
+  const buffered=Math.max(p.guardCd||0,p.evading||0);
+  let ready=false;
   for(const e of s.enemies){
     const z=e.move;
     if(!z||e.hp<=0||z.cancelled||z.life>within)continue;
     const eta=z.life+moveDelay(s,e,z);
-    if(eta<=within&&cueState(s,z,eta,z.max).available&&
-       (z.kind==='shoot'?aimed(z,p,8):inside(z,p)))return true;
+    if(eta<=within&&(z.kind==='shoot'?aimed(z,p,8):inside(z,p))){
+      if(eta<buffered&&p.immune<=eta)return false;
+      if(cueState(s,z,eta,z.max).available)ready=true;
+    }
   }
   for(const z of s.zones){
     if(z.good||z.cancelled||z.life>within)continue;
     const eta=z.life+(z.kind==='shoot'?Math.max(0,Math.ceil((distance(z,p)-p.r-8)/z.speed)):0);
-    if(eta<=within&&cueState(s,z,eta,z.max).available&&
-       (z.kind==='shoot'?aimed(z,p,8):inside(z,p)))return true;
+    if(eta<=within&&(z.kind==='shoot'?aimed(z,p,8):inside(z,p))){
+      if(eta<buffered&&p.immune<=eta)return false;
+      if(cueState(s,z,eta,z.max).available)ready=true;
+    }
   }
   for(const b of s.shots){
     if(b.friendly)continue;
     const eta=arrowEta(b,p);
     if(eta>within)continue;
     const cue=cueState(s,b,eta,b.cueSpan||56);
-    if(cue.available&&!cue.held)return true;
+    if(!cue.held&&eta<buffered&&p.immune<=eta)return false;
+    if(cue.available&&!cue.held)ready=true;
   }
   const v=s.road?.room?.volley;
   if(v&&v.life<=within&&aimed(v,p,11)){
     const eta=v.life+flightDelay(v,p);
-    return eta<=within&&!!cueState(s,v,eta,v.max).available;
+    if(eta<buffered&&p.immune<=eta)return false;
+    if(eta<=within&&cueState(s,v,eta,v.max).available)ready=true;
   }
-  return false;
+  return ready;
 }
 function aimed(z,p,r){
   const x=p.x-z.x,y=p.y-z.y,n=z.count||1;
@@ -231,7 +249,7 @@ const breadth133=s=>SETS.reduce((m,_,k)=>m+(countSet(s,k)>0),0);
 const maxDash=s=>has(s,12)?3:2;
 const dashCd=s=>Math.round((has(s,13)?51:76)*(1-Smith.get(s,'dash')/100));
 // The original four mode numbers are part of the save format.
-const expedition=mode=>mode===4||mode===5||mode===6;
+const expedition=mode=>mode===4||mode===5||mode===6||mode===7;
 const maxStages=s=>s.mode===3||s.mode===6?Infinity:s.mode===5?6:s.mode===4?18:s.road?s.road.steps.length:s.mode===2?3:9;
 const isBoss=i=>i%3===2;
 const chapter=i=>Math.floor(i/3);
@@ -353,7 +371,7 @@ const events=(s,type,data={})=>{s.events.push({type,...data})};
 const effect=(s,type,o,data={})=>events(s,type,{...pos(o),...data});
 const pop=(s,o,text,color='#ffe097')=>effect(s,'text',o,{text,color});
 function create({weapon=0,diff=0,mode=0,seed=1,practice=false,deck=[],rival=null,seal=0}={}){
-  const s={rev:1,deck:practice?[]:clone(deck.filter(validClip).slice(0,3)),slot:0,rival:validClip(rival)?clone(rival):null,
+  const s={rev:1,tideRules:1,deck:practice?[]:clone(deck.filter(validClip).slice(0,3)),slot:0,rival:validClip(rival)?clone(rival):null,
     seal:practice||mode===1?0:seal,used:null,echo:null,mirror:null,track:[],moves:[],highlight:null,weapon,diff:practice?0:mode===1?1:diff,mode:practice?0:mode,
     seed:(seed>>>0)||1,rng:1,practice,phase:'fight',step:0,tick:0,elapsed:0,serial:1,stage:0,cleared:0,
     p:{hp:120,max:120,qi:25,r:13,dir:0},books:[],rolls:2,choices:[],draft:0,bounty:false,revived:false,
@@ -624,7 +642,7 @@ function pick(s,id,bounty=false){
   return true;
 }
 function retire(s){
-  if(s.mode!==6||s.phase!=='pick'||!s.cleared||s.recorded||s.build127?.mask)return false;
+  if(![6,7].includes(s.mode)||s.phase!=='pick'||!s.cleared||s.recorded||s.build127?.mask)return false;
   s.retired=true;s.phase='lost';return true;
 }
 function clearRoom(s){
@@ -919,6 +937,13 @@ function strike(s,e,dmg,poise,source,impact={}){
   if(e.hp<=0||e.spawn>0||e.shift)return false;
   const p=s.p,stats=s.stats,own=source==='basic',echo=source==='echo';
   if(s.road?.room?.plan&&Tactics.shield(s,e,source,impact))return true;
+  if(e.patrol!=null&&Road.patrolStrike(s,e,source,impact))return true;
+  if(e.type>=6&&s.road?.room?.current){
+    dmg*=.28;poise*=.56;
+  }
+  if(e.type>=6&&s.road?.room?.edict&&!e.break){
+    dmg*=source==='counter'||source==='thread'?.82:.46;
+  }
   if(s.spar121?.focus===7&&e.type>=6)return true;
   const blocked=e.type===4&&!e.break&&!e.stun&&delta(e.dir,angle(e,impact.origin||p))<1.43&&
      ['basic','echo','wave'].includes(source);
@@ -1018,7 +1043,7 @@ function strike(s,e,dmg,poise,source,impact={}){
     if(s.road)Road.defeated(s,e);
     if(s.smith){Smith.interrupt(s,e);Smith.proc(s,9)}
     e.move=null;stats.kills++;if(s.build127?.job===5){heal(s,4)}s.roomKills++;stats.score+=e.type>5?800:100;
-    if(s.mark===e.id){s.mark=null;events(s,'warning',{text:'令旗已破'})}
+    if(s.mark===e.id){s.mark=null;events(s,'warning',{text:e.rider?'驿使已截':'令旗已破'})}
     effect(s,'defeat',e,{kind:e.type,face:e.face,r:e.r,skin:e.roadSkin});
     if(has(s,20)&&s.roomKills<=6)heal(s,Math.max(6,Math.ceil(p.max*.03)));
     if(has(s,3))delayHit(s,disc(e,154),7,72,42,'fire');
@@ -1054,6 +1079,7 @@ function deflect(s,e,obj){
   if(s.observe121)s.observe121.parry=Math.min(2,s.observe121.parry+1);
   s.stats.parries++;if(s.smith){Smith.interrupt(s,e);Smith.proc(s,0,e)}if(s.build127?.job===9){heal(s,6)}s.stats.score+=60;s.roomParry++;
   if(s.mode===6)Road.dispel(s);
+  if(s.mode===7)Road.leaveSigil(s,1);
   if(countSet(s,1)){
     if(countSet(s,2)&&p.dash<maxDash(s)){p.dash++;if(p.dash===maxDash(s))p.dashClock=0;pop(s,p,'回风','#75efcf')}
     if(countSet(s,3)&&s.roomParry<=5)heal(s,5)
@@ -1098,10 +1124,10 @@ function hurt(s,damage,e,parryable,name,obj={}){
     }
     return false;
   }
-  if(p.guard>0){deflect(s,e,obj);p.volley133=18;return true}
+  if(p.guard>0&&!obj.dodgeOnly){deflect(s,e,obj);p.volley133=18;return true}
   if(p.volley133>0&&obj.projectile)return true
   if(p.immune>0)return false;
-  if(s.echo?.guard&&distance(ghostAt(s.echo),p)<125){
+  if(!obj.dodgeOnly&&s.echo?.guard&&distance(ghostAt(s.echo),p)<125){
     s.echo.guard=0;effect(s,'clash',p);p.immune=10;return true;
   }
   if(s.practice){
@@ -1340,6 +1366,11 @@ function wind(s,e,zone,name,frames,damage,parryable,kind='hit',extra={}){
   if(e.elite)damage=Math.round(damage*1.18);
   if(s.spar121&&!s.spar121.names.includes(name))s.spar121.names.push(name);
   e.move={...zone,name,life:time,max:time,damage,parryable,kind,...extra};
+  if(strictTide(s)&&!parryable&&kind!=='shoot'&&time>=34&&
+    (e.type>=6||s.diff>=2&&e.elite||s.mode===7&&e.elite)&&
+    !s.road?.room?.edict&&!s.zones.some(v=>v.dodgeOnly&&!v.cancelled)){
+    e.move.dodgeOnly=true;
+  }
   const v=s.observe121;
   if(s.diff>=2&&v&&v.vx*v.vx+v.vy*v.vy>1.44&&['shoot','rush','leap','rune'].includes(kind))
     e.move.track121={x:s.p.x,y:s.p.y,vx:v.vx,vy:v.vy,swaps:s.stats.swaps};
@@ -1766,6 +1797,7 @@ function enemyStep(s,e){
     Road.challenge(s,e);
   }
   if(e.stun||e.recover){if(e.stun)e.follow121=0;return}
+  if(e.rider){Road.ride(s,e);return}
   if(s.order121?.final&&s.order121.id===e.id)return;
   if(e.firstCall&&Tactics.retainer(s,e))return;
   if(e.back121>0){
@@ -1808,6 +1840,7 @@ function enemyStep(s,e){
   let range=s.practice?140:f.range+[7,27,20,22,6,13,16,24,18][e.type];
   // 开阔处的绯刃截击撤退路线。先验证这次确实会突刺，以免近战在射程外空挥。
   if(e.roadSkin!=null)range=[261,491,402,503,213,323,458,552,485,546,463,528][e.roadSkin];
+  if(e.patrol!=null&&e.attackIndex%3!==1)range=[375,552,481,484][e.patrol];
   if(!s.practice&&e.type===4&&s.observe121?.focus&&d>range&&d<=177&&
       plan121(s,e,e.step,d)==='拦锋')range=d;
   if(!s.practice&&e.type===0&&d>range&&d<174+18*s.diff&&!e.cd&&plan121(s,e,e.step,d)==='截步刺')range=d;
@@ -1881,6 +1914,64 @@ function separate(s){
     }
   }
 }
+// The old red guard rule stands unless the painter displays the violet 避
+// cue. Delay and size are fixed at cast time; no input or cooldown reading.
+function strictTide(s){
+  return s.tideRules===1&&!s.practice&&!s.spar121&&s.mode!==1&&s.road?.kind!==1&&
+    (s.mode===7||s.diff>0||s.mode===6&&s.cleared>=5);
+}
+function dodgePrompt(s){
+  const horizon=Math.max(23,Math.min(34,guardWindow(s)+3));
+  const urgent=z=>z?.dodgeOnly&&!z.cancelled&&z.life<=horizon&&z.life>0&&inside(z,s.p);
+  return s.zones.some(urgent)||s.enemies.some(e=>e.hp>0&&urgent(e.move)&&
+    e.move.life+moveDelay(s,e,e.move)<=horizon);
+}
+function pressureTide(s){
+  if(!strictTide(s)||s.roomTime<68)return;
+  const v=s.observe121,p=s.p,q=s.road?.room;
+  if(v.orderCd>0){v.orderCd--;return}
+  if(q?.plan||q?.call||q?.edict||q?.current||q?.guardian||q?.armed||s.smith?.sig||s.order121||
+     q&&!['b','k','q','t'].includes(q.m))return;
+  const e=s.enemies.find(e=>e.hp>0&&!e.spawn&&(e.type>=6||e.elite));
+  if(!e||e.stun||e.break||e.shift)return;
+  const boss=e.type>=6,d=distance(p,e),rank=q?.leg?.rank??s.road?.area??chapter(s.stage);
+  // Punish repeated patterns instead of weapon classes. Attack from range
+  // with any weapon, and the sentry will close a predicted escape lane.
+  v.keepAway=d>282?Math.min(240,(v.keepAway||0)+1):Math.max(0,(v.keepAway||0)-3);
+  const chase=v.keepAway>=48,brace=v.parry>=1.04,rooted=v.still>=39;
+  if(!chase&&!brace&&!rooted&&(!boss||s.diff<2&&s.mode!==7||s.roomTime<156))return;
+  if(s.zones.some(z=>!z.cancelled&&!z.good&&(z.dodgeOnly||z.surge||z.weather))||
+     s.enemies.some(o=>o.move?.dodgeOnly))return;
+  const dly=(s.diff===0?68:s.diff===1?59:53),str=17+2*s.diff+(boss?4:0);
+  const mark=(z,t,name,avoid=true)=>hostile(s,z,t,str,e,!avoid,name,
+    {dodgeOnly:avoid,placed:true,orderTide:true});
+  const a=angle(e,p),to=aimAhead(p,Math.min(21,11+3*s.diff));
+  const hard=s.diff>=2||s.mode===7&&rank>=3||s.mode===6&&s.cleared>=10;
+  if(chase){
+    // The player can reverse, change lanes, cut towards the boss or dash
+    // across. A second, gold line rewards a precisely timed parry.
+    const lineA=angle(e,to);
+    mark(lane(e,offset(e,lineA,1050),65),dly,'截流');
+    if(hard)mark(lane(p,offset(p,a+PI,580),48),dly+39,'回马枪',false);
+    v.keepAway=0;
+  }else if(brace){
+    mark(disc(p,124),dly,'裂地印');
+    if(hard)mark(ring(p,127,271),dly+48,'回震');
+  }else if(rooted){
+    mark(disc(p,129),dly,'踏破');
+    if(hard)mark(sector(e,a,296,1.27),dly+42,'割席',false);
+  }else if((v.calls||0)%2){
+    mark(ring(e,148,477),dly,'拒马');
+    if(hard)mark(disc(e,148),dly+44,'合门',false);
+  }else{
+    const u=angle(p,to)+(distance(p,to)<3?PI*.5:0);
+    mark(lane(offset(to,u+PI,175),offset(to,u,176),74),dly,'封步');
+  }
+  v.calls=(v.calls||0)+1;
+  v.orderCd=Math.max(137,293-30*s.diff-Math.min(63,8*rank)-(boss?15:0));
+  s.stats.pressure=(s.stats.pressure||0)+1;
+}
+
 function roomMechanic(s){
   const p=s.p,t=s.roomTime;
   const w=s.ward;
@@ -1956,8 +2047,12 @@ function step(s,c={}){
   controls(s,c);
   if(s.phase!=='fight')return;
   record(s);
-  if(!s.practice){observe121(s);roomMechanic(s);advanceOrder121(s)}
-  if(s.road){Road.tick(s,c);Tactics.tick(s)}
+  if(!s.practice){observe121(s);roomMechanic(s);advanceOrder121(s);pressureTide(s)}
+  if(s.road){
+    Road.tick(s,c);
+    if(s.phase==='lost'){bookmark(s);return}
+    Tactics.tick(s)
+  }
   if(s.smith)Smith.tick(s);
   stepGhost(s,s.echo);stepGhost(s,s.mirror);
   for(const e of s.enemies)if(e.hp>0)enemyStep(s,e);
@@ -1982,6 +2077,7 @@ function step(s,c={}){
   }
 }
 function validRun(s){
+  if(s?.tideRules!=null&&s.tideRules!==1||s?.mode===7&&s.tideRules!==1)return false;
   if(s?.build127&&(s.mode===1||s.build127.mask!==0||!Array.isArray(s.build127.v)||s.build127.v.length!==6||s.build127.v.some((x,i)=>!Number.isInteger(x)||x<0||x>[810,270,78,230,540,70][i])))return false;
   if(s?.objects!==undefined&&(!Array.isArray(s.objects)||s.objects.length>2||
      !s.objects.every(o=>o&&[1,3,7,10].includes(o.id)&&Number.isFinite(o.x)&&Number.isFinite(o.y)&&typeof o.spent==='boolean')))return false;
@@ -1995,7 +2091,8 @@ function validRun(s){
      !s.choices.every(i=>Number.isInteger(i)&&(BOOKS[i]||s.road&&i<=-2&&i>=-11))||!Array.isArray(s.enemies)||
      !s.enemies.every(e=>e&&Number.isInteger(e.type)&&FOES[e.type]&&
         (e.duel==null||Number.isFinite(e.duel.pressure)&&Number.isFinite(e.duel.wait)&&
-          (!e.duel.window||Number.isFinite(e.duel.spot?.x)&&Number.isFinite(e.duel.spot?.y))))||
+          (!e.duel.window||Number.isFinite(e.duel.spot?.x)&&Number.isFinite(e.duel.spot?.y)))&&
+        (e.patrol==null&&e.rider==null||s.road?.kind===4&&(!e.rider||s.mode===7&&s.road.room?.m==='u'&&s.road.room.runner===e.id)))||
      ![s.moves,s.track,s.shots,s.zones,s.waves].every(Array.isArray))return false;
   if(s.road&&(!Road.validity(s)||!Tactics.valid(s)))return false;
   if(s.smith&&!Smith.valid(s))return false;
@@ -2038,11 +2135,11 @@ const Tactics=(typeof module==='object'&&module.exports?require('./crane-tactics
 });
 const Road=(typeof module==='object'&&module.exports?require('./crane-road.js'):globalThis.CraneRoad).bind({
   Tactics,Smith,create,enter,objectsFor,addFoe,rnd,clamp,heal,qi,ink,pos,at,offset,angle,delta,distance,bound,inside,disc,lane,ring,sector,
-  lineDist,aimAhead,effect,events,pop,delayHit,friendly,shoot,reflect,strike,maxDash,wind,hostile,ghostAt,
+  lineDist,aimAhead,effect,events,pop,delayHit,friendly,shoot,reflect,strike,maxDash,wind,hostile,ghostAt,suffer,
   enemyGhost,makeGhost,cut,drillClip,bookmark,clearRoom,DIFFICULTY,WEAPONS,MODES
 });
 return {Road,Smith,Arms,Tactics,mix133,tones133,readyMove131,JOBS129,W,H,LEN,WEAPONS,DIFFICULTY,MODES,BOOKS,SETS,SEALS,FIELDS,FOES,STAGES,LESSON,
-  create,spar121,step,redAlert,troops,orderHint121,captain121,pick,reroll,retire,validRun,cut,describe,sample,validClip,ghostAt,currentClip,nextCard,fieldFor,WARD_TEXT,
+  create,spar121,step,redAlert,dodgePrompt,troops,orderHint121,captain121,pick,reroll,retire,validRun,cut,describe,sample,validClip,ghostAt,currentClip,nextCard,fieldFor,WARD_TEXT,
   seedFor,inside,pose,score,chapter,isBoss,expedition,maxStages,maxDash,dashCd,guardTime,guardWindow,guardCd,parryCue,guardPrompt,cueState,arrowEta,countSet,pair,choose,
   at,offset,angle,distance,delta,clamp};
 });

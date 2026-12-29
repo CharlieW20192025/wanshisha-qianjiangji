@@ -169,7 +169,7 @@ window.CraneHorizon=function(host){
     const help=[
       [0,'留灯 · 收线','按 '+keyName('KeyF')+' 或点「灯」留灯，走位后再按。沿途削势、斩锁、反矢。七秒后会自动收回。命中越长的灯线，威力越强。'],
       [3,'穿钱 · 双生阵','隔着铜钱留出至少半步，走到钱的另一侧，看到「可收线」再按灯。双生阵要在一圈留灯，再去站另一圈。'],
-      [4,'亮条 · 招架','横条蓄满、亮出「架」时，按 '+keyName('KeyK')+' 或右键。红招和弹幕同样能架。蓝色「守」表示已防御，灰色「候」表示还在冷却。'],
+      [4,'亮条 · 招架','横条蓄满、亮出「架」时，按 '+keyName('KeyK')+' 或右键。红招和弹幕同样能架。亮紫纹「避」时走开或闪身。蓝色「守」表示已防御，灰色「候」表示还在冷却。'],
       [5,'守将 · 变阵','在章节图上点「专练变阵」，四次机会破两阵。实战中解阵能借势进入转式。架住阵物来招能回气蓄墨。要打断后招，还得按提示拆阵。'],
       [6,'地险 · 余阵','敌人头顶的金条看招架，自己脚下的红条看地险。'+terrainText+' 守将隐去后，踩碎余阵可止招。若想夺式，先留灯，再穿过敌印收线。'],
       [2,'合击 · 截援','第三章起，连线的敌人会合击。架住首击或用灯线切断连线。远距连射还可能惊动亲卫，趁援旗落地时踩旗、收线或近击守将。'],
@@ -293,6 +293,76 @@ window.CraneHorizon=function(host){
       '<div class="hr-scroll hr-paper">'+body+'</div>'+(tab===1?'<div class="hr-cta hr-spar-actions"><span>对练保留续战</span>'+(i>=6?act('scheme:'+i,'专练变阵','secondary'):'')+act('practice:'+i,'对练 · '+adversary(i)[0]+' ›','go')+'</div>':''),recordBack,tab===1);
   }
 
+  // Keep the map, illustrations and all focused buttons alive while browsing.
+  // Only the first opening is a page change, handled by the host transition.
+  function voyage(back=home){
+    const d=data(),v=d.tidal,saved=S.saved(d,7);
+    const flags=(i)=>[['rescue','渡'],['raid','断'],['flawless','无伤']].filter(([k])=>v[k]&(1<<i)).map(([,t])=>t).join(' · ');
+    const start=saved?Math.floor(saved.cleared/4):0;
+    const cards=R.TIDES.map((c,i)=>opt('hr-atlas:'+i,
+      '<small>'+String(i+1).padStart(2,'0')+'</small><strong>'+c.name+'</strong>'+
+      '<em>'+(flags(i)||c.lord)+'</em>',i===start,'tidePort tideArea'+c.area,'data-ink-ignore aria-label="第'+SIGN[i+1]+'章 '+c.name+'　'+(flags(i)||c.lord)+'"'));
+    const score=['rescue','raid','flawless'].map(k=>(v[k].toString(2).match(/1/g)||[]).length);
+    const tools=btn('loadout','兵器与难度','secondary')+(saved?btn('resume','续战 · '+(saved.cleared+1)+'/48','go'):'')+
+      act('sail',saved?'从头出发':'启程 · 断缆津',saved?'secondary':'go','data-focus');
+    show('hrPage',top('逆潮远征','<span class="tideTotals">航印 '+(score[0]+score[1])+'/24　无伤 '+score[2]+'/12</span>','十二章 · 四十八战')+
+      '<div class="hr-scroll tideBook"><div class="tideCoast"><div class="tideStory">'+I(6,'enemy','tideActor')+
+      '<div><small class="tideNo"></small><h3 class="tideName"></h3><p class="tideWord"></p></div></div>'+
+      '<div class="tideStages"><div class="tideHead"><b>去程</b><span>点选渡口查看守将和岔路</span></div>'+
+      '<div class="tideRow">'+cards.slice(0,6).join('')+
+      '</div><div class="tideHead"><b>归途</b><span>夜巡执印，招式与来路不同</span></div><div class="tideRow">'+
+      cards.slice(6).join('')+
+      '</div></div></div><div class="tideNotes">'+
+      '<div class="tideLegend"><strong class="tideLord"></strong><p class="tideTip"></p><p class="tideMobileText"></p></div>'+
+      '<div class="tideBranches"><b>救渡</b><span class="tideRescue"></span><p>续灯 +1，最多三盏。回复四分之一气血，守将保留援军。</p></div>'+
+      '<div class="tideBranches"><b>断援</b><span class="tideRaid"></span><p>切断援军，满气满墨进入决战，守将初始架势降至 44%。</p></div>'+
+      '<div><p class="tidePatrol"></p></div><p>首战后择路，第三、六、九章过关各选一枚舟印。战败可消耗续灯重试。紫纹「避」须离开或闪身，青印可踩破或收灯截断。涨潮时在青印内站稳。</p><p class="tideLoot">第 24 战后结算必出珍器，通关共掉落 16 件装备。</p></div></div>'+
+      '<div class="hr-bottom tideBegin"><span>'+C.WEAPONS[d.weapon].name+' · '+C.DIFFICULTY[d.diff].name+'　起始续灯 '+(d.diff>=2?1:2)+'</span>'+tools+'</div>',back);
+    atlas(start);
+  }
+  function atlas(i){
+    const c=R.TIDES[i],frame=query('.tideStory');
+    if(!c||!frame||frame.dataset.id===String(i))return;
+    const prev=query('.tidePort.on'),next=query('[data-a="hr-atlas:'+i+'"]');
+    if(prev!==next){
+      prev?.classList.remove('on');prev?.setAttribute('aria-pressed','false');
+      next.classList.add('on');next.setAttribute('aria-pressed','true');
+    }
+    frame.dataset.id=i;
+    frame.style.setProperty('--scene',asset(REGIONS[c.area].art));
+    const art=frame.querySelector('.tideActor');
+    art.dataset.id=6+c.area;
+    const names=a=>Array.from(a,m=>OBJECTIVES[m][0]).join(' → ');
+    const set=(k,value)=>{query('.tide'+k).textContent=value};
+    set('No','第'+SIGN[i+1]+'章　·　'+(i>5?'归途':'去程')+'　首战 '+OBJECTIVES[c.entry][0]);
+    set('Name',c.name);set('Word',c.text);set('MobileText',c.text);set('Lord',c.lord+' · '+c.art);
+    const guard=R.PATROLS[R.patrolAt(i)];
+    set('Tip',c.hint+'。');set('Patrol',guard[0]+'　'+guard[3]);set('Rescue',names(c.rescue));set('Raid',names(c.raid));
+    draw();
+  }
+  function forkCards(s,L){
+    if(R.isTideSeal(s)){
+      const k=s.cleared/12-1;
+      return '<div class="tideForks" role="group" aria-label="选一枚舟印，随本次武诀生效">'+
+        R.SIGILS[k].map(([name,how,what,detail],i)=>opt('tide-seal:'+i,'<strong>'+name+'</strong><span>'+how+
+          '</span><small>'+what+'</small>',i===R.sealAt(s,k),'tideFork tideArea'+(k*2+i),'data-ink-ignore aria-label="'+name+'。'+detail+'"')).join('')+'</div>';
+    }
+    if(!R.isTideFork(s))return '';
+    const ch=R.TIDES[L.rank],v=s.road.voyage,id=v.routes[L.rank];
+    const route=(i,head,desc)=>opt('tide-fork:'+i,'<strong>'+head+'</strong><span>'+
+      [...(i?ch.raid:ch.rescue)].map(t=>OBJECTIVES[t][0]).join(' → ')+'</span><small>'+desc+'</small>',i===id,'tideFork tideArea'+(i?4:0),'data-ink-ignore');
+    return '<div class="tideForks" role="group" aria-label="择路，选择武诀后出发">'+
+      route(0,'救渡',(v.flames<3?'续灯+1':'重抽+1')+'　血+25%　有援军')+
+      route(1,'断援','满气满墨　削势　无援军')+'</div>';
+  }
+  function previewFork(s){
+    const L=R.leg(7,s.cleared),m=s.road.steps[s.cleared];
+    const el=query('.tidePreview');
+    if(!el)return;
+    el.querySelector('b').textContent='下一战 · '+legName(s,L)+'　'+OBJECTIVES[m][0];
+    el.querySelector('p').textContent=OBJECTIVES[m][1];
+  }
+
   function fivePath(s){
     const here=s.cleared+1,first=here-s.cleared%5;
     return '<div class="sixPath fivePath" aria-label="无尽五层进度">'+Array.from({length:5},(_,i)=>{
@@ -303,6 +373,12 @@ window.CraneHorizon=function(host){
     }).join('')+'</div>';
   }
   function pathStrip(s,L){
+    if(s.mode===7){
+      const first=L.rank<6?0:6;
+      return '<div class="sixPath" aria-label="远征章节">'+R.TIDES.slice(first,first+6).map(c=>
+        '<span class="'+(c.rank<L.rank?'past':c.rank===L.rank?'here':'')+'"'+(c.rank===L.rank?' aria-current="step"':'')+'><i>'+
+        (c.rank<L.rank?'✓':(c.rank+1))+'</i>'+c.name+'</span>').join('')+'</div>';
+    }
     if(s.mode===6&&L.tier!=null)return fivePath(s);
     const current=L.area;
     return '<div class="sixPath" aria-label="六将进度">'+LORDS.map(([name],i)=>
@@ -310,11 +386,16 @@ window.CraneHorizon=function(host){
       (i<current?'✓':SIGN[i+1])+'</i>'+name+'</span>').join('')+'</div>';
   }
   function legName(s,L){
+    if(s.mode===7)return R.TIDES[L.rank].name+' · '+(L.turn+1)+'/4';
     if(s.mode===5)return '第 '+(s.cleared+1)+' / 6 将';
     const part=['前阵','后阵','首领'][L.part];
     return (s.mode===6?'第 '+(s.cleared+1)+' 层':'第 '+(L.rank+1)+' / 6 关')+' · '+part;
   }
   function forecast(L){
+    if(L.turn!=null){
+      const c=R.TIDES[L.rank];
+      return L.boss?c.lord+' · '+c.art+'。'+c.hint+'。踩青印或收线可破潮令。':'紫色「避」要走开或闪身，见到「架」仍可招架。';
+    }
     const boss=LORDS[L.area],hint=L.boss?boss[4]:L.part?'后阵由'+CAPTAINS[L.rival][0]+'领兵，先破阵主再清余敌。':'击破'+CAPTAINS[L.area][0]+'率领的前阵。';
     const surge=L.surge?'<strong class="riseNotice">大幅强化 · 本层增幅为平时的 6 倍</strong>　':'';
     return surge+hint+(L.echo<0?'':'　余威「'+WEATHERS[L.echo][0]+'」出现时，架住敌招可消解。');
@@ -325,20 +406,26 @@ window.CraneHorizon=function(host){
       const book=n>=0,entry=book?C.BOOKS[n]:GIFTS[-n-2],set=book?C.SETS[entry.set]:null;
       const img=book?host.ico(8+entry.set):I([0,1,15,5,2,4,9,13,14,6][-n-2]);
       return btn('choose:'+n,'<small><kbd>'+keyName('Digit'+(i+1))+'</kbd> '+(book?set.name+'武诀':'灯诀')+'</small><span class="crest133">'+img+'</span><strong>'+(book?entry.name:entry[0])+'</strong><p>'+(book?entry.text:entry[1])+'</p>'+
-        '<em>'+(book?preview(n):RUNES[r.rune][0]+' · 系灯')+'</em>','hr-reward','data-school="'+(book?entry.set:4)+'" style="--ink:'+(book?set.ink:'#fae187')+'"');
+        '<em>'+(book?preview(n):RUNES[r.rune][0]+' · 系灯')+'</em>','hr-reward','data-ink-ignore data-school="'+(book?entry.set:4)+'" style="--ink:'+(book?set.ink:'#fae187')+'"');
     }).join('');
     const tools=btn('reroll','重抽 '+s.rolls,'',s.rolls?'':'disabled')+btn('choose:-1',p.hp===p.max?'气血已满':'弃选回血 '+Math.min(p.max-p.hp,Math.max(60,Math.ceil(p.max*.4))),'',p.hp<p.max?'':'disabled')+
       btn('cut','截取影谱')+btn('leave',s.build127?.mask?'退出秘籍局':'保存离开')+
-      (s.mode===6&&!s.build127?.mask?btn('retire','收刀结算','secondary'):'');
-    const next=L?legName(s,L)+'　'+(L.boss?LORDS[L.area][0]:REGIONS[L.area].name):info[0];
-    const prompt='<div class="hr-next'+(L?.surge?' riseNext':'')+'"><div><b>'+(L?'下一战 · ':'下一节 · ')+next+'</b><p>'+(L?forecast(L):info[1])+'</p></div>'+
+      (s.mode===7&&!s.build127?.mask?btn('retire','收舟结算','secondary'):s.mode===6&&!s.build127?.mask?btn('retire','收刀结算','secondary'):'');
+    const tide=s.mode===7,ch=tide?R.TIDES[L.rank]:null;
+    const next=tide?legName(s,L)+'　'+(L.boss?ch.lord:info[0]):L?legName(s,L)+'　'+(L.boss?LORDS[L.area][0]:REGIONS[L.area].name):info[0];
+    const prompt='<div class="hr-next'+(L?.surge?' riseNext':'')+'"><div'+(tide?' class="tidePreview"':'')+'><b>'+(L?'下一战 · ':'下一节 · ')+next+'</b><p>'+(tide&&!L.boss?info[1]:L?forecast(L):info[1])+'</p></div>'+
       (s.draft===1?opt('risk',risk?'✓ 接下悬赏':'加签悬赏',risk,'','title="敌军增援，胜后加 25 血、重抽一次"'):'')+'</div>';
     const deck=s.books.map(n=>C.BOOKS[n].name).concat(r.gifts.map(n=>GIFTS[n][0]));
-    const head=s.mode===5?'连取两次 · '+(s.draft===2?'其一':'其二'):L?.surge?'强敌将至':'择一携行';
-    const progress=s.mode===6?'已过 '+s.cleared+' 层 · 斩 '+L.rank+' 将':s.cleared+' / '+r.steps.length+(s.mode===5?' 将':L?' 阵':' 节');
+    if(tide)R.SIGILS.forEach((pair,i)=>{
+      const active=pair[R.sealAt(s,i)];
+      if(active&&(!R.isTideSeal(s)||i!==s.cleared/12-1))deck.push(active[0]);
+    });
+    const head=R.isTideSeal(s)?'择印 · 选诀':R.isTideFork(s)?'择路 · 选诀':s.mode===5?'连取两次 · '+(s.draft===2?'其一':'其二'):L?.surge?'强敌将至':'择一携行';
+    const progress=tide?s.cleared+'/48 阵 · 续灯 '+r.voyage.flames:s.mode===6?'已过 '+s.cleared+' 层 · 斩 '+L.rank+' 将':s.cleared+' / '+r.steps.length+(s.mode===5?' 将':L?' 阵':' 节');
     const wager=s.draft!==1?'选好第一份后，仍可再选一份。':'悬赏'+(step==='k'&&!L?'强化守将并增加一位先锋':'增加一名敌人')+'，胜后额外回复 25 血、重抽 +1。';
     show('pick','<div class="hr-camp'+(L?' journeyCamp':'')+'"><div class="hr-campTop"><h2>'+head+'</h2><div class="trail133"><b>'+R.title(r)+'</b><span>'+progress+'</span><span class="health133">气血 '+p.hp+' / '+p.max+'</span></div></div>'+
-      '<div class="hr-scroll">'+(L?pathStrip(s,L):'')+'<div class="hr-rewards">'+cards+'</div>'+prompt+'<small class="hr-risk">'+wager+'</small>'+
+      '<div class="hr-scroll">'+(L?pathStrip(s,L):'')+(tide?forkCards(s,L):'')+'<div class="hr-rewards">'+cards+'</div>'+prompt+'<small class="hr-risk">'+wager+'</small>'+
+      (R.isTideSeal(s)?'<p class="hr-deck tideSealHint">舟印随武诀生效，保留至本次远征结束。</p>':'')+
       (deck.length?'<p class="hr-deck">已携　'+deck.join(' · ')+(s.books.length===8?'　新武诀将替换 '+C.BOOKS[s.books[0]].name:'')+'</p>':'')+'</div>'+
       '<div class="hr-bottom">'+tools+'</div></div>',host.leave,false,true);
   }
@@ -349,6 +436,16 @@ window.CraneHorizon=function(host){
     if(s.spar121)return current+'<p class="hr-bless">对练 · '+adversary(s.spar121.roadSkin)[0]+'　'+(R.COUNTERS[s.spar121.focus]?.[1]||adversary(s.spar121.roadSkin).at(-1))+'</p><p>对练不会替换正式续战。</p>';
     if(q.leg){
       const L=q.leg;
+      if(s.mode===7){
+        const c=R.TIDES[L.rank],v=r.voyage,patrol=R.PATROLS[R.patrolAt(L.rank)];
+        return pathStrip(s,L)+'<p class="hr-bless">'+legName(s,L)+'　'+OBJECTIVES[q.m][0]+' · 续灯 '+v.flames+' 盏</p>'+
+          '<p>'+c.text+'</p><p>'+(L.boss?forecast(L):OBJECTIVES[q.m][1])+'</p>'+current+
+          '<p>本章巡军 · '+patrol[0]+'　'+patrol[3]+'</p>'+
+          R.SIGILS.map((pair,i)=>pair[R.sealAt(s,i)]).filter(Boolean).map(item=>'<p><b>舟印 · '+item[0]+'</b>　'+item[3]+'</p>').join('')+
+          '<p>紫纹亮「避」时离开或闪身。抢滩时踩住青印片刻，留灯、影子或收线穿印也能完成。未守住会被涨潮击伤。</p>'+
+          (L.turn?'<p>此章已选'+(v.routes[L.rank]?'断援':'救渡')+'。</p>':'<p>本阵过后可选救渡或断援。</p>')+
+          (r.gifts.length?'<p>灯诀　'+r.gifts.map(i=>GIFTS[i][0]).join(' · ')+'</p>':'');
+      }
       return pathStrip(s,L)+'<p class="hr-bless">'+legName(s,L)+'　'+REGIONS[L.area].name+' · '+LORDS[L.area][0]+'</p>'+
         current+'<p>'+forecast(L)+'</p><p>敌方伤害 +'+Math.round((L.damage-1)*100)+'% · 同档起始强度为基准。'+
         (L.echo>=0?WEATHERS[L.echo][1]:'')+'</p>'+
@@ -407,6 +504,8 @@ window.CraneHorizon=function(host){
   function dispatch(a,t,s,screen){
     const i=Number(t),j=journal(),d=data();
     switch(a.slice(3)){
+      case 'atlas':return atlas(i);
+      case 'sail':if(d.mode===7&&query('.tideStory'))return launch();return;
       case 'map':return map(true);
       case 'region':area=i;id=(MISSIONS.find(v=>v.area===i&&R.open(j,v.id)&&!R.beaten(j,v.id))?.id??i*6);return map();
       case 'mission':return map(i);
@@ -479,6 +578,6 @@ window.CraneHorizon=function(host){
       case 'again':return turn(s).again();
     }
   }
-  return {map,side,gate,pick,end,hint,asset,legName,forecast,dispatch,draw,stage,sparEnd};
+  return {map,side,gate,pick,end,hint,asset,legName,forecast,dispatch,draw,stage,sparEnd,voyage,previewFork};
 };
 })();

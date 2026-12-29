@@ -47,8 +47,8 @@ function mount(){
   document.body.appendChild(dlg);
   const host=document.createElement('div');host.id='edge-root';dlg.appendChild(host);
   root=host.attachShadow({mode:'open'});$=sel=>root.querySelector(sel);
-  root.innerHTML=(window.WssLetter?.shadow||'')+'<link rel="stylesheet" href="crane-edge.css?v=river27"><link rel="stylesheet" href="crane-road.css?v=rise132"><link rel="stylesheet" href="crane-armory.css?v=smith27"><link rel="stylesheet" href="crane-selection.css?v=crisp134"><div class="world" id="world">'+
-    '<div id="match" hidden><div class="board"><canvas id="battle" width="1120" height="630" aria-label="鹤刃行战场"></canvas></div><div id="hud"></div><div id="inputs"></div></div>'+
+  root.innerHTML=(window.WssLetter?.shadow||'')+'<link rel="stylesheet" href="crane-edge.css?v=river27"><link rel="stylesheet" href="crane-road.css?v=rise132"><link rel="stylesheet" href="crane-armory.css?v=smith27"><link rel="stylesheet" href="crane-selection.css?v=voyage1383"><div class="world" id="world">'+
+    '<div id="match" hidden><div class="board"><canvas id="battle" data-ink-ignore width="1120" height="630" aria-label="鹤刃行战场"></canvas></div><div id="hud"></div><div id="inputs"></div></div>'+
     '<main id="page"></main><div id="toast" role="status" hidden></div><div id="badge" hidden></div></div>';
   canvas=$('#battle');arena=$('#match');layer=$('#page');notice=$('#toast');
   root.addEventListener('click',click);root.addEventListener('contextmenu',e=>e.preventDefault());
@@ -270,16 +270,17 @@ function edit127(a,i){
  workshop127(tab127,true)
 }
 
-const menuOrder=[4,5,6,0,2,1,3];
+const menuOrder=[4,5,6,7,0,2,1,3];
 function progress(g){
   const n=g.cleared;
+  if(g.mode===7)return Math.min(n+1,48)+' / 48 阵';
   if(g.mode===6)return '第 '+(n+1)+' 层';
   if(g.mode===5)return '第 '+(n+1)+' / 6 将';
   if(g.mode===4)return '第 '+(Math.floor(n/3)+1)+' 关 · '+['前阵','后阵','首领'][n%3];
   return g.mode===3?'第 '+(n+1)+' 层':'第 '+(n+1)+' / '+C.maxStages(g)+' 阵';
 }
 function routes(){
-  const subtitle=['六关 · 十八阵','直面六位首领',data.endless?'最高 '+sc(data.endless)+' 层':'每五层大幅强化'];
+  const subtitle=['六关 · 十八阵','直面六位首领',data.endless?'最高 '+sc(data.endless)+' 层':'每五层大幅强化','十二章 · 48 战'];
   const make=i=>{
     const run=S.saved(data,i),name=MODES[i].name;
     const head='<strong>'+name+'</strong>';
@@ -287,8 +288,8 @@ function routes(){
     return opt('route:'+i,(i>=4?head+'<small>'+(run?'续 · '+progress(run):label)+'</small>':name+(run?'<i>续</i>':'')),data.mode===i,
       'routeButton route'+i,'aria-label="'+name+'　'+label+'" title="'+MODES[i].note+'"');
   };
-  return '<div class="routeMain" data-crane-panel role="group" aria-label="闯关、连战和无尽">'+menuOrder.slice(0,3).map(make).join('')+'</div>'+
-    '<div class="routeClassic" data-crane-panel role="group" aria-label="经典模式">'+menuOrder.slice(3).map(make).join('')+'</div>';
+  return '<div class="routeMain" data-crane-panel role="group" aria-label="闯关、连战、无尽和远征">'+menuOrder.slice(0,4).map(make).join('')+'</div>'+
+    '<div class="routeClassic" data-crane-panel role="group" aria-label="经典模式">'+menuOrder.slice(4).map(make).join('')+'</div>';
 }
 function pressedChoice(button,on){
   if(button.classList.contains('on')===on)return;
@@ -308,7 +309,7 @@ function homeInfo(){
   const source=data.mode===1?'每日同图 · '+S.day().slice(4,6)+' 月 '+S.day().slice(6)+' 日':data.mode===3?'已抵达 '+data.tower+' 层':data.mode===6?'无尽纪录 '+sc(data.endless)+' 层':best?'最高 '+sc(best.score)+' 分':mode.name;
   const build=mode.name+'　·　'+DIFFICULTY[data.mode===1?1:data.diff].name;
   const training=data.mode===1?'修行阁 · 每日':!data.growth.enabled?'修行阁 · 原始':mask127?'秘籍已开':'修行阁';
-  return {run,source,build,training,again:run?'续战 · '+(run.phase==='pick'?'选取武诀':progress(run)):'',play:run?'新开一局':'出战 · '+mode.name+' '};
+  return {run,source,build,training,again:run?'续战 · '+(run.phase==='pick'?'选取武诀':progress(run)):'',play:data.mode===7?'远征航图':run?'新开一局':'出战 · '+mode.name+' '};
 }
 function homeActions({run,again,play}){
   const resume=run?btn('resume',ico(12)+'<span>'+again+'</span>','go resume','data-focus'):'';
@@ -329,7 +330,10 @@ function switchRoute(i){
     $('.begin').innerHTML=homeActions(info);
     if(info.run)$('.entryset nav').insertAdjacentHTML('beforeend',btn('lesson','教学'));
     else $('.entryset nav [data-a="lesson"]')?.remove();
-  }else if(resume)change(resume.querySelector('span'),info.again);
+  }else if(resume){
+    change(resume.querySelector('span'),info.again);
+    change($('.begin [data-a="start"]'),info.play);
+  }
   else $('.begin [data-a="start"]').firstChild.nodeValue=info.play;
 }
 function home(){
@@ -375,7 +379,7 @@ function jobs129(){
 }
 function weaponInfo(w){return w.note+'<br><b>'+w.art+'</b>　'+w.fin}
 function levelHint(d,daily){
-  return daily?'每日一战固定侠客':data.mode===2?'三将连战':data.mode===3?'层数越高，敌阵越密':data.mode===4?'每关两阵一将，强度逐关提升':data.mode===5?'六位首领依次变强':data.mode===6?'层层变强，六将轮回后继续加难':C.troops(d)+' 名守军 · 六阵，不含首领与悬赏';
+  return daily?'每日一战固定侠客':data.mode===2?'三将连战':data.mode===3?'层数越高，敌阵越密':data.mode===4?'每关两阵一将，强度逐关提升':data.mode===5?'六位首领依次变强':data.mode===7?'每章两条岔路，守将三式变招':data.mode===6?'层层变强，六将轮回后继续加难':C.troops(d)+' 名守军 · 六阵，不含首领与悬赏';
 }
 function jobNote(daily){
   return daily||!data.growth.enabled?'原始属性 · 职业暂停':C.JOBS129[data.growth.job][1];
@@ -571,6 +575,10 @@ function fight(newRoom=false,resuming=false){
       const a=s.spar121,i=a.roadSkin;
       ping('对练 · '+(i>=6?R.LORDS[i-6]:R.CAPTAINS[i])[0]+'　'+(a.far?'远距':'近身'),1200);
       if(data.hints)ping(a.focus===7?'四次破两阵 · '+C.Tactics.PLANS[i-6][1]:R.COUNTERS[a.focus]?.[1]||'头顶横条亮出「架」时招架，青色「破」印出现时踩入。',2900);
+    }else if(s.mode===7){
+      const q=s.road.room,L=q.leg,c=R.TIDES[L.rank];
+      ping('第'+R.SIGN[L.rank+1]+'章　'+Horizon.legName(s,L)+'　'+(L.boss?c.lord:R.OBJECTIVES[q.m][0]),1380);
+      if(data.hints)ping(L.boss?c.art+' · 踩青印破令，紫纹亮「避」须闪开':R.OBJECTIVES[q.m][1],2880);
     }else if(C.expedition(s.mode)){
       const L=s.road.room.leg;
       ping((L.surge?'敌方大幅强化　':'')+Horizon.legName(s,L)+'　'+(L.boss?R.LORDS[L.area][0]:R.REGIONS[L.area].name),1550);
@@ -711,7 +719,7 @@ function updateHud(){
   const boss=s.enemies.find(e=>e.type>=6),center=$('#centerText');
   $('#lord').hidden=!boss;
   if(boss){
-    change(center,C.orderHint121(s)||((s.road?R.LORDS[s.road.area][0]+' · '+R.SIGN[1+boss.fury]+'式':FOES[boss.type].name)+'　'+(boss.break?'破势':s.road?.room.plan?C.Tactics.title(s.road.room.plan):boss.move?.name||Math.ceil(100*boss.hp/boss.max)+'%')));
+    change(center,C.orderHint121(s)||((s.road?R.orderName(s.road)+' · '+R.SIGN[1+boss.fury]+'式':FOES[boss.type].name)+'　'+(boss.break?'破势':s.road?.room.plan?C.Tactics.title(s.road.room.plan):boss.move?.name||Math.ceil(100*boss.hp/boss.max)+'%')));
     fill('.bossbar',boss.hp/boss.max);fill('.stance',boss.poise/(boss.posture||FOES[boss.type].poise));
   }else{
     const action=s.spar121&&s.enemies.find(e=>e.move);
@@ -722,9 +730,9 @@ function updateHud(){
     const flag=s.zones.find(z=>z.peg&&!z.cancelled);
     const lesson=s.spar121?.focus===7;
     arena.classList.toggle('hr-acting',!!(q.plan||q.call));
-    const plan=lesson?(s.stats.solved||0)+'/2 · 第 '+((s.spar121.tried||0)+1)+' 试　'+(q.plan?C.Tactics.hint(q.plan):C.Tactics.PLANS[r.area][1]):
-      q.relay?C.Tactics.objective(s):q.call?R.status(s):q.plan?(q.plan.pair?'合击 · '+C.Tactics.hint(q.plan):R.status(s)):'';
-    const label=q.leg?(s.mode===6?'无尽 '+(s.cleared+1)+' 层'+(q.leg.surge?' · 强化':''):s.mode===5?(s.cleared+1)+'/6 将':(q.leg.rank+1)+'/6 关 · '+['前阵','后阵','首领'][q.leg.part]):'';
+    const plan=q.current?'抢滩 '+(q.current.id+1)+'/'+q.current.pts.length+' · 站稳青印或穿印收灯':q.edict?'潮令 · 踩破青印或收灯截断':R.tideText(s)|| (lesson?(s.stats.solved||0)+'/2 · 第 '+((s.spar121.tried||0)+1)+' 试　'+(q.plan?C.Tactics.hint(q.plan):C.Tactics.PLANS[r.area][1]):
+      q.relay?C.Tactics.objective(s):q.call?R.status(s):q.plan?(q.plan.pair?'合击 · '+C.Tactics.hint(q.plan):R.status(s)):'');
+    const label=s.mode===7?Horizon.legName(s,q.leg):q.leg?(s.mode===6?'无尽 '+(s.cleared+1)+' 层'+(q.leg.surge?' · 强化':''):s.mode===5?(s.cleared+1)+'/6 将':(q.leg.rank+1)+'/6 关 · '+['前阵','后阵','首领'][q.leg.part]):'';
     change($('#hr-task'),(label&&plan?label+'　':'')+(plan|| (flag?(flag.name+'　进青圈 · 踩旗或灯线拆阵'):(s.spar121?'对练':label||(s.cleared+1)+'/'+r.steps.length)+'　'+(q.guardian?'破阵 · ':'')+info[0]+'　'+(q.m==='f'&&!q.lamp?(touch?'点灯留灯，绕过铜钱再收线':keyName('KeyF')+' 留灯 · 绕到钱后再收线'):
       q.m==='p'?'一圈留灯，另一圈站人':q.m==='v'?'满条时架住金矢':q.m==='g'?'近灯修复':q.m==='t'?'七秒双杀或穿线断命':q.m==='k'?(s.smith?.sig?'踏入「解」印破阵':'侧后踩青印可打断'):q.m==='c'?'清敌后留在圈内':q.m==='x'?'冲向飞萤或收线拦截':q.m==='a'?'青圈护船，清船头':q.m==='o'?'拾火种，回中央':q.m==='d'?'攻击锁链或收线':q.m==='q'?'先杀令旗手':q.m==='l'||q.m==='w'?'走进发光处':q.leg?.echo>=0?'架敌招消余威':'击破来敌'))));
   }
@@ -749,7 +757,9 @@ function updateHud(){
   const card=$('.cycle');
   change(card.querySelector('span'),(s.deck.length&&!touch?keyName('KeyR')+' · ':'')+slot+(s.deck.length?' ⇄':''));
   card.disabled=!s.deck.length;
-  const catchNow=C.guardPrompt(s);
+  const avoid=C.dodgePrompt(s),catchNow=C.guardPrompt(s,avoid);
+  $('#dash').classList.toggle('tideUrgent',avoid);
+  change($('#dash b'),avoid?'避':'闪');
   const powers={
     attack:[Math.max(0,1-p.lock/25),p.charge?Math.round(p.charge*2.5)+'%':''],
     guard:[1-p.guardCd/C.guardCd(s),catchNow?'':p.guard?'守':p.guardQueue?'候':p.guardCd?(p.guardCd/60).toFixed(1):''],
@@ -977,7 +987,7 @@ function simpleOption(){
 function settings(){
   page('settings',frame('操作设置','<div class="line">'+simpleOption()+volume()+opt('toggle:still','减少动效 '+(data.still?'开':'关'),data.still)+
     opt('toggle:hints','战斗提示 '+(data.hints?'开':'关'),data.hints)+btn('keys','修改按键')+
-    '</div><p>简易操作 · 按住普攻可连续出招，听风弓满弦即射，撼山锤满蓄砸地，七弦琴和沈砚秋由你松手。按右键或点「架」可挡下来招，不消耗闪身。战役中脚下出现红色斜纹时，走出斜纹区消除地险。'+key('KeyK')+' 始终招架，'+key('Space')+' 始终闪身。</p><p>沿用本篇音效总开关。减少动效会关闭震屏、飘叶和火花，保留攻击预警。</p><p>本机记录按当前账号区分。封面访客独立留档，切换账号后不混用。影谱可以用招式码带走。</p>',
+    '</div><p>简易操作 · 按住普攻可连续出招，听风弓满弦即射，撼山锤满蓄砸地，七弦琴和沈砚秋由你松手。按右键或点「架」可挡住亮条来招，不消耗闪身。遇到紫纹「避」请走开或闪身。战役中脚下出现红色斜纹时，走出斜纹区消除地险。'+key('KeyK')+' 始终招架，'+key('Space')+' 始终闪身。</p><p>沿用本篇音效总开关。减少动效会关闭震屏、飘叶和火花，保留攻击预警。</p><p>本机记录按当前账号区分。封面访客独立留档，切换账号后不混用。影谱可以用招式码带走。</p>',
     '','narrow'),s?pause:home,!!s);
 }
 function help(){
@@ -985,8 +995,9 @@ function help(){
   const items=[
     ['走位',keys()+' 或方向键','左手拖动。移动不出招，脚下白点是自己的判定位置。'],
     ['普攻',keyName('KeyJ')+' 或左键','键盘自动锁敌，鼠标朝指针攻击。手机点「攻」，按住拖动可瞄准。简易操作下，按住近战普攻可连段，听风弓满弦连射，七弦琴和沈砚秋需松手。'+w.note],
-    ['招架',keyName('KeyK')+' 或右键','敌人头顶的横条蓄满亮出「架」时按下。飞矢的横条计入飞行时间。蓝色「守」表示已在防守，灰色「候」表示冷却。成功可反击、回气、蓄墨，并在 0.3 秒内连续弹回飞矢。红圈、弹幕与机关来招也可架。脚下红色斜纹会持续累积地险，离开即可清空。'],
+    ['招架',keyName('KeyK')+' 或右键','敌人头顶的横条蓄满亮出「架」时按下。飞矢的横条计入飞行时间。蓝色「守」表示已在防守，灰色「候」表示冷却。成功可反击、回气、蓄墨，并在 0.3 秒内连续弹回飞矢。红圈、弹幕与机关来招也可架。紫纹亮出「避」时必须走开或闪身。脚下红色斜纹会持续累积地险，离开即可清空。'],
     ['闪身',keyName('Space'),'沿移动方向闪避。最后一瞬躲开可触发极限闪避。次数会逐个恢复。'],
+    ['抢滩','守住青印','守将转式可能发动涨潮。在金条消失前，依次走入青印，停留到青条蓄满。留灯或影子也能代守，收线穿过可直接完成。'],
     ['绝技',keyName('KeyQ'),'命中蓄气，金条满后可放「'+w.art+'」。'+w.fin],
     ['唤影与易位',keyName('KeyE'),'墨满后按「影」复演三秒招式，再按一次与影子交换位置。双方在 0.22 秒内命中同一名敌人会触发合璧。'],
     ['借景出招','击打发光物件','兵刃、飞箭或影子都能触发。击碎酒坛补 32 气和 22 墨，擂鼓削去全场敌人 62 点架势，撞钟反射飞矢并缓敌，打翻火盆可引燃附近敌人。每件每阵仅一次。'],
@@ -1048,12 +1059,24 @@ function saveAndHome(){
   home();
 }
 function outcome(){
+  if(s.mode===7)return s.phase==='won'?'十二渡 · 归舟':s.retired?'收舟 · 已过 '+s.cleared+' 阵':'折戟 · '+R.TIDES[s.road.room.leg.rank].name;
   if(s.mode===6)return s.retired?'收刀 · 已过 '+s.cleared+' 层':'止于第 '+(s.cleared+1)+' 层';
   if(s.mode===4||s.mode===5)return s.phase==='won'?(s.mode===4?'六关尽破':'六将尽破'):'折戟 · '+R.REGIONS[s.road.area].name;
   return s.practice?'试刃有成':s.phase==='won'?'三印归一':s.mode===3?'止于第 '+(s.cleared+1)+' 层':'折戟'+STAGES[s.stage][0];
 }
 function finishPage(){
   if(s.road&&!C.expedition(s.mode)){lockTill=performance.now()+280;return Horizon.end(s)}
+  if(s.mode===7&&!s.retired&&s.phase==='lost'&&s.road.voyage.flames){
+    const reason=s.cause;
+    if(R.tideRetry(s)){
+      // Save the consumed flame and fresh room together, even if the player
+      // closes the application while deciding when to continue.
+      saveFight();lockTill=performance.now()+280;
+      return page('confirm','<section class="ask">'+title('渡')+'<h2>续灯再渡</h2><p>倒在「'+reason+'」。已用一盏续灯，重整本阵。还剩 '+s.road.voyage.flames+' 盏。</p><p>'+
+        Horizon.legName(s,s.road.room.leg)+' · '+R.OBJECTIVES[s.road.room.m][1]+'</p><div class="line">'+
+        btn('leave',s.build127?.mask?'退出秘籍局':'保存离开')+btn('tide-again','再战本阵','go','data-focus')+'</div></section>',saveAndHome,true);
+    }
+  }
   const won=s.phase==='won';
   if(s.practice===true)data.lesson=true;
   else S.finish(data,s);
@@ -1065,13 +1088,13 @@ function finishPage(){
     '<details class="sm-legacy"><summary>'+reward.split('　')[0]+'　旧藏 '+loots+' 件</summary><p>'+reward.slice(reward.indexOf('　')+1)+'</p></details>':
     '<p style="color:#ffdc91">'+reward+'</p>';
   const leg=s.road?.room?.leg;
-  const report=!leg?'':s.mode===6?'通过 '+s.cleared+' 层 · 斩 '+Math.floor(s.cleared/3)+' 将 · 化解余威 '+(s.stats.dispelled||0)+' 次'+
+  const report=s.mode===7?s.cleared+' / 48 阵 · 击败 '+Math.floor(s.cleared/4)+' 将 · 破潮令 '+(s.stats.sealsCut||0)+' 次 · 续灯 '+s.road.voyage.spent+' 次':!leg?'':s.mode===6?'通过 '+s.cleared+' 层 · 斩 '+Math.floor(s.cleared/3)+' 将 · 化解余威 '+(s.stats.dispelled||0)+' 次'+
       (s.build127?.mask?'':'　最高 '+sc(data.endless)+' 层'):
     (s.mode===4?s.cleared+' / 18 阵　':'')+'首领 '+(s.mode===5?s.cleared:Math.floor(s.cleared/3))+' / 6';
-  const note=s.retired?'已收刀。下次挑战从第一层开始。':leg&&won?'六位守将已尽数击败。'+(s.mode===4?'十八阵走完，山门为你而开。':'一口气踏过六境，连战告捷。'):
+  const note=s.mode===7?(won?'你把最后一盏灯挂上船头。十二渡的钟声，终于在同一个黎明响起。':s.retired?'已收舟结算，航印和战利品保留。':'最后一击来自「'+s.cause+'」。'+(leg.boss?Horizon.forecast(leg):R.OBJECTIVES[s.road.room.m][1])):s.retired?'已收刀。下次挑战从第一层开始。':leg&&won?'六位守将已尽数击败。'+(s.mode===4?'十八阵走完，山门为你而开。':'一口气踏过六境，连战告捷。'):
     leg?'最后一击来自「'+s.cause+'」。'+Horizon.forecast(leg):s.practice?'招架与闪身都能蓄墨。来试试把刚才的连招刻成自己的第一份影谱。':
     won?'山河记得每一步。把这局最好的三秒，留给下一次相逢。':
-    '最后一击来自「'+s.cause+'」。'+(s.order121?.final?'金招红招皆可架。守将残血时，击破架势能中断绝式。':s.order121?'优先攻击带金环的阵主。破势或招架金线能破阵。':STAGES[s.stage][2]);
+    '最后一击来自「'+s.cause+'」。'+(s.order121?.final?'亮「架」时招架，紫纹亮「避」时闪开。守将残血时，击破架势能中断绝式。':s.order121?'优先攻击带金环的阵主。破势或招架金线能破阵。':STAGES[s.stage][2]);
   $('#world').style.setProperty('--end125',Horizon.asset(leg?R.REGIONS[leg.area].art:['maple','snow','ember'][C.chapter(s.stage)]));
   page('end',frame(outcome(),'<div class="result"><div class="mark">'+(s.practice?'试刃教学':modeTag(s)+'　'+WEAPONS[s.weapon].name)+'</div>'+
     '<strong>'+(s.practice?'七式皆通':sc(C.score(s))+' 分')+'</strong>'+(report?'<p class="hr-bless">'+report+'</p>':'')+ForgeUI.spoils(s)+ForgeUI.runText(s)+legacy+'<p>'+note+'</p>'+(s.stats.ordersCast?'<p>破阵 '+(s.stats.ordersBroken||0)+' 次　·　见招 '+s.stats.ordersCast+' 式</p>':'')+(gift?.note?'<p>'+gift.note+'</p>':'')+stats(s)+
@@ -1178,7 +1201,18 @@ function act(text){
       case 'cancelLoad':token++;return home();
       case 'retry-load':return account();
       case 'home':return home();
-      case 'start':return launch();
+      case 'start':return data.mode===7?Horizon.voyage(screen==='loadout'?loadout:home):launch();
+      case 'tide-fork':
+        if(screen==='pick'&&R.chooseTide(s,i)){
+          selectChoice('tide-fork',i);Horizon.previewFork(s);saveFight();
+        }return;
+      case 'tide-seal':
+        if(screen==='pick'&&R.chooseSeal(s,i)){selectChoice('tide-seal',i);saveFight()}
+        return;
+      case 'tide-again':
+        if(screen==='confirm'&&s?.mode===7&&s.phase==='fight'&&performance.now()>=lockTill){
+          readyLeft128=1800;return fight(true)
+        }return;
       case 'resume':return launch(false,true);
       case 'lesson':return launch(true);
       case 'dojo':return launch('dojo');
@@ -1222,7 +1256,9 @@ function act(text){
         if(performance.now()<lockTill||!C.pick(s,i,risk))return;
         saveFight();return s.phase==='pick'?pickPage():fight(true);
       case 'retire':
-        if(screen!=='pick'||s.mode!==6||performance.now()<lockTill)return;
+        if(screen!=='pick'||![6,7].includes(s.mode)||performance.now()<lockTill)return;
+        if(s.mode===7)return confirmBox('收舟结算？','已通过 '+s.cleared+' 阵。结算后保留航印与战利品，下次从第一章开始。还想继续本局可以取消并选择「保存离开」。',
+          ()=>{if(C.retire(s))finishPage()},()=>pickPage(true),'结算');
         return confirmBox('收刀结算？','已通过 '+s.cleared+' 层。结算后保留战绩和掉落，下次从第一层开始。要继续本局可取消后选择「保存离开」。',
           ()=>{if(C.retire(s))finishPage()},()=>pickPage(true),'结算');
       case 'again':case 'newRun':
