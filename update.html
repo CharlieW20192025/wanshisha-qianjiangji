@@ -81,10 +81,12 @@ const labels={
 
 const cloud=new URLSearchParams(location.search).get('cloud')==='1';
 const front=new URLSearchParams(location.search).get('front')==='6';
+const wonderVol=new URLSearchParams(location.search).get('gallery');
+const toVol=['v12','v29','v36','v37'].includes(wonderVol);
 const wonders=new URLSearchParams(location.search).get('gallery')==='wonders';
 const prism=new URLSearchParams(location.search).get('gallery')==='prism';
 const starglow=new URLSearchParams(location.search).get('gallery')==='starglow';
-const dest=location.protocol==='file:'?'./index.html':cloud?'./?cloud=1':front?'./?front=6':wonders?'./?gallery=wonders':prism?'./?gallery=prism':starglow?'./?gallery=starglow':'./';
+const dest=location.protocol==='file:'?'./index.html':cloud?'./?cloud=1':front?'./?front=6':toVol?'./?gallery='+wonderVol:wonders?'./?gallery=wonders':prism?'./?gallery=prism':starglow?'./?gallery=starglow':'./';
 const button=el('retry'),enter=el('enter'),pane=el('pane'),target=el('target');
 el('saves').textContent=labels.keep;
 button.textContent=labels.retry;
@@ -136,7 +138,7 @@ async function check(){
    const current=await readVersion(sw.controller);
    // Cached files alone do not prove the update is active.
    if(current?.cache===name&&current.version===label){
-      enter.href=(cloud?'./?cloud=1&updated=':front?'./?front=6&updated=':wonders?'./?gallery=wonders&updated=':prism?'./?gallery=prism&updated=':starglow?'./?gallery=starglow&updated=':'./?updated=')+encodeURIComponent(label);
+      enter.href=(cloud?'./?cloud=1&updated=':front?'./?front=6&updated=':toVol?'./?gallery='+wonderVol+'&updated=':wonders?'./?gallery=wonders&updated=':prism?'./?gallery=prism&updated=':starglow?'./?gallery=starglow&updated=':'./?updated=')+encodeURIComponent(label);
       enter.textContent=labels.launch;status('ready',labels.ready,labels.opening);
       if(last<1)el('files').textContent=label;
       await delay(950);location.replace(enter.href);return
