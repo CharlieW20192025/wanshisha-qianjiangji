@@ -30521,14 +30521,14 @@ function switchTab(tab) {
     const el = document.getElementById(`view-${t}`);
     if (!el) return;
     if (t === tab) {
-      if(el.classList.contains('hidden')||el.classList.contains('wss-tab-enter'))el.classList.remove('hidden','wss-tab-enter');if(changed)WssMotion.enter(el);
+      if(el.classList.contains('hidden')||el.classList.contains('wss-tab-enter'))el.classList.remove('hidden','wss-tab-enter');
     } else {
       if(!el.classList.contains('hidden'))el.classList.add('hidden');
       if(el.classList.contains('wss-tab-enter'))el.classList.remove('wss-tab-enter');
     }
   });
   if(tab==='play'&&G&&!G.over&&!document.getElementById('battle-screen').classList.contains('hidden')){document.body.classList.add('wss-in-battle');WssMotion.battlePaint()}
-  if (changed) applyDreamcoreSeason(_seasonIdx + 1);
+  if(changed)applyDreamcoreSeason(_seasonIdx+1);
   document.querySelectorAll('.nav-btn').forEach(btn => {
     const active = btn.dataset.tab === tab;
     const nextClass = active
@@ -30550,7 +30550,11 @@ function switchTab(tab) {
   if (tab === 'cards') renderCardCodex();
   if (tab === 'rules'&&!document.getElementById('rchap-skills50')?.classList.contains('hidden')) renderRulesSkillGrid();
   window.Layout121?.show(tab,changed);
-  if(changed&&!WssMotion.reduced()&&!WssMotion.eco())Motion136.frame(()=>{
+  if(changed){
+    const panel=document.getElementById('view-'+tab);
+    if(panel)WssMotion.enter(panel)
+  }
+  if(changed&&!matchMedia('(pointer:coarse),(max-width:760px)').matches&&!WssMotion.reduced()&&!WssMotion.eco())Motion136.frame(()=>{
     if(currentTab!==tab)return;
     const active=document.getElementById('view-'+tab);
     const grid=active?.querySelector('#compendium-grid,#card-codex-grid,#owned-heroes-grid,#ach-grid,#rep-projects-grid,#rules-skill-grid');
@@ -37775,7 +37779,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 <link rel="stylesheet" href="world-gallery.css?v=120&tips=brocade487a7e31b3">
 <script src="world-art.js?v=1"></script>
 <script src="stellar-scenes.js?v=2b406e1ac7"></script>
-<script src="stellar-motion.js?v=92329f72ee&hall=b30ec468a8"></script>
+<script src="stellar-motion.js?v=64b94c5092&hall=b30ec468a8"></script>
 <script src="world-gallery.js?v=120&tips=brocade487a7e31b3&m=136&sky=72825ee822"></script>
 <div id="wss-bg-gallery-modal" class="hidden fixed inset-0" role="dialog" aria-labelledby="worldTitle" aria-modal="true">
  <section id="worldGallery">
@@ -43707,7 +43711,7 @@ const CraneJourney139=(()=>{
 <script src="saga-view129.js?m=136"></script>
 <script src="orders86.js?m=137ink&swap=direct1"></script>
 <script src="silk88.js?ww2=1&v=crisp134&lp=lp54aa5df6dd&m=136&draw=137b&flow=138a&sky=214e8e7c2d&hall=05610654ca"></script>
-<script src="folio89.js?v=flow138a"></script>
+<script src="folio89.js?v=e82c1f2fc9"></script>
 <script src="scenery89.js?v=92&m=136&draw=137b&hall=ae4ea3e6e4"></script>
 <style>
 #star93[open]{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;background:#060c19;overflow:hidden;transform:none!important}

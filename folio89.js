@@ -13,8 +13,10 @@
  }
  function stop(){for(const v of running)clear(v.el)}
  fx?.onClear(stop);
+ D.addEventListener('visibilitychange',()=>{if(D.hidden)stop()});
+ window.addEventListener('pagehide',stop);
  reduced.addEventListener?.('change',stop);
- function ribbon(host,colors,back,play,short){
+ function ribbon(host,colors,back,play,short,touch){
   const wrap=D.createElement('span'),[tint,gold]=colors;
   wrap.setAttribute('aria-hidden','true');wrap.dataset.folio='ink';wrap.inert=true;
   wrap.style.cssText='position:fixed!important;inset:0!important;z-index:2147483000!important;display:block!important;pointer-events:none!important;overflow:hidden!important;contain:strict;background:none!important;'+(back?'transform:scaleX(-1);':'');
@@ -30,7 +32,7 @@
     '<path fill="'+gold+'" d="M520 16l37 -3 10 -9 10 8 83 -5 -82 10 -12 10 -9 -8Z M361 29l17 -8 8 3 -8 4Z M185 63l9 -7 14 -1 -10 5Z"/>'+
     '<path d="M558 15l9 -7 8 7 -8 8Z" fill="#15324a" stroke="#fff9db"/><path d="M567 3l2 10 15 2 -15 2 -2 10 -2 -10 -15 -2 15 -2Z" fill="white"/></svg>';
    wrap.append(band);
-   play(band,[{translate:row?'140vw 0':'-70vw 0',opacity:0},{translate:row?'56vw 0':'-6vw 0',opacity:.91,offset:.33},{translate:row?'-68vw 0':'113vw 0',opacity:0}],short?223:414,'cubic-bezier(.24,.56,.39,.99)')
+   play(band,[{translate:row?'140vw 0':'-70vw 0',opacity:0},{translate:row?'56vw 0':'-6vw 0',opacity:.91,offset:.33},{translate:row?'-68vw 0':'113vw 0',opacity:0}],touch?720:short?435:545,'cubic-bezier(.32,.06,.32,1)')
   }
   host.append(wrap);return wrap
  }
@@ -39,10 +41,16 @@
      el.closest('#ritual90,#show89.cinema89,#pv-film,main.still'))return;
   const cached=live.get(el);
   if(cached&&performance.now()-cached.time<35)return;
+  // A page change supersedes animations belonging to the previous screen.
+  if(el.matches('main>section[id^="view-"]')){
+   for(const v of running)if(v.el!==el&&v.el.closest('main>section[id^="view-"]'))clear(v.el)
+  }
   clear(el);
   const root=el.getRootNode(),dlg=el.closest('dialog')||root.host?.closest('dialog');
-  const low=!!window.__WSS_PERF_ECO||fx?.tier()<2||matchMedia('(pointer:coarse)').matches;
+  const touch=matchMedia('(pointer:coarse),(max-width:760px)').matches;
+  const low=touch||!!window.__WSS_PERF_ECO||fx?.tier()<2;
   const light=fx?.small(),sign=back?-1:1;
+  if(!light&&window.Folio89)window.Folio89.settleUntil=performance.now()+(touch?520:310);
   const colors=inks[style]||inks[theme(dlg?.id)];
   const board=playfield||el.matches('#battle-screen,.desk,.field,.fight,.sm-map,.p78-table,#title-splash-screen,#view-play,#lobby-screen,dialog')||el.querySelector(':scope > .p78-table');
   const modal=el.matches('[role=dialog],.panel,.box,.sm-pane,.lgPanel,#pop,.modal,.modal>*');
@@ -50,11 +58,21 @@
   const play=(e,keys,duration,easing='cubic-bezier(.18,.75,.24,1)')=>{
    const a=e.animate(keys,{duration,easing});a.id='wss-folio';v.moves.push(a);return a
   };
-  const distance=sign*(low?14:27);
-  if(light||board)play(el,[{opacity:light?.84:.57},{opacity:1}],light?115:low?175:232);
+  const distance=sign*(touch?Math.min(42,Math.max(25,innerWidth*.078)):low?19:29);
+  const ease='cubic-bezier(.24,.08,.25,1)';
+  if(touch&&!light){
+   if(board)play(el,[{opacity:.38},{opacity:.79,offset:.54},{opacity:1}],535,ease);
+   else play(el,[
+     {opacity:.32,translate:modal?'0 23px':distance+'px 0'},
+     {opacity:.82,translate:modal?'0 6px':distance*.29+'px 0',offset:.56},
+     {opacity:1,translate:'0 0'}
+   ],modal?490:625,ease)
+  }
+  else 
+  if(light||board)play(el,[{opacity:light?.84:.57},{opacity:1}],light?145:low?300:370,ease);
   else play(el,[{opacity:.41,translate:modal?'0 14px':distance+'px 4px'},
     {opacity:.97,translate:modal?'0 -1px':-sign*1.2+'px 0',offset:.81},
-    {opacity:1,translate:'0 0'}],low?213:308);
+    {opacity:1,translate:'0 0'}],low?365:455,ease);
   if(!light&&!low&&!board){
    const leading=el.querySelector(':scope > header,:scope > h1,:scope > .bar,:scope > nav,:scope > .hero,:scope > .lgHead,:scope > .sm-cap');
    if(leading)play(leading,[{translate:-sign*22+'px 0',opacity:.47},{translate:'0 0',opacity:1}],330)
@@ -64,7 +82,7 @@
    // Replacing a page while the old sweep is still playing never queues another sweep.
    if(host._folio&&host._folio!==el)clear(host._folio);
    host._folio=el;v.host=host;
-   v.brush=ribbon(host,colors,back,play,low||!!board)
+   v.brush=ribbon(host,colors,back,play,low||!!board,touch)
   }
   const last=v.moves.reduce((a,b)=>a.effect.getTiming().duration>b.effect.getTiming().duration?a:b);
   last.oncancel=last.onfinish=()=>{if(live.get(el)===v)clear(el)}

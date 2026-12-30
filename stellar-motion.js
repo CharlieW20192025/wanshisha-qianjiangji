@@ -1570,8 +1570,11 @@
   }
   function point(e){
     if(!playing)return;
-    if(!box)return;
-    if(opts.preview&&e.type==='pointerdown')box=board.getBoundingClientRect();
+    if(!box||!box.width||!box.height)return;
+    if(opts.preview&&e.type==='pointerdown'){
+      box=board.getBoundingClientRect();
+      if(!box.width||!box.height)return
+    }
     const x=(e.clientX-box.left)*W/box.width,y=(e.clientY-box.top)*H/box.height;
     targetX=clamp((x/W-.5)*2,-1,1);targetY=clamp((y/H-.5)*2,-1,1);
     if(e.type==='pointerdown'&&x>=0&&x<=W&&y>=0&&y<=H&&!e.target.closest?.('input,select,button,[role=button]')){
@@ -1582,6 +1585,10 @@
     raf=0;
     if(!live||!playing||document.hidden)return;
     if(!parent.isConnected){stop();return}
+    // Reserve two frames for the panel and ease the canvas load during navigation.
+    if(!opts.preview&&!opts.fps&&now<(window.Folio89?.settleUntil||0)){
+      if(now-lastPaint<96){raf=requestAnimationFrame(tick);return}
+    }
     const nativeRate=wing?m?25:40:m?24:30;
     const tier=window.Motion136?.tier()??2;
     const gap=1000/(opts.fps||(tier<2?Math.min(nativeRate,tier?22:16):nativeRate));
