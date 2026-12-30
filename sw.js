@@ -1,5 +1,5 @@
 // 万界狂想曲 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v138.6-tier6a-orders6c-pace30a-wonders2b406e1ac7-sea139a-voyage1383-frontsixb-surge-storage1-win1-web-hd2177-universe134-origin134-origin134b-origin134c-origin134d-origin134e-origin134f-origin134g-gate134-mail4-album2-brocade487a7e31b3-lp54aa5df6dd-qfe5d5da53a8-cache';
+const CACHE_NAME = 'wanshisha-v138.6-fleet6a-orders6c-pace30a-wonders2b406e1ac7-sea139a-voyage1383-frontsixb-surge-storage1-win1-web-hd2177-universe134-origin134-origin134b-origin134c-origin134d-origin134e-origin134f-origin134g-gate134-mail4-album2-brocade487a7e31b3-lp54aa5df6dd-qfe5d5da53a8-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = 'art-b86e28730fb3';
 const isUpdatedPortrait = path => /^portraits\/(?:wss_gm_\d+|h_30|h_113|h_114|h_127|h_131|diaochan|h_167|h_169|h_184|h_185|h_226|h_227|h_228|h_229|h_230|h_231|h_300|mulan|h_342|h_344|h_345|h_347|h_423|h_426|h_453|h_475|h_555|h_581|h_599|h_602|h_605|h_608|h_649|h_685|h_689|h_692|h_712|h_722|h_787|h_788|h_791|h_837|h_846|h_864|h_920|h_938|h_973|h_979|h_997|h_1188|h_1189|h_1223|h_1248|h_1319|h_1320|h_1391|h_1437|h_1450|h_1541|h_1542|h_1543|sci_female|h_1620|h_1649|h_1650|h_1683|h_1684|h_1719|h_1722|h_1752|h_1782|h_1800|h_1804|h_1809|h_1990)\.webp$/.test(path);
@@ -144,12 +144,12 @@ async function download951(url){
    if(res.status!==200||res.redirected)throw Error('下载失败 '+url);
    if(url.endsWith('.html')||url.endsWith('.js')||url.endsWith('.css')||url.endsWith('/manifest.webmanifest')){
      const code=await res.clone().text();
-     if(url===absolute('index.html')&&(!code.includes('const FrontSix=')||(!code.includes('front_thaw')||(!code.includes('front_buy')||!code.includes('front_stow')))))throw Error('战时档案未同步');
+     if(url===absolute('index.html')&&(!code.includes('const FrontSix=')||(!code.includes('front_thaw')||(!code.includes('front_buy')||(!code.includes('front_stow')||!code.includes('FrontSix.fleetEnd'))))))throw Error('战时档案未同步');
      if(url===absolute('stellar-scenes.js')&&!code.includes('画卷版本 4d1fdf793f'))throw Error('画卷索引未同步');
      if(url===absolute('silk88.js')&&!code.includes('StellarMotion?.managed'))throw Error('画卷特效未同步');
      if(url===absolute('world-gallery.js')&&!code.includes('canUse134'))throw Error('万境画集未同步');
      if(url===absolute('stellar-motion.js')&&(!code.includes('window.StellarMotion=gallery')||!code.includes('function moonTide(')))throw Error('动态画卷未同步');
-     if(url.endsWith('/index.html')&&((!code.includes('const FrontSix=')||(!code.includes('front_thaw')||(!code.includes('front_buy')||!code.includes('front_stow'))))||!code.includes('id="front-six-jump"')||!code.includes('function showFrontSix()')||!code.includes('front_gamble')))throw Error('二战六人尚未同步');
+     if(url.endsWith('/index.html')&&((!code.includes('const FrontSix=')||(!code.includes('front_thaw')||(!code.includes('front_buy')||(!code.includes('front_stow')||!code.includes('FrontSix.fleetEnd')))))||!code.includes('id="front-six-jump"')||!code.includes('function showFrontSix()')||!code.includes('front_gamble')))throw Error('二战六人尚未同步');
      if(url===absolute('index.html')&&(!code.includes('function showStarglow1384()')||!code.includes('id="win-cover130"')||!code.includes('V138.6 浮世奇景')))throw Error('星海拾光首页未同步');
      if(url===absolute('world-gallery.js')&&!code.includes("frames.set('wonders'"))throw Error('浮世奇景画集未同步');
      if(url===absolute('stellar-motion.js')&&!code.includes('function seaFire('))throw Error('星海拾光动效未同步');
