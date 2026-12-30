@@ -137,9 +137,10 @@ const WorldGallery=(()=>{
    for(const b of bgs){if(!family.has(b.base))family.set(b.base,[]);family.get(b.base).push(b)}
    for(const shared of family.values())if(shared.length>1)for(const b of shared)b.cuts=shared.length;
    const originalPaintings=repainted.filter(b=>!b.variantSource&&!restored?.entries?.[b.ordinal]?.archive);
-   const firstLook=[...(restored?.prism||[]),...(restored?.latest||[]),315,258,773,545,1001,417,310,777,353,1007,267,320,481,642,994,775,577,352,865,787,673,1003,385,1011,316,789,737,325,513,1002,311];
+   const firstLook=[...(restored?.wonders||[]),...(restored?.prism||[]),...(restored?.latest||[]),315,258,773,545,1001,417,310,777,353,1007,267,320,481,642,994,775,577,352,865,787,673,1003,385,1011,316,789,737,325,513,1002,311];
    const debuts=[...new Set([painted[0],...firstLook.map(n=>onlyNew[n-1]).filter(b=>originalPaintings.includes(b)),...originalPaintings,...painted])].filter(Boolean);
    frames.set('premiere',debuts);
+   frames.set('wonders',(restored?.wonders||[]).map(n=>onlyNew[n-1]).filter(b=>b?.repaint&&!b.variantSource));
    frames.set('prism',(restored?.prism||[]).map(n=>onlyNew[n-1]).filter(b=>b?.repaint&&!b.variantSource));
    frames.set('starglow',(restored?.latest||[]).map(n=>onlyNew[n-1]).filter(b=>b?.repaint&&!b.variantSource));
    frames.set('cosmic',[...painted.filter(b=>b.id==='stellar-morpho'||b.ordinal===769),...repainted.filter(b=>b.illumination?.space&&!b.variantSource),...onlyNew.filter(b=>b.illumination?.space&&!b.repaint&&b.ordinal!==769),...repainted.filter(b=>b.illumination?.space&&b.variantSource)]);
@@ -238,7 +239,7 @@ const WorldGallery=(()=>{
    pane=$('wss-bg-gallery-modal');
    window.StellarMotion?.bind();
    const grid=$('bg-gallery-grid'),index=$('waIndex'),catalogBar=$('waCatalog'),search=$('bg-search-input'),range=$('waRange'),timer=$('waInterval'),star=$('waFavFilter'),prefs=$('waPrefs'),peek=$('waPeek'),hd=$('waHd');
-   const misc=[['selection','精选画卷'],['premiere','本期新绘'],['prism','万象巡游'],['starglow','星海拾光'],['cosmic','星际巡航'],['repaint','焕新画卷'],['all','全部画卷'],['fullSet','全部版本'],['stars','我的收藏'],['recent','最近使用'],['custom','我的导入'],['classic','旧藏 · 三十二景'],['credit','凌霄卡景'],['season','梦核四季'],['china','华夏历代'],['world','世界文明'],['lol','符文之地'],['special','文墨至臻']];
+   const misc=[['selection','精选画卷'],['premiere','本期新绘'],['wonders','浮世奇景'],['prism','万象巡游'],['starglow','星海拾光'],['cosmic','星际巡航'],['repaint','焕新画卷'],['all','全部画卷'],['fullSet','全部版本'],['stars','我的收藏'],['recent','最近使用'],['custom','我的导入'],['classic','旧藏 · 三十二景'],['credit','凌霄卡景'],['season','梦核四季'],['china','华夏历代'],['world','世界文明'],['lol','符文之地'],['special','文墨至臻']];
    let cat='selection',prior='selection',page=0,list=[],start=0,size=32,preview=-1,serialHD=0,handle='',lastActive,origin=null;
    const act=(id,fn)=>$(id).addEventListener('click',fn);
    const elem=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n};
@@ -316,10 +317,10 @@ const WorldGallery=(()=>{
 
    const byAlbum=()=>covers.has(cat)?cat:list.find(b=>b.vol)?.key||(covers.has(catalog.get(pref().activeId)?.key)?catalog.get(pref().activeId).key:covers.keys().next().value);
    const options=[...covers].map(([k,title])=>[k,serial(+k.slice(1))+'  '+title]);
-   for(const [k,s] of [...misc.slice(0,6),['paid134','已购画卷'],['ready134','现在可购'],...misc.slice(6,11),...options,...misc.slice(11)]){
+   for(const [k,s] of [...misc.slice(0,7),['paid134','已购画卷'],['ready134','现在可购'],...misc.slice(7,12),...options,...misc.slice(12)]){
      index.add(new Option(s,k));
      if(!['recent','custom','ready134','fullSet'].includes(k))range.add(new Option(s,k));
-     if(misc.slice(13).some(([id])=>id===k))continue;
+     if(misc.slice(14).some(([id])=>id===k))continue;
      const el=btn(s,'waVol');el.dataset.waVol=k;catalogBar.append(el)
    }
    const title=k=>({paid134:'已购画卷',ready134:'现在可购'}[k]||options.concat(misc).find(([id])=>id===k)?.[1]||'全部画卷');
