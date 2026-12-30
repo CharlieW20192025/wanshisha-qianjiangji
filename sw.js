@@ -1,5 +1,5 @@
 // 万界狂想曲 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v138.6-yard6a-orders6c-pace30a-wonders2b406e1ac7-sea139a-voyage1383-frontsixb-surge-storage1-win1-web-hd2177-universe134-origin134-origin134b-origin134c-origin134d-origin134e-origin134f-origin134g-gate134-mail4-album2-brocade487a7e31b3-lp54aa5df6dd-qfe5d5da53a8-cache';
+const CACHE_NAME = 'wanshisha-v138.6-scrollstay3-yard6a-hd2177-universe134-origin134-origin134b-origin134c-origin134d-origin134e-origin134f-origin134g-gate134-mail4-album2-brocade487a7e31b3-lp54aa5df6dd-qfe5d5da53a8-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = 'art-b86e28730fb3';
 const isUpdatedPortrait = path => /^portraits\/(?:wss_gm_\d+|h_30|h_113|h_114|h_127|h_131|diaochan|h_167|h_169|h_184|h_185|h_226|h_227|h_228|h_229|h_230|h_231|h_300|mulan|h_342|h_344|h_345|h_347|h_423|h_426|h_453|h_475|h_555|h_581|h_599|h_602|h_605|h_608|h_649|h_685|h_689|h_692|h_712|h_722|h_787|h_788|h_791|h_837|h_846|h_864|h_920|h_938|h_973|h_979|h_997|h_1188|h_1189|h_1223|h_1248|h_1319|h_1320|h_1391|h_1437|h_1450|h_1541|h_1542|h_1543|sci_female|h_1620|h_1649|h_1650|h_1683|h_1684|h_1719|h_1722|h_1752|h_1782|h_1800|h_1804|h_1809|h_1990)\.webp$/.test(path);
@@ -164,6 +164,7 @@ async function download951(url){
      if(proof136&&!code.includes(proof136))throw Error('V137 '+url);
      const flow135={"crane-edge.js":"crane-selection.css?v=voyage1383","crane-vault.js":"function updateSlot(","crane-core.js":"每五层大幅强化","crane-horizon.js":"crest133","crane-road.js":"function baseLeg(","crane-road.css":".fivePath .surge","crane-smith.js":"s.mode===6","crane-armory.js":"连战六将","union119.js":"e.journeys","index.html":"bindScene135","crane-selection.css":"--brush134","event110.css":".claimable110>span","silk88.js":"wss-crane-visibility","spectrum110.js":"function projectileLayer(","card-show.js":"function markArea(","card-drag.js":"function point(d,boxes)","mobile89.css":"data-scene135","vista104.css":"data-scene135","bag-ui113.css":"data-scene135","cinema109.css":"data-scene135","clearing101.css":"data-scene135","crane-entry.css":"data-scene135","ocean97.css":"data-scene135","prologue89.css":"data-scene135","twins83.css":"data-scene135","shanhai/gate.css":"data-scene135"}[url.slice(base.length)];
      if(flow135&&!code.includes(flow135))throw Error("梦羽长明更新尚未就绪 "+url);
+     if(url.endsWith('/index.html')&&!code.includes('function listQuery(grid, ...args)'))throw Error('列表滚动修复尚未同步');
      if(url.endsWith('/index.html')&&!code.includes('shanhai/motion.js?v=qfe5d5da53a8'))throw Error('山海劫入口尚未同步');
      const tideRest={"shanhai/motion.js": "lastBattle=set=main=null", "shanhai/ui.js": "if(q===reel&&!S.motion.reduced())", "shanhai/ink-tips.js": "if(e.composedPath().some(n=>n.matches?.('.enemy"}[url.slice(base.length)];
      if(tideRest&&!code.includes(tideRest))throw Error('山海劫待机资源尚未同步 '+url);

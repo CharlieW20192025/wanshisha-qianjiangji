@@ -1322,15 +1322,15 @@ img[src*="jinx_awakened_2176.webp"]:not(#plb-img){object-position:50% 26%!import
 #view-heroes>div:first-child:has(>#phone-filters)>div:first-child>*:not(#front-six-jump){display:none!important}
 #view-heroes>div:first-child:has(>#phone-filters) #front-six-jump{font-size:12px!important;line-height:1.12!important;padding-inline:6px!important;min-width:63px}
 @media(min-width:651px){
- #view-heroes>div:first-child:has(>#phone-filters){grid-template-columns:minmax(110px,1.1fr) repeat(2,minmax(0,1fr)) auto auto!important}
- #view-heroes>div:first-child:has(>#phone-filters) #front-six-jump{grid-area:1/4!important}
- #view-heroes>div:first-child:has(>#phone-filters) #phone-filters{grid-area:1/5!important}
+ #view-heroes>div:first-child:has(>#phone-filters){grid-template-columns:minmax(110px,1.2fr) minmax(92px,.72fr) repeat(2,minmax(0,1fr)) auto auto!important}
+ #view-heroes>div:first-child:has(>#phone-filters) #front-six-jump{grid-area:1/5!important}
+ #view-heroes>div:first-child:has(>#phone-filters) #phone-filters{grid-area:1/6!important}
 }
 @media(max-width:650px){
  #view-heroes>div:first-child:has(>#phone-filters){grid-template-columns:1fr 1fr auto!important}
  #view-heroes>div:first-child:has(>#phone-filters) #front-six-jump{grid-area:1/3!important}
  #view-heroes>div:first-child:has(>#phone-filters) #phone-filters{grid-area:2/3!important}
- #view-heroes>div:first-child:has(>#phone-filters) #hero-search{grid-area:1/1/span 1/span 2!important}
+ #view-heroes>div:first-child:has(>#phone-filters) #hero-search{grid-area:1/1!important}
 }
 </style>
 <style id="stellar-gallery">
@@ -8153,7 +8153,7 @@ body>main>section:not(#view-play)>div:first-child h2{font-size:16px;line-height:
 #view-heroes>div:first-child>.grid{display:contents}
 #view-heroes>div:first-child :is(input,select,button){margin:0;padding:4px 7px;min-width:0;width:100%;grid-column:auto;height:34px;font-size:12px}
 #phone-filters{grid-area:1/4!important}
-#view-heroes>div:first-child:not(.phone-open) :is(#hero-stype-filter,#hero-gender-filter,#hero-hp-filter,#hero-arch-filter,#hero-own-filter){display:none}
+#view-heroes>div:first-child:not(.phone-open) :is(#hero-stype-filter,#hero-hp-filter,#hero-arch-filter,#hero-own-filter){display:none}
 #compendium-grid .hero-art-card>div:nth-child(2){display:none}
 #compendium-grid .hero-art-card>div:first-child>div:first-child{gap:5px}
 #compendium-grid .hero-art-card .portrait-frame{width:52px;height:66px}
@@ -9205,7 +9205,7 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
  #view-heroes>div:first-child>div:first-child{display:none}
  #view-heroes>div:first-child>.grid{display:contents}
  #view-heroes>div:first-child :is(input,select,button){margin:0;padding:4px 6px;min-width:0;width:100%;height:36px;font-size:12px}
- #view-heroes>div:first-child:not(.phone-open) :is(#hero-stype-filter,#hero-gender-filter,#hero-hp-filter,#hero-arch-filter,#hero-own-filter){display:none}
+ #view-heroes>div:first-child:not(.phone-open) :is(#hero-stype-filter,#hero-hp-filter,#hero-arch-filter,#hero-own-filter){display:none}
  #view-heroes #phone-filters{grid-column:2;grid-row:1}
  #view-heroes>div:last-child{padding:0;min-height:39px;border-radius:10px;background:#081122ed}
  #view-heroes>div:last-child button{min-height:36px}
@@ -11836,6 +11836,12 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2">
         <input id="hero-search" type="text" placeholder="搜姓名、技能或「二战」" class="lg:col-span-2 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400" />
+        <select id="hero-gender-filter" aria-label="性别" class="px-3 py-2 rounded-lg bg-slate-900 border border-amber-500/40 text-xs text-amber-200 font-bold">
+          <option value="all">全部性别</option>
+          <option value="female">女性</option>
+          <option value="male">男性</option>
+          <option value="other">其他 / 未明确</option>
+        </select>
         <select id="hero-faction-filter" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
           <option value="all">全部 22 大分类势力 (2180)</option>
         </select>
@@ -11852,12 +11858,6 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
           <option value="epic">✦ 绝代史诗 (8,880–10,880 万元宝)</option>
           <option value="rare">❖ 九州名将 (3,280–3,880 万元宝)</option>
           <option value="fine">◈ 百战良将 (1,280 万元宝)</option>
-        </select>
-        <select id="hero-gender-filter" aria-label="性别" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
-          <option value="all">全部性别</option>
-          <option value="female">女性</option>
-          <option value="male">男性</option>
-          <option value="other">其他 / 未明确</option>
         </select>
         <select id="hero-hp-filter" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
           <option value="all">全部体力上限</option>
@@ -18288,6 +18288,36 @@ function donateRepProject(projId) {
   renderReputationView();
 }
 
+// A redraw is not navigation. Keep the scroll container mounted and let the
+// browser clamp its offset if rows disappear. Only a new query/page starts at zero.
+const listQueries = new WeakMap();
+function listQuery(grid, ...args) {
+  if (!grid || Desk92.desktop()) return;
+  const key = JSON.stringify(args);
+  const prior = listQueries.get(grid);
+  const state = {key};
+  listQueries.set(grid,state);
+  if (!prior) return;
+  if (prior.key !== key) { grid.scrollTop = 0; return; }
+  const y = grid.scrollTop;
+  if (!y) return;
+  // Fresh cards can briefly be shorter before their first layout on tablets.
+  const input = listInput;
+  function restore(retry) {
+    if (input !== listInput || listQueries.get(grid) !== state || !grid.isConnected || !grid.clientHeight) return;
+    if (grid.scrollTop === y) return;
+    if (retry && grid.scrollHeight - grid.clientHeight < y) {
+      requestAnimationFrame(() => restore(false));
+      return;
+    }
+    grid.scrollTop = y;
+  }
+  requestAnimationFrame(() => restore(true));
+}
+let listInput = 0;
+for (const event of ['pointerdown','touchmove','wheel','keydown']) {
+  document.addEventListener(event, () => { listInput++; }, {capture:true,passive:true});
+}
 let repCatFilter = 'all';
 function renderReputationView() {
   const grid = document.getElementById('rep-projects-grid');
@@ -18321,7 +18351,8 @@ function renderReputationView() {
   const q = ((document.getElementById('rep-search') || {}).value || '').trim().toLowerCase();
   const list = REPUTATION_PROJECTS.filter(p => (repCatFilter === 'all' || p.cat === repCatFilter) && (!q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.cat.includes(q)));
 
-  grid.innerHTML = Desk92.page('rep','rep-projects-grid',list,renderReputationView).map(p => {
+  listQuery(grid,repCatFilter,q);
+  if(!putPage(grid,Desk92.page('rep','rep-projects-grid',list,renderReputationView).map(p => {
     const cnt = (PROFILE.repProjects && PROFILE.repProjects[p.id]) || 0;
     const nextCost = getRepProjectCost(p, cnt);
     const totalRepHere = cnt * p.repGain;
@@ -18345,7 +18376,7 @@ function renderReputationView() {
         </button>
       </div>
     `;
-  }).join('');
+  }).join('')))return;
 
   grid.querySelectorAll('[data-donate-rep]').forEach(btn => {
     btn.addEventListener('click', () => donateRepProject(btn.dataset.donateRep));
@@ -18726,7 +18757,8 @@ function paintAchievements139() {
   if (pi) pi.textContent = Desk92.desktop()?`第 ${achPage} / ${totalPages} 页 (匹配 ${filtered.length} 项)`:`${achPage} / ${totalPages} · ${filtered.length} 项`;
   window.Layout121?.pager(pi,achPage,totalPages,v=>{achPage=v;renderAchievementsView()});
 
-  grid.innerHTML = slice.map(a => {
+  listQuery(grid,achPage,achCatFilter,book85,stF,q);
+  if(!putPage(grid,slice.map(a => {
     const val = Math.min(a.target, Math.max(0, Math.floor(a.getVal(PROFILE) || 0)));
     const done = isAchievementDone(a);
     const clm = isAchievementClaimed(a.id);
@@ -18748,7 +18780,7 @@ function paintAchievements139() {
         ${done && !clm ? `<button type="button" data-claim-ach="${a.id}" class="w-full py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">🎁 领取成就奖励</button>` : ''}
       </div>
     `;
-  }).join('') || `<div class="col-span-full text-center text-xs text-slate-400 py-8">未找到匹配成就</div>`;
+  }).join('') || `<div class="col-span-full text-center text-xs text-slate-400 py-8">未找到匹配成就</div>`))return;
 
   grid.querySelectorAll('[data-claim-ach]').forEach(btn => {
     btn.addEventListener('click', () => claimAchievement(btn.dataset.claimAch));
@@ -20168,12 +20200,12 @@ function frontNameHit(h,q){
 // 性别检索按角色编号判断，避免误匹配称号、技能、亲属姓名。未收录的编号不猜测。
 const WssHeroQuery = (()=>{
   const women = new Set([30,113,114,127,131,160,167,168,169,184,185,226,227,228,229,230,231,300,317,342,344,345,347,392,423,426,453,475,555,581,599,602,605,608,649,685,689,692,712,722,787,788,791,837,846,920,938,973,979,997,1002,1003,1006,1008,1009,1011,1013,1016,1020,1021,1022,1023,1027,1031,1032,1035,1043,1047,1048,1050,1055,1057,1058,1059,1062,1063,1070,1072,1073,1074,1077,1078,1083,1085,1087,1088,1089,1092,1093,1094,1098,1101,1103,1104,1107,1108,1109,1112,1115,1116,1117,1118,1122,1125,1128,1129,1132,1134,1139,1147,1150,1151,1158,1164,1165,1169,1172,1173,1188,1189,1223,1248,1249,1250,1318,1319,1320,1321,1391,1392,1437,1450,1451,1540,1541,1542,1543,1558,1597,1620,1649,1650,1683,1684,1685,1718,1719,1720,1722,1752,1782,1783,1800,1804,1809,1829,1988,1989,1990,1991,1992,2175,2176,2177]);
-  const neutral = new Set([1015,1017,1034,1075]);
+  const neutral = new Set([1015,1017,1034,1067,1075,1724,1941,2033]);
   const gender = h => {
     if(h.gender==='male')return '男';
     if(h.gender==='female')return '女';
     const id = h.inkForm137 ? 1174 : Number(h.id);
-    if (id===1067) return '双';
+    if (h.gender==='other') return '其他';
     if (neutral.has(id)) return '其他';
     if (women.has(id)) return '女';
     return id>=1 && id<=2177 ? '男' : '未定';
@@ -20215,7 +20247,7 @@ const WssHeroQuery = (()=>{
     };
     if(!sexes.size)return alias(String(q).toLowerCase().trim())||original(q);
     const g=gender(h);
-    if(!sexes.has(g) && !(g==='双' && (sexes.has('男')||sexes.has('女'))))return false;
+    if(!sexes.has(g))return false;
     if(!terms.length)return true;
     const role={poet:'诗人 文人',literati:'文人 作家',scientist:'科学家',scholar:'学者',monarch:'君主 皇帝',warrior:'武将 战士 将军',warlord:'武将 将军',strategist:'谋士',assassin:'刺客',diplomat:'外交家'};
     const ci=h.f==='song_ci'&&h.a==='poet'||[423,489,490,491,492,432,433,488,413,595,1827,1828,1829,1830,1248,1249,1250,1990,1991,1992].includes(h.id);
@@ -29926,25 +29958,9 @@ function renderCompendium() {
   if(document.getElementById('hero-own-filter')?.value!=='all')return collection139.read(drawCompendium139);
   return drawCompendium139()
 }
-// 群英谱使用稳定编号，避免同名、别名及称号造成误判。新增角色可直接填写 gender。
-const compendiumWomen = new Set([
-  30,113,114,127,131,160,167,168,169,184,185,226,227,228,229,230,231,300,
-  317,342,344,345,347,392,423,426,453,475,555,581,599,602,605,608,649,685,689,692,
-  712,722,787,788,791,837,846,920,938,973,979,997,
-  1002,1003,1006,1008,1009,1011,1013,1016,1020,1021,1022,1023,1027,1031,1032,1035,
-  1043,1047,1048,1050,1055,1057,1058,1059,1062,1063,1070,1072,1073,1074,1077,1078,
-  1083,1085,1087,1088,1089,1092,1093,1094,1098,1101,1103,1104,1107,1108,1109,1112,
-  1115,1116,1117,1118,1122,1125,1128,1129,1132,1134,1139,1147,1150,1151,1158,1164,
-  1165,1169,1172,1173,1188,1189,1223,1248,1249,1250,1318,1319,1320,1321,1391,1392,
-  1437,1450,1451,1540,1541,1542,1543,1558,1597,1620,1649,1650,1683,1684,1685,
-  1718,1719,1720,1722,1752,1782,1783,1800,1804,1809,1829,1988,1989,1990,1991,1992,
-  2175,2176,2177
-]);
-const compendiumOther = new Set([1015,1017,1034,1067,1724,1941,2033]);
 function compendiumGender(h) {
-  if (h.gender) return h.gender;
-  if (compendiumWomen.has(h.id)) return 'female';
-  return compendiumOther.has(h.id) || h.id > 2177 ? 'other' : 'male';
+  const g = WssHeroQuery.gender(h);
+  return g === '女' ? 'female' : g === '男' ? 'male' : 'other';
 }
 // Keep the last rendered page, never the filtered data or a stale player snapshot.
 // Filters, ownership, balances and pagination are still calculated on every entry.
@@ -30013,6 +30029,7 @@ function drawCompendium139() {
   window.Layout121?.pager(document.getElementById('page-indicator'),compPage,totalPages,v=>{compPage=v;renderCompendium()});
 
   const grid = document.getElementById('compendium-grid');
+  listQuery(grid,compPage,q,gender,fac,stF,qF,hpF,archF,ownF);
   grid.classList.toggle('front-six-page',showFront);
   const markup = slice.map(h => {
     if(h.q==='universe')return OriginArt134.gallery(h);
@@ -30172,6 +30189,7 @@ function renderCardCodex() {
   if(putPage(filtersEl,filters))filtersEl.querySelectorAll('[data-ccat]').forEach(btn => btn.addEventListener('click', () => { cardFilterCat = btn.dataset.ccat; renderCardCodex(); }));
 
   const list = pool.filter(d => (cardFilterCat === 'all' || d.cat === cardFilterCat) && (!q || d.name.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q) || d.series137?.includes(q)));
+  listQuery(document.getElementById('card-codex-grid'),cardFilterCat,q,onlyNew);
   PaintSalon110.setPool(list);
   putPage(document.getElementById('card-codex-grid'),Desk92.page('cards','card-codex-grid',list,renderCardCodex).map(d => {
     const cat = CAT_MAP[d.cat];
@@ -36071,6 +36089,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 
     const faction92=document.getElementById('owned-faction-filter')?.value||'all';
     const quality92=document.getElementById('owned-quality-filter')?.value||'all';
+    listQuery(grid,ownedFilter,q,faction92,quality92);
     if(faction92!=='all')list=list.filter(h=>FACTION_MAP[h.f]?.name===faction92);
     if(quality92!=='all')list=list.filter(h=>getHeroQuality(h)===HERO_QUALITY_META[quality92]);
     // Show newly purchased heroes first
@@ -43572,11 +43591,6 @@ const HandTools = (() => {
     const watcher=new MutationObserver(()=>{if(!drawer.classList.contains('hidden'))draft(0)});
     watcher.observe(drawer,{attributeFilter:['class']});
     cleanups.push(()=>{watcher.disconnect();area.classList.remove('phone-drafting')});
-    for(const id of ['compendium-grid','owned-heroes-grid','ach-grid','card-codex-grid','rep-projects-grid']){
-      const grid=by(id);
-      const reset=new MutationObserver(()=>{if(window.Layout121)Layout121.home(grid);else grid.scrollTop=0});
-      reset.observe(grid,{childList:true});cleanups.push(()=>reset.disconnect());
-    }
     const mode=by('view-heroes').firstElementChild;
     const more=mount(mode,null,'<button type="button" id="phone-filters">更多筛选</button>');
     more.onclick=()=>{more.textContent=mode.classList.toggle('phone-open')?'收起筛选':'更多筛选'};
@@ -44614,7 +44628,7 @@ html.fullBoard121 body #view-play #battle-screen:not(.hidden){min-height:var(--s
 window.Layout121=(()=>{
  const by=id=>document.getElementById(id),root=document.documentElement;
  const compact=()=>!Desk92.desktop();
- const lists=['compendium-grid','owned-heroes-grid','card-codex-grid','ach-grid','rep-projects-grid'];
+
  let frame=0;
  function fit(){
   frame=0;
@@ -44788,16 +44802,8 @@ window.Layout121=(()=>{
    const grid=view.querySelector(':scope>.grid');if(grid)home121(grid)
   }
   view.querySelectorAll(':scope>.rchap-panel,:scope>.current121').forEach(home121);
-  for(const id of lists){const g=by(id);if(g&&view.contains(g))home121(g)}
  }
  window.addEventListener('resize',resize,{passive:true});
- // 平板原先没有手机的列表重绘回顶逻辑。
- const mobileMedia=matchMedia(by('phone-battle')?.media||'not all');
- const resetList=new MutationObserver(entries=>{
-  if(!compact()||mobileMedia.matches)return;
-  for(const entry of entries)home121(entry.target)
- });
- for(const id of lists){const el=by(id);if(el)resetList.observe(el,{childList:true})}
  if(window.ResizeObserver){
   const observer=new ResizeObserver(resize);
   for(const item of [document.querySelector('body>header'),by('mobile-bottom-nav')])if(item)observer.observe(item)
