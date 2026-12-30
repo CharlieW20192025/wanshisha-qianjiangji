@@ -1361,7 +1361,70 @@
     }
   }
 
+  // 在原画指定的水层中投射折射光，岩浆沿各个河道连贯流动。
+  function seaFire(t,fx){
+    for(const [x,y,dx,dy,width,hue,amount] of fx.shafts||[]){
+      const X=x*W*.001,Y=y*H*.001,L=dx*W*.001,D=dy*H*.001,r=width*W*.001;
+      const color=tone[hue]||hue;
+      c.save();c.translate(X,Y);
+      const grad=c.createLinearGradient(0,0,L,D);
+      grad.addColorStop(0,color+'00');grad.addColorStop(.14,color+'bc');
+      grad.addColorStop(.37,color+'99');grad.addColorStop(1,color+'00');
+      c.fillStyle=grad;
+      const n=m?6:9;
+      for(let i=0;i<n;i++){
+        const s=(i+.5)/n-.5;
+        const a=.55*t+i*7.17,b=.82*t+i*2.53;
+        const x0=r*(s+.051*sin(a)),x1=L+r*(s*2.1+.114*sin(b));
+        const w=r*(.009+.071*(.5+.5*sin(a*.9+b))**2);
+        c.globalAlpha=amount*(.21+.78*(.5+.5*cos(a))**2);
+        c.beginPath();c.moveTo(x0-w,0);c.lineTo(x0+w,0);
+        c.lineTo(x1+w*2.38,D);c.lineTo(x1-w*2.38,D);c.closePath();c.fill()
+      }
+      c.restore()
+    }
+    for(const [points,seconds,hue,size,alpha] of fx.currents||[]){
+      const color=tone[hue]||hue;
+      const count=points.length/2-1,phase=t/seconds;
+      const get=(k,d)=>points[2*clamp(k,0,count)+d]*(d?H:W)*.001;
+      const at=(i,u,d)=>{
+        const a=get(i-1,d),b=get(i,d),c=get(i+1,d),e=get(i+2,d);
+        return b+.5*u*(c-a+u*(2*a-5*b+4*c-e+u*(3*(b-c)+e-a)))
+      };
+      let prevX=get(0,0),prevY=get(0,1);
+      const steps=m?5:9;
+      for(let i=0;i<count;i++)for(let j=1;j<=steps;j++){
+        const d=j/steps,p=(i+d)/count,X=at(i,d,0),Y=at(i,d,1);
+        const v=life(p)**.45*alpha*(.16+.78*(.5+.5*cos((p-phase)*TAU*2))**3);
+        const w=size*(.56+.44*sin(p*PI));
+        line(prevX,prevY,X,Y,color,w,v*.58);
+        line(prevX,prevY,X,Y,tone.white,w*.32,v*.87);
+        if(j%3===0)halo(X,Y,w*3.2,w*1.7,color,v*.79);
+        prevX=X;prevY=Y
+      }
+    }
+    for(const [x0,y0,x1,y1,hue,period,strength] of fx.charge||[]){
+      const time=t/period+seed%19*.057,phase=time%1;
+      if(phase>.18)continue;
+      const key=Math.floor(time),col=tone[hue]||hue;
+      const power=strength*sin(phase*PI/.18)**2;
+      const count=m?18:29;
+      let px=x0*W*.001,py=y0*H*.001;
+      for(let i=1;i<=count;i++){
+        const p=i/count,s=sin(p*PI),seeded=sin(i*91.917+key*48.33);
+        const X=(x0+(x1-x0)*p)*W*.001+s*(5*seeded+9*cos(key+p*19));
+        const Y=(y0+(y1-y0)*p)*H*.001+s*(13*seeded+22*sin(key+p*13));
+        line(px,py,X,Y,col,4.2,power*.42);line(px,py,X,Y,tone.white,1.51,power);
+        if(i%4===1)halo(X,Y,43,22,col,power*.56);
+        if(i%7===3)bezier(X,Y,X+26,Y+9,X+8,Y+29,X+42,Y+35,col,.97,power*.68);
+        px=X;py=Y;
+      }
+    }
+  }
+
+
   function air(t,style,col){
+    if(neo?.waterFire)seaFire(t,neo.waterFire);
     if(neo?.passages)passages(t,neo.passages);
     if(neo?.journey)journey(t,neo.journey);
     if(neo?.detail)sceneDetail(t,neo.detail);
