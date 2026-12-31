@@ -108,6 +108,17 @@ const WorldGallery=(()=>{
        tags:'星空 太空 星空蝶影 宇宙 宇航员 蝶翼 蝴蝶 动态 高清 漫画 星辰',prompt:'星海蝶影 · 蝶翼上的群星'};
      bgs.push(wing);painted.unshift(wing)
    }
+   // 苏州单卷有五组共五十景，沿用已有编号和所有权体系。
+   const suzhou=(restored?.suzhou||[]).map((ordinal,pos)=>{
+     const art=restored.entries[ordinal],num=fmt(ordinal),name=art.title,pack='苏州 · 姑苏风物';
+     const b={id:'realm-'+num,cat:'realm',key:'v41',vol:41,pack,ordinal,num,pos,name,chapter:art.chapter,
+       section:art.section,weather:art.weather,season:art.season,variant:1354+pos,tags:art.section,
+       prompt:pack+' · '+name+' · '+art.tags,base:art.base,thumb:art.thumb,bytes:art.bytes,tint:'none',filter:'none'};
+     bgs.push(b);onlyNew.push(b);return b
+   });
+   if(suzhou.length){
+     covers.set('v41',suzhou[0].pack);frames.set('v41',suzhou)
+   }
    const repainted=[];
    for(const [num,art] of Object.entries(restored?.entries||{})){
      const b=onlyNew[+num-1];if(!b||b.edition120)continue;
@@ -137,7 +148,7 @@ const WorldGallery=(()=>{
    for(const b of bgs){if(!family.has(b.base))family.set(b.base,[]);family.get(b.base).push(b)}
    for(const shared of family.values())if(shared.length>1)for(const b of shared)b.cuts=shared.length;
    const originalPaintings=repainted.filter(b=>!b.variantSource&&!restored?.entries?.[b.ordinal]?.archive);
-   const firstLook=[...(restored?.reverie||[]),...(restored?.wonders||[]),...(restored?.prism||[]),...(restored?.latest||[]),315,258,773,545,1001,417,310,777,353,1007,267,320,481,642,994,775,577,352,865,787,673,1003,385,1011,316,789,737,325,513,1002,311];
+   const firstLook=[1281,1291,1301,1311,1321,1282,1294,1304,1316,1326,...(restored?.reverie||[]),...(restored?.wonders||[]),...(restored?.prism||[]),...(restored?.latest||[]),315,258,773,545,1001,417,310,777,353,1007,267,320,481,642,994,775,577,352,865,787,673,1003,385,1011,316,789,737,325,513,1002,311];
    const debuts=[...new Set([painted[0],...firstLook.map(n=>onlyNew[n-1]).filter(b=>originalPaintings.includes(b)),...originalPaintings,...painted])].filter(Boolean);
    frames.set('premiere',debuts);
    frames.set('reverie',(restored?.reverie||[]).map(n=>onlyNew[n-1]).filter(b=>b?.illumination?.cloudSong));
@@ -241,7 +252,9 @@ const WorldGallery=(()=>{
    pane=$('wss-bg-gallery-modal');
    window.StellarMotion?.bind();
    const grid=$('bg-gallery-grid'),index=$('waIndex'),catalogBar=$('waCatalog'),search=$('bg-search-input'),range=$('waRange'),timer=$('waInterval'),star=$('waFavFilter'),prefs=$('waPrefs'),peek=$('waPeek'),hd=$('waHd');
-   const misc=[['selection','精选画卷'],['premiere','本期新绘'],['reverie','山海拾梦'],['cloudsong','云海奇谭'],['wonders','浮世奇景'],['prism','万象巡游'],['starglow','星海拾光'],['cosmic','星际巡航'],['repaint','焕新画卷'],['all','全部画卷'],['fullSet','全部版本'],['stars','我的收藏'],['recent','最近使用'],['custom','我的导入'],['classic','旧藏 · 三十二景'],['credit','凌霄卡景'],['season','梦核四季'],['china','华夏历代'],['world','世界文明'],['lol','符文之地'],['special','文墨至臻']];
+   const misc=[['selection','精选画卷'],['premiere','本期新绘'],...(covers.has('v41')?[['v41',covers.get('v41')]]:[]),['reverie','山海拾梦'],['cloudsong','云海奇谭'],['wonders','浮世奇景'],['prism','万象巡游'],['starglow','星海拾光'],['cosmic','星际巡航'],['repaint','焕新画卷'],['all','全部画卷'],['fullSet','全部版本'],['stars','我的收藏'],['recent','最近使用'],['custom','我的导入'],['classic','旧藏 · 三十二景'],['credit','凌霄卡景'],['season','梦核四季'],['china','华夏历代'],['world','世界文明'],['lol','符文之地'],['special','文墨至臻']];
+   const suSections=['全部 50 景',...new Set((frames.get('v41')||[]).map(b=>b.section))];
+   let suGroup=0;
    let cat='selection',prior='selection',page=0,list=[],start=0,size=32,preview=-1,serialHD=0,handle='',lastActive,origin=null;
    const act=(id,fn)=>$(id).addEventListener('click',fn);
    const elem=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n};
@@ -318,7 +331,7 @@ const WorldGallery=(()=>{
    });
 
    const byAlbum=()=>covers.has(cat)?cat:list.find(b=>b.vol)?.key||(covers.has(catalog.get(pref().activeId)?.key)?catalog.get(pref().activeId).key:covers.keys().next().value);
-   const options=[...covers].map(([k,title])=>[k,serial(+k.slice(1))+'  '+title]);
+   const options=[...covers].filter(([k])=>k!=='v41').map(([k,title])=>[k,serial(+k.slice(1))+'  '+title]);
    for(const [k,s] of [...misc.slice(0,misc.findIndex(([id])=>id==='all')),['paid134','已购画卷'],['ready134','现在可购'],...misc.slice(misc.findIndex(([id])=>id==='all'),misc.findIndex(([id])=>id==='classic')),...options,...misc.slice(misc.findIndex(([id])=>id==='classic'))]){
      index.add(new Option(s,k));
      if(!['recent','custom','ready134','fullSet'].includes(k))range.add(new Option(s,k));
@@ -422,9 +435,20 @@ const WorldGallery=(()=>{
        }
        list=[...seen.values()]
      }
+     const inSuzhou=cat==='v41'&&!words.length;
+     if(inSuzhou&&suGroup)list=list.filter(b=>b.chapter===suGroup);
      const pages=Math.max(1,Math.ceil(list.length/size));
      page=Math.min(pages-1,Math.max(0,page));start=page*size;
      const frag=document.createDocumentFragment(),stars=starSet();
+     if(inSuzhou){
+       const bar=elem('div','waSuzhou');
+       bar.setAttribute('role','group');bar.setAttribute('aria-label','苏州风景分组');
+       suSections.forEach((label,i)=>{
+         const button=btn(label,'waSuTab');
+         button.dataset.szGroup=String(i);pressed(button,i===suGroup);bar.append(button)
+       });
+       frag.append(bar)
+     }
      list.slice(start,start+size).forEach((b,i)=>frag.append(makeTile(b,start+i,stars)));
      if(!list.length)frag.append(elem('p','waBlank',words.length?'没有搜到匹配的画卷，试试「雪山」或「灯火」。':cat==='paid134'?'还没有已购画卷。可先预览，再查看购买条件。':cat==='ready134'?'暂时没有满足全部购买条件的画卷。':cat==='stars'?'点画面右上角的星，收藏喜欢的风景。':cat==='custom'?'先选一幅背景，再从「放映与离线」中导入图片。':'这里还没有画卷。'));
      grid.replaceChildren(frag);if(scroll)grid.scrollTop=0;
@@ -437,7 +461,7 @@ const WorldGallery=(()=>{
      if(!prefs.hidden)prefsInfo()
    }
    function to(k,at=0){
-     prior=cat;cat=k;page=at;search.value='';render();
+     suGroup=0;prior=cat;cat=k;page=at;search.value='';render();
      const tag=catalogBar.querySelector('[data-wa-vol="'+cat+'"]');
      if(tag)catalogBar.scrollTop=Math.max(0,tag.offsetTop-catalogBar.clientHeight*.36)
    }
@@ -465,6 +489,10 @@ const WorldGallery=(()=>{
    }
    grid.onclick=e=>{
      const t=e.target.closest('button');if(!t)return;
+     if(t.dataset.szGroup!=null){
+       suGroup=Number(t.dataset.szGroup);page=0;render();
+       grid.querySelector('.waSuTab[aria-pressed="true"]')?.focus({preventScroll:true});return
+     }
      if(t.dataset.waStar)favorite(catalog.get(t.dataset.waStar));
      else if(t.dataset.waZoom!=null){origin=t;preview=Number(t.dataset.waZoom);view(0)}
      else if(t.dataset.bgPick)choose(catalog.get(t.dataset.bgPick))
@@ -484,7 +512,7 @@ const WorldGallery=(()=>{
      window.StellarMotion?.preview(null);
      peek.hidden=false;peek.focus({preventScroll:true});
      $('waName').title=custom[b.id]?'':b.illumination?.caption||'';
-     $('waName').textContent=(b.num?b.num+'  ':'')+b.name+' · '+b.pack+(!custom[b.id]&&b.climate?' · '+b.climate:'');
+     $('waName').textContent=(b.num?b.num+'  ':'')+b.name+' · '+(b.section||b.pack)+(!custom[b.id]&&b.climate?' · '+b.climate:'');
      $('waUse').textContent=canUse134(b.id)?'设为背景':'购买 · '+cash134(quote134(b.id).gold)+' 元宝';
      $('waStar').textContent=starSet().has(b.id)?'★ 已收藏':'☆ 收藏';
      pressed($('waStar'),starSet().has(b.id));

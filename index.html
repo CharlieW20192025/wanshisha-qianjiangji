@@ -1397,6 +1397,14 @@ img[src*="jinx_awakened_2176.webp"]:not(#plb-img){object-position:50% 26%!import
 @media(max-width:570px){#waPeek footer{padding:7px 6px max(9px,env(safe-area-inset-bottom));gap:5px}
 #waPeek footer button{padding-inline:6px;font-size:12px}#waPeek #waNote{font-size:11px;flex-basis:100%;text-align:right}}
 </style>
+<style id="suzhou-sections">
+#bg-gallery-grid .waSuzhou{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;width:100%;min-width:0;align-self:start;container-type:inline-size}
+#bg-gallery-grid .waSuTab{display:flex;align-items:center;justify-content:center;border:1px solid #7caca550;border-radius:7px;box-shadow:inset 0 1px #e5ffff0a;background:linear-gradient(145deg,#19343c,#11252d);color:#bee0d6;font:600 clamp(12px,1.86cqi,15px)/1.3 'Noto Serif SC','Songti SC','Microsoft YaHei',serif;white-space:nowrap;min-width:0;width:100%;height:auto;min-height:36px;margin:0;padding:6px 1px;cursor:pointer;touch-action:manipulation}
+#bg-gallery-grid .waSuTab[aria-pressed=true]{background:linear-gradient(135deg,#20635b,#164344);border-color:#dfc992;color:#fff4c9;box-shadow:inset 0 1px #f1d39740}
+#bg-gallery-grid .waSuTab:focus-visible{outline:2px solid #f0d193;outline-offset:-3px}
+@media(max-width:880px){#bg-gallery-grid .waSuzhou{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}#bg-gallery-grid .waSuTab{font-size:13px;min-height:34px}}
+@media(max-height:480px) and (min-width:620px){#bg-gallery-grid .waSuzhou{grid-template-columns:repeat(6,minmax(0,1fr))}#bg-gallery-grid .waSuTab{font-size:12px;min-height:30px}}
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 <script>
@@ -12390,7 +12398,8 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <p class="release-help">当前版本与历史更新。点开版号查看更新内容。</p>
     <div class="edition121" id="edition-news121"><span>游戏版本</span> <strong translate="no">V139</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
     <details data-release="V139" open><summary><strong>V139</strong> 烽火回礼</summary><div class="release-note">
-      <p id="reverie-note"><b>山海拾梦</b>　<a href="?gallery=reverie" style="color:#91efe3;text-decoration:underline">翻阅 <span id="reverie-total">443</span> 幅动态新绘</a>。20 卷中曾经共用画面的背景已全部换新。画集现有 1,354 幅独立画面。凤蝶穿过彩窗，露珠落进碧潭，雪夜钟楼的指针走过零点。原编号、已购记录、收藏及个人导入图均保留。</p>
+      <p id="suzhou-note"><b>苏州 · 姑苏风物</b>　<a href="?gallery=suzhou" style="color:#91efe3;text-decoration:underline">看 <span id="suzhou-total">50</span> 幅苏州动态新景</a>。从平江路的檐下听雨，到金鸡湖边看华灯初上。水巷人家、咫尺园林、古城烟月、湖山四时、姑苏新韵各十景，画集现有 1,404 幅独立画面。</p>
+      <p id="reverie-note"><b>山海拾梦</b>　<a href="?gallery=reverie" style="color:#91efe3;text-decoration:underline">翻阅 <span id="reverie-total">443</span> 幅动态新绘</a>。20 卷中曾经共用画面的背景已全部换新。凤蝶穿过彩窗，露珠落进碧潭，雪夜钟楼的指针走过零点。原编号、已购记录、收藏及个人导入图均保留。</p>
       <p><b>云海奇谭</b>　<a href="?gallery=cloudsong" style="color:#91efe3;text-decoration:underline">翻阅 24 幅动态新绘</a>。看鲸鳍垂落飞瀑、宫殿浮出云海、寒松桥头落雪。沿用原画卷的编号、收藏和购买记录。</p>
       <p><b>墨索里尼</b>　护航与齐射各耗 5 血，试射耗 2 血。返航回 5 血，抢修回 6 血，回复仍受体力上限约束。</p>
       <p><b>更新补偿</b>　请到邮箱领取 5 颗钻石和 68 游戏内信用卡额度。每份存档限领一次，永久保留。未开卡的额度会暂存至开卡。</p>
@@ -32517,16 +32526,18 @@ window.addEventListener('DOMContentLoaded', () => {
       switchTab('heroes')
     },{once:true})
   }
-  if(['starglow','prism','wonders','cloudsong','reverie',...Array.from({length:40},(_,i)=>'v'+(i+1))].includes(new URLSearchParams(location.search).get('gallery'))&&new URLSearchParams(location.search).get('front')!=='6'){
+  const gallerySlug=new URLSearchParams(location.search).get('gallery');
+  const galleryTarget=gallerySlug==='suzhou'?'v41':gallerySlug;
+  if(['starglow','prism','wonders','cloudsong','reverie',...Array.from({length:41},(_,i)=>'v'+(i+1))].includes(galleryTarget)&&new URLSearchParams(location.search).get('front')!=='6'){
     window.addEventListener('wss-hall-ready',function showStarglow1384(){
       if(G&&!G.over&&!document.getElementById('battle-screen').classList.contains('hidden'))return;
       if(typeof window.openWssBgGallery!=='function')return;
       window.openWssBgGallery();
       const index=document.getElementById('waIndex');
-      if(index&&Array.from(index.options).some(o=>o.value===new URLSearchParams(location.search).get('gallery'))){
-        index.value=new URLSearchParams(location.search).get('gallery');index.dispatchEvent(new Event('change',{bubbles:true}));
+      if(index&&Array.from(index.options).some(o=>o.value===galleryTarget)){
+        index.value=galleryTarget;index.dispatchEvent(new Event('change',{bubbles:true}));
         const sceneNumber=new URLSearchParams(location.search).get('art');
-        if(['cloudsong','wonders','reverie'].includes(index.value)&&/^[0-9]{4}$/.test(sceneNumber)&&window.StellarPaint?.[index.value]?.includes(Number(sceneNumber))){
+        if(['cloudsong','wonders','reverie','v41'].includes(index.value)&&/^[0-9]{4}$/.test(sceneNumber)&&window.StellarPaint?.[index.value==='v41'?'suzhou':index.value]?.includes(Number(sceneNumber))){
           const input=document.getElementById('bg-search-input');
           if(input){input.value=sceneNumber;input.dispatchEvent(new Event('input',{bubbles:true}))}
         }
@@ -38815,9 +38826,9 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 <!-- ==================== V29 STAGE 2: BACKGROUND GALLERY & RANDOM SLIDESHOW MODAL ==================== -->
 <link rel="stylesheet" href="world-gallery.css?v=120&tips=brocade487a7e31b3">
 <script src="world-art.js?v=1"></script>
-<script src="stellar-scenes.js?v=ca37ccce9a"></script>
-<script src="stellar-motion.js?v=ace55c4887&hall=b30ec468a8"></script>
-<script src="world-gallery.js?v=120&tips=brocade487a7e31b3&m=136&sky=93400ea624"></script>
+<script src="stellar-scenes.js?v=b72262736e"></script>
+<script src="stellar-motion.js?v=04a6e1edc4&hall=b30ec468a8"></script>
+<script src="world-gallery.js?v=120&tips=brocade487a7e31b3&m=136&sky=12ad8489d1"></script>
 <div id="wss-bg-gallery-modal" class="hidden fixed inset-0" role="dialog" aria-labelledby="worldTitle" aria-modal="true">
  <section id="worldGallery">
   <header class="waHead">

@@ -1963,6 +1963,134 @@
         ellipse(X,Y,r,r,0,col,alpha)
       }
     }
+    // 姑苏风物。坐标跟随画面的实际裁切，手机上只绘制能看见的景物。
+    for(const [x,y,dx,dy,period,scale,lantern=gold] of plan.scull||[]){
+      const f=fract(t/period+.33),alpha=Math.min(1,life(f)*4);
+      const u=f+.0048*sin(t*3.2),cx=x+dx*u,cy=y+dy*u,dir=dx<0?-1:1;
+      const size=scale*(1+Math.min(.34,Math.max(-.34,dy*.014))*(u-.5));
+      if((cx+33*size)*4<clip.l||(cx-33*size)*4>clip.r||alpha<.003)continue;
+      c.save();c.translate(cx,cy);c.scale(dir*size,size);
+      const a=t*3.2+x*.07,bob=.38*sin(a+.45);
+      for(let j=0;j<2;j++)for(let k=0;k<9;k++){
+        const v=fract(k/9+t*.46),q=(j?1:-1)*v*(3+.52*sin(v*7+a))+1.5;
+        line(9-38*v,q,5-38*v,q+.17*sin(v*25+t),mist,.38,life(v)*.68*alpha);
+      }
+      over();
+      for(let i=0;i<9;i++){
+        const u=i/9,shift=.96*sin(t*3+u*8);
+        line(-12+u*11+shift,u*7+1,11-u*9+shift,u*7+1,'#0d3140',.64,alpha*.53*(1-u));
+        line(6+shift-u*2,u*6+1,8+shift+u*1.6,u*6+1,lantern,.67,alpha*.7*(1-u))
+      }
+      c.save();c.translate(0,bob);c.rotate(.018*sin(a));
+      c.globalAlpha=alpha;c.fillStyle='#261b1a';c.beginPath();
+      c.moveTo(-15,-3.4);c.quadraticCurveTo(-2,-1.6,15,-4.8);c.lineTo(11,-.35);c.quadraticCurveTo(1,1.16,-11,0);c.closePath();c.fill();
+      line(-14,-2.68,13,-3.48,'#bc7a3a',.62,alpha);
+      c.fillStyle='#182734';c.beginPath();c.moveTo(-8.8,-3);c.quadraticCurveTo(-9,-9.1,-5.5,-9.3);
+      c.lineTo(4.5,-9.3);c.quadraticCurveTo(8.2,-8.6,8.3,-3);c.closePath();c.fill();
+      for(let k=0;k<4;k++){
+        const X=-8+4.12*k;c.beginPath();c.moveTo(X,-3.2);c.quadraticCurveTo(X-.1,-7.8,X+2,-9.2);
+        c.lineWidth=.4;c.strokeStyle='#beab80';c.globalAlpha=alpha*.91;c.stroke()
+      }
+      line(-6.6,-9.46,5,-9.46,'#d9bc8b',.46,alpha);
+      line(6.7,-7.92,6.7,-3.25,'#db9951',.68,.88*alpha);
+      // 艄公摇橹，橹叶入水的时刻才出现桨花。
+      const lean=.52*sin(a),tip=-18-4*cos(a),depth=1.8+1.4*sin(a);
+      ellipse(-11+lean,-8.4,.94,1.05,0,'#292626',alpha);
+      c.fillStyle='#463939';c.globalAlpha=alpha;c.beginPath();c.moveTo(-13,-3);c.lineTo(-11.9+lean,-7.7);
+      c.lineTo(-10.2+lean,-7.7);c.lineTo(-9,-3);c.fill();
+      line(-12.54+lean,-8.68,-9.66+lean,-8.95,'#e2bc72',.9,.96*alpha);
+      line(-10+lean,-6.25,tip,depth,'#997449',.66,alpha);
+      line(-11+lean,-6.85,-13.1+lean,-4.24,'#38312e',.86,alpha);c.restore();add();
+      if(depth>1){
+        const q=Math.min(1,(depth-1)*.6);
+        line(tip-2.56,depth,tip+1.8,depth-.29,white,.53,alpha*q);
+        ellipse(tip-1,depth-.7,1.5,.31,0,sea,.67*alpha*q)
+      }
+      halo(6.5,-5.45+bob,4.7,4.1,lantern,alpha*.94);
+      ellipse(6.5,-5.45+bob,.87,1.28,.08*sin(a),lantern,alpha*.95);c.restore()
+    }
+    // 蜻蜓疾飞与悬停交替，前后两对翅膀相位错开。
+    for(const [x,y,w,h,col,period,scale] of plan.skimmer||[]){
+      const phase=t/period*TAU+x*.02;
+      const u=phase+.71*sin(phase*2)*.48;
+      const cx=x+w*sin(u)*.5,cy=y+h*sin(u*2+.4)*.41+sin(t*4.5)*.6;
+      if((cx+10)*4<clip.l||(cx-10)*4>clip.r)continue;
+      c.save();c.translate(cx,cy);c.scale(scale,scale);
+      c.rotate(Math.atan2(.9*h*cos(2*u+.4),w*.5*cos(u)));
+      over();
+      line(-5.6,0,1,0,'#253b46',.86,.93);line(-5.45,-.18,.55,-.18,col,.44,1);
+      ellipse(.67,0,.93,.69,0,col,.98);ellipse(1.66,0,.57,.62,0,'#283a40',1);
+      for(let j=0;j<2;j++){
+        const flap=.34+.66*Math.abs(sin(t*15+1.2*j));
+        for(let side=-1;side<=1;side+=2){
+          c.save();c.scale(1,side*flap);c.rotate(j?.48:-.06);
+          ellipse(j?-.35:.25,2.24,.57,2.25,.12,mist,.66);
+          line(.08,.1,j?-.74:.18,4.14,white,.2,.84);c.restore()
+        }
+      }
+      add();halo(.4,0,3,1.8,col,.54);c.restore()
+    }
+    // 银杏扇叶从树冠飘落，每片叶子在翻面时改变明暗。
+    for(const [x,y,w,h,col,n] of plan.ginkgo||[]){
+      over();
+      for(let i=0;i<(dim?Math.ceil(n*.7):n);i++){
+        const p=specks[i+16],f=fract(t*(.083+.054*p.z)+p.h),s=f*TAU+p.a;
+        const cx=x+w*p.x/W+14*sin(s)+18*f,cy=y+h*f+2.3*sin(s*2);
+        if((cx+6)*4<clip.l||(cx-6)*4>clip.r)continue;
+        const size=.97+2.01*p.z,l=.18+.82*Math.abs(sin(s*2.1));
+        c.save();c.translate(cx,cy);c.rotate(s+.36*sin(s*2));c.scale(size*l,size);
+        const a=life(f)**.66;
+        c.globalAlpha=a;c.fillStyle=sin(s*2.1)<0?'#e3a232':col;
+        c.beginPath();c.moveTo(0,.49);c.bezierCurveTo(-.49,.28,-1.22,-.17,-1,-.68);
+        c.quadraticCurveTo(-.55,-1.28,-.11,-1.16);c.lineTo(0,-.82);c.lineTo(.12,-1.16);
+        c.quadraticCurveTo(.84,-1.13,1,-.61);c.quadraticCurveTo(1,-.03,0,.49);c.fill();
+        line(0,.48,.1,1.23,'#ab6826',.1,a);
+        if(!dim){line(0,.43,-.5,-.83,'#ffea77',.066,a);line(0,.43,.47,-.84,'#ffea77',.066,a)}
+        c.restore()
+      }
+      add()
+    }
+    // 柳条顶端固定，末端摆幅随风增加。
+    for(const [x,y,spread,h,col,n] of plan.willow||[]){
+      over();
+      for(let i=0;i<n;i++){
+        const p=specks[i+8],sx=x+p.x/W*spread,ht=h*(.5+.5*p.z),a=t*1.26+sx*.037;
+        if((sx+28)*4<clip.l||(sx-28)*4>clip.r)continue;
+        let xx=sx,yy=y;const N=dim?9:14;
+        for(let j=1;j<=N;j++){
+          const u=j/N,v=u*u,dx=ht*(.06*u+.12*v*sin(a-u*.8)+.047*u*cos(t*2.72+p.a-3*u));
+          const ex=sx+dx,ey=y+ht*u-.65*Math.abs(dx)*u*.4;
+          line(xx,yy,ex,ey,'#425932',.36,.67);
+          const sign=j%2===0?1:-1,lean=sign*.68+.29*cos(a+u);
+          ellipse(ex+sign*1.05,ey+1.3,.66+.24*p.z,2.68,-lean,j%3?col:'#95af59',.85);
+          xx=ex;yy=ey
+        }
+      }
+      add()
+    }
+    // 锦鲤转向时由脊线带动尾鳍，水底投影始终比鱼身更低。
+    for(const [x,y,dx,dy,col,period,scale] of plan.brocade||[]){
+      const u=fract(t/period+.21+x*.007),wave=t*4.35+y;
+      const xx=x+u*dx,yy=y+u*dy+sin(TAU*u)*Math.min(6,Math.abs(dx)*.045);
+      const a=Math.min(.82,3.7*life(u));
+      if((xx+20*scale)*4<clip.l||(xx-20*scale)*4>clip.r||a<.01)continue;
+      over();c.save();c.translate(xx,yy);
+      ellipse(-.8,2.3,8*scale,1.7*scale,Math.atan2(dy,dx),'#203738',.25*a);
+      c.rotate(Math.atan2(dy+24*cos(TAU*u),dx));c.scale(scale,scale*.76);
+      const flick=.31*sin(wave),tail=2.92*sin(wave-.76);
+      for(let side of [-1,1]){
+        ellipse(-6.45,tail*.7+side*1.27,2.34,.69,-side*.65+.23*cos(wave),col,a*.79);
+        ellipse(1.9,side*2.35,1.86,.75,side*(.57+flick),col,.81*a)
+      }
+      c.beginPath();c.moveTo(7.4,.1);c.bezierCurveTo(7.1,-3.78,.41,-3.25,-5.5,tail*.54-.67);
+      c.lineTo(-5.5,tail*.54+.67);c.bezierCurveTo(-.1,2.7,6.34,3.9,7.4,.1);
+      c.fillStyle='#ffefcb';c.globalAlpha=a;c.fill();
+      ellipse(4.4,-.58,1.91,1.35,.16,col,a);
+      ellipse(.2,.6,1.92,1.21,-.31,col,a);ellipse(-3,tail*.38,1.08,.83,0,col,a);
+      ellipse(6.2,-.81,.29,.31,0,'#132321',a);ellipse(6.2,.91,.29,.31,0,'#132321',a);
+      line(2,-.82,5,-.32,white,.36,.72*a);c.restore();
+      add();if(!dim)line(xx-4,yy+1,xx+1,yy+.68,mist,.31,a*(.44+.22*sin(wave)))
+    }
     // 山海拾梦动效结束
     c.restore()
   }
