@@ -82,13 +82,14 @@ const labels={
 const cloud=new URLSearchParams(location.search).get('cloud')==='1';
 const front=new URLSearchParams(location.search).get('front')==='6';
 const wonderVol=new URLSearchParams(location.search).get('gallery');
-const toVol=['v12','v29','v36','v37','v23','v26','v21','cloudsong'].includes(wonderVol);
+const toVol=/^v(?:[1-9]|[1-3][0-9]|40)$/.test(wonderVol)||['cloudsong','reverie'].includes(wonderVol);
 const wonderArt=new URLSearchParams(location.search).get('art');
+const reverieDest='./?gallery='+wonderVol+(['cloudsong','reverie'].includes(wonderVol)&&/^[0-9]{4}$/.test(wonderArt)?'&art='+wonderArt:'');
 const wonderScene='./?gallery=wonders'+(/^[0-9]{4}$/.test(wonderArt)?'&art='+wonderArt:'');
 const wonders=new URLSearchParams(location.search).get('gallery')==='wonders';
 const prism=new URLSearchParams(location.search).get('gallery')==='prism';
 const starglow=new URLSearchParams(location.search).get('gallery')==='starglow';
-const dest=location.protocol==='file:'?'./index.html':cloud?'./?cloud=1':front?'./?front=6':toVol?'./?gallery='+wonderVol:wonders?wonderScene:prism?'./?gallery=prism':starglow?'./?gallery=starglow':'./';
+const dest=location.protocol==='file:'?'./index.html':cloud?'./?cloud=1':front?'./?front=6':toVol?reverieDest:wonders?wonderScene:prism?'./?gallery=prism':starglow?'./?gallery=starglow':'./';
 const button=el('retry'),enter=el('enter'),pane=el('pane'),target=el('target');
 el('saves').textContent=labels.keep;
 button.textContent=labels.retry;
@@ -140,7 +141,7 @@ async function check(){
    const current=await readVersion(sw.controller);
    // Cached files alone do not prove the update is active.
    if(current?.cache===name&&current.version===label){
-      enter.href=(cloud?'./?cloud=1&updated=':front?'./?front=6&updated=':toVol?'./?gallery='+wonderVol+'&updated=':wonders?wonderScene+'&updated=':prism?'./?gallery=prism&updated=':starglow?'./?gallery=starglow&updated=':'./?updated=')+encodeURIComponent(label);
+      enter.href=(cloud?'./?cloud=1&updated=':front?'./?front=6&updated=':toVol?reverieDest+'&updated=':wonders?wonderScene+'&updated=':prism?'./?gallery=prism&updated=':starglow?'./?gallery=starglow&updated=':'./?updated=')+encodeURIComponent(label);
       enter.textContent=labels.launch;status('ready',labels.ready,labels.opening);
       if(last<1)el('files').textContent=label;
       await delay(950);location.replace(enter.href);return

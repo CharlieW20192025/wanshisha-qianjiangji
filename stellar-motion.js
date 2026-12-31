@@ -1667,6 +1667,141 @@
       }
       add()
     }
+    // 局部波光与倒影。光斑跟随船尾、窗灯和月光所在的水面。
+    for(const [x,y,w,h,col=mist,intensity=1] of plan.shimmer||[]){
+      if((x+w)*4<clip.l||(x-w)*4>clip.r)continue;
+      const n=dim?22:38;
+      for(let i=0;i<n;i++){
+        const a=specks[i+12],v=fract(a.z+t*(.083+.05*a.v)),q=(v-.5)*2;
+        const u=(a.h-.5)*1.8,xx=x+u*w*(.58+.46*v)+sin(t*1.36+a.a+q*4)*2.1;
+        const yy=y+q*h+.7*cos(t*2.4+u*6+a.a),r=(.11+.89*life(v))*pulse(t+a.a,1.3+a.v*.75);
+        const len=(.44+v)*Math.min(w*(.026+.065*a.z),7.4);
+        if(i%3===0)halo(xx,yy,len*2.8,1.6,col,r*.41*intensity);
+        line(xx-len,yy,xx+len,yy+cos(t+a.a)*.23,col,.28+.71*v,r*.91*intensity)
+      }
+    }
+    // 风推浪线沿斜向岸滩推进，泡沫在浪头过后渐散。
+    for(const [x,y,dx,dy,drift,col=mist] of plan.surf||[]){
+      const angle=Math.atan2(dy,dx),len=Math.hypot(dx,dy);
+      c.save();c.translate(x,y);c.rotate(angle);
+      for(let j=0;j<3;j++){
+        const v=fract(t*.239+j/3),phase=v*TAU;
+        for(let i=0;i<(dim?18:31);i++){
+          const a=specks[i],u=fract(a.h+.031*sin(t*.75+a.a)),p=u*len;
+          const q=(v-.5)*drift+sin(phase-u*7)*1.45+cos(phase*2+u*13)*.81;
+          const s=life(u)*life(v),r=.8+a.v*2;
+          line(p-r,q,p+r,q-.54*cos(u*7-phase),col,.32+.38*a.z,s*.85);
+          if(i%2===1)ellipse(p,q-a.z*2+.6,r*.44,.5,0,col,s*.81)
+        }
+      }
+      c.restore()
+    }
+    for(const [x,y,w,h,col=white,velocity=1] of plan.drift||[]){
+      for(let i=0;i<(dim?18:30);i++){
+        const a=specks[i+21],u=fract(a.h+t*velocity*(.22+a.v*.14));
+        const yy=y+(a.y/H-.5)*h+2.4*sin(7*u+a.a+t*.72),xx=x+w*u;
+        const strength=life(u)*(.3+.52*a.z);
+        line(xx,yy,xx-w*.048,yy-.73*cos(7*u+a.a+t*.72),col,.17+.4*a.z,strength);
+        if(i%3===1)halo(xx,yy,3,.8,col,strength*.68)
+      }
+    }
+    // 远空星痕与不同时刻的微光。
+    for(const [x,y,dx,dy,col=mist,period=5.6] of plan.meteor||[]){
+      const u=fract((t+1.8)/period)*period/1.43;
+      if(u<1){
+        const r=u*(.73+.27*u),a=Math.atan2(dy,dx),k=life(u);
+        streak(x+r*dx,y+r*dy,a,Math.hypot(dx,dy)*.22,col,k,.63);
+        halo(x+r*dx,y+r*dy,6,6,col,k*.73)
+      }
+    }
+    for(const [x,y,w,h,col=mist] of plan.glint||[]){
+      for(let i=0;i<(dim?18:30);i++){
+        const g=glints[i],u=x+g.x/W*w,v=y+g.y/H*h;
+        const k=pulse(t+g.a,1.82+g.z*3.8);
+        if(k>.5)star(u,v,.35+g.z*1.13,col,.87*k**5,.18*t+.25*g.z,1.55)
+      }
+    }
+    // 旋转菲涅耳灯，近处透镜和远端光带随扫角一同变亮。
+    for(const [x,y,len,dy=0,period=7,col=white] of plan.beacon||[]){
+      const a=t*TAU/period,face=.5+.5*sin(a),endX=len*cos(a),endY=dy+(face-.5)*10;
+      const tilt=Math.atan2(endY,endX),distance=Math.max(2,Math.hypot(endX,endY));
+      c.save();c.translate(x,y);c.rotate(tilt);
+      const grad=c.createLinearGradient(0,0,distance,0);
+      grad.addColorStop(0,col+'f0');grad.addColorStop(.56,col+'5a');grad.addColorStop(1,col+'00');
+      c.fillStyle=grad;c.globalAlpha=.09+.40*face;
+      c.beginPath();c.moveTo(0,-1);c.lineTo(distance,-distance*.073);c.lineTo(distance,distance*.073);c.lineTo(0,1);c.fill();
+      line(0,0,distance*.67,0,col,.38,.22*face);c.restore();
+      halo(x,y,11+19*face**8,9+9*face**8,col,.47+.5*face);
+      star(x,y,1.8+3.1*face**9,col,.85,t*.3,1.25)
+    }
+    // 火花从篝火向上升腾。
+    for(const [x,y,h,w,col=gold] of plan.fire||[]){
+      const flicker=.64+.13*sin(t*11.4)+.18*sin(t*8.3+x);
+      halo(x,y,w*2.4,h*.46,col,flicker*.85);
+      for(let i=0;i<(dim?9:16);i++){
+        const p=specks[i+6],u=fract(t*(.47+p.v*.38)+p.h);
+        const xx=x+w*((p.x/W-.5)*1.4+.46*u*sin(10*u+p.a)),yy=y-u*h;
+        line(xx,yy,xx+.24,yy+1.8*(1-u),col,.28+p.z*.56,life(u)**.74)
+      }
+    }
+    for(const [x,y,w,h,col='#ffdd77',speed=1] of plan.fly||[]){
+      over();
+      for(let i=0;i<(dim?5:8);i++){
+        const a=specks[i+17],f=fract(a.h+t*.064*speed);
+        const xx=x+f*w,yy=y+(a.y/H-.5)*h+sin(9*f+t*1.8+a.a)*3.5;
+        const r=.65+1.3*a.z,flap=.16+.84*Math.abs(sin(11*t+a.a));
+        c.save();c.translate(xx,yy);c.rotate(.40*sin(t*3+a.a));c.scale(r,r);
+        for(let z of [-1,1]){
+          ellipse(z*flap,-.33,flap,.75,z*-.55,col,life(f)*.91);
+          ellipse(z*flap*.6,.57,.59*flap,.48,z*.58,col,life(f)*.93)
+        }
+        line(0,-.74,0,1,'#493238',.22,.8*life(f));c.restore()
+      }
+      add()
+    }
+    for(const [x,y,w,h,col='#ffb164'] of plan.lantern||[]){
+      for(let i=0;i<9;i++){
+        const a=glints[i+6],u=fract(t*(.061+a.z*.048)+a.x/W);
+        const xx=x+(a.y/H-.5)*w+4*sin(t+u*5+a.a),yy=y-u*h;
+        const r=.77+a.z*1.66,k=life(u)**.65;
+        halo(xx,yy,r*4,r*5,col,.69*k);over();
+        c.save();c.translate(xx,yy);c.rotate(.17*sin(t*2+a.a));
+        c.globalAlpha=.88*k;c.fillStyle=col;c.beginPath();c.moveTo(-r,-r*1.3);
+        c.quadraticCurveTo(0,-r*1.7,r,-r*1.3);c.lineTo(.78*r,r*1.22);
+        c.lineTo(-.78*r,r*1.22);c.fill();c.restore();add();
+        ellipse(xx,yy+.54*r,.63*r,.58*r,0,'#fff4a1',k)
+      }
+    }
+    // 烟花散开后受重力回落，亮度只影响局部天空。
+    for(const [x,y,r,col=gold,delay=0] of plan.bloom||[]){
+      const f=fract((t+delay+.85)/4.5);
+      if(f<.17){
+        const q=(1-f/.17)**1.5;
+        line(x,y+r*1.85*q,x,y+r*1.85*q+4,col,.68,.84);
+        halo(x,y+r*1.85*q,3,5,col,.74)
+      }else if(f<.75){
+        const q=(f-.17)/.58,d=1-(1-q)**2.9,k=(1-q)**1.25,n=dim?22:39;
+        halo(x,y,r*.91,r*.91,col,k*.2);
+        for(let i=0;i<n;i++){
+          const a=i*2.399+delay,R=r*(.47+.56*glints[i].z);
+          const xx=x+cos(a)*R*d,yy=y+sin(a)*R*d+r*.51*q*q;
+          line(xx,yy,xx-cos(a)*r*.081*k,yy-sin(a)*r*.081*k-q*1.62,col,.63,k);
+          halo(xx,yy,2.1,2.1,col,k*(.68+.27*sin(t*12+i)))
+        }
+      }
+    }
+    for(const [x,y,w,h,col='#a4cdff'] of plan.storm||[]){
+      const a=fract((t+1.2)/7),k=Math.exp(-(((a-.42)*37)**2));
+      if(k>.012){
+        halo(x,y,w,h,col,.37*k);
+        let X=x,Y=y;
+        for(let j=0;j<7;j++){
+          const u=x+w*.17*(specks[j].h-.5),v=y+h*(j+1)/8;
+          line(X,Y,u,v,col,.37,k*.68);X=u;Y=v
+        }
+      }
+    }
+    // 山海拾梦动效结束
     c.restore()
   }
 
