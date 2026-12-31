@@ -1801,6 +1801,79 @@
         }
       }
     }
+
+    // 车灯和成排窗格按同一条轨道先后掠过，入弯时每节车厢都有各自的切线。
+    for(const [x0,y0,x1,y1,x2,y2,x3,y3,col=mist,period=8,length=1] of plan.rail||[]){
+      const phase=fract(t/period)*1.46;
+      for(let i=0;i<17;i++){
+        const u=phase-(i+.52*Math.floor(i/4))*.0157*length;
+        if(u<=0||u>=1)continue;
+        const v=1-u,p=v*v*v,q=3*u*v*v,r=3*u*u*v,s=u*u*u;
+        const X=x0*p+x1*q+x2*r+x3*s,Y=y0*p+y1*q+y2*r+y3*s;
+        const ax=(x1-x0)*v*v+(x2-x1)*2*u*v+(x3-x2)*u*u;
+        const ay=(y1-y0)*v*v+(y2-y1)*2*u*v+(y3-y2)*u*u;
+        const k=Math.min(1,9*u,9*v),lum=i===0?1:i===16?.86:.57+.2*sin(i*7);
+        const lamp=i===0?'#fff9df':i===16?'#ff493a':col;
+        const reach=(i ? .022 : .048)*length;
+        line(X-ax*reach,Y-ay*reach,X+ax*reach,Y+ay*reach,lamp,i?1.03:1.5,k*lum);
+        if(i%4===0||!dim)halo(X,Y,i===0?9:4,i===0?5:2,lamp,k*lum*.7)
+      }
+    }
+    // 钟面上逐秒前进的细金针，逆向延伸到配重，再点亮经过的刻度。
+    for(const [x,y,rx,ry,tilt,period,col=gold] of plan.dial||[]){
+      const s=t*60/period,step=Math.floor(s),a=Math.min(1,fract(s)*2.8);
+      const angle=(step+a*a*(3-2*a))*TAU/60-TAU*.25;
+      c.save();c.translate(x,y);c.rotate(tilt);
+      const X=cos(angle)*rx,Y=sin(angle)*ry;
+      line(-.22*X,-.22*Y,.9*X,.9*Y,col,.58,.84);
+      ellipse(0,0,1.38,1.38,0,col,.88);halo(.9*X,.9*Y,5,5,col,.76);
+      for(let i=0;i<9;i++){
+        const at=angle-i*TAU/60,xx=cos(at)*rx,yy=sin(at)*ry;
+        line(xx*.93,yy*.93,xx,yy,col,.78,(1-i/9)**1.45)
+      }
+      star(X*.87,Y*.87,1.7,col,.83,t*.37,1.2);
+      c.restore()
+    }
+    // 环形灯带分成两列柔和追光，远近透视由每个场景的椭圆长短轴指定。
+    for(const [x,y,rx,ry,tilt,period,col=gold,count=24] of plan.chase||[]){
+      c.save();c.translate(x,y);c.rotate(tilt);
+      for(let i=0;i<count;i++){
+        const angle=TAU*i/count,X=cos(angle)*rx,Y=sin(angle)*ry;
+        const k=.1+.86*(.5+.5*cos(angle*2-TAU*t/period))**4;
+        ellipse(X,Y,.55+k*.61,.55+k*.61,0,col,k);
+        if(k>.29)halo(X,Y,6.4*k+1,6.4*k+1,col,k*.86)
+      }
+      c.restore()
+    }
+    // 水面上的雨点一圈圈扩散，与近景的雨线分开绘制。
+    for(const [x,y,w,h,col=mist,n=16] of plan.drops||[]){
+      for(let i=0;i<(dim?Math.ceil(n*.66):n);i++){
+        const a=specks[i+14],u=fract(t*(.69+a.z*.74)+a.h),lifeNo=Math.floor(t*(.69+a.z*.74)+a.h);
+        const X=x+fract(a.x/W+lifeNo*.385)*w,Y=y+fract(a.y/H+lifeNo*.627)*h;
+        const z=.53+.7*a.v,R=.33+u*7*z;
+        c.globalAlpha=.58*(1-u)**1.5;c.strokeStyle=col;c.lineWidth=.48;
+        c.beginPath();c.ellipse(X,Y,R,R*.27,0,0,TAU);c.stroke();
+        if(u<.25)line(X,Y,X+.3,Y-1.7*sin(u*4*3.14159),col,.5,.75-u*2)
+      }
+    }
+    // 枫叶绕枝下落。叶片翻转时露出较浅的背面，叶柄随姿态转向。
+    for(const [x,y,w,h,col='#ed4f23',n=14] of plan.maple||[]){
+      over();
+      for(let i=0;i<(dim?Math.ceil(n*.69):n);i++){
+        const a=specks[i+7],u=fract(a.z+t*(.069+.049*a.v));
+        const scale=.91+a.h*2.09,tilt=a.a+t*1.5,turn=cos(tilt);
+        const xx=x+w*fract(a.x/W+.18*u)+sin(u*9+a.a)*15,yy=y+h*u+sin(tilt*1.17)*3;
+        c.save();c.translate(xx,yy);c.rotate(tilt*.57+.57*sin(tilt*1.4));
+        c.scale(scale*(.16+.84*Math.abs(turn)),scale);
+        c.globalAlpha=life(u)**.57*.94;c.fillStyle=turn>0?col:'#fb963c';
+        c.beginPath();c.moveTo(0,.46);c.lineTo(-.8,.67);c.lineTo(-.66,.33);c.lineTo(-1.26,-.09);
+        c.lineTo(-.67,-.14);c.lineTo(-.9,-.85);c.lineTo(-.36,-.52);c.lineTo(0,-1.38);
+        c.lineTo(.34,-.45);c.lineTo(.87,-.94);c.lineTo(.68,-.23);c.lineTo(1.21,-.07);
+        c.lineTo(.63,.3);c.lineTo(.81,.65);c.closePath();c.fill();
+        line(0,-.48,.12,1.17,'#733624',.125,life(u)*.77);c.restore()
+      }
+      add()
+    }
     // 山海拾梦动效结束
     c.restore()
   }
