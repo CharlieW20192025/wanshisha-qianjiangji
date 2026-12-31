@@ -82,9 +82,9 @@ const labels={
 const cloud=new URLSearchParams(location.search).get('cloud')==='1';
 const front=new URLSearchParams(location.search).get('front')==='6';
 const wonderVol=new URLSearchParams(location.search).get('gallery');
-const toVol=/^v(?:[1-9]|[1-3][0-9]|4[01])$/.test(wonderVol)||['cloudsong','reverie','suzhou','v41'].includes(wonderVol);
+const toVol=/^v(?:[1-9]|[1-3][0-9]|4[0-3])$/.test(wonderVol)||['cloudsong','reverie','suzhou','metro','district','v41','v42','v43'].includes(wonderVol);
 const wonderArt=new URLSearchParams(location.search).get('art');
-const reverieDest='./?gallery='+wonderVol+(['cloudsong','reverie','suzhou','v41'].includes(wonderVol)&&/^[0-9]{4}$/.test(wonderArt)?'&art='+wonderArt:'');
+const reverieDest='./?gallery='+wonderVol+(['cloudsong','reverie','suzhou','metro','district','v41','v42','v43'].includes(wonderVol)&&/^[0-9]{4}$/.test(wonderArt)?'&art='+wonderArt:'');
 const wonderScene='./?gallery=wonders'+(/^[0-9]{4}$/.test(wonderArt)?'&art='+wonderArt:'');
 const wonders=new URLSearchParams(location.search).get('gallery')==='wonders';
 const prism=new URLSearchParams(location.search).get('gallery')==='prism';

@@ -108,17 +108,22 @@ const WorldGallery=(()=>{
        tags:'星空 太空 星空蝶影 宇宙 宇航员 蝶翼 蝴蝶 动态 高清 漫画 星辰',prompt:'星海蝶影 · 蝶翼上的群星'};
      bgs.push(wing);painted.unshift(wing)
    }
-   // 苏州单卷有五组共五十景，沿用已有编号和所有权体系。
-   const suzhou=(restored?.suzhou||[]).map((ordinal,pos)=>{
-     const art=restored.entries[ordinal],num=fmt(ordinal),name=art.title,pack='苏州 · 姑苏风物';
-     const b={id:'realm-'+num,cat:'realm',key:'v41',vol:41,pack,ordinal,num,pos,name,chapter:art.chapter,
-       section:art.section,weather:art.weather,season:art.season,variant:1354+pos,tags:art.section,
-       prompt:pack+' · '+name+' · '+art.tags,base:art.base,thumb:art.thumb,bytes:art.bytes,tint:'none',filter:'none'};
-     bgs.push(b);onlyNew.push(b);return b
-   });
-   if(suzhou.length){
-     covers.set('v41',suzhou[0].pack);frames.set('v41',suzhou)
+   // 苏州各卷独立分组，按新增编号续排，旧存档与自定义图片继续按原 ID 读取。
+   function cityScenes(key,pack,ids){
+     const vol=Number(key.slice(1));
+     const rows=(ids||[]).map((ordinal,pos)=>{
+       const art=restored.entries[ordinal],num=fmt(ordinal),name=art.title;
+       const b={id:'realm-'+num,cat:'realm',key,vol,pack,ordinal,num,pos,name,chapter:1+Math.floor(pos/10),
+         section:art.section,weather:art.weather,season:art.season,variant:ordinal+73,tags:art.section,
+         prompt:pack+' · '+name+' · '+art.tags,base:art.base,thumb:art.thumb,bytes:art.bytes,tint:'none',filter:'none'};
+       bgs.push(b);onlyNew.push(b);return b
+     });
+     if(rows.length)covers.set(key,pack);
+     return rows
    }
+   frames.set('v41',cityScenes('v41','苏州 · 姑苏风物',restored?.suzhou));
+   frames.set('v42',cityScenes('v42','现代苏州 · 城市脉动',restored?.metro));
+   frames.set('v43',cityScenes('v43','苏州新区 · 狮山新境',restored?.district));
    const repainted=[];
    for(const [num,art] of Object.entries(restored?.entries||{})){
      const b=onlyNew[+num-1];if(!b||b.edition120)continue;
@@ -148,7 +153,7 @@ const WorldGallery=(()=>{
    for(const b of bgs){if(!family.has(b.base))family.set(b.base,[]);family.get(b.base).push(b)}
    for(const shared of family.values())if(shared.length>1)for(const b of shared)b.cuts=shared.length;
    const originalPaintings=repainted.filter(b=>!b.variantSource&&!restored?.entries?.[b.ordinal]?.archive);
-   const firstLook=[1281,1291,1301,1311,1321,1282,1294,1304,1316,1326,...(restored?.reverie||[]),...(restored?.wonders||[]),...(restored?.prism||[]),...(restored?.latest||[]),315,258,773,545,1001,417,310,777,353,1007,267,320,481,642,994,775,577,352,865,787,673,1003,385,1011,316,789,737,325,513,1002,311];
+   const firstLook=[1331,1381,1341,1383,1355,1393,1367,1387,1371,1397,1334,1385,1359,1395,1380,1400,1281,1291,1301,1311,1321,1282,1294,1304,1316,1326,...(restored?.reverie||[]),...(restored?.wonders||[]),...(restored?.prism||[]),...(restored?.latest||[]),315,258,773,545,1001,417,310,777,353,1007,267,320,481,642,994,775,577,352,865,787,673,1003,385,1011,316,789,737,325,513,1002,311];
    const debuts=[...new Set([painted[0],...firstLook.map(n=>onlyNew[n-1]).filter(b=>originalPaintings.includes(b)),...originalPaintings,...painted])].filter(Boolean);
    frames.set('premiere',debuts);
    frames.set('reverie',(restored?.reverie||[]).map(n=>onlyNew[n-1]).filter(b=>b?.illumination?.cloudSong));
@@ -252,8 +257,16 @@ const WorldGallery=(()=>{
    pane=$('wss-bg-gallery-modal');
    window.StellarMotion?.bind();
    const grid=$('bg-gallery-grid'),index=$('waIndex'),catalogBar=$('waCatalog'),search=$('bg-search-input'),range=$('waRange'),timer=$('waInterval'),star=$('waFavFilter'),prefs=$('waPrefs'),peek=$('waPeek'),hd=$('waHd');
-   const misc=[['selection','精选画卷'],['premiere','本期新绘'],...(covers.has('v41')?[['v41',covers.get('v41')]]:[]),['reverie','山海拾梦'],['cloudsong','云海奇谭'],['wonders','浮世奇景'],['prism','万象巡游'],['starglow','星海拾光'],['cosmic','星际巡航'],['repaint','焕新画卷'],['all','全部画卷'],['fullSet','全部版本'],['stars','我的收藏'],['recent','最近使用'],['custom','我的导入'],['classic','旧藏 · 三十二景'],['credit','凌霄卡景'],['season','梦核四季'],['china','华夏历代'],['world','世界文明'],['lol','符文之地'],['special','文墨至臻']];
-   const suSections=['全部 50 景',...new Set((frames.get('v41')||[]).map(b=>b.section))];
+   const cityKeys=['v42','v43','v41'].filter(k=>covers.has(k));
+   const cityAliases=new Map();
+   for(const name of ['现代苏州','苏州现代','modernsuzhou'])cityAliases.set(name,['v42','v43']);
+   for(const name of ['苏州新区','新区现代','现代新区','苏州高新区','现代苏州新区','苏州新区现代','狮山新境','snd'])cityAliases.set(name,['v43']);
+   cityAliases.set('城市脉动',['v42']);
+   const misc=[['selection','精选画卷'],['premiere','本期新绘'],...cityKeys.map(k=>[k,covers.get(k)]),['reverie','山海拾梦'],['cloudsong','云海奇谭'],['wonders','浮世奇景'],['prism','万象巡游'],['starglow','星海拾光'],['cosmic','星际巡航'],['repaint','焕新画卷'],['all','全部画卷'],['fullSet','全部版本'],['stars','我的收藏'],['recent','最近使用'],['custom','我的导入'],['classic','旧藏 · 三十二景'],['credit','凌霄卡景'],['season','梦核四季'],['china','华夏历代'],['world','世界文明'],['lol','符文之地'],['special','文墨至臻']];
+   const sections=new Map(cityKeys.map(k=>{
+     const rows=frames.get(k);
+     return [k,['全部 '+rows.length+' 景',...new Set(rows.map(b=>b.section))]]
+   }));
    let suGroup=0;
    let cat='selection',prior='selection',page=0,list=[],start=0,size=32,preview=-1,serialHD=0,handle='',lastActive,origin=null;
    const act=(id,fn)=>$(id).addEventListener('click',fn);
@@ -331,9 +344,10 @@ const WorldGallery=(()=>{
    });
 
    const byAlbum=()=>covers.has(cat)?cat:list.find(b=>b.vol)?.key||(covers.has(catalog.get(pref().activeId)?.key)?catalog.get(pref().activeId).key:covers.keys().next().value);
-   const options=[...covers].filter(([k])=>k!=='v41').map(([k,title])=>[k,serial(+k.slice(1))+'  '+title]);
+   const options=[...covers].filter(([k])=>!sections.has(k)).map(([k,title])=>[k,serial(+k.slice(1))+'  '+title]);
    for(const [k,s] of [...misc.slice(0,misc.findIndex(([id])=>id==='all')),['paid134','已购画卷'],['ready134','现在可购'],...misc.slice(misc.findIndex(([id])=>id==='all'),misc.findIndex(([id])=>id==='classic')),...options,...misc.slice(misc.findIndex(([id])=>id==='classic'))]){
-     index.add(new Option(s,k));
+     const item=new Option(k==='v42'?'现代苏州 50 景':k==='v43'?'苏州新区 20 景':s,k);
+     item.title=s;index.add(item);
      if(!['recent','custom','ready134','fullSet'].includes(k))range.add(new Option(s,k));
      if(['season','china','world','lol','special'].includes(k))continue;
      const el=btn(s,'waVol');el.dataset.waVol=k;catalogBar.append(el)
@@ -426,7 +440,8 @@ const WorldGallery=(()=>{
      $('worldTotal').textContent='已购 '+paidCount+' / '+(library.length-Number(catalog.has('stellar-morpho')));
      $('worldTotal').title='成就 '+shelf134.achievements+' 项 · 等级 '+shelf134.level+' 级 · '+cash134(shelf134.gold)+' 元宝';
      const words=fold121(search.value.trim()).split(/\s+/).filter(Boolean);
-     list=words.length?filter('all').filter(b=>words.every(t=>/^\d{1,4}$/.test(t)?b.num===fmt(+t):b.lookup.includes(t)||galleryText121(b).includes(t)||(/^[一-鿿]+$/.test(t)&&[...t].every(s=>b.lookup.includes(s))))):filter(cat);
+     const cityMatch=cityAliases.get(words.join(''));
+     list=cityMatch?filter('all').filter(b=>cityMatch.includes(b.key)):words.length?filter('all').filter(b=>words.every(t=>/^\d{1,4}$/.test(t)?b.num===fmt(+t):b.lookup.includes(t)||galleryText121(b).includes(t)||(/^[一-鿿]+$/.test(t)&&[...t].every(s=>b.lookup.includes(s))))):filter(cat);
      if(!words.length&&['all','selection','repaint','cosmic'].includes(cat)){
        const seen=new Map();
        for(const b of list){
@@ -435,16 +450,21 @@ const WorldGallery=(()=>{
        }
        list=[...seen.values()]
      }
-     const inSuzhou=cat==='v41'&&!words.length;
-     if(inSuzhou&&suGroup)list=list.filter(b=>b.chapter===suGroup);
+     const suSections=!words.length&&sections.get(cat);
+     if(suSections&&suGroup)list=list.filter(b=>b.chapter===suGroup);
      const pages=Math.max(1,Math.ceil(list.length/size));
      page=Math.min(pages-1,Math.max(0,page));start=page*size;
      const frag=document.createDocumentFragment(),stars=starSet();
-     if(inSuzhou){
+     if(suSections){
        const bar=elem('div','waSuzhou');
-       bar.setAttribute('role','group');bar.setAttribute('aria-label','苏州风景分组');
+       bar.dataset.collection=cat;
+       bar.setAttribute('role','group');bar.setAttribute('aria-label',covers.get(cat)+'分组');
        suSections.forEach((label,i)=>{
          const button=btn(label,'waSuTab');
+         if(cat!=='v41'){
+           const art=frames.get(cat)[i?(i-1)*10:cat==='v42'?49:2];
+           if(art)button.style.setProperty('--city-cover','url("'+art.thumb+'")')
+         }
          button.dataset.szGroup=String(i);pressed(button,i===suGroup);bar.append(button)
        });
        frag.append(bar)

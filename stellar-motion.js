@@ -2091,6 +2091,212 @@
       line(2,-.82,5,-.32,white,.36,.72*a);c.restore();
       add();if(!dim)line(xx-4,yy+1,xx+1,yy+.68,mist,.31,a*(.44+.22*sin(wave)))
     }
+    // 城市脉动。所有坐标跟随当前原图和手机取景，画廊关闭时与主画布一起停止。
+    if(plan.express||plan.traffic||plan.facade||plan.copter||plan.sail||plan.glassRain||plan.torch||plan.formation||plan.scanArc||plan.spot){
+      const left=clip.l/4,right=clip.r/4,above=clip.t/4,below=clip.b/4;
+      const seen=(x,y,w,h=w)=>x+w>=left&&x-w<=right&&y+h>=above&&y-h<=below;
+      // 高铁车头与每节车厢沿桥面等速通过，同一列车保持窗距及接缝。
+      for(const [x,y,dx,dy,size,period,col] of plan.express||[]){
+        const length=Math.hypot(dx,dy),s=size,phase=fract(t/period+.284);
+        const cars=7,step=30*s,span=cars*step,dist=phase*(length+span+64*s)-16*s;
+        if(dist<0||dist>length+span)continue;
+        c.save();c.translate(x,y);c.rotate(Math.atan2(dy,dx));c.scale(s,dx<0?-s:s);
+        c.beginPath();c.rect(0,-10,length/s,13);c.clip();over();
+        for(let j=0;j<cars;j++){
+          const X=dist/s-j*30,lead=j===0,end=j===cars-1;
+          if(X<0||X>length/s+31)continue;
+          c.save();c.translate(X,0);
+          if(end){c.translate(-30,0);c.scale(-1,1)}
+          const tip=lead||end;
+          c.fillStyle='#152b48';c.globalAlpha=.8;c.fillRect(-29.7,-1.47,tip?25:29,1.58);
+          c.fillStyle='#e7f5ff';c.globalAlpha=1;c.beginPath();c.moveTo(-29.85,-.78);c.lineTo(-29.85,-5);
+          c.lineTo(tip?-9:0,-5);
+          if(tip)c.bezierCurveTo(-4,-5,-.16,-2.4,0,-1.51);
+          c.lineTo(-.32,-.78);c.closePath();c.fill();
+          line(-29.65,-1.57,-1.14,-1.57,col,.7,1);
+          line(-29,-4.82,tip?-8:-.33,-4.82,white,.45,1);
+          for(let k=0;k<(tip?5:7);k++){
+            c.fillStyle=(j*7+k)%4?'#243854':'#e2ab54';c.fillRect(-27.5+k*3.97,-4.03,2.78,1.63)
+          }
+          if(tip){
+            line(-7.76,-4.04,-3.71,-2.83,'#123459',1.32,1);
+            add();halo(-1,-1.4,5,2.36,lead?white:'#ff3f31',.94);
+            ellipse(-1,-1.49,.73,.4,0,lead?white:'#ff5147',1)
+          }
+          c.restore()
+        }
+        c.restore()
+      }
+      // 远近车道均按三次曲线绘制。近车体积变大，灯光跟随车头的切线转弯。
+      for(const [x0,y0,x1,y1,x2,y2,x3,y3,col,period,scale,n,far=1] of plan.traffic||[]){
+        const red=col==='#ff713b'||col==='#ff502d'||col==='#fa648d';
+        for(let i=0;i<n;i++){
+          const height=specks[i+27].h;
+          const u=fract(t/period+(i+.32*height)/n+x0*.007),v=1-u,amp=Math.min(1,14*u,14*v);
+          const p=v*v*v,q=3*u*v*v,r=3*u*u*v,s=u*u*u;
+          const x=x0*p+x1*q+x2*r+x3*s,y=y0*p+y1*q+y2*r+y3*s;
+          const m=scale*(v+far*u)*(.82+.34*height);
+          if(!seen(x,y,10*m))continue;
+          const angle=Math.atan2((y1-y0)*v*v+(y2-y1)*2*u*v+(y3-y2)*u*u,(x1-x0)*v*v+(x2-x1)*2*u*v+(x3-x2)*u*u);
+          c.save();c.translate(x,y);c.rotate(angle);c.scale(m,m);over();
+          c.globalAlpha=amp*.7;c.fillStyle='#071725';c.fillRect(-3.08,-1.12,6.16,2.48);
+          c.fillStyle=height>.68?'#d4e7f5':height<.25?'#2d566f':'#8394a5';c.fillRect(-2.94,-1.2,5.87,2.11);
+          c.fillStyle='#112a42';c.fillRect(.64,-1.14,1.25,1.95);c.fillRect(-1.78,-1.14,.65,1.95);
+          add();
+          const cx=red?-2.74:2.74;
+          for(let k=-1;k<=1;k+=2){
+            line(cx,k*.8-.85*.21,cx,k*.8+.17,col,.74,amp);
+            line(cx-.25,k*.8,cx-(red?4:2),k*.75,col,.6,amp*.49)
+          }
+          halo(cx,0,red?4.3:5.7,2.5,col,amp*.92);c.restore()
+        }
+      }
+      // 楼面灯窗按行错开，亮暗变化平缓，不使整栋建筑一起闪烁。
+      for(const [x,y,w,h,cols,rows,col,period] of plan.facade||[]){
+        if(!seen(x+w*.5,y+h*.5,w*.5+5,h*.5+5))continue;
+        add();
+        for(let n=0;n<cols*rows;n++){
+          const a=specks[(n*19+8)%specks.length],z=n%cols,b=Math.floor(n/cols);
+          if(a.z<.054)continue;
+          const X=x+(z+.45)*w/cols,Y=y+(b+.47)*h/rows;
+          if(!seen(X,Y,6))continue;
+          const r=pulse(t+period*a.h+b*.05,period*(.83+.55*a.v));
+          const k=Math.min(1,Math.max(0,(r-.32)*2.86))*(.29+.48*a.v);
+          if(k<.008)continue;
+          const len=Math.min(3.2,w/cols*.63);
+          line(X-len*.5,Y,X+len*.5,Y,col,Math.min(1.2,h/rows*.52),k);
+          if(!dim&&r>.85&&a.v>.83)halo(X,Y,len*1.83,2.71,col,.31*k)
+        }
+      }
+      // 近窗的水珠停留、汇集、下滑。沿途留下短暂的水迹和亮边。
+      for(const [x,y,w,h,col,n] of plan.glassRain||[]){
+        for(let j=0;j<(dim?Math.ceil(n*.75):n);j++){
+          const a=specks[j+11],time=t/(2.8+4.3*a.v)+a.h,u=fract(time),cycle=Math.floor(time);
+          const z=.45+a.z*.82,v=u<.25?0:Math.pow((u-.25)/.75,1.75),fall=(.35+.64*a.v)*h*.76;
+          const X=x+fract(a.x/W+.38*cycle)*w+.6*sin(27*v+j*2),Y=y+v*fall+a.h*(h-fall);
+          if(!seen(X,Y,4,24))continue;
+          const alpha=Math.min(1,u*6,(1-u)*9);
+          over();ellipse(X,Y,z,z*(1.2+v*.67),0,'#133146',alpha*.4);
+          add();
+          if(v>.005)line(X-.47*sin(27*v+j*2),Y-Math.min(24,fall*v),X,Y,col,z*.8,alpha*.29);
+          ellipse(X-.23*z,Y-.23*z,z*.37,z*.55,-.49,col,alpha*.86);
+          ellipse(X+.12*z,Y+.77*z,z*.72,z*.26,-.15,col,alpha*.75)
+        }
+      }
+      // 机臂不转，四只桨盘独立旋转。水平位移时机体微倾，悬停时缓慢升降。
+      for(const [x,y,w,h,size,period,col] of plan.copter||[]){
+        const phase=t*TAU/period,th=phase+.28*sin(phase*2);
+        const travel=right-left<200?Math.min(w*.48,Math.max(0,Math.min(x-left,right-x)-22*size),25):w*.48;
+        const X=x+travel*sin(th),Y=y+h*.43*cos(2*th+.7)+sin(4*t)*.72;
+        if(!seen(X,Y,19*size,10*size))continue;
+        c.save();c.translate(X,Y);c.rotate(.068*cos(th)+.01*sin(5*t));c.scale(size,size);
+        over();
+        for(let q=-1;q<=1;q+=2){
+          for(let j=-1;j<=1;j+=2){
+            const k=7.9+q*1.65,l=2.3*q-1.8,xx=j*k;
+            const wind=t*(24+q*2.3)*j+q;
+            line(j*1.1,.37,xx,l,'#192c3e',1.13,1);
+            line(xx,l,xx,l-1.65,'#2c404b',1.55,1);
+            ellipse(xx,l-1.75,4.78,.78,0,'#182434',.28);
+            line(xx-4.4*cos(wind),l-1.8-.7*sin(wind),xx+4.4*cos(wind),l-1.8+.7*sin(wind),'#e3effa',.44,.94);
+            const lamp=j<0?'#ff5538':col,light=.57+.42*sin(5.38*t+j);
+            ellipse(xx,l+.18,.55,.54,0,lamp,1);
+            add();halo(xx,l+.18,3.2,2,lamp,light);over()
+          }
+          line(q*1.84,.45,q*2.77,3.15,'#151f30',.47,.94)
+        }
+        ellipse(0,0,3.6,1.73,0,'#172235',1);ellipse(0,-.6,3.27,1.28,0,'#eff4f3',1);
+        ellipse(.25,1.73,1.15,1.06,0,'#0e2032',1);ellipse(.38,1.57,.48,.48,0,'#77cfff',.9);
+        c.restore()
+      }
+      // 同步编队依次组成东方之门、桂花和双环。转场时每个光点都有连续轨迹。
+      for(const [x,y,w,h,col,period] of plan.formation||[]){
+        const f=fract(t/period+.031)*3,i0=Math.floor(f),u=Math.max(0,(fract(f)-.58)/.42);
+        const mix=u*u*(3-2*u),n=dim?102:150;
+        function shape(stage,q){
+          if(stage===0){
+            // 左右外轮廓、门楣与弧形开口。
+            if(q<.2)return [-.4+q*.12,.43-q*4.3];
+            if(q<.4)return [-.376+(q-.2)*3.76,-.43-.035*sin((q-.2)*Math.PI*5)];
+            if(q<.6)return [.376+(q-.4)*.12,-.43+(q-.4)*4.3];
+            if(q<.64)return [.4-(q-.6)*5,.43];
+            if(q<.96){const a=(q-.64)*Math.PI/.32;return [.2*cos(a),.43-.62*sin(a)]}
+            return [-.2-(q-.96)*5,.43]
+          }
+          const a=TAU*q;
+          if(stage===1){
+            const r=.316+.141*cos(4*a+.72);
+            return [r*cos(a),r*sin(a)]
+          }
+          return [.484*sin(a),.367*sin(2*a)]
+        }
+        add();
+        for(let i=0;i<n;i++){
+          const q=i/n,[x0,y0]=shape(i0,q),[x1,y1]=shape((i0+1)%3,q),a=specks[i%specks.length];
+          const X=x+w*(x0+mix*(x1-x0))+.35*sin(t*1.6+a.a),Y=y+h*(y0+mix*(y1-y0))+.34*cos(t*1.55+a.a);
+          if(!seen(X,Y,5))continue;
+          const k=.67+.31*sin(q*31-t*1.86)+.02*sin(a.a+t*3);
+          const tone=i0===1?(i%4?'#ffac5f':'#ffe495'):i0===0?(i%5?col:'#ffd679'):(i%3?'#fe70ad':mist);
+          ellipse(X,Y,.63,.65,0,tone,Math.min(1,k+.27));
+          if(!dim||i%2)halo(X,Y,3.1,3.1,tone,k*.8)
+        }
+      }
+      // 光束围绕固定灯架转动，照亮球场或舞台，光源始终在灯具位置。
+      for(const [x,y,dx,dy,width,col,period] of plan.spot||[]){
+        const X=x+dx+width*.96*sin(t*TAU/period+x),Y=y+dy;
+        const k=.28+.14*sin(t*2.42+x*.23);
+        add();c.save();
+        const g=c.createLinearGradient(x,y,X,Y);g.addColorStop(0,col);g.addColorStop(1,col+'00');
+        c.fillStyle=g;c.globalAlpha=k;c.beginPath();c.moveTo(x,y);c.lineTo(X-width,Y);c.lineTo(X+width,Y);
+        c.closePath();c.fill();halo(x,y,10,8,col,.55+k);c.restore()
+      }
+      // 环形扫描光留在原有的椭圆形轮廓内，适配镜片、圆盘与光学元件。
+      for(const [x,y,rx,ry,angle,period,col] of plan.scanArc||[]){
+        if(!seen(x,y,rx+ry))continue;
+        add();c.save();c.translate(x,y);c.rotate(angle);
+        c.beginPath();c.ellipse(0,0,rx,ry,0,0,TAU);c.clip();
+        const f=fract(t/period+x*.013),X=rx*(f*2.45-1.26);
+        for(let i=-6;i<=6;i++){
+          const a=X+i*.033*rx;
+          line(a-ry*.44,-ry,a+ry*.44,ry,col,.4+rx*.036,(i===0?.61:.19)*(1-Math.abs(i)/7))
+        }
+        c.restore()
+      }
+      // 点焊的火花从焊点抛出，降温后由金黄转为红色。
+      for(const [x,y,w,h,col,period] of plan.torch||[]){
+        if(!seen(x,y,w,h))continue;
+        const s=fract(t/period),val=.31+.69*Math.max(0,sin(s*TAU))**2;
+        add();halo(x,y,14,11,col,.66*val);halo(x,y,6.3,6.3,white,.91*val);
+        star(x,y,2.3+3*val,col,.71*val,t*.7,1.9);
+        for(let i=0;i<(dim?31:54);i++){
+          const p=specks[i+17],f=fract(t*(1.13+p.z)+p.h),a=TAU*p.h+t*.12;
+          const px=w*(.22+.78*p.v)*cos(a),py=h*(.36+.63*p.z)*sin(a);
+          const X=x+px*f,Y=y+py*f+h*f*f*.7,b=Math.max(0,f-.053);
+          line(X,Y,x+px*b,y+py*b+h*b*b*.7,f<.33?'#fff6b1':f<.65?'#ffad52':'#fe6536',.45+.41*p.z,(1-f)*val)
+        }
+      }
+      // 三角帆随风微调，船体和映在水面的帆影同步移动。
+      for(const [x,y,dx,dy,size,period,col] of plan.sail||[]){
+        const f=fract(t/period+x*.011),amp=Math.min(1,life(f)*5),X=x+dx*f,Y=y+dy*f;
+        if(!seen(X,Y,29*size))continue;
+        c.save();c.translate(X,Y);c.scale(dx<0?-size:size,size);
+        add();
+        for(let j=0;j<10;j++){
+          const a=fract(t*.68+j*.1),u=j*.1;
+          line(-6-20*a,a*2,-9-20*a,a*2.3,mist,.48,.8*(1-a)*amp);
+          line(-4.5+5*u+sin(3*t+j),u*10+1,3-u*4+sin(3*t+j),u*10+1,col,.67,(1-u)*amp*.72)
+        }
+        over();c.translate(0,.31*sin(2.37*t+x));c.rotate(.038*sin(1.79*t));
+        line(-6,-.48,6,-.57,'#152c45',2,amp);line(-7,-1.19,7,-1.65,white,.78,amp);
+        const tip=1+1.06*sin(t*1.9);
+        line(.3,-1,tip,-19,'#3a566a',.51,amp);
+        c.globalAlpha=amp;c.fillStyle=col;c.beginPath();c.moveTo(tip,-19);c.lineTo(tip-.36,-3.2);
+        c.lineTo(-6.66,-3.4);c.quadraticCurveTo(-3.8,-8.25,tip,-19);c.fill();
+        c.fillStyle='#fffaf0';c.beginPath();c.moveTo(tip+.72,-16.77);c.lineTo(6.04,-3.43);c.lineTo(1.7,-3.51);c.fill();
+        line(-5.36,-5.93,.6,-5.9,'#f88757',1.04,.72*amp);
+        c.restore()
+      }
+    }
     // 山海拾梦动效结束
     c.restore()
   }
