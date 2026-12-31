@@ -82,7 +82,7 @@ const labels={
 const cloud=new URLSearchParams(location.search).get('cloud')==='1';
 const front=new URLSearchParams(location.search).get('front')==='6';
 const wonderVol=new URLSearchParams(location.search).get('gallery');
-const toVol=['v12','v29','v36','v37','v23','v26'].includes(wonderVol);
+const toVol=['v12','v29','v36','v37','v23','v26','v21','cloudsong'].includes(wonderVol);
 const wonderArt=new URLSearchParams(location.search).get('art');
 const wonderScene='./?gallery=wonders'+(/^[0-9]{4}$/.test(wonderArt)?'&art='+wonderArt:'');
 const wonders=new URLSearchParams(location.search).get('gallery')==='wonders';

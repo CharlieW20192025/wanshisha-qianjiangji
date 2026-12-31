@@ -1530,10 +1530,152 @@
     }
   }
 
+  // 云海奇谭。用同一帧时钟，坐标按 418 × 235 的画稿记录，所有光源都固定在原画上。
+  function cloudSong(t,plan){
+    c.save();c.scale(W/418,H/235);
+    const dim=m||window.Motion136?.tier?.()===0;
+    const white='#fff8df',sea='#99faff',gold='#ffb14c',mist='#dcefff';
+    const fract=n=>n-Math.floor(n),pulse=(v,period)=>.5+.5*sin(v*TAU/period);
+    const add=()=>c.globalCompositeOperation='lighter',over=()=>c.globalCompositeOperation='source-over';
+    function ellipse(x,y,rx,ry,a,color,alpha){
+      if(rx<=0||ry<=0||alpha<.005)return;
+      c.beginPath();c.ellipse(x,y,rx,ry,a,0,TAU);c.fillStyle=color;c.globalAlpha=alpha;c.fill()
+    }
+    // Local falling water: curved lip, gravity, spray and horizontal mist at the lower ledge.
+    for(const [x,y,h,w,dx=0,r=1,color=sea] of plan.fall||[]){
+      if((x+w+Math.abs(dx)+16)*4<clip.l||(x-w-Math.abs(dx)-16)*4>clip.r)continue;
+      const count=Math.min(dim?23:40,Math.ceil(w*1.45)+6);
+      for(let i=0;i<count;i++){
+        const a=specks[i],u=fract(a.h+t*(.62+a.v*.29)*Math.sqrt(70/h)),v=.28*u+.72*u*u;
+        const band=(a.x/W-.5)*w,cur=x+band*(.83+.26*v)+dx*(1-(1-v)**3)+.68*sin(7*u+a.a),z=y+h*v;
+        const len=Math.min(h*(1-v),h*(.025+.12*u)*a.v);
+        line(cur,z,cur+dx*3*(1-v)**2*len/h,z+len,color,.28+.56*a.z,r*(.34+.36*a.z)*life(u));
+        if(i%4===0)ellipse(cur,z,.42,.81,0,white,.72*r*life(u))
+      }
+      for(let j=0;j<4;j++){
+        const a=glints[j],q=fract(t*.44+j*.29);
+        halo(x+dx+w*(a.z-.5)+q*4,y+h-3*q,w*(.5+q)+3,2+7*q,color,r*.19*life(q))
+      }
+    }
+    // Expanding wave fronts and a changing highlight on the waterline.
+    for(const [x,y,rx,ry,color=mist] of plan.pool||[]){
+      for(let i=0;i<(dim?13:24);i++){
+        const d=specks[i+9],k=pulse(t+d.a,1.6+2*d.z),v=(d.h-.5)*1.8;
+        const u=x+rx*(d.x/W-.5)*1.75+sin(t*1.1+d.a)*1.9,Y=y+v*ry,w=rx*(.04+.13*d.z)*(.5+k*.5);
+        line(u-w,Y,u+w,Y+.36*cos(d.a+t),color,.27+d.z*.32,.78*k*k)
+      }
+      for(let j=0;j<3;j++){
+        const f=fract(t*.52+j/3);
+        c.strokeStyle=color;c.lineWidth=.51-.24*f;c.globalAlpha=.74*life(f);
+        c.beginPath();c.ellipse(x,y,.2+rx*.7*f,.18+ry*.92*f,0,.23+j*2.1,5.8+j*2.1);c.stroke()
+      }
+    }
+    for(const [x,y,h,lean,color=mist] of plan.smoke||[]){
+      for(let j=0;j<14;j++){
+        const v=fract(j/14+t*.25),r=1.2+v*7.2;
+        halo(x+lean*v+sin(8*v-t*2.1)*r*.72,y-v*h,r,1.3*r,color,.19*life(v**.55))
+      }
+    }
+    for(const [x,y,w,h,col=mist] of plan.cloud||[]){
+      for(let i=0;i<5;i++){
+        const v=fract(t*(.042+.004*i)+i*.2);
+        halo(x+w*(v-.5),y+h*.36*sin(i*10+t*.64),w*.48,h*(.53+v),col,.14*life(v))
+      }
+    }
+    // Each stream of highlights follows a cubic path on the ship, whale, bridge, or river.
+    for(const [x0,y0,x1,y1,x2,y2,x3,y3,color=sea,cycle=4,size=1] of plan.track||[]){
+      let X,Y;
+      for(let j=0;j<16;j++){
+        const v=fract(t/cycle+.31+x0*.01-j*.008),s=1-v;
+        const x=s*s*s*x0+3*s*s*v*x1+3*s*v*v*x2+v*v*v*x3,y=s*s*s*y0+3*s*s*v*y1+3*s*v*v*y2+v*v*v*y3;
+        if(j&&v<.991)line(x,y,X,Y,color,size*(.79-j*.036),(.82-j*.05)*life(v));
+        if(!j){halo(x,y,5*size,5*size,color,.75*life(v));star(x,y,size*1.9,color,.94*life(v),t*.2)}
+        X=x;Y=y
+      }
+    }
+    for(const [x,y,r,col=gold,period=3,ratio=1] of plan.glow||[]){
+      const v=pulse(t+x*.105,period);
+      halo(x,y,r*(.8+.3*v),r*ratio,col,.15+.44*v);
+      star(x,y,Math.min(r*.32,5),col,.95*v**4,.25*t)
+    }
+    for(const [x,y,rx,ry,angle,period,col=gold] of plan.arc||[]){
+      for(let j=0;j<2;j++){
+        const a=TAU*t/period+j*PI,s=cos(a)*rx,d=sin(a)*ry;
+        c.beginPath();c.ellipse(x,y,rx,ry,angle,a-.78,a);c.globalAlpha=.55;c.lineWidth=.59;c.strokeStyle=col;c.stroke();
+        star(x+s*cos(angle)-d*sin(angle),y+d*cos(angle)+s*sin(angle),2.3,col,.97,a)
+      }
+    }
+    // Vertical light curtains, masked to the patch of open sky indicated for this painting.
+    for(const [x,y,w,h,col=sea] of plan.aurora||[]){
+      const k=dim?36:59;
+      for(let i=0;i<k;i++){
+        const v=i/k,offset=sin(t*.7+v*7)*.11+sin(t*.96+v*15)*.04;
+        const low=y+h*(.2+.53*cos(v*3.18+.4)+offset);
+        halo(x+v*w,low-h*.21,w/k*2,h*(.58+.16*sin(20*v+t)),col,.24*life(v)*(.7+.3*cos(25*v-t*1.4)))
+      }
+    }
+    for(const [x,y,dx,h,w,col=white] of plan.beam||[]){
+      for(let i=0;i<3;i++){
+        const a=dx+(i-1)*w*.55+sin(t*.58+i)*w*.32;
+        c.save();c.translate(x+a*.52,y+h*.52);c.rotate(-Math.atan2(a,h));
+        halo(0,0,w*(i===1?.74:.29),Math.hypot(a,h)*.69,col,.085+.11*pulse(t+i,5.4));c.restore()
+      }
+    }
+    // Refraction, rising bubbles, eddies and tiny sparks in the foreground.
+    for(const [kind,x,y,w,h,col=white,n=22] of plan.air||[]){
+      const petals=kind==='petal'||kind==='leaf',rain=kind==='rain',snow=kind==='snow',bubbles=kind==='bubble';
+      const down=petals||rain||snow,wind=rain?-25:petals?19:snow?8:0;
+      if(petals||snow)over();
+      for(let i=0;i<(dim?n*.7:n);i++){
+        const q=specks[i],f=fract(t*(rain?1.14:petals?.14:snow?.21:.18)*(.65+.55*q.v)+q.h);
+        const u=x+w*q.x/W+wind*(f-.5)+(rain?0:(2+q.z*5)*sin(6*f+q.a+t*.65)),v=y+h*(down?f:1-f);
+        if(u<clip.l/4-8||u>clip.r/4+8)continue;
+        const alpha=life(f),s=.52+q.z*1.46;
+        if(rain)line(u,v,u+wind*.044,v+h*.044,col,.14+q.z*.29,.55*alpha);
+        else if(petals){
+          c.save();c.translate(u,v);c.rotate(t*(1.3+q.z)+q.a);
+          const z=1.42*s,p=.3+Math.abs(sin(t*2.6+q.a));c.scale(z,z*p);c.fillStyle=col;c.globalAlpha=.92*alpha;
+          c.beginPath();c.moveTo(-1,0);c.quadraticCurveTo(-.2,-1.05,1,-.24);c.quadraticCurveTo(.51,.86,-1,0);c.fill();
+          line(-.92,0,.72,-.11,white,.092,.7*alpha);c.restore()
+        }else if(bubbles){
+          c.beginPath();c.ellipse(u,v,s,s*1.06,0,.64,5.7);c.strokeStyle=col;c.lineWidth=.23;c.globalAlpha=.57*alpha;c.stroke();
+          ellipse(u-s*.46,v-s*.54,.23,.34,.5,white,alpha)
+        }else if(snow)ellipse(u,v,s*.5,s*.56,0,col,.82*alpha);
+        else{const k=alpha*pulse(t+q.a,1.4+q.v*1.7);halo(u,v,s*3,s*3,col,k*.62);ellipse(u,v,s*.42,s*.51,0,col,k)}
+      }
+      add()
+    }
+    for(const [kind,x0,y0,dx,dy,cycle,count,scale,col] of plan.cross||[]){
+      // Independently articulated wingbeats or tails, with slight offsets in a flock.
+      over();
+      for(let j=0;j<count;j++){
+        const a=glints[j],v=fract(t/cycle+.31-j*.052),x=x0+v*dx,y=y0+dy*v+sin(v*6.28)*5+(j?8*sin(j*8.9):0);
+        const z=scale*(.61+.44*a.z),u=sin(t*(kind==='fish'?6.7:4.7)+j*1.36);
+        c.save();c.translate(x,y);c.rotate(Math.atan2(dy+cos(v*6.28)*31,dx));c.scale(z,dx<0?-z:z);
+        c.fillStyle=col;c.globalAlpha=.94*Math.min(1,life(v)*3);
+        if(kind==='fish'){
+          c.beginPath();c.moveTo(2,0);c.quadraticCurveTo(.75,-1.25,-1.95,u*.38);c.quadraticCurveTo(.5,1.09,2,0);c.fill();
+          c.beginPath();c.moveTo(-1.67,.33*u);c.lineTo(-3.1,u*.7-1);c.lineTo(-3.1,u*.7+1);c.fill()
+        }else{
+          for(let side=-1;side<=1;side+=2){
+            const rise=u*3.6+side*.67;
+            c.beginPath();c.moveTo(.9,0);c.quadraticCurveTo(-.47,rise*.75-1.68,-3.3+side*1.7,rise);c.quadraticCurveTo(-.7,rise*.72,-.58,.51);c.fill()
+          }
+          c.beginPath();c.ellipse(.09,0,1.6,.38,0,0,TAU);c.fill()
+        }
+        c.restore()
+      }
+      add()
+    }
+    c.restore()
+  }
+
+
   function draw(t){
     if(!live)return;
     c.clearRect(0,0,W,H);c.save();c.globalCompositeOperation='lighter';c.lineCap='round';
     if(wing)paintWing(t);
+    else if(neo?.cloudSong)cloudSong(t,neo.cloudSong);
     else{
       const key=neo?.kind||b.weather||'stars';
       const color=tone[neo?.color]||(['sand','ember','gear','dawn','lantern','leaf','lamp','forest'].includes(key)?tone.gold:key==='bloom'?tone.rose:tone.ice);
@@ -1611,7 +1753,7 @@
   }
   window.addEventListener('resize',resize,{passive:true});document.addEventListener('visibilitychange',visible);
   document.addEventListener('pointermove',point,{passive:true});document.addEventListener('pointerdown',point,{passive:true});
-  host.dataset.engine=wing?'loading':'atmosphere';
+  host.dataset.engine=wing?'loading':neo?.cloudSong?'cloudsong':'atmosphere';
   if(wing){
     Promise.all([loadImage(b.base),loadImage(b.plate)]).then(([img,plate])=>{
       if(!live)return;tex=img;
