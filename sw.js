@@ -1,5 +1,5 @@
 // 万界狂想曲 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v138.8-burst89d704e89-scrollstay3-yard6a-hd2177-universe134-origin134-origin134b-origin134c-origin134d-origin134e-origin134f-origin134g-gate134-mail4-album2-brocade487a7e31b3-lp54aa5df6dd-qfe5d5da53a8-cache';
+const CACHE_NAME = 'wanshisha-v138.9-ww244dbb918d-scrollstay3-yard6a-hd2177-universe134-origin134-origin134b-origin134c-origin134d-origin134e-origin134f-origin134g-gate134-mail4-album2-brocade487a7e31b3-lp54aa5df6dd-qfe5d5da53a8-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = 'art-b86e28730fb3';
 const isUpdatedPortrait = path => /^portraits\/(?:wss_gm_\d+|h_30|h_113|h_114|h_127|h_131|diaochan|h_167|h_169|h_184|h_185|h_226|h_227|h_228|h_229|h_230|h_231|h_300|mulan|h_342|h_344|h_345|h_347|h_423|h_426|h_453|h_475|h_555|h_581|h_599|h_602|h_605|h_608|h_649|h_685|h_689|h_692|h_712|h_722|h_787|h_788|h_791|h_837|h_846|h_864|h_920|h_938|h_973|h_979|h_997|h_1188|h_1189|h_1223|h_1248|h_1319|h_1320|h_1391|h_1437|h_1450|h_1541|h_1542|h_1543|sci_female|h_1620|h_1649|h_1650|h_1683|h_1684|h_1719|h_1722|h_1752|h_1782|h_1800|h_1804|h_1809|h_1990)\.webp$/.test(path);
@@ -74,7 +74,8 @@ const inkPrograms={"arcade91.js":"Credit89?.watch?.(","card-show.js":"WssLetter.
 const inkFonts=['ink/ma89.woff2','ink/wanjie-ink.woff2'];
 CORE.push(...inkFonts,'ink/WanjieInk-OFL.txt');
 const lobbyArt1181=['ink/scene92-40.webp', 'ink/bg_ev_war.webp', 'ink/crane-edge/cover.webp', 'shanhai/art/voyage.webp', 'ink/sigils891.webp', 'ink/bg_prestige_neon.webp', 'ink/poker821.webp', 'ink/bg_lol_demacia.webp', 'ink/pavilion85.webp', 'ink/frontier110/overture.webp', 'ink/gates95.webp', 'ink/bg_ev_expedition.webp', 'ink/venues89.webp', 'ink/card89-0.webp', 'portraits/napoleon.webp', 'portraits/yasuo.webp', 'portraits/h_204.webp', 'portraits/h_1174.webp', 'portraits/yingzheng.webp'];
-CORE.push(...lobbyArt1181);
+const hallArt1389=["festival/lantern.webp","ink/bg_autumn.webp","ink/bg_classical.webp","ink/bg_ev_expedition.webp","ink/bg_ev_market.webp","ink/bg_ev_quiz.webp","ink/bg_ev_trial.webp","ink/bg_ev_war.webp","ink/bg_lol_demacia.webp","ink/bg_lol_ionia.webp","ink/bg_lol_noxus.webp","ink/bg_lol_shurima.webp","ink/bg_prestige_neon.webp","ink/bg_spring.webp","ink/bg_summer.webp","ink/bg_winter.webp","ink/crane-edge/cover.webp","ink/editions120/coral-mini.webp","ink/editions120/court-mini.webp","ink/editions120/fjord-mini.webp","ink/editions120/forest-mini.webp","ink/editions120/library-mini.webp","ink/editions120/library.webp","ink/editions120/mill1-mini.webp","ink/editions120/mill2-mini.webp","ink/editions120/mill3-mini.webp","ink/editions120/mill4-mini.webp","ink/editions120/neon-mini.webp","ink/editions120/orbit-mini.webp","ink/editions120/whale-mini.webp","ink/frontier110/overture.webp","ink/pavilion85.webp","ink/poker821.webp","ink/realms/vol14.webp","ink/scene92-64-s.webp","ink/scene92-65-s.webp","ink/sigils891.webp","shanhai/art/voyage.webp"];
+CORE.push(...lobbyArt1181,...hallArt1389);
 CORE.push(...["companion119.js","scholar119.js","union119.js","sync-view119.js","sync-view119.css","school-data119.js","school119.js","school119.css","mobile119.css","connect119.js"]);
 const volumes120=["locale120.js","celadon120.css","ink/editions120/coral-mini.webp","ink/editions120/coral.webp","ink/editions120/court-mini.webp","ink/editions120/court.webp","ink/editions120/fjord-mini.webp","ink/editions120/fjord.webp","ink/editions120/forest-mini.webp","ink/editions120/forest.webp","ink/editions120/library-mini.webp","ink/editions120/library.webp","ink/editions120/mill1-mini.webp","ink/editions120/mill1.webp","ink/editions120/mill2-mini.webp","ink/editions120/mill2.webp","ink/editions120/mill3-mini.webp","ink/editions120/mill3.webp","ink/editions120/mill4-mini.webp","ink/editions120/mill4.webp","ink/editions120/neon-mini.webp","ink/editions120/neon.webp","ink/editions120/orbit-mini.webp","ink/editions120/orbit.webp","ink/editions120/whale-mini.webp","ink/editions120/whale.webp"];
 CORE.push(...volumes120);
@@ -150,10 +151,10 @@ async function download951(url){
      if(url===absolute('world-gallery.js')&&!code.includes('canUse134'))throw Error('万境画集未同步');
      if(url===absolute('stellar-motion.js')&&(!code.includes('window.StellarMotion=gallery')||!code.includes('function moonTide(')))throw Error('动态画卷未同步');
      if(url.endsWith('/index.html')&&((!code.includes('const FrontSix=')||(!code.includes('front_thaw')||(!code.includes('front_buy')||(!code.includes('front_stow')||!code.includes('front_convoys')))))||!code.includes('id="front-six-jump"')||!code.includes('function showFrontSix()')||!code.includes('front_gamble')))throw Error('二战六人尚未同步');
-     if(url===absolute('index.html')&&(!code.includes('function showStarglow1384()')||!code.includes('id="win-cover130"')||!code.includes('V138.8 连环破阵')))throw Error('星海拾光首页未同步');
+     if(url===absolute('index.html')&&(!code.includes('function showStarglow1384()')||!code.includes('id="win-cover130"')||!code.includes('V138.9 烽火重临')))throw Error('星海拾光首页未同步');
      if(url===absolute('world-gallery.js')&&!code.includes("frames.set('wonders'"))throw Error('浮世奇景画集未同步');
      if(url===absolute('stellar-motion.js')&&!code.includes('function seaFire('))throw Error('星海拾光动效未同步');
-     if(url===absolute('manifest.webmanifest')&&!code.includes('V138.8 连环破阵'))throw Error('星海拾光版本未同步');
+     if(url===absolute('manifest.webmanifest')&&!code.includes('V138.9 烽火重临'))throw Error('星海拾光版本未同步');
      const loanMarker={'index.html':'rommel_smoke','exchange91.js':'function depositCredit(','clearing101.js':'Exchange91.topUp(','unite95.js':'Exchange91.depositCredit(','orders86.js':'if(working||dlg.open)return;'}[url.slice(base.length)];
      if(loanMarker&&!code.includes(loanMarker))throw Error('钱庄授信组件尚未同步 '+url);
      const proofTide={"index.html": "crane-edge.js?v=voyage1383", "crane-core.js": "function pressureTide(", "crane-edge.js": "case 'tide-seal':", "crane-selection.css": ".tideForks", "crane-road.js": "function patrolMove(", "crane-horizon.js": "function voyage(", "crane-smith.js": "s.mode===7&&s.cleared>=24", "crane-tactics.js": "q.current||q.edict", "crane-vault.js": "d.tidal.flawless", "crane-view.js": "tideQuay(c,s)", "union119.js": "e.tidal="}[url.slice(base.length)];
@@ -165,7 +166,8 @@ async function download951(url){
      const flow135={"crane-edge.js":"crane-selection.css?v=voyage1383","crane-vault.js":"function updateSlot(","crane-core.js":"每五层大幅强化","crane-horizon.js":"crest133","crane-road.js":"function baseLeg(","crane-road.css":".fivePath .surge","crane-smith.js":"s.mode===6","crane-armory.js":"连战六将","union119.js":"e.journeys","index.html":"bindScene135","crane-selection.css":"--brush134","event110.css":".claimable110>span","silk88.js":"wss-crane-visibility","spectrum110.js":"function projectileLayer(","card-show.js":"function markArea(","card-drag.js":"function point(d,boxes)","mobile89.css":"data-scene135","vista104.css":"data-scene135","bag-ui113.css":"data-scene135","cinema109.css":"data-scene135","clearing101.css":"data-scene135","crane-entry.css":"data-scene135","ocean97.css":"data-scene135","prologue89.css":"data-scene135","twins83.css":"data-scene135","shanhai/gate.css":"data-scene135"}[url.slice(base.length)];
      if(flow135&&!code.includes(flow135))throw Error("梦羽长明更新尚未就绪 "+url);
      if(url.endsWith('/index.html')&&!code.includes('function listQuery(grid, ...args)'))throw Error('列表滚动修复尚未同步');
-     if(url.endsWith('/index.html')&&(!code.includes('V138.8 连环破阵')||!code.includes('function volley(a,next')))throw Error('连环破阵尚未同步');
+     if(url===absolute('index.html')&&(!code.includes('id="hall-fit1389"')||!code.includes('id="gate-ww2"')||!code.includes('id="ww2-launch"')))throw Error('二战入口或大厅尚未同步');
+     if(url.endsWith('/index.html')&&(!code.includes('V138.9 烽火重临')||!code.includes('function volley(a,next')))throw Error('连环破阵尚未同步');
      if(url.endsWith('/index.html')&&!code.includes('shanhai/motion.js?v=qfe5d5da53a8'))throw Error('山海劫入口尚未同步');
      const tideRest={"shanhai/motion.js": "lastBattle=set=main=null", "shanhai/ui.js": "if(q===reel&&!S.motion.reduced())", "shanhai/ink-tips.js": "if(e.composedPath().some(n=>n.matches?.('.enemy"}[url.slice(base.length)];
      if(tideRest&&!code.includes(tideRest))throw Error('山海劫待机资源尚未同步 '+url);
@@ -220,7 +222,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(CACHE_NAME);
  // The first offline launch must show both leads and the whole chibi roster,
  // even if background artwork preparation has not started yet.
- const titleArt=new Set([...frontPortraits,'portraits/jinx_origin_card.webp','ink/terrain125.webp',...volumes120.filter(p=>p.endsWith("-mini.webp")||p.endsWith("/court.webp")),...lobbyArt1181,...WORLD_ART,...LAUNCH_ICONS,...['jinx-run','jinx-kiss','jinx-slide','jinx-leap','cait-fire','cait-run','cait-leap','shot'].map(n=>'ink/'+n+'.webp'),...CORE.filter(p=>/^ink\/(?:back110-|print110-|mat110-0\.|table110\.|cel110-0\.)/.test(p)),...edgeArt,...deltaArt,...lampArt,...INK.filter(p=>/^ink\/(cait|jinx)-/.test(p)),...riftArt,...shanArt,'ink/city.webp','ink/banner94.webp',...Array.from({length:20},(_,i)=>'ink/puppet84-'+i+'.webp')]);
+ const titleArt=new Set([...hallArt1389,...frontPortraits,'portraits/jinx_origin_card.webp','ink/terrain125.webp',...volumes120.filter(p=>p.endsWith("-mini.webp")||p.endsWith("/court.webp")),...lobbyArt1181,...WORLD_ART,...LAUNCH_ICONS,...['jinx-run','jinx-kiss','jinx-slide','jinx-leap','cait-fire','cait-run','cait-leap','shot'].map(n=>'ink/'+n+'.webp'),...CORE.filter(p=>/^ink\/(?:back110-|print110-|mat110-0\.|table110\.|cel110-0\.)/.test(p)),...edgeArt,...deltaArt,...lampArt,...INK.filter(p=>/^ink\/(cait|jinx)-/.test(p)),...riftArt,...shanArt,'ink/city.webp','ink/banner94.webp',...Array.from({length:20},(_,i)=>'ink/puppet84-'+i+'.webp')]);
  const previous=await Promise.all((await caches.keys()).filter(k=>prior(k)&&sameArt(k)).reverse().map(k=>caches.open(k)));
  const required=[...new Set(CORE)].filter(p=>inkFonts.includes(p)||titleArt.has(p)||!artwork(p)&&!p.endsWith('.mp4'));
  await pool(required,6,async p=>{
@@ -365,6 +367,21 @@ self.addEventListener('fetch',e=>{
   }
   if(r.method!=='GET'||!r.url.startsWith(base))return;
   const path=r.url.slice(base.length).split('?')[0]||'index.html';
+  if(/^ww2\/(?:play\.html|(?:battle|three\.min|models)\.js|(?:regiments\/)?[\w-]+\.(?:png|webp))$/.test(path)){
+    e.respondWith((async()=>{
+      const key=absolute(path),cache=await caches.open(CACHE_NAME).catch(()=>null);
+      const saved=await cache?.match(key);
+      if(saved)return saved;
+      const res=await fetch(r);
+      if(cache&&res.status===200&&!res.redirected){
+        const type=res.headers.get('content-type')||'';
+        if(path.endsWith('.html')?type.includes('text/html'):path.endsWith('.js')?type.includes('javascript'):type.startsWith('image/')){
+          try{await cache.put(key,res.clone())}catch{}
+        }
+      }
+      return res
+    })());return
+  }
   if(/^ink\/(?:realms\/\d{4}|stellar\/frame\d{4}-[a-f0-9]{10}(?:-s)?)\.webp$/.test(path)){
     e.respondWith((async()=>{
       let db;const key=absolute(path);
