@@ -1890,6 +1890,79 @@
       }
       halo(x,y-1,spread*.34,3,col,r*.65)
     }
+
+    // 单只凤蝶会朝着路径转向。前后翅错拍并带有透光的翅脉。
+    for(const [x0,y0,x1,y1,x2,y2,x3,y3,col,period,span] of plan.swallowtail||[]){
+      const f=fract(t/period+.14+fract(x0*.019)),u=f*.88+.12*(.5-.5*cos(f*Math.PI)),v=1-u;
+      const x=v*v*v*x0+3*v*v*u*x1+3*v*u*u*x2+u*u*u*x3;
+      const y=v*v*v*y0+3*v*v*u*y1+3*v*u*u*y2+u*u*u*y3;
+      const dx=v*v*(x1-x0)+2*v*u*(x2-x1)+u*u*(x3-x2);
+      const dy=v*v*(y1-y0)+2*v*u*(y2-y1)+u*u*(y3-y2);
+      const phase=t*17.2+1.2*sin(t*3.7)+x0,flap=.16+.84*(.5+.5*sin(phase));
+      const fade=Math.min(1,8*life(f)),r=span*(.78+.22*sin(u*3.14));
+      if((x+span+7)*4<clip.l||(x-span-7)*4>clip.r||fade<.01)continue;
+      c.save();c.translate(x+sin(t*2.2)*2.6,y+sin(t*4.1+u*6)*2.8);
+      c.rotate(Math.atan2(dy,dx)+TAU*.25+.16*sin(t*3.2));
+      halo(0,0,r*2.6,r*1.45,col,.31*fade);over();
+      c.scale(r,r);
+      const dark='#162442',light='#ffffd5';
+      for(let side=-1;side<=1;side+=2){
+        c.save();c.scale(side*(flap+.06*side*cos(t*2)),1);
+        c.globalAlpha=.96*fade;c.fillStyle=dark;
+        c.beginPath();c.moveTo(0,0);c.bezierCurveTo(.17,-.55,.77,-.94,1,-.82);
+        c.quadraticCurveTo(1.07,-.18,.63,.07);
+        c.bezierCurveTo(.84,.29,.65,.58,.47,.51);c.lineTo(.41,.76);
+        c.lineTo(.33,.53);c.quadraticCurveTo(.12,.53,0,0);c.fill();
+        c.fillStyle=col;c.globalAlpha=fade*(.72+.26*flap);
+        c.beginPath();c.moveTo(.05,0);c.quadraticCurveTo(.32,-.59,.87,-.72);
+        c.quadraticCurveTo(.83,-.16,.53,.015);c.closePath();c.fill();
+        ellipse(.345,.22,.29,.18,.62,col,fade*.9);
+        line(.06,-.03,.78,-.51,dark,.036,.66*fade);
+        line(.06,0,.74,-.28,dark,.029,.71*fade);
+        ellipse(.55,.32,.072,.081,0,light,.99*fade);
+        ellipse(.83,-.29,.048,.064,0,light,.94*fade);
+        line(0,-.27,.14,-.5,dark,.04,.92*fade);
+        c.restore()
+      }
+      ellipse(0,.037,.062,.38,0,dark,fade);c.restore();add()
+    }
+    // 叶尖凝露积聚、坠落，触水后溅起两圈渐弱的细纹。
+    for(const [x,y,drop,rx,col=mist,period=3.8] of plan.dew||[]){
+      const v=fract((t+x*.033)/period),f=.46,impact=f+Math.min(.29,Math.sqrt(drop)/period*.061);
+      if(v<impact){
+        const a=Math.min(1,v/f),u=Math.max(0,(v-f)/(impact-f)),r=.43+a*1.4,yy=y+a*1.7+(drop-1.7)*u*u;
+        const ry=r*(1.22+u*.8);
+        ellipse(x,yy,r,ry,0,col,.49*a);
+        halo(x,yy,r*2.5,r*3.7,col,.37*a);
+        ellipse(x-.31*r,yy-.3*ry,.35*r,.34*ry,.17,white,.95*a);
+        if(v>=f)line(x,yy-ry,x,yy-ry-u*6,col,.45,.56)
+      }else{
+        const p=(v-impact)/(1-impact);
+        for(let j=0;j<2;j++){
+          const u=p-j*.14;if(u<0)continue;
+          const radius=rx*(.07+.93*u**.72);
+          c.beginPath();c.ellipse(x,y+drop,radius,radius*.215,0,0,TAU);
+          c.strokeStyle=col;c.globalAlpha=.83*(1-u)**1.9;c.lineWidth=.55-.28*u;c.stroke()
+        }
+        if(p<.29){
+          const s=p/.29;for(let j=0;j<5;j++){
+            const a=j*.4-1,r=rx*.37*a*s,h=4.5*(.36+glints[j].z);
+            ellipse(x+r,y+drop-4*h*s*(1-s),.37,.8,a*.73,col,1-s);
+          }
+          halo(x,y+drop,6,2.3,col,1-s)
+        }
+      }
+    }
+    // 从菌褶撒落的发光孢子。飘落速度和横向风随纵深错开。
+    for(const [x,y,w,h,col=white,n=25] of plan.spore||[]){
+      for(let i=0;i<(dim?n*.63:n);i++){
+        const p=specks[i+4],f=fract(p.h+t*(.102+.096*p.z));
+        const X=x+(p.x/W-.5)*w*(1+.7*f)+sin(p.a+t*1.51+f*3)*f*10;
+        const Y=y+f*h+cos(t+p.a)*1.6,alpha=life(f)**.61*(.62+.34*sin(p.a+t*2.3)),r=.27+p.z*.56;
+        if(i%3!==1)halo(X,Y,4*r,4*r,col,.78*alpha);
+        ellipse(X,Y,r,r,0,col,alpha)
+      }
+    }
     // 山海拾梦动效结束
     c.restore()
   }
