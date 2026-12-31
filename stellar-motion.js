@@ -142,6 +142,7 @@
    for(const [p,a] of [[0,'ff'],[.09,'d8'],[.22,'83'],[.46,'30'],[.72,'0d'],[1,'00']])g.addColorStop(p,color+a);
    ctx.fillStyle=g;ctx.fillRect(0,0,128,128);lightCache.set(color,canvas);return canvas
  }
+ const horizonDetail={"realm-0071":{"maple":[[84,0,195,149,"#ff864d",17]],"shimmer":[[238,117,42,15,"#baf3ff"]],"glow":[[30,34,7,"#baf3ff"],[370,60,6,"#fffdf0"]],"cross":[["bird",157,52,127,-31,9,4,0.6,"#172e44"]]},"realm-0181":{"cross":[["bird",124,58,189,-37,8,5,0.84,"#172e44"]],"fall":[[343,147,60,25,-11,0.89,"#baf3ff"],[168,183,23,11,6,0.83,"#fffdf0"]],"track":[[198,28,225,70,236,89,219,136,"#ffe499",6,0.96]],"cloud":[[241,204,113,23]]}};
  function create(parent,b,opts={}){
   const host=$el('div',layer+'z-index:3;isolation:isolate;',parent);host.className='sky-motion';
   host.dataset.land=b.id;const wing=b.id==='stellar-morpho',neo=b.illumination;
@@ -153,6 +154,7 @@
   const m=mobile();
   let live=true,playing=opts.playing!==false,t=0,raf=0,last=0,lastPaint=-1000,px=1,pX=0,pY=0,targetX=0,targetY=0;
   let butterfly,tex,signal=0,curX=0,curY=0,frames=0;
+  const localDetail=horizonDetail[b.id];
   const seed=seedFor(b.id),r=rng(seed);
   const specks=Array.from({length:m?106:168},()=>({x:W*r(),y:H*r(),a:r()*TAU,v:.3+r()*.88,z:r()**2,size:.55+r()*1.66,h:r()}));
   const glints=Array.from({length:48},()=>({x:W*r(),y:H*r(),a:r()*TAU,z:r(),s:3+r()*6}));
@@ -1874,6 +1876,20 @@
       }
       add()
     }
+    // 喷泉的水珠先向外抛射，再落回水面。不同喷头错开起落。
+    for(const [x,y,height,spread,col=mist,period=5.6] of plan.jet||[]){
+      const r=.82+.18*sin((t/period+x*.015)*TAU),n=dim?30:52;
+      for(let i=0;i<n;i++){
+        const a=specks[i],arm=((i%7)-3)/3;
+        const h=height*r*(.94-.36*Math.abs(arm)+.12*a.z);
+        const s=spread*(arm+(a.z-.5)*.12),u=fract(a.h+t*(.79+.07*a.v)*Math.sqrt(36/h));
+        const X=x+u*s,Y=y-4*h*u*(1-u),opacity=(.44+.5*a.h)*(.69+.31*life(u));
+        const dt=.029-.021*u,v=Math.max(0,u-dt);
+        line(X,Y,x+s*v,y-4*h*v*(1-v),col,.31+.48*a.z,opacity);
+        if(i%4===0)halo(X,Y,1.43,2.5,col,.77*opacity)
+      }
+      halo(x,y-1,spread*.34,3,col,r*.65)
+    }
     // 山海拾梦动效结束
     c.restore()
   }
@@ -1896,6 +1912,7 @@
           streak(ox+flip*635*u,24+(107+seed%188)*u,Math.atan2(107+seed%188,flip*635),161,color,.86*life(u),1.54)}
       }
       weather(t,key,color);air(t,neo?.style||key,color);lights(t);
+      if(localDetail)cloudSong(t,localDetail);
       if(b.id==='foyer134'&&!window.Motion136?.small()&&!window.__WSS_PERF_ECO&&window.__WSS_PARTICLES!==false)moonTide(t,window.Motion136?.tier()??2);
       for(const l of lines)flow(t,l);
       for(const o of neo?.orbits||[])orbit(t,o);
