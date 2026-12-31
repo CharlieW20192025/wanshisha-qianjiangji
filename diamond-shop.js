@@ -48,9 +48,9 @@ window.DiamondShop=(()=>{
  }
  const back=s=>s.id===0?0:s.form===4?2:1;
  const foil=i=>({gems:[0,1,2,3][i],wins:[0,15,40,80][i]});
- // 月卡的招募补给为 60/150 张，扣除另付的模拟额度后约为 2/4 钻。
+ // SVIP 开通和续费统一为 1 钻，模拟额度与胜场要求保留。
  function club(key,days){
-  const row={vip:[10,1,2],svip:[30,0,4],pokerV:[5,1,1],pokerS:[15,1,2]}[key];
+  const row={vip:[10,1,2],svip:[30,0,1],pokerV:[5,1,1],pokerS:[15,1,1]}[key];
   return row&&{wins:row[0],gems:row[days===7?1:2]}
  }
  function skin(s,c){
