@@ -9336,9 +9336,9 @@ html body :is(input,textarea,[contenteditable=true],#battle-chat-box,#battle-cha
 <script src="diamond-shop.js?v=1&tips=brocade487a7e31b3&svip=139"></script>
 <script src="court821.js?v=89a&stones=1"></script>
 <script src="relics891.js?v=river110"></script>
-<script src="credit89.js?v=92-quill1181&stones=1&double=128.1"></script>
+<script src="credit89.js?v=92-quill1181&stones=1&double=128.1&wallet=crd1"></script>
 <script src="skins89.js?v=89a&stones=1"></script>
-<script src="vault89.js?v=92-quill1181&stones=1&double=128.1&tips=brocade487a7e31b3"></script>
+<script src="vault89.js?v=92-quill1181&stones=1&double=128.1&tips=brocade487a7e31b3&wallet=crd1"></script>
 <script src="storage130.js?v=130a"></script>
 <script src="keys90.js?v=crane-edge&ops=120&river=27&race=131a"></script>
 <script src="draw89.js?v=92&items=1&stones=1&race=131a&tips=brocade487a7e31b3"></script>
@@ -10366,6 +10366,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <section hidden id="backups119"><p id="backupInfo119" role="status"></p>
 <button type="button" id="saveLocal119" hidden>保存合并前本机档</button>
 <button type="button" id="saveCloud119" hidden>保存合并前云档</button>
+<button type="button" id="reviewCredit139" hidden>核对信用额度</button>
 <button type="button" id="recover119" hidden>找回旧版覆盖前资源</button></section>
 <button type="button" id="download100" style="padding:9px;color:#ffdc91">手动恢复云端存档</button>
     <section id="login96" aria-label="跨设备登录">
@@ -34228,7 +34229,7 @@ const tutBtn1 = document.getElementById('btn-start-tutorial');
 
 <script src="companion119.js?v=1"></script>
 <script src="scholar119.js?v=1&field=138b"></script>
-<script src="union119.js?v=voyage1383&tidework=sea139a"></script>
+<script src="union119.js?v=voyage1383&tidework=sea139a&wallet=crd1"></script>
 <script src="sync-view119.js?v=1"></script>
 <script>
 // ==================== V27 CROSS-DEVICE CLOUD ACCOUNT DATABASE + MULTI-ACCOUNT SAVE ISOLATION ====================
@@ -34711,6 +34712,10 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   window.__wssJourneySlot=()=>{if(!changing&&currentUser){try{rememberLocal()}catch(e){note(e.message)}schedule()}};
   window.__wssCanWrite81=()=>!frozen95&&!changing&&(!currentUser||loadSession()?.username===currentUser);
   window.__wssScheduleAccountSync=schedule;
+  window.__wssCreditSync139=()=>{
+    if(!currentUser||changing||frozen95||!loadAccounts()[currentUser]?.net100?.key)return;
+    sync100(false,'save')
+  };
   window.addEventListener('wss-star-saved',()=>{
     try{rememberLocal();schedule()}catch(e){showToast(e.message)}
   });
@@ -36077,6 +36082,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     try{old=WssDisk130.read(localStorage,backupKey(u))}catch{}
     const usable=old?.pid96===id;
     field('recover119').hidden=!usable;
+    field('reviewCredit139').hidden=!row;
     field('saveLocal119').hidden=field('saveCloud119').hidden=!row;
     field('backupInfo119').textContent=row?'合并前两份原档 · 云端 R'+row.rev+' · '+new Date(row.at).toLocaleString()+'。在上方输入原密码，再分别保存文件。':'发现本机覆盖前的备份。';
     panel.hidden=!row&&!usable
@@ -36097,6 +36103,29 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
       field('backupInfo119').textContent='已生成合并前的'+label+'加密档。可用原密码导入。'
     })
   }
+  bindTransfer('reviewCredit139',async()=>{
+    const {u}=await authorize();
+    if(inflight100)await inflight100;
+    const a=loadAccounts()[u],id=a?.pid96,n=a?.net100,g=epoch;
+    const ready=()=>here100(u,g)&&!running100()&&Credit89.check()&&loadAccounts()[u]?.net100?.rev===n.rev;
+    if(!n?.crypt||!ready()||working100||readBusy100)throw Error('请先登录并退出对局，等待同步完成');
+    working100=true;
+    try{
+      const row=await backups119(id);
+      if(!row?.local||!row.cloud)throw Error('本机没有两份合并前原档，未修改额度');
+      const [x,y]=await Promise.all([row.local,row.cloud].map(payload=>read100(id,n,{payload})));
+      if(!ready())throw Error('存档已变化，请重新核对');
+      const card=Credit89.copy(),change=WssUnion119.review139(x.b.profile.credit89,y.b.profile.credit89,card);
+      if(!change)throw Error('未找到可确认的重复返还，额度保持不变');
+      const fmt=Credit89.fmt;
+      if(!confirm('核对合并前的两份原档后，发现旧版可能多返还了 '+fmt(change.delta)+' 游戏额度。\n当前 '+fmt(card.balance)+' → 校正后 '+fmt(card.balance-change.delta)+'\n钻石、元宝和其他进度均不变。确认校正？'))return;
+      if(!ready()||card.revision!==Credit89.read().revision)throw Error('存档已变化，请重新核对');
+      card.balance-=change.delta;card.checked139=change.checked139;
+      Credit89.trace(card,'旧版合并校正 · 扣回重复返还 '+fmt(change.delta));
+      if(!W81.persist({credit89:card}))throw Error('本机保存失败，请重试');
+      window.Vault89?.hud();schedule();showToast('额度已校正，正在同步')
+    }finally{working100=false}
+  });
   bindTransfer('recover119',async()=>{
     const {u}=await authorize();
     if(inflight100)await inflight100;

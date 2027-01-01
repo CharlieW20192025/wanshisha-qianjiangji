@@ -11,7 +11,39 @@ const config={
 const fmt=n=>(n/1000).toFixed(3),num=n=>Number(n||0).toLocaleString('zh-CN'),who=()=>String(window.__WSS_CURRENT_USER||'local');
 const fresh=()=>({issued:false,number:'',balance:0,pending:0,remainders:{},earned:{},skins:[],skin:0,first:{},ledger:[],revision:0});
 const read=()=>PROFILE.credit89||fresh(),copy=()=>structuredClone(read());
-const trace=(c,label,amount=0)=>{c.revision++;c.ledger=[{label,amount,after:c.balance,time:Date.now()},...c.ledger].slice(0,80);return c};
+// 新扣款按本机累计，独立于只显示 80 条的账单。设备标识不随账号迁移。
+let writer139;
+function device139(){
+ if(writer139)return writer139;
+ const key='wss_wallet_writer139';
+ try{
+  const old=localStorage.getItem(key);
+  if(/^[0-9a-f]{32}$/.test(old))return writer139=old;
+  writer139=salt();localStorage.setItem(key,writer139)
+ }catch{writer139??=salt()}
+ return writer139
+}
+function trace(c,label,amount=0,order){
+ const entry={label,amount,after:c.balance,time:Date.now()};
+ if(amount<0){
+  const id=device139(),writers=c.paid139={...c.paid139};
+  const row=writers[id]={spent:0,diamonds:0,yuanbao:0,...writers[id]};
+  row.spent-=amount;
+  if(order?.type==='gold')row.yuanbao+=order.qty;
+  if(order?.type==='gems'){
+   row.diamonds+=order.qty;
+   if(order.bonus)c.bonus139={...c.bonus139,[order.month+'/'+order.i]:order.bonus}
+  }
+  entry.tx139=id+':'+row.spent
+ }
+ // A pre-update payment is still evidence when it falls off the visible ledger.
+ const tail=c.ledger[79];
+ if(tail?.amount<0&&!tail.tx139){
+  const key=JSON.stringify([tail.time,tail.label,tail.amount,tail.after]);
+  c.legacy139={...c.legacy139,[key]:-tail.amount}
+ }
+ c.revision++;c.ledger=[entry,...c.ledger].slice(0,80);return c
+}
 function reward(patch,amount,title){
  const c=patch.credit89||copy();c[c.issued?'balance':'pending']+=amount;
  patch.credit89=trace(c,title+(c.issued?'':' · 待开卡'),amount)

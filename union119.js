@@ -167,6 +167,51 @@
   else if(a.daily>b.daily){out.daily=a.daily;out.dailyBest=a.dailyBest}
   return out
  }
+ // An old balance cannot compete with a post-payment balance until both
+ // include the same payments. Each writer has a monotone cumulative total.
+ function legacy139(c){
+  const rows={...c.legacy139};
+  for(const t of list(c.ledger)){
+   if(!t||t.tx139||!Number.isSafeInteger(t.amount)||t.amount>=0)continue;
+   rows[str([t.time,t.label,t.amount,t.after])]=-t.amount
+  }
+  return rows
+ }
+ function accounts139(a,b,c){
+  const pair=(x,y)=>map(x,y,(u,v)=>n(u.spent)>n(v.spent)?u:v);
+  const A=legacy139(a),B=legacy139(b),old=map(A,B,max);
+  const paid=pair(a.paid139||{},b.paid139||{});
+  const bonuses=map(a.bonus139||{},b.bonus139||{},max);
+  if(Object.keys(paid).length)c.paid139=paid;
+  if(Object.keys(old).length)c.legacy139=old;
+  if(Object.keys(bonuses).length)c.bonus139=bonuses;
+  if(a.checked139||b.checked139)c.checked139=map(a.checked139||{},b.checked139||{},max);
+  const missing=(p,seen)=>{
+   let sum=0;
+   for(const [key,cost] of Object.entries(old)){
+    if(own(seen,key))continue;
+    // A complete newer page of old statements may already have retired this row.
+    const rows=list(p.ledger).filter(t=>!t.tx139);
+    if(rows.length>=80&&JSON.parse(key)[0]<rows[79].time)continue;
+    sum+=cost
+   }
+   for(const [id,row] of Object.entries(paid))sum+=n(row.spent)-n(p.paid139?.[id]?.spent);
+   if(!Number.isSafeInteger(sum)||sum<0)throw Error('额度扣款记录异常，已保留原档');
+   return sum
+  };
+  return [missing(a,A),missing(b,B)]
+ }
+ function proceeds139(l,r,q){
+  // Independent exchanges deliver both packs, with one monthly bonus per tier.
+  const c=q.credit89;
+  if(!c?.paid139||!l.credit89||!r.credit89)return;
+  const sum=(p,key)=>Object.values(p.paid139||{}).reduce((v,row)=>v+n(row[key]),0)+
+    (key==='diamonds'?Object.values(p.bonus139||{}).reduce((v,x)=>v+n(x),0):0);
+  for(const key of ['diamonds','yuanbao']){
+   const total=sum(c,key),dx=total-sum(l.credit89,key),dy=total-sum(r.credit89,key);
+   if(dx>0&&dy>0)q[key]=Math.max(n(l[key])+dx,n(r[key])+dy)
+  }
+ }
  function credit(a,b){
   // Keep a single card's ID and payment credentials. Opening transfers pending credit.
   const c={...(a.issued&&!b.issued?a:b)};
@@ -185,7 +230,25 @@
   const carry=p=>Number.isSafeInteger(p.timeFraction)&&p.timeFraction>=0&&p.timeFraction<60000?p.timeFraction:
     Object.entries(p.remainders||{}).reduce((v,[k,t])=>v+n(t)*n(rates?.[k]),0);
   const units=p=>(n(p.balance)+n(p.pending))*60000+carry(p);
-  const chosen=max(units(a),units(b));
+  const [da,db]=accounts139(a,b,c);
+  const x=units(a)-da*60000,y=units(b)-db*60000;
+  let chosen=Math.max(x,y);
+  // A stale copy with no new receipts may contribute new play time, but
+  // cannot restore a higher unsubstantiated opening balance.
+  function ceiling(p,other,value){
+   if(!rates)return Infinity;
+   let extra=0;
+   for(const k of keys)if(own(rates,k))extra+=Math.max(0,duration(other,k)-duration(p,k))*rates[k];
+   const seen=new Set(list(p.ledger).map(str));
+   for(const row of list(other.ledger)){
+    if(row?.amount>0&&!seen.has(str(row))&&!String(row.label).startsWith('免费开卡'))extra+=row.amount*60000
+   }
+   return value+extra
+  }
+  const checkDiff=(p,t)=>Object.keys(p.checked139||{}).some(k=>!own(t.checked139||{},k));
+  if((da>0&&!db)||checkDiff(b,a))chosen=Math.min(chosen,ceiling(b,a,y));
+  if((db>0&&!da)||checkDiff(a,b))chosen=Math.min(chosen,ceiling(a,b,x));
+  if(!Number.isSafeInteger(chosen)||chosen<0)throw Error('两端累计扣款超出可用额度，已暂停合并并保留原档');
   const amount=Math.floor(chosen/60000);
   if(rates||a.timeFraction!=null||b.timeFraction!=null)c.timeFraction=chosen%60000;
   c.balance=c.issued?amount:0;c.pending=c.issued?0:amount;
@@ -520,6 +583,7 @@
   const advanced=num(l.level)===num(r.level)?num(l.exp)>num(r.exp)?l:r:num(l.level)>num(r.level)?l:r;
   const result={...cloud,profile:{...p,level:advanced.level??1,exp:advanced.exp??0},ts:Math.max(n(cloud.ts),n(local.ts))};
   const q=result.profile;
+  proceeds139(l,r,q);
   if(base&&l.twins83?.growth139&&r.twins83?.growth139)q.yuanbao=tide139.syncBalance(base.profile,l,r,q.yuanbao);
   if(l.saga129||r.saga129)q.saga129=map(l.saga129,r.saga129,max);
   q.unlockedIds=unique(r.unlockedIds,l.unlockedIds,String);
@@ -541,6 +605,21 @@
   result.star93=eq(a,b)||base&&eq(o,a)?b:base&&eq(o,b)?a:star(a,b);
   return result
  }
- const api={combine};
+ // Only suggest a correction when the two encrypted originals prove a
+ // missing charge, the merged statement still contains it and the old
+ // maximum accounts for the entire excess. Never infer debt from age.
+ function review139(a,b,current){
+  if(!a?.issued||!b?.issued||!current?.issued||a.number!==b.number||current.number!==a.number)return;
+  if(a.paid139||b.paid139||current.paid139)return;
+  const repaired=credit(a,b),high=Math.max(a.balance,b.balance),delta=high-repaired.balance;
+  if(!(delta>0&&current.balance>=high))return;
+  const left=legacy139(a),right=legacy139(b),now=legacy139(current);
+  const ids=Object.keys(repaired.legacy139||{}).filter(k=>!own(left,k)||!own(right,k));
+  if(!ids.length||ids.some(k=>!own(now,k)||own(current.checked139||{},k)))return;
+  if(ids.reduce((s,k)=>s+now[k],0)!==delta)return;
+  if(Object.keys(now).some(k=>!own(repaired.legacy139,k)))return;
+  return {delta,checked139:{...current.checked139,...Object.fromEntries(ids.map(k=>[k,now[k]]))}}
+ }
+ const api={combine,review139};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.WssUnion119=api
 })(globalThis);

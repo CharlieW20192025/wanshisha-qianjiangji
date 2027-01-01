@@ -148,12 +148,13 @@ async function pay(){
   else patch.yuanbao=PROFILE.yuanbao-q.gold;
   Club82.benefits(patch,offer)
  }else{
-  c.balance-=q.total;C.trace(c,q.label,-q.total);
+  c.balance-=q.total;C.trace(c,q.label,-q.total,q);
   if(q.type==='gems'){
    patch.diamonds=DiamondShop.balance()+q.qty+q.bonus;if(!Number.isSafeInteger(patch.diamonds))return note('钻石余额已达上限，未扣额度。');patch.source81='金库充值';c.first={...c.first,[q.i]:q.month}
   }else patch.yuanbao=PROFILE.yuanbao+q.qty
  }
  if(!saved(patch))return;
+ window.__wssCreditSync139?.();
  order=null;success(q.label+' · '+(q.key?'订阅成功':'已到账'),q.type==='gems'?'◈':q.key?'冠':'金');renderGachaView();window.WSS_EVENTS?.refreshBenefits?.()
 }
 function wear(key){
