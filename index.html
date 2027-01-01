@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="wss-version" content="140-98a76549ed51">
+<meta name="wss-version" content="140-98a76549ed51-p1">
 <style>@layer theatre140;</style>
 <script>
 window.addEventListener('keydown',function(event){
@@ -46333,5 +46333,126 @@ html body dialog#ww2-player{
 })();
 </script>
 <script src="clouds140/98a76549ed51/theatre140.js"></script>
+<style>@layer theatre140{
+/* Keep an actual support in place on a cold connection, including when a later
+   optional art request fails. Once decoded, use only the original full artwork. */
+html.realms140:not([data-arrived140~="stage-prop"]) .playbill140:before{content:""!important;position:absolute!important;inset:calc(var(--cap) - 7px) 5.7% calc(var(--feet) - 9px)!important;background:linear-gradient(0deg,#643018,#b87236 3%,#351108 6%,transparent 14% 86%,#27110b 93%,#ce8a47 97%,#6c3010),repeating-linear-gradient(1deg,#522012 0 2px,#451810 3px,#532319 4px)!important;border:1px solid #e7a54b!important;box-shadow:0 0 0 3px #391508,0 2px 0 3px #965027,inset 0 0 17px #100809,0 6px 13px #10050b91!important;border-radius:6px!important;pointer-events:none!important}
+html.realms140:not([data-arrived140~="lotus-prop"]) .lilies140 .legend-skill .chisel{background:radial-gradient(ellipse at top,#1b4770,#08243c 60%,#062938 85%)!important;border-radius:31% 31% 34% 34%/46% 46% 34% 34%!important;box-shadow:inset 0 1px 1px #ffe3a4,inset 0 -3px 2px #cf9b53,0 2px 0 #684327,0 4px 7px #041822,0 6px 8px #64e6ff70!important}
+html.realms140:not([data-arrived140~="thrones"]) .formation140 [data-atlas="thrones"],
+html.realms140:not([data-arrived140~="rebels"]) .formation140 [data-atlas="rebels"],
+html.realms140:not([data-arrived140~="council"]) .formation140 [data-atlas="council"],
+html.realms140:not([data-arrived140~="titans"]) .formation140 [data-atlas="titans"]{--order140:"令"!important}
+.formation140 .figurine140[data-atlas]:before{content:var(--order140,none)!important;display:grid!important;place-items:center!important;position:absolute!important;width:84%!important;aspect-ratio:1!important;bottom:3%!important;left:8%!important;border-radius:100%!important;color:#ffe8b6!important;font:700 calc(var(--h)*.238)/1 var(--dynasty)!important;border:2px solid #e5ae56!important;text-shadow:0 1px 3px #27140b!important;background:radial-gradient(circle,#214b55,#0a212d 59%,#d19748 60%,#f6d794 63%,#673914 65%,#8c5527 75%)!important;box-shadow:inset 0 0 7px #ffebad,0 2px 0 #6c3717,0 4px 0 #b58439,0 6px 4px #260f06aa!important;pointer-events:none!important}
+.formation140 .figurine140:is([data-atlas="rebels"],[data-atlas="titans"]):before{background:radial-gradient(circle,#9a3325,#4c1211 59%,#d19748 60%,#f6d794 63%,#673914 65%,#8c5527 75%)!important}
+html.realms140:not([data-room140~="owned"]) .puppet140 .place-skin:after,
+html.realms140:not([data-room140~="heroes"]) .mirrors140 .place-skin:after{content:""!important;position:absolute!important;inset:0!important;pointer-events:none!important;background:radial-gradient(ellipse farthest-side at 50% 30%,#34151466,#190a13f7),var(--dawn140) center center/cover!important}
+html.realms140:not([data-room140~="heroes"]) .mirrors140 .place-skin:after{background:radial-gradient(ellipse farthest-side at 50% 30%,#00364f40,#01111deb),var(--tide140) 50% 50%/cover!important}
+html.realms140:not([data-room140~="heroes"]) .mirrors140 .legend-portrait,
+html.realms140:not([data-room140~="owned"]) .puppet140 .legend-portrait{box-shadow:0 0 0 2px #e9c67b,0 0 0 6px #5e341d,0 0 0 7px #d8a55e,0 5px 32px #0c0205a1!important}
+}</style>
+<script>
+/* V140.0.1. Decode the short path from a landmark to its neighbouring scene
+   before the camera arrives. Saves and the network game use their original paths. */
+(function(){
+ 'use strict';
+ const doc=document,root=doc.documentElement,style=doc.querySelector('link[href$="theatre140.css"]');
+ if(!style||location.protocol==='file:')return;
+ const dir=new URL('realms/',style.href),loaded=new Set(),inFlight=new Map(),missed=new Map();
+ const narrow=matchMedia('(aspect-ratio < 6/5)');
+ const mark=()=>{
+   root.dataset.arrived140=Array.from(loaded).join(' ');
+   const g=groups();
+   root.dataset.room140=['owned','heroes'].filter(k=>loaded.has(g[k][0])).join(' ');
+   const url=a=>'url("'+new URL(a+'.webp',dir).href+'")';
+   root.style.setProperty('--dawn140',url(innerWidth/innerHeight<=.72?'doorway-v':'doorway'));
+   root.style.setProperty('--tide140',url('harbor'))
+ };
+ const constrained=()=>!!navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||'');
+ const groups=()=>{const alt=n=>n+(narrow.matches?'-v':'');return {
+  play:['harbor'],compass:['astrolabe','pins-clear'],online:['skyport','sky-desk'],gacha:['helios'],finance:['vault'],
+  arena:[alt('arena')],formation:[alt('warcourt'),'thrones','rebels','tallies'],pair:[alt('twinsea')],
+  owned:[narrow.matches?'camp-deep-v':'camp','stage-prop'],heroes:[alt('archive'),'lotus-prop'],
+  cards:[alt('train'),'lake','lake-sky'],rules:[alt('library'),'pearls'],achievements:[alt('bells'),'chimes'],
+  reputation:[alt('city')],workyard:[alt('yard'),'works-0'],voyage:['sunsea','junks'],fleet:['moonsea','stormsea']
+ }};
+ let queue=[],pending=0;
+ function request(k,priority){
+   if(loaded.has(k)||performance.now()<(missed.get(k)||0))return;
+   const entry=inFlight.get(k);
+   if(entry){if(priority==='high')entry.img.fetchPriority='high';return entry.job}
+   const img=new Image();
+   img.fetchPriority=priority;img.decoding='async';
+   const job=new Promise(resolve=>{
+    const done=ok=>{
+     inFlight.delete(k);
+     if(ok){
+       loaded.add(k);missed.delete(k);
+       mark()
+     }else missed.set(k,performance.now()+6000);
+     resolve()
+    };
+    img.onerror=()=>done(false);
+    img.onload=()=>{if(img.decode)img.decode().then(()=>done(true),()=>done(!!img.naturalWidth));else done(true)}
+   });
+   inFlight.set(k,{img,job});img.src=new URL(k+'.webp',dir).href;
+   return job
+ }
+ function pump(){
+   if(document.hidden||constrained())return;
+   while(pending<2&&queue.length){
+    const name=queue.shift();
+    if(loaded.has(name)||inFlight.has(name))continue;
+    const job=request(name,'low');if(job){pending++;job.finally(()=>{pending--;pump()})}
+   }
+ }
+ function prepare(key){
+   if(constrained())return;
+   const dest=groups();
+   queue=[...new Set(key.flatMap(k=>dest[k]||[]))].filter(k=>!loaded.has(k)&&!inFlight.has(k));
+   pump()
+ }
+ function now(k){
+   const list=groups()[k]||[];
+   for(const name of list)request(name,'high')
+ }
+ const near={play:['arena','heroes','owned','formation','compass'],arena:['formation'],heroes:['owned'],owned:['heroes'],cards:['rules'],voyage:['fleet'],online:['pair'],reputation:['workyard']};
+ function change(){
+   if(window.__WSS_TITLE_ACTIVE||doc.hidden)return;
+   const k=root.dataset.place;if(!k)return;
+   now(k==='duo'?'pair':k);prepare(near[k]||[])
+ }
+ function initial(){
+   if(window.__WSS_TITLE_ACTIVE)prepare(['play','arena','heroes','owned','formation','compass']);else change()
+ }
+ const hint=e=>{
+   const n=e.target?.closest?.('[data-stop],[data-dest],.legend-far,.standard140,.rail-cup,.astral140,.sky-coast,.civic-ward');
+   if(!n||e.relatedTarget instanceof Node&&n.contains(e.relatedTarget)||constrained()&&e.type!=='pointerdown')return;
+   const name=n.dataset.stop||n.dataset.dest;
+   const k=name==='ship'?'voyage':name==='battle'?'arena':name||(n.matches('.legend-far')?(root.dataset.place==='owned'?'heroes':'owned'):n.matches('.standard140')?'formation':n.matches('.astral140')?'compass':n.matches('.rail-cup')?'rules':n.matches('.sky-coast')?'pair':'workyard');
+   now(k)
+ };
+ new MutationObserver(change).observe(root,{attributes:true,attributeFilter:['data-place']});
+ function bindTroops(){
+ const troops=doc.querySelector('.maniples140');
+ if(troops)new MutationObserver(()=>{
+   if(root.dataset.place!=='formation'||!window.Passage140?.foundry)return;
+   for(const item of troops.querySelectorAll('[data-style]')){
+     const art=Passage140.foundry[item.dataset.style]?.[0];
+     if(art){item.dataset.atlas=art;request(art,'high')}
+   }
+ }).observe(troops,{childList:true});
+ }
+ if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',bindTroops,{once:true});else bindTroops();
+ for(const e of ['pointerover','pointerdown','focusin'])doc.addEventListener(e,hint,{capture:true,passive:true});
+ window.addEventListener('wss-cover-ready',initial);
+ window.addEventListener('wss-entered',change);
+ window.addEventListener('wss-hall-ready',change);
+ window.addEventListener('online',()=>{missed.clear();change()});
+ mark();narrow.addEventListener?.('change',()=>{mark();initial()});
+ matchMedia('(max-aspect-ratio:18/25)').addEventListener?.('change',mark);
+ doc.addEventListener('visibilitychange',initial);
+ if(!doc.querySelector('#wss-boot'))initial();
+})();
+</script>
 </body>
 </html>

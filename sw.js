@@ -1,5 +1,5 @@
 // 万界狂想曲 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v140-clouds98a76549ed51-r8-cache';
+const CACHE_NAME = 'wanshisha-v140-clouds98a76549ed51-p1-r8-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = 'art-b86e28730fb3';
 const isUpdatedPortrait = path => /^portraits\/(?:wss_gm_\d+|h_30|h_113|h_114|h_127|h_131|diaochan|h_167|h_169|h_184|h_185|h_226|h_227|h_228|h_229|h_230|h_231|h_300|mulan|h_342|h_344|h_345|h_347|h_423|h_426|h_453|h_475|h_555|h_581|h_599|h_602|h_605|h_608|h_649|h_685|h_689|h_692|h_712|h_722|h_787|h_788|h_791|h_837|h_846|h_864|h_920|h_938|h_973|h_979|h_997|h_1188|h_1189|h_1223|h_1248|h_1319|h_1320|h_1391|h_1437|h_1450|h_1541|h_1542|h_1543|sci_female|h_1620|h_1649|h_1650|h_1683|h_1684|h_1719|h_1722|h_1752|h_1782|h_1800|h_1804|h_1809|h_1990)\.webp$/.test(path);
@@ -147,7 +147,7 @@ async function download951(url){
    if(res.status!==200||res.redirected)throw Error('下载失败 '+url);
    if(url.endsWith('.html')||url.endsWith('.js')||url.endsWith('.css')||url.endsWith('/manifest.webmanifest')){
      const code=await res.clone().text();
-     if(url===absolute("index.html")&&!code.includes("140-98a76549ed51"))throw Error("云港首页尚未同步");
+     if(url===absolute("index.html")&&!code.includes("140-98a76549ed51-p1"))throw Error("云港首页尚未同步");
      if(url===absolute("clouds140/98a76549ed51/theatre140.js")&&!code.includes("window.RealmUI="))throw Error("云港程序尚未同步");
      if(url===absolute("clouds140/98a76549ed51/theatre140.css")&&!code.includes("--theatre-ready"))throw Error("云港样式尚未同步");
      if(url===absolute('index.html')&&(!code.includes('const FrontSix=')||(!code.includes('front_thaw')||(!code.includes('front_buy')||(!code.includes('front_stow')||(!code.includes('front_convoys')||!code.includes('齐射花 5 血')||!code.includes('云海奇谭')))))))throw Error('战时档案未同步');
