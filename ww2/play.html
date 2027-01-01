@@ -2521,6 +2521,42 @@ body #workspace-main:has(#drills21):has(#planned-order-bar:not(.hidden)) #combat
       .safety22 {font-size:11px;line-height:1.35;color:#ffe0a6}
       .safety22:empty,.warning22:empty {display:none}
     </style>
+<style>
+#modal-gameover{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#modal-gameover>.modal-warroom{display:flex;flex-direction:column;max-height:100%;min-height:0;width:min(100%,800px);overflow:hidden}
+#go-hero-banner{flex:none;padding:12px 18px}
+#go-hero-banner>div{display:grid;grid-template-columns:auto 1fr;justify-items:start;text-align:left;column-gap:15px;row-gap:4px}
+#go-hero-banner>div>div:first-child{grid-row:1/4;width:82px;height:82px;margin:0;place-self:center;display:grid;place-items:center;position:relative}
+#go-hero-banner svg{width:100%;height:100%;position:absolute;inset:0}
+#go-medal-rank{font-size:23px;line-height:1.1}
+#go-rank-badge,#go-title,#go-desc{margin:0;line-height:1.45;word-break:break-word}
+#go-report23{overflow-y:auto;overscroll-behavior:contain;flex:1 1 auto;min-height:0;touch-action:pan-y;scrollbar-gutter:stable;padding:14px 16px}
+#go-nav23{flex:none;background:#0c191f;border-top:1px solid #977649;display:flex;flex-flow:row wrap;align-items:center;justify-content:center;gap:8px;padding:12px 10px}
+#go-nav23 button{min-height:39px;font-size:14px;border-radius:4px;padding:6px 22px}
+#go-nav23 #go-save23{font-size:12px;text-align:center;line-height:1.3}
+#go-nav23 #btn-go-home23:not(.hidden)+#btn-go-continue{background:linear-gradient(110deg,#d9ae6b,#f3d59a 55%,#dbb06c);color:#211a10;border-color:#f9dda8;font-weight:800}
+@media(max-width:620px){
+#go-report23{padding:10px}
+#go-hero-banner{padding:12px}
+#go-hero-banner>div{column-gap:9px}
+#go-hero-banner>div>div:first-child{width:54px;height:54px}
+#go-medal-rank{font-size:16px}
+#go-title{font-size:17px}
+#go-rank-badge{font-size:10px;padding:2px 6px}
+#go-nav23{padding:9px;gap:6px}
+#go-nav23 button{flex:1 1 auto;font-size:13px;min-height:42px;padding:6px 9px}
+}
+@media(max-height:470px){
+#go-hero-banner{padding:5px 12px}
+#go-hero-banner>div{display:flex;flex-flow:row wrap;justify-content:center;text-align:center;gap:2px 12px}
+#go-hero-banner>div>div:first-child{display:none}
+#go-desc{flex-basis:100%;max-width:100%;font-size:11px}
+#go-title{font-size:16px}
+#go-nav23{padding:6px 10px}
+#go-nav23 button{font-size:13px;min-height:36px}
+#go-nav23 #go-save23{flex-basis:auto!important}
+}
+</style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden">
 
@@ -2836,7 +2872,7 @@ body #workspace-main:has(#drills21):has(#planned-order-bar:not(.hidden)) #combat
 
       
       <div id="tab-diplomacy" class="hidden flex-1 overflow-y-auto scrollbar-thin p-2.5 space-y-1.5">
-        <div class="text-[10px] text-slate-400 mb-1">四大阵营 · 31 独立国家 · 随时宣战/结盟/停战</div>
+        <div class="text-[10px] text-slate-400 mb-1">独立国从开局起与所有国家交战，彼此也敌对，不能停战或结盟。</div>
         <div id="diplomacy-list" class="space-y-1.5"></div>
       </div>
 
@@ -2872,7 +2908,7 @@ body #workspace-main:has(#drills21):has(#planned-order-bar:not(.hidden)) #combat
         <button data-blocfilter="allies" class="ledger-bloc-btn btn-tac px-2 py-0.5 rounded font-semibold text-blue-200">同盟阵营</button>
         <button data-blocfilter="axis" class="ledger-bloc-btn btn-tac px-2 py-0.5 rounded font-semibold text-amber-200">轴心阵营</button>
         <button data-blocfilter="comintern" class="ledger-bloc-btn btn-tac px-2 py-0.5 rounded font-semibold text-red-200">共产国际</button>
-        <button data-blocfilter="neutral" class="ledger-bloc-btn btn-tac px-2 py-0.5 rounded font-semibold text-teal-200">中立/独立</button>
+        <button data-blocfilter="neutral" class="ledger-bloc-btn btn-tac px-2 py-0.5 rounded font-semibold text-teal-200">独立国</button>
       </div>
       <div class="flex flex-wrap items-center gap-1.5 mb-2.5 text-[11px] shrink-0">
         <span class="text-slate-400">排序方式：</span>
@@ -3003,14 +3039,14 @@ body #workspace-main:has(#drills21):has(#planned-order-bar:not(.hidden)) #combat
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="bloc-mode-cards">
           <button data-blocmode="historical" data-noblocs="0" class="bloc-mode-opt text-left p-2.5 rounded-xl border bg-slate-900/95 border-amber-400">
 <div>历史阵营</div>
-<div>按剧本开战，盟国分阶段介入</div>
+<div>按剧本开战，独立国与各国交战</div>
           </button>
           <button data-blocmode="faction_war" data-noblocs="0" class="bloc-mode-opt text-left p-2.5 rounded-xl border bg-slate-900/60 border-slate-700">
-<div>阵营全面战</div><div>相同阵营结盟，其余势力直接交战</div>
+<div>阵营全面战</div><div>同阵营结盟，独立国彼此也交战</div>
 
           </button>
           <button data-blocmode="ffa" data-noblocs="1" class="bloc-mode-opt text-left p-2.5 rounded-xl border bg-slate-900/60 border-slate-700">
-<div>各自为战</div><div>独立开局，自由宣战或结盟</div>
+<div>各自为战</div><div>无预设同盟，独立国全线交战</div>
 
           </button>
         </div>
@@ -3190,7 +3226,7 @@ body #workspace-main:has(#drills21):has(#planned-order-bar:not(.hidden)) #combat
         </div>
       </div>
 
-      <div class="p-4 sm:p-5 overflow-y-auto scrollbar-thin flex-1">
+      <div id="go-report23" class="scrollbar-thin">
       <div id="go-stats" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3 text-xs"></div>
 
       
@@ -3214,11 +3250,15 @@ body #workspace-main:has(#drills21):has(#planned-order-bar:not(.hidden)) #combat
       <div class="flex flex-wrap justify-center gap-2 pt-1">
         <button id="btn-go-poster" class="btn-brass px-4 py-2 rounded-xl text-xs">🖼 生成《指挥官战绩长图》PNG</button>
         <button id="btn-go-history" class="btn-tac px-3.5 py-2 rounded-xl text-xs font-bold text-amber-200 border-amber-500/40">📜 查看历史战绩</button>
-        <button id="btn-go-continue" class="btn-tac px-3.5 py-2 rounded-xl text-xs font-bold text-emerald-300 border-emerald-500/40">继续沙盒游玩</button>
         <button id="btn-go-export" class="btn-tac px-3.5 py-2 rounded-xl text-xs font-bold text-sky-300 border-sky-500/40">⬇ 导出纪念档案</button>
         <button id="btn-go-scenario" class="btn-tac px-3.5 py-2 rounded-xl text-xs font-semibold">重选国家/剧本</button>
         <button id="btn-go-restart" class="btn-tac px-3.5 py-2 rounded-xl text-xs font-bold text-amber-200 border-amber-500/40">再战一局</button>
       </div>
+      </div>
+      <div id="go-nav23">
+        <div id="go-save23" role="status" class="hidden" style="flex-basis:100%"></div>
+        <button id="btn-go-home23" class="hidden btn-tac">返回首页</button>
+        <button id="btn-go-continue" class="btn-tac text-emerald-300">继续征战</button>
       </div>
     </div>
   </div>
@@ -3352,7 +3392,7 @@ body #workspace-main:has(#drills21):has(#planned-order-bar:not(.hidden)) #combat
       <div class="front-sub"><i></i>二战重制版<i></i></div>
       <div class="front-choices">
         <div id="title-autosave-box" class="hidden"><div></div><div id="title-autosave-info"></div></div>
-        <button id="btn-title-continue" class="hidden front-main">继续战役 <span>›</span></button>
+        <button id="btn-title-continue" class="hidden front-main">继续游戏 <span>›</span></button>
         <button id="btn-title-new" class="front-main">新建战役 <span>›</span></button>
         <div class="front-second">
           <button id="btn-title-load"><svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v12H3zM3 11h18"/></svg>战役档案</button>
