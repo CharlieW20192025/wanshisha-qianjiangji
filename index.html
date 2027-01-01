@@ -2,6 +2,17 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
+<meta name="wss-version" content="140-98a76549ed51">
+<style>@layer theatre140;</style>
+<script>
+window.addEventListener('keydown',function(event){
+ if((event.key!=='Escape'&&event.code!=='Escape')||event.isComposing||event.keyCode===229||event.defaultPrevented||event.altKey||event.ctrlKey||event.shiftKey||event.metaKey)return;
+ if(event.repeat||window.RealmUI?.escape?.(event)){
+   event.preventDefault();event.stopImmediatePropagation();
+ }
+},true);
+</script>
+<link rel="stylesheet" href="clouds140/98a76549ed51/theatre140.css">
 <script src="motion136.js?v=136e"></script>
 <script src="origin136.js?v=136h&draw=137b"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -73,7 +84,7 @@ input,textarea,[contenteditable]:not([contenteditable="false"]){-webkit-user-sel
 <link rel="manifest" href="manifest.webmanifest?v=voyage1383" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=stars-57a60d00" />
 
-<title>万界狂想曲 | V139 烽火回礼</title>
+<title>万界狂想曲 | V140 云港万象</title>
 <link rel="preload" href="festival/gifts.webp" as="image" fetchpriority="high">
 <script>if(location.protocol!=='file:')for(const i of [1,0])document.write('<link rel="preload" href="ink/puppet84-'+i+'.webp" as="image" fetchpriority="high">')</script>
 <link rel="preload" href="ink/worlds-title.webp" as="image" fetchpriority="high">
@@ -575,7 +586,7 @@ body #rename92[open]{background:linear-gradient(140deg,#213348,#0c1629 60%,#271f
    }
    if(nav)return
    const host=by('view-finance')
-   panels=[...host.children].filter(e=>e.id!=='phone-finance')
+   panels=[...host.children].filter(e=>e.id!=='phone-finance'&&!e.classList.contains('world140'))
    if(panels.length!==5){panels=null;return}
    nav=document.createElement('nav');nav.id='desk-bank92';nav.setAttribute('aria-label','九州钱庄分区')
    function select(index){
@@ -600,7 +611,11 @@ body #rename92[open]{background:linear-gradient(140deg,#213348,#0c1629 60%,#271f
    const note=by('order-stock92')
    if(note&&stock)note.textContent='当前标的　'+stock.name+'　·　现价 '+MARKET[stock.id].price.toLocaleString()
  }
- function show(i){return !nav||financeAt===i}
+ function show(i){
+   const mounted=document.querySelector('#view-finance.imagine140');
+   if(mounted)return +(mounted.dataset.teller||1)===i;
+   return !nav||financeAt===i
+ }
  function display(){
    return typeof PROFILE!=='undefined'&&typeof PROFILE?.nickname92==='string'?PROFILE.nickname92:''
  }
@@ -1528,6 +1543,11 @@ document.body.append(veil);
     const art=document.querySelector('.wss-cover-art'),title=document.querySelector('.chase-brand img');
     const url='ink/worlds-'+landscape()+'.webp';
     const start=by('btn-start-game-hero');
+    if(by('title-splash-screen')?.hasAttribute('data-jade140')){
+      const art=by('jade-art140'),logo=by('jade-name140');
+      if(ready(art)&&ready(logo)&&visible(art)&&visible(logo)&&hit(start)&&textReady())return 'jade140'+art.currentSrc;
+      show('正在点亮云港朱门');return
+    }
     if(!ready(picture(url))||!visible(art)||!getComputedStyle(art).backgroundImage.includes(url)||!visible(title)||!ready(title)){
       show('正在铺开山水与题字');return
     }
@@ -1553,6 +1573,18 @@ document.body.append(veil);
     }
     const stage=by('wss-season-stage'),layer=stage?.querySelector('.wss-custom-bg-layer.active');
     const lobby=by('lobby-screen'),play=by('btn-open-battle-drawer');
+    if(lobby?.classList.contains('city140')){
+      const p=document.querySelector('main>section[id^=view-]:not(.hidden)');
+      if(!p||!visible(p))return;
+      const landmark=lobby.querySelector('[data-stop=battle]');
+      const scene=p.id==='view-play'?'harbor':p.id==='view-online'?'skyport':'';
+      const skin=document.querySelector('link[href$="theatre140.css"]');
+      if(scene&&!ready(picture(new URL('./realms/'+scene+'.webp',skin.href).href),true)){show('正在点亮云港');return}
+      if(p.id==='view-play'&&!visible(by('account-modal'))&&!document.querySelector('dialog[open]')&&!hit(landmark)&&!hit(lobby.querySelector('.aero-sign')))return;
+      if(step===2)veil.advance('正在校准航线');
+      if(!textReady())return;
+      return 'aerocity140|'+p.id
+    }
     if(!stage?.dataset.wait1181||stage.dataset.scene92!==stage.dataset.wait1181||!layer||+getComputedStyle(layer).opacity<.98){
       show('正在展开大厅画卷');return
     }
@@ -10273,7 +10305,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <nav>
       <button id="btn-title-account"><i id="title-acct-dot"></i><span id="title-acct-label">登录</span></button>
       <button id="btn-title-music-toggle" aria-label="切换音乐"><span id="title-music-ico">♫</span><span id="title-music-label">奏响战歌</span></button>
-      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V139 更新公告</button>
+      <button id="btn-title-announcements" type="button" data-open-announcements aria-haspopup="dialog" aria-controls="game-announcements">V140 更新公告</button>
       <button id="btn-title-settings" aria-keyshortcuts="Escape" title="设置">设置</button>
     </nav>
   </div>
@@ -10361,7 +10393,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <button type="button" id="organize130" data-no-art style="flex:none;border:1px solid #81cdb599;background:#133743;color:#b7ffe9;border-radius:9px;padding:6px 11px;min-height:34px;font-weight:700">整理本机存档</button>
       <span id="usage130" role="status" style="flex:1;min-width:160px">只压缩本机副本，保留账号和进度。</span>
     </div>
-    <div class="edition121" id="edition-account121"><span>游戏版本</span> <strong translate="no">V139</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
+    <div class="edition121" id="edition-account121"><span>游戏版本</span> <strong translate="no">V140</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
 <details id="tools100"><summary>备用工具 · 直连换机、离线备份与注销</summary>
     <section hidden id="backups119"><p id="backupInfo119" role="status"></p>
 <button type="button" id="saveLocal119" hidden>保存合并前本机档</button>
@@ -10457,7 +10489,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <div class="flex items-center justify-between pb-3 border-b border-slate-700/80">
       <div>
         <h3 id="settings-heading" class="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">⚙️ 典藏设置中心</h3>
-        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V139</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="desk-install130" href="https://charliew20192025.github.io/wanshisha-qianjiangji/download/#windows" target="_blank" rel="noopener" translate="no">Windows 下载</a> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
+        <p class="text-xs text-slate-300">游戏版本 <strong id="settings-version" class="text-amber-200">V140</strong>　<button type="button" style="font-weight:bold;color:#8fe5d0;padding:5px" id="app-open104">下载 App</button> <a id="desk-install130" href="https://charliew20192025.github.io/wanshisha-qianjiangji/download/#windows" target="_blank" rel="noopener" translate="no">Windows 下载</a> <a id="check951" href="./update.html" hidden style="color:#ffdf98;text-decoration:underline;padding:6px">检查更新</a></p>
         <p id="art951" class="text-xs text-slate-300" hidden></p>
       </div>
       <div class="desk-home-actions">
@@ -10955,7 +10987,7 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
       <div class="wss-stage-bottombar">
         <div class="wss-stage-summary">
           <span class="worlds-bar"><img class="worlds-sign" src="ink/worlds-small.webp" width="486" height="162" alt="万界狂想曲" translate="no" draggable="false"></span>
-          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V139 烽火回礼</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold">V140 云港万象</span>
           <span id="admin-active-banner" class="hidden px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-extrabold">👑 掌印特权</span>
           <span id="stage-event-ticker" class="hidden lg:inline text-[11px] text-amber-100/80 truncate">📅 万境星途 · 一万场超级活动已开放，进入「万史历」追踪</span>
         </div>
@@ -12426,8 +12458,15 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
   </div>
   <div class="release-list" tabindex="0" aria-label="历次版本更新">
     <p class="release-help">当前版本与历史更新。点开版号查看更新内容。</p>
-    <div class="edition121" id="edition-news121"><span>游戏版本</span> <strong translate="no">V139</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
-    <details data-release="V139" open><summary><strong>V139</strong> 烽火回礼</summary><div class="release-note">
+    <div class="edition121" id="edition-news121"><span>游戏版本</span> <strong translate="no">V140</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
+    <details data-release="V140" open><summary><strong>V140</strong> 云港万象</summary><div class="release-note">
+      <p><b>云港朱门</b>　轻点青玉门环开始游戏。底部“经典封面”仍可进入原版封面、双城追逐和其他小游戏。</p>
+      <p><b>从云港出发</b>　点中央擂台进入牌局，点红帆船去三片海域。手机上横滑看两侧岛屿，点左上纸鹤或按住拖动可以穿梭。右上信物打开随身通行证。</p>
+      <p><b>观星台</b>　点纸鹤开房、加入，转星盘选模式。把自己的星石向心推入准备，向外拉回撤销，也能轻点操作。每桌最多八位玩家，具体人数跟随玩法。</p>
+      <p><b>随景而行</b>　群英谱的技能刻在莲台上，点将台用戏牌架展示技能。牌谱车窗可打开湖城全景，手势平移、缩放，返回时保留选牌。百工城可查看五十座工程。</p>
+      <p><b>逐层返回</b>　按一次 Esc 只离开当前层。手机可点左上方的返回。系统开启减少动态效果后会简化过场。</p>
+    </div></details>
+    <details data-release="V139"><summary><strong>V139</strong> 烽火回礼</summary><div class="release-note">
       <p id="jiangda-note"><a href="?gallery=jiangda" style="color:#a7f5df;text-decoration:underline"><b>江苏大学 · 学府路 301 号</b></a>　新增 <span id="jiangda-total">20</span> 幅校园动态画卷。沿着镜湖走到梅园，去五棵松等车，在西山操场追一场晚霞。试试翻到毕业那天，看学士帽飞上天空。万境画集现有 1,494 幅独立画面。</p>
       <p id="metro-note"><b>现代苏州</b>　新增 <span id="metro-total">70</span> 幅动态画卷。<a href="?gallery=metro" style="color:#91eafa;text-decoration:underline">城市脉动 · 50 景</a>，跟着高铁穿过晨雾，在金鸡湖看一场无人机灯光秀。<a href="?gallery=district" style="color:#91eafa;text-decoration:underline">苏州新区 · 20 景</a>，沿狮山路看落日，穿过科技城，一路走到太湖边。</p>
       <p id="suzhou-note"><b>苏州 · 姑苏风物</b>　<a href="?gallery=suzhou" style="color:#91efe3;text-decoration:underline">看 <span id="suzhou-total">50</span> 幅苏州动态新景</a>。从平江路的檐下听雨，到金鸡湖边看华灯初上。水巷人家、咫尺园林、古城烟月、湖山四时、姑苏新韵各十景。</p>
@@ -18571,6 +18610,7 @@ function renderReputationView() {
   const q = ((document.getElementById('rep-search') || {}).value || '').trim().toLowerCase();
   const list = REPUTATION_PROJECTS.filter(p => (repCatFilter === 'all' || p.cat === repCatFilter) && (!q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.cat.includes(q)));
 
+  window.RealmUI?.shelf('workyard',list);
   listQuery(grid,repCatFilter,q);
   if(!putPage(grid,Desk92.page('rep','rep-projects-grid',list,renderReputationView).map(p => {
     const cnt = (PROFILE.repProjects && PROFILE.repProjects[p.id]) || 0;
@@ -18969,6 +19009,14 @@ function paintAchievements139() {
   });
 
   filtered.sort((a,b)=>rank(a)-rank(b));
+  if(window.RealmUI){
+    const tally={};
+    for(const a of eligible85()){
+      const c=tally[a.cat]??={n:0,done:0,can:0};
+      c.n++;if(rank(a)!==1)c.done++;if(rank(a)===0)c.can++
+    }
+    RealmUI.bells(tally);RealmUI.shelf('achievements',filtered)
+  }
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / Desk92.count('ach')));
   if (achPage > totalPages) achPage = totalPages;
@@ -24537,7 +24585,14 @@ const Court70=(()=>{
   for(const id of ['c70-config','c70-info'])document.getElementById(id).onkeydown=e=>e.stopPropagation();
   paint()
  }
- return {identity,deal,start,pref,draft,briefing,display,ally,related,guard,onHit,startTurn,endTurn,death,result,order,aiOrder,canSeize,priority,known,record,bar,paint,bind,showBattle,enhanced,name,orders}
+ function select140(mode,id,role){
+  if(!identity(mode)||!Object.hasOwn(books,id)||role&&!roster(mode,id).includes(role))return false;
+  const changed=pref().id!==id||pref().role!==role;
+  if(changed){PROFILE.court70={...PROFILE.court70,id,role};saveProfile()}
+  if(changed||lobbyMode!==mode)document.querySelector('#mode-selector [data-mode="'+mode+'"]').click();
+  paint();return true
+ }
+ return {identity,deal,start,pref,draft,briefing,display,ally,related,guard,onHit,startTurn,endTurn,death,result,order,aiOrder,canSeize,priority,known,record,bar,paint,bind,showBattle,enhanced,name,orders,books,roster,rosterInfo,select140}
 })();
 function roomSeat(mode,pos){
   if(mode==='tome')return pos*2;
@@ -30795,6 +30850,7 @@ function jumpToHeroUnlockSource(hid,goalIndex) {
     switchTab('reputation');
     const inp = document.getElementById('rep-search');
     if (inp) { inp.value = r.jumpQuery || ''; repCatFilter = 'all'; renderReputationView(); }
+    window.RealmUI?.project?.();
     showToast(r.projName ? `🏛️ 已定位声望工程【${r.projName}】！` : `🏛️ 已跳转至九州声望殿！`);
   } else {
     switchTab('gacha');
@@ -30977,6 +31033,7 @@ function drawCompendium139() {
   const showFront=filtered.length>=4&&filtered.every(h=>!!h.front);
   const frontOrder=[2178,2179,2180,908,927,922];
   if(showFront)filtered.sort((a,b)=>frontOrder.indexOf(a.id)-frontOrder.indexOf(b.id));
+  window.RealmUI?.shelf('heroes',filtered);
   const perPage=showFront?6:Desk92.count('hero');
   const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
   if (compPage > totalPages) compPage = totalPages;
@@ -31148,6 +31205,7 @@ function renderCardCodex() {
   const list = pool.filter(d => (cardFilterCat === 'all' || d.cat === cardFilterCat) && (!q || d.name.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q) || d.series137?.includes(q)));
   listQuery(document.getElementById('card-codex-grid'),cardFilterCat,q,onlyNew);
   PaintSalon110.setPool(list);
+  window.RealmUI?.shelf('cards',list.map(d=>({...d,amount:(d.slot?({weapon:'武器',mount:'坐骑',armor:'防具',treasure:'宝物'})[d.slot]:DeckPlan.names[d.pool]||'传说')+' · '+copies(d)})));
   putPage(document.getElementById('card-codex-grid'),Desk92.page('cards','card-codex-grid',list,renderCardCodex).map(d => {
     const cat = CAT_MAP[d.cat];
     return `<div class="hero-art-card rounded-xl imperial-panel p-3 flex items-start gap-3 hover:border-amber-400/70"><button type="button" class="codexBtn110" data-illustration110="${d.id}" aria-label="试演${d.name}"><span class="wss-card-emblem shrink-0 !m-0 print110 codex110" style="${CardShow.faceArt(d.id)}" aria-hidden="true"></span></button><div class="min-w-0 flex-1"><div class="flex items-center justify-between gap-1.5"><span class="text-xs sm:text-sm font-extrabold text-amber-200 truncate" style="font-family:var(--font-serif-imp)">${d.name}</span><span class="text-[9px] px-1.5 py-0.5 rounded font-bold ${cat.badge} shrink-0">${cat.name}</span></div><p class="text-[11px] text-slate-300 mt-1.5 leading-relaxed">${d.desc}</p><p style="color:#c8aa71;font-size:10px;margin-top:5px">${d.series137?'新 · '+d.series137+' · ':''}${d.slot?({weapon:'武器',mount:'坐骑',armor:'防具',treasure:'宝物'})[d.slot]:DeckPlan.names[d.pool]||'传说'} · ${copies(d)}</p></div></div>`;
@@ -31185,14 +31243,14 @@ const WssRoom = (() => {
     try{client.channel.send(typeof data==='string'?data:JSON.stringify(data));return true}catch{return false}
   };
   const broadcast=(data,except)=>{for(const c of members.values())if(c!==except)sendTo(c,data)};
-  let roster=[];
+  let roster=[], myOrbit=0;
   function refresh(){
     if(!host)return seats();
     const list=party();
     other=list[0]?.hero||0;
     ready=!!list.length&&list.every(c=>c.channel&&c.hero&&c.ready);
     roster=list.map(c=>({id:c.hero,ready:c.ready,online:!!c.channel}));
-    broadcast({type:'roster',list:roster});
+    list.forEach((c,i)=>sendTo(c,{type:'roster',list:roster,me:i+1}));
     seats();
   }
   function restoreAsk(){
@@ -31337,6 +31395,18 @@ const WssRoom = (() => {
       roster.map((c,i)=>`${i+2}席 ${hero(c.id)?.n||'选将中'} ${!c.online?'掉线':c.ready?'✓':'…'}`).join('　');
     
     $('p2p-room-panel').classList.toggle('hidden',!connected()&&!active());
+    // Only expose public lobby state. Player identities and hand data stay in the session.
+    if(window.RealmUI)try{
+      const remoteGuest=!host&&!!(connected()||roster.length||other);
+      const seats=[{id:remoteGuest?other:+sel.value,online:!remoteGuest||!!connected(),ready:true},...roster];
+      const me=remoteGuest?(myOrbit||-1):0;
+      RealmUI.seats({me,host,joined:!!connected(),code:room,limit:capacity(),joint:!!joint.route(),active:!!inSession(),
+        seats:seats.map((c,i)=>{
+          const h=hero(i===me?+sel.value:c?.id);
+          return {name:h?.n||'选将中',art:h?getHeroPortrait(h):'',online:c?.online===true,ready:i===me&&i>0?ready:c?.ready===true}
+        })})
+    }catch(e){console.warn('Observatory',e)}
+
   }
   const picker139=(()=>{
     const native=$('room-hero'),toggle=document.createElement('button'),box=document.createElement('dialog');
@@ -31428,11 +31498,12 @@ const WssRoom = (() => {
     const old=Number($('room-hero').value)||selectedLobbyHeroId;
     pool=pool||Ink137.forms(HeroPrison.pool());
     const valid=pool.some(h=>h.id===old),sel=picker139.set(pool,valid?old:0);
-    if(!valid&&!host){ready=false;seats()}
+    if(!valid&&!host)ready=false;
+    seats();
     if(connected())send(seatMessage());
   }
   function disconnect(){
-    generation++; clearTimeout(timer);clearTimeout(retry);clearTimeout(paintTimer);paintTimer=null;members.clear();roster=[];
+    generation++; clearTimeout(timer);clearTimeout(retry);clearTimeout(paintTimer);paintTimer=null;members.clear();roster=[];myOrbit=0;
     link=null; p2pChannel=null;lastSeen=0; peer?.destroy();peer=null;p2pConn?.close();p2pConn=null;
     other=0;room='';token='';ready=false;tries=0;
     $('room-invite').hidden=true;$('room-code').textContent='';window.WssRooms119?.clear();
@@ -31560,7 +31631,7 @@ const WssRoom = (() => {
       if(gen!==generation)return;
       if(host){
         clearTimeout(timer);
-        $('room-invite').hidden=false;$('room-code').textContent=room;
+        $('room-invite').hidden=false;$('room-code').textContent=room;seats();
         if(!connected())status('等待好友加入');
       }else if(!connected())attach(p.connect(key,{reliable:true}));
     });
@@ -31788,7 +31859,7 @@ const WssRoom = (() => {
       leave(false);showToast('好友已离开房间');return
     }
     if(m.type==='roster'&&!host&&Array.isArray(m.list)&&m.list.length<roomLimit8){
-      roster=m.list;seats();return;
+      roster=m.list;myOrbit=Number.isInteger(m.me)&&m.me>0&&m.me<=roster.length?m.me:-1;seats();return;
     }
     if(typeof m.type==='string'&&m.type.startsWith('joint-'))return joint.receive(m,client);
     if(m.type==='seat'&&!inSession()&&hero(m.id)){
@@ -31880,7 +31951,7 @@ const WssRoom = (() => {
     };
     $('room-retry').onclick=()=>{if(inSession()&&!host&&!connected()&&room)open(false,room,true);else if(!inSession())$('room-join').click()};
     $('room-share').hidden=false;
-    $('room-hero').onchange=()=>send(seatMessage());
+    $('room-hero').onchange=()=>{send(seatMessage());seats()};
     modes.onchange=()=>{if(!inSession()){ready=false;for(const c of members.values())c.ready=false;refresh();if(host)send(seatMessage())}};
     $('btn-p2p-host').onclick=()=>manual(true);
     $('btn-p2p-join-open').onclick=()=>$('p2p-remote-sdp').focus();
@@ -31960,6 +32031,7 @@ window.advanceDreamcoreSeason = () => applyDreamcoreSeason(_seasonIdx + 1);
 
 let _prevTabName = null;
 function switchTab(tab) {
+  try{window.RealmUI?.before(tab)}catch{}
   if(_prevTabName==='play'&&tab!=='play')BattleSync138.flush();
   const changed = _prevTabName !== null && _prevTabName !== tab;
   _prevTabName = tab;
@@ -31980,7 +32052,7 @@ function switchTab(tab) {
     }
   });
   if(tab==='play'&&G&&!G.over&&!document.getElementById('battle-screen').classList.contains('hidden')){document.body.classList.add('wss-in-battle');WssMotion.battlePaint()}
-  if(changed)applyDreamcoreSeason(_seasonIdx+1);
+  if(changed&&!window.RealmUI?.on())applyDreamcoreSeason(_seasonIdx+1);
   document.querySelectorAll('.nav-btn').forEach(btn => {
     const active = btn.dataset.tab === tab;
     const nextClass = active
@@ -32002,9 +32074,10 @@ function switchTab(tab) {
   if (tab === 'cards') renderCardCodex();
   if (tab === 'rules'&&!document.getElementById('rchap-skills50')?.classList.contains('hidden')) renderRulesSkillGrid();
   window.Layout121?.show(tab,changed);
+  try{window.RealmUI?.show(tab,changed)}catch(e){console.warn('RealmUI',e)}
   if(changed){
     const panel=document.getElementById('view-'+tab);
-    if(panel)WssMotion.enter(panel)
+    if(panel&&!window.RealmUI?.on())WssMotion.enter(panel)
   }
   if(changed&&!matchMedia('(pointer:coarse),(max-width:760px)').matches&&!WssMotion.reduced()&&!WssMotion.eco())Motion136.frame(()=>{
     if(currentTab!==tab)return;
@@ -34393,7 +34466,8 @@ const tutBtn1 = document.getElementById('btn-start-tutorial');
       if (by('wss-boot') || document.body.classList.contains('wss-zen-bg') ||
           by('title-splash-screen')?.matches('.title-exiting:not(.title-hidden)')) return;
       if (dialogs.length) {
-        if (dialogs.length !== 1 || !fromGame(dialogs[0])) return;
+        // The top dialog owns pause, back, or cancel. Do not stack a global pause on it.
+        if(window.RealmUI?.mounted()||dialogs.length !== 1 || !fromGame(dialogs[0])) return;
       } else {
         if (document.querySelector('.wss-popover-menu:not(.hidden),#wss-skill-cutin:not(.hidden),#phone-sheet:not([hidden]),.dragging-card')) return;
         if(visible(by('wss-bg-gallery-modal'))&&(visible(by('waPeek'))||visible(by('waPrefs'))))return;
@@ -34407,6 +34481,8 @@ const tutBtn1 = document.getElementById('btn-start-tutorial');
         if ([...document.querySelectorAll('body > [id$="-modal"]:not(.hidden)')].some(el =>
             !['settings-modal','response-modal','target-card-picker-modal','gameover-modal'].includes(el.id) && visible(el))) return;
       }
+      if(!dialogs.length&&window.RealmUI?.on()&&document.documentElement.dataset.place&&!window.__WSS_TITLE_ACTIVE&&
+        (document.documentElement.dataset.place!=='play'||document.querySelector('.sky-tools:not([hidden]),[data-interrupt]:not([hidden])')))return;
       consume(e);
       openSettings();
     },true);
@@ -37354,6 +37430,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     });
 
     if (!list.length) {
+      window.RealmUI?.shelf('owned',[]);
       grid.innerHTML = '';
       document.getElementById('pages92-owned')?.remove();if (emptyEl) emptyEl.classList.remove('hidden');
       return;
@@ -37361,6 +37438,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
     if (emptyEl) emptyEl.classList.add('hidden');
 
     list=Ink137.forms(list);
+    window.RealmUI?.shelf('owned',list);
     const markup = Desk92.page('owned','owned-heroes-grid',list,renderOwnedHeroesTab).map(h => {
       const f = (typeof FACTION_MAP !== 'undefined' && FACTION_MAP[h.f]) ? FACTION_MAP[h.f] : { name: '群雄', color: '#b45309' };
       const isPurchased = !starterSet.has(h.inkForm137?1174:h.id);
@@ -42343,6 +42421,7 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
   // PV、弹窗、大厅与后台均停止追逐，回到封面后沿用原场景时间。
   const panels=['account-modal','settings-modal'].map(id=>document.getElementById(id)).filter(Boolean);
   function chaseActive(){
+    if(splash.hasAttribute('data-jade140'))return false;
     return !document.getElementById('ww2-player')?.open&&!document.getElementById('crane-edge')?.open&&!document.getElementById('show89')?.open&&!document.getElementById('lampGarden')?.open&&splash.classList.contains('classic-open')&&!document.hidden&&
       !splash.classList.contains('title-hidden')&&!splash.classList.contains('title-exiting')&&
       !document.getElementById('game-announcements').open&&panels.every(p=>p.classList.contains('hidden'));
@@ -44851,7 +44930,7 @@ const HandTools = (() => {
     cleanups.push(()=>mode.classList.remove('phone-open'));
   }
   function setupFinance(){
-    Desk92.finance();const finance=by('view-finance'), groups=Array.from(finance.children);
+    Desk92.finance();const finance=by('view-finance'), groups=Array.from(finance.children).filter(x=>!x.classList.contains('world140'));
     const jump=mount(finance,groups[0],'<div id="phone-finance"></div>');
     const market=groups[1],list=market.firstElementChild,trade=market.lastElementChild;
     ['总览','行情','交易','存款基金','借贷挂单','产业','持仓'].forEach((name,i)=>{
@@ -46253,5 +46332,6 @@ html body dialog#ww2-player{
  for(const id of ['ww2-cover','gate-ww2'])document.getElementById(id).addEventListener('click',open);
 })();
 </script>
+<script src="clouds140/98a76549ed51/theatre140.js"></script>
 </body>
 </html>
