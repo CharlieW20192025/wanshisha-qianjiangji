@@ -2501,7 +2501,9 @@ function frame(now){
   while(acc>=1/30){
    acc-=1/30;
    if(g.phase==='live'){
+    const beforeKills=g.kills;
     tick(g,map,1/30,fx);
+    if(g.kills>beforeKills)WssRoom.hit('star',g.kills-beforeKills);
     if(g.phase!=='live'){
       // 只在战斗结束的这一帧结算，读取存档和重开战报不会再发奖。
       let prize='';

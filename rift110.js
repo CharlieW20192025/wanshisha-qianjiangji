@@ -300,8 +300,10 @@ function create(host,api){
   const dt=prev?Math.min(.105,(now-prev)/1000):0;prev=now;clock+=paused?0:dt;
   let battleOn=screen==='battle',live=battleOn&&g.phase==='live'&&!paused;
   if(live){
+   const beforeKills=g.kills;
    simTime+=dt*g.speed;
    while(simTime>=S.STEP&&g.phase==='live'){S.tick(g,S.STEP,render.fx);simTime-=S.STEP}
+   if(g.kills>beforeKills)WssRoom.hit('star',g.kills-beforeKills);
    if(g.phase!=='live'){
     if(ui.skill!=null)clear();
     if(g.mode==='endless'&&g.completed>=5&&!g.badge&&api.owner()){

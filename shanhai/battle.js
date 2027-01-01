@@ -733,7 +733,7 @@ function cast(r,c,delayed=false,paid=0){
  recordStep(r,t,delayed);
  if(r.fleet&&!delayed)S.fleet.resonate(r,t,op);
  if(blade)b.blades=(b.blades||0)+1;
- b.played++;if(c.link&&!delayed)b.fusions=(b.fusions||0)+1;r.stat.plays++;
+ b.played++;if(typeof WssRoom!=='undefined')WssRoom.hit('sea');if(c.link&&!delayed)b.fusions=(b.fusions||0)+1;r.stat.plays++;
  if(!r.gale)b.link=Math.min(6,b.link+1);
  else{
   // 实付气力才计入自然默契。每类只记一次，牌面、船令和反读独立结算。

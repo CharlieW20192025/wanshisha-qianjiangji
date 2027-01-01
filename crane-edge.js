@@ -729,7 +729,9 @@ function tick(now){
   }
   while(acc>=frameMs&&s.phase==='fight'){
     const c=control();
+    const beforeHits=s.stats.hits;
     C.step(s,c);acc-=1000/60;
+    if(s.stats.hits>beforeHits)WssRoom.hit('edge',s.stats.hits-beforeHits);
     painter.consume(s,s.events);events(s.events);
   }
   painter.tick(painter.elapsedMs*.001);painter.elapsedMs=0;painter.draw(s,look());

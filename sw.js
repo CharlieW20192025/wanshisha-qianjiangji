@@ -1,5 +1,5 @@
 // 万界狂想曲 | 主程序和影片一起更新。仅管理本游戏的缓存。
-const CACHE_NAME = 'wanshisha-v139-crd1-cranewing1-ww2b054be4fa-scrollstay3-yard6a-hd2177-universe134-origin134-origin134b-origin134c-origin134d-origin134e-origin134f-origin134g-gate134-mail4-album2-brocade487a7e31b3-lp54aa5df6dd-qfe5d5da53a8-cache';
+const CACHE_NAME = 'wanshisha-v139-r8-crd1-cranewing1-ww2b054be4fa-scrollstay3-yard6a-hd2177-universe134-origin134-origin134b-origin134c-origin134d-origin134e-origin134f-origin134g-gate134-mail4-album2-brocade487a7e31b3-lp54aa5df6dd-qfe5d5da53a8-cache';
 // Refresh only the revised Gemini portraits, retaining other cached art.
 const PORTRAIT_REVISION = 'art-b86e28730fb3';
 const isUpdatedPortrait = path => /^portraits\/(?:wss_gm_\d+|h_30|h_113|h_114|h_127|h_131|diaochan|h_167|h_169|h_184|h_185|h_226|h_227|h_228|h_229|h_230|h_231|h_300|mulan|h_342|h_344|h_345|h_347|h_423|h_426|h_453|h_475|h_555|h_581|h_599|h_602|h_605|h_608|h_649|h_685|h_689|h_692|h_712|h_722|h_787|h_788|h_791|h_837|h_846|h_864|h_920|h_938|h_973|h_979|h_997|h_1188|h_1189|h_1223|h_1248|h_1319|h_1320|h_1391|h_1437|h_1450|h_1541|h_1542|h_1543|sci_female|h_1620|h_1649|h_1650|h_1683|h_1684|h_1719|h_1722|h_1752|h_1782|h_1800|h_1804|h_1809|h_1990)\.webp$/.test(path);
@@ -171,6 +171,8 @@ async function download951(url){
      if(loanMarker&&!code.includes(loanMarker))throw Error('钱庄授信组件尚未同步 '+url);
      const proofTide={"index.html": "crane-edge.js?v=voyage1383", "crane-core.js": "function pressureTide(", "crane-edge.js": "case 'tide-seal':", "crane-selection.css": ".tideForks", "crane-road.js": "function patrolMove(", "crane-horizon.js": "function voyage(", "crane-smith.js": "s.mode===7&&s.cleared>=24", "crane-tactics.js": "q.current||q.edict", "crane-vault.js": "d.tidal.flawless", "crane-view.js": "tideQuay(c,s)", "union119.js": "e.tidal="}[url.slice(base.length)];
      const wingProof={'crane-edge.js':'function tuneSurface(dt)','crane-view.js':'function releaseArt()','crane-edge.css':'#match.covered::before','index.html':'flow=138a&perf=wing1'}[url.slice(base.length)];
+     const room8Proof={'index.html': 'const roomLimit8=', 'saga129.js': 'g.players[Number(id.slice(3))]', 'saga-view129.js': "WssRoom.act('gate'", 'school-data119.js': '房号支持 2～8 台设备', 'crane-edge.js': "WssRoom.hit('edge'", 'rift110.js': "WssRoom.hit('star'", 'star93.js': "WssRoom.hit('star'", 'twins83.js': "WssRoom.hit('ink'", 'shan113.js': "WssRoom.hit('shan'", 'shanhai/battle.js': "WssRoom.hit('sea'"}[url.slice(base.length)];
+     if(room8Proof&&!code.includes(room8Proof))throw Error('联机资源尚未更新 '+url);
      const walletProof={'index.html':'wallet=crd1','credit89.js':'function device139()','vault89.js':'__wssCreditSync139','union119.js':'function accounts139('}[url.slice(base.length)];
      if(walletProof&&!code.includes(walletProof))throw Error('额度同步资源尚未更新 '+url);
      if(wingProof&&!code.includes(wingProof))throw Error('鹤刃行优化资源尚未同步 '+url);

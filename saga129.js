@@ -208,13 +208,13 @@ const Saga129=(()=>{
   }
   function assign(p,idx){
     const s=G?.saga129,a=G?.players?.[idx];
-    if(!s?.ready||s.tome||!s.level||p!==G.players[0]||!Action67.current(p)||Action67.busy(p)||!a?.alive||!guard(a))return false;
+    if(!s?.ready||s.tome||!s.level||!p?.isHuman||!guard(p)||!Action67.current(p)||Action67.busy(p)||!a?.alive||!guard(a))return false;
     s.gate=a.idx;return true;
   }
   const bite=s=>s.level?Math.max(0,s.level+1+Number(s.fury===2)-s.bulwark):0;
   function stance(p,pursuit){
     const s=G?.saga129;
-    if(!s?.ready||s.tome||p!==G.players[0]||!Action67.current(p)||Action67.busy(p))return false;
+    if(!s?.ready||s.tome||!p?.isHuman||!guard(p)||!Action67.current(p)||Action67.busy(p))return false;
     s.pursuit=!!pursuit;return true;
   }
   const drumCost=(s,p)=>p.idx===0&&s.free?0:2;
@@ -251,7 +251,7 @@ const Saga129=(()=>{
     if(id==='pen0'||id==='pen1'){ink(s,-1);write(p,s,colors[+id[3]])}
     else if(id==='flip'){ink(s,-2);s.color=s.color==='朱'?'玄':'朱';armour(p,1);drawCards(p,1)}
     else if(id==='ward'){ink(s,-3);const a=weak(true);healPlayerWithOverflow(a,2,true,p);drawCards(a,1)}
-    else if(id.startsWith('cut')){ink(s,-3);await dealDamage(p,g.players[+id[3]],2,'normal')}
+    else if(id.startsWith('cut')){ink(s,-3);await dealDamage(p,g.players[Number(id.slice(3))],2,'normal')}
     else if(id==='drum'){p.strat-=drumCost(s,p);if(p.idx===0)s.free=false;spark(s,p,'擂鼓')}
     else if(id==='torch'){p.strat-=2;light(s,1);armour(weak(true),1);s.bulwark++}
     else if(id==='borrow'){light(s,-1);await dealDamage(p,g.players[3],s.kit===2?5:3,'fire')}
@@ -401,7 +401,7 @@ const Saga129=(()=>{
     const h=g.players[0],prior={round:s.prior.round+g.round,dmg:s.prior.dmg+(h.dmgDealt||0),kills:s.prior.kills+(g.humanKills||h.killsCount||0)};
     const sagaCarry={level:s.level,stage:s.stage+1,ink:s.ink,pages:s.pages,hits:s.hits,seen:s.seen,prior,buddy:g.players[2].hero.id,orders:s.orders};
     SagaView129.close();
-    startMatch(h.hero.id,'tome',{sagaCarry});
+    startMatch(h.hero.id,'tome',{...(g.isOnlineMatch?g.extraOpts:{}),sagaCarry});
     if(G===g){s.next=true;SagaView129.camp()}
   }
   function total(g){

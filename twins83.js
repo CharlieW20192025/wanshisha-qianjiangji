@@ -641,7 +641,7 @@ function play(i,t){
  if(s.done||c==null||!usable(p,c)||((c===0||c===5)&&(!t?.hp||t===p||c===5&&!t.hand.length)))return;
  p.hand.splice(i,1);s.pick=-1;
  let msg=p.name+' → '+(t?t.name+' · ':'')+cards[c][0];
- if(p===s.me)p.cardsPlayed=(p.cardsPlayed||0)+1;
+ if(p===s.me){p.cardsPlayed=(p.cardsPlayed||0)+1;WssRoom.hit('ink')}
  p.types[c]=true;if(c===2)p.heals++;if(c===4)p.draws++;
  if(c===5&&p.red!==t.red)p.breaks++;
  if(t===s.lord)p.threat+=3;
@@ -3970,7 +3970,7 @@ function damage(t,n,skill=false){
  t.hp-=n;t.flash=.095;
  if(dealt>0)theatre94.emit(run,t.hp<=0?(t.boss?'boss':'ko'):'hit',t,angle(run,t),t.hp<=0?(t.boss?155:Math.min(86,t.rad*2+44)):Math.min(55,t.rad+31));
  if(t.hp>0)return;
- const r=run;r.kills++;spoils139(r);Journey109.down(r,t);if(!skill)r.charge=Math.min(100,r.charge+(t.tiny ? .24 : [.68,.64,.6][r.rank]));
+ const r=run;r.kills++;WssRoom.hit('tide');spoils139(r);Journey109.down(r,t);if(!skill)r.charge=Math.min(100,r.charge+(t.tiny ? .24 : [.68,.64,.6][r.rank]));
  r.chain=r.t<(r.chainEnd||0)?r.chain+1:1;r.chainEnd=r.t+1.55;r.high=Math.max(r.high||0,r.chain);skyKill(r,t);
  if(r.chain===10||r.chain%25===0)theatre94.emit(r,'chain',r);
  if(r.chain%25===0){r.orbs.forEach(o=>o.pull=true);fx('num',r,'#fff494',28,.9,0,{text:r.chain+' 连斩'})}

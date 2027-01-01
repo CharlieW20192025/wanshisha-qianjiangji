@@ -11843,9 +11843,15 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
         </button>
       </div>
 
+      <style>
+      #room-rival{font-size:13px;line-height:1.55;max-height:10em;overflow:auto}
+      #duel #room-mode{width:100%;max-width:100%}
+      #battle-screen #opponents-row[data-wide8]{overflow:auto!important;max-height:42dvh!important;overscroll-behavior:contain;touch-action:pan-y;grid-auto-rows:max-content!important;align-content:start!important}
+      @media(max-width:940px) and (orientation:landscape){#battle-screen #opponents-row[data-wide8]{max-height:37dvh!important}}
+      </style>
       <div id="duel" class="imperial-panel rounded-2xl p-5 space-y-4">
         <div class="duel-head">
-          <div><h2>好友对战 <small>1 对 1</small></h2><p>双方各选一将，客席准备后由房主开战。 <button type="button" class="roomHelp119" data-school119="online">联机教程</button></p></div>
+          <div><h2>好友联机 <small>2～8 人</small></h2><p>房号、链接和扫码均可组队，手动直连限 2 人。请全员更新后准备。 <button type="button" class="roomHelp119" data-school119="online">联机教程</button></p></div>
           <strong id="p2p-status-badge" role="status">未连接</strong>
         </div>
         <div class="duel-tools">
@@ -11853,8 +11859,21 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
           <div class="duel-line"><input id="room-input" autocapitalize="characters" autocomplete="off" placeholder="8 位房间号或邀请链接" aria-label="房间号或邀请链接"><button id="room-join">加入房间</button></div>
           <div id="room-invite" hidden>
             <div class="duel-line"><b id="room-code"></b><button id="room-copy">复制房号</button><button id="room-share">邀请链接</button><button type="button" id="room-qr119" aria-haspopup="dialog">扫码入房</button></div>
-            <p>发给好友后请保持此页打开。双方需使用支持好友对战的版本。</p>
+            <p>请房主保持页面打开。朋友可从手机或电脑输入房号，或扫码加入。</p>
           </div>
+          <label class="duel-line"><span>房间玩法</span><select id="room-mode" style="flex:1;min-width:0;color:#f8e5b8;background:#162438;border:1px solid #96774a;border-radius:8px;padding:8px;font-size:14px">
+            <optgroup label="好友对战">
+              <option value="1v1">双人单挑</option><option value="3p">三人混战 · 缺位补人机</option>
+              <option value="doudizhu">斗地主 · 房主当地主</option>
+            </optgroup>
+            <optgroup label="组队与阵营战">
+              <option value="pair">并肩抗敌 · 2～8 人对等量人机</option><option value="5p">五人身份 · 主忠先入席</option>
+              <option value="8p">八人身份 · 主忠先入席</option><option value="guozhan">国战双将 · 联军</option>
+              <option value="boss">挑战魔神 · 联军</option><option value="endless">血战到底 · 组队闯关</option>
+              <option value="tome">天书乱斗 · 携卷三关</option><option value="nian">年兽讨伐 · 合力守岁</option>
+            </optgroup>
+          </select></label>
+          <p id="room-size8" style="color:#b6e3ef;font-size:13px;line-height:1.55;margin:4px 0"></p>
           <div class="duel-line"><span>我的武将</span><select id="room-hero" aria-label="我的武将"></select></div>
           <div class="duel-line"><span id="room-rival">等待好友选将</span><button id="room-retry" hidden>重连</button><button id="room-leave">离开房间</button></div>
         </div>
@@ -14386,8 +14405,8 @@ const Atlas = (() => {
   play('beauty_trap','随机弃目标1手牌。红色则你回1血，满血改获1甲；黑色则其失2甲。',(a,t)=>{const c=take(t);if(c){discard(c);if(c.color==='red'){if(wounded(a))heal(a);else ward(a)}else t.shield-=2}},useful);
   play('flee_best','清空判定区。未出杀则回1血，满血或已出杀改摸2。',a=>{purge(a);if(a.slashesUsed>0||!wounded(a))gain(a,2);else heal(a)},a=>a.delayed.length?17:a.slashesUsed?10:healValue(a)||10);
   play('borrow_arrows','取至多2张杀或箭，找不到摸1。本回合出杀次数+1。',a=>{if(!find(a,isCut,2))gain(a);cutQuota(a)});
-  play('burn_camps','其他角色各失2甲，无甲者改受1层灼烧。',a=>{for(const t of clockwisePlayers(a,false))if(!G.saga129||!Saga129.ally(a,t)){if(t.shield)t.shield-=2;else mark(a,t,'burn')}});
-  play('flood_seven','其他角色各退回1件装备并失1谋；无装备改受冰霜。',a=>{for(const t of clockwisePlayers(a,false))if(!G.saga129||!Saga129.ally(a,t)){const c=gear(t)[0];if(c){t.hand.push(strip(t,Saddle137.existing(t,c)));addStrat(t,-1)}else mark(a,t,'frost')}});
+  play('burn_camps','其他角色各失2甲，无甲者改受1层灼烧。',a=>{for(const t of clockwisePlayers(a,false))if(!onlineFriendly(a,t)&&(!G.saga129||!Saga129.ally(a,t))){if(t.shield)t.shield-=2;else mark(a,t,'burn')}});
+  play('flood_seven','其他角色各退回1件装备并失1谋；无装备改受冰霜。',a=>{for(const t of clockwisePlayers(a,false))if(!onlineFriendly(a,t)&&(!G.saga129||!Saga129.ally(a,t))){const c=gear(t)[0];if(c){t.hand.push(strip(t,Saddle137.existing(t,c)));addStrat(t,-1)}else mark(a,t,'frost')}});
 
   // 延时牌只结算一次。对自己使用的灾变采用风险与收益判定。
   judge('frostbite','施加冰霜，黑色判定额外令本回合出杀次数−1。',(p,c)=>{mark(null,p,'frost');if(c.color==='black')cutQuota(p,-1)});
@@ -14498,7 +14517,7 @@ const Atlas = (() => {
   play('three_talents','手中每有1种牌类摸1牌，最少2，最多4。',a=>gain(a,Math.max(2,Math.min(4,new Set(a.hand.map(group)).size))));
   play('four_gates','弃目标防具并削甲，削甲数为其装备数加1，最多4。',(a,t)=>{t.shield-=Math.min(4,1+gear(t).length);disarm(t,'armor')},(a,t)=>t.equips.armor||t.shield?9:0);
   play('five_tigers','手牌最多的另外两人各出杀，否则各随机弃2手牌。',async(a,t,c)=>{
-    const match=G,targets=clockwisePlayers(a,false).filter(x=>!G.saga129||!Saga129.ally(a,x)).sort((x,y)=>y.hand.length-x.hand.length).slice(0,2);
+    const match=G,targets=clockwisePlayers(a,false).filter(x=>!onlineFriendly(a,x)&&(!G.saga129||!Saga129.ally(a,x))).sort((x,y)=>y.hand.length-x.hand.length).slice(0,2);
     for(const p of targets){
       if(G!==match||G.over)break;
       if(!p.alive||!p.hand.length)continue;
@@ -14521,7 +14540,7 @@ const Atlas = (() => {
     const match=G;
     for(const t of near(a)){
       if(G!==match||G.over||!a.alive)break;
-      if(!t.alive||(G.saga129&&Saga129.ally(a,t)))continue;
+      if(!t.alive||onlineFriendly(a,t)||(G.saga129&&Saga129.ally(a,t)))continue;
       plan(a);await harm(a,t,1,'trick',c);
     }
   });
@@ -19841,7 +19860,7 @@ function passDelayedCard(fromPlayer, dc) {
 }
 function isIronChainTarget(actor, p) {
   if (!p || !p.alive || p === actor) return false;
-  if (G.saga129 && Saga129.ally(actor, p)) return false;
+  if (onlineFriendly(actor,p)||G.saga129 && Saga129.ally(actor, p)) return false;
   if (G.court70) return !(Court70.ally(actor, p) && Court70.known(p, actor));
   if (['boss', 'doudizhu', 'guozhan'].includes(G.mode) && isDyingAlly(actor, p)) return false;
   return true;
@@ -21054,8 +21073,8 @@ function chooseLimit134(t,lamps){
  const rebHp=Math.min(3,t.maxHp||6),rebX=Math.max(0,(t.maxHp||6)-rebHp),rebDraw=Math.min(3,1+Math.floor(rebX/2));
  const blmX=Math.max(0,(t.maxHp||6)-1),blmDraw=Math.min(5,Math.max(1,blmX));
  if(WssRoom.remote(t)){
-   if(lamps)return WssRoom.ask(who+' · '+name+'（限定技）','体力 '+t.hp+'。'+effect+note,[{label:'发动「'+name+'」',value:true},{label:skip,value:false}],false);
-   return WssRoom.ask(who+' · '+name+'（限定技）','体力 '+t.hp+'。'+result+effect+note,[
+   if(lamps)return WssRoom.ask(t,who+' · '+name+'（限定技）','体力 '+t.hp+'。'+effect+note,[{label:'发动「'+name+'」',value:true},{label:skip,value:false}],false);
+   return WssRoom.ask(t,who+' · '+name+'（限定技）','体力 '+t.hp+'。'+result+effect+note,[
      {label:'新生：回至 '+rebHp+' 血 · 2 甲 · 摸 '+rebDraw+' 牌 · 冷却 −1',value:'rebirth'},
      {label:'绝绽：回至 1 血 · 2 甲 · 摸 '+blmDraw+' 牌 · 清冷却 · 双绽并重置月下与听雨',value:'bloom'},
      {label:skip,value:false}
@@ -21367,7 +21386,7 @@ const Dream134=(()=>{
    const scene=G;
    if(WssRoom.remote(a)){
      const items=choices.filter(v=>!v.off).map(v=>({label:v.title+' · '+(heat?v.price+' · ':'')+v.text,value:v.value}));
-     return WssRoom.ask(title,summary,items.concat({label:'取消',value:null}),false)
+     return WssRoom.ask(a,title,summary,items.concat({label:'取消',value:null}),false)
    }
    if(!a.isHuman&&!(scene.humanLab134&&scene.players[0]===a))return Promise.resolve(ai());
    if(scene.saga129)SagaView129.close();
@@ -23009,7 +23028,7 @@ function hasSkill(p,eff){
   return p.hero.s.some(hit)||!!p.subHero?.s.some(hit)||!!p.derivedSkills?.some(hit)
 }
 function getHeroDisplayName(p) { if(p.blessUntil891)return (p.form137==='nine_yin'?'玄卷判官·':'孙宏祥·赐福')+Math.max(1,p.blessUntil891-G.round)+'轮';return p.subHero ? `${p.hero.n}·${p.subHero.n}` : p.hero.n; }
-function getHumanViewIdx() { if(G?.onlineGuest)return 1; return (G && G.mode === 'hotseat' && G.players[G.turnIdx].isHuman) ? G.turnIdx : 0; }
+function getHumanViewIdx() { if(G?.onlineGuest)return G.localSeat; return (G && G.mode === 'hotseat' && G.players[G.turnIdx].isHuman) ? G.turnIdx : 0; }
 function addLog(html, cls = 'text-slate-300') {
   if(G?.lab112){G.logs.unshift({html,cls,id:++G.logSeq});if(G.logs.length>32)G.logs.pop();return}
   if (!G) return;
@@ -23195,7 +23214,14 @@ function calcSeatDistance(fromIdx, toIdx) {
   const bi = alive.findIndex(p => p.idx === toIdx);
   if (ai < 0 || bi < 0) return 0;
   const raw = Math.abs(ai - bi);
-  const baseRing = Math.min(raw, alive.length - raw);
+  // In a co-op line, allies do not block the only adjacent enemy.
+  let baseRing = Math.min(raw, alive.length - raw);
+  if(G.isOnlineMatch&&(onlineSides()||G.mode==='boss'||G.mode==='doudizhu'||G.saga129)&&!onlineFriendly(alive[ai],alive[bi])){
+    const foes=alive.filter(p=>p===alive[ai]||!(G.saga129?Saga129.ally(alive[ai],p):onlineFriendly(alive[ai],p)));
+    if(!foes.includes(alive[bi]))foes.push(alive[bi]);
+    const distance=Math.abs(foes.indexOf(alive[ai])-foes.indexOf(alive[bi]));
+    baseRing=Math.min(distance,foes.length-distance);
+  }
   const target = G.players[toIdx];
   const actor = G.players[fromIdx];
   let defMod = 0, offMod = 0;
@@ -24144,7 +24170,7 @@ const Trial67=(()=>{
 const Action67=(()=>{
  const pending=new WeakSet();
  const current=p=>!!(G&&!G.over&&p?.alive&&G.phase==='play'&&G.players[G.turnIdx]===p);
- const target=(p,t)=>!!(t?.alive&&t!==p&&G.players[t.idx]===t&&(!G.saga129||!Saga129.ally(p,t)));
+ const target=(p,t)=>!!(t?.alive&&t!==p&&G.players[t.idx]===t&&!onlineFriendly(p,t)&&(!G.saga129||!Saga129.ally(p,t)));
  async function run(p,fn,...args){
   if(!current(p)||pending.has(p))return;
   pending.add(p);
@@ -24259,9 +24285,10 @@ const Court70=(()=>{
  }
  function display(p){
   if(!G?.court70)return p.role;
-  return G.adminGodView||known(p,G.players[0])?p.role:'未明'
+  return G.adminGodView||known(p,G.players[getHumanViewIdx()])?p.role:'未明'
  }
  function related(a,b){
+  if(onlineSides())return onlineFriendly(a,b);
   if(G?.saga129)return Saga129.ally(a,b);
     if(G?.court70)return ally(a,b);
   return a.hero.f===b.hero.f||a.role===b.role&&a.role!=='豪杰'
@@ -24358,8 +24385,8 @@ const Court70=(()=>{
    addLog('误斩忠臣 · 主公失去'+n+'张手牌','text-rose-300')
   }
  }
- function result(){
-  const c=G.court70,a=live(),human=G.players[0];
+ function result(human=G.players[0]){
+  const c=G.court70,a=live();
   if(c.flag){
    for(const team of ['青岚','赤霄']){
     if(c.score[team]>=3||a.length&&a.every(x=>x.role===team))return [human.role===team,team+'胜利 · '+(c.score[team]>=3?'三次守旗':'敌盟覆灭')+'　青 '+c.score.青岚+' : '+c.score.赤霄+' 赤']
@@ -24421,13 +24448,13 @@ const Court70=(()=>{
  const name=id=>books[id][0];
  function record(won){
   const c=G.court70;if(!c)return;
-  const key=G.mode+'-'+c.id+'-'+G.players[0].role;
+  const key=G.mode+'-'+c.id+'-'+G.players[getHumanViewIdx()].role;
   const stats={...PROFILE.court70?.stats},prev=stats[key];
   stats[key]={n:(Number(prev?.n)||0)+1,w:(Number(prev?.w)||0)+Number(!!won)};
   PROFILE.court70={...PROFILE.court70,stats}
  }
  function progress(){
-  const c=G.court70,p=G.players[0];
+  const c=G.court70,p=G.players[getHumanViewIdx()];
   if(c.flag)return '青 '+c.score.青岚+' : '+c.score.赤霄+' 赤 · '+(c.holder==null?'待夺旗':(c.holder+1)+'席持旗');
   if(enhanced()&&p.role==='内奸')return '忠'+(c.seals&1?'✓':'○')+' 反'+(c.seals&2?'✓':'○')+(G.mode==='8p'?(p.spyKill70?' 斩✓':' 斩○'):'')+' · 余'+live().length+'席';
   return p.role+' · 余'+live().length+'席'
@@ -24435,7 +24462,7 @@ const Court70=(()=>{
  function bar(){
   const b=document.getElementById('c70-status'),c=G.court70;
   attr138(b,'hidden',!c);if(!c)return;
-  const me=G.players[0];text138(b,progress()+(enhanced()&&!me.issued70&&me.alive?' · '+orders[me.role][0]:'')+' ›');
+  const me=G.players[getHumanViewIdx()];text138(b,progress()+(enhanced()&&!me.issued70&&me.alive?' · '+orders[me.role][0]:'')+' ›');
   attr138(b,'title',briefing(c.id,me.role,G.mode));
   const t=document.getElementById('match-mode-badge');
   text138(t,(G.mode==='8p'?'八人 · ':'五人 · ')+name(c.id));
@@ -24451,13 +24478,13 @@ const Court70=(()=>{
  }
  function showBattle(){
   const match=G,c=match?.court70;if(!c)return;
-  const p=match.players[0],d=document.getElementById('c70-info'),ok=enhanced()&&p.alive&&!p.issued70&&!match.over;
+  const p=match.players[getHumanViewIdx()],d=document.getElementById('c70-info'),ok=enhanced()&&p.alive&&!p.issued70&&!match.over;
   const text=c.id==='balance'?(p.roleRevealed?'身份已公开':'你的身份尚未公开，发动身份令将亮明身份。'):'';
   d.innerHTML='<div class="c70-top"><h3>'+name(c.id)+' · '+p.role+'</h3><button type="button">返回战局</button></div><section><small>你的目标　 /　'+progress()+'</small><p>'+briefing(c.id,p.role,match.mode)+'</p>'+
     (ok?'<button class="c70-gold" id="c70-cast" '+(!Action67.current(p)||Action67.busy(p)?'disabled':'')+'>'+orders[p.role][0]+' · '+(c.flag?'驰援'+(support(p).idx+1)+'席':'每局限一次')+'</button>':p.issued70?'<b>本局身份令已使用</b>':'')+
     '<small>'+text+'</small></section>'+details(c.id,match.mode);
   d.querySelector('button').onclick=()=>d.close();
-  const cast=d.querySelector('#c70-cast');if(cast)cast.onclick=()=>{d.close();if(G===match)order(p)};
+  const cast=d.querySelector('#c70-cast');if(cast)cast.onclick=()=>{d.close();if(G===match)G.onlineGuest?WssRoom.act("order"):order(p)};
   if(!d.open)d.showModal()
  }
  function paint(){
@@ -24510,8 +24537,21 @@ const Court70=(()=>{
   for(const id of ['c70-config','c70-info'])document.getElementById(id).onkeydown=e=>e.stopPropagation();
   paint()
  }
- return {identity,deal,start,pref,draft,briefing,display,ally,related,guard,onHit,startTurn,endTurn,death,result,aiOrder,canSeize,priority,known,record,bar,paint,bind,showBattle,enhanced,name,orders}
+ return {identity,deal,start,pref,draft,briefing,display,ally,related,guard,onHit,startTurn,endTurn,death,result,order,aiOrder,canSeize,priority,known,record,bar,paint,bind,showBattle,enhanced,name,orders}
 })();
+function roomSeat(mode,pos){
+  if(mode==='tome')return pos*2;
+  if((mode==='boss'||mode==='nian')&&pos>=3)return pos+1;
+  return pos;
+}
+function isOnlinePair(mode,opts){return mode==='3p'&&opts.pair===true}
+function onlineSides(){
+  return G?.isOnlineMatch&&(isOnlinePair(G.mode,G.extraOpts)||['endless','guozhan'].includes(G.mode));
+}
+function onlineFriendly(a,b){
+  return G?.isOnlineMatch&&!a.isDragon&&!b.isDragon&&
+    (onlineSides()?a.isHuman===b.isHuman:G.mode==='boss'?!a.isBoss&&!b.isBoss:G.mode==='doudizhu'?a.role===b.role:false);
+}
 function startMatch(heroId, mode, extraOpts = {}) {
   if(heroId===Ink137.pick.id){heroId=1174;extraOpts={...extraOpts,inkStart137:true}}
   if(extraOpts.p2HeroId===Ink137.pick.id)extraOpts={...extraOpts,p2HeroId:1174,inkSecond137:true};
@@ -24527,12 +24567,12 @@ function startMatch(heroId, mode, extraOpts = {}) {
     openHeroModal(heroId);
     return;
   }
-  const id70=Court70.identity(mode)?Court70.pref().id:null;
+  const id70=Court70.identity(mode)?(extraOpts.isOnlineMatch?'balance':Court70.pref().id):null;
   initAudio(); playSfx('era');
   const hero = !fixedHero&&heroId===1174&&extraOpts.inkStart137?Ink137.dark:ALL_HEROES.find(h => h.id === heroId) || ALL_HEROES[0];
   let players = [], startIdx = 0;
 
-  if (mode === 'hotseat' || extraOpts.isOnlineMatch) {
+  if (mode === 'hotseat' || extraOpts.isOnlineMatch&&mode==='1v1') {
     const p2Hero = extraOpts.inkSecond137&&extraOpts.p2HeroId===1174?Ink137.dark:ALL_HEROES.find(h => h.id === extraOpts.p2HeroId) || ALL_HEROES[1];
     players = [makePlayerObj(0, true, hero, '玩家1', true, null, hero.hp), makePlayerObj(1, true, p2Hero, '玩家2', true, null, p2Hero.hp)];
   } else if (mode === 'guozhan') {
@@ -24580,6 +24620,44 @@ function startMatch(heroId, mode, extraOpts = {}) {
     if (isIdentity) startIdx = id70==='flag'? shuffle(players.filter(p=>mode==='8p'||p.role==='青岚'))[0].idx:players.findIndex(p => p.role === '主公');
   }
 
+  if(extraOpts.isOnlineMatch&&mode!=='1v1'){
+    // Seat 3 is reserved for the beast/boss; tome allies sit at even indices.
+    const guests=extraOpts.party.map(id=>id===Ink137.pick.id?Ink137.dark:ALL_HEROES.find(h=>h.id===id));
+    if(guests.some(h=>!h))return;
+    const team=[hero,...guests],pool=shuffle(ALL_HEROES.filter(h=>!team.some(x=>x.id===h.id)));
+    if(isOnlinePair(mode,extraOpts)){
+      players=team.concat(pool.slice(0,team.length)).map((h,i)=>{
+        const ally=i<team.length;
+        return makePlayerObj(i,ally,h,ally?'联军':'敌军',true,null,h.hp);
+      });
+    }else if(mode==='endless'){
+      players[1].idx=team.length;
+      players.splice(1,0,...guests.map((h,i)=>makePlayerObj(i+1,true,h,'挑战者',true,null,h.hp+1)));
+    }else{
+      if(id70){
+        // Keep the original role counts. Seat allies before rivals.
+        const roles=players.slice(1).map(p=>p.role).sort((a,b)=>Number(b==='忠臣')-Number(a==='忠臣'));
+        players.slice(1).forEach((p,i)=>p.role=roles[i]);
+      }
+      guests.forEach((h,i)=>{
+        const idx=roomSeat(mode,i+1);
+        if(mode==='guozhan'){
+          const sub=pickSubHeroFor(h);
+          const p=makePlayerObj(idx,true,h,FACTION_MAP[h.f].name,true,sub,Math.ceil((h.hp+sub.hp)/2));
+          if(sub.f===h.f)p.shield++;
+          if(i===0)players[idx]=p;else players.splice(idx,0,p);
+        }else{
+          const role=mode==='tome'?'执卷者':mode==='nian'?'守岁人':mode==='boss'?'联军':players[idx].role;
+          players[idx]=makePlayerObj(idx,true,h,role,!id70,null,h.hp);
+          if(mode==='tome'&&i>0){
+            const foe=pool.find(f=>!players.some(p=>p.hero.id===f.id));
+            players.push(makePlayerObj(idx+1,false,foe,'守卷者',true,null,foe.hp));
+          }
+        }
+      });
+      players.forEach((p,i)=>p.idx=i);
+    }
+  }
   if(extraOpts.tutorial){
     const tutor={...ALL_HEROES.find(x=>x.id===21),n:'演武陪练',hp:8,q:'legendary',s:[],relief:0};
     players[1]=makePlayerObj(1,false,tutor,'陪练',true,null,tutor.hp);
@@ -24603,7 +24681,7 @@ function startMatch(heroId, mode, extraOpts = {}) {
   TurnWait.cancel();
   window.phoneBoard?.close();
   G = {
-    rate85:mode==='doudizhu'?Honor85.mainRate():1,mode, players, custom81:!!W81.match(mode,extraOpts), deck: preparedDeck86, deckInitSize: 0, discard: [], turnIdx: startIdx, round: 1, streak: 0, isTutorial: !!extraOpts.tutorial, tutStep: 0, isOnlineMatch: !!extraOpts.isOnlineMatch,
+    rate85:mode==='doudizhu'&&!extraOpts.isOnlineMatch?Honor85.mainRate():1,mode, players, custom81:!!W81.match(mode,extraOpts), deck: preparedDeck86, deckInitSize: 0, discard: [], turnIdx: startIdx, round: 1, streak: 0, isTutorial: !!extraOpts.tutorial, tutStep: 0, isOnlineMatch: !!extraOpts.isOnlineMatch,
     phase: 'prepare', eraEvent: null, selectedCardUid: null, selectedDiscardUids: new Set(),
     pendingSkill: null, logs: [], logSeq: 0, over: false, _dmgDepth: 0, extraOpts
   };
@@ -24656,11 +24734,12 @@ function startMatch(heroId, mode, extraOpts = {}) {
   document.getElementById('gameover-modal').classList.add('hidden');
 
   const modeLabels = { '5p':'👑 五人身份', 'tome':'天书乱斗', 'nian':'年兽讨伐', '8p':'🏛️ 八人身份', 'guozhan':'🏮 国战双将', 'doudizhu':'🐉 斗地主 ×'+G.rate85, 'boss':'👹 挑战Boss', 'endless':'🔥 血战到底', '3p':'⚔️ 三人乱斗', '1v1':'⚡ 1v1单挑', 'hotseat':'👥 双人同屏' };
+  if(extraOpts.pair)modeLabels[mode]='并肩抗敌 · '+players.length/2+' 对 '+players.length/2;
   document.getElementById('match-mode-badge').textContent = (modeLabels[mode] || mode)+(G.custom81?' · 自定义':'');
   document.getElementById('match-streak-badge').classList.toggle('hidden', mode !== 'endless');
   document.getElementById('match-streak-badge').textContent = '连胜: 0';
   addLog(`⚔️ 【${modeLabels[mode]}】开启！${G.isOnlineMatch?'房主':'你'}操控【${getHeroDisplayName(players[0])}】(${players[0].role}) 出战！`, 'text-amber-300 font-semibold');
-  if(G.court70)addLog(Court70.name(id70)+' · '+Court70.briefing(id70,players[0].role,mode),'text-amber-100');
+  if(G.court70&&!G.isOnlineMatch)addLog(Court70.name(id70)+' · '+Court70.briefing(id70,players[0].role,mode),'text-amber-100');
   if(G.trial67){addLog(G.trial67.rule,'text-amber-200');showToast(G.trial67.rule)}
   if(chapter){
     document.getElementById('match-mode-badge').textContent='鹤引 '+(extraOpts.crane+1)+'/3 · '+chapter.title;
@@ -25787,14 +25866,14 @@ function advanceTurn() {
   // 召龙会直接让出行动。若突袭仍待结算，先回收手牌，再进入插队回合。
   const outgoing=G.players[G.turnIdx];
   if(outgoing?.alive&&Ink137.pending(outgoing)){
-    const scene=G;scene.phase='end';return Ink137.grade(outgoing).then(()=>{if(G===scene&&!G.over&&G.players[G.turnIdx]===outgoing)advanceTurn()})
+    const scene=G;scene.phase='end';return Ink137.grade(outgoing).then(()=>{if(G===scene&&!G.over&&G.players[G.turnIdx]===outgoing)advanceTurn()}).catch(err=>{if(err!==TurnWait.cancelled)console.error(err)})
   }
   if(outgoing?.alive&&Fox136.active(outgoing)){
     const scene=G;
     scene.phase='end';
     return Fox136.settle(outgoing).then(()=>{
       if(G===scene&&!G.over&&G.players[G.turnIdx]===outgoing)advanceTurn()
-    })
+    }).catch(err=>{if(err!==TurnWait.cancelled)console.error(err)})
   }
   // 1. Process Dragon Summon Extra-Turn Queue (Dragon Turn -> Summoner Extra Turn)
   if (Array.isArray(G.extraTurnQueue) && G.extraTurnQueue.length > 0) {
@@ -25852,13 +25931,14 @@ async function triggerDragonTurnSkill(dragon) {
   addLog(`🐉 【${dragon.hero.n}】发动专属龙技【${sp.skName}】！`, 'text-rose-300 font-extrabold');
   spawnFloat(dragon.idx, `🐉${sp.skName}`, 'text-rose-300');
   if (sp.eff === 'dragon_flame') {
+    const dragonMatch = G;
     for (const en of enemies) {
-      if (!en.alive || G.over) continue;
-      const dodgeIdx = en.hand.findIndex(c => CARD_MAP[c.id] && CARD_MAP[c.id].eff === 'dodge');
-      if (dodgeIdx >= 0) {
-        G.discard.push(en.hand.splice(dodgeIdx, 1)[0]);
-        spawnFloat(en.idx, '弃闪避龙息', 'text-sky-300');
-      } else {
+      if (!en.alive || G !== dragonMatch || G.over) continue;
+      const dodged = await requestCardFromPlayer(en, 'dodge', `🐉 ${dragon.hero.n}【${sp.skName}】`, '是否打出【闪】躲避 1 点火焰龙息？', { actor: dragon, dmg: 1, dmgType: 'fire' });
+      if (G !== dragonMatch || G.over) return;
+      if (dodged) {
+        spawnFloat(en.idx, '闪避龙息', 'text-sky-300');
+      } else if (en.alive) {
         await dealDamage(dragon, en, 1, 'fire');
       }
     }
@@ -26460,6 +26540,7 @@ function isDyingAlly(rescuer, target) {
   if (!rescuer || !target || rescuer.isDragon || target.isDragon) return false;
   if (rescuer.idx === target.idx) return true;
   if(G.saga129)return Saga129.ally(rescuer,target);
+  if(onlineSides())return onlineFriendly(rescuer,target);
   if(G.court70)return Court70.ally(rescuer,target);
   if (G.mode === 'boss') return !rescuer.isBoss && !target.isBoss;
   if (G.mode === 'doudizhu') return rescuer.role === '农民' && target.role === '农民';
@@ -26624,13 +26705,14 @@ async function handleDyingCore134(target,killer) {
       return;
     }
 
-    if (G.mode === 'endless' && !target.isHuman) {
+    if (G.mode === 'endless' && !target.isHuman && !target.isDragon) {
       G.streak++;
       document.getElementById('match-streak-badge').textContent = `连胜: ${G.streak}`;
-      const human = G.players[0]; human.hp = Math.min(human.maxHp, human.hp + 2); drawCards(human, 2);
+      const human=G.players[0];
+      for(const p of G.players)if(p.isHuman&&p.alive){p.hp=Math.min(p.maxHp,p.hp+2);drawCards(p,2)}
       const nextH = shuffle(ALL_HEROES.filter(h => h.id !== human.hero.id))[0];
-      const nextE = makePlayerObj(1, false, nextH, `第${G.streak + 1}关强敌`, true, null, nextH.hp + Math.floor(G.streak / 3));
-      drawCards(nextE, 4); musterHero(nextE); G.players[1] = nextE; playSfx('win');
+      const nextE = makePlayerObj(target.idx, false, nextH, `第${G.streak + 1}关强敌`, true, null, nextH.hp + Math.floor(G.streak / 3));
+      drawCards(nextE, 4); musterHero(nextE); G.players[target.idx] = nextE; playSfx('win');
       addLog(`🔥 连胜 ${G.streak}！回复2血摸2牌，【${nextH.n}】登场！`, 'text-amber-300 font-extrabold');
       renderAllBattle(); return;
     }
@@ -26648,10 +26730,15 @@ function checkWinCondition() {
   if(G.trial67?.id==='escort'&&!G.players[1].alive)return finishMatch(false,'护送失败 · 使节阵亡');
   if(G.trial67&&G.mode!=='boss'&&!human.alive)return finishMatch(false,G.trial67.name+' · 主将阵亡');
   if(G.court70){const r=Court70.result();if(r)finishMatch(...r);return}
-  if (G.mode === 'endless') { if (!human.alive) finishMatch(G.streak > 0, `血战止步！达成 ${G.streak} 连胜！`); return; }
+  if(onlineSides()&&G.mode!=='endless'){
+    if(!alive.some(p=>p.isHuman))finishMatch(false,'联军全灭');
+    else if(!alive.some(p=>!p.isHuman))finishMatch(true,'联军获胜！');
+    return;
+  }
+  if (G.mode === 'endless') { if (!alive.some(p=>p.isHuman)) finishMatch(G.streak > 0, `血战止步！达成 ${G.streak} 连胜！`); return; }
   if (G.mode === 'boss') {
     if (!G.players[3].alive) finishMatch(true, '联军胜利！成功讨伐魔神 Boss！');
-    else if (!G.players.slice(0, 3).some(p => p.alive)) finishMatch(false, '联军全灭！');
+    else if (!G.players.some(p => !p.isDragon&&!p.isBoss&&p.alive)) finishMatch(false, '联军全灭！');
     return;
   }
   if (G.mode === 'doudizhu') {
@@ -26678,7 +26765,7 @@ function finishMatch(humanWon, title) {
   if(G.saga129)Saga129.total(G);
   Blessing891.finish();G.over = true;
   document.getElementById('review112')?.close();
-  if(G.isOnlineMatch)WssRoom.finish(humanWon);
+  if(G.isOnlineMatch)WssRoom.finish(humanWon,title);
   TurnWait.cancel();
   window.phoneBoard?.close();
   renderCraneChoice(humanWon);
@@ -26708,7 +26795,7 @@ function finishMatch(humanWon, title) {
   checkDailyReset();
   WssJourney.state();
   PROFILE.matchesPlayedToday++;
-  const humanP = G.players[G.onlineGuest?1:0];
+  const humanP = G.players[G.onlineGuest?getHumanViewIdx():0];
   const hDmg = humanP ? (humanP.dmgDealt || 0) : 0;
   const hKills = G.humanKills || (humanP ? (humanP.killsCount || 0) : 0);
   const hRole = humanP ? humanP.role : '';
@@ -26817,7 +26904,7 @@ function finishMatch(humanWon, title) {
 
 function askHumanResponse(title, desc, validCards, owner = null) {
   if(G?.saga129)SagaView129.close();
-  if(WssRoom.remote(owner))return WssRoom.cards(title,desc,validCards);
+  if(WssRoom.remote(owner))return WssRoom.cards(owner,title,desc,validCards);
   return TurnWait.wait((resolve, active) => {
     const modal = document.getElementById('response-modal');
     document.getElementById('response-title').textContent = title;
@@ -27008,6 +27095,10 @@ async function playCard67(actor, card, target = null) {
   if(actor.cardsPlayed===4)checkAwakeningAndMissions(actor,'card');
   if (def.cat !== 'basic') actor.nonBasicPlayed = (actor.nonBasicPlayed || 0) + 1;
   if (actor.isHuman) WssRoom.stat(actor,'cardsPlayed');
+  if(actor.idx===0&&!G.isOnlineMatch&&!G.lab112){
+    if(G.trial67)WssRoom.hit('trial');
+    if(G.extraOpts?.crane!=null)WssRoom.hit('crane');
+  }
   if (hasSkill(actor, 'suit_resonance')) {
     if (actor.lastSuitPlayed) {
       if (actor.lastSuitPlayed !== card.suit && !actor.suitDiffTriggered) {
@@ -27301,7 +27392,7 @@ async function resolvePlayedEffect(actor,card,target,stab=false){
     setCenterCard(card, getHeroDisplayName(actor), `全场发动【${def.name}】！`);
     for (const p of clockwisePlayers(actor, false)) {
       if (G !== match || G.over) break;
-      if (!p.alive || (G.saga129 && Saga129.ally(actor, p))) continue;
+      if (!p.alive || onlineFriendly(actor,p) || (G.saga129 && Saga129.ally(actor, p))) continue;
       const resp = await requestCardFromPlayer(p, need, `${def.icon} 响应【${def.name}】`, `请打出1张${need==='slash'?'【杀】':'【闪】'}！`, { actor, triggerCard: card, target: p });
       if (G !== match || G.over) break;
       if (!resp && p.alive) await dealDamage(actor, p, 1, 'trick',card);
@@ -27477,7 +27568,7 @@ async function resolvePlayedEffect(actor,card,target,stab=false){
   }
   else if (eff === 'aoe_top2') {
     setCenterCard(card, getHeroDisplayName(actor), `发动【${def.name}】，打击血量最高的两名对手`);
-    const tops = clockwisePlayers(actor, false).filter(p => !G.saga129 || !Saga129.ally(actor, p)).sort((a,b) => b.hp - a.hp).slice(0, 2);
+    const tops = clockwisePlayers(actor, false).filter(p => !onlineFriendly(actor,p)&&(!G.saga129 || !Saga129.ally(actor, p))).sort((a,b) => b.hp - a.hp).slice(0, 2);
     for (const t of tops) {
       if (G !== match || G.over) break;
       if (t.alive) await dealDamage(actor, t, 1, 'trick',card);
@@ -27498,9 +27589,9 @@ function pickCardFromTarget(actor, target, actionLabel = '弃置', includeAllZon
   const equips = includeAllZones ? Object.entries(target.equips || {}).filter(([, c]) => !!c) : [];
   const delayed = includeAllZones ? (target.delayed || []) : [];
   if (hand.length === 0 && equips.length === 0 && delayed.length === 0) return Promise.resolve(null);
-  if(WssRoom.remote(actor))return WssRoom.pick(target,actionLabel,includeAllZones);
+  if(WssRoom.remote(actor))return WssRoom.pick(actor,target,actionLabel,includeAllZones);
 
-  // 先拆公开装备，不替对手解除延时锦囊。暗手只随机抽取。
+  // 先拆公开装备，不替对手解除延时锦囊；若目标为队友，则优先解除其判定区的负面延时锦囊。
   if (!actor.isHuman) {
     if (equips.length) {
       const priority={armor:4,weapon:3,treasure:2,mount:1,mount2:1};
@@ -27627,6 +27718,16 @@ async function pickCardForSkill(actor, validCards, title, desc) {
 
 async function castSkill67(actor, sk, target = null) {
   if (!G || G.over || !actor.alive) return;
+  const match67 = G;
+  const isFoe67 = p => p.alive && p.idx !== actor.idx && !onlineFriendly(actor,p) && !(G.saga129 && Saga129.ally(actor, p)) && !(G.mode === 'boss' && !actor.isBoss && !p.isBoss && !p.isDragon) && !(G.court70 && Court70.ally(actor, p));
+  const foes67 = (fn = () => true) => {
+    const f = G.players.filter(p => isFoe67(p) && fn(p));
+    if (!actor.isHuman) {
+      const nf = f.filter(p => !isDyingAlly(actor, p));
+      if (nf.length) return nf;
+    }
+    return f.length ? f : (G.mode === 'guozhan' ? G.players.filter(p => p.alive && p.idx !== actor.idx && fn(p)) : []);
+  };
   if(!sk||!getPlayerSkills(actor).includes(sk))return;
   if((target||doesSkillNeedTarget(sk,actor))&&!Action67.target(actor,target))return;
   const reason67=Action67.cost(actor,sk,target);if(reason67){if(actor.isHuman)showToast(reason67);return}
@@ -27761,8 +27862,10 @@ async function castSkill67(actor, sk, target = null) {
       addLog(`👑 【${getHeroDisplayName(actor)}】高血发动【${sk.n}】，出杀上限+1且下次伤害+1破甲！`, 'text-amber-300');
     } else {
       if (actor.hp < actor.maxHp) actor.hp++;
-      for (const p of G.players) if (p.alive && p.idx !== actor.idx && p.hand.length > 0) {
+      for (const p of foes67(x => x.hand.length > 0)) {
+        if (G !== match67 || G.over || !p.alive || !p.hand.length) break;
         const picked = await pickCardFromTarget(actor, p, '震慑弃置', false);
+        if (G !== match67 || G.over) return;
         if (picked) { G.discard.push(picked.card); flyCardToTable(p, picked.card, null, '弃置'); }
       }
       spawnFloat(actor.idx, `【${sk.n}】逆转+1血·全敌弃牌`, 'text-emerald-300');
@@ -27897,9 +28000,12 @@ async function castSkill67(actor, sk, target = null) {
     actor.skillUsed[eff] = true; actor.aoeCooldown = duel?1:2;
     if(duel){drawCards(actor,1);actor.shield++}
     let bonusCount = 0;
-    for (const p of G.players) if (p.alive && p.idx !== actor.idx && !G.over) {
+    for (const p of foes67()) {
+      if (G !== match67 || G.over) return;
+      if (!p.alive) continue;
       const shBefore = p.shield;
       await dealDamage(actor, p, 1, 'trick');
+      if (G !== match67 || G.over) return;
       if ((shBefore > 0 && p.shield < shBefore) || p.hp <= 2) bonusCount++;
     }
     if (bonusCount > 0 && actor.alive) {
@@ -27965,7 +28071,7 @@ async function castSkill67(actor, sk, target = null) {
     if (!disc) return;
     G.discard.push(disc); actor.skillUsed[eff] = true;
     actor.shield += 2; addStrat(actor, 2);
-    for (const en of G.players) if (en.alive && en.idx !== actor.idx && en.shield > 0) en.shield--;
+    for (const en of foes67(x => x.shield > 0)) en.shield--;
     playSfx('shield'); spawnFloat(actor.idx, '🌟熔铸+2甲+2💠', 'text-amber-300');
     addLog(`🌟 【${getHeroDisplayName(actor)}】发动衍生技【${sk.n}】，获2护甲+2谋略并震碎敌方护甲！`, 'text-amber-300 font-bold');
   }
@@ -27980,12 +28086,14 @@ async function castSkill67(actor, sk, target = null) {
     addLog(`🟣 【限定爆发】${getHeroDisplayName(actor)} 发动限定技【${sk.n}】，浴火重生回血+3牌+2护甲！`, 'text-fuchsia-300 font-extrabold');
   } else if (eff === 'limit_cataclysm') {
     markLimitUsed();
-    const enemies = G.players.filter(p => p.alive && p.idx !== actor.idx);
+    const enemies = foes67();
     playSfx('win'); spawnFloat(actor.idx, `🟣限定·${sk.n}!`, 'text-orange-400');
     addLog(`🟣 【限定爆发】${getHeroDisplayName(actor)} 发动限定技【${sk.n}】，天火焚城席卷全场！`, 'text-orange-400 font-extrabold');
     for (const en of enemies) {
-      if (!en.alive || G.over) continue;
+      if (G !== match67 || G.over) return;
+      if (!en.alive) continue;
       await dealDamage(actor, en, 2, 'fire');
+      if (G !== match67 || G.over) return;
       if (en.alive) applyMark(en, 'burn');
     }
     if (enemies.length === 1 && enemies[0].alive && !G.over) {
@@ -28011,19 +28119,21 @@ async function castSkill67(actor, sk, target = null) {
     actor.shield += 2;
     playSfx('win'); spawnFloat(actor.idx, `🟣限定·${sk.n}!`, 'text-amber-300');
     addLog(`🟣 【限定爆发】${getHeroDisplayName(actor)} 颁布限定技【${sk.n}】，令众敌进贡手牌！`, 'text-amber-300 font-extrabold');
-    for (const en of G.players) {
-      if (!en.alive || en.idx === actor.idx || G.over) continue;
+    for (const en of foes67()) {
+      if (G !== match67 || G.over) return;
+      if (!en.alive) continue;
       if (en.hand.length > 0) {
         const stolen = en.hand.splice(Math.floor(Math.random() * en.hand.length), 1)[0];
         actor.hand.push(stolen); actor.enemyDiscardsForced++;
       } else {
         await dealDamage(actor, en, 1, 'pierce');
+        if (G !== match67 || G.over) return;
       }
     }
   } else if (eff === 'limit_divine_forge') {
     markLimitUsed();
     drawCards(actor, 3); actor.shield += 3;
-    for (const en of G.players) if (en.alive && en.idx !== actor.idx) applyMark(en, 'frost');
+    for (const en of foes67()) applyMark(en, 'frost');
     playSfx('win'); spawnFloat(actor.idx, `🟣限定·${sk.n}!`, 'text-sky-300');
     addLog(`🟣 【限定爆发】${getHeroDisplayName(actor)} 发动限定技【${sk.n}】，摸3牌+3护甲并令全敌冰霜！`, 'text-sky-300 font-extrabold');
   }
@@ -28105,12 +28215,13 @@ async function castSkill67(actor, sk, target = null) {
     } else {
       flipSwitch();
       let detonated = 0;
-      for (const en of G.players) {
-        if (en.alive && en.delayBombs > 0 && !G.over) {
-          const bc = en.delayBombs; en.delayBombs = 0; en.delayBombSrc = null;
-          detonated += bc;
-          await dealDamage(actor, en, bc * 2, 'bomb');
-        }
+      for (const en of foes67(x => x.delayBombs > 0)) {
+        if (G !== match67 || G.over) return;
+        if (!en.alive || en.delayBombs <= 0) continue;
+        const bc = en.delayBombs; en.delayBombs = 0; en.delayBombSrc = null;
+        detonated += bc;
+        await dealDamage(actor, en, bc * 2, 'bomb');
+        if (G !== match67 || G.over) return;
       }
       if (detonated > 0 && actor.alive) {
         actor.hp = Math.min(actor.maxHp, actor.hp + detonated); drawCards(actor, detonated);
@@ -28164,7 +28275,7 @@ async function castSkill67(actor, sk, target = null) {
     addLog(`🩸 【${getHeroDisplayName(actor)}】发动【${sk.n}】付出 1 血（2 至 3 血且谋略充足时自动改付 2 谋略），换取摸3牌+2谋略且下张【杀】必中破甲+1伤！`, 'text-rose-300');
   } else if (eff === 'borrow_strike' && target) {
     actor.skillUsed[eff] = true;
-    const otherEnemies = G.players.filter(p => p.alive && p.idx !== actor.idx && p.idx !== target.idx);
+    const otherEnemies = foes67(p => p.idx !== target.idx);
     if (otherEnemies.length > 0) {
       const vic = otherEnemies[Math.floor(Math.random() * otherEnemies.length)];
       spawnFloat(target.idx, `借刀➔${getHeroDisplayName(vic)}`, 'text-amber-300');
@@ -28190,8 +28301,9 @@ async function castSkill67(actor, sk, target = null) {
       if(heat136){Heat136.spend(actor,heat136);mainDmg=heat136===3?3:2;usedExc=true;if(heat136===3)Heat136.charge(actor)}
       await dealDamage(actor, target, mainDmg, usedExc ? 'pierce' : 'fire');
       if (target.alive) applyMark(target, 'burn');
-      const splash = G.players.find(p => p.alive && p.idx !== actor.idx && p.idx !== target.idx);
-      if (splash && !G.over) { await dealDamage(actor, splash, 1, 'fire'); if (splash.alive) applyMark(splash, 'burn'); }
+      if (G !== match67 || G.over) return;
+      const splash = foes67(p => p.idx !== target.idx)[0];
+      if (splash && !G.over) { await dealDamage(actor, splash, 1, 'fire'); if (G !== match67 || G.over) return; if (splash.alive) applyMark(splash, 'burn'); }
       triggerJinxExcitedStack(actor, true, '鱼骨头');
       addLog(`🚀 【${getHeroDisplayName(actor)}】切换☀️鱼骨头火箭炮轰击${heat136===3?'（破城弹 · 3 穿甲，飞弹充能 +20）':usedExc?'（穿甲弹 · 2 穿甲）':''}，已切至🌙砰砰轻机枪！`, 'text-fuchsia-300 font-bold');
     } else {
@@ -28212,10 +28324,9 @@ async function castSkill67(actor, sk, target = null) {
     playSfx('win'); showSkillCutIn(actor, '超究极死神飞弹', overload ? '⚡ 狂热过载连环引爆 · 刷新枪炮交响！' : '🚀 全场火焰溅射 · 残血穿甲斩杀！', 'prestige', '⚡ 充能100% · 冷却就绪 · 至臻终极技'); spawnFloat(actor.idx, overload ? '🚀⚡飞弹过载连环!' : '🚀超究极死神飞弹!', 'text-fuchsia-300');
     addLog(`🚀💥 【${getHeroDisplayName(actor)}】发射【超究极死神飞弹】命中【${getHeroDisplayName(target)}】(${dmgVal}点穿甲斩杀伤)并溅射全场！`, 'text-fuchsia-300 font-extrabold');
     await dealDamage(actor, target, dmgVal, 'pierce');
-    for (const en of G.players) {
-      if (en.alive && en.idx !== actor.idx && en.idx !== target.idx && !G.over) {
-        await dealDamage(actor, en, 1, 'fire');
-      }
+    for (const en of foes67(p => p.idx !== target.idx)) {
+      if (G !== match67 || G.over) return;
+      if (en.alive) await dealDamage(actor, en, 1, 'fire');
     }
     if (overload && actor.alive && !G.over) {
       drawCards(actor, 2); addStrat(actor, 2);
@@ -28293,11 +28404,10 @@ async function castSkill67(actor, sk, target = null) {
     showSkillCutIn(actor, '鱼骨头·试作型', splash ? '🚀 消耗2层狂躁 · 试作火箭相邻溅射！' : '🚀 超距穿甲轰击！', 'purple', '⚡ 充能100% · 冷却就绪');
     addLog(`🚀 【${getHeroDisplayName(actor)}】发射【鱼骨头·试作型】重创【${getHeroDisplayName(target)}】(${dmgVal}点穿甲伤)${splash ? '并溅射相邻目标' : ''}！`, 'text-fuchsia-300 font-extrabold');
     await dealDamage(actor, target, dmgVal, 'pierce');
-    if (splash && !G.over) {
-      for (const en of G.players) {
-        if (en.alive && en.idx !== actor.idx && en.idx !== target.idx && calcSeatDistance(target.idx, en.idx) <= 1 && !G.over) {
-          await dealDamage(actor, en, 1, 'fire');
-        }
+    if (splash && G === match67 && !G.over) {
+      for (const en of foes67(p => p.idx !== target.idx && calcSeatDistance(target.idx, p.idx) <= 1)) {
+        if (G !== match67 || G.over) return;
+        if (en.alive) await dealDamage(actor, en, 1, 'fire');
       }
     }
   }
@@ -28309,7 +28419,7 @@ async function castSkill67(actor, sk, target = null) {
     actor.samiraDeflectActive = true;
     if (actor.shield > beforeSh) addUltCharge(actor, 'shieldGiven', actor.shield - beforeSh);
     addCustomMark(actor, 'style_rank', 1);
-    const targets = G.players.filter(p => p.alive && p.idx !== actor.idx && calcSeatDistance(actor.idx, p.idx) <= 2).slice(0, 2);
+    const targets = foes67(p => calcSeatDistance(actor.idx, p.idx) <= 2).slice(0, 2);
     playSfx('hit');
     spawnFloat(actor.idx, '🌀涂鸦圆斩+2甲·吸血!', 'text-rose-300');
     addLog(`🌀🎨 【${getHeroDisplayName(actor)}】施放【狂飙锋刃】，获+2护甲与锋刃偏折，涂鸦霓虹斩击 ${targets.length} 名近中程敌军！`, 'text-rose-300 font-extrabold');
@@ -28324,7 +28434,7 @@ async function castSkill67(actor, sk, target = null) {
     consumeUltimate(actor, sk);
     actor.skillUsed[eff] = true;
     const isS = getCustomMark(actor, 'style_rank') >= 5;
-    const inRange = G.players.filter(p => p.alive && p.idx !== actor.idx && (p.idx === target.idx || calcSeatDistance(actor.idx, p.idx) <= 2));
+    const inRange = foes67(p => p.idx === target.idx || calcSeatDistance(actor.idx, p.idx) <= 2);
     playSfx('win');
     showSkillCutIn(actor, '炼狱扳机', isS ? '🎯 S级风尚全穿甲弹幕 · 霓虹涂鸦吸血收割！' : '🔥 涂鸦双枪多段狂扫 · 高额吸血转盾！', 'prestige', isS ? '🎯 S级风尚 · 充能100% · 至臻奥义' : '⚡ 充能100% · 冷却就绪 · 至臻奥义');
     addLog(`🔥🎨 【至臻·炼狱扳机】${getHeroDisplayName(actor)} 旋转倾泻涂鸦弹幕（${isS ? 'S级全穿甲+摸1牌' : '多段齐射'}），扫射 ${inRange.length} 名敌人！`, 'text-rose-300 font-extrabold');
@@ -28441,7 +28551,7 @@ async function castSkill67(actor, sk, target = null) {
   } else if (eff === 'lux_spark') {
     consumeUltimate(actor, sk); actor.skillUsed[eff] = true;
     showSkillCutIn(actor, '终极闪光', '🌟 德玛西亚光束穿透敌阵！', 'gold', '⚡ 充能100% · 冷却就绪');
-    const targets = G.players.filter(p => p.alive && p.idx !== actor.idx).slice(0, 2);
+    const targets = foes67().sort((a, b) => ((b.marks.burn+b.marks.frost+b.marks.shock)>0?1:0)-((a.marks.burn+a.marks.frost+a.marks.shock)>0?1:0) || a.hp - b.hp).slice(0, 2);
     playSfx('era'); spawnFloat(actor.idx, '🌟终极闪光!', 'text-yellow-200');
     for (const t of targets) {
       if (!t.alive || G.over) continue;
@@ -28464,8 +28574,8 @@ async function castSkill67(actor, sk, target = null) {
     await dealDamage(actor, target, 1, 'fire');
     if (target.alive) applyMark(target, 'burn');
     const evolved = Object.values(actor.equips || {}).some(Boolean);
-    if (evolved && !G.over) {
-      const sec = G.players.find(p => p.alive && p.idx !== actor.idx && p.idx !== target.idx);
+    if (evolved && G === match67 && !G.over) {
+      const sec = foes67(p => p.idx !== target.idx)[0];
       if (sec) await dealDamage(actor, sec, 1, 'fire');
     }
   } else if (eff === 'garen_q') {
@@ -28511,7 +28621,7 @@ async function castSkill67(actor, sk, target = null) {
   else if (eff === 'prestige_sovereign') {
     consumeUltimate(actor,sk);actor.skillUsed[eff] = true;
     drawCards(actor, 2); actor.shield += 2; addStrat(actor, 2); grantSlashQuota(actor, 1); actor.stratBoostNext = true;
-    const enemies = G.players.filter(p => p.alive && p.idx !== actor.idx).sort((a,b) => b.hp - a.hp);
+    const enemies = foes67().sort((a,b) => b.hp - a.hp);
     if (enemies.length >= 2 && enemies[0].hand.length > 0) {
       G.discard.push(enemies[0].hand.pop()); actor.enemyDiscardsForced++;
     }
@@ -28573,13 +28683,27 @@ async function castSkill67(actor, sk, target = null) {
     playSfx('heal'); spawnFloat(actor.idx, '仁德济世+2牌+1💠', 'text-emerald-300');
     addLog(`💚 【仁德济世】${getHeroDisplayName(actor)} 广施仁德，摸牌回血并增1谋略！`, 'text-emerald-300 font-bold');
   } else if (eff === 'sunquan_zhiheng') {
-    actor.skillUsed[rawEff] = true;
     const n = Math.min(2, actor.hand.length);
-    for (let i = 0; i < n; i++) G.discard.push(actor.isHuman ? actor.hand.pop() : removeCardFromHand(actor,BattleAI.spare(actor).uid));
-    drawCards(actor, n + 1); addStrat(actor, 1);
-    if (n >= 2) actor.shield += 1;
-    spawnFloat(actor.idx, `制衡重摸${n + 1}牌`, 'text-cyan-300');
-    addLog(`⚖️ 【制衡江东】${getHeroDisplayName(actor)} 弃${n}摸${n + 1}，并获1谋略${n >= 2 ? '+1护甲' : ''}！`, 'text-cyan-300 font-bold');
+    let chosen = [];
+    if (n > 0) {
+      if (actor.isHuman) {
+        chosen = await promiseCards112(actor, actor.hand, n, `⚖️ 制衡江东`, `选择 ${n} 张手牌重摸（弃 ${n} 摸 ${n + 1}，取消则保留原手牌）：`);
+        if (G !== match67 || G.over || !chosen) return;
+      } else {
+        const pool = actor.hand.slice();
+        for (let i = 0; i < n && pool.length; i++) {
+          const sp = BattleAI.spare(actor, pool);
+          chosen.push(sp);
+          pool.splice(pool.indexOf(sp), 1);
+        }
+      }
+    }
+    actor.skillUsed[rawEff] = true;
+    for (const c of chosen) G.discard.push(removeCardFromHand(actor, c.uid));
+    drawCards(actor, chosen.length + 1); addStrat(actor, 1);
+    if (chosen.length >= 2) actor.shield += 1;
+    spawnFloat(actor.idx, `制衡重摸${chosen.length + 1}牌`, 'text-cyan-300');
+    addLog(`⚖️ 【制衡江东】${getHeroDisplayName(actor)} 弃${chosen.length}摸${chosen.length + 1}，并获1谋略${chosen.length >= 2 ? '+1护甲' : ''}！`, 'text-cyan-300 font-bold');
   } else if (eff === 'zhouyu_fanjian' && target) {
     actor.skillUsed[rawEff] = true;
     await dealDamage(actor, target, 1, 'fire');
@@ -28621,7 +28745,7 @@ async function castSkill67(actor, sk, target = null) {
   } else if (eff === 'lishimin_zhenguan') {
     actor.skillUsed[rawEff] = true;
     clearDispellableMarks(actor); drawCards(actor, 2); actor.shield += 1; addStrat(actor, 1);
-    const en = G.players.filter(x => x.alive && x.idx !== actor.idx).sort((a, b) => b.hp - a.hp)[0];
+    const en = foes67().sort((a, b) => b.hp - a.hp)[0];
     if (en) applyMark(en, 'frost');
     spawnFloat(actor.idx, '贞观之治+2牌+1甲', 'text-amber-200');
   } else if (eff === 'wuzetian_riyue' && target) {
@@ -28668,11 +28792,12 @@ async function castSkill67(actor, sk, target = null) {
     spawnFloat(target.idx, '💗魅惑!', 'text-pink-300');
   } else if (eff === 'ezreal_barrage') {
     markLimitUsed();
-    const enemies = G.players.filter(x => x.alive && x.idx !== actor.idx);
+    const enemies = foes67();
     const highest = enemies.slice().sort((a, b) => b.hp - a.hp)[0];
     showSkillCutIn(actor, '精准弹幕', '是时候表演真正的技术了！', 'cyan', '⚡ 终极技');
     for (const en of enemies) {
-      if (!en.alive || G.over) continue;
+      if (G !== match67 || G.over) return;
+      if (!en.alive) continue;
       await dealDamage(actor, en, en === highest ? 2 : 1, 'thunder');
     }
     if (actor.alive) drawCards(actor, 1);
@@ -28683,12 +28808,15 @@ async function castSkill67(actor, sk, target = null) {
     spawnFloat(target.idx, '死亡判决·夺牌', 'text-emerald-300');
   } else if (eff === 'katarina_lotus') {
     markLimitUsed();
-    const enemies = G.players.filter(x => x.alive && x.idx !== actor.idx).sort(() => Math.random() - 0.5).slice(0, 2);
+    const enemies = foes67().sort((a, b) => (b.shield > 0 ? 1 : 0) - (a.shield > 0 ? 1 : 0) || a.hp - b.hp).slice(0, 2);
     let broke = false;
     showSkillCutIn(actor, '死亡莲华', '诺克萨斯的刀锋旋舞！', 'crimson', '☠️ 终极技');
     for (const en of enemies) {
+      if (G !== match67 || G.over) return;
+      if (!en.alive) continue;
       const sh0 = en.shield;
       await dealDamage(actor, en, 1, 'pierce');
+      if (G !== match67 || G.over) return;
       if (en.alive) applyMark(en, 'burn');
       if (sh0 > 0 && en.shield === 0) broke = true;
     }
@@ -28714,7 +28842,7 @@ async function castSkill67(actor, sk, target = null) {
   } else if (eff === 'einstein_relativity') {
     markLimitUsed();
     drawCards(actor, 2); addStrat(actor, 2);
-    const en = G.players.filter(x => x.alive && x.idx !== actor.idx).sort((a, b) => b.hp - a.hp)[0];
+    const en = foes67().sort((a, b) => b.hp - a.hp)[0];
     if (en) { applyMark(en, 'frost'); applyMark(en, 'shock'); }
     if (G.players.some(x => x.isDragon && x.quantumCollapsing && x.alive)) {
       actor.hp = Math.min(actor.maxHp, actor.hp + 2); actor.shield += 2;
@@ -28732,7 +28860,8 @@ async function castSkill67(actor, sk, target = null) {
     actor.skillUsed[rawEff] = true;
     await dealDamage(actor, target, 1, 'fire');
     if (target.alive) applyMark(target, 'burn');
-    const splash = G.players.find(x => x.alive && x.idx !== actor.idx && x.idx !== target.idx);
+    if (G !== match67 || G.over) return;
+    const splash = foes67(x => x.idx !== target.idx)[0];
     if (splash) await dealDamage(actor, splash, 1, 'fire');
     spawnFloat(target.idx, '炮兵矩阵!', 'text-orange-300');
   } else if (eff === 'davinci_codex') {
@@ -28862,7 +28991,7 @@ const BattleAI = (() => {
   }
   function allowed(a,e,t,commit=false) {
     if (a.isHuman) return true;
-    const hits = G.saga129?affected(a,e,t).filter(x=>!Saga129.ally(a,x)):affected(a,e,t);
+    const hits = affected(a,e,t).filter(x=>!onlineFriendly(a,x)&&!(G.saga129&&Saga129.ally(a,x))&&!(G.mode==='boss'&&!a.isBoss&&!x.isBoss&&!x.isDragon)&&!(G.court70&&Court70.ally(a,x)));
     if (hits.some(x => !available(a,x))) return false;
     if (!a.isDragon && hits.length) {
       const friends = hits.filter(x => isDyingAlly(a,x));
@@ -30062,10 +30191,10 @@ function targetState138(viewIdx,human,isHumanPlay){
     const isTurn=G.turnIdx===p.idx&&p.alive;
     const rInfo = p.alive ? canReachTarget(human, p, { maxRange: pendMaxRange, ignoreDist: !checkSelRange,card:canPlay96&&!G.pendingSkill?selCard:null }) : { ok: false, dist: 0, range: humanRange };
     const reason=G.pendingSkill?artBlock(human,G.pendingSkill.sk,p):(canPlay96&&selCard&&CARD_MAP[selCard.id].target==='enemy'?cardTargetBlockReason(human,CARD_MAP[selCard.id],p):'');
-    const canTarget = needTarget && p.alive && (!G.saga129||!Saga129.ally(human,p)) && !reason && (!checkSelRange || rInfo.ok);
+    const canTarget = needTarget && p.alive && !onlineFriendly(human,p) && (!G.saga129||!Saga129.ally(human,p)) && !reason && (!checkSelRange || rInfo.ok);
     const art=G.pendingSkill&&PRIMITIVES[G.pendingSkill.sk.e];
     const artPlus=art?.chronicle&&chronicleReady(human,p,art.chronicle[1]);
-    const outOfRange = needTarget && p.alive && (!G.saga129||!Saga129.ally(human,p)) && checkSelRange && !rInfo.ok;
+    const outOfRange = needTarget && p.alive && !onlineFriendly(human,p) && (!G.saga129||!Saga129.ally(human,p)) && checkSelRange && !rInfo.ok;
     seatHud137[p.idx]={rangeInfo:rInfo,cards:'🃏'+p.hand.length,active:!!isTurn,allowed:!!canTarget,far:!!outOfRange,title:outOfRange?rInfo.reason:'点击查看完整属性',prompt:canTarget?(art?.chronicle?(artPlus?'✓ 加成生效':'仅基础效果'):'距'+rInfo.dist+' · 点击锁定'):outOfRange?'🚫 超出射程(距'+rInfo.dist+'/射'+rInfo.range+')':''};
   }
   return {viewIdx,human,humanRange,isHumanPlay,selCard,canPlay96,needTarget,checkSelRange,pendMaxRange,seats:seatHud137}
@@ -30077,7 +30206,7 @@ function bindTargets138(oppRow,{viewIdx,human,selCard,canPlay96,needTarget,check
     el.onclick = async () => {
       if (!el.isConnected || !G || G.over || G.players[viewIdx] !== human) return;
       if (needTarget && G.players[idx]?.alive) {
-        if(G.saga129&&Saga129.ally(human,G.players[idx])){showToast('同队不能互相攻击');return}
+        if(onlineFriendly(human,G.players[idx])||G.saga129&&Saga129.ally(human,G.players[idx])){showToast('同队不能互相攻击');return}
         if(Action67.busy(human))return;
         const reason=G.pendingSkill?artBlock(human,G.pendingSkill.sk,G.players[idx]):(canPlay96&&selCard&&CARD_MAP[selCard.id].target==='enemy'?cardTargetBlockReason(human,CARD_MAP[selCard.id],G.players[idx]):'');
         if(reason){showToast(reason);return}
@@ -30156,6 +30285,7 @@ function renderAllBattle() {
   const opps = G.players.filter(p => p.idx !== viewIdx && !(p.isDragon && !p.alive));
   const grid138 = `grid gap-2 sm:gap-2.5 ${opps.length > 4 ? 'opp-dense ' : ''}${opps.length===1?'grid-cols-1 max-w-md mx-auto w-full':opps.length===2?'grid-cols-2 max-w-2xl mx-auto w-full':opps.length<=4?`grid-cols-2 md:grid-cols-${opps.length}`:'grid-cols-2 sm:grid-cols-4 lg:grid-cols-7'}`;
   if(oppRow.className!==grid138)oppRow.className=grid138;
+  oppRow.toggleAttribute('data-wide8',!!G.isOnlineMatch&&opps.length>7);
   cardRow135(oppRow, opps.map(p => {
     const f = FACTION_MAP[p.hero.f] || { color: '#e11d48', name: '太古龙族' };
     const rInfo=aim138.seats[p.idx].rangeInfo;
@@ -31036,39 +31166,176 @@ function appendP2pLog(msg, cls = 'text-slate-300') {
   const box = document.getElementById('p2p-chat-log'), d = document.createElement('div');
   d.className = cls; d.textContent = msg; box.appendChild(d); box.scrollTop = box.scrollHeight;
 }
-// 两个席位共用房主的规则引擎。访客只接收公开牌面和自己的手牌。
+// 至多八名玩家共用房主的规则引擎。访客只接收公开牌面和自己的手牌。
 const WssRoom = (() => {
   const $ = id => document.getElementById(id);
   const code = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('');
   const parse = v => (v.trim().split('#room=').pop()||'').replace(/[\s-]/g,'').toUpperCase();
-  const hero = id => id===1174137?Ink137.pick:ALL_HEROES.find(h=>h.id===id);
+  const hero = id => id===1174137?Ink137.pick:heroCache.get(id);
   const active = () => G?.isOnlineMatch && !G.over;
   const guest = () => !!G?.onlineGuest;
-  const remote = p => active() && !guest() && p?.idx===1;
+  // Only the host maps a verified transport to a seat. Never trust a client-supplied index.
+  const members=new Map();
+  const party=()=>Array.from(members.values());
+  const atSeat=i=>party().find(x=>x.idx===i);
+  const roomLimit8=8;
+  const capacity=()=>({'1v1':2,'3p':3,doudizhu:3,'5p':5})[modes.value]||roomLimit8;
+  const sendTo=(client,data)=>{
+    if(!client?.channel)return false;
+    try{client.channel.send(typeof data==='string'?data:JSON.stringify(data));return true}catch{return false}
+  };
+  const broadcast=(data,except)=>{for(const c of members.values())if(c!==except)sendTo(c,data)};
+  let roster=[];
+  function refresh(){
+    if(!host)return seats();
+    const list=party();
+    other=list[0]?.hero||0;
+    ready=!!list.length&&list.every(c=>c.channel&&c.hero&&c.ready);
+    roster=list.map(c=>({id:c.hero,ready:c.ready,online:!!c.channel}));
+    broadcast({type:'roster',list:roster});
+    seats();
+  }
+  function restoreAsk(){
+    if(question)sendTo(question.client,question.data);
+  }
+  const remote = p => active() && !guest() && !!p?.isHuman&&p.idx!==0&&!!atSeat(p.idx);
+  const modes=$('room-mode');
+  modes.value='pair';
+  const validMode=id=>[...modes.options].some(o=>o.value===id);
+  const seatMessage=()=>({type:'seat',mode:modes.value,id:+$('room-hero').value,ready:!host&&ready});
+  const coop=()=>!['1v1','3p','doudizhu'].includes(modes.value);
+  let heroCache=new Map();
   let host=false, room='', peer=null, link=null, timer, retry, generation=0, other=0, ready=false, token='', tries=0;
   let game='', seq=0, pending=false, question=null, qid=0, rendered=0, waiting=false, paintTimer, lastLog=0, lastCard=0;
   const status = msg => {
     $('p2p-status-badge').textContent=msg;
-    $('room-retry').hidden=host||!room||connected()||!active();
-    if(active()) $('match-mode-badge').textContent=connected()?'好友对战 · '+(host?'房主':'客席'):'联机 · '+msg;
+    $('room-retry').hidden=host||!room||connected()||!inSession();
+    if(active()) $('match-mode-badge').textContent=connected()?modes.selectedOptions[0].text+' · '+(host?'房主':'客席'):'联机 · '+msg;
   };
   let lastSeen=0;
-  const connected = () => p2pChannel?.readyState==='open';
+  const connected = () => host?party().some(c=>c.channel):p2pChannel?.readyState==='open';
   const send = data => {
     if(!connected()) return false;
     try {p2pChannel.send(JSON.stringify(data,(_,v)=>v instanceof Set?[...v]:v));return true}
     catch {return false}
   };
+  // 独立引擎只上报本局累计贡献，不传存档、牌面或任意界面事件。
+  const joint=(()=>{
+    const routes=new Map([
+      ['ink',['一纸风云','gate-ink','出牌',6]],
+      ['tide',['鹤影潮生','gate-tide','击败敌人',60]],
+      ['poker',['扑克馆','open-poker67','完成牌桌操作',12]],
+      ['trial',['十境战局','open-trial67','出牌',9]],
+      ['crane',['鹤引三境','open-crane','出牌',9]],
+      ['star',['星门防线 / 裂星远征','gate-star93','击败敌人',30]],
+      ['edge',['鹤刃行','gate-edge','命中',36]],
+      ['sea',['山海劫','gate-shanhai','出牌',15]],
+      ['shan',['万史山河','gate-shan113','发展、出征或合卷',6]]
+    ]);
+    const group=document.createElement('optgroup');
+    group.label='多人合击 · 各玩一局，共破三阵';
+    for(const [id,[name]] of routes)group.append(new Option(name,id));
+    modes.append(group);
+    const note=document.createElement('p'),stop=document.createElement('button');
+    note.style.cssText='grid-column:1/-1;font-size:14px;color:#c3dfed;line-height:1.6';
+    modes.parentElement.after(note);
+    stop.textContent='结束合击';stop.type='button';
+    $('btn-p2p-launch').after(stop);
+    const hud=document.createElement('output');
+    hud.setAttribute('popover','manual');
+    hud.style.cssText='position:fixed;inset:auto 8px max(8px,env(safe-area-inset-bottom)) auto;pointer-events:none;margin:0;padding:6px 12px;background:#081728ec;border:1px solid #997e48;color:#ffe6aa;font:600 13px/1.5 system-ui;border-radius:10px;max-width:92vw;z-index:2147483646';
+    let run=null,timer=0;
+    const route=()=>routes.get(modes.value);
+    const live=()=>!!run;
+    function hint(){
+      const info=route();
+      note.hidden=!info;
+      stop.hidden=!run;
+      $('room-hero').parentElement.hidden=!!info;
+      if(!info)return;
+      note.textContent=`各自进入${info[0]}，不共用单机棋盘。全员每人${info[2]} ${info[3]/3} 次破一阵，共三阵。可跨局累计，退出玩法后回联机大厅继续或结束。`;
+    }
+    function paint(){
+      if(!run)return;
+      const [,,label,goal]=route(),stage=Math.floor(Math.min(...run.scores)*3/goal);
+      const text=(!connected()?'重连中 · ':stage===3?'合击成功 · ':`合击 ${stage}/3 · `)+label+'　'+run.scores.map((n,i)=>(i===run.me?'我':(i+1)+'席')+' '+n+'/'+goal).join('　');
+      if(hud.textContent!==text)hud.textContent=text;
+      if(!hud.isConnected)document.body.append(hud);
+      const top=document.querySelector('dialog[open]:modal')||document.body;
+      if(hud.showPopover){
+        if(run.top!==top||!hud.matches(':popover-open')){
+          if(hud.matches(':popover-open'))hud.hidePopover();
+          hud.showPopover();run.top=top;
+        }
+      }else if(hud.parentElement!==top)top.append(hud);
+    }
+    function enter(){
+      if(!run)return;
+      switchTab('play');
+      $(route()[1]).click();
+      paint();
+    }
+    function begin(id,me=0,size=members.size+1){
+      run={id,me,scores:Array(size).fill(0)};ready=false;
+      seats();timer=setInterval(paint,500);enter();
+    }
+    function end(notify){
+      if(!run)return;
+      if(notify)send({type:'joint-end',id:run.id});
+      clearInterval(timer);hud.remove();run=null;ready=false;refresh();
+    }
+    stop.onclick=()=>end(true);
+    function sync(){
+      if(!run)return;
+      if(host)broadcast({type:'joint-total',id:run.id,scores:run.scores});
+      else send({type:'joint-score',id:run.id,points:run.scores[run.me]});
+    }
+    function hit(id,n=1){
+      if(!run||id!==modes.value||!Number.isSafeInteger(n)||n<=0)return;
+      const points=Math.min(route()[3],run.scores[run.me]+n);
+      if(points===run.scores[run.me])return;
+      run.scores[run.me]=points;sync();paint();
+    }
+    function receive(m,client){
+      if(m.type==='joint-start'&&!host&&!run&&ready&&route()&&m.mode===modes.value&&
+         typeof m.id==='string'&&/^[A-Z2-9]{12}$/.test(m.id)&&(!G||G.over)&&Number.isInteger(m.size)&&m.size>=2&&m.size<=capacity()&&
+         Number.isInteger(m.me)&&m.me>0&&m.me<m.size)return begin(m.id,m.me,m.size);
+      if(!run||m.id!==run.id)return;
+      if(m.type==='joint-end'){end(host);showToast('合击已结束，本地进度保留');return}
+      if(host&&client&&m.type==='joint-score'&&Number.isInteger(m.points)&&m.points>run.scores[client.pos]&&m.points<=route()[3]){
+        run.scores[client.pos]=m.points;sync();paint();
+      }else if(!host&&m.type==='joint-total'&&Array.isArray(m.scores)&&m.scores.length===run.scores.length&&m.scores.every(n=>Number.isInteger(n)&&n>=0&&n<=route()[3])){
+        run.scores=m.scores.map((v,i)=>Math.max(v,run.scores[i]));paint();
+      }
+    }
+    return {live,hint,hit,sync,end,receive,enter,route,begin};
+  })();
+
+  const inSession=()=>active()||joint.live()||G?.isOnlineMatch&&G.saga129?.next;
   function seats(){
+    joint.hint();
     const btn=$('btn-p2p-launch'), sel=$('room-hero');
+    $('room-rival').style.cssText='white-space:normal;overflow-wrap:anywhere;line-height:1.65;flex:1;min-width:0';
     $('room-new').hidden=connected()||!!active();
-    if(host&&room&&$('room-code').textContent===room)$('room-invite').hidden=connected()||!!active();
+    if(host&&room&&$('room-code').textContent===room)$('room-invite').hidden=members.size>=roomLimit8-1||!!inSession();
     $('room-input').parentElement.hidden=connected()||!!active();
     $('duel').querySelector('details').hidden=connected()||!!active();
-    sel.disabled=ready||!!active();
-    btn.textContent=active()?'返回牌桌':host?'开始对战':ready?'取消准备':'准备就绪';
-    btn.disabled=!active()&&(!connected()||!other||host&&!ready);
-    $('room-rival').textContent=other?'对方选将 · '+hero(other).n+(host?(ready?'　已准备':'　选将中'):'　房主'):'等待好友选将';
+    sel.disabled=(!host&&ready)||!!inSession();
+    modes.disabled=!!inSession()||connected()&&!host;
+    btn.textContent=joint.live()?'继续合击':active()?'返回牌桌':host?(joint.route()?'开始合击':'开始对战'):ready?'取消准备':'准备就绪';
+    btn.disabled=!joint.live()&&!active()&&(!connected()||!other||roster.length>=capacity()||host&&!ready);
+    const count=roster.length+1;
+    const preview=$('room-size8');
+    preview.textContent=joint.route()?'全员分别进入玩法，同步每席贡献':
+      modes.value==='1v1'?'双人单挑 · 各选一将':
+      modes.value==='doudizhu'?'三人局 · 房主当地主，农民缺位补人机':
+      modes.value==='pair'?'联军对等量人机 · 最多 8 对 8':
+      modes.value==='3p'?'最后一名存活者获胜 · 两人时补一名对手':
+      ['5p','8p'].includes(modes.value)?(modes.value==='8p'?'八人身份局':'五人身份局')+' · 空席由人机补齐':'全员联军 · 房主开局';
+    $('room-rival').textContent=count>capacity()?`已到 ${count} 人，此玩法最多 ${capacity()} 人，请换玩法`:
+      !other?'等待好友加入':`${count}/8 人 · 房主 ${hero(host?+sel.value:other)?.n||'选将中'}　`+
+      roster.map((c,i)=>`${i+2}席 ${hero(c.id)?.n||'选将中'} ${!c.online?'掉线':c.ready?'✓':'…'}`).join('　');
+    
     $('p2p-room-panel').classList.toggle('hidden',!connected()&&!active());
   }
   const picker139=(()=>{
@@ -31157,15 +31424,15 @@ const WssRoom = (() => {
     return {set}
   })();
   function heroes(pool){
-    if(active())return;
+    if(inSession())return;
     const old=Number($('room-hero').value)||selectedLobbyHeroId;
     pool=pool||Ink137.forms(HeroPrison.pool());
     const valid=pool.some(h=>h.id===old),sel=picker139.set(pool,valid?old:0);
     if(!valid&&!host){ready=false;seats()}
-    if(connected())send({type:'seat',id:+sel.value,ready});
+    if(connected())send(seatMessage());
   }
   function disconnect(){
-    generation++; clearTimeout(timer);clearTimeout(retry);clearTimeout(paintTimer);
+    generation++; clearTimeout(timer);clearTimeout(retry);clearTimeout(paintTimer);paintTimer=null;members.clear();roster=[];
     link=null; p2pChannel=null;lastSeen=0; peer?.destroy();peer=null;p2pConn?.close();p2pConn=null;
     other=0;room='';token='';ready=false;tries=0;
     $('room-invite').hidden=true;$('room-code').textContent='';window.WssRooms119?.clear();
@@ -31175,8 +31442,9 @@ const WssRoom = (() => {
   }
   function leave(notify=true){
     if(notify)send({type:'leave'});
-    if(active()){
-      TurnWait.cancel(); window.phoneBoard?.close(); hideResponseBanner();
+    joint.end(false);
+    if(inSession()){
+      TurnWait.cancel(); SagaView129.close();window.phoneBoard?.close(); hideResponseBanner();
       $('response-modal').classList.add('hidden');$('btn-decline-response').hidden=false;$('btn-decline-response').style.display='';
       document.body.classList.remove('wss-dying-active','wss-in-battle');
       $('battle-screen').classList.add('hidden');$('lobby-screen').classList.remove('hidden');G=null;
@@ -31186,7 +31454,7 @@ const WssRoom = (() => {
   }
   function lost(){
     link=null;p2pChannel=null;clearTimeout(timer);seats();
-    if(!active()){ready=false;other=0;token='';seats()}
+    if(!inSession()){ready=false;other=0;token='';roster=[];seats()}
     if(!room){status('直连中断，请退出后重建');return}
     if(host){status('等待好友重新连接');return}
     if(++tries>5){status('重连失败，请检查网络后重试');return}
@@ -31196,21 +31464,34 @@ const WssRoom = (() => {
   function attach(c,manual=false){
     const gen=generation;
     const on=(e,fn)=>manual?c.addEventListener(e,fn):c.on(e,fn);
-    let verified=false;
+    let verified=false,client=null;
     function admit(){
       if(gen!==generation)return;
-      const previous=link;link=c;if(previous&&previous!==c)previous.close();lastSeen=Date.now();
-      verified=true;link=c;clearTimeout(timer);clearTimeout(retry);tries=0;
-      p2pChannel=manual?c:{readyState:'open',send:s=>c.send(s)};
-      if(host)send({type:'welcome',token});
+      verified=true;clearTimeout(timer);clearTimeout(retry);tries=0;lastSeen=Date.now();
+      if(host){
+        const old=client.channel;
+        client.channel=c;
+        if(old&&old!==c)old.close();
+        p2pChannel={readyState:'open',send:s=>broadcast(s)};
+        if(!manual)sendTo(client,{type:'welcome',token:client.token,protocol:5});
+        refresh();
+      }else{
+        const previous=link;link=c;
+        if(previous&&previous!==c)previous.close();
+        p2pChannel=manual?c:{readyState:'open',send:s=>c.send(s)};
+      }
       window.WssRooms119?.clear();status('已连接');seats();heroes();
-      appendP2pLog('已连入房间。客席准备后，房主即可开战。','text-emerald-300');
-      if(host&&G?.isOnlineMatch&&game){snapshot();if(question)send(question.data)}
+      appendP2pLog(host?`第 ${party().indexOf(client)+2} 席已连接。`:'已加入房间，请确认玩法后准备。','text-emerald-300');
+      if(joint.live())joint.sync();
+      else if(host&&G?.isOnlineMatch&&game&&client.idx){snapshot();restoreAsk()}
     }
     on('open',()=>{
       if(gen!==generation)return c.close();
-      if(manual)return admit();
-      if(!host)c.send(JSON.stringify({type:'hello',token}));
+      if(manual){
+        if(host){client={token:code(26),ready:false};members.set(client.token,client)}
+        return admit();
+      }
+      if(!host)c.send(JSON.stringify({type:'hello',protocol:5,token}));
       setTimeout(()=>{if(!verified){c.close();if(!host&&gen===generation&&!connected())status('房间已满或版本不匹配')}},6000);
     });
     on(manual?'message':'data',event=>{
@@ -31220,20 +31501,40 @@ const WssRoom = (() => {
       try{
         const m=JSON.parse(raw);
         if(!verified){
-          if(host&&m.type==='hello'&&(!token||token===m.token)){
-            token=token||code(26);admit();
-          }else if(!host&&m.type==='welcome'&&typeof m.token==='string'){
+          if(host&&m.type==='hello'&&m.protocol===5){
+            client=members.get(m.token);
+            if(!client){
+              if(inSession()||members.size>=roomLimit8-1||m.token){
+                c.send(JSON.stringify({type:'reject',reason:m.token?'expired':inSession()?'playing':'full'}));
+                setTimeout(()=>c.close(),250);return
+              }
+              client={token:code(26),ready:false};
+              members.set(client.token,client);
+            }
+            admit();
+          }else if(!host&&m.type==='welcome'&&m.protocol===5&&typeof m.token==='string'){
             token=m.token;admit();
+          }else if(!host&&m.type==='reject'){
+            clearTimeout(timer);verified=true;
+            status(m.reason==='full'?'房间已满（8/8）':m.reason==='playing'?'本局已开始':'原席位已释放，请重新加入');c.close()
           }else c.close();
-        }else if(link===c){lastSeen=Date.now();receive(m)}
+        }else if(host?client?.channel===c:link===c){lastSeen=Date.now();receive(m,raw,client)}
       }catch{status('数据无效，请重新连接')}
     });
-    const close=()=>{if(gen===generation&&link===c)lost()};
+    const close=()=>{
+      if(gen!==generation)return;
+      if(!host){if(link===c)lost();return}
+      if(client?.channel!==c)return;
+      client.channel=null;
+      if(!inSession())members.delete(client.token);
+      else status('等待掉线玩家重连');
+      refresh();
+    };
     on('close',close);on('error',close);
   }
   async function open(asHost,id,resume=false){
     if(!resume){
-      if(active() || (G&&!G.over))return showToast('请先退出进行中的牌局');
+      if(inSession() || (G&&!G.over))return showToast('请先退出进行中的牌局');
       if(!asHost&&!/^[A-Z2-9]{8}$/.test(id))return status('请输入 8 位房间号');
       disconnect(); host=asHost;room=id;
     }else{generation++;peer?.destroy()}
@@ -31291,27 +31592,54 @@ const WssRoom = (() => {
       if(!connected())status(host?'请发送邀请码给对方':'请将应答码发回房主');
     }catch{status('请检查手动连接码和操作顺序')}
   }
-  function snapshot(){
+  function snapshot(force=true){
     clearTimeout(paintTimer);paintTimer=null;
-    if(!host||!G?.isOnlineMatch||!game||!connected())return;
-    const players=G.players.map((p,i)=>({...p,hand:i===1?p.hand:Array(p.hand.length).fill(null)}));
+    if(!host||!G?.isOnlineMatch||!game||!connected()||joint.live())return;
     const logs=G.logs.slice(0,40).map(l=>[l.id,l.html.replace(/<[^>]*>/g,'')]);
-    send({type:'board',game,seq:++seq,players,logs,round:G.round,phase:G.phase,turn:G.turnIdx,
+    for(const client of members.values())if(client.channel&&client.idx)sendBoard(client,force,logs);
+  }
+  function sendBoard(client,force,logs){
+    const viewer=G.players[client.idx];
+    if(!viewer)return;
+    const players=G.players.map(p=>({...p,
+      role:Court70.known(p,viewer)?p.role:'未明',
+      hand:p===viewer?p.hand:Array(p.hand.length).fill(null)}));
+    const board={type:'board',game,seat:client.idx,mode:modes.value,players,logs,round:G.round,phase:G.phase,turn:G.turnIdx,
+      court:G.court70,saga:G.saga129,streak:G.streak,rate:G.rate85,title:G.onlineTitle,surrender:!!G.journeySurrender,
       deck:G.deck.length,size:G.deckInitSize,discard:G.discard.length,era:G.eraEvent,
-      bag:G.dragonRoundBag?.length||0,win:G.onlineWinner,card:G.onlineCard,art136:G.art136,
-      blocked:G.phase==='summoning'||!!question||pending||Action67.busy(G.players[1])});
+      bag:G.dragonRoundBag?.length||0,win:client.won,card:G.onlineCard,art136:G.art136,
+      blocked:G.phase==='summoning'||!!question||pending||Action67.busy(viewer)};
+    // A UI-only repaint must not invalidate a command in flight.
+    // Some skills retain a target object. Never serialize its private hand recursively.
+    const body=JSON.stringify(board,(key,v)=>{
+      if(v instanceof Set)return [...v];
+      if(v&&typeof v==='object'&&G.players[v.idx]===v)return {idx:v.idx};
+      if(key==='hero'||key==='subHero'){
+        if(v?.id>0&&hero(v.id)===v)return {id:v.id};
+      }
+      return v;
+    });
+    if(body===client.last&&!force)return;
+    const next=client.seq+Number(body!==client.last);
+    if(sendTo(client,'{"seq":'+next+','+body.slice(1))){
+      client.last=body;client.seq=next;
+    }else status('牌桌同步失败，请重连')
   }
   function paint(){
-    if(host&&active()&&!paintTimer)paintTimer=setTimeout(snapshot,45);
+    if(host&&active()&&!paintTimer)paintTimer=setTimeout(()=>snapshot(false),16);
   }
-  function showBoard(m){
-    if(host||!token&&room||!Array.isArray(m.players)||m.players.length<2||m.players.length>12)return;
+  function showBoard(m,rawBoard){
+    if(host||m.mode!==modes.value||!token&&room||!Array.isArray(m.players)||m.players.length<2||m.players.length>24)return;
     const fresh=m.game!==game;
     if(fresh&&(!ready||G&&!G.over))return;
-    if(!fresh&&(!guest()||G.over||m.seq<=rendered))return;
-    if(!Number.isSafeInteger(m.round)||m.round<=0||!Number.isInteger(m.turn)||!m.players[m.turn]||!['prepare','judge','draw','play','discard','end','summoning'].includes(m.phase))return;
+    if(!fresh&&(!guest()||G.over||m.seq<rendered))return;
+    if(!fresh&&m.seq===rendered){waiting=m.blocked;status('已连接');return}
+    const guestIdx=m.seat;
+    if(!Number.isInteger(guestIdx)||guestIdx<1||(!fresh&&G.localSeat!==guestIdx))return;
+    if(!m.players[guestIdx]?.isHuman)return;
+    if(!Number.isSafeInteger(m.round)||m.round<=0||!Number.isInteger(m.turn)||!m.players[m.turn]||!['prepare','judge','draw','play','discard','end','summoning','rites'].includes(m.phase))return;
     // 远端文本不能作为标签、属性或本地代码解释。
-    const clean=JSON.parse(JSON.stringify(m), (k,v)=>{
+    const clean=JSON.parse(rawBoard, (k,v)=>{
       if(['__proto__','constructor','prototype'].includes(k)||/[<>"'&]/.test(k))throw Error();
       if(typeof v==='string')return v.replace(/[<>&"'`]/g,'');
       return v;
@@ -31320,9 +31648,10 @@ const WssRoom = (() => {
     for(const [i,p] of players.entries()){
       if(p.idx!==i||!Array.isArray(p.hand)||p.hand.length>1000||!p.hero||!Number.isFinite(p.hp))return;
       if(!p.isDragon&&hero(p.hero.id))p.hero=p.hero.id===1174&&p.hero.inkForm137===true?Ink137.dark:hero(p.hero.id);
+      if(p.subHero?.id>0&&p.subHero.id!==1174&&hero(p.subHero.id))p.subHero=hero(p.subHero.id);
       if(p.subHero?.id===1174)p.subHero=p.subHero.inkForm137===true?Ink137.dark:Ink137.master;
       if(!Number.isSafeInteger(p.dmgDealt)||p.dmgDealt<0||p.dmgDealt>1000000||!Number.isSafeInteger(p.killsCount))return;
-      if(i!==1)p.hand=p.hand.map((_,j)=>({uid:'hidden'+j,id:'slash'}));
+      if(i!==guestIdx)p.hand=p.hand.map((_,j)=>({uid:'hidden'+j,id:'slash'}));
       else if(p.hand.some(c=>!c||!Object.hasOwn(CARD_MAP,c.id)))return;
       p.uState.playedCats=new Set(p.uState.playedCats||[]);
       p.atlasUsed=new Set(Array.isArray(p.atlasUsed)?p.atlasUsed:[]);
@@ -31330,14 +31659,18 @@ const WssRoom = (() => {
     if(fresh){
       window.dispatchEvent(new Event('wss-match'));
       TurnWait.cancel();game=m.game;lastLog=lastCard=0;ready=false;
-      G={mode:'1v1',onlineGuest:true,isOnlineMatch:true,logs:[],logSeq:0,extraOpts:{},selectedDiscardUids:new Set(),over:false};
+      G={mode:m.mode==='pair'?'3p':m.mode,onlineGuest:true,localSeat:guestIdx,isOnlineMatch:true,logs:[],logSeq:0,extraOpts:{pair:m.mode==='pair'},selectedDiscardUids:new Set(),over:false};
       switchTab('play');$('lobby-screen').classList.add('hidden');$('battle-screen').classList.remove('hidden');
       $('gameover-modal').classList.add('hidden');$('match-streak-badge').classList.add('hidden');
       $('tutorial-coach-bar').classList.add('hidden');clearTablePlayedCards();hideResponseBanner();
       $('battle-log').replaceChildren();setCenterCard(null,'','好友对战 · 房主先手');
     }
     rendered=m.seq;waiting=m.blocked;
-    Object.assign(G,{players,phase:m.phase,turnIdx:m.turn,round:clean.round,deck:{length:clean.deck},deckInitSize:clean.size,
+    if(G.saga129?.stage!==clean.saga?.stage){
+      lastCard=lastLog=0;G.receivedStats={};G.seen136=0;clearTablePlayedCards();SagaView129.close();
+    }
+    Object.assign(G,{players,phase:m.phase,turnIdx:m.turn,court70:clean.court,saga129:clean.saga,
+      streak:Number.isSafeInteger(m.streak)?Math.max(0,Math.min(10000,m.streak)):0,rate85:1,journeySurrender:!!m.surrender,round:clean.round,deck:{length:clean.deck},deckInitSize:clean.size,
       discard:{length:clean.discard},eraEvent:clean.era,dragonRoundBag:Array(Math.min(100,clean.bag||0)),
       selectedCardUid:null,pendingSkill:null,pendingTactic:null});
     G.selectedDiscardUids.clear();
@@ -31348,7 +31681,7 @@ const WssRoom = (() => {
     }
     if(!G.receivedStats)G.receivedStats={};
     for(const key of ['cardsPlayed','tacticsUsed','recastsUsed','limitSkillsUsed','switchSkillsUsed','awakeningsTriggered','missionsCompleted','dodgesPlayed','nullifiesPlayed']){
-      const count=players[1].onlineStats?.[key],delta=count-(G.receivedStats[key]||0);
+      const count=players[guestIdx].onlineStats?.[key],delta=count-(G.receivedStats[key]||0);
       if(Number.isInteger(count)&&delta>0&&delta<=100){recordPlayerStat(key,delta);G.receivedStats[key]=count}
     }
     for(const [id,line] of clean.logs.reverse())if(id>lastLog){addLog(line);lastLog=id}
@@ -31357,24 +31690,28 @@ const WssRoom = (() => {
       lastCard=c.no;flyCardToTable(players[c.actor],c.card,players[c.target],c.text);
       setCenterCard(c.card,players[c.actor]?.hero.n||'系统','');
     }
+    $('match-streak-badge').classList.toggle('hidden',G.mode!=='endless');
+    if(G.mode==='endless')$('match-streak-badge').textContent='连胜: '+G.streak;
     status('已连接');renderAllBattle();seats();
+    if(m.phase==='rites')showResponseBanner('等待房主选择开局…');else hideResponseBanner();
     if(!m.blocked&&!$('response-modal').classList.contains('hidden')){
       $('response-modal').classList.add('hidden');$('btn-decline-response').hidden=false;$('btn-decline-response').style.display='';
     }
-    if([0,1].includes(m.win))finishMatch(m.win===1,players[m.win].hero.n+' 获胜！');
+    if(typeof m.win==='boolean')finishMatch(m.win,clean.title|| (m.win?'胜利':'战败'));
   }
-  function ask(title,desc,items,canSkip=true){
+  function ask(owner,title,desc,items,canSkip=true){
     return TurnWait.wait(resolve=>{
       const data={type:'ask',game,id:++qid,title,desc,options:items.map(x=>x.label),canSkip};
-      question={data,resolve,items};snapshot();send(data);
-      showResponseBanner('等待好友选择…');
+      const client=atSeat(owner.idx);
+      question={data,resolve,items,client};snapshot();restoreAsk();
+      showResponseBanner('等待第 '+(owner.idx+1)+' 席选择…');
       return ()=>{question=null;hideResponseBanner();paint()};
     });
   }
-  function cards(title,desc,list){
-    return ask(title,desc,list.map(value=>({label:value.suit+value.rank+' '+CARD_MAP[value.id].name,value})));
+  function cards(owner,title,desc,list){
+    return ask(owner,title,desc,list.map(value=>({label:value.suit+value.rank+' '+CARD_MAP[value.id].name,value})));
   }
-  async function pick(target,label,all){
+  async function pick(owner,target,label,all){
     const items=target.hand.map((c,i)=>({label:'暗牌 '+(i+1),value:()=>({card:removeCardFromHand(target,c.uid),zone:'hand',zoneName:'手牌区'})}));
     if(all){
       for(const [slot,c] of Object.entries(target.equips))if(c)items.push({label:(slot==='mount'?'坐骑一':slot==='mount2'?'坐骑二':'装备')+' · '+CARD_MAP[c.id].name,value:()=>{
@@ -31382,11 +31719,12 @@ const WssRoom = (() => {
       }});
       target.delayed.forEach((c,i)=>items.push({label:'判定 · '+CARD_MAP[c.id].name,value:()=>({card:target.delayed.splice(i,1)[0],zone:'delayed',zoneName:'判定区'})}));
     }
-    const take=await ask(label+'目标卡牌','请选择一张牌',items,false);
+    const take=await ask(owner,label+'目标卡牌','请选择一张牌',items,false);
     return take();
   }
   function promptChoice(m){
     if(!guest()||!active()||m.game!==game||!Array.isArray(m.options))return;
+    if(G.saga129)SagaView129.close();
     const box=$('response-cards');box.replaceChildren();
     $('response-title').textContent=m.title;$('response-desc').textContent=m.desc;
     const skip=$('btn-decline-response');skip.hidden=!m.canSkip;skip.style.display=m.canSkip?'':'none';
@@ -31407,22 +31745,31 @@ const WssRoom = (() => {
     if(send({type:'act',game,seq:rendered,kind,value,target:t?.idx}))waiting=true;
     else showToast('未连接，操作未提交');
   }
-  async function apply(m){
-    if(!host||!active()||m.game!==game)return;
-    if(m.kind==='surrender')return finishMatch(true,'好友认输');
-    const p=G.players[1], t=Number.isInteger(m.target)?G.players[m.target]:null, v=m.value, match=G;
-    if(pending||question||Action67.busy(p)||G.turnIdx!==1||!p.alive||m.seq!==seq)return snapshot();
+  async function apply(m,client){
+    if(!host||!active()||m.game!==game||!client?.idx)return;
+    if(m.kind==='surrender'){
+      G.journeySurrender=true;
+      return finishMatch(!coop()&&G.mode!=='3p','好友认输');
+    }
+    const p=G.players[client.idx], t=Number.isInteger(m.target)?G.players[m.target]:null, v=m.value, match=G;
+    if(pending||question||Action67.busy(p)||G.turnIdx!==client.idx||!p.alive||m.seq!==client.seq)return snapshot();
     pending=true;
     try{
       if(m.kind==='discard'&&G.phase==='discard'&&Array.isArray(v)){
         const need=Math.max(0,p.hand.length-getHandLimit(p));
         if(new Set(v).size!==need||v.length!==need||!v.every(id=>p.hand.some(c=>c.uid===id)))return;
+        G.phase='end';
         for(const id of v)G.discard.push(removeCardFromHand(p,id));
+        discardBenefits(p,need);
         await runEndPhase();return;
       }
       if(!Action67.current(p))return;
       const c=p.hand.find(x=>x.uid===v);
       if(m.kind==='end')await runDiscardPhase();
+      if(m.kind==='order'&&G.court70)Court70.order(p);
+      if(m.kind==='saga'&&G.saga129)await Action67.run(p,Saga129.use,v);
+      if(m.kind==='gate'&&G.saga129&&Number.isInteger(v))Saga129.assign(p,v);
+      if(m.kind==='route'&&G.saga129)Saga129.stance(p,v===true);
       if(m.kind==='recast'&&c){G.selectedCardUid=c.uid;recastSelectedCard(p);G.selectedCardUid=null}
       if(m.kind==='card'&&c)await executePlayCard(p,c,CARD_MAP[c.id].target==='enemy'?t:null);
       if(m.kind==='tactic'&&['rush','power','draw','shield','snipe'].includes(v))await executeTacticalCommand(p,v,v==='snipe'?t:null);
@@ -31433,39 +31780,76 @@ const WssRoom = (() => {
       }
     }finally{if(G===match){pending=false;snapshot()}}
   }
-  function receive(m){
-    if(m.type==='ping')return send({type:'pong'});
-    if(m.type==='leave'){leave(false);showToast('好友已离开房间');return}
-    if(m.type==='seat'&&!active()&&hero(m.id)){
-      other=m.id;if(host)ready=!!m.ready;seats();
+  function receive(m,raw,client){
+    if(m.type==='ping')return host?sendTo(client,{type:'pong'}):send({type:'pong'});
+    if(m.type==='leave'){
+      if(host&&!inSession()){members.delete(client.token);client.channel?.close();refresh();return}
+      if(host)broadcast({type:'leave'},client);
+      leave(false);showToast('好友已离开房间');return
     }
-    if(m.type==='resync'&&host){snapshot();if(question)send(question.data)}
-    if(m.type==='board')showBoard(m);
+    if(m.type==='roster'&&!host&&Array.isArray(m.list)&&m.list.length<roomLimit8){
+      roster=m.list;seats();return;
+    }
+    if(typeof m.type==='string'&&m.type.startsWith('joint-'))return joint.receive(m,client);
+    if(m.type==='seat'&&!inSession()&&hero(m.id)){
+      if(!validMode(m.mode)){status('请双方更新至相同版本');return}
+      if(host){
+        client.ready=m.mode===modes.value&&m.ready===true;
+        client.hero=m.id;
+        return refresh()
+      }
+      else if(m.mode!==modes.value){modes.value=m.mode;ready=false;send(seatMessage())}
+      other=m.id;seats();
+    }
+    if(m.type==='resync'&&host&&!joint.live()){snapshot();restoreAsk()}
+    if(m.type==='board'&&!host&&!joint.route())showBoard(m,raw);
     if(m.type==='ask'&&!host)promptChoice(m);
-    if(m.type==='answer'&&host&&question&&m.game===game&&m.id===question.data.id&&Number.isInteger(m.index)){
+    if(m.type==='answer'&&host&&question&&question.client===client&&m.game===game&&m.id===question.data.id&&Number.isInteger(m.index)){
       if(m.index===-1&&question.data.canSkip)question.resolve(null);
       else if(question.items[m.index])question.resolve(question.items[m.index].value);
     }
-    if(m.type==='act')apply(m).catch(()=>status('操作失败，请重试'));
+    if(host&&m.type==='act'&&client.idx)apply(m,client).catch(()=>status('操作失败，请重试'));
+    if(host&&['chat','battle_chat'].includes(m.type)&&typeof m.text==='string')broadcast({type:m.type,text:m.text.slice(0,200)},client);
     if(m.type==='chat'&&typeof m.text==='string')appendP2pLog('好友 · '+m.text.slice(0,200),'text-cyan-200');
     if(m.type==='battle_chat'&&active()&&typeof m.text==='string')appendBattleChat('好友',m.text.slice(0,200),false);
     if(m.type==='prop'&&active()&&Object.hasOwn(SOCIAL_PROPS,m.propKey))firePropAnimation(m.propKey,getHumanViewIdx(),'好友');
   }
-  function finish(win){
+  function finish(win,title){
     ready=false;pending=waiting=false;
     $('response-modal').classList.add('hidden');$('btn-decline-response').hidden=false;$('btn-decline-response').style.display='';
-    if(host){G.onlineWinner=win?0:1;snapshot()}
+    if(host){
+      for(const client of members.values()){
+        const p=G.players[client.idx];
+        client.won=G.court70&&!G.journeySurrender?!!Court70.result(p)?.[0]:
+          coop()?!!win:G.mode==='3p'?(!G.journeySurrender&&p.alive):!win;
+      }
+      G.onlineTitle=title;snapshot();
+    }
     seats();
   }
   function launch(){
+    if(joint.live())return joint.enter();
     if(active())return switchTab('play');
     if(!connected()||!other||G&&!G.over)return showToast('请先结束当前牌局并连接好友');
     const id=+$('room-hero').value;
     if(!HeroPrison.eligible(id===1174137?1174:id))return heroes();
-    if(!host){ready=!ready;send({type:'seat',ready,id});return seats()}
-    if(!ready)return;
+    if(!host){ready=!ready;send(seatMessage());return seats()}
+    if(!ready||members.size>=capacity())return;
     game=code(12);pending=ready=false;seq=0;
-    startMatch(id,'1v1',{isOnlineMatch:true,p2HeroId:other});snapshot();seats();status('已连接');
+    const mode=modes.value;
+    const guests=party();
+    guests.forEach((c,i)=>Object.assign(c,{pos:i+1,idx:roomSeat(mode,i+1),ready:false,last:'',seq:0,won:undefined}));
+    if(joint.route()){
+      guests.forEach(c=>sendTo(c,{type:'joint-start',id:game,mode,me:c.pos,size:guests.length+1}));
+      joint.begin(game);return;
+    }
+    startMatch(id,mode==='pair'?'3p':mode,{isOnlineMatch:true,p2HeroId:other,party:guests.map(c=>c.hero),pair:mode==='pair',forcedRole:'主公'});
+    if(active())snapshot();
+    else{
+      for(const c of guests)c.ready=true;
+      ready=true;refresh();
+    }
+    seats();status('已连接');
   }
   async function copy(value){
     if(!value)return;
@@ -31480,7 +31864,7 @@ const WssRoom = (() => {
     },true);
     setInterval(()=>{
       if(!connected()||!room)return;
-      if(!host&&active()&&!document.hidden&&Date.now()-lastSeen>65000){
+      if(!host&&!document.hidden&&Date.now()-lastSeen>65000){
         const old=link;lost();old?.close();return;
       }
       send({type:'ping'});
@@ -31494,9 +31878,10 @@ const WssRoom = (() => {
       if(navigator.share)navigator.share({title:'万界狂想曲 · 好友对战',url}).catch(e=>{if(e?.name!=='AbortError')copy(url)});
       else copy(url);
     };
-    $('room-retry').onclick=()=>{if(active()&&!host&&!connected()&&room)open(false,room,true);else if(!active())$('room-join').click()};
+    $('room-retry').onclick=()=>{if(inSession()&&!host&&!connected()&&room)open(false,room,true);else if(!inSession())$('room-join').click()};
     $('room-share').hidden=false;
-    $('room-hero').onchange=()=>send({type:'seat',id:+$('room-hero').value,ready:false});
+    $('room-hero').onchange=()=>send(seatMessage());
+    modes.onchange=()=>{if(!inSession()){ready=false;for(const c of members.values())c.ready=false;refresh();if(host)send(seatMessage())}};
     $('btn-p2p-host').onclick=()=>manual(true);
     $('btn-p2p-join-open').onclick=()=>$('p2p-remote-sdp').focus();
     $('btn-p2p-connect').onclick=()=>manual(false);
@@ -31514,8 +31899,8 @@ const WssRoom = (() => {
         if(!G?.isOnlineMatch)return;
         e.stopImmediatePropagation();
         if(id==='btn-rematch'){$('btn-back-lobby').click();switchTab('online');heroes();seats()}
-        else if(id==='btn-unstuck-turn'){if(host){snapshot();if(question)send(question.data)}else if(!connected()&&room)open(false,room,true);else send({type:'resync'});showToast('已请求同步牌桌')}
-        else if(confirm('退出后双方牌局将结束，确定离开？'))leave();
+        else if(id==='btn-unstuck-turn'){if(host){snapshot();restoreAsk()}else if(!connected()&&room)open(false,room,true);else send({type:'resync'});showToast('已请求同步牌桌')}
+        else if(confirm('退出后所有玩家的牌局将结束，确定离开？'))leave();
       },true);
     }
     const invite=()=>{
@@ -31530,15 +31915,24 @@ const WssRoom = (() => {
     window.addEventListener('wss-cover-ready',invite);
     window.addEventListener('wss-hall-ready',invite);
     window.addEventListener('wss-cloud-applied',()=>{if(!active())heroes()});
-    window.addEventListener('online',()=>{if(!host&&room&&token&&!connected())open(false,room,true)});
-    heroes();seats();
+    function resume8(){
+      if(host||!room||document.hidden||!navigator.onLine)return;
+      if(!connected()){if(token)open(false,room,true);return}
+      if(joint.live())joint.sync();
+      else if(active())send({type:'resync'});
+      send({type:'ping'})
+    }
+    window.addEventListener('online',resume8);
+    document.addEventListener('visibilitychange',resume8);
+    window.addEventListener('pageshow',resume8);
+    heroCache=new Map(ALL_HEROES.map(h=>[h.id,h]));heroes();seats();
   }
   function stat(p,key){
     if(!remote(p))return recordPlayerStat(key,1);
     const stats=p.onlineStats||(p.onlineStats={});
     stats[key]=(stats[key]||0)+1;
   }
-  return {bind,paint,remote,guest,act,cards,pick,heroes,finish,stat,ask};
+  return {bind,paint,remote,guest,act,cards,pick,heroes,finish,stat,ask,hit:joint.hit};
 })();
 
 // ==================== TAB SWITCHING & INIT ====================
@@ -44017,6 +44411,7 @@ return {start,list,combo,best,value,face,suit,suits,label,show,rank,high,shuffle
    }
   s.visualMoves.length=0;
   const error=s.act(command,selection);Honor85.acted(s,command,error,selection);
+  if(!error)WssRoom.hit('poker');
   if(error){notice=error;if(release)selection=release.previous}
   else selection=[];
   score();render();
@@ -44600,7 +44995,7 @@ const HandTools = (() => {
 <script src="arts91.js?v=voyage1"></script>
 <script src="weapons89.js?v=91"></script>
 <link rel="stylesheet" href="market99.css?v=river110&exam=137"><script src="market99.js?v=river110&exam=137"></script>
-<script src="twins83.js?v=125&tips=brocade487a7e31b3&m=136b&tidework=sea139a"></script>
+<script src="twins83.js?v=125&tips=brocade487a7e31b3&m=136b&tidework=sea139a&room=r8"></script>
 <script src="guide89.js?v=119&stones=1&tide=120.1&double=128.1&tips=brocade487a7e31b3&exam=137&field=138b"></script>
 <link rel="stylesheet" href="scenery89.css?v=92">
 <script src="celbook89.js?v=891"></script>
@@ -44793,8 +45188,8 @@ const CraneJourney139=(()=>{
 <script src="honor85.js?v=river110&tips=brocade487a7e31b3"></script>
 <link rel="stylesheet" href="orders86.css">
 <dialog id="orders86" aria-label="战前军令"></dialog>
-<script src="saga129.js"></script>
-<script src="saga-view129.js?m=136"></script>
+<script src="saga129.js?room=r8"></script>
+<script src="saga-view129.js?m=136&room=r8"></script>
 <script src="orders86.js?m=137ink&swap=direct1"></script>
 <script src="silk88.js?ww2=1&v=crisp134&lp=lp54aa5df6dd&m=136&draw=137b&flow=138a&sky=214e8e7c2d&hall=05610654ca"></script>
 <script src="folio89.js?v=e82c1f2fc9"></script>
@@ -44913,8 +45308,8 @@ window.League95=(()=>{
 <script src="cross96.js?v=river110"></script>
 <script src="rift-sim110.js?v=rift112.1&ops=120&tactics=122&orders=1"></script>
 <script src="rift-view110.js?v=rift112.1-quill1181&tactics=122"></script>
-<script src="rift110.js?v=rift112.1-quill1181&ops=120&tactics=122&rack=1&orders=1&tips=brocade487a7e31b3&m=136"></script>
-<script src="star93.js?v=125&orders=1&tips=brocade487a7e31b3&m=136"></script>
+<script src="rift110.js?v=rift112.1-quill1181&ops=120&tactics=122&rack=1&orders=1&tips=brocade487a7e31b3&m=136&room=r8"></script>
+<script src="star93.js?v=125&orders=1&tips=brocade487a7e31b3&m=136&room=r8"></script>
 <script src="economy104.js?v=econ107"></script>
 <script src="clearing101.js?v=econ107&credit=net1"></script>
 <script src="trade97.js"></script>
@@ -44935,7 +45330,7 @@ window.League95=(()=>{
 <script src="shan-battle113.js"></script>
 <script src="shan-rule113.js"></script>
 <script src="shan-time113.js"></script>
-<script src="shan113.js?v=125&tips=brocade487a7e31b3"></script>
+<script src="shan113.js?v=125&tips=brocade487a7e31b3&room=r8"></script>
 <link rel="stylesheet" href="lantern-play.css?v=1&lp=lp54aa5df6dd">
 <link rel="stylesheet" href="lantern-menu.css?v=1">
 <link rel="stylesheet" href="lantern-garden.css?v=1">
@@ -44948,7 +45343,7 @@ window.League95=(()=>{
 <script src="lantern-garden.js?v=1-quill1181&ops=120&tips=brocade487a7e31b3&m=136"></script>
 <script src="lantern-foyer.js?v=125&tips=brocade487a7e31b3"></script>
 <link rel="stylesheet" href="bag-ui113.css?v=1&fx=flow135">
-<link rel="stylesheet" href="shanhai/gate.css?fx=flow135"><script src="shanhai/cards.js?v=qfe5d5da53a8"></script><script src="shanhai/atlas.js?v=qfe5d5da53a8"></script><script src="shanhai/world.js?v=qfe5d5da53a8"></script><script src="shanhai/realms.js?v=qfe5d5da53a8"></script><script src="shanhai/lore.js?v=qfe5d5da53a8"></script><script src="shanhai/chart.js?v=qfe5d5da53a8"></script><script src="shanhai/omens.js?v=qfe5d5da53a8"></script><script src="shanhai/omen-roll.js?v=qfe5d5da53a8"></script><script src="shanhai/sorcery.js?v=qfe5d5da53a8"></script><script src="shanhai/battle.js?v=qfe5d5da53a8"></script><script src="shanhai/marshal.js?v=qfe5d5da53a8"></script><script src="shanhai/oracle.js?v=qfe5d5da53a8"></script><script src="shanhai/council.js?v=qfe5d5da53a8"></script><script src="shanhai/run.js?v=qfe5d5da53a8"></script><script src="shanhai/trade.js?v=qfe5d5da53a8"></script><script src="shanhai/harbor.js?v=qfe5d5da53a8"></script><script src="shanhai/fleet.js?v=qfe5d5da53a8"></script><script src="shanhai/pursuit.js?v=qfe5d5da53a8"></script><script src="shanhai/chronicle.js?v=qfe5d5da53a8"></script><script src="shanhai/retake.js?v=qfe5d5da53a8"></script><script src="shanhai/cases.js?v=qfe5d5da53a8"></script><script src="shanhai/riddles.js?v=qfe5d5da53a8"></script><script src="shanhai/bridge.js?v=qfe5d5da53a8"></script><script src="shanhai/port.js?v=qfe5d5da53a8"></script><script src="shanhai/garrison.js?v=qfe5d5da53a8"></script><script src="shanhai/outpost.js?v=qfe5d5da53a8"></script><script src="shanhai/watch.js?v=qfe5d5da53a8"></script><script src="shanhai/motion.js?v=qfe5d5da53a8&m=136"></script><script src="shanhai/trade-ui.js?v=qfe5d5da53a8"></script><script src="shanhai/pursuit-ui.js?v=qfe5d5da53a8"></script><script src="shanhai/ink-tips.js?v=qfe5d5da53a8&hall=b980a93cec"></script><script src="shanhai/ink-guides.js?v=qfe5d5da53a8"></script><script src="shanhai/ink-voyage.js?v=qfe5d5da53a8"></script><script src="shanhai/ui.js?v=qfe5d5da53a8"></script>
+<link rel="stylesheet" href="shanhai/gate.css?fx=flow135"><script src="shanhai/cards.js?v=qfe5d5da53a8"></script><script src="shanhai/atlas.js?v=qfe5d5da53a8"></script><script src="shanhai/world.js?v=qfe5d5da53a8"></script><script src="shanhai/realms.js?v=qfe5d5da53a8"></script><script src="shanhai/lore.js?v=qfe5d5da53a8"></script><script src="shanhai/chart.js?v=qfe5d5da53a8"></script><script src="shanhai/omens.js?v=qfe5d5da53a8"></script><script src="shanhai/omen-roll.js?v=qfe5d5da53a8"></script><script src="shanhai/sorcery.js?v=qfe5d5da53a8"></script><script src="shanhai/battle.js?v=qfe5d5da53a8&room=r8"></script><script src="shanhai/marshal.js?v=qfe5d5da53a8"></script><script src="shanhai/oracle.js?v=qfe5d5da53a8"></script><script src="shanhai/council.js?v=qfe5d5da53a8"></script><script src="shanhai/run.js?v=qfe5d5da53a8"></script><script src="shanhai/trade.js?v=qfe5d5da53a8"></script><script src="shanhai/harbor.js?v=qfe5d5da53a8"></script><script src="shanhai/fleet.js?v=qfe5d5da53a8"></script><script src="shanhai/pursuit.js?v=qfe5d5da53a8"></script><script src="shanhai/chronicle.js?v=qfe5d5da53a8"></script><script src="shanhai/retake.js?v=qfe5d5da53a8"></script><script src="shanhai/cases.js?v=qfe5d5da53a8"></script><script src="shanhai/riddles.js?v=qfe5d5da53a8"></script><script src="shanhai/bridge.js?v=qfe5d5da53a8"></script><script src="shanhai/port.js?v=qfe5d5da53a8"></script><script src="shanhai/garrison.js?v=qfe5d5da53a8"></script><script src="shanhai/outpost.js?v=qfe5d5da53a8"></script><script src="shanhai/watch.js?v=qfe5d5da53a8"></script><script src="shanhai/motion.js?v=qfe5d5da53a8&m=136"></script><script src="shanhai/trade-ui.js?v=qfe5d5da53a8"></script><script src="shanhai/pursuit-ui.js?v=qfe5d5da53a8"></script><script src="shanhai/ink-tips.js?v=qfe5d5da53a8&hall=b980a93cec"></script><script src="shanhai/ink-guides.js?v=qfe5d5da53a8"></script><script src="shanhai/ink-voyage.js?v=qfe5d5da53a8"></script><script src="shanhai/ui.js?v=qfe5d5da53a8"></script>
 <link rel="stylesheet" href="crane-entry.css?fx=flow135">
 <!-- The mobile updater reads link targets before installing a version. Warm the game sheets at low priority. -->
 <link rel="prefetch" as="style" href="crane-edge.css?v=river27&perf=wing1">
@@ -44964,7 +45359,7 @@ window.League95=(()=>{
 <script src="crane-vault.js?v=voyage1383"></script>
 <script src="crane-armory.js?v=gates131"></script>
 <script src="crane-horizon.js?v=voyage1383"></script>
-<script src="crane-edge.js?v=voyage1383&m=136&flow=138a&perf=wing1"></script>
+<script src="crane-edge.js?v=voyage1383&m=136&flow=138a&perf=wing1&room=r8"></script>
 <style id="sky-controls1125">
 /* 万界同庆。保留现有按钮节点与手势，入口按主玩法和常用操作分组。 */
 #title-splash-screen #chase-shot1125{display:none}
@@ -45129,7 +45524,7 @@ window.League95=(()=>{
 #title-splash-screen #btn-title-announcements{--banner:#172856;--shine:#ffe2a575;--symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20stroke%3D%22%23ffe2a5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.9%22%3E%3Cpath%20d%3D%22M3%2012h6L23%205v22L9%2020H3zM9%2012v8l3%209H7l-2-9m22-4h4m-4-5%203-3m-3%2013%203%203%22%2F%3E%3C%2Fsvg%3E")}
 </style>
 <link rel="stylesheet" href="sync-view119.css?v=1">
-<script src="school-data119.js?v=meridian1&chapter=129&tips=brocade487a7e31b3&field=138b"></script>
+<script src="school-data119.js?v=meridian1&chapter=129&tips=brocade487a7e31b3&field=138b&room=r8"></script>
 <script src="school119.js?v=120&chapter=129&field=138b"></script>
 <link rel="stylesheet" href="school119.css?v=120">
 <link rel="stylesheet" href="mobile119.css?v=1">

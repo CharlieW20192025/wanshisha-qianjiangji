@@ -377,6 +377,7 @@ function finishSeason(){
   award(patch,result.award);return result;
  });
  const s=state();
+ WssRoom.hit('shan');
  if(s.ended){enter();return endPanel(a)}
  enter();playSfx(a.gold?'heal':'era');
  panel('summary',crowned?'定鼎九州 · 可继续一统天下':R.date(s)+' · 季报',`${a.gold?row('主档已到账 · '+a.titles.join('、'),rewardText(a.gold,a.rep,a.pick,a.swap)):''}${newCards.length?row('新将牌 · '+newCards.join('、'),'战册共用，每季两卷各可出一张'):''}${s.race?row(raceStatus(s)):''}${report(news)}`,btn('continue',s.edict!==null?'决断时局':'返回舆图','sm-gold'),false,true);
@@ -434,7 +435,7 @@ function dispatch(key,arg){
  case 'upgrade':{
   const research=layer==='tech',id=research&&!R.held(s,selected)?s.focus:selected;
   const msg=commit((v,c)=>T.withGift(c,1,()=>R.develop(v,id,research?i:arg,heroes)));
-  resetMove();paint();development(research);return notice(msg);
+  WssRoom.hit('shan');resetMove();paint();development(research);return notice(msg);
  }
  case 'diplomacy':return diplomacy();
  case 'pact':commit(v=>R.exchange(v,i));resetMove();paint();return diplomacy();
@@ -446,6 +447,7 @@ function dispatch(key,arg){
  case 'cancelMove':return after();
  case 'march':
   commit((v,c)=>T.withGift(c,mode==='attack'?0:-1,()=>R.move(v,selected,target,amountSent,heroes,picture)));
+  WssRoom.hit('shan');
   if(state().battle)return battleView();
   selected=target;after('援军已抵达');return map.focus(selected);
  case 'supply':return supply();

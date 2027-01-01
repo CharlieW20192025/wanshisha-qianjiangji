@@ -107,7 +107,7 @@ const SagaView129=(()=>{
   function inspect(retain=false){
     const g=context=G,s=g?.saga129;
     if(!s?.ready||g.over)return close();
-    const p=g.players[0],t=s.tome;
+    const p=g.players[getHumanViewIdx()],t=s.tome;
     let html=top(g.mode,S.names[g.mode]+'　／　'+S.tiers[s.level],t?'天书令':'守岁令',t?'第 '+s.stage+' 卷 · '+S.chapters[s.stage-1]+'　余墨 '+s.ink+'/8':'灯火 '+s.lamp+'/8　封印 '+s.seals+'/'+S.goal(s)+'　'+S.kits[s.kit][0])+'<div class="s129-pad">';
     if(t){
       html+=hint(tag(s.color)+' 天律 · '+S.laws[s.law][0],'敌我双方'+S.laws[s.law][1])+
@@ -154,10 +154,17 @@ const SagaView129=(()=>{
     if(k==='quit')return quit();
     if(k==='leave'){close();$('btn-quit-match').click();return}
     if(k==='next')return S.next();
-    if(k.startsWith('gate')){if(S.assign(G.players[0],+k[4]))render(G);return}
+    if(G.onlineGuest){
+      close();
+      if(k.startsWith('gate'))return WssRoom.act('gate',Number(k.slice(4)));
+      if(k.startsWith('route'))return WssRoom.act('route',k==='route1');
+      if(k.startsWith('use:'))return WssRoom.act('saga',k.slice(4));
+      return;
+    }
+    if(k.startsWith('gate')){if(S.assign(G.players[0],Number(k.slice(4))))render(G);return}
     if(k.startsWith('route')){if(S.stance(G.players[0],k==='route1'))render(G);return}
     if(k.startsWith('level')){level=+k[5];return opening(true)}
-    if(k.startsWith('pick'))return S.choose(level,+k[4]);
+    if(k.startsWith('pick'))return S.choose(level,Number(k.slice(4)));
     if(k.startsWith('use:')){
       const p=G.players[0];
       if(!Action67.current(p)||Action67.busy(p)||p.act129)return;
@@ -181,7 +188,7 @@ const SagaView129=(()=>{
     }
     if(!s.ready){bar.hidden=true;delete table.dataset.saga;prev='';return}
     place();
-    const p=g.players[0],t=s.tome;
+    const p=g.players[getHumanViewIdx()],t=s.tome;
     table.dataset.saga=g.mode;bar.hidden=false;
     const ready=Action67.current(p)&&!p.act129,body=t?
       '<strong>卷'+num[s.stage]+' · '+s.round+'/'+S.cap(s)+'轮</strong><span>墨 '+s.ink+'</span><span>'+tag(s.color)+S.laws[s.law][0]+'</span><span class="s129-run">'+(s.last?'末笔 '+tag(s.last):'待落笔')+'</span>':
