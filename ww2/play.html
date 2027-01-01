@@ -2512,6 +2512,15 @@ body #workspace-main:has(#drills21):has(#planned-order-bar:not(.hidden)) #combat
 }
 
 </style>
+<style>
+      #hud-toolbar #btn-end-turn[data-loss] {display:flex;flex-direction:column;gap:0;padding-block:2px!important;line-height:1.05;background:#862f25;color:#fff4d2;border-color:#ffbd79;box-shadow:inset 0 0 0 1px #ffc98355;animation:none}
+      #btn-end-turn[data-loss] span+span {display:none}
+      #btn-end-turn[data-loss]::after {content:attr(data-loss);font-size:10px;line-height:1.15;font-weight:700;color:#ffe3aa;letter-spacing:0}
+      .warning22,.crisis22 strong {color:#ffbf84;font-weight:700;font-size:11px}
+      .brief-goal.crisis22 {border-left:3px solid #fa9466;background:rgba(111,44,29,.38)}
+      .safety22 {font-size:11px;line-height:1.35;color:#ffe0a6}
+      .safety22:empty,.warning22:empty {display:none}
+    </style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden">
 
@@ -2531,7 +2540,7 @@ body #workspace-main:has(#drills21):has(#planned-order-bar:not(.hidden)) #combat
         <span class="text-slate-700">|</span>
         <span class="text-sky-300 font-bold whitespace-nowrap" title="控制疆域与目标"><i>领土</i><span id="hud-prov">24/260</span></span>
         <span class="text-slate-700">|</span>
-        <span id="hud-surrender-pill" class="inline-flex items-center gap-1 px-1 py-0.5 rounded bg-slate-950/80 border border-emerald-500/40 whitespace-nowrap" title="国家投降线：重点省份全部沦陷即触发投降">
+        <span id="hud-surrender-pill" class="inline-flex items-center gap-1 px-1 py-0.5 rounded bg-slate-950/80 border border-emerald-500/40 whitespace-nowrap" title="连续 3 回合失去全部重点省份才投降。收复任意一处立即清零。">
           <span class="text-[10px] text-emerald-300 font-bold">🏛</span>
           <span class="w-8 h-1.5 rounded-full bg-slate-800 overflow-hidden inline-block"><span id="hud-surrender-bar" class="block h-full bg-emerald-400 transition-all" style="width:100%"></span></span>
           <span id="hud-hub-ratio" class="text-[10px] font-bold text-emerald-300 tabular-nums">100%</span>
@@ -2794,7 +2803,7 @@ body #workspace-main:has(#drills21):has(#planned-order-bar:not(.hidden)) #combat
             <span class="font-bold text-amber-300">⭐ 现役将领名册（可派往部队直接指挥）</span>
             <span id="gen-roster-count" class="text-cyan-300 font-bold">0 名</span>
           </div>
-          <div class="text-[9px] text-slate-400">• 进攻消耗体力，体力&lt;25疲惫无加成，停战休整自动恢复；调离冷却3回合；所在部队全灭未撤回将被敌方俘获，击败敌国可解救！</div>
+          <div class="text-[9px] text-slate-400">• 派驻前 2 回合受保护。有友方退路即可撤离，只有被包围且阵地失守才可能被俘。</div>
           <div id="general-roster-list" class="space-y-1.5 pt-1"></div>
         </div>
         <div class="p-2 rounded-lg bg-slate-900/80 border border-amber-500/30 text-[10px] text-slate-300 space-y-1">
@@ -3056,13 +3065,13 @@ body #workspace-main:has(#drills21):has(#planned-order-bar:not(.hidden)) #combat
           </button>
           <button data-hardcore="1" class="hardcore-opt text-left p-2 rounded-xl border bg-slate-900/60 border-slate-700">
             <div class="text-xs font-extrabold text-rose-300">🔥 硬核拟真模式</div>
-            <div class="text-[10px] text-slate-300 mt-0.5">开启战争迷雾、严格石油消耗与全套投降线/全军覆没硬核判负</div>
+            <div class="text-[10px] text-slate-300 mt-0.5">开启战争迷雾和严格油耗。重点全失或军力归零持续 3 回合才判负。</div>
           </button>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-2 rounded-xl bg-slate-900/75 border border-slate-700/80 text-[10px]">
           <label class="flex items-center gap-1.5 cursor-pointer"><input id="opt-fow" type="checkbox" class="accent-amber-400" /><span>🌫 战争迷雾</span></label>
-          <label class="flex items-center gap-1.5 cursor-pointer"><input id="opt-surrender-hubs" type="checkbox" checked class="accent-amber-400" /><span>🏛 重点全失投降</span></label>
-          <label class="flex items-center gap-1.5 cursor-pointer"><input id="opt-defeat-wipe" type="checkbox" checked class="accent-amber-400" /><span>💀 全军覆没判负</span></label>
+          <label class="flex items-center gap-1.5 cursor-pointer"><input id="opt-surrender-hubs" type="checkbox" checked class="accent-amber-400" /><span>🏛 重点全失 3 回合才投降</span></label>
+          <label class="flex items-center gap-1.5 cursor-pointer"><input id="opt-defeat-wipe" type="checkbox" checked class="accent-amber-400" /><span>💀 无军力 3 回合判负</span></label>
           <label class="flex items-center gap-1.5 cursor-pointer"><input id="opt-exile" type="checkbox" checked class="accent-amber-400" /><span>🚩 本土失守流亡</span></label>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-2 text-[11px]">
@@ -3316,7 +3325,7 @@ body #workspace-main:has(#drills21):has(#planned-order-bar:not(.hidden)) #combat
         <div>
           <div class="text-[10px] font-bold tracking-[0.2em] text-amber-300/80 uppercase">HIGH COMMAND OFFICER ACADEMY · 3-PICK-1</div>
           <h2 id="gen-modal-title" class="font-display text-base font-extrabold text-amber-100">🎖 最高统帅部 · 军事学院选将台</h2>
-          <p class="text-[11px] text-slate-400 mt-0.5">消耗 180 高价值物资征召 3 名候选名将任选 1 位入列；派遣至前线部队指挥，切记及时撤防避免全军覆没被敌俘获！</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">从候选将领中任选一位。上任当回合和下一回合受保护，部队覆灭时可撤回司令部。</p>
         </div>
         <button id="btn-close-general" class="btn-tac rounded-lg px-2.5 py-1 text-xs font-bold">关闭 ✕</button>
       </div>
