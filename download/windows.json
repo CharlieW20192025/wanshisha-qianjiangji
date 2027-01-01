@@ -1,10 +1,10 @@
 {
-  "versionName": "1.6.20",
+  "versionName": "1.6.21",
   "gameVersion": "V139",
   "platform": "windows",
   "arch": "x64",
   "url": "Wanjie-Windows-x64.exe",
-  "size": 99127849,
-  "sha256": "8f7361bc3fed096598364d78d43284bad66f5a528c87f17c1870727de7570058",
-  "contentCommit": "51267090c49058572df56fa0d90c3562e7485883"
+  "size": 99131747,
+  "sha256": "5a138b71f81d72b2c1b5f8e9d925d352cea562448596678478f3f2b4d2fc9933",
+  "contentCommit": "d99611844bd88c463ddba4f9da12a5d9bd9f9276"
 }
