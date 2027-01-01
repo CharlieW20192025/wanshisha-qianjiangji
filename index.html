@@ -1398,10 +1398,14 @@ img[src*="jinx_awakened_2176.webp"]:not(#plb-img){object-position:50% 26%!import
 #waPeek footer button{padding-inline:6px;font-size:12px}#waPeek #waNote{font-size:11px;flex-basis:100%;text-align:right}}
 </style>
 <style id="metro-sections">
-#worldGallery #bg-gallery-grid .waSuzhou[data-collection=v43]{grid-template-columns:repeat(3,minmax(0,1fr))}
-#worldGallery #bg-gallery-grid .waSuzhou:is([data-collection=v42],[data-collection=v43]) .waSuTab{background:linear-gradient(90deg,#0a1a33bf,#092435bb),var(--city-cover) center 46%/cover!important;color:#e5f6ff!important;text-shadow:0 1px 4px #000;letter-spacing:.04em;border-color:#73c9eb59}
-#worldGallery #bg-gallery-grid .waSuzhou:is([data-collection=v42],[data-collection=v43]) .waSuTab[aria-pressed=true]{background:linear-gradient(100deg,#1a547cc7,#0c49568f),var(--city-cover) center 46%/cover!important;border-color:#86efff!important;box-shadow:inset 0 -2px #8af2ff75,0 1px 7px #4ee8f526;color:white!important}
+#worldGallery #bg-gallery-grid .waSuzhou:is([data-collection=v43],[data-collection=v44]){grid-template-columns:repeat(3,minmax(0,1fr))}
+#worldGallery #bg-gallery-grid .waSuzhou:is([data-collection=v42],[data-collection=v43],[data-collection=v44]) .waSuTab{background:linear-gradient(90deg,#0a1a33bf,#092435bb),var(--city-cover) center 46%/cover!important;color:#e5f6ff!important;text-shadow:0 1px 4px #000;letter-spacing:.04em;border-color:#73c9eb59}
+#worldGallery #bg-gallery-grid .waSuzhou:is([data-collection=v42],[data-collection=v43],[data-collection=v44]) .waSuTab[aria-pressed=true]{background:linear-gradient(100deg,#1a547cc7,#0c49568f),var(--city-cover) center 46%/cover!important;border-color:#86efff!important;box-shadow:inset 0 -2px #8af2ff75,0 1px 7px #4ee8f526;color:white!important}
 @media(hover:hover){#worldGallery #bg-gallery-grid .waSuzhou .waSuTab:hover{border-color:#b0deec}}
+</style>
+<style id="jiangda-sections">
+#worldGallery #bg-gallery-grid .waSuzhou[data-collection=v44] button.waSuTab{background:linear-gradient(105deg,#072e30ec,#073f479e),var(--city-cover) center 49%/cover!important;color:#fffcec!important;text-shadow:0 1px 4px #001e28}
+#worldGallery #bg-gallery-grid .waSuzhou[data-collection=v44] button.waSuTab[aria-pressed=true]{background:linear-gradient(100deg,#006358dc,#144a42ad),var(--city-cover) center 49%/cover!important;box-shadow:inset 0 -2px #ffe5a7ab,0 0 8px #91ffe32e;border-color:#f0da9d!important;color:#fff8c9!important}
 </style>
 <style id="suzhou-sections">
 #bg-gallery-grid .waSuzhou{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;width:100%;min-width:0;align-self:start;container-type:inline-size}
@@ -12404,7 +12408,8 @@ body.perf-eco :is(#shop82[open] .plans82 article,#verify82[open]){animation:none
     <p class="release-help">当前版本与历史更新。点开版号查看更新内容。</p>
     <div class="edition121" id="edition-news121"><span>游戏版本</span> <strong translate="no">V139</strong><small translate="no" hidden></small> <a hidden>检查更新</a></div>
     <details data-release="V139" open><summary><strong>V139</strong> 烽火回礼</summary><div class="release-note">
-      <p id="metro-note"><b>现代苏州</b>　新增 <span id="metro-total">70</span> 幅动态画卷。<a href="?gallery=metro" style="color:#91eafa;text-decoration:underline">城市脉动 · 50 景</a>，跟着高铁穿过晨雾，在金鸡湖看一场无人机灯光秀。<a href="?gallery=district" style="color:#91eafa;text-decoration:underline">苏州新区 · 20 景</a>，沿狮山路看落日，穿过科技城，一路走到太湖边。万境画集现有 1,474 幅独立画面。</p>
+      <p id="jiangda-note"><a href="?gallery=jiangda" style="color:#a7f5df;text-decoration:underline"><b>江苏大学 · 学府路 301 号</b></a>　新增 <span id="jiangda-total">20</span> 幅校园动态画卷。沿着镜湖走到梅园，去五棵松等车，在西山操场追一场晚霞。试试翻到毕业那天，看学士帽飞上天空。万境画集现有 1,494 幅独立画面。</p>
+      <p id="metro-note"><b>现代苏州</b>　新增 <span id="metro-total">70</span> 幅动态画卷。<a href="?gallery=metro" style="color:#91eafa;text-decoration:underline">城市脉动 · 50 景</a>，跟着高铁穿过晨雾，在金鸡湖看一场无人机灯光秀。<a href="?gallery=district" style="color:#91eafa;text-decoration:underline">苏州新区 · 20 景</a>，沿狮山路看落日，穿过科技城，一路走到太湖边。</p>
       <p id="suzhou-note"><b>苏州 · 姑苏风物</b>　<a href="?gallery=suzhou" style="color:#91efe3;text-decoration:underline">看 <span id="suzhou-total">50</span> 幅苏州动态新景</a>。从平江路的檐下听雨，到金鸡湖边看华灯初上。水巷人家、咫尺园林、古城烟月、湖山四时、姑苏新韵各十景。</p>
       <p id="reverie-note"><b>山海拾梦</b>　<a href="?gallery=reverie" style="color:#91efe3;text-decoration:underline">翻阅 <span id="reverie-total">443</span> 幅动态新绘</a>。20 卷中曾经共用画面的背景已全部换新。凤蝶穿过彩窗，露珠落进碧潭，雪夜钟楼的指针走过零点。原编号、已购记录、收藏及个人导入图均保留。</p>
       <p><b>云海奇谭</b>　<a href="?gallery=cloudsong" style="color:#91efe3;text-decoration:underline">翻阅 24 幅动态新绘</a>。看鲸鳍垂落飞瀑、宫殿浮出云海、寒松桥头落雪。沿用原画卷的编号、收藏和购买记录。</p>
@@ -32534,9 +32539,9 @@ window.addEventListener('DOMContentLoaded', () => {
     },{once:true})
   }
   const gallerySlug=new URLSearchParams(location.search).get('gallery');
-  const cityGalleryKeys=new Map([['suzhou','v41'],['metro','v42'],['district','v43']]);
+  const cityGalleryKeys=new Map([['suzhou','v41'],['metro','v42'],['district','v43'],['jiangda','v44']]);
   const galleryTarget=cityGalleryKeys.get(gallerySlug)||gallerySlug;
-  if(['starglow','prism','wonders','cloudsong','reverie',...Array.from({length:43},(_,i)=>'v'+(i+1))].includes(galleryTarget)&&new URLSearchParams(location.search).get('front')!=='6'){
+  if(['starglow','prism','wonders','cloudsong','reverie',...Array.from({length:44},(_,i)=>'v'+(i+1))].includes(galleryTarget)&&new URLSearchParams(location.search).get('front')!=='6'){
     window.addEventListener('wss-hall-ready',function showStarglow1384(){
       if(G&&!G.over&&!document.getElementById('battle-screen').classList.contains('hidden'))return;
       if(typeof window.openWssBgGallery!=='function')return;
@@ -32546,7 +32551,7 @@ window.addEventListener('DOMContentLoaded', () => {
         index.value=galleryTarget;index.dispatchEvent(new Event('change',{bubbles:true}));
         const sceneNumber=new URLSearchParams(location.search).get('art');
         const volumeId=Array.from(cityGalleryKeys).find(([,id])=>index.value===id)?.[0]||index.value;
-        if(['cloudsong','wonders','reverie','suzhou','metro','district'].includes(volumeId)&&/^[0-9]{4}$/.test(sceneNumber)&&window.StellarPaint?.[volumeId]?.includes(Number(sceneNumber))){
+        if(['cloudsong','wonders','reverie','suzhou','metro','district','jiangda'].includes(volumeId)&&/^[0-9]{4}$/.test(sceneNumber)&&window.StellarPaint?.[volumeId]?.includes(Number(sceneNumber))){
           const input=document.getElementById('bg-search-input');
           if(input){input.value=sceneNumber;input.dispatchEvent(new Event('input',{bubbles:true}))}
         }
@@ -38835,9 +38840,9 @@ grant execute on function public.wss_account_auth_sync(text, text, text, jsonb, 
 <!-- ==================== V29 STAGE 2: BACKGROUND GALLERY & RANDOM SLIDESHOW MODAL ==================== -->
 <link rel="stylesheet" href="world-gallery.css?v=120&tips=brocade487a7e31b3">
 <script src="world-art.js?v=1"></script>
-<script src="stellar-scenes.js?v=472d29a56d"></script>
-<script src="stellar-motion.js?v=7c486dc3dc&hall=b30ec468a8"></script>
-<script src="world-gallery.js?v=120&tips=brocade487a7e31b3&m=136&sky=3f5dd35627"></script>
+<script src="stellar-scenes.js?v=a877abc849"></script>
+<script src="stellar-motion.js?v=1f1181cdb7&hall=b30ec468a8"></script>
+<script src="world-gallery.js?v=120&tips=brocade487a7e31b3&m=136&sky=dfdba9d822"></script>
 <div id="wss-bg-gallery-modal" class="hidden fixed inset-0" role="dialog" aria-labelledby="worldTitle" aria-modal="true">
  <section id="worldGallery">
   <header class="waHead">

@@ -2297,6 +2297,117 @@
         c.restore()
       }
     }
+    // 江苏大学。所有坐标沿用原图投影，和已有动效共用暂停、帧率与裁切。
+    if(plan.graduate||plan.runnerWheel||plan.vision||plan.paperWing||plan.vapour){
+      const inFrame=(x,y,r)=>x+r>=clip.l/4&&x-r<=clip.r/4&&y+r>=clip.t/4&&y-r<=clip.b/4;
+      // 学士帽各有出手时间、初速度和转轴。帽板四角做三维投影，流苏跟随帽扣。
+      for(const [x,y,range,height,size,delay,period,col] of plan.graduate||[]){
+        const age=(t+period*2-delay+.48)%period,flight=2*Math.sqrt(2*height/109);
+        if(age<0||age>=flight)continue;
+        const u=age/flight,X=x+u*range,Y=y-height*4*u*(1-u),op=Math.min(1,10*u,9*(1-u));
+        if(!inFrame(X,Y,21*size))continue;
+        const a=.3+x*.13+(range>=0?1:-1)*u*4.59;
+        const roll=.17*sin(4.35*u+x)+.32*(u-.5);
+        const pitch=.64+.61*sin(5.3*u+x*.31);
+        const tilt=sin(pitch),spin=cos(pitch);
+        c.save();over();c.translate(X,Y);c.rotate(roll);c.scale(size,size);
+        ellipse(0,2.55*spin,4.84,3.62,0,'#16182a',op);
+        ellipse(0,4.15*spin,4.17,2.05,0,'#323651',op*.98);
+        const sq=[[0,1],[1,0],[0,-1],[-1,0]].map(([h,k])=>{
+          const xx=8.36*(h*cos(a)-k*sin(a)),zz=8.36*(k*cos(a)+h*sin(a));
+          const q=1/(1+zz*spin*.011);
+          return [xx*q,zz*tilt*q]
+        });
+        c.globalAlpha=op;c.fillStyle='#141c30';c.strokeStyle='#0b1221';c.lineWidth=.8;
+        c.beginPath();for(const [px,py] of sq)c.lineTo(px,py);c.closePath();c.fill();c.stroke();
+        line(...sq[1],...sq[2],'#98afd2',.49,.96*op);
+        const sx=5.45*cos(a+.81),sy=5.45*sin(a+.81)*tilt;
+        const pend=.46*sin(u*10.5+x*.63)-range*.014+.24*cos(a),tx=sx+4.4*sin(pend),ty=sy+4.4*cos(pend);
+        line(0,0,sx,sy,col,.52,.98*op);line(sx,sy,tx,ty,col,.45,op);
+        line(tx,ty,tx+1.72*sin(pend),ty+1.72*cos(pend),col,.98,op);
+        ellipse(0,0,.66,.56,0,'#cda664',op);
+        c.restore()
+      }
+      // 泵壳和法兰保持固定。叶片和水中的细小气泡限制在圆形观察窗内。
+      for(const [x,y,r,period,col] of plan.runnerWheel||[]){
+        if(!inFrame(x,y,r))continue;
+        c.save();c.translate(x,y);c.beginPath();c.arc(0,0,r,0,TAU);c.clip();
+        const angle=t*TAU/period;
+        over();ellipse(0,0,r,r,0,'#063449',.43);
+        for(let j=0;j<6;j++){
+          c.save();c.rotate(angle+TAU*j/6);over();
+          c.beginPath();c.moveTo(.16*r,-.028*r);c.bezierCurveTo(.43*r,-.21*r,.82*r,.06*r,.84*r,.41*r);
+          c.quadraticCurveTo(.59*r,.03*r,.17*r,.055*r);c.closePath();
+          c.fillStyle='#7ac9bd';c.globalAlpha=.42;c.fill();
+          add();c.beginPath();c.moveTo(.16*r,-.018*r);c.bezierCurveTo(.43*r,-.21*r,.82*r,.06*r,.84*r,.41*r);
+          c.strokeStyle=col;c.globalAlpha=.46;c.lineWidth=.91;c.stroke();c.restore()
+        }
+        add();
+        for(let j=0;j<(dim?36:63);j++){
+          const p=specks[j+3],s=fract(t*(.33+.38*p.z)+p.h);
+          const radius=r*(.19+.81*s),v=angle*.86+p.a+s*3.2;
+          const X=radius*cos(v),Y=radius*sin(v);
+          line(X,Y,(radius-.54)*cos(v-.052),(radius-.54)*sin(v-.052),col,.42+p.z*.63,.68*life(s));
+          ellipse(X,Y,.34+.71*p.z,.34+.71*p.z,0,white,.5*life(s))
+        }
+        over();ellipse(0,0,.187*r,.187*r,0,'#19465a',.96);
+        ellipse(0,0,.123*r,.123*r,0,'#4d9298',.89);
+        add();ellipse(-1.4,-2,2.15,1.46,-.41,white,.48);
+        halo(-9,-.71*r,.77*r,.23*r,mist,.31);
+        c.restore()
+      }
+      // 镜头对焦后光线逐个扫过果实，受光面限于果实轮廓。
+      for(const [x,y,cx,cy,rx,ry,offset,period,col] of plan.vision||[]){
+        const phase=fract((t+period-offset)/period),u=phase*2.85;
+        if(u>=1||(!inFrame(cx,cy,rx+4)&&!inFrame(x,y,9)))continue;
+        const a=life(u)**.46,sy=cy+ry*(2*u-1),dx=rx*Math.sqrt(1-(2*u-1)**2);
+        add();halo(x,y,6.2,6.2,col,.76*a);
+        ellipse(x,y,1.7,1.4,0,mist,.8*a);
+        if(dx<=0)continue;
+        c.save();c.globalAlpha=.081*a;c.fillStyle=col;c.beginPath();c.moveTo(x,y);c.lineTo(cx-dx,sy);c.lineTo(cx+dx,sy);c.closePath();c.fill();
+        c.beginPath();c.ellipse(cx,cy,rx,ry,0,0,TAU);c.clip();
+        halo(cx,sy,rx*1.46,4.9,col,.72*a);
+        line(cx-dx,sy,cx+dx,sy,col,1.0,.89*a);
+        line(cx-dx,sy-1.2,cx+dx,sy-1.2,mist,.42,.58*a);
+        c.restore();
+        if(u>.74){const k=life((u-.74)/.26);star(cx-rx*.4,cy-ry*.4,2.09,'#ffe3a9',.93*k,t)}
+      }
+      // 一张折纸沿给定的三次曲线滑翔。沿路径切线调整俯仰和翼面。
+      for(const [x0,y0,x1,y1,x2,y2,x3,y3,period,size] of plan.paperWing||[]){
+        const s=fract(t/period+.14),a=1-s;
+        const bez=(p,q,r,l)=>a*a*a*p+3*a*a*s*q+3*a*s*s*r+s*s*s*l;
+        const slope=(p,q,r,l)=>a*a*(q-p)+2*a*s*(r-q)+s*s*(l-r);
+        const X=bez(x0,x1,x2,x3),Y=bez(y0,y1,y2,y3)+sin(2*s*TAU)*1.74;
+        if(!inFrame(X,Y,14))continue;
+        const alpha=Math.min(1,life(s)*4.6);
+        c.save();c.translate(X,Y);c.rotate(Math.atan2(slope(y0,y1,y2,y3),slope(x0,x1,x2,x3)));
+        c.scale(size*(.89+.27*sin(s*Math.PI)),size);over();
+        const roll=.77+.45*sin(s*TAU+.7),wing=(x,y,Y,col)=>{
+          c.fillStyle=col;c.globalAlpha=alpha;c.beginPath();c.moveTo(9,0);c.lineTo(x,y);c.lineTo(-4,Y);c.closePath();c.fill()
+        };
+        wing(-6,4.69*roll,.12,'#dae1ed');wing(-7,-4.9*roll,0,'#fffdeb');wing(-6,1.3,3.14,'#889eb9');
+        line(-6,-.12,9,0,'#fff9d6',.52,alpha);
+        c.restore()
+      }
+      // 锅盖面和茶杯上方的几缕蒸汽从固定的热源升起，越高越分散。
+      for(const [x,y,w,h,period,col] of plan.vapour||[]){
+        if(!inFrame(x,y-h/2,h))continue;
+        c.save();add();c.lineCap='round';
+        for(let j=0;j<4;j++){
+          const o=(j-1.5)/3,phase=t*(.91+j*.054)+j*1.43;
+          const head=fract(t/period+j*.225),height=h*(.74+.22*cos(phase*.43));
+          let lastX=x+o*w,lastY=y;
+          for(let i=1;i<=22;i++){
+            const u=i/22,px=x+o*w*(1-.24*u)+(3.46*u+1.2)*sin(7.2*u-phase)+u*6.16*cos(phase*.7+u*3),py=y-u*height;
+            const air=life(u)**.62*(.3+.7*Math.max(0,1-2.8*Math.abs(head-u)));
+            line(lastX,lastY,px,py,col,.88+2.68*u,air*.21);
+            if(!dim&&i%3===0)halo(px,py,2.12+4*u,4.2+3*u,col,air*.16);
+            lastX=px;lastY=py
+          }
+        }
+        c.restore()
+      }
+    }
     // 山海拾梦动效结束
     c.restore()
   }
