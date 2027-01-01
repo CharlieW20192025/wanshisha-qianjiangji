@@ -59,8 +59,8 @@ h1{background:none;-webkit-text-fill-color:currentColor}
 .bottom{position:absolute;bottom:max(3vh,env(safe-area-inset-bottom,0px));left:7.1vw;display:flex;align-items:center;gap:1.24em;color:#e2ddce;font-size:clamp(11px,.95vw,16px);text-shadow:0 1px 3px #00101b}
 .bottom i{width:3px;height:3px;background:#f5d596;transform:rotate(45deg)}
 .motif{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.motif i{position:absolute;left:calc(42% + var(--i)*6%);top:-14px;width:5px;height:12px;background:#fccc76;border-radius:100% 0;animation:wind calc(7s + var(--i)*.64s) linear infinite;animation-delay:calc(-1.64s * var(--i))}
-@keyframes wind{from{transform:rotate(0);opacity:0}30%{opacity:.8}75%{opacity:.7}to{transform:translate(-28vw,105vh) rotate(750deg);opacity:0}}
+.motif i{will-change:transform,opacity;position:absolute;left:calc(42% + var(--i)*6%);top:-14px;width:5px;height:12px;background:#fccc76;border-radius:100% 0;animation:wind calc(7s + var(--i)*.64s) linear infinite;animation-delay:calc(-1.64s * var(--i))}
+@keyframes wind{from{transform:translate(0,0) rotate(0);opacity:0}30%{opacity:.8}75%{opacity:.7}to{transform:translate(-28vw,105vh) rotate(750deg);opacity:0}}
 @keyframes enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
 .sheet,.ask{display:flex;flex-direction:column;min-height:0;width:min(750px,97vw);max-height:100%;padding:clamp(18px,2.5vw,39px);background:radial-gradient(ellipse at 90% 0%,#2341497a,transparent 53%),linear-gradient(130deg,#102832fa,#091920fb);box-shadow:0 17px 80px #0008,inset 0 0 0 5px #081921,inset 0 0 0 6px #deb87b44;border:1px solid #d5ac71;border-radius:6px 26px;animation:enter .2s ease-out both}
 .sheet.wide{width:min(1060px,94vw)}
@@ -429,3 +429,20 @@ textarea{display:block;background:#041419b0;width:100%;resize:vertical;border:va
 #grace132{position:absolute;top:20%;left:50%;transform:translateX(-50%);font-weight:bold;white-space:nowrap;padding:.25em 1.1em;color:#ffe8a3;background:#04192eee;border-bottom:2px solid #5de6c3;border-radius:5px;pointer-events:none}
 
 p .gear131{display:inline-block;vertical-align:middle;width:2em;height:2em}
+
+/* Keep the moving game surface separate from the HUD and static backdrop. */
+#match.covered::before{content:none}
+#match .board{contain:layout paint}
+#match #battle{transform:translateZ(0)}
+#match :is(.hpbar,.qibar,.inkbar,.bossbar,.stance) em{transform-origin:left center}
+#world.still .motif i{will-change:auto}
+@media(prefers-reduced-motion:reduce){.motif i{will-change:auto}}
+
+/* Keep menu artwork on its own surface when route labels and badges change. */
+#page.home .motif{contain:strict}
+#page.home .entryset{contain:layout style}
+#page.home .routeMain button,#page.home .routeClassic button,
+#page.home .build,#page.home .begin,#page.loadout .loadcols{isolation:isolate;contain:layout style}
+#page.home .routeMain button{transform:translateZ(0)}
+#page.home .routeMain .on:before{pointer-events:none}
+#match:not(.covered)::before{inset:-8px;filter:blur(6px);transform:scale(3);transform-origin:top left;width:calc(33.334% + 6px);height:calc(33.334% + 6px)}

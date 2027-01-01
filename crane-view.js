@@ -7,18 +7,46 @@ const {W,H,clamp,angle,distance,offset}=C;
 const PI=Math.PI,TAU=2*PI;
 const gold='#ffdc79',ice='#92ffe6',red='#ff6753',white='#fff8de';
 const art='ink/crane-edge/';
-const common=['maple','snow','ember','guard','shadow','lords','seals','cover','relics'];
+const common=['maple','snow','ember','guard','shadow','lords','seals','relics'];
 const names=[...common,...C.WEAPONS.map(w=>w.id)];
 const images=new Map();
+// Keep frequently reused sprites decoded. HTMLImageElement.decode alone
+// can still force a synchronous decode when Chromium commits a canvas.
+const maps=new Set(['cover','maple','snow','ember',...C.Road.REGIONS.map(r=>r.art)]);
+function imageSource(url,key){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.decoding='async';
+    img.onload=()=>resolve(img);
+    img.onerror=()=>reject(Error('暂时无法读取 '+key+'，请检查本地资源或网络。'));
+    img.src=url;
+  });
+}
+async function readArt(key){
+  const url=art+key+'.webp';
+  if(!maps.has(key)&&typeof createImageBitmap==='function'){
+    if(location.protocol!=='file:'){
+      try{
+        const res=await fetch(url);
+        if(res.ok)return await createImageBitmap(await res.blob());
+      }catch(_){}
+    }
+    const source=await imageSource(url,key);
+    try{return await createImageBitmap(source)}catch(_){return source}
+  }
+  return imageSource(url,key);
+}
 function load(key){
   if(images.has(key))return images.get(key);
-  const work=new Promise((resolve,reject)=>{
-    const img=new Image();
-    img.onload=()=>resolve(img);
-    img.onerror=()=>{images.delete(key);reject(Error('暂时无法读取 '+key+'，请检查本地资源或网络。'))};
-    img.src=art+key+'.webp';
+  const work=readArt(key).catch(error=>{
+    if(images.get(key)===work)images.delete(key);
+    throw error;
   });
   images.set(key,work);return work;
+}
+function releaseArt(){
+  for(const work of images.values())work.then(asset=>asset.close?.(),()=>{});
+  images.clear();
 }
 async function preload(keys=names){
   const entries=await Promise.all(keys.map(async k=>[k,await load(k)]));
@@ -54,17 +82,41 @@ const bosses=[
   [0,295,301,314],[301,298,346,312],[616,284,322,321],[944,289,375,322],[1288,288,330,318],
   [0,626,314,331],[319,624,310,332],[629,613,298,340],[926,622,390,332],[1290,610,329,351]
 ];
+// A few sword and scarf poses require a polygon clip. Bake that mask at
+// source resolution once, instead of applying a clip on the whole battlefield.
+const cutFrames=new WeakMap();
+function cutFrame(img,t){
+  let bank=cutFrames.get(img);
+  if(!bank){bank=new Map();cutFrames.set(img,bank)}
+  const id=t.x+':'+t.y;
+  if(bank.has(id))return bank.get(id);
+  const tile=document.createElement('canvas');tile.width=t.w;tile.height=t.h;
+  const c=tile.getContext('2d');
+  if(!c)return null;
+  const [x0,y0,x1,y1,side]=t.cut,other=side>0?t.w:0;
+  c.beginPath();c.moveTo(other,0);c.lineTo(x0-t.x,0);c.lineTo(x0-t.x,y0-t.y);
+  c.lineTo(x1-t.x,y1-t.y);c.lineTo(x1-t.x,t.h);c.lineTo(other,t.h);c.closePath();
+  c.clip();c.drawImage(img,t.x,t.y,t.w,t.h,0,0,t.w,t.h);
+  bank.set(id,tile);return tile;
+}
 function drawTile(ctx,img,t,x,y,h,face=1,alpha=1){
+  const width=h*t.w/t.h,cut=t.cut&&cutFrame(img,t);
+  if(face===1&&(!t.cut||cut)){
+    const old=ctx.globalAlpha;
+    if(alpha!==1)ctx.globalAlpha=old*alpha;
+    ctx.drawImage(cut||img,cut?0:t.x,cut?0:t.y,t.w,t.h,x-width*t.px,y-h*t.py,width,h);
+    if(alpha!==1)ctx.globalAlpha=old;
+    return;
+  }
   ctx.save();ctx.translate(x,y);ctx.scale(face,1);ctx.globalAlpha*=alpha;
-  const width=h*t.w/t.h;
-  if(t.cut){
+  if(t.cut&&!cut){
     // Some long weapons and trailing scarves share the same bounding rectangle.
     const [x0,y0,x1,y1,side]=t.cut,other=side>0?t.x+t.w:t.x;
     const point=(x,y)=>ctx.lineTo((x-t.x)*width/t.w-width*t.px,(y-t.y)*h/t.h-h*t.py);
     ctx.beginPath();point(other,t.y);point(x0,t.y);point(x0,y0);point(x1,y1);
     point(x1,t.y+t.h);point(other,t.y+t.h);ctx.closePath();ctx.clip();
   }
-  ctx.drawImage(img,t.x,t.y,t.w,t.h,-width*t.px,-h*t.py,width,h);
+  ctx.drawImage(cut||img,cut?0:t.x,cut?0:t.y,t.w,t.h,-width*t.px,-h*t.py,width,h);
   ctx.restore();
 }
 function hero(ctx,img,w,frame,x,y,size,face=1,alpha=1){
@@ -97,11 +149,19 @@ function circle(c,x,y,r,fill,stroke,width=1,ratio=1){
 function line(c,x,y,xx,yy,color,width=1){
   c.beginPath();c.moveTo(x,y);c.lineTo(xx,yy);c.strokeStyle=color;c.lineWidth=width;c.stroke();
 }
+const glows=new WeakMap();
 function glow(c,x,y,r,col,alpha=1,squash=1){
   if(r<=0||alpha<=0)return;
   c.save();c.translate(x,y);c.scale(1,squash);c.globalAlpha*=alpha;
-  const g=c.createRadialGradient(0,0,0,0,0,r);
-  g.addColorStop(0,col);g.addColorStop(1,col+'00');
+  let cache=glows.get(c);
+  if(!cache){cache=new Map();glows.set(c,cache)}
+  const key=col+':'+r;
+  let g=cache.get(key);
+  if(!g){
+    g=c.createRadialGradient(0,0,0,0,0,r);
+    g.addColorStop(0,col);g.addColorStop(1,col+'00');
+    if(cache.size<96)cache.set(key,g);
+  }
   c.fillStyle=g;c.fillRect(-r,-r,r*2,r*2);c.restore();
 }
 function label(c,text,x,y,size=18,color=white,font='Chiling,"KaiTi",serif'){
@@ -428,6 +488,7 @@ class Painter{
     this.canvas=canvas;this.c=canvas.getContext('2d',{alpha:false});this.img=images;
     this.fx=[];this.bits=[];this.shock=0;this.danger=0;this.time=0;
     this.portrait=false;this.reduced=false;this.eco=false;
+    this.quality=1;this.elapsedMs=this.frameTime=this.frames=this.smooth=this.late=0;
   }
   size(portrait,ratio){
     this.portrait=portrait;
@@ -472,7 +533,11 @@ class Painter{
     this.time+=dt;this.shock=Math.max(0,this.shock-43*dt);this.danger=Math.max(0,this.danger-dt);
     for(const f of this.fx)f.age+=dt;
     for(const b of this.bits){b.age+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=275*dt}
-    this.fx=this.fx.filter(f=>f.age<f.duration);this.bits=this.bits.filter(b=>b.age<b.max);
+    let end=0;
+    for(const f of this.fx)if(f.age<f.duration)this.fx[end++]=f;
+    this.fx.length=end;end=0;
+    for(const b of this.bits)if(b.age<b.max)this.bits[end++]=b;
+    this.bits.length=end;
   }
   // The camera turns in portrait. Props keep their own up direction like the actors.
   ornament(c,id,x,y,h,face=1,alpha=1){
@@ -1624,5 +1689,5 @@ class Foley{
     }catch{}
   }
 }
-window.CraneView={Painter,Foley,preload,common,preview,hero,foe,portrait,fighter,assetsRoad,sheets,item};
+window.CraneView={Painter,Foley,preload,releaseArt,common,preview,hero,foe,portrait,fighter,assetsRoad,sheets,item};
 })();
