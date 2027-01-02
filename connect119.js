@@ -1,26 +1,2 @@
-/* 房间邀请只带临时房号，与账号登录二维码分开。 */
-(function(root){
- 'use strict';
- const $=id=>document.getElementById(id),dialog=document.createElement('dialog');
- const valid=id=>/^[A-Z2-9]{8}$/.test(id);
- const address=id=>{if(!valid(id))throw Error('房号无效');return 'https://charliew20192025.github.io/wanshisha-qianjiangji/#room='+id};
- dialog.id='invite119';dialog.setAttribute('aria-labelledby','inviteHead119');
- dialog.innerHTML='<div><div class="inviteTitle119"><b id="inviteHead119">扫码加入好友对战</b><button type="button" aria-label="关闭邀请">×</button></div>'+
- '<div class="inviteBody119"><canvas width="315" height="315" aria-label="好友对战二维码"></canvas><div>'+
- '<p>请好友用手机相机扫码，在游戏里进入你的房间。</p><small>已安装游戏？打开「联机」，输入房间号。</small>'+
- '<strong></strong><p>只分享给对战好友。离开后本房号失效。</p></div></div></div>';
- document.body.append(dialog);
- const can=dialog.querySelector('canvas'),code=dialog.querySelector('strong');
- dialog.querySelector('button').onclick=()=>dialog.close();
- dialog.onkeydown=e=>e.stopPropagation();
- dialog.onclose=()=>{can.width=315;code.textContent=''};
- function show(id){
-  if(!valid(id)||$('room-invite').hidden)return;
-  const ctx=can.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,315,315);ctx.fillStyle='#081526';
-  WssSyncView119.qr(address(id)).forEach((row,y)=>row.forEach((v,x)=>{if(v)ctx.fillRect(28+7*x,28+7*y,7,7)}));
-  code.textContent=id;if(!dialog.open)dialog.showModal()
- }
- function clear(){if(dialog.open)dialog.close()}
- $('room-qr119').onclick=()=>show($('room-code').textContent.trim());
- root.WssRooms119={address,clear};
-})(globalThis);
+/* WSS-ORIG-CW2025-V140 | Protected Module */
+(function(){"use strict";if(!globalThis.WssShield140||!globalThis.WssShield140.authorized)throw new Error("WSS_SHIELD_BLOCKED");globalThis.WssShield140.bootEncrypted({"v":140,"n":"7987eb257274","k":"6723babd194800b68a4d3b61","s":"83340455da1a1d25431c7139","m":"65611f19a46d7c43b7f4ee2c98e387a9","d":"0hNMnRn5h1+FNrErDoDGBa1DrYIwxiIZoGrV2e2iXinNmgX2yhMH7BT+I0vmioy5aV2iYQzJI0Ko5hfQioCr78hOfgTTb7A2E0v0CTEwT43nLxcx2DRMDM5J6KqNqrND7Udv1lfoIJ2Gl9TFivL35FOU7lcmh3roKF6Tw1SJ1xor1HvBvesIETHEsGXnll5q6iSGYQIA518F0rgHlFMXY1RLwN4JqO2yt8oDhTZkGW4mUaA6XeZYVwV3hgVeYdXJrwjT5KLaSyeCbdDj/Cff5DtTPO+juBzPK2rd0kB2Q0zsnZgS3KkNCa4XoP7K467KaWyMJvOG73luiUX74pTOai0wbutDNyzsiWofN4OTV6/lb9MTBOQn/P/PkR7EQlqBB2sXHSZE864SGaaw49+G64mLC1ABGFWmPYi5ZQ++fF7FjAJUjqua9Cta/jZZ799CqLPAQQGjULqj9FOIrGiT89gdk/oL2iHVv6hrXk7XJHmdgwc4GlrKjY81NRtTvzdaIG34FeHtjgM/GUZLU5BccGmdYmwz2AiKLmBHFW0WvMFqE32J4DkAZAg2u8Ea43jRTS8XxKwZE+0ASzgfBDpcHBcqnqd7pzbHUig5hgs/HCyn46PMlUa9+Wj+4Cn9DogtAxCBCMVdLhiEh7DrhSYpYv+ditLBLWV9RQBtv4uWHB2WKl0vsM/2/bRrzZPjToylw1pq6RtWP0gkBfvT79M92rORt4wbNtPvFq7u75UUVKTHGoVZLyDnP2G4BB7hpG/WrHKfn7n8arwLu0xr9U3JHhgqBlpNtoJxY4K78dRK8bDYjpyTHjTragsyWhR2j+3EhUO+xEGy01H1OXuZYeUXQtlQsk+OKyMzNYpYIaM2HnRQgi9OozLv2nYEstqA4pcIFGMYW1zlKgiSyU9GF+D/N9KucqRfAVHuuRG99yki2n1v569+qalvA5QlN81rhBUpJi3u/IENI1rJLQ6rNcX3lBqphwy93iwyQBz1GX/d24B7w7GXNL6Ra2GpwO4hA2E+aIbMXWOxWNqOemMDaz1QqSxyxCbE5wEmrkvlWrMBY+p+uuxYqvFgC5Il6RN0A4957naX6NRvVGdVyw2ByE9ZALm1uYsQqxKAjRHWh08qmx884KLvjwr+lM0Q+Iu0viY0/uGxN2zay4WXBcckL2eitPoiWnh6s5/cBZAuWKy35gZNX6R1fuJwFo0/xNzgn+j1Hn2YFfRoFDau/gKVHZCm8IKTUEpAXyGnLwTJtkwGGWDLfH+qMKL9wOpmn3NvlrkvdLrymT4FvzaQHK/jThEtm/w6MOckopkijfoICDoxwWazSBfNg9nbF7B4CNTN0TUBa336mDlVxRA1/KEiu0ekAnEs5t0iFkNhy0qKy1xbdHJzj1TJnw7U+rQ3CrJSrwiDn/kauLR4fqrH/dabY7CeKMCGk3VSteait0iTd8KNfRaMKMnafLMmCDLRSPvG3vZLKkTvGdb8DLHHQHxOCRIf/BB0MwS3xbHriJBqofT0nsha3Y8iDMclyTWi4OjRElNWcSiFcNxFSE5SKHGJtNvF+TqdkzpVWoPLLwTuVeRHPPWdIDkJv95PimANhciZfsmYltfXk3YD6X/oJkvY5wNluaY8AYyj5w275JH0V5z5/Z5dV5YQkhZXA3mjXIIzDuMIYnri3byME0v/Cel9o+sO76woq3khkFxX8s0jOkA="});})();
